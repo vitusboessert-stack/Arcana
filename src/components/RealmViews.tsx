@@ -1,3 +1,4 @@
+import specializationGem from '../assets/scenes/specialization-gem.png';
 import { RaidBossCard } from './RaidBossCard';
 import { sceneUrl, soundscapeCoverUrl } from './sceneArt';
 import { NEW_SOUNDSCAPES } from '../engine/soundscapeTracks';
@@ -593,14 +594,6 @@ const CLASS_SKILL_SCENES = {
   Bowman: 'whispering-woods',
 } as const;
 
-const CLASS_CRESTS = {
-  Knight: 'helm',
-  Mage: 'witchhat',
-  Healer: 'crozier',
-  Rogue: 'hood',
-  Bowman: 'rangerhat',
-} as const;
-
 const CLASS_SPEC_ICONS = {
   Knight: ['shield', 'greataxe'],
   Mage: ['hourglass', 'flame'],
@@ -696,7 +689,7 @@ function SkillsSection({
       <section className="specialization-panel overflow-hidden rounded-[1.4rem] border border-white/10 p-3.5 sm:p-5" data-class={save.className.toLowerCase()}>
         <header className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-sm font-bold text-white sm:text-base">
-            <GearIcon sprite={CLASS_CRESTS[save.className]} className="h-7 w-7 shrink-0" />
+            <img src={specializationGem} alt="" className="pixel-svg h-6 w-6 shrink-0" />
             {de ? `${save.className}-Spezialisierung` : `${save.className} Specialization`}
           </h3>
           <button type="button" onClick={onSwitch} className="flex min-h-8 items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 text-xs font-semibold text-[#ede6f5] hover:bg-white/10">
@@ -704,14 +697,14 @@ function SkillsSection({
           </button>
         </header>
 
-        <div className="specialization-gallery my-3 grid grid-cols-2 gap-3 px-5 pt-4 sm:px-12" aria-label={de ? 'Spezialisierungen vergleichen' : 'Compare specializations'}>
+        <div className="specialization-gallery mt-3 grid grid-cols-2 gap-2 px-3 pt-5 sm:px-10" aria-label={de ? 'Spezialisierungen vergleichen' : 'Compare specializations'}>
           {specPair.map((spec, index) => {
             const crest = CLASS_SPEC_ICONS[save.className][index];
             const selected = preview.id === spec.id;
             const active = activeSpec?.id === spec.id;
             return (
               <button key={spec.id} type="button" aria-pressed={selected} onClick={() => setPreviewId(spec.id)}
-                className="specialization-option relative z-10 flex min-w-0 flex-col items-center gap-2 rounded-lg pb-1 text-center focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="specialization-option relative z-10 flex min-w-0 flex-col items-center gap-1 rounded-lg pb-2 text-center focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{ '--spec-color': spec.accent } as React.CSSProperties}>
                 <span className="specialization-hanger" aria-hidden="true">
                   <span className="specialization-rod" />
@@ -722,14 +715,15 @@ function SkillsSection({
                   </span>
                   {active && <span className="specialization-check"><Check className="h-3.5 w-3.5" /></span>}
                 </span>
-                <span className="text-xs font-semibold text-[#eee6f5]">{de ? spec.nameDe : spec.nameEn}</span>
+                <span className="specialization-pedestal" aria-hidden="true" />
+                <span className="specialization-name max-w-full break-words px-2 py-1 text-xs font-semibold text-[#eee6f5]">{de ? spec.nameDe : spec.nameEn}</span>
                 {active && <span className="sr-only">{de ? 'Aktiv' : 'Active'}</span>}
               </button>
             );
           })}
         </div>
 
-        <div className="space-y-2 border-t border-white/[0.09] pt-3" aria-live="polite">
+        <div className="space-y-2 pt-3" aria-live="polite">
           <p className="text-center text-xs text-[#c8bdd4]">{de ? preview.taglineDe : preview.taglineEn}</p>
           <ul className="flex flex-wrap justify-center gap-1.5">
             {(de ? preview.perkSummaryDe : preview.perkSummaryEn).split(' · ').map((perk) => (

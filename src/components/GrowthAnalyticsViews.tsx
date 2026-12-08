@@ -22,6 +22,10 @@ import {
   SquareCheckBig,
   Trophy,
 } from 'lucide-react';
+import weeklyQuest from '../assets/scenes/weekly-quest.png';
+import weeklyTrophy from '../assets/scenes/weekly-trophy.png';
+import weeklyHealth from '../assets/scenes/weekly-health.png';
+import weeklyRaid from '../assets/scenes/weekly-raid.png';
 import {
   DOMAIN_META,
   LIFE_DOMAINS,
@@ -39,7 +43,7 @@ import {
   isSunday,
   today,
 } from '../engine/game';
-import { GearIcon, MerlinAvatar } from './PixelSprite';
+import { MerlinAvatar } from './PixelSprite';
 import { buildHeroSpriteLayers } from '../sprites/heroSprite';
 import { mixHex } from '../sprites/PixelGrid';
 import { RewardIcon, RewardList, RewardValue } from './RewardIcons';
@@ -850,23 +854,21 @@ export function WeeklyReviewSection({
   const summary = getWeeklyReviewSummary(save);
   const merlinInsight = getMerlinWeeklyInsight(save, save.language || 'en');
   const sundayEditable = isSunday();
-  const [g1, setG1] = useState(summary.currentGoals[0] || '');
-  const [g2, setG2] = useState(summary.currentGoals[1] || '');
-  const [g3, setG3] = useState(summary.currentGoals[2] || '');
+  const [goals, setGoals] = useState(() => Array.from({ length: 3 }, (_, index) => summary.currentGoals[index] ?? ''));
 
   const bossTemplate = WEEKLY_BOSSES[save.weeklyBoss.bossIndex % WEEKLY_BOSSES.length];
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!sundayEditable) return;
-    onSaveReview([g1, g2, g3]);
+    onSaveReview(goals);
   };
 
   const metrics = [
-    { id: 'quests', label: de ? 'Quests erledigt' : 'Quests Done', value: summary.questsDone, color: '#b188e8', cloth: '#412863' },
-    { id: 'rate', label: de ? 'Erfolgsquote' : 'Success Rate', value: `${summary.successRate}%`, color: '#ffc876', cloth: '#68401f' },
-    { id: 'hp', label: de ? 'HP verloren' : 'HP Lost', value: summary.hpLost, color: '#f88380', cloth: '#631f35' },
-    { id: 'boss', label: de ? 'Boss-Schaden' : 'Boss DMG', value: summary.bossDmg, color: '#91a5ff', cloth: '#293567' },
+    { id: 'quests', icon: weeklyQuest, label: de ? 'Quests erledigt' : 'Quests Done', value: summary.questsDone, color: '#b188e8', cloth: '#412863' },
+    { id: 'rate', icon: weeklyTrophy, label: de ? 'Erfolgsquote' : 'Success Rate', value: `${summary.successRate}%`, color: '#ffc876', cloth: '#68401f' },
+    { id: 'hp', icon: weeklyHealth, label: de ? 'HP verloren' : 'HP Lost', value: summary.hpLost, color: '#f88380', cloth: '#631f35' },
+    { id: 'boss', icon: weeklyRaid, label: de ? 'Boss-Schaden' : 'Boss DMG', value: summary.bossDmg, color: '#91a5ff', cloth: '#293567' },
   ] as const;
 
   return (
@@ -882,9 +884,7 @@ export function WeeklyReviewSection({
             } as React.CSSProperties}>
               <span className="weekly-pennant-rod" aria-hidden="true" />
               <div className="weekly-pennant-cloth">
-                {metric.id === 'quests' ? <GearIcon sprite="sword" className="h-7 w-7 sm:h-9 sm:w-9" />
-                  : metric.id === 'rate' ? <Trophy aria-hidden="true" className="h-6 w-6 text-[#ffe0a2]" fill="currentColor" fillOpacity={0.35} />
-                  : <RewardIcon kind={metric.id === 'hp' ? 'hp' : 'dmg'} className="h-7 w-7 sm:h-9 sm:w-9" />}
+                <img src={metric.icon} alt="" className="pixel-svg h-7 w-7 sm:h-9 sm:w-9" />
                 <dt className="text-center text-[10px] font-semibold leading-tight text-[#fcf0fd] sm:text-xs">{metric.label}</dt>
                 <dd className="font-mono-num text-center text-sm font-bold text-white min-[375px]:text-lg sm:text-xl">{metric.value.toLocaleString()}</dd>
                 {metric.id === 'rate' && <span className="font-mono-num text-[10px] text-[#ffdfb4]">{summary.goodDone}/{summary.goodDue}</span>}
@@ -934,112 +934,54 @@ export function WeeklyReviewSection({
         <p className="px-4 pb-4 pt-2 text-xs leading-relaxed text-[#c5b7d0]">{merlinInsight.actionTip}</p>
       </details>
 
-      {/* Top 3 Next-Week Goals (Editable strictly on Sundays) */}
-      <form onSubmit={handleSubmit} className="space-y-3.5 rounded-2xl border border-white/[0.07] bg-[#18181b] p-5">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <h3 className="weekly-goals-heading mb-2 px-4 py-2 text-sm font-bold text-[#281b21]">
-              {de ? 'Ziele für nächste Woche' : "Next Week’s Goals"}
-            </h3>
-            <p className="mt-0.5 flex flex-wrap items-center gap-1 text-xs text-[#8e8e93]">
-              {sundayEditable ? (
-                <>
-                  <span>
-                    {de ? 'Lege deine 3 wichtigsten Ziele fest (' : 'Set your 3 highest priorities ('}
-                  </span>
-                  <RewardList
-                    iconClassName="h-3.5 w-3.5"
-                    items={[
-                      { kind: 'xp', value: '+35' },
-                      { kind: 'gold', value: '+25' },
-                    ]}
+      <section aria-labelledby="weekly-goals-title">
+        <h3 id="weekly-goals-title" className="weekly-goals-heading relative z-10 mx-auto w-fit px-4 py-1 text-[13px] font-bold text-[#281b21]">
+          {de ? 'Ziele für nächste Woche' : 'Next Week’s Goals'}
+        </h3>
+        <form onSubmit={handleSubmit} className="-mt-1 overflow-hidden rounded-xl border border-[#6e5779]/45 bg-[#1a1522]/95 px-2.5 pb-2 pt-2">
+          {sundayEditable ? (
+            <ol className="divide-y divide-white/[0.07]">
+              {goals.map((goal, index) => (
+                <li key={index} className="flex items-center gap-2 px-1.5">
+                  <span className="weekly-goal-bullet" aria-hidden="true" />
+                  <input type="text" maxLength={80}
+                    aria-label={de ? `Ziel ${index + 1}` : `Goal ${index + 1}`}
+                    placeholder={de ? `Ziel ${index + 1}` : `Goal ${index + 1}`}
+                    value={goal}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      setGoals((current) => current.map((entry, position) => position === index ? value : entry));
+                    }}
+                    className="min-h-10 min-w-0 flex-1 bg-transparent px-1 text-[#f5f5f7] placeholder:text-[#92849f] focus-visible:outline focus-visible:outline-[#b88de1] sm:text-sm"
                   />
-                  <span>{de ? ' am Sonntag).' : ' on Sunday).'}</span>
-                </>
-              ) : de ? (
-                'Diese Ziele gelten für die aktuelle Woche und können nur sonntags geändert werden.'
-              ) : (
-                'Goals are locked Monday–Saturday and can only be edited on Sundays for next week.'
-              )}
-            </p>
-          </div>
-          {!sundayEditable && (
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8e8e93]">
-              <Lock className="h-3.5 w-3.5" />
-              {de ? 'Nur sonntags bearbeitbar' : 'Sunday Only'}
-            </span>
+                </li>
+              ))}
+            </ol>
+          ) : summary.currentGoals.length > 0 ? (
+            <ul className="divide-y divide-white/[0.07]">
+              {summary.currentGoals.map((goal, index) => (
+                <li key={index} className="flex min-h-9 items-center gap-2 px-1.5 py-2 text-xs leading-snug text-[#efe7f2]">
+                  <span className="weekly-goal-bullet" aria-hidden="true" />
+                  <span className="min-w-0 break-words">{goal}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="px-1.5 py-2 text-xs text-[#b8a9c2]">{de ? 'Noch keine Wochenziele eingetragen.' : 'No weekly goals set yet.'}</p>
           )}
-        </div>
-
-        <div className="space-y-2.5">
-          <input
-            type="text"
-            maxLength={80}
-            disabled={!sundayEditable}
-            value={g1}
-            onChange={(e) => setG1(e.target.value)}
-            placeholder={de ? '1. Hauptziel...' : '1. Primary goal...'}
-            className="min-h-[44px] w-full rounded-xl border border-white/[0.08] bg-[#111114] px-3.5 py-2 text-base text-[#f5f5f7] focus:border-white/30 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
-          />
-          <input
-            type="text"
-            maxLength={80}
-            disabled={!sundayEditable}
-            value={g2}
-            onChange={(e) => setG2(e.target.value)}
-            placeholder={de ? '2. Gewohnheits- oder Projektziel...' : '2. Secondary habit or project goal...'}
-            className="min-h-[44px] w-full rounded-xl border border-white/[0.08] bg-[#111114] px-3.5 py-2 text-base text-[#f5f5f7] focus:border-white/30 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
-          />
-          <input
-            type="text"
-            maxLength={80}
-            disabled={!sundayEditable}
-            value={g3}
-            onChange={(e) => setG3(e.target.value)}
-            placeholder={de ? '3. Gesundheits- oder Achtsamkeitsziel...' : '3. Health or mindfulness goal...'}
-            className="min-h-[44px] w-full rounded-xl border border-white/[0.08] bg-[#111114] px-3.5 py-2 text-base text-[#f5f5f7] focus:border-white/30 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
-          />
-        </div>
-
-        {sundayEditable ? (
-          <button
-            type="submit"
-            className="min-h-[44px] w-full rounded-full bg-[#f5f5f7] px-5 py-2.5 text-sm font-semibold text-[#111114] hover:bg-white"
-          >
-            {summary.alreadyReviewed ? (
-              de ? (
-                'Wochenziele aktualisieren'
-              ) : (
-                'Update Weekly Goals'
-              )
-            ) : (
-              <span className="inline-flex items-center justify-center gap-1.5">
-                <span>{de ? 'Wochenrückblick abschließen' : 'Complete Weekly Review'}</span>
-                <span className="opacity-85">
-                  (
-                  <RewardList
-                    iconClassName="h-3.5 w-3.5"
-                    items={[
-                      { kind: 'xp', value: '+35' },
-                      { kind: 'gold', value: '+25' },
-                    ]}
-                  />
-                  )
-                </span>
-              </span>
-            )}
-          </button>
-        ) : (
-          <div className="flex items-center gap-2 rounded-xl border border-white/[0.06] bg-[#111114] px-3.5 py-2.5 text-xs text-[#8e8e93]">
-            <Lock className="h-3.5 w-3.5 shrink-0" />
-            <span>
-              {de
-                ? 'Wochenziele können immer nur am Sonntag für die kommende Woche festgelegt werden.'
-                : 'Weekly goals can only be set or edited on Sundays for the upcoming week.'}
-            </span>
-          </div>
-        )}
-      </form>
+          {sundayEditable ? (
+            <button type="submit" className="mt-1 flex min-h-9 w-full flex-wrap items-center justify-center gap-2 rounded-lg bg-[#efdcad] px-3 text-xs font-bold text-[#241926] hover:bg-[#faeac4]">
+              {de ? 'Ziele speichern' : 'Save Goals'}
+              {!summary.alreadyReviewed && <RewardList iconClassName="h-3 w-3" items={[{ kind: 'xp', value: '+35' }, { kind: 'gold', value: '+25' }]} />}
+            </button>
+          ) : (
+            <p className="mt-1 flex items-center gap-1.5 px-1.5 text-[10px] text-[#c5b6d0]">
+              <Lock className="h-3 w-3" aria-hidden="true" />
+              {de ? 'Sonntags bearbeitbar' : 'Editable on Sundays'}
+            </p>
+          )}
+        </form>
+      </section>
     </div>
   );
 }

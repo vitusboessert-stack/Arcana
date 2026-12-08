@@ -385,8 +385,14 @@ export default function App() {
     const reduced =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const timer = window.setTimeout(finishSplash, reduced ? 650 : 2400);
-    return () => window.clearTimeout(timer);
+    const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const previousColor = themeColor?.content;
+    themeColor?.setAttribute('content', '#171325');
+    const timer = window.setTimeout(finishSplash, reduced ? 650 : 2850);
+    return () => {
+      window.clearTimeout(timer);
+      if (previousColor !== undefined) themeColor?.setAttribute('content', previousColor);
+    };
   }, [screen, save]);
 
   const lang = save?.language || 'en';
@@ -405,8 +411,8 @@ export default function App() {
   if (screen === 'splash' && save) {
     return (
       <button type="button" onClick={finishSplash} className="welcome-scene" aria-label={lang === 'de' ? 'Spiel öffnen' : 'Open game'}>
+        <span className="welcome-mark" aria-hidden="true" />
         <span className="welcome-title">
-          <span className="welcome-mark" aria-hidden="true" />
           <span>{lang === 'de' ? 'Willkommen zurück' : 'Welcome Back'}</span>
           <strong>{save.name}</strong>
         </span>
