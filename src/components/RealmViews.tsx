@@ -1,3 +1,7 @@
+import knightSeal from '../assets/scenes/class-knight.png';
+import healerSeal from '../assets/scenes/class-healer.png';
+import rogueSeal from '../assets/scenes/class-rogue.png';
+import bowmanSeal from '../assets/scenes/class-bowman.png';
 import specializationGem from '../assets/scenes/specialization-gem.png';
 import { RaidBossCard } from './RaidBossCard';
 import { sceneUrl, soundscapeCoverUrl } from './sceneArt';
@@ -604,10 +608,11 @@ const CLASS_SKILL_SCENES = {
 } as const;
 
 const CLASS_SPECIALIZATION_MARKS = {
-  Knight: 'shield',
-  Healer: 'crozier',
-  Rogue: 'dagger',
-  Bowman: 'longbow',
+  Knight: knightSeal,
+  Mage: specializationGem,
+  Healer: healerSeal,
+  Rogue: rogueSeal,
+  Bowman: bowmanSeal,
 } as const;
 
 const SPECIALIZATION_ATTRIBUTES = [
@@ -656,7 +661,7 @@ function SpecializationStats({ spec, de }: { spec: ClassSpecializationDef; de: b
 }
 
 const CLASS_SPEC_ICONS = {
-  Knight: ['shield', 'greataxe'],
+  Knight: ['paladinhelm', 'greataxe'],
   Mage: ['hourglass', 'flame'],
   Healer: ['orb', 'wardstaff'],
   Rogue: ['twinblades', 'crown'],
@@ -750,12 +755,10 @@ function SkillsSection({
       <section className="specialization-panel overflow-hidden rounded-[1.4rem] border border-white/10 p-3.5 sm:p-5" data-class={save.className.toLowerCase()}>
         <header className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-sm font-bold text-white sm:text-base">
-            {save.className === 'Mage'
-              ? <img src={specializationGem} alt="" className="pixel-svg h-6 w-6 shrink-0" />
-              : <GearIcon sprite={CLASS_SPECIALIZATION_MARKS[save.className]} className="h-6 w-6 shrink-0" />}
+            <img src={CLASS_SPECIALIZATION_MARKS[save.className]} alt="" className="specialization-class-seal pixel-svg h-8 w-8 shrink-0" />
             {de ? `${save.className}-Spezialisierung` : `${save.className} Specialization`}
           </h3>
-          <button type="button" onClick={onSwitch} className="flex min-h-8 items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 text-xs font-semibold text-[#ede6f5] hover:bg-white/10">
+          <button type="button" onClick={onSwitch} className="specialization-class-link flex min-h-8 items-center gap-1 px-2.5 text-xs font-semibold text-[#ede6f5]">
             {de ? 'Klassen ansehen' : 'View Classes'} <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </header>
@@ -778,7 +781,11 @@ function SkillsSection({
                   </span>
                   {active && <span className="specialization-check"><Check className="h-3.5 w-3.5" /></span>}
                 </span>
-                <span className="specialization-pedestal" aria-hidden="true" />
+                <span className="specialization-pedestal" aria-hidden="true">
+                  {crest === 'hourglass' || crest === 'flame'
+                    ? <span className={`specialization-crest specialization-crest--${crest} h-3 w-3`} />
+                    : <GearIcon sprite={crest} className="h-4 w-4" />}
+                </span>
                 <span className="specialization-name max-w-full break-words px-2 py-1 text-xs font-semibold text-[#eee6f5]">{de ? spec.nameDe : spec.nameEn}</span>
                 {active && <span className="sr-only">{de ? 'Aktiv' : 'Active'}</span>}
               </button>
@@ -787,9 +794,8 @@ function SkillsSection({
         </div>
 
         <div className="space-y-2 pt-3" aria-live="polite">
-          <p className="text-center text-xs text-[#c8bdd4]">{de ? preview.taglineDe : preview.taglineEn}</p>
-          <div className="specialization-divider" aria-hidden="true"><i /><span>◆</span><i /></div>
           <SpecializationStats spec={preview} de={de} />
+          <p className="text-center text-xs text-[#c8bdd4]">{de ? preview.taglineDe : preview.taglineEn}</p>
           <div className="flex justify-center">
             <button type="button" disabled={!specUnlocked || previewActive} onClick={() => onSelectSpec(preview.id)}
               className="min-h-9 rounded-full bg-[#f2ebf7] px-4 text-xs font-bold text-[#211927] hover:bg-white disabled:bg-white/10 disabled:text-[#c2b6ce]">

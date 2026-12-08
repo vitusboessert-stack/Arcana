@@ -875,23 +875,22 @@ export function WeeklyReviewSection({
     <div className="weekly-castle space-y-4 rounded-2xl border border-[#62496b]/50 p-2.5 sm:p-5">
       <section aria-label={de ? 'Wochenbilanz' : 'Weekly Summary'}>
         <div className="weekly-heraldry">
-          <span className="weekly-side-banner" aria-hidden="true"><span>✦</span></span>
+          <GearIcon sprite="crown" className="h-6 w-6 sm:h-8 sm:w-8" />
           <h2 className="weekly-heading">
-            <GearIcon sprite="crown" className="h-8 w-8 sm:h-10 sm:w-10" />
             <span>{de ? 'Wochenbilanz' : 'Weekly Summary'}</span>
-            <span className="font-mono-num text-xs font-medium text-[#ecd1a3]">{summary.weekKey}</span>
+            <span aria-hidden="true"> · </span>
+            <span className="font-mono-num font-medium text-[#ecd1a3]">{summary.weekKey}</span>
           </h2>
-          <span className="weekly-side-banner" aria-hidden="true"><span>✦</span></span>
         </div>
-        <dl className="mt-4 grid grid-cols-4 gap-1.5 sm:gap-3">
+        <dl className="relative -mt-2 mx-2 grid grid-cols-4 gap-1 sm:mx-5 sm:gap-3">
           {metrics.map((metric) => (
-            <div key={metric.id} className="weekly-pennant" style={{
+            <div key={metric.id} className="weekly-pennant" title={metric.label} style={{
               '--pennant-color': metric.color, '--pennant-cloth': metric.cloth,
             } as React.CSSProperties}>
               <span className="weekly-pennant-rod" aria-hidden="true" />
               <div className="weekly-pennant-cloth">
                 <img src={metric.icon} alt="" className="pixel-svg h-7 w-7 sm:h-9 sm:w-9" />
-                <dt className="text-center text-[10px] font-semibold leading-tight text-[#fcf0fd] sm:text-xs">{metric.label}</dt>
+                <dt className="sr-only">{metric.label}</dt>
                 <dd className="font-mono-num text-center text-sm font-bold text-white min-[375px]:text-lg sm:text-xl">{metric.value.toLocaleString()}</dd>
                 {metric.id === 'rate' && <span className="font-mono-num text-[10px] text-[#ffdfb4]">{summary.goodDone}/{summary.goodDue}</span>}
               </div>
@@ -924,11 +923,11 @@ export function WeeklyReviewSection({
         )}
       </section>
 
-      <details className="group rounded-xl border border-[#9573b5]/55 bg-[#21192eee] shadow-lg">
-        <summary className="flex cursor-pointer list-none items-center gap-3 p-3 [&::-webkit-details-marker]:hidden">
+      <details className="weekly-insight group mx-1 border border-[#9573b5]/55 bg-[#21192eee]">
+        <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-2 [&::-webkit-details-marker]:hidden">
           <MerlinAvatar speaking includeBackground={false} classNameWrapper="h-14 w-10 shrink-0" />
           <span className="min-w-0 flex-1">
-            <span className="block text-xs font-semibold text-[#d3b8f5]">{de ? 'Merlins Wochen-Analyse' : "Merlin's Weekly Insight"}</span>
+            <span className="block text-xs font-semibold text-[#d3b8f5]">{de ? 'Merlins Wochen-Analyse' : "Merlin's Insight"}</span>
             <span className="mt-1 block text-sm font-semibold text-white">{merlinInsight.headline}</span>
             {merlinInsight.hasData && merlinInsight.weakestDayName && (
               <span className="font-mono-num block text-xs text-[#eaca98]">{merlinInsight.weakestDayName} · {merlinInsight.weakestDayRate}%</span>
@@ -944,9 +943,9 @@ export function WeeklyReviewSection({
         <h3 id="weekly-goals-title" className="weekly-goals-heading relative z-10 mx-auto w-fit px-4 py-1 text-[13px] font-bold text-[#281b21]">
           {de ? 'Ziele für nächste Woche' : 'Next Week’s Goals'}
         </h3>
-        <form onSubmit={handleSubmit} className="weekly-goals-scroll -mt-1 px-5 pb-3 pt-3">
+        <form onSubmit={handleSubmit} className="weekly-goals-board -mt-2 px-3 pb-2.5 pt-4">
           {sundayEditable ? (
-            <ol className="divide-y divide-[#845235]/25">
+            <ol className="divide-y divide-[#9f77b1]/20">
               {goals.map((goal, index) => (
                 <li key={index} className="flex items-center gap-2 px-1.5">
                   <span className="weekly-goal-bullet" aria-hidden="true" />
@@ -958,22 +957,22 @@ export function WeeklyReviewSection({
                       const value = event.target.value;
                       setGoals((current) => current.map((entry, position) => position === index ? value : entry));
                     }}
-                    className="min-h-10 min-w-0 flex-1 bg-transparent px-1 text-[#31202a] placeholder:text-[#765642] focus-visible:outline focus-visible:outline-[#875835] sm:text-sm"
+                    className="min-h-10 min-w-0 flex-1 bg-transparent px-1 text-[#eee2f2] placeholder:text-[#a58cb2] focus-visible:outline focus-visible:outline-[#b48ed3] sm:text-sm"
                   />
                 </li>
               ))}
             </ol>
           ) : summary.currentGoals.length > 0 ? (
-            <ul className="divide-y divide-[#845235]/25">
+            <ul className="divide-y divide-[#9f77b1]/20">
               {summary.currentGoals.map((goal, index) => (
-                <li key={index} className="flex min-h-9 items-center gap-2 px-1.5 py-2 text-xs leading-snug text-[#31202a]">
+                <li key={index} className="flex min-h-8 items-center gap-2 px-1.5 py-1.5 text-xs leading-snug text-[#eee2f2]">
                   <span className="weekly-goal-bullet" aria-hidden="true" />
                   <span className="min-w-0 [overflow-wrap:anywhere]">{goal}</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="px-1.5 py-2 text-xs text-[#624335]">{de ? 'Noch keine Wochenziele eingetragen.' : 'No weekly goals set yet.'}</p>
+            <p className="px-1.5 py-2 text-xs text-[#c4b1ce]">{de ? 'Noch keine Wochenziele eingetragen.' : 'No weekly goals set yet.'}</p>
           )}
           {sundayEditable ? (
             <button type="submit" className="mt-1 flex min-h-9 w-full flex-wrap items-center justify-center gap-2 rounded-lg bg-[#f6dfa9] px-3 text-xs font-bold text-[#241926] hover:bg-[#faeac4]">
@@ -981,7 +980,7 @@ export function WeeklyReviewSection({
               {!summary.alreadyReviewed && <RewardList iconClassName="h-3 w-3" items={[{ kind: 'xp', value: '+35' }, { kind: 'gold', value: '+25' }]} />}
             </button>
           ) : (
-            <p className="mt-1 flex items-center gap-1.5 px-1.5 text-[10px] text-[#624335]">
+            <p className="mt-1 flex items-center gap-1.5 px-1.5 text-[10px] text-[#c4b1ce]">
               <Lock className="h-3 w-3" aria-hidden="true" />
               {de ? 'Sonntags bearbeitbar' : 'Editable on Sundays'}
             </p>
