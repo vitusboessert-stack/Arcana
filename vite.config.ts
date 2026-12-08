@@ -7,7 +7,13 @@ import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
-  const base = process.env.GITHUB_ACTIONS === 'true' ? '/App/' : '/';
+  const repository = process.env.GITHUB_REPOSITORY?.split('/')[1];
+  const projectPath =
+    process.env.GITHUB_ACTIONS === 'true' && repository && !repository.endsWith('.github.io')
+      ? repository
+      : '';
+  const pagesPath = (process.env.PAGES_BASE_PATH ?? projectPath).replace(/^\/+|\/+$/g, '');
+  const base = pagesPath ? `/${pagesPath}/` : '/';
 
   return {
     base,
@@ -65,7 +71,7 @@ export default defineConfig(() => {
         },
 
         workbox: {
-          globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+          globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,woff2}'],
           globIgnores: ['assets/aistudio/**'],
           cleanupOutdatedCaches: true,
         },
