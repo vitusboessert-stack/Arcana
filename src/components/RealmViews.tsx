@@ -5,6 +5,14 @@ import { NEW_SOUNDSCAPES } from '../engine/soundscapeTracks';
 import { useEffect, useRef, useState, type ChangeEvent, type PointerEvent, type TouchEvent } from 'react';
 import {
   Award,
+  BookOpen,
+  Coins,
+  Heart,
+  Shield,
+  ScrollText,
+  Target,
+  Wind,
+  Zap,
   BarChart3,
   CalendarCheck2,
   ChevronRight,
@@ -60,6 +68,7 @@ import {
   type AppLanguage,
   type AtmosphereOverride,
   type ClassSpecId,
+  type ClassSpecializationDef,
   type EquipSlot,
   type HeroSave,
   type HomeRoomId,
@@ -594,6 +603,58 @@ const CLASS_SKILL_SCENES = {
   Bowman: 'whispering-woods',
 } as const;
 
+const CLASS_SPECIALIZATION_MARKS = {
+  Knight: 'shield',
+  Healer: 'crozier',
+  Rogue: 'dagger',
+  Bowman: 'longbow',
+} as const;
+
+const SPECIALIZATION_ATTRIBUTES = [
+  ['str', Swords],
+  ['def', Shield],
+  ['int', BookOpen],
+  ['agi', Wind],
+] as const;
+
+const SPECIALIZATION_BONUSES = [
+  ['focusXpMult', 'Focus XP', 'Fokus-XP', Target, true],
+  ['questXpMult', 'Quest XP', 'Quest-XP', ScrollText, true],
+  ['focusGoldMult', 'Focus Gold', 'Fokus-Gold', Coins, true],
+  ['focusDmgMult', 'Focus DMG', 'Fokus-Schaden', Target, true],
+  ['bossDmgMult', 'Boss DMG', 'Boss-Schaden', Swords, true],
+  ['skillDmgMult', 'Skill DMG', 'Skill-Schaden', Sparkles, true],
+  ['bonusGoldPerQuest', 'Quest Gold', 'Quest-Gold', Coins, false],
+  ['rolloverBlock', 'Daily Block', 'Tageswechsel-Block', Shield, false],
+  ['cleanHealHp', 'Clean Day HP', 'HP an sauberen Tagen', Heart, false],
+  ['cleanHealMp', 'Clean Day MP', 'MP an sauberen Tagen', Zap, false],
+] as const;
+
+function SpecializationStats({ spec, de }: { spec: ClassSpecializationDef; de: boolean }) {
+  const values: { key: string; label: string; value: string; Icon: typeof Shield }[] = SPECIALIZATION_ATTRIBUTES.flatMap(([key, Icon]) => {
+    const value = spec.stats[key];
+    return value ? [{ key, label: key.toUpperCase(), value: `+${value}`, Icon }] : [];
+  });
+  for (const [key, en, localized, Icon, percent] of SPECIALIZATION_BONUSES) {
+    const bonus = spec[key];
+    if (bonus === undefined || bonus === (percent ? 1 : 0)) continue;
+    const value = percent ? `${Math.round((bonus - 1) * 100)}%` : String(bonus);
+    values.push({ key, label: de ? localized : en, value: `+${value}`, Icon });
+  }
+
+  return (
+    <dl className="specialization-stat-grid" style={{ '--spec-color': spec.accent } as React.CSSProperties}>
+      {values.map(({ key, label, value, Icon }) => (
+        <div key={key} className="specialization-stat">
+          <Icon aria-hidden="true" className="h-4 w-4 sm:h-5 sm:w-5" />
+          <dt>{label}</dt>
+          <dd className="font-mono-num">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 const CLASS_SPEC_ICONS = {
   Knight: ['shield', 'greataxe'],
   Mage: ['hourglass', 'flame'],
@@ -689,7 +750,9 @@ function SkillsSection({
       <section className="specialization-panel overflow-hidden rounded-[1.4rem] border border-white/10 p-3.5 sm:p-5" data-class={save.className.toLowerCase()}>
         <header className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-sm font-bold text-white sm:text-base">
-            <img src={specializationGem} alt="" className="pixel-svg h-6 w-6 shrink-0" />
+            {save.className === 'Mage'
+              ? <img src={specializationGem} alt="" className="pixel-svg h-6 w-6 shrink-0" />
+              : <GearIcon sprite={CLASS_SPECIALIZATION_MARKS[save.className]} className="h-6 w-6 shrink-0" />}
             {de ? `${save.className}-Spezialisierung` : `${save.className} Specialization`}
           </h3>
           <button type="button" onClick={onSwitch} className="flex min-h-8 items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 text-xs font-semibold text-[#ede6f5] hover:bg-white/10">
@@ -725,11 +788,8 @@ function SkillsSection({
 
         <div className="space-y-2 pt-3" aria-live="polite">
           <p className="text-center text-xs text-[#c8bdd4]">{de ? preview.taglineDe : preview.taglineEn}</p>
-          <ul className="flex flex-wrap justify-center gap-1.5">
-            {(de ? preview.perkSummaryDe : preview.perkSummaryEn).split(' · ').map((perk) => (
-              <li key={perk} className="font-mono-num rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-semibold text-[#f0e9fa]">{perk}</li>
-            ))}
-          </ul>
+          <div className="specialization-divider" aria-hidden="true"><i /><span>◆</span><i /></div>
+          <SpecializationStats spec={preview} de={de} />
           <div className="flex justify-center">
             <button type="button" disabled={!specUnlocked || previewActive} onClick={() => onSelectSpec(preview.id)}
               className="min-h-9 rounded-full bg-[#f2ebf7] px-4 text-xs font-bold text-[#211927] hover:bg-white disabled:bg-white/10 disabled:text-[#c2b6ce]">

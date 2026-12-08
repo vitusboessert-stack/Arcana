@@ -387,7 +387,7 @@ export default function App() {
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     const previousColor = themeColor?.content;
-    themeColor?.setAttribute('content', '#171325');
+    themeColor?.setAttribute('content', '#141726');
     const timer = window.setTimeout(finishSplash, reduced ? 650 : 2850);
     return () => {
       window.clearTimeout(timer);

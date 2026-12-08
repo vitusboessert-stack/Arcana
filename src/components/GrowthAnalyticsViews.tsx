@@ -43,7 +43,7 @@ import {
   isSunday,
   today,
 } from '../engine/game';
-import { MerlinAvatar } from './PixelSprite';
+import { GearIcon, MerlinAvatar } from './PixelSprite';
 import { buildHeroSpriteLayers } from '../sprites/heroSprite';
 import { mixHex } from '../sprites/PixelGrid';
 import { RewardIcon, RewardList, RewardValue } from './RewardIcons';
@@ -874,9 +874,15 @@ export function WeeklyReviewSection({
   return (
     <div className="weekly-castle space-y-4 rounded-2xl border border-[#62496b]/50 p-2.5 sm:p-5">
       <section aria-label={de ? 'Wochenbilanz' : 'Weekly Summary'}>
-        <h2 className="weekly-heading mx-auto w-fit px-4 py-2 text-center text-xs font-bold text-[#f5e9f4] sm:text-sm">
-          {de ? 'Wochenbilanz' : 'Weekly Summary'} · {summary.weekKey}
-        </h2>
+        <div className="weekly-heraldry">
+          <span className="weekly-side-banner" aria-hidden="true"><span>✦</span></span>
+          <h2 className="weekly-heading">
+            <GearIcon sprite="crown" className="h-8 w-8 sm:h-10 sm:w-10" />
+            <span>{de ? 'Wochenbilanz' : 'Weekly Summary'}</span>
+            <span className="font-mono-num text-xs font-medium text-[#ecd1a3]">{summary.weekKey}</span>
+          </h2>
+          <span className="weekly-side-banner" aria-hidden="true"><span>✦</span></span>
+        </div>
         <dl className="mt-4 grid grid-cols-4 gap-1.5 sm:gap-3">
           {metrics.map((metric) => (
             <div key={metric.id} className="weekly-pennant" style={{
@@ -938,9 +944,9 @@ export function WeeklyReviewSection({
         <h3 id="weekly-goals-title" className="weekly-goals-heading relative z-10 mx-auto w-fit px-4 py-1 text-[13px] font-bold text-[#281b21]">
           {de ? 'Ziele für nächste Woche' : 'Next Week’s Goals'}
         </h3>
-        <form onSubmit={handleSubmit} className="-mt-1 overflow-hidden rounded-xl border border-[#6e5779]/45 bg-[#1a1522]/95 px-2.5 pb-2 pt-2">
+        <form onSubmit={handleSubmit} className="weekly-goals-scroll -mt-1 px-5 pb-3 pt-3">
           {sundayEditable ? (
-            <ol className="divide-y divide-white/[0.07]">
+            <ol className="divide-y divide-[#845235]/25">
               {goals.map((goal, index) => (
                 <li key={index} className="flex items-center gap-2 px-1.5">
                   <span className="weekly-goal-bullet" aria-hidden="true" />
@@ -952,30 +958,30 @@ export function WeeklyReviewSection({
                       const value = event.target.value;
                       setGoals((current) => current.map((entry, position) => position === index ? value : entry));
                     }}
-                    className="min-h-10 min-w-0 flex-1 bg-transparent px-1 text-[#f5f5f7] placeholder:text-[#92849f] focus-visible:outline focus-visible:outline-[#b88de1] sm:text-sm"
+                    className="min-h-10 min-w-0 flex-1 bg-transparent px-1 text-[#31202a] placeholder:text-[#765642] focus-visible:outline focus-visible:outline-[#875835] sm:text-sm"
                   />
                 </li>
               ))}
             </ol>
           ) : summary.currentGoals.length > 0 ? (
-            <ul className="divide-y divide-white/[0.07]">
+            <ul className="divide-y divide-[#845235]/25">
               {summary.currentGoals.map((goal, index) => (
-                <li key={index} className="flex min-h-9 items-center gap-2 px-1.5 py-2 text-xs leading-snug text-[#efe7f2]">
+                <li key={index} className="flex min-h-9 items-center gap-2 px-1.5 py-2 text-xs leading-snug text-[#31202a]">
                   <span className="weekly-goal-bullet" aria-hidden="true" />
-                  <span className="min-w-0 break-words">{goal}</span>
+                  <span className="min-w-0 [overflow-wrap:anywhere]">{goal}</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="px-1.5 py-2 text-xs text-[#b8a9c2]">{de ? 'Noch keine Wochenziele eingetragen.' : 'No weekly goals set yet.'}</p>
+            <p className="px-1.5 py-2 text-xs text-[#624335]">{de ? 'Noch keine Wochenziele eingetragen.' : 'No weekly goals set yet.'}</p>
           )}
           {sundayEditable ? (
-            <button type="submit" className="mt-1 flex min-h-9 w-full flex-wrap items-center justify-center gap-2 rounded-lg bg-[#efdcad] px-3 text-xs font-bold text-[#241926] hover:bg-[#faeac4]">
+            <button type="submit" className="mt-1 flex min-h-9 w-full flex-wrap items-center justify-center gap-2 rounded-lg bg-[#f6dfa9] px-3 text-xs font-bold text-[#241926] hover:bg-[#faeac4]">
               {de ? 'Ziele speichern' : 'Save Goals'}
               {!summary.alreadyReviewed && <RewardList iconClassName="h-3 w-3" items={[{ kind: 'xp', value: '+35' }, { kind: 'gold', value: '+25' }]} />}
             </button>
           ) : (
-            <p className="mt-1 flex items-center gap-1.5 px-1.5 text-[10px] text-[#c5b6d0]">
+            <p className="mt-1 flex items-center gap-1.5 px-1.5 text-[10px] text-[#624335]">
               <Lock className="h-3 w-3" aria-hidden="true" />
               {de ? 'Sonntags bearbeitbar' : 'Editable on Sundays'}
             </p>

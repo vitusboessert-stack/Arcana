@@ -450,7 +450,7 @@
 
 html:has(.welcome-scene),
 body:has(.welcome-scene) {
-  background: #171325;
+  background: #141726;
 }
 .welcome-scene {
   position: fixed;
@@ -465,7 +465,7 @@ body:has(.welcome-scene) {
   padding: max(1.5rem, env(safe-area-inset-top)) 1.5rem max(1.5rem, env(safe-area-inset-bottom));
   text-align: center;
   color: #ffe3b9;
-  background: #171325;
+  background: #141726;
   isolation: isolate;
 }
 /* Blend the artwork into the canvas color before standalone Safari's home-indicator area. */
@@ -474,7 +474,7 @@ body:has(.welcome-scene) {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, #15112122 0%, transparent 65%, #171325 92%, #171325),
+  background: linear-gradient(180deg, #15112122 0%, transparent 65%, #141726 92%, #141726),
     url('./assets/scenes/welcome.webp') center / cover no-repeat;
   pointer-events: none;
 }
@@ -482,18 +482,18 @@ body:has(.welcome-scene) {
   display: grid;
   justify-items: center;
   overflow-wrap: anywhere;
-  font: clamp(1.7rem, 6vw, 3.4rem)/1.07 Georgia, serif;
+  font: 600 clamp(1.8rem, 6.4vw, 3.65rem)/1.08 Georgia, serif;
   text-shadow: 0 3px 20px #120b21;
   animation: welcome-appear 470ms 680ms both;
 }
 .welcome-mark {
   width: clamp(4rem, 11vw, 6.25rem);
   aspect-ratio: 38 / 32;
-  margin-bottom: .6rem;
+  margin-bottom: clamp(.85rem, 3.8vh, 2.4rem);
   animation: welcome-appear 430ms 100ms both;
   background: url('./assets/scenes/welcome-mark.png') center / contain no-repeat;
   image-rendering: pixelated;
-  filter: drop-shadow(0 0 16px #faad9f37);
+  filter: none;
 }
 .welcome-star {
   display: flex;
@@ -604,10 +604,52 @@ body:has(.welcome-scene) {
   background: linear-gradient(#1710210a,#17102180), url('./assets/scenes/weekly-masonry.webp') center top / min(100%, 30rem) auto repeat #2a2032;
   image-rendering: pixelated;
 }
+.weekly-heraldry {
+  display: grid;
+  grid-template-columns: minmax(1.5rem, 1fr) minmax(11rem, 4fr) minmax(1.5rem, 1fr);
+  align-items: start;
+  gap: .45rem;
+}
 .weekly-heading {
-  background: #1c1825;
-  box-shadow: inset 0 0 0 1px #745c75, 0 3px #201526;
-  border-inline: 3px solid #55405e;
+  --crest: polygon(0 18%,24% 18%,24% 14%,35% 14%,35% 8%,45% 8%,45% 3%,50% 0,55% 3%,55% 8%,65% 8%,65% 14%,76% 14%,76% 18%,100% 18%,100% 73%,90% 73%,90% 79%,78% 79%,78% 85%,64% 85%,64% 92%,50% 100%,36% 92%,36% 85%,22% 85%,22% 79%,10% 79%,10% 73%,0 73%);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  padding: .8rem .35rem 1.65rem;
+  background: #bb8853;
+  color: #fff1e0;
+  clip-path: var(--crest);
+  font-size: .9rem;
+  line-height: 1.3;
+}
+.weekly-heading::before {
+  content: '';
+  position: absolute;
+  inset: 3px 4px 4px;
+  z-index: -1;
+  clip-path: var(--crest);
+  background: linear-gradient(110deg,#3b264e,#563363 61%,#332241);
+}
+.weekly-side-banner {
+  position: relative;
+  display: grid;
+  min-height: 4.4rem;
+  max-width: 3.4rem;
+  width: 100%;
+  margin: 1rem auto 0;
+  border-top: 4px solid #d6a165;
+  padding: 2px;
+  background: #b38051;
+  clip-path: polygon(0 0,100% 0,100% 70%,50% 100%,0 70%);
+}
+.weekly-side-banner span {
+  display: grid;
+  place-items: start center;
+  padding-top: .65rem;
+  background: #4a2d59;
+  color: #efbf7c;
+  clip-path: inherit;
 }
 .weekly-pennant {
   position: relative;
@@ -678,4 +720,67 @@ body:has(.welcome-scene) {
   flex: none;
   border-radius: 2px;
   background: #8e73a2;
+}
+
+.specialization-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  color: #ba8ddc;
+  font-size: .6rem;
+}
+.specialization-divider i {
+  width: 27%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #9d71ba);
+}
+.specialization-divider i:last-child { transform: scaleX(-1); }
+.specialization-stat-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: .55rem .1rem;
+  border: 1px solid color-mix(in srgb, var(--spec-color) 60%, #382a43);
+  border-radius: .65rem;
+  background: #1b1424;
+  box-shadow: inset 0 0 0 2px #302137;
+}
+.specialization-stat {
+  flex: 1 1 16%;
+  min-width: 48px;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: .12rem;
+  padding: .15rem .2rem;
+  color: #f1e7f8;
+  text-align: center;
+}
+.specialization-stat + .specialization-stat { box-shadow: -1px 0 #5c426b; }
+.specialization-stat svg { color: var(--spec-color); }
+.specialization-stat dt { font-size: .64rem; line-height: 1.2; overflow-wrap: anywhere; }
+.specialization-stat dd { grid-row: 2; font-size: .9rem; font-weight: 750; }
+.weekly-goals-scroll {
+  position: relative;
+  isolation: isolate;
+  border-block: 2px solid #9a6a4b;
+  background: linear-gradient(90deg,#ca976e,#f0cf9f 12%,#f2d2a4 84%,#bd8a61);
+  box-shadow: inset 0 2px #fae1af, inset 0 -3px #a87450, 0 4px #18101e;
+}
+.weekly-goals-scroll::before,
+.weekly-goals-scroll::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -5px auto -5px 1px;
+  width: 10px;
+  border: 1px solid #865c45;
+  border-radius: 35% 35% 30% 30% / 5% 5% 5% 5%;
+  background: linear-gradient(90deg, #986748,#ead0a1 32%,#c09167 63%,#865c45);
+}
+.weekly-goals-scroll::after { left: auto; right: 1px; transform: scaleX(-1); }
+.weekly-goals-scroll .weekly-goal-bullet {
+  box-shadow: inset 0 0 0 1px #845235;
+  background: #b8918a;
 }
