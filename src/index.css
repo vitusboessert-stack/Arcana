@@ -448,17 +448,24 @@
   border-radius: 999px;
 }
 
+html:has(.welcome-scene),
+body:has(.welcome-scene),
 .welcome-scene {
+  background: linear-gradient(#15112122, #17102333), url('./assets/scenes/welcome.webp') center / cover no-repeat #171325;
+}
+.welcome-scene {
+  position: fixed;
+  inset: 0;
   display: grid;
   width: 100%;
-  min-height: 100dvh;
+  min-height: 100vh;
+  min-height: 100lvh;
   place-content: center;
   justify-items: center;
-  gap: 1.1rem;
-  padding: 1.5rem;
+  gap: .9rem;
+  padding: max(1.5rem, env(safe-area-inset-top)) 1.5rem max(1.5rem, env(safe-area-inset-bottom));
   text-align: center;
   color: #ffe3b9;
-  background: linear-gradient(#1511212a, #17102355), url('./assets/scenes/welcome.webp') center / cover, #171325;
 }
 .welcome-title {
   display: grid;
@@ -468,7 +475,15 @@
   text-shadow: 0 3px 20px #120b21;
   animation: welcome-appear 600ms 350ms both;
 }
-.welcome-title img { width: 4rem; margin-bottom: 1.25rem; }
+.welcome-mark {
+  width: clamp(4rem, 11vw, 6.25rem);
+  aspect-ratio: 38 / 32;
+  margin-bottom: 1.5rem;
+  opacity: .8;
+  background: url('./assets/scenes/welcome-mark.png') center / contain no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 16px #faad9f37);
+}
 .welcome-star {
   display: flex;
   width: min(60vw, 12rem);
@@ -477,7 +492,13 @@
   font-size: 1.6rem;
   animation: welcome-appear 500ms 1300ms both;
 }
-.welcome-star i { flex: 1; height: 1px; background: #e7cabb99; }
+.welcome-star i { flex: 1; height: 2px; background: #e7cabb77; }
+.welcome-star b {
+  width: 17px;
+  height: 21px;
+  background: #ecd2b2;
+  clip-path: polygon(42% 0,58% 0,58% 19%,70% 19%,70% 35%,100% 35%,100% 58%,70% 58%,70% 74%,58% 74%,58% 100%,42% 100%,42% 74%,30% 74%,30% 58%,0 58%,0 35%,30% 35%,30% 19%,42% 19%);
+}
 @keyframes welcome-appear {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
@@ -487,38 +508,8 @@
 }
 
 .market-stone-wall {
-  background:
-    radial-gradient(ellipse at 50% 30%, #6f4a8499, #241c3299 60%, #16121f),
-    linear-gradient(90deg, #211827 2px, transparent 2px) 0 0 / 46px 24px,
-    linear-gradient(#211827 2px, #4a3858 2px, #403049 22px, #33253e 22px) 0 0 / 46px 24px;
-}
-.market-arch {
-  position: absolute;
-  bottom: 1.1rem;
-  display: flex;
-  width: min(27%, 10rem);
-  height: 7rem;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 8%;
-  overflow: hidden;
-  border: .42rem solid #574365;
-  border-radius: 48% 48% 0 0;
-  background: linear-gradient(transparent 71%, #483139 72% 75%, transparent 76%), radial-gradient(ellipse at 50% 80%, #593348, #191322 77%);
-  box-shadow: inset 0 0 16px #100a19, 0 0 0 2px #241a2d;
-}
-.market-arch i {
-  width: 15%;
-  height: 24%;
-  margin-bottom: 35%;
-  border-radius: 20% 20% 12% 12%;
-  background: linear-gradient(90deg, #60367c, #be97f0 35%, #80549d 50%, #513163);
-  box-shadow: 0 -7px 0 -3px #8f6ba8;
-}
-.market-arch i:nth-child(even) {
-  height: 18%;
-  background: linear-gradient(90deg, #754627, #f8c46f 35%, #b37341 50%, #784927);
-  box-shadow: 0 -7px 0 -3px #dca266;
+  background: url('./assets/scenes/market-potion-wall.webp') center bottom / 100% 100% no-repeat #261c31;
+  image-rendering: pixelated;
 }
 .market-counter {
   border-top: 4px solid #251621;
@@ -527,24 +518,14 @@
 }
 
 .specialization-panel {
-  background: radial-gradient(ellipse at 50% 30%, #2c2240, transparent 72%), #141019;
+  background: linear-gradient(#160f1bcc,#160f1b55), url('./assets/scenes/castle-review-wall.webp') center / 100% auto #141019;
+  image-rendering: pixelated;
+  border-color: #644778;
+  box-shadow: inset 0 0 0 2px #1e132e;
 }
-.specialization-gallery { position: relative; }
-.specialization-gallery::before,
-.specialization-gallery::after {
-  content: '';
-  position: absolute;
-  top: 24px;
-  bottom: 20px;
-  width: 23%;
-  border: 8px solid #3b2c46;
-  border-bottom-width: 13px;
-  border-radius: 65% 65% 0 0;
-  background: radial-gradient(ellipse at 50% 88%, #df8c4c57, transparent 55%);
-  box-shadow: inset 0 0 0 2px #19131f, 0 4px 0 #211729;
+.specialization-gallery {
+  background: url('./assets/scenes/specialization-crypt.webp') center top / 100% 100% no-repeat;
 }
-.specialization-gallery::before { left: 0; }
-.specialization-gallery::after { right: 0; }
 .specialization-hanger {
   position: relative;
   display: block;
@@ -562,12 +543,11 @@
   inset: 0 -7% auto;
   height: 7px;
   border: 1px solid #825329;
-  border-radius: 2px;
-  background: linear-gradient(#e9aa62, #a16034 65%, #5f372c);
+  background: linear-gradient(#f4bf74 0 33%, #bf803a 33% 72%, #71462c 72%);
   box-shadow: 0 2px 0 #23151b;
 }
 .specialization-banner {
-  --pennant: polygon(0 0, 100% 0, 100% 73%, 50% 100%, 0 73%);
+  --pennant: polygon(0 0,100% 0,100% 72%,90% 72%,90% 80%,80% 80%,80% 86%,69% 86%,69% 93%,57% 93%,57% 100%,43% 100%,43% 93%,31% 93%,31% 86%,20% 86%,20% 80%,10% 80%,10% 72%,0 72%);
   position: absolute;
   isolation: isolate;
   inset: 5px 0 0;
@@ -584,7 +564,7 @@
   z-index: -1;
   clip-path: var(--pennant);
   background: repeating-linear-gradient(45deg, transparent 0 9px, #ffffff08 9px 11px),
-    linear-gradient(155deg, color-mix(in srgb, var(--spec-color) 45%, #160e1c), #17101e);
+    linear-gradient(180deg, color-mix(in srgb, var(--spec-color) 47%, #160e1c) 0 12%, color-mix(in srgb, var(--spec-color) 29%, #160e1c) 12% 85%, #17101e 85%);
 }
 .specialization-panel[data-class='knight'] .specialization-banner { --pennant: polygon(0 0,100% 0,100% 83%,80% 92%,50% 100%,20% 92%,0 83%); }
 .specialization-panel[data-class='healer'] .specialization-banner { --pennant: polygon(0 0,100% 0,100% 80%,76% 100%,50% 94%,24% 100%,0 80%); }
@@ -608,3 +588,61 @@
   outline: 1px solid currentColor;
   outline-offset: -6px;
 }
+
+.weekly-castle {
+  background: linear-gradient(#17102113,#17102188), url('./assets/scenes/castle-review-wall.webp') center top / 100% auto repeat-y #2a2032;
+  image-rendering: pixelated;
+}
+.weekly-heading {
+  background: #1c1825;
+  box-shadow: inset 0 0 0 1px #745c75, 0 3px #201526;
+  border-inline: 3px solid #55405e;
+}
+.weekly-pennant {
+  position: relative;
+  min-width: 0;
+  padding-inline: 2px;
+  filter: drop-shadow(0 3px 1px #150e1c);
+}
+.weekly-pennant-rod {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 6px;
+  background: linear-gradient(#ffdb92 0 34%,#b47a3f 34% 72%,#643820 72%);
+  border-inline: 3px solid #e1a961;
+}
+.weekly-pennant-cloth {
+  --pennant: polygon(0 0,100% 0,100% 77%,90% 77%,90% 84%,80% 84%,80% 89%,68% 89%,68% 95%,56% 95%,56% 100%,44% 100%,44% 95%,32% 95%,32% 89%,20% 89%,20% 84%,10% 84%,10% 77%,0 77%);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 9.25rem;
+  flex-direction: column;
+  align-items: center;
+  gap: .2rem;
+  padding: .8rem 2px 1.8rem;
+  clip-path: var(--pennant);
+  background: var(--pennant-color);
+}
+.weekly-pennant-cloth::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 3px 3px 4px;
+  background: linear-gradient(90deg,#ffffff15 0 12%,transparent 12% 88%,#00000022 88%),var(--pennant-cloth);
+  clip-path: var(--pennant);
+}
+.weekly-goals-heading {
+  background: linear-gradient(#dca96a 0 12%,#f0cf93 12% 86%,#d19d62 86%);
+  box-shadow: inset 0 0 0 2px #ad794c;
+  text-align: center;
+}
+
+.specialization-crest {
+  background: currentColor;
+  mask: var(--crest) center / contain no-repeat;
+  -webkit-mask: var(--crest) center / contain no-repeat;
+}
+.specialization-crest--hourglass { --crest: url('./assets/scenes/crest-hourglass.png'); }
+.specialization-crest--flame { --crest: url('./assets/scenes/crest-flame.png'); }

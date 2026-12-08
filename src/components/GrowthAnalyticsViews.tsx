@@ -3,6 +3,7 @@ import {
   Award,
   BookOpen,
   Check,
+  ChevronRight,
   Coins,
   Crown,
   Dumbbell,
@@ -38,7 +39,7 @@ import {
   isSunday,
   today,
 } from '../engine/game';
-import { MerlinAvatar } from './PixelSprite';
+import { GearIcon, MerlinAvatar } from './PixelSprite';
 import { buildHeroSpriteLayers } from '../sprites/heroSprite';
 import { mixHex } from '../sprites/PixelGrid';
 import { RewardIcon, RewardList, RewardValue } from './RewardIcons';
@@ -861,86 +862,42 @@ export function WeeklyReviewSection({
     onSaveReview([g1, g2, g3]);
   };
 
-  return (
-    <div className="space-y-4">
-      {/* Merlin's Data-Driven Weekly Insight */}
-      <div className="flex items-start gap-3.5 rounded-2xl border border-[#9b7bf0]/30 bg-[#1a1822] p-4 sm:p-5">
-        <div className="grid h-16 w-12 shrink-0 place-items-center rounded-xl border border-white/[0.08] bg-[#111114] p-1">
-          <MerlinAvatar speaking includeBackground={false} classNameWrapper="h-14 w-10" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <p className="text-xs font-semibold text-[#c4b5fd]">
-              {de ? 'Merlins Wochen-Analyse' : "Merlin's Weekly Insight"}
-            </p>
-            {merlinInsight.hasData && merlinInsight.weakestDayName && (
-              <span className="font-mono-num text-[11px] font-semibold text-[#eab949]">
-                {merlinInsight.weakestDayName} · {merlinInsight.weakestDayRate}%
-              </span>
-            )}
-          </div>
-          <p className="mt-1 text-sm font-semibold text-[#f5f5f7]">{merlinInsight.headline}</p>
-          <p className="mt-1 text-xs leading-relaxed text-[#d4d4d8]">{merlinInsight.analysis}</p>
-          <p className="mt-2 border-t border-white/[0.07] pt-2 text-xs leading-relaxed text-[#a1a1aa]">
-            {merlinInsight.actionTip}
-          </p>
-        </div>
-      </div>
-      <div className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <p className="text-xs font-medium text-[#8e8e93]">
-              {de ? `Sonntags-Rückblick · ${summary.weekKey}` : `Sunday Reflection · ${summary.weekKey}`}
-            </p>
-            <h2 className="text-xl font-bold text-[#f5f5f7]">
-              {de ? 'Wochenrückblick' : 'Weekly Review'}
-            </h2>
-          </div>
-          {summary.alreadyReviewed && (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#30d158]">
-              <Award className="h-4 w-4" />
-              {de ? 'Diese Woche bewertet' : 'Reviewed This Week'}
-            </span>
-          )}
-        </div>
+  const metrics = [
+    { id: 'quests', label: de ? 'Quests erledigt' : 'Quests Done', value: summary.questsDone, color: '#b188e8', cloth: '#412863' },
+    { id: 'rate', label: de ? 'Erfolgsquote' : 'Success Rate', value: `${summary.successRate}%`, color: '#ffc876', cloth: '#68401f' },
+    { id: 'hp', label: de ? 'HP verloren' : 'HP Lost', value: summary.hpLost, color: '#f88380', cloth: '#631f35' },
+    { id: 'boss', label: de ? 'Boss-Schaden' : 'Boss DMG', value: summary.bossDmg, color: '#91a5ff', cloth: '#293567' },
+  ] as const;
 
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-xl bg-[#202024] p-3">
-            <p className="text-[11px] text-[#8e8e93]">{de ? 'Quests erledigt' : 'Quests Done'}</p>
-            <p className="font-mono-num mt-1 text-xl font-bold text-[#eab949]">{summary.questsDone}</p>
-          </div>
-          <div className="rounded-xl bg-[#202024] p-3">
-            <p className="text-[11px] text-[#8e8e93]">{de ? 'Erfolgsquote' : 'Success Rate'}</p>
-            <p
-              className="font-mono-num mt-1 text-xl font-bold"
-              style={{
-                color:
-                  summary.successRate >= 75
-                    ? '#30d158'
-                    : summary.successRate >= 45
-                      ? '#eab949'
-                      : '#ff453a',
-              }}
-            >
-              {summary.successRate}%
-            </p>
-            <p className="font-mono-num mt-0.5 text-[10px] text-[#71717a]">
-              {de
-                ? `${summary.goodDone}/${summary.goodDue} Gut · ${summary.badSlips} Schlecht`
-                : `${summary.goodDone}/${summary.goodDue} Good · ${summary.badSlips} Bad`}
-            </p>
-          </div>
-          <div className="rounded-xl bg-[#202024] p-3">
-            <p className="text-[11px] text-[#8e8e93]">{de ? 'HP verloren' : 'HP Lost'}</p>
-            <p className="font-mono-num mt-1 text-xl font-bold text-[#ff453a]">{summary.hpLost}</p>
-          </div>
-          <div className="rounded-xl bg-[#202024] p-3">
-            <p className="text-[11px] text-[#8e8e93]">{de ? 'Boss-Schaden' : 'Boss DMG'}</p>
-            <p className="font-mono-num mt-1 text-xl font-bold text-[#fb923c]">
-              <RewardValue kind="dmg" value={summary.bossDmg} iconClassName="h-4 w-4" />
-            </p>
-          </div>
-        </div>
+  return (
+    <div className="weekly-castle space-y-4 rounded-2xl border border-[#62496b]/50 p-2.5 sm:p-5">
+      <section aria-label={de ? 'Wochenbilanz' : 'Weekly Summary'}>
+        <h2 className="weekly-heading mx-auto w-fit px-4 py-2 text-center text-xs font-bold text-[#f5e9f4] sm:text-sm">
+          {de ? 'Wochenbilanz' : 'Weekly Summary'} · {summary.weekKey}
+        </h2>
+        <dl className="mt-4 grid grid-cols-4 gap-1.5 sm:gap-3">
+          {metrics.map((metric) => (
+            <div key={metric.id} className="weekly-pennant" style={{
+              '--pennant-color': metric.color, '--pennant-cloth': metric.cloth,
+            } as React.CSSProperties}>
+              <span className="weekly-pennant-rod" aria-hidden="true" />
+              <div className="weekly-pennant-cloth">
+                {metric.id === 'quests' ? <GearIcon sprite="sword" className="h-7 w-7 sm:h-9 sm:w-9" />
+                  : metric.id === 'rate' ? <Trophy aria-hidden="true" className="h-6 w-6 text-[#ffe0a2]" fill="currentColor" fillOpacity={0.35} />
+                  : <RewardIcon kind={metric.id === 'hp' ? 'hp' : 'dmg'} className="h-7 w-7 sm:h-9 sm:w-9" />}
+                <dt className="text-center text-[10px] font-semibold leading-tight text-[#fcf0fd] sm:text-xs">{metric.label}</dt>
+                <dd className="font-mono-num text-center text-sm font-bold text-white min-[375px]:text-lg sm:text-xl">{metric.value.toLocaleString()}</dd>
+                {metric.id === 'rate' && <span className="font-mono-num text-[10px] text-[#ffdfb4]">{summary.goodDone}/{summary.goodDue}</span>}
+              </div>
+            </div>
+          ))}
+        </dl>
+        {summary.alreadyReviewed && (
+          <span className="mt-3 inline-flex items-center gap-1 rounded bg-[#181421] px-2 py-1 text-xs font-semibold text-[#9ce7b0]">
+            <Award className="h-4 w-4" />
+            {de ? 'Diese Woche bewertet' : 'Reviewed This Week'}
+          </span>
+        )}
 
         {summary.bossNeedsEvaluation && (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#fb923c]/30 bg-[#231d19] p-3.5">
@@ -959,14 +916,30 @@ export function WeeklyReviewSection({
             </button>
           </div>
         )}
-      </div>
+      </section>
+
+      <details className="group rounded-xl border border-[#9573b5]/55 bg-[#21192eee] shadow-lg">
+        <summary className="flex cursor-pointer list-none items-center gap-3 p-3 [&::-webkit-details-marker]:hidden">
+          <MerlinAvatar speaking includeBackground={false} classNameWrapper="h-14 w-10 shrink-0" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-xs font-semibold text-[#d3b8f5]">{de ? 'Merlins Wochen-Analyse' : "Merlin's Weekly Insight"}</span>
+            <span className="mt-1 block text-sm font-semibold text-white">{merlinInsight.headline}</span>
+            {merlinInsight.hasData && merlinInsight.weakestDayName && (
+              <span className="font-mono-num block text-xs text-[#eaca98]">{merlinInsight.weakestDayName} · {merlinInsight.weakestDayRate}%</span>
+            )}
+          </span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-[#d3b8f5] transition-transform group-open:rotate-90" aria-hidden="true" />
+        </summary>
+        <p className="border-t border-white/10 px-4 pt-3 text-xs leading-relaxed text-[#e0d7e8]">{merlinInsight.analysis}</p>
+        <p className="px-4 pb-4 pt-2 text-xs leading-relaxed text-[#c5b7d0]">{merlinInsight.actionTip}</p>
+      </details>
 
       {/* Top 3 Next-Week Goals (Editable strictly on Sundays) */}
       <form onSubmit={handleSubmit} className="space-y-3.5 rounded-2xl border border-white/[0.07] bg-[#18181b] p-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h3 className="text-base font-semibold text-[#f5f5f7]">
-              {de ? 'Top 3 Ziele für die nächste Woche' : 'Top 3 Goals for Next Week'}
+            <h3 className="weekly-goals-heading mb-2 px-4 py-2 text-sm font-bold text-[#281b21]">
+              {de ? 'Ziele für nächste Woche' : "Next Week’s Goals"}
             </h3>
             <p className="mt-0.5 flex flex-wrap items-center gap-1 text-xs text-[#8e8e93]">
               {sundayEditable ? (

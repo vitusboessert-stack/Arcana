@@ -406,11 +406,11 @@ export default function App() {
     return (
       <button type="button" onClick={finishSplash} className="welcome-scene" aria-label={lang === 'de' ? 'Spiel öffnen' : 'Open game'}>
         <span className="welcome-title">
-          <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" />
+          <span className="welcome-mark" aria-hidden="true" />
           <span>{lang === 'de' ? 'Willkommen zurück' : 'Welcome Back'}</span>
           <strong>{save.name}</strong>
         </span>
-        <span className="welcome-star" aria-hidden="true"><i />✦<i /></span>
+        <span className="welcome-star" aria-hidden="true"><i /><b /><i /></span>
       </button>
     );
   }

@@ -8,27 +8,21 @@ import {
   CalendarCheck2,
   ChevronRight,
   Check,
-  Crosshair,
   Crown,
   Dumbbell,
   Flame,
-  Eye,
   GitBranch,
   Globe,
   Home,
-  Hourglass,
   Lock,
   Map as MapIcon,
-  HeartPulse,
   Package,
   Paintbrush,
   Pause,
   PawPrint,
   Pencil,
   Play,
-  Search,
   Settings,
-  Shield,
   ShieldAlert,
   SkipBack,
   SkipForward,
@@ -37,7 +31,6 @@ import {
   Store,
   Swords,
   Tag,
-  Trees,
   Trophy,
   Volume2,
   VolumeX,
@@ -283,6 +276,7 @@ export function RealmViews(props: RealmViewsProps) {
               costumeMode={save.costumeMode}
               activeCosmetics={save.activeCosmetics}
               activePet={null}
+              plainPortrait
               classNameWrapper="h-11 w-11 shrink-0 rounded-xl border border-white/[0.1]"
             />
             <div className="min-w-0">
@@ -599,12 +593,20 @@ const CLASS_SKILL_SCENES = {
   Bowman: 'whispering-woods',
 } as const;
 
+const CLASS_CRESTS = {
+  Knight: 'helm',
+  Mage: 'witchhat',
+  Healer: 'crozier',
+  Rogue: 'hood',
+  Bowman: 'rangerhat',
+} as const;
+
 const CLASS_SPEC_ICONS = {
-  Knight: [Shield, Swords],
-  Mage: [Hourglass, Flame],
-  Healer: [Eye, HeartPulse],
-  Rogue: [Swords, Crown],
-  Bowman: [Crosshair, Trees],
+  Knight: ['shield', 'greataxe'],
+  Mage: ['hourglass', 'flame'],
+  Healer: ['orb', 'wardstaff'],
+  Rogue: ['twinblades', 'crown'],
+  Bowman: ['longbow', 'shortbow'],
 } as const;
 
 function SkillsSection({
@@ -694,7 +696,7 @@ function SkillsSection({
       <section className="specialization-panel overflow-hidden rounded-[1.4rem] border border-white/10 p-3.5 sm:p-5" data-class={save.className.toLowerCase()}>
         <header className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-sm font-bold text-white sm:text-base">
-            <span style={{ color: CLASS_COLORS[save.className] }} aria-hidden="true">{CLASS_GLYPHS[save.className]}</span>
+            <GearIcon sprite={CLASS_CRESTS[save.className]} className="h-7 w-7 shrink-0" />
             {de ? `${save.className}-Spezialisierung` : `${save.className} Specialization`}
           </h3>
           <button type="button" onClick={onSwitch} className="flex min-h-8 items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 text-xs font-semibold text-[#ede6f5] hover:bg-white/10">
@@ -704,7 +706,7 @@ function SkillsSection({
 
         <div className="specialization-gallery my-3 grid grid-cols-2 gap-3 px-5 pt-4 sm:px-12" aria-label={de ? 'Spezialisierungen vergleichen' : 'Compare specializations'}>
           {specPair.map((spec, index) => {
-            const SpecIcon = CLASS_SPEC_ICONS[save.className][index];
+            const crest = CLASS_SPEC_ICONS[save.className][index];
             const selected = preview.id === spec.id;
             const active = activeSpec?.id === spec.id;
             return (
@@ -713,7 +715,11 @@ function SkillsSection({
                 style={{ '--spec-color': spec.accent } as React.CSSProperties}>
                 <span className="specialization-hanger" aria-hidden="true">
                   <span className="specialization-rod" />
-                  <span className="specialization-banner"><SpecIcon strokeWidth={2.2} className="h-8 w-8 sm:h-10 sm:w-10" /></span>
+                  <span className="specialization-banner">
+                    {crest === 'hourglass' || crest === 'flame'
+                      ? <span className={`specialization-crest specialization-crest--${crest} h-8 w-8 sm:h-10 sm:w-10`} />
+                      : <GearIcon sprite={crest} className="h-9 w-9 sm:h-11 sm:w-11" />}
+                  </span>
                   {active && <span className="specialization-check"><Check className="h-3.5 w-3.5" /></span>}
                 </span>
                 <span className="text-xs font-semibold text-[#eee6f5]">{de ? spec.nameDe : spec.nameEn}</span>
@@ -2073,7 +2079,13 @@ function ShopDiscountBanner({ save }: { save: HeroSave }) {
   );
 }
 
-type MarketFilter = 'All' | 'Supplies' | 'Backdrops' | 'Seasonal' | EquipSlot;
+const MARKET_CATEGORIES = [
+  { id: 'Supplies', de: 'Vorräte', supply: 'mana-tonic' },
+  { id: 'Gear', de: 'Ausrüstung', sprite: 'sword' },
+  { id: 'Cosmetics', de: 'Kosmetik', sprite: 'witchhat' },
+  { id: 'Seasonal', de: 'Saison', sprite: 'froststaff' },
+] as const;
+type MarketCategory = (typeof MARKET_CATEGORIES)[number]['id'];
 
 function MarketSection({
   save,
@@ -2090,10 +2102,7 @@ function MarketSection({
   onBuyCosmetic: (id: string) => void;
   onActivateCosmetic: (id: string) => void;
 }) {
-  const [categoryFilter, setCategoryFilter] = useState<MarketFilter>('All');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [hideOwned, setHideOwned] = useState(false);
-  const [classOnly, setClassOnly] = useState(true);
+  const [category, setCategory] = useState<MarketCategory>('Supplies');
 
   const lang = save.language || 'en';
   const dailyDeal = getDailyDealGear(today(), save.className);
@@ -2106,8 +2115,6 @@ function MarketSection({
   const featuredSupplies = quickPickIds.flatMap((id) => QUEST_SHOP.filter((item) => item.id === id));
   const de = lang === 'de';
 
-  const normalizedQuery = searchQuery.trim().toLowerCase();
-
   const activeSeason = getActiveSeason();
   const upcomingSeason = activeSeason === 'fall' ? 'christmas' : 'fall';
   const seasonLabel = activeSeason === 'christmas' ? 'Christmas Collection' : 'Fall / Halloween Collection';
@@ -2116,68 +2123,12 @@ function MarketSection({
       ? 'Arriving December 1 · Christmas Collection'
       : 'Returns Next Autumn · Fall / Halloween';
 
-  const isSlotFilter = (EQUIP_SLOTS as readonly string[]).includes(categoryFilter);
-
-  const filteredSupplies = QUEST_SHOP.filter((q) => {
-    if (categoryFilter !== 'All' && categoryFilter !== 'Supplies') return false;
-    if (!normalizedQuery) return true;
-    return (
-      q.name.toLowerCase().includes(normalizedQuery) ||
-      q.desc.toLowerCase().includes(normalizedQuery) ||
-      q.category.toLowerCase().includes(normalizedQuery)
-    );
-  });
-
-  const filteredGear = ITEMS.filter((item) => {
-    if (item.seasonal) return false;
-    if (categoryFilter !== 'All' && !isSlotFilter) return false;
-    if (isSlotFilter && item.slot !== categoryFilter) return false;
-    if (classOnly && !isGearAllowedForClass(item, save.className)) return false;
-    if (hideOwned && save.owned.includes(item.id)) return false;
-    if (!normalizedQuery) return true;
-    return (
-      item.name.toLowerCase().includes(normalizedQuery) ||
-      item.slot.toLowerCase().includes(normalizedQuery) ||
-      item.rarity.toLowerCase().includes(normalizedQuery) ||
-      (item.allowedClasses ? item.allowedClasses.join(' ').toLowerCase().includes(normalizedQuery) : false)
-    );
-  });
-
-  const filteredSeasonalGear = ITEMS.filter((item) => {
-    if (item.seasonal !== activeSeason) return false;
-    if (categoryFilter !== 'All' && categoryFilter !== 'Seasonal' && !isSlotFilter) return false;
-    if (isSlotFilter && item.slot !== categoryFilter) return false;
-    if (classOnly && !isGearAllowedForClass(item, save.className)) return false;
-    if (hideOwned && save.owned.includes(item.id)) return false;
-    if (!normalizedQuery) return true;
-    return (
-      item.name.toLowerCase().includes(normalizedQuery) ||
-      item.slot.toLowerCase().includes(normalizedQuery) ||
-      'seasonal'.includes(normalizedQuery)
-    );
-  });
-
-  const filteredSeasonalCosmetics = COSMETICS.filter((c) => {
-    if (c.shop !== 'Seasonal Shop' || c.seasonal !== activeSeason) return false;
-    if (categoryFilter !== 'All' && categoryFilter !== 'Seasonal') return false;
-    if (hideOwned && save.ownedCosmetics.includes(c.id)) return false;
-    if (!normalizedQuery) return true;
-    return (
-      c.name.toLowerCase().includes(normalizedQuery) ||
-      c.type.toLowerCase().includes(normalizedQuery) ||
-      'seasonal'.includes(normalizedQuery)
-    );
-  });
-
-  const upcomingGear = ITEMS.filter((i) => i.seasonal === upcomingSeason);
-  const upcomingCosmetics = COSMETICS.filter((c) => c.shop === 'Seasonal Shop' && c.seasonal === upcomingSeason);
-
-  const backdrops = AVATAR_BACKDROPS.filter((backdrop) =>
-    backdrop.cost > 0 &&
-    (categoryFilter === 'All' || categoryFilter === 'Backdrops') &&
-    (!hideOwned || !save.ownedBackdrops?.includes(backdrop.id)) &&
-    `${backdrop.name} ${backdrop.nameDe}`.toLowerCase().includes(normalizedQuery)
-  );
+  const gear = ITEMS.filter((item) => !item.seasonal);
+  const seasonalGear = ITEMS.filter((item) => item.seasonal === activeSeason);
+  const seasonalCosmetics = COSMETICS.filter((item) => item.shop === 'Seasonal Shop' && item.seasonal === activeSeason);
+  const upcomingGear = ITEMS.filter((item) => item.seasonal === upcomingSeason);
+  const upcomingCosmetics = COSMETICS.filter((item) => item.shop === 'Seasonal Shop' && item.seasonal === upcomingSeason);
+  const backdrops = AVATAR_BACKDROPS.filter(({ cost }) => cost > 0);
 
   return (
     <div className="space-y-5">
@@ -2185,8 +2136,6 @@ function MarketSection({
 
       <div id="market-featured" className="scroll-mt-24 overflow-hidden rounded-[1.4rem] border border-[#a58bcd]/25 bg-[#191620] shadow-xl">
         <div className="market-stone-wall relative isolate flex min-h-44 items-end justify-center overflow-hidden">
-          <div className="market-arch left-[6%]" aria-hidden="true"><i /><i /><i /><i /></div>
-          <div className="market-arch right-[6%]" aria-hidden="true"><i /><i /><i /><i /></div>
           <MerlinAvatar speaking includeBackground={false} classNameWrapper="relative z-10 mb-4 h-36 w-28" />
           <div className="market-counter absolute inset-x-0 bottom-0 z-10 h-8" aria-hidden="true" />
         </div>
@@ -2264,76 +2213,30 @@ function MarketSection({
         </div>
       </section>
 
-      {/* Marketplace Search, Balance & Filter Controls */}
-      <div id="market-categories" className="scroll-mt-24 space-y-3 rounded-2xl border border-[#a58bcd]/20 bg-[#1d1923] p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="relative min-w-[200px] flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#636369]" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label={de ? 'Marktplatz durchsuchen' : 'Search Market'}
-              placeholder={de ? 'Marktplatz durchsuchen…' : 'Search the market…'}
-              className="min-h-[38px] w-full rounded-full border border-white/[0.08] bg-[#111114] pr-4 pl-9 text-base text-[#f5f5f7] placeholder:text-[#636369] focus:border-white/25 focus:outline-none sm:text-xs"
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setClassOnly((v) => !v)}
-              className={`min-h-[36px] rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
-                classOnly
-                  ? 'bg-[#30d158] text-[#092110]'
-                  : 'border border-white/[0.08] bg-[#202024] text-[#8e8e93] hover:text-[#f5f5f7]'
-              }`}
-            >
-              {classOnly ? `${save.className} Only` : 'All Classes'}
-            </button>
-            <button
-              type="button"
-              onClick={() => setHideOwned((v) => !v)}
-              className={`min-h-[36px] rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
-                hideOwned
-                  ? 'bg-[#f5f5f7] text-[#111113]'
-                  : 'border border-white/[0.08] bg-[#202024] text-[#8e8e93] hover:text-[#f5f5f7]'
-              }`}
-            >
-              Hide Owned
-            </button>
-
-          </div>
-        </div>
-
-        <div className="flex flex-wrap gap-1.5">
-          {(['All', 'Supplies', 'Backdrops', 'Seasonal', ...EQUIP_SLOTS] as const).map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setCategoryFilter(cat)}
-              aria-pressed={categoryFilter === cat}
-              className={`min-h-[32px] rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
-                categoryFilter === cat
-                  ? 'bg-[#f5f5f7] text-[#111113]'
-                  : 'border border-white/[0.07] bg-[#202024] text-[#8e8e93] hover:bg-[#27272c] hover:text-[#f5f5f7]'
-              }`}
-            >
-              {cat}
+      <section id="market-categories" aria-labelledby="market-category-heading" className="scroll-mt-24 space-y-2.5">
+        <h2 id="market-category-heading" className="text-sm font-bold text-[#f3e8d4]">{de ? 'Kategorien' : 'Categories'}</h2>
+        <div className="grid grid-cols-4 gap-1.5 sm:gap-3" role="group" aria-labelledby="market-category-heading">
+          {MARKET_CATEGORIES.map((item) => (
+            <button key={item.id} type="button" onClick={() => setCategory(item.id)} aria-pressed={category === item.id}
+              className={`flex min-w-0 flex-col items-center gap-1.5 rounded-xl border px-1 py-2.5 text-center text-[10px] font-semibold sm:text-xs ${category === item.id
+                ? 'border-[#a980e5] bg-[#2d2141] text-white'
+                : 'border-[#a58bcd]/20 bg-[#1d1923] text-[#ded5e6] hover:border-[#a980e5]/65'}`}>
+              {'supply' in item ? <MarketSupplyIcon id={item.supply} className="h-8 w-8" /> : <GearIcon sprite={item.sprite} className="h-8 w-8" />}
+              {de ? item.de : item.id}
             </button>
           ))}
         </div>
-      </div>
+      </section>
 
       {/* Supplies & Chests Catalog */}
-      {filteredSupplies.length > 0 && (
+      {category === 'Supplies' && (
         <div className="space-y-2.5">
           <div className="flex items-center justify-between px-1">
             <h2 className="text-sm font-semibold text-[#f5f5f7]">Merlin&apos;s Supplies &amp; Chests</h2>
-            <span className="font-mono-num text-xs text-[#8e8e93]">{filteredSupplies.length} items</span>
+            <span className="font-mono-num text-xs text-[#8e8e93]">{QUEST_SHOP.length} items</span>
           </div>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {filteredSupplies.map((q) => {
+            {QUEST_SHOP.map((q) => {
               const cost = getDiscountedCost(save, q.cost);
               return (
                 <div
@@ -2363,15 +2266,15 @@ function MarketSection({
       )}
 
       {/* Armory Equipment Catalog */}
-      {(categoryFilter === 'All' || isSlotFilter) && (
+      {category === 'Gear' && (
         <div className="space-y-2.5">
           <div className="flex items-center justify-between px-1">
             <h2 className="text-sm font-semibold text-[#f5f5f7]">Armory Equipment</h2>
-            <span className="font-mono-num text-xs text-[#8e8e93]">{filteredGear.length} items</span>
+            <span className="font-mono-num text-xs text-[#8e8e93]">{gear.length} items</span>
           </div>
-          {filteredGear.length > 0 ? (
+          {gear.length > 0 ? (
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {filteredGear.map((item) => {
+              {gear.map((item) => {
                 const owned = save.owned.includes(item.id);
                 const equipped = save.equipped[item.slot] === item.id;
                 const price = getMarketItemPrice(save, item.id);
@@ -2446,7 +2349,7 @@ function MarketSection({
         </div>
       )}
 
-      {backdrops.length > 0 && (
+      {category === 'Cosmetics' && (
         <section className="space-y-2.5" aria-labelledby="market-backdrops">
           <h2 id="market-backdrops" className="text-sm font-bold text-[#f3e8d4]">{de ? 'Avatar-Hintergründe' : 'Avatar Backdrops'}</h2>
           <div className="grid grid-cols-2 gap-2.5">
@@ -2474,11 +2377,7 @@ function MarketSection({
       )}
 
       {/* Seasonal Event Collection & Upcoming Preview */}
-      {(categoryFilter === 'All' ||
-        categoryFilter === 'Seasonal' ||
-        filteredSeasonalGear.length > 0 ||
-        filteredSeasonalCosmetics.length > 0) &&
-        categoryFilter !== 'Supplies' && (
+      {category === 'Seasonal' && (
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/[0.08] bg-[#18181b] p-4">
               <div>
@@ -2491,13 +2390,13 @@ function MarketSection({
                 </p>
               </div>
               <span className="font-mono-num text-xs text-[#8e8e93]">
-                {filteredSeasonalGear.length + filteredSeasonalCosmetics.length} active
+                {seasonalGear.length + seasonalCosmetics.length} active
               </span>
             </div>
 
-            {(filteredSeasonalGear.length > 0 || filteredSeasonalCosmetics.length > 0) && (
+            {(seasonalGear.length > 0 || seasonalCosmetics.length > 0) && (
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                {filteredSeasonalGear.map((item) => {
+                {seasonalGear.map((item) => {
                   const owned = save.owned.includes(item.id);
                   const equipped = save.equipped[item.slot] === item.id;
                   const cost = getDiscountedCost(save, item.cost);
@@ -2554,7 +2453,7 @@ function MarketSection({
                   );
                 })}
 
-                {filteredSeasonalCosmetics.map((c) => {
+                {seasonalCosmetics.map((c) => {
                   const owned = save.ownedCosmetics.includes(c.id);
                   const active = save.activeCosmetics[c.type] === c.id;
                   const cost = getDiscountedCost(save, c.cost);
@@ -2597,52 +2496,50 @@ function MarketSection({
               </div>
             )}
 
-            {(categoryFilter === 'All' || categoryFilter === 'Seasonal') && !normalizedQuery && (
-              <div className="space-y-2.5 rounded-2xl border border-dashed border-white/[0.1] bg-[#18181b]/70 p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-[#d1d1d6]">{upcomingLabel}</h3>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8e8e93]">
-                    <Lock className="h-3.5 w-3.5" />
-                    Preview
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {upcomingGear.map((item) => (
-                    <div key={item.id} className="flex items-center gap-3 rounded-xl bg-[#202024]/80 p-2.5 opacity-80">
-                      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#111114] p-1">
-                        <GearIcon sprite={item.sprite} className="h-full w-full" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-semibold text-[#f5f5f7]">{item.name}</p>
-                        <p className="font-mono-num truncate text-[11px] text-[#8e8e93]">
-                          {item.slot} ·{' '}
-                          {Object.entries(item.stats)
-                            .map(([k, v]) => `+${v} ${k.toUpperCase()}`)
-                            .join(' · ')}
-                        </p>
-                      </div>
-                      <span className="font-mono-num text-[11px] font-semibold text-[#e8b84b]">
-                        <RewardValue kind="gold" value={item.cost} iconClassName="h-3 w-3" />
-                      </span>
-                    </div>
-                  ))}
-                  {upcomingCosmetics.map((c) => (
-                    <div key={c.id} className="flex items-center gap-3 rounded-xl bg-[#202024]/80 p-2.5 opacity-80">
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#111114] text-lg text-[#f5f5f7]">
-                        {c.icon}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-semibold text-[#f5f5f7]">{c.name}</p>
-                        <p className="text-[11px] text-[#8e8e93]">{c.type} · Cosmetic</p>
-                      </div>
-                      <span className="font-mono-num text-[11px] font-semibold text-[#e8b84b]">
-                        <RewardValue kind="gold" value={c.cost} iconClassName="h-3 w-3" />
-                      </span>
-                    </div>
-                  ))}
-                </div>
+            <div className="space-y-2.5 rounded-2xl border border-dashed border-white/[0.1] bg-[#18181b]/70 p-4">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-[#d1d1d6]">{upcomingLabel}</h3>
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8e8e93]">
+                  <Lock className="h-3.5 w-3.5" />
+                  Preview
+                </span>
               </div>
-            )}
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {upcomingGear.map((item) => (
+                  <div key={item.id} className="flex items-center gap-3 rounded-xl bg-[#202024]/80 p-2.5 opacity-80">
+                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#111114] p-1">
+                      <GearIcon sprite={item.sprite} className="h-full w-full" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-semibold text-[#f5f5f7]">{item.name}</p>
+                      <p className="font-mono-num truncate text-[11px] text-[#8e8e93]">
+                        {item.slot} ·{' '}
+                        {Object.entries(item.stats)
+                          .map(([k, v]) => `+${v} ${k.toUpperCase()}`)
+                          .join(' · ')}
+                      </p>
+                    </div>
+                    <span className="font-mono-num text-[11px] font-semibold text-[#e8b84b]">
+                      <RewardValue kind="gold" value={item.cost} iconClassName="h-3 w-3" />
+                    </span>
+                  </div>
+                ))}
+                {upcomingCosmetics.map((c) => (
+                  <div key={c.id} className="flex items-center gap-3 rounded-xl bg-[#202024]/80 p-2.5 opacity-80">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#111114] text-lg text-[#f5f5f7]">
+                      {c.icon}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-semibold text-[#f5f5f7]">{c.name}</p>
+                      <p className="text-[11px] text-[#8e8e93]">{c.type} · Cosmetic</p>
+                    </div>
+                    <span className="font-mono-num text-[11px] font-semibold text-[#e8b84b]">
+                      <RewardValue kind="gold" value={c.cost} iconClassName="h-3 w-3" />
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         )}
     </div>
