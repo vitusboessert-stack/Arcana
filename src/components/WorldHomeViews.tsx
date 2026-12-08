@@ -813,7 +813,36 @@ const MAP_FRAME_PALETTES: Record<
     grid: '#c4b5fd',
     compassStroke: '#c4b5fd',
   },
+  'map-4': { outer: '#975b49', inner: '#cb8565', trim: '#633b35', core: '#241517', grid: '#f6bc89', compassStroke: '#edaa83' },
+  'map-5': { outer: '#487884', inner: '#7ab3bd', trim: '#345765', core: '#14282d', grid: '#a2e3e3', compassStroke: '#a2e3e3' },
 };
+
+function buildFrontierTerrain(mapId: 'map-4' | 'map-5') {
+  const ash = mapId === 'map-4';
+  const palette = ash
+    ? { water: '#66332c', shore: '#7d4238', land: ['#433035', '#4b3839', '#56403c'], fleck: '#a3553d', town: '#a67b60' }
+    : { water: '#203d51', shore: '#326275', land: ['#364951', '#405a5d', '#476565'], fleck: '#6faaaa', town: '#a5bba4' };
+  const tiles: MapTile[] = [];
+  const canopy: MapTile[] = [];
+  const villages: MapTile[] = [];
+  const regions = WORLD_REGIONS.filter((region) => region.mapId === mapId);
+  for (let row = 0; row < MAP_ROWS; row++) {
+    for (let col = 0; col < MAP_COLS; col++) {
+      const x = MAP_OFFSET_X + col * CELL;
+      const y = MAP_OFFSET_Y + row * CELL;
+      const noise = hash2d(col + (ash ? 701 : 811), row + 367);
+      const river = ash
+        ? Math.abs(row - (17 + Math.sin(col / 6) * 7))
+        : Math.min(Math.abs(row - (20 + Math.sin(col / 9) * 10)), Math.abs(col - (40 + Math.sin(row / 5) * 6)));
+      const landmark = regions.some((region) => Math.hypot(col - region.mapX * MAP_COLS / 100, row - region.mapY * MAP_ROWS / 100) < 2.5);
+      const fill = river < 2.5 ? palette.water : river < 3.8 ? palette.shore : palette.land[Math.floor(noise * palette.land.length)];
+      tiles.push({ x, y, fill });
+      if (landmark && noise > 0.28) villages.push({ x, y, fill: palette.town });
+      else if (noise > 0.94) canopy.push({ x, y, fill: palette.fleck });
+    }
+  }
+  return { tiles, canopy, villages };
+}
 
 export function WorldMapSection({
   save,
@@ -899,6 +928,7 @@ export function WorldMapSection({
   const terrain = useMemo(() => {
     if (activeMapId === 'map-2') return buildFrostfangTerrain();
     if (activeMapId === 'map-3') return buildAetheriumTerrain();
+    if (activeMapId === 'map-4' || activeMapId === 'map-5') return buildFrontierTerrain(activeMapId);
     return buildMinecraftTerrain();
   }, [activeMapId]);
 
@@ -931,7 +961,7 @@ export function WorldMapSection({
       </div>
 
       {/* 3-World Map Realm Switcher */}
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {WORLD_MAPS.map((m) => {
           const active = activeMapId === m.id;
           const mapOpen = isMapUnlocked(save, m.id);

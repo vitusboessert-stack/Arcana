@@ -1,3 +1,5 @@
+import type { NEW_SOUNDSCAPES } from '../engine/soundscapeTracks';
+
 export type ClassName = 'Knight' | 'Mage' | 'Healer' | 'Rogue' | 'Bowman';
 
 export type EquipSlot =
@@ -39,7 +41,8 @@ export type AmbientSoundscapeId =
   | 'sunken-temple'
   | 'starlight-observatory'
   | 'alchemist-cellar'
-  | 'nordic-fjord';
+  | 'nordic-fjord'
+  | keyof typeof NEW_SOUNDSCAPES;
 
 export type RealmSection =
   | ''
@@ -484,6 +487,7 @@ export interface HeroSave {
   name: string;
   className: ClassName;
   avatar: AvatarConfig;
+  ownedBackdrops?: string[];
   level: number;
   xp: number;
   gold: number;
@@ -964,12 +968,30 @@ export const CLASS_SPECIALIZATIONS: Record<ClassName, [ClassSpecializationDef, C
   ],
 };
 
+export const AVATAR_BACKDROPS = [
+  { id: 'backdrop-moonlit-ruins', name: 'Moonlit Ruins', nameDe: 'Mondruinen', scene: 'moonlit-ruins', cost: 0 },
+  { id: 'backdrop-glasswater', name: 'Glasswater Hamlet', nameDe: 'Glaswasser-Weiler', scene: 'mistbound-village', cost: 145 },
+  { id: 'backdrop-emberglass', name: 'Emberglass Forge', nameDe: 'Glutglas-Schmiede', scene: 'iron-forge', cost: 180 },
+  { id: 'backdrop-silver-citadel', name: 'Silver Citadel', nameDe: 'Silberzitadelle', scene: 'silver-citadel', cost: 210 },
+  { id: 'backdrop-dreamers-refuge', name: "Dreamer's Refuge", nameDe: 'Traumzuflucht', scene: 'dreamers-refuge', cost: 240 },
+];
+
+export const LEGACY_BACKDROP_COUNT = 5;
+
+export function isAvatarBackdropAvailable(index: number, owned: readonly string[] = []): boolean {
+  if (!Number.isInteger(index) || index < 0) return false;
+  if (index < LEGACY_BACKDROP_COUNT) return true;
+  const backdrop = AVATAR_BACKDROPS[index - LEGACY_BACKDROP_COUNT];
+  return Boolean(backdrop && (backdrop.cost === 0 || owned.includes(backdrop.id)));
+}
+
 export const BG_NAMES = [
   'Moonmist Woods',
   'Sun Meadow',
   'Arcane Hall',
   'Twilight Ruins',
   'Frost Garden',
+  ...AVATAR_BACKDROPS.map(({ name }) => name),
 ];
 
 export const AVATAR_DEFAULT: AvatarConfig = {
@@ -1691,7 +1713,7 @@ export const DOMAIN_META: Record<
   },
 };
 
-export type WorldMapId = 'map-1' | 'map-2' | 'map-3';
+export type WorldMapId = 'map-1' | 'map-2' | 'map-3' | 'map-4' | 'map-5';
 
 export interface WorldMapDef {
   id: WorldMapId;
@@ -1737,6 +1759,18 @@ export const WORLD_MAPS: WorldMapDef[] = [
     unlockReqLevel: 18,
     unlockPrevRegionId: 'valkyrie-bastion',
     accent: '#c084fc',
+  },
+  {
+    id: "map-4", name: "IV · Ashen Marches", nameDe: "IV · Aschenmark",
+    subtitle: "A volcanic frontier of buried roads and living iron.", subtitleDe: "Eine vulkanische Grenzmark aus begrabenen Straßen und lebendem Eisen.",
+    levelRange: 'Lv. 26–36', unlockReqLevel: 26,
+    unlockPrevRegionId: "eternity-apex", accent: "#fb9b67",
+  },
+  {
+    id: "map-5", name: "V · Moonveil Expanse", nameDe: "V · Mondschleier-Weite",
+    subtitle: "Tidal mirrors and an observatory beyond the edge of dawn.", subtitleDe: "Spiegelseen und eine Sternwarte jenseits der Morgendämmerung.",
+    levelRange: 'Lv. 36–52', unlockReqLevel: 36,
+    unlockPrevRegionId: "sunken-iron-throne", accent: "#83dded",
   },
 ];
 
@@ -2199,6 +2233,60 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     mapY: 22,
     color: '#fde047',
   },
+  {
+    id: "cinder-road", mapId: "map-4", name: "Cinder Road", biome: "Village", difficulty: "Perilous",
+    guardianName: "Cinder Marshal", guardianNameDe: "Aschenmarschall",
+    desc: "An old trade road of black glass leads into the marches.", lore: "Travel here to meet Cinder Marshal.",
+    reqLevel: 26, reqChecks: 180, reqFocusMin: 180, reqBossWins: 15,
+    trialLabelEn: "180 Focus Minutes", trialLabelDe: "180 Fokusminuten",
+    rewardXp: 624, rewardGold: 390, rewardEgg: false,
+    mapX: 16, mapY: 69, color: "#fb9b67",
+  },
+  {
+    id: "emberglass-foundry", mapId: "map-4", name: "Emberglass Foundry", biome: "Dungeon", difficulty: "Mythic",
+    guardianName: "Emberglass Behemoth", guardianNameDe: "Glutglas-Koloss",
+    desc: "A furnace built to melt stone still burns under a roof of ash.", lore: "Travel here to meet Emberglass Behemoth.",
+    reqLevel: 30, reqChecks: 250, reqFocusMin: 300, reqBossWins: 22,
+    trialLabelEn: "300 Focus Minutes", trialLabelDe: "300 Fokusminuten",
+    rewardXp: 720, rewardGold: 450, rewardEgg: false,
+    mapX: 47, mapY: 38, color: "#fb9b67",
+  },
+  {
+    id: "sunken-iron-throne", mapId: "map-4", name: "Sunken Iron Throne", biome: "Citadel", difficulty: "Abyssal",
+    guardianName: "Sovereign in Ash", guardianNameDe: "Herrscher der Asche",
+    desc: "An iron throne overlooks the rivers of ash.", lore: "Travel here to meet Sovereign in Ash.",
+    reqLevel: 34, reqChecks: 330, reqFocusMin: 450, reqBossWins: 28,
+    trialLabelEn: "450 Focus Minutes", trialLabelDe: "450 Fokusminuten",
+    rewardXp: 816, rewardGold: 510, rewardEgg: true,
+    mapX: 81, mapY: 56, color: "#fb9b67",
+  },
+  {
+    id: "glasswater-harbor", mapId: "map-5", name: "Glasswater Harbor", biome: "Village", difficulty: "Perilous",
+    guardianName: "The Hollow Ferryman", guardianNameDe: "Der hohle Fährmann",
+    desc: "A silent harbor where the tide reflects unfamiliar stars.", lore: "Travel here to meet The Hollow Ferryman.",
+    reqLevel: 36, reqChecks: 380, reqFocusMin: 500, reqBossWins: 30,
+    trialLabelEn: "500 Focus Minutes", trialLabelDe: "500 Fokusminuten",
+    rewardXp: 864, rewardGold: 540, rewardEgg: false,
+    mapX: 18, mapY: 65, color: "#83dded",
+  },
+  {
+    id: "mirrorfen-archive", mapId: "map-5", name: "Mirrorfen Archive", biome: "Sanctuary", difficulty: "Mythic",
+    guardianName: "The Mirror Archivist", guardianNameDe: "Die Spiegelarchivarin",
+    desc: "A flooded library holds records written in reflected light.", lore: "Travel here to meet The Mirror Archivist.",
+    reqLevel: 42, reqChecks: 480, reqFocusMin: 750, reqBossWins: 36,
+    trialLabelEn: "750 Focus Minutes", trialLabelDe: "750 Fokusminuten",
+    rewardXp: 1008, rewardGold: 630, rewardEgg: false,
+    mapX: 49, mapY: 32, color: "#83dded",
+  },
+  {
+    id: "meridian-observatory", mapId: "map-5", name: "Meridian Observatory", biome: "Citadel", difficulty: "Abyssal",
+    guardianName: "Astra, the Tide Eater", guardianNameDe: "Astra, Gezeitenzehrerin",
+    desc: "At the last meridian, a living constellation guards the dawn.", lore: "Travel here to meet Astra, the Tide Eater.",
+    reqLevel: 48, reqChecks: 600, reqFocusMin: 1000, reqBossWins: 42,
+    trialLabelEn: "1000 Focus Minutes", trialLabelDe: "1000 Fokusminuten",
+    rewardXp: 1152, rewardGold: 720, rewardEgg: true,
+    mapX: 83, mapY: 60, color: "#83dded",
+  },
 ];
 
 export interface SkillNodeDef {
@@ -2226,7 +2314,7 @@ export const SKILL_TREE_NODES: SkillNodeDef[] = [
 
   { id: 'mind-1', domain: 'Mindfulness', tier: 1, name: 'Calm Breath', effect: '+2 HP healed on clean day rollover', cost: 1 },
   { id: 'mind-2', domain: 'Mindfulness', tier: 2, name: 'Deep Presence', effect: '+2 XP per quest & +1 AGI', cost: 1, requires: 'mind-1' },
-  { id: 'mind-3', domain: 'Mindfulness', tier: 3, name: 'Inner Sanctuary', effect: 'Bad habit slips deal 3 HP instead of 5', cost: 2, requires: 'mind-2' },
+  { id: 'mind-3', domain: 'Mindfulness', tier: 3, name: 'Inner Sanctuary', effect: 'Slips deal 6 HP instead of 10. Repeated missed habits deal 3 instead of 5.', cost: 2, requires: 'mind-2' },
 ];
 
 export const HOME_ROOMS: {
@@ -2262,6 +2350,14 @@ export const HOME_FURNITURE: {
 ];
 
 export const HOME_TROPHIES: Record<string, { name: string; nameDe?: string; desc: string; descDe?: string; color: string }> = {
+  "ashglass-standard": {
+    name: "Ashglass Standard", nameDe: "Aschenglas-Standarte", desc: "Completed Chapter IV.",
+    descDe: "Kapitel IV abgeschlossen.", color: "#fb9b67",
+  },
+  "moonveil-compass": {
+    name: "Moonveil Compass", nameDe: "Mondschleier-Kompass", desc: "Completed Chapter V.",
+    descDe: "Kapitel V abgeschlossen.", color: "#83dded",
+  },
   'first-weekly-boss': {
     name: 'Warden Banner',
     nameDe: 'Wächter-Banner',
@@ -2533,6 +2629,68 @@ export const STORY_ARCS: StoryArcDef[] = [
           'The final trial awaits at Eternity Apex! Malvus wields the astral rune-scythe against every fractured mind. Anchor yourself in deep Focus Sessions and Priority-A mastery to end the Eclipse once and for all!',
         merlinTextDe:
           'Die letzte Prüfung auf der Ewigkeitsspitze! Malvus führt die arkane Runensense gegen zerstreute Geister. Ankere dich in tiefen Fokus-Sitzungen, um die Finsternis endgültig zu brechen!',
+      },
+    ],
+  },
+  {
+    id: "map-4", chapterNumeral: "IV", titleEn: "Ashen Marches", titleDe: "Aschenmark",
+    summaryEn: "A volcanic frontier of buried roads and living iron.", summaryDe: "Eine vulkanische Grenzmark aus begrabenen Straßen und lebendem Eisen.",
+    rewardXp: 1170, rewardGold: 728, rewardEggs: 2, rewardTrophyId: "ashglass-standard",
+    victoryTitleEn: "Ashen Marches Cleared", victoryTitleDe: "Aschenmark bezwungen",
+    victoryMerlinEn: "The road is open, and the Ashglass Standard is yours.",
+    victoryMerlinDe: "Der Weg ist frei. Dein Lohn: Aschenglas-Standarte.",
+    stages: [
+      {
+        id: "map-4-stage-1", regionId: "cinder-road", bossName: "Cinder Marshal",
+        bossSubtitleEn: "An old trade road of black glass leads into the marches.", bossSubtitleDe: "Der alte Handelsweg aus schwarzem Glas führt in die Aschenmark.",
+        hp: 840, color: "#fb9b67", art: "shadowblade", mechanic: "routine-sync",
+        cutsceneTitleEn: "Chapter IV · Cinder Road", cutsceneTitleDe: "Kapitel IV · Aschenstraße",
+        merlinTextEn: "The Marshal counts on scattered routines. Bring consistency to the Cinder Road.", merlinTextDe: "Der Marschall vertraut auf unregelmäßige Routinen. Halte deine Gewohnheiten auf der Aschenstraße ein.",
+      },
+      {
+        id: "map-4-stage-2", regionId: "emberglass-foundry", bossName: "Emberglass Behemoth",
+        bossSubtitleEn: "A furnace built to melt stone still burns under a roof of ash.", bossSubtitleDe: "Unter einem Dach aus Asche glüht ein Ofen, der selbst Stein schmilzt.",
+        hp: 1000, color: "#fb9b67", art: "titan", mechanic: "priority-a-armor",
+        cutsceneTitleEn: "Chapter IV · Emberglass Foundry", cutsceneTitleDe: "Kapitel IV · Glutglas-Gießerei",
+        merlinTextEn: "Prioritize your most important quests to crack its armor.", merlinTextDe: "Erledige deine wichtigsten Quests, um den Panzer zu knacken.",
+      },
+      {
+        id: "map-4-stage-3", regionId: "sunken-iron-throne", bossName: "Sovereign in Ash",
+        bossSubtitleEn: "An iron throne overlooks the rivers of ash.", bossSubtitleDe: "Ein eiserner Thron erhebt sich über den Ascheströmen.",
+        hp: 1200, color: "#fb9b67", art: "golem", mechanic: "clean-oath",
+        cutsceneTitleEn: "Chapter IV · Sunken Iron Throne", cutsceneTitleDe: "Kapitel IV · Versunkener Eisenthron",
+        merlinTextEn: "Keep your bad habits in check to turn the Sovereign’s oath against him.", merlinTextDe: "Widerstehe schlechten Gewohnheiten, um den Eid des Herrschers gegen ihn zu wenden.",
+      },
+    ],
+  },
+  {
+    id: "map-5", chapterNumeral: "V", titleEn: "Moonveil Expanse", titleDe: "Mondschleier-Weite",
+    summaryEn: "Tidal mirrors and an observatory beyond the edge of dawn.", summaryDe: "Spiegelseen und eine Sternwarte jenseits der Morgendämmerung.",
+    rewardXp: 1620, rewardGold: 1008, rewardEggs: 2, rewardTrophyId: "moonveil-compass",
+    victoryTitleEn: "Moonveil Expanse Cleared", victoryTitleDe: "Mondschleier-Weite bezwungen",
+    victoryMerlinEn: "The road is open, and the Moonveil Compass is yours.",
+    victoryMerlinDe: "Der Weg ist frei. Dein Lohn: Mondschleier-Kompass.",
+    stages: [
+      {
+        id: "map-5-stage-1", regionId: "glasswater-harbor", bossName: "The Hollow Ferryman",
+        bossSubtitleEn: "A silent harbor where the tide reflects unfamiliar stars.", bossSubtitleDe: "Im stillen Hafen spiegeln sich fremde Sterne.",
+        hp: 1360, color: "#83dded", art: "kraken", mechanic: "focus-ward",
+        cutsceneTitleEn: "Chapter V · Glasswater Harbor", cutsceneTitleDe: "Kapitel V · Glaswasser-Hafen",
+        merlinTextEn: "Build your Focus time before challenging the Ferryman.", merlinTextDe: "Sammle Fokuszeit, bevor du den Fährmann herausforderst.",
+      },
+      {
+        id: "map-5-stage-2", regionId: "mirrorfen-archive", bossName: "The Mirror Archivist",
+        bossSubtitleEn: "A flooded library holds records written in reflected light.", bossSubtitleDe: "Eine versunkene Bibliothek bewahrt Schriften aus gespiegeltem Licht.",
+        hp: 1580, color: "#83dded", art: "warlock", mechanic: "domain-resonance", mechanicDomain: 'Knowledge',
+        cutsceneTitleEn: "Chapter V · Mirrorfen Archive", cutsceneTitleDe: "Kapitel V · Spiegelmoor-Archiv",
+        merlinTextEn: "Use Knowledge quests to break the Archivist’s mirror.", merlinTextDe: "Nutze Wissensquests, um den Spiegel der Archivarin zu brechen.",
+      },
+      {
+        id: "map-5-stage-3", regionId: "meridian-observatory", bossName: "Astra, the Tide Eater",
+        bossSubtitleEn: "At the last meridian, a living constellation guards the dawn.", bossSubtitleDe: "Am letzten Meridian bewacht ein lebendes Sternbild die Morgenröte.",
+        hp: 1820, color: "#83dded", art: "hydra", mechanic: "priority-a-armor",
+        cutsceneTitleEn: "Chapter V · Meridian Observatory", cutsceneTitleDe: "Kapitel V · Meridian-Sternwarte",
+        merlinTextEn: "Priority A quests can pierce Astra’s constellation armor.", merlinTextDe: "Quests mit Priorität A durchbrechen Astras Sternenpanzer.",
       },
     ],
   },

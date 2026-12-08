@@ -1,5 +1,7 @@
 import type { AmbientSoundscapeId } from '../types/arcana';
 
+import { NEW_SOUNDSCAPES, type SoundscapeArrangement } from './soundscapeTracks';
+
 // Gentle 16-bit style Web Audio API sound effects + looping lo-fi fantasy soundscapes
 let audioCtx: AudioContext | null = null;
 let desiredAmbient: { enabled: boolean; trackId: AmbientSoundscapeId; volume: number } = {
@@ -239,6 +241,9 @@ export const AMBIENT_SOUNDSCAPES: AmbientSoundscapeDef[] = [
     subtitleDe: 'Eiswind & nordische Streicher',
     accent: '#67e8f9',
   },
+  ...Object.entries(NEW_SOUNDSCAPES).map(([id, { name, nameDe, subtitle, subtitleDe, accent }]) => ({
+    id: id as keyof typeof NEW_SOUNDSCAPES, name, nameDe, subtitle, subtitleDe, accent,
+  })),
 ];
 
 interface ActiveAmbientGraph {
@@ -546,7 +551,14 @@ export function startAmbientSoundscape(trackId: AmbientSoundscapeId, volume = 0.
   let step = 0;
   let tickMs = 700;
 
-  if (trackId === 'guild-hall') {
+  const arrangement = (NEW_SOUNDSCAPES as Partial<Record<AmbientSoundscapeId, SoundscapeArrangement>>)[trackId];
+  const noteFrequency = (note: number) => 440 * 2 ** ((note - 69) / 12);
+
+  if (arrangement) {
+    tickMs = arrangement.tempo;
+    addNoiseBed('lowpass', 480, 0.8, 0.055);
+    addDrone([arrangement.root - 24, arrangement.root - 17].map(noteFrequency), 'sine', 0.045, 720);
+  } else if (trackId === 'guild-hall') {
     addNoiseBed('lowpass', 420, 0.7, 0.24, 0.16);
     addDrone([146.83, 220.0], 'triangle', 0.08, 420);
     tickMs = 680;
@@ -598,7 +610,32 @@ export function startAmbientSoundscape(trackId: AmbientSoundscapeId, volume = 0.
     if (!activeAmbient || activeAmbient.trackId !== trackId) return;
     const now = ctx.currentTime + 0.05;
 
-    if (trackId === 'guild-hall') {
+    if (arrangement) {
+      const note = arrangement.melody[step % arrangement.melody.length];
+      if (note !== null) {
+        scheduleLofiVoice(ctx, lowpass, {
+          freq: noteFrequency(arrangement.root + note + 12),
+          startTime: now,
+          duration: tickMs / 650,
+          attack: arrangement.voice === 'sawtooth' ? 0.22 : 0.035,
+          gain: 0.075,
+          type: arrangement.voice,
+          cutoff: arrangement.voice === 'sawtooth' ? 750 : 2200,
+        });
+      }
+      if (step % 4 === 0) {
+        const bassOffset = arrangement.melody[step % arrangement.melody.length] ?? 0;
+        scheduleLofiVoice(ctx, lowpass, {
+          freq: noteFrequency(arrangement.root - 12 + bassOffset),
+          startTime: now,
+          duration: tickMs / 330,
+          attack: 0.13,
+          gain: 0.05,
+          type: 'sine',
+          cutoff: 660,
+        });
+      }
+    } else if (trackId === 'guild-hall') {
       if (Math.random() < 0.65) {
         scheduleNoiseBurst(ctx, lowpass, now + Math.random() * 0.4, 0.045, 1300 + Math.random() * 900, 2.2, 0.07);
       }

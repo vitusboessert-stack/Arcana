@@ -1,5 +1,9 @@
+import { AMBIENT_SOUNDSCAPES } from './sound';
 import {
+  AVATAR_BACKDROPS,
   AVATAR_DEFAULT,
+  LEGACY_BACKDROP_COUNT,
+  isAvatarBackdropAvailable,
   BOSSES,
   CITY_BUILDINGS,
   CLASS_BONUS,
@@ -28,7 +32,6 @@ import {
   WEEKLY_CHALLENGE_POOL,
   WORLD_MAPS,
   WORLD_REGIONS,
-  type AmbientSoundscapeId,
   type RankDef,
   type AvatarConfig,
   type AppLanguage,
@@ -110,12 +113,13 @@ export function uid(): string {
 
 export const maxHp = (level: number) => 50 + 2 * Math.floor(level / 5);
 export const maxMp = (level: number) => 20 + 2 * Math.floor(level / 5);
-export const xpNeeded = (level: number) => 50 + level * 25;
+export const xpNeeded = (level: number) => 50 + level * 25 + Math.max(0, level - 10) * 12;
 
 export function getTotalXpForLevel(level: number, currentXp = 0): number {
+  // Legacy saves derive Rank XP from the original level curve.
   let total = Math.max(0, currentXp);
   for (let l = 1; l < level; l++) {
-    total += xpNeeded(l);
+    total += 50 + l * 25;
   }
   return total;
 }
@@ -245,7 +249,7 @@ export function getClassUsableWeapons(cls: ClassName): GearItem[] {
 export function defaultStoryArcState(): StoryArcState {
   return {
     activeArcId: 'map-1',
-    stageByArc: { 'map-1': 0, 'map-2': 0, 'map-3': 0 },
+    stageByArc: Object.fromEntries(WORLD_MAPS.map(({ id }) => [id, 0])) as StoryArcState['stageByArc'],
     completedArcs: [],
     seenCutscenes: [],
   };
@@ -262,8 +266,7 @@ export function getActiveStoryArc(s: HeroSave): {
   completed: boolean;
 } {
   const sa = s.storyArc;
-  const arcId: WorldMapId =
-    sa?.activeArcId === 'map-2' || sa?.activeArcId === 'map-3' ? sa.activeArcId : 'map-1';
+  const arcId = sa?.activeArcId ?? 'map-1';
   const arc = getStoryArcDef(arcId);
   const rawIdx = sa?.stageByArc?.[arc.id] ?? 0;
   const stageIndex = Math.max(0, Math.min(arc.stages.length, rawIdx));
@@ -762,11 +765,19 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
     migratedHomeRooms.garden = Math.max(0, rawGuildBuildings.garden || 0);
   }
 
+  const savedBackdrops = Array.isArray(raw.ownedBackdrops) ? raw.ownedBackdrops : [];
+  const ownedBackdrops = AVATAR_BACKDROPS.filter(({ id, cost }) => cost > 0 && savedBackdrops.includes(id)).map(({ id }) => id);
+  const backdrop = raw.avatar?.bg ?? AVATAR_DEFAULT.bg;
   const merged: HeroSave = {
     ...base,
     ...raw,
     version: 2,
-    avatar: { ...base.avatar, ...(raw.avatar || {}) },
+    avatar: {
+      ...base.avatar,
+      ...(raw.avatar || {}),
+      bg: isAvatarBackdropAvailable(backdrop, ownedBackdrops) ? backdrop : AVATAR_DEFAULT.bg,
+    },
+    ownedBackdrops,
     habits: Array.isArray(raw.habits)
       ? raw.habits.map((h: Partial<HabitItem> & { completedDates?: string[] }) => ({
           id: h.id || uid(),
@@ -931,35 +942,16 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
         : getTotalXpForLevel(Number(raw.level) || 1, Number(raw.xp) || 0),
     highestRankIndex: 0,
     storyArc: {
-      activeArcId:
-        raw.storyArc?.activeArcId === 'map-2' || raw.storyArc?.activeArcId === 'map-3'
-          ? raw.storyArc.activeArcId
-          : 'map-1',
-      stageByArc: {
-        'map-1': typeof raw.storyArc?.stageByArc?.['map-1'] === 'number' ? raw.storyArc.stageByArc['map-1'] : 0,
-        'map-2': typeof raw.storyArc?.stageByArc?.['map-2'] === 'number' ? raw.storyArc.stageByArc['map-2'] : 0,
-        'map-3': typeof raw.storyArc?.stageByArc?.['map-3'] === 'number' ? raw.storyArc.stageByArc['map-3'] : 0,
-      },
+      activeArcId: WORLD_MAPS.find(({ id }) => id === raw.storyArc?.activeArcId)?.id ?? 'map-1',
+      stageByArc: Object.fromEntries(WORLD_MAPS.map(({ id }) => {
+        const stage = raw.storyArc?.stageByArc?.[id];
+        return [id, typeof stage === 'number' && Number.isFinite(stage) ? Math.max(0, Math.floor(stage)) : 0];
+      })) as StoryArcState['stageByArc'],
       completedArcs: Array.isArray(raw.storyArc?.completedArcs) ? raw.storyArc.completedArcs : [],
       seenCutscenes: Array.isArray(raw.storyArc?.seenCutscenes) ? raw.storyArc.seenCutscenes : [],
     },
     ambientEnabled: Boolean(raw.ambientEnabled),
-    ambientTrack: (
-      [
-        'guild-hall',
-        'forest-path',
-        'boss-arena',
-        'arcane-study',
-        'dark-castle',
-        'hide-drift',
-        'sunken-temple',
-        'starlight-observatory',
-        'alchemist-cellar',
-        'nordic-fjord',
-      ] as const
-    ).includes(raw.ambientTrack as AmbientSoundscapeId)
-      ? (raw.ambientTrack as AmbientSoundscapeId)
-      : 'guild-hall',
+    ambientTrack: AMBIENT_SOUNDSCAPES.find((track) => track.id === raw.ambientTrack)?.id ?? 'guild-hall',
     ambientVolume:
       typeof raw.ambientVolume === 'number' && Number.isFinite(raw.ambientVolume)
         ? Math.max(0, Math.min(1, raw.ambientVolume))
@@ -2067,8 +2059,8 @@ export function recordSlip(s: HeroSave, id: string): { ok: boolean; rankXpLost: 
   const h = s.habits.find((x) => x.id === id);
   const d = today();
   if (!h || h.kind !== 'bad' || h.slips.includes(d)) return { ok: false, rankXpLost: 0 };
-  const penalty = getSkillTreeBonuses(s).slipPenalty;
-  const rankPenalty = getRankSlipPenalty(s);
+  const penalty = Math.min(s.hp, 2 * getSkillTreeBonuses(s).slipPenalty);
+  const rankPenalty = Math.round(getRankSlipPenalty(s) * 1.6);
   const currentRankXp = getHeroRankXp(s);
   const rankXpLost = Math.min(currentRankXp, rankPenalty);
   h.slips.push(d);
@@ -2076,7 +2068,7 @@ export function recordSlip(s: HeroSave, id: string): { ok: boolean; rankXpLost: 
   s.hp = Math.max(0, s.hp - penalty);
   s.rankXp = Math.max(0, currentRankXp - rankPenalty);
   ensureDailyRecord(s, d).hpLost += penalty;
-  const pun = applyBossPunishment(s, 18, h.title, d);
+  const pun = applyBossPunishment(s, 30, h.title, d);
   addLog(
     s,
     `A slip on ${h.title} (−${penalty} HP${rankXpLost > 0 ? ` · −${rankXpLost} Rank XP` : ''}). ${pun.bossName} ${pun.healedAmount > 0 ? `+${pun.healedAmount} HP` : `+${pun.fortifiedAmount} Max HP`}.`
@@ -3898,8 +3890,8 @@ export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = f
             storyCutsceneId = `victory:${activeArc.arc.id}`;
             storyCutsceneArcId = activeArc.arc.id;
 
-            const nextMapId: WorldMapId | null =
-              activeArc.arc.id === 'map-1' ? 'map-2' : activeArc.arc.id === 'map-2' ? 'map-3' : null;
+            const mapIndex = WORLD_MAPS.findIndex(({ id }) => id === activeArc.arc.id);
+            const nextMapId = WORLD_MAPS[mapIndex + 1]?.id;
             if (nextMapId && isMapUnlocked(s, nextMapId) && !s.storyArc.completedArcs.includes(nextMapId)) {
               s.storyArc.activeArcId = nextMapId;
             }
@@ -4073,6 +4065,24 @@ export function activateCosmetic(s: HeroSave, id: string): boolean {
 }
 
 export function buyQuestItemWithDetail(s: HeroSave, id: string): { ok: boolean; msg: string } {
+  const backdropIndex = AVATAR_BACKDROPS.findIndex((entry) => entry.id === id);
+  const backdrop = AVATAR_BACKDROPS[backdropIndex];
+  if (backdrop) {
+    const index = LEGACY_BACKDROP_COUNT + backdropIndex;
+    const de = s.language === 'de';
+    const name = de ? backdrop.nameDe : backdrop.name;
+    if (isAvatarBackdropAvailable(index, s.ownedBackdrops)) {
+      s.avatar.bg = index;
+      return { ok: true, msg: de ? `Hintergrund gewählt: ${name}` : `Backdrop equipped: ${name}` };
+    }
+    const cost = getDiscountedCost(s, backdrop.cost);
+    if (s.gold < cost) return { ok: false, msg: de ? 'Nicht genug Gold' : 'Not enough Gold' };
+    s.gold -= cost;
+    consumeShopDiscount(s);
+    (s.ownedBackdrops ??= []).push(id);
+    s.avatar.bg = index;
+    return { ok: true, msg: de ? `Hintergrund freigeschaltet: ${name}` : `Backdrop unlocked: ${name}` };
+  }
   const item = QUEST_SHOP.find((x) => x.id === id);
   if (!item) return { ok: false, msg: 'Item not found' };
   const cost = getDiscountedCost(s, item.cost);
@@ -4162,7 +4172,8 @@ export function getDungeonBiomeForRegion(
     region.id === 'obsidian-citadel' ||
     region.id === 'wyrmbone-atoll' ||
     region.id === 'starforge-crucible' ||
-    region.id === 'eclipse-throne'
+    region.id === 'eclipse-throne' ||
+    region.mapId === 'map-4'
   ) {
     biomeId = 'ember-vault';
   } else if (
@@ -4170,7 +4181,8 @@ export function getDungeonBiomeForRegion(
     region.id === 'shattered-gate' ||
     region.id === 'chrono-labyrinth' ||
     region.id === 'void-observatory' ||
-    region.id === 'eternity-apex'
+    region.id === 'eternity-apex' ||
+    region.mapId === 'map-5'
   ) {
     biomeId = 'starlight-ruins';
   }

@@ -1,3 +1,5 @@
+import { AVATAR_BACKDROPS, LEGACY_BACKDROP_COUNT } from '../types/arcana';
+import { sceneUrl } from './sceneArt';
 import { useMemo } from 'react';
 import {
   getPetRarityStyle,
@@ -79,6 +81,7 @@ export function HeroAvatar({
     [activePet]
   );
 
+  const backdrop = includeBackground && AVATAR_BACKDROPS[(avatar.bg ?? 0) - LEGACY_BACKDROP_COUNT];
   const frameClass =
     activeCosmetics?.Frame === 'frame-gold'
       ? 'ring-2 ring-[#e8b84b]'
@@ -103,7 +106,9 @@ export function HeroAvatar({
         shapeRendering="crispEdges"
         aria-hidden="true"
       >
-        {layers.bgRects && <g dangerouslySetInnerHTML={{ __html: layers.bgRects }} />}
+        {backdrop ? (
+          <image href={sceneUrl(backdrop.scene)} width="48" height="64" preserveAspectRatio="xMidYMid slice" />
+        ) : layers.bgRects && <g dangerouslySetInnerHTML={{ __html: layers.bgRects }} />}
         <g className="pixel-character-pop" dangerouslySetInnerHTML={{ __html: layers.charRects }} />
         {layers.wispRects && <g dangerouslySetInnerHTML={{ __html: layers.wispRects }} />}
         {petData && activePet && (
@@ -380,6 +385,11 @@ export function AvatarAttributeIcon({
     () => buildAvatarAttributePreview(attrKey, value, avatar),
     [attrKey, value, avatar]
   );
+
+  const backdrop = attrKey === 'bg' && AVATAR_BACKDROPS[value - LEGACY_BACKDROP_COUNT];
+  if (backdrop) {
+    return <img src={sceneUrl(backdrop.scene)} alt="" className={`pixel-svg h-full w-full object-cover ${className}`} />;
+  }
 
   if (preview.isEmpty) {
     return (

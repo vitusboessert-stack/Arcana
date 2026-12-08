@@ -1,3 +1,4 @@
+import { RaidBossCard } from './components/RaidBossCard';
 import { useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
@@ -18,10 +19,8 @@ import {
   PinOff,
   Plus,
   RotateCcw,
-  Sparkles,
   Sun,
   Sunrise,
-  Sword,
   X,
 } from 'lucide-react';
 import {
@@ -69,10 +68,7 @@ import {
   exploreRegion,
   exportSaveJson,
   feedPet,
-  getBossMechanicInfo,
-  getBossRemainingDays,
   getCurrentBossDef,
-  getCurrentBossMaxHp,
   getIsoWeekKey,
   getMerlinWeeklyInsight,
   getOnboardingTasks,
@@ -122,7 +118,7 @@ import { getDomainLabel, getT, getTimeOfDayLabel } from './i18n/translations';
 import { FocusDungeonView, type FocusClaimResult } from './components/FocusDungeonView';
 import { Modals, type ActiveModal } from './components/Modals';
 import { OnboardingFlow } from './components/OnboardingFlow';
-import { BossSprite, HeroAvatar, MerlinAvatar, QuestBoardIcon } from './components/PixelSprite';
+import { HeroAvatar, MerlinAvatar, QuestBoardIcon } from './components/PixelSprite';
 import { OfflineIndicator, PWAInstallButton } from './components/PwaControls';
 import { RankEmblem } from './components/RankBadgeArt';
 import { RealmViews } from './components/RealmViews';
@@ -389,7 +385,7 @@ export default function App() {
     const reduced =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const timer = window.setTimeout(finishSplash, reduced ? 150 : 1250);
+    const timer = window.setTimeout(finishSplash, reduced ? 650 : 2400);
     return () => window.clearTimeout(timer);
   }, [screen, save]);
 
@@ -407,40 +403,15 @@ export default function App() {
   };
 
   if (screen === 'splash' && save) {
-    const splashPet = save.pets.find((p) => p.id === save.activePetId) || null;
     return (
-      <div
-        onClick={finishSplash}
-        className="flex min-h-dvh cursor-pointer flex-col items-center justify-center bg-[#0d0d0f] px-6 text-center select-none"
-      >
-        <OfflineIndicator lang={lang} />
-        <div className="animate-splash-hero flex flex-col items-center">
-          <div className="relative rounded-3xl border border-white/[0.1] bg-[#18181b] p-2 shadow-2xl">
-            <HeroAvatar
-              avatar={save.avatar}
-              className={save.className}
-              equipped={save.equipped}
-              costume={save.costume}
-              costumeMode={save.costumeMode}
-              activeCosmetics={save.activeCosmetics}
-              activePet={splashPet}
-              classNameWrapper="h-32 w-24 rounded-2xl"
-            />
-          </div>
-
-          <p className="mt-6 text-xs font-bold tracking-[0.35em] text-[#8e8e93]">ARCANA</p>
-          <h1 className="mt-1.5 text-2xl font-semibold tracking-[-0.02em] text-[#f5f5f7]">
-            {lang === 'de' ? `Willkommen zurück, ${save.name}` : `Welcome back, ${save.name}`}
-          </h1>
-          <p className="font-mono-num mt-1 text-xs font-medium text-[#8e8e93]">
-            Lv. {save.level} · {save.className}
-          </p>
-
-          <div className="mt-6 h-1 w-44 overflow-hidden rounded-full bg-[#1e1e24]">
-            <div className="animate-splash-bar h-full rounded-full bg-gradient-to-r from-[#8e8e93] via-[#f5f5f7] to-[#eab949]" />
-          </div>
-        </div>
-      </div>
+      <button type="button" onClick={finishSplash} className="welcome-scene" aria-label={lang === 'de' ? 'Spiel öffnen' : 'Open game'}>
+        <span className="welcome-title">
+          <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" />
+          <span>{lang === 'de' ? 'Willkommen zurück' : 'Welcome Back'}</span>
+          <strong>{save.name}</strong>
+        </span>
+        <span className="welcome-star" aria-hidden="true"><i />✦<i /></span>
+      </button>
     );
   }
 
@@ -563,10 +534,6 @@ export default function App() {
   };
 
   const activePet = save.pets.find((p) => p.id === save.activePetId) || null;
-  const currentBoss = getCurrentBossDef(save);
-  const currentBossMax = getCurrentBossMaxHp(save);
-  const bossDaysLeft = getBossRemainingDays();
-  const bossRotIdx = save.bossRotationIndex ?? save.bossWins;
   const heroStats = calcStats(save);
   const rankProg = getRankProgress(save);
   const rankName = lang === 'de' ? rankProg.rank.nameDe : rankProg.rank.nameEn;
@@ -636,7 +603,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-dvh w-full max-w-full overflow-x-clip pb-[calc(env(safe-area-inset-bottom)+6.5rem)] lg:pb-14">
+    <div className="min-h-dvh w-full max-w-full overflow-x-clip pb-[calc(env(safe-area-inset-bottom)+4.25rem)] lg:pb-14">
       <OfflineIndicator lang={lang} />
 
       {/* Desktop Top Navigation — Apple Dark Glass */}
@@ -1234,7 +1201,7 @@ export default function App() {
                       )}
                       <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden rounded-b-2xl"
+                        className="pointer-events-none mt-3 h-1 overflow-hidden rounded-full bg-white/10"
                       >
                         <div
                           className={`animate-merlin-timer h-full w-full ${
@@ -1502,62 +1469,14 @@ export default function App() {
                 </div>
               )}
 
-              {/* Weekly Raid Boss Bar */}
-              <div className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-4">
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTab('realm');
-                      setRealmSection('Boss');
-                    }}
-                    className="flex min-w-0 flex-1 items-center gap-3 text-left"
-                  >
-                    <div className="h-14 w-18 shrink-0">
-                      <BossSprite wins={bossRotIdx} art={currentBoss.art} className="h-full w-full" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-[11px] font-semibold text-[#8e8e93]">
-                        {currentBoss.arcChapter
-                          ? `${lang === 'de' ? 'Kap.' : 'Ch.'} ${currentBoss.arcChapter}`
-                          : `${lang === 'de' ? 'Wochen-Boss' : 'Weekly Boss'} · ${bossDaysLeft}d`}
-                        {' · '}
-                        <span style={{ color: getBossMechanicInfo(currentBoss.mechanic, currentBoss.mechanicDomain, lang).accent }}>
-                          {getBossMechanicInfo(currentBoss.mechanic, currentBoss.mechanicDomain, lang).shortHint}
-                        </span>
-                        {' · '}
-                        <RewardValue kind="dmg" value={save.damageQueued} iconClassName="h-3 w-3" />
-                        {(save.bossBonusMaxHp || 0) > 0 ? ` · +${save.bossBonusMaxHp} Fortified` : ''}
-                      </p>
-                      <p className="truncate text-sm font-semibold text-[#f5f5f7]">
-                        {currentBoss.name}
-                      </p>
-                      <div className="mt-1.5 flex items-center gap-2">
-                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#111114]">
-                          <div
-                            className="h-full rounded-full bg-gradient-to-r from-[#ff453a] to-[#ff6961]"
-                            style={{
-                              width: `${Math.max(0, Math.min(100, (100 * save.bossHp) / Math.max(1, currentBossMax)))}%`,
-                            }}
-                          />
-                        </div>
-                        <span className="font-mono-num text-[11px] text-[#8e8e93]">
-                          {save.bossHp}/{currentBossMax}
-                        </span>
-                      </div>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setModal({ type: 'resolve-preview' })}
-                    className="flex min-h-[38px] w-full items-center justify-center gap-2 rounded-full border border-white/[0.08] bg-[#202024] px-4 py-1.5 text-xs font-semibold text-[#f5f5f7] transition-colors hover:bg-[#2a2a30] sm:w-auto"
-                  >
-                    <Sword className="h-3.5 w-3.5 text-[#f5f5f7]" />
-                    {t.endDayStrike}
-                  </button>
-                </div>
-              </div>
+              <RaidBossCard
+                save={save}
+                onOpenRaid={() => {
+                  handleTabSwitch('realm');
+                  setRealmSection('Boss');
+                }}
+                onStrike={() => setModal({ type: 'resolve-preview' })}
+              />
             </section>
           )}
 
@@ -2340,9 +2259,9 @@ export default function App() {
         </main>
       </div>
 
-      {/* Mobile Minimalist Floating Dock Navigation (4 clean Apple-style items) */}
-      <nav className="fixed bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] left-3 right-3 z-30 mx-auto max-w-md rounded-full border border-white/[0.08] bg-[#18181b]/92 px-2 py-1.5 shadow-2xl backdrop-blur-xl lg:hidden">
-        <div className="grid grid-cols-4 items-center gap-1">
+      {/* Mobile navigation covers content until it is scrolled above the dock. */}
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-white/[0.1] bg-[#151419] px-3 pt-1.5 pb-[calc(env(safe-area-inset-bottom)+0.375rem)] shadow-[0_-8px_24px_#0d0d0f66] lg:hidden">
+        <div className="mx-auto grid max-w-md grid-cols-4 items-center gap-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;
@@ -2352,6 +2271,7 @@ export default function App() {
                 type="button"
                 onClick={() => handleTabSwitch(item.id)}
                 aria-label={item.label}
+                aria-current={active ? 'page' : undefined}
                 className={`flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-full py-1 transition-colors ${
                   active ? 'bg-[#27272c] text-[#f5f5f7]' : 'text-[#8e8e93] hover:text-[#f5f5f7]'
                 }`}

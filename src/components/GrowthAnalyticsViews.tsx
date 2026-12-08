@@ -16,10 +16,10 @@ import {
   Sparkles,
   Sword,
   Target,
-  TrendingDown,
-  TrendingUp,
   Wind,
   Zap,
+  SquareCheckBig,
+  Trophy,
 } from 'lucide-react';
 import {
   DOMAIN_META,
@@ -670,69 +670,43 @@ export function AnalyticsSection({ save }: { save: HeroSave }) {
   return (
     <div className="space-y-4">
       {/* Period Switch */}
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-xs text-[#8e8e93]">Consistency, XP gains, and per-habit heatmaps.</p>
+      <div className="flex justify-end">
         <div className="flex items-center gap-1 rounded-full border border-white/[0.07] bg-[#18181b] p-1">
           {(['week', 'month'] as const).map((p) => (
             <button
               key={p}
               type="button"
               onClick={() => setPeriod(p)}
+              aria-pressed={period === p}
               className={`min-h-[32px] rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
                 period === p
-                  ? 'bg-[#f5f5f7] text-[#111114]'
+                  ? 'bg-[#ecd39d] text-[#211a10]'
                   : 'text-[#8e8e93] hover:text-[#f5f5f7]'
               }`}
             >
-              {p === 'week' ? '7 Days' : '30 Days'}
+              {p === 'week' ? (save.language === 'de' ? '7 Tage' : '7 Days') : (save.language === 'de' ? '30 Tage' : '30 Days')}
             </button>
           ))}
         </div>
       </div>
 
-      {/* KPI Strip */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-4">
-          <p className="text-xs text-[#8e8e93]">
-            {save.language === 'de' ? 'Erfolgsquote' : 'Success Rate'}
-          </p>
-          <p
-            className="font-mono-num mt-1 text-2xl font-bold"
-            style={{
-              color:
-                report.successRate >= 75
-                  ? '#30d158'
-                  : report.successRate >= 45
-                    ? '#eab949'
-                    : '#ff453a',
-            }}
-          >
-            {report.successRate}%
-          </p>
-          <p className="font-mono-num mt-0.5 text-[10px] text-[#71717a]">
-            {save.language === 'de'
-              ? `${report.goodDone}/${report.goodDue} Gut · ${report.badSlips} Schlecht`
-              : `${report.goodDone}/${report.goodDue} Good · ${report.badSlips} Slips`}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-4">
-          <p className="text-xs text-[#8e8e93]">XP Earned</p>
-          <p className="font-mono-num mt-1 text-2xl font-bold text-[#60a5fa]">
-            +{report.xpEarned}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-4">
-          <p className="text-xs text-[#8e8e93]">Tasks Completed</p>
-          <p className="font-mono-num mt-1 text-2xl font-bold text-[#eab949]">
-            {report.totalCompleted}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-4">
-          <p className="text-xs text-[#8e8e93]">HP Lost</p>
-          <p className="font-mono-num mt-1 text-2xl font-bold text-[#ff453a]">
-            {report.hpLost}
-          </p>
-        </div>
+      <div className="grid grid-cols-2 gap-3">
+        {([
+          ['success', save.language === 'de' ? 'Erfolgsquote' : 'Success Rate', `${report.successRate}%`, '#f4cf77'],
+          ['xp', save.language === 'de' ? 'Erhaltene XP' : 'XP Gained', `+${report.xpEarned.toLocaleString()}`, '#91baff'],
+          ['tasks', save.language === 'de' ? 'Erledigte Aufgaben' : 'Tasks Completed', report.totalCompleted, '#e8e4f2'],
+          ['hp', save.language === 'de' ? 'Verlorene HP' : 'HP Lost', report.hpLost, '#ff817d'],
+        ] as const).map(([kind, label, value, color]) => (
+          <div key={kind} className="flex flex-col gap-1 rounded-2xl border border-[#a58bcd]/20 bg-gradient-to-br from-[#24202d] to-[#151419] p-3.5 sm:flex-row sm:items-center sm:gap-4">
+            {kind === 'success' ? <Trophy aria-hidden="true" className="h-7 w-7 shrink-0 text-[#f4cf77]" />
+              : kind === 'tasks' ? <SquareCheckBig aria-hidden="true" className="h-7 w-7 shrink-0 text-[#c2e0a9]" />
+              : <RewardIcon kind={kind} className="h-7 w-7 shrink-0" />}
+            <div>
+              <p className="text-xs font-medium text-[#d3ccdb]">{label}</p>
+              <p className="font-mono-num text-xl font-bold sm:text-2xl" style={{ color }}>{value}</p>
+            </div>
+          </div>
+        ))}
       </div>
 
       {/* Per-Habit Consistency Heatmaps */}
@@ -856,70 +830,7 @@ export function AnalyticsSection({ save }: { save: HeroSave }) {
         )}
       </div>
 
-      {/* Strongest & Weakest Habits */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-4">
-          <div className="mb-3 flex items-center gap-2">
-            <TrendingUp className="h-4 w-4 text-[#30d158]" />
-            <h3 className="text-sm font-semibold text-[#f5f5f7]">Strongest Habits</h3>
-          </div>
-          {report.strongestHabits.length > 0 ? (
-            <div className="space-y-2">
-              {report.strongestHabits.map((h) => (
-                <div key={h.id} className="flex items-center justify-between rounded-xl bg-[#202024] px-3 py-2.5 text-xs">
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold text-[#f5f5f7]">{h.title}</p>
-                    <p className="text-[#8e8e93]">Streak: {h.streak} days</p>
-                  </div>
-                  <span className="font-mono-num shrink-0 font-bold text-[#30d158]">{h.rate}%</span>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-xs text-[#8e8e93]">Add habits to start tracking strengths.</p>
-          )}
-        </div>
 
-        <div className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-4">
-          <div className="mb-3 flex items-center gap-2">
-            <TrendingDown className="h-4 w-4 text-[#fb923c]" />
-            <h3 className="text-sm font-semibold text-[#f5f5f7]">
-              {save.language === 'de' ? 'Braucht Aufmerksamkeit' : 'Needs Attention'}
-            </h3>
-          </div>
-          {report.weakestHabits.length > 0 ? (
-            <div className="space-y-2">
-              {report.weakestHabits.map((h) => (
-                <div key={h.id} className="flex items-center justify-between rounded-xl bg-[#202024] px-3 py-2.5 text-xs">
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold text-[#f5f5f7]">{h.title}</p>
-                    <p className="font-mono-num text-[#8e8e93]">
-                      {h.kind === 'good'
-                        ? save.language === 'de'
-                          ? `Verpasst: ${h.slips}`
-                          : `Missed: ${h.slips}`
-                        : save.language === 'de'
-                          ? `Ausrutscher: ${h.slips}`
-                          : `Slips: ${h.slips}`}
-                    </p>
-                  </div>
-                  <span className="font-mono-num shrink-0 font-bold text-[#fb923c]">{h.rate}%</span>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-xs text-[#8e8e93]">
-              {save.habits.length > 0
-                ? save.language === 'de'
-                  ? 'Alle Gewohnheiten bei 100 % — nichts braucht Aufmerksamkeit!'
-                  : 'All scheduled habits are at 100% — nothing needs attention!'
-                : save.language === 'de'
-                  ? 'Noch keine Gewohnheitsdaten.'
-                  : 'No habit data yet.'}
-            </p>
-          )}
-        </div>
-      </div>
     </div>
   );
 }

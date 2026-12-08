@@ -2288,7 +2288,7 @@ export function FocusDungeonView({
               className="min-h-[44px] w-full rounded-xl border border-white/[0.09] bg-[#121216] px-3 py-2 text-xs font-medium text-[#f5f5f7] outline-none focus:border-[#a78bfa]"
             >
               <option value="free">
-                {de ? 'Freier Dungeon-Run (kein Quest-Link)' : 'Free Dungeon Delve (no quest linked)'}
+                {de ? 'Freier Dungeon-Run' : 'Free Dungeon Delve'}
               </option>
               {openHabits.length > 0 && (
                 <optgroup label={de ? 'Offene Gewohnheiten' : 'Due Habits'}>

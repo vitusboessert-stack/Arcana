@@ -980,12 +980,24 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
   const hidesHair =
     headId === 'silkhood' ||
     headId === 'paladin-helm' ||
-    headId === 'pumpkin-helm' ||
-    headId === 'witch-hat' ||
-    headId === 'santa-hat';
+    headId === 'pumpkin-helm';
   if (!hidesHair && !(opts.showClassPreview && opts.className === 'Rogue')) {
     g.box(18, 19, 13, 1, skinShadow);
-    drawFrontHair(g, d.hair, hairBase, hairDark, hairLight);
+    if (headId === 'witch-hat' || headId === 'santa-hat') {
+      // Keep the sideburns and fringe below the brim and tuck the crown under it.
+      const tucked = new PixelGrid(g.w, g.h);
+      drawFrontHair(tucked, d.hair, hairBase, hairDark, hairLight);
+      for (let y = 16; y < 31; y++) {
+        for (let x = 14; x < 35; x++) {
+          const pixel = tucked.get(x, y);
+          if (pixel) g.set(x, y, pixel);
+        }
+      }
+      g.box(17, 18, 2, 3, hairDark);
+      g.box(31, 18, 2, 3, hairDark);
+    } else {
+      drawFrontHair(g, d.hair, hairBase, hairDark, hairLight);
+    }
   }
 
   // 9. Headband / Headgear / Frost Crown

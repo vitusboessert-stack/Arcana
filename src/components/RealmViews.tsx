@@ -1,27 +1,34 @@
+import { RaidBossCard } from './RaidBossCard';
+import { sceneUrl } from './sceneArt';
+import { NEW_SOUNDSCAPES } from '../engine/soundscapeTracks';
 import { useEffect, useRef, useState, type ChangeEvent, type PointerEvent, type TouchEvent } from 'react';
 import {
   Award,
   BarChart3,
-  BookOpen,
   CalendarCheck2,
+  ChevronRight,
   Check,
+  Crosshair,
   Crown,
   Dumbbell,
   Flame,
+  Eye,
   GitBranch,
   Globe,
   Home,
+  Hourglass,
   Lock,
   Map as MapIcon,
+  HeartPulse,
   Package,
   Paintbrush,
   Pause,
   PawPrint,
   Pencil,
-  Pin,
   Play,
   Search,
   Settings,
+  Shield,
   ShieldAlert,
   SkipBack,
   SkipForward,
@@ -30,12 +37,14 @@ import {
   Store,
   Swords,
   Tag,
+  Trees,
   Trophy,
   Volume2,
   VolumeX,
   X,
 } from 'lucide-react';
 import {
+  AVATAR_BACKDROPS,
   CLASS_BONUS,
   CLASS_COLORS,
   CLASS_GLYPHS,
@@ -48,6 +57,7 @@ import {
   getPetRarityStyle,
   HOME_TROPHIES,
   ITEMS,
+  LEGACY_BACKDROP_COUNT,
   PETS,
   QUEST_SHOP,
   WEEKLY_CHALLENGE_POOL,
@@ -71,10 +81,8 @@ import {
   getActivePet,
   getActiveStoryArc,
   getBossMechanicInfo,
-  getBossRemainingDays,
   getClassSpecBonuses,
   getCurrentBossDef,
-  getCurrentBossMaxHp,
   getDailyDealGear,
   getDiscountedCost,
   getHomeBonuses,
@@ -88,7 +96,6 @@ import {
   getRankProgress,
   getSkillTreeBonuses,
   isGearAllowedForClass,
-  isSunday,
   maxHp,
   maxMp,
   syncDailyChallenges,
@@ -101,7 +108,6 @@ import { AMBIENT_SOUNDSCAPES, unlockAudio } from '../engine/sound';
 import { getRealmSectionTitle, getT } from '../i18n/translations';
 import {
   AchievementBadgeIcon,
-  BossSprite,
   ChallengeBadgeIcon,
   GearIcon,
   HeroAvatar,
@@ -115,7 +121,7 @@ import { RankEmblem } from './RankBadgeArt';
 import { AnalyticsSection, SkillTreeSection, WeeklyReviewSection } from './GrowthAnalyticsViews';
 import { HomeSection, WorldMapSection } from './WorldHomeViews';
 import { PWAInstallButton } from './PwaControls';
-import { FormattedRewardText, RewardIcon, RewardList, RewardValue, type RewardChipItem } from './RewardIcons';
+import { RewardList, RewardValue, type RewardChipItem } from './RewardIcons';
 import type { AchievementBadgeId, ChallengeBadgeId } from '../sprites/worldSprites';
 
 interface RealmViewsProps {
@@ -335,9 +341,14 @@ export function RealmViews(props: RealmViewsProps) {
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8e8e93]">{t.realmTitle}</p>
           <h1 className="text-xl font-semibold tracking-[-0.02em] text-[#f5f5f7]">
-            {getRealmSectionTitle(section, lang)}
+            {section === 'Boss' && !getActiveStoryArc(save).stage
+              ? (lang === 'de' ? 'Endlos-Raid' : 'Endless Raid')
+              : getRealmSectionTitle(section, lang)}
           </h1>
         </div>
+        {section === 'Market' && (
+          <RewardValue kind="gold" value={save.gold} className="ml-auto rounded-full border border-[#e7c583]/35 bg-[#272117] px-3 py-1.5 text-sm font-bold text-[#e7c583]" />
+        )}
       </div>
 
       {section === 'Profile' && (
@@ -524,8 +535,26 @@ function StatsSection({ save }: { save: HeroSave }) {
   const activePet = getActivePet(save);
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-5">
-        <h2 className="mb-4 text-base font-semibold text-[#f5f5f7]">Vital Signs</h2>
+      <section className="relative isolate mx-auto w-full max-w-sm overflow-hidden rounded-3xl px-6 py-6 text-center">
+        <div className="pointer-events-none absolute left-1/2 top-1 -z-10 h-40 w-40 -translate-x-1/2 rounded-full border" style={{
+          borderColor: `${rankProg.rank.coreHex}70`,
+          background: `radial-gradient(circle at 50% 5%, ${rankProg.rank.coreHex}45, transparent 70%)`,
+        }} />
+        <RankEmblem rank={rankProg.rank} size="lg" className="mx-auto" />
+        <h2 className="mt-2 text-xl font-bold text-[#f5f5f7]">{rankName} · {rankProg.rank.tierNumeral}</h2>
+        <p className="font-mono-num mt-2 text-xs text-[#c5bdcc]">
+          {rankProg.currentXp.toLocaleString()} · {rankProg.isMax
+            ? (lang === 'de' ? 'Höchster Rang' : 'Highest rank')
+            : `${rankProg.xpToGo.toLocaleString()} ${lang === 'de' ? 'bis' : 'to'} ${nextRankName}`}
+        </p>
+        <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/10">
+          <div className="h-full rounded-full" style={{
+            width: `${rankProg.pct}%`, background: `linear-gradient(90deg, ${rankProg.rank.coreHex}, #efd0b2)`,
+          }} />
+        </div>
+      </section>
+
+      <div className="rounded-2xl bg-[#141318] px-4 py-4">
         <div className="space-y-3.5">
           <div>
             <div className="mb-1 flex justify-between text-xs">
@@ -557,69 +586,59 @@ function StatsSection({ save }: { save: HeroSave }) {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-4">
-        <div className="flex items-center gap-3.5">
-          <RankEmblem rank={rankProg.rank} size="md" />
-          <div className="min-w-0 flex-1">
-            <div className="flex items-baseline justify-between gap-2">
-              <p className="truncate text-sm font-semibold text-[#f5f5f7]">
-                {rankName} · {rankProg.rank.tierNumeral}
+      <details className="group rounded-2xl border border-white/[0.08] bg-[#18171b] p-4">
+        <summary className="list-none cursor-pointer font-semibold text-[#f5f5f7] [&::-webkit-details-marker]:hidden">
+          <span className="flex items-center justify-between">
+            {lang === 'de' ? 'Attribute' : 'Attributes'}
+            <ChevronRight className="h-4 w-4 text-[#bdb6c4] transition-transform group-open:rotate-90" aria-hidden="true" />
+          </span>
+          <span className="mt-2 grid grid-cols-4 gap-1 text-xs text-[#bdb6c4]">
+            {(['str', 'def', 'int', 'agi'] as const).map((stat) => (
+              <span key={stat}><span className="uppercase">{stat}</span> <b className="text-white">{st[stat]}</b></span>
+            ))}
+          </span>
+        </summary>
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {(['str', 'def', 'int', 'agi'] as const).map((k) => (
+            <div key={k} className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-4 text-center">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8e8e93]">{k}</p>
+              <p className="font-mono-num mt-1 text-3xl font-semibold text-[#f5f5f7]">{st[k]}</p>
+              <p className="mt-1 text-[11px] leading-snug text-[#636369]">
+                Class +{classBonus[k]}
+                {specStats[k] > 0 ? ` · Spec +${specStats[k]}` : ''}
+                {rankStats[k] > 0 ? ` · Rank +${rankStats[k]}` : ''}
+                {petStats[k] > 0 ? ` · Pet +${petStats[k]}` : ''}
+                {treeStats[k] > 0 ? ` · Tree +${treeStats[k]}` : ''}
+                {homeStats[k] > 0 ? ` · Home +${homeStats[k]}` : ''}
               </p>
-              <span className="font-mono-num shrink-0 text-xs font-semibold text-[#8e8e93]">
-                <RewardValue kind="rankxp" value={rankProg.currentXp.toLocaleString()} iconClassName="h-3.5 w-3.5" />
-              </span>
             </div>
-            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#111114]">
-              <div
-                className="h-full rounded-full transition-all duration-300"
-                style={{
-                  width: `${rankProg.pct}%`,
-                  background: `linear-gradient(90deg, ${rankProg.rank.coreHex}, #eab949)`,
-                }}
-              />
-            </div>
-            <p className="font-mono-num mt-1.5 flex items-center gap-1 text-[11px] text-[#8e8e93]">
-              {rankProg.isMax ? (
-                lang === 'de' ? (
-                  'Höchster Rang erreicht'
-                ) : (
-                  'Highest rank achieved'
-                )
-              ) : (
-                <>
-                  <RewardValue kind="rankxp" value={rankProg.xpToGo.toLocaleString()} iconClassName="h-3 w-3" />
-                  <span>{lang === 'de' ? `bis ${nextRankName}` : `to ${nextRankName}`}</span>
-                </>
-              )}
-            </p>
-          </div>
+          ))}
         </div>
-      </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {(['str', 'def', 'int', 'agi'] as const).map((k) => (
-          <div key={k} className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-4 text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8e8e93]">{k}</p>
-            <p className="font-mono-num mt-1 text-3xl font-semibold text-[#f5f5f7]">{st[k]}</p>
-            <p className="mt-1 text-[11px] leading-snug text-[#636369]">
-              Class +{classBonus[k]}
-              {specStats[k] > 0 ? ` · Spec +${specStats[k]}` : ''}
-              {rankStats[k] > 0 ? ` · Rank +${rankStats[k]}` : ''}
-              {petStats[k] > 0 ? ` · Pet +${petStats[k]}` : ''}
-              {treeStats[k] > 0 ? ` · Tree +${treeStats[k]}` : ''}
-              {homeStats[k] > 0 ? ` · Home +${homeStats[k]}` : ''}
-            </p>
-          </div>
-        ))}
-      </div>
-
-      <p className="text-xs leading-relaxed text-[#8e8e93]">
-        STR increases Boss damage. DEF reduces HP lost from missed habits. INT boosts MP recovery. AGI increases Gold earned from quests.
-        {activePet ? ` Active companion ${activePet.nickname || activePet.name} also grants passive perks.` : ''}
-      </p>
+        <p className="mt-3 text-xs leading-relaxed text-[#8e8e93]">
+          STR increases Boss damage. DEF reduces HP lost from missed habits. INT boosts MP recovery. AGI increases Gold earned from quests.
+          {activePet ? ` Active companion ${activePet.nickname || activePet.name} also grants passive perks.` : ''}
+        </p>
+      </details>
     </div>
   );
 }
+
+const CLASS_SKILL_SCENES = {
+  Knight: 'iron-forge',
+  Mage: 'evernight',
+  Healer: 'the-last-sanctuary',
+  Rogue: 'sleeping-city',
+  Bowman: 'whispering-woods',
+} as const;
+
+const CLASS_SPEC_ICONS = {
+  Knight: [Shield, Swords],
+  Mage: [Hourglass, Flame],
+  Healer: [Eye, HeartPulse],
+  Rogue: [Swords, Crown],
+  Bowman: [Crosshair, Trees],
+} as const;
 
 function SkillsSection({
   save,
@@ -639,7 +658,11 @@ function SkillsSection({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-4 rounded-2xl border border-white/[0.07] bg-[#18181b] p-5">
+      <div className="flex min-h-40 items-end gap-3 rounded-2xl border bg-[#18181b] bg-cover bg-center p-4 sm:min-h-52"
+        style={{
+          borderColor: `${CLASS_COLORS[save.className]}55`,
+          backgroundImage: `linear-gradient(0deg, #15131df5, transparent 90%), url(${sceneUrl(CLASS_SKILL_SCENES[save.className])})`,
+        }}>
         <span className="text-4xl" style={{ color: CLASS_COLORS[save.className] }}>
           {CLASS_GLYPHS[save.className]}
         </span>
@@ -648,7 +671,7 @@ function SkillsSection({
             {save.className} Skills
             {activeSpec ? ` · ${de ? activeSpec.nameDe : activeSpec.nameEn}` : ''}
           </h2>
-          <p className="font-mono-num text-xs text-[#8e8e93]">
+          <p className="font-mono-num text-xs text-[#b9b1c7]">
             {save.level < 10 ? (
               'Locked until level 10'
             ) : (
@@ -692,7 +715,7 @@ function SkillsSection({
               onClick={() => onCast(idx)}
               className="min-h-[40px] shrink-0 rounded-full bg-[#f5f5f7] px-4 py-1.5 text-xs font-semibold text-[#111113] transition-colors hover:bg-white disabled:bg-[#27272c] disabled:text-[#636369]"
             >
-              {save.level < 10 ? 'Locked' : 'Cast Skill'}
+              {save.level < 10 ? (de ? 'Gesperrt' : 'Locked') : (de ? 'Wirken' : 'Cast')}
             </button>
           </div>
         ))}
@@ -723,16 +746,18 @@ function SkillsSection({
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {specPair.map((sp) => {
+        <div className="grid grid-cols-2 gap-2 sm:gap-3">
+          {specPair.map((sp, index) => {
             const isSelected = activeSpec?.id === sp.id;
+            const SpecIcon = CLASS_SPEC_ICONS[save.className][index];
             return (
               <button
                 key={sp.id}
                 type="button"
                 disabled={!specUnlocked}
                 onClick={() => onSelectSpec(sp.id)}
-                className={`flex min-h-[112px] flex-col justify-between rounded-xl border p-4 text-left transition-colors ${
+                aria-pressed={isSelected}
+                className={`flex min-h-[150px] flex-col justify-between rounded-xl border p-2.5 text-left sm:p-4 transition-colors ${
                   isSelected
                     ? 'bg-[#202026]'
                     : specUnlocked
@@ -744,12 +769,17 @@ function SkillsSection({
                     ? {
                         borderColor: sp.accent,
                         boxShadow: `0 0 0 1px ${sp.accent}33`,
+                        background: `linear-gradient(150deg, ${sp.accent}30, #17151e)`,
                       }
                     : undefined
                 }
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="mb-2 flex items-center justify-between" style={{ color: sp.accent }}>
+                    <SpecIcon aria-hidden="true" className="h-5 w-5" />
+                    {isSelected && <Check className="h-4 w-4" />}
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-1">
                     <span className="text-sm font-semibold text-[#f5f5f7]" style={isSelected ? { color: sp.accent } : undefined}>
                       {de ? sp.nameDe : sp.nameEn}
                     </span>
@@ -1408,9 +1438,6 @@ function BossSection({
   const lang = save.language || 'en';
   const de = lang === 'de';
   const boss = getCurrentBossDef(save);
-  const maxBossHp = getCurrentBossMaxHp(save);
-  const daysLeft = getBossRemainingDays();
-  const rotIdx = save.bossRotationIndex ?? save.bossWins;
   const activeArc = getActiveStoryArc(save);
   const mech = getBossMechanicInfo(boss.mechanic, boss.mechanicDomain, lang);
   const targetRegion = boss.regionId
@@ -1421,119 +1448,22 @@ function BossSection({
 
   return (
     <div className="space-y-4">
-      {/* Raid Boss Arena Card */}
-      <div className="rounded-2xl border border-white/[0.08] bg-[#18181b] p-5 sm:p-6">
-        {/* Header Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="min-w-0">
-            <p className="font-semibold uppercase tracking-wider" style={{ color: boss.color }}>
-              {isStoryBoss ? (
-                <>
-                  {de ? `Story-Kampagne · Kapitel ${activeArc.arc.chapterNumeral}` : `Story Campaign · Chapter ${activeArc.arc.chapterNumeral}`}
-                </>
-              ) : (
-                <>
-                  {de
-                    ? `Endlos-Raid · Begegnung ${save.bossWins + 1} · Noch ${daysLeft} Tag${daysLeft === 1 ? '' : 'e'}`
-                    : `Endless Raid · Encounter ${save.bossWins + 1} · ${daysLeft}d left`}
-                </>
-              )}
-            </p>
-            {targetRegion && (
-              <button
-                type="button"
-                onClick={onOpenWorldMap}
-                className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-[#a1a1aa] transition-colors hover:text-[#f5f5f7]"
-              >
-                <MapIcon className="h-3 w-3" />
-                {de ? 'Schauplatz:' : 'Region:'} {targetRegion.name}
-              </button>
-            )}
-          </div>
-
-          {onOpenCutscene && (
-            <button
-              type="button"
-              onClick={() =>
-                onOpenCutscene(
-                  activeArc.arc.id,
-                  activeArc.stage?.id,
-                  activeArc.completed ? 'victory' : 'stage'
-                )
-              }
-              className="inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-full border border-white/[0.1] bg-[#202026] px-3.5 py-1.5 text-xs font-semibold text-[#f5f5f7] transition-colors hover:bg-[#2a2a32]"
-            >
-              <BookOpen className="h-3.5 w-3.5 text-[#c084fc]" />
-              {de ? 'Merlins Briefing' : "Merlin's Briefing"}
-            </button>
-          )}
-        </div>
-
-        {/* 3-Stage Chapter Progress Pips */}
-        {isStoryBoss && (
-          <div className="mt-3 grid grid-cols-3 gap-1.5">
-            {activeArc.arc.stages.map((st, idx) => {
-              const cleared = idx < activeArc.stageIndex;
-              const current = idx === activeArc.stageIndex;
-              return (
-                <div
-                  key={st.id}
-                  className="h-1.5 rounded-full transition-colors"
-                  style={{
-                    backgroundColor: cleared
-                      ? '#30d158'
-                      : current
-                        ? boss.color
-                        : 'rgba(255,255,255,0.08)',
-                  }}
-                  title={st.bossName}
-                />
-              );
-            })}
-          </div>
+      <RaidBossCard
+        save={save}
+        onStrike={onOpenResolve}
+        onBriefing={onOpenCutscene && (() => onOpenCutscene(
+          activeArc.arc.id,
+          activeArc.stage?.id,
+          activeArc.completed ? 'victory' : 'stage'
+        ))}
+      />
+      <details className="rounded-2xl border border-white/[0.08] bg-[#18181b] p-4">
+        <summary className="cursor-pointer text-sm font-semibold text-[#e8dcef]">{de ? 'Begegnungsdetails' : 'Encounter details'}</summary>
+        {targetRegion && onOpenWorldMap && (
+          <button type="button" onClick={onOpenWorldMap} className="mt-3 inline-flex items-center gap-2 text-xs text-[#c8aacd] hover:text-white">
+            <MapIcon className="h-3.5 w-3.5" />{targetRegion.name}
+          </button>
         )}
-
-        {/* Dark Radial-Glow Boss Showcase Frame */}
-        <div
-          className="relative mx-auto mt-4 flex items-center justify-center overflow-hidden rounded-2xl border border-white/[0.06] px-4 py-5"
-          style={{
-            background: `radial-gradient(circle at 50% 45%, ${boss.color}26 0%, #111116 74%)`,
-          }}
-        >
-          <div className="h-44 w-full max-w-[260px] sm:h-52">
-            <BossSprite wins={rotIdx} art={boss.art} className="h-full w-full" />
-          </div>
-        </div>
-
-        <div className="mt-4 text-center">
-          <h2 className="text-xl font-bold tracking-[-0.02em] text-[#f5f5f7] sm:text-2xl">
-            {boss.name}
-          </h2>
-          <p className="mt-1 text-sm text-[#a1a1aa]">
-            {de ? (boss.subtitleDe || boss.subtitle) : boss.subtitle}
-          </p>
-          <p className="mt-1.5 text-xs text-[#8e8e93]">
-            {isStoryBoss
-              ? de
-                ? 'Ausrutscher & verpasste Gewohnheiten heilen oder verstärken diesen Story-Boss.'
-                : 'Slips & missed habits heal or fortify this campaign boss.'
-              : de
-                ? 'Verschwindet am Montag, falls unbesiegt. Ausrutscher & offene Gewohnheiten heilen oder verstärken ihn!'
-                : 'Vanishes next Monday if undefeated · Slips & missed habits heal or fortify it!'}
-          </p>
-        </div>
-
-        {/* HP Meter */}
-        <div className="mx-auto mt-5 max-w-md">
-          <div className="mb-1.5 flex justify-between text-xs">
-            <span className="font-semibold text-[#d1d1d6]">Boss HP</span>
-            <span className="font-mono-num font-bold text-[#f5f5f7]">
-              {save.bossHp} / {maxBossHp}
-            </span>
-          </div>
-          <MeterBar value={save.bossHp} max={maxBossHp} color="bg-gradient-to-r from-[#ff453a] to-[#ff6961]" />
-        </div>
-
         {((save.bossBonusMaxHp || 0) > 0 || (save.bossHealedTotal || 0) > 0) && (
           <div className="mx-auto mt-4 flex max-w-md flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-xl border border-[#ff453a]/30 bg-[#2a1719] px-3.5 py-2 text-xs text-[#fca5a5]">
             {(save.bossBonusMaxHp || 0) > 0 && (
@@ -1606,51 +1536,15 @@ function BossSection({
             </div>
           </div>
         </div>
-      </div>
-
-      <div className="grid grid-cols-3 gap-3">
-        <div className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-4 text-center">
-          <p className="font-mono-num text-2xl font-semibold text-[#e8b84b]">
-            <RewardValue kind="dmg" value={save.damageQueued} iconClassName="h-5 w-5" />
-          </p>
-          <p className="mt-1 text-xs text-[#8e8e93]">Queued</p>
-        </div>
-        <div className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-4 text-center">
-          <p className="font-mono-num text-2xl font-semibold text-[#f5f5f7]">{save.bossWins}</p>
-          <p className="mt-1 text-xs text-[#8e8e93]">{de ? 'Siege' : 'Victories'}</p>
-        </div>
-        <div className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-4 text-center">
-          <p className="font-mono-num text-2xl font-semibold text-[#30d158]">
-            <RewardValue kind="egg" value={save.eggs} iconClassName="h-5 w-5" />
-          </p>
-          <p className="mt-1 text-xs text-[#8e8e93]">{de ? 'Bereit' : 'Ready'}</p>
-        </div>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/[0.07] bg-[#18181b] p-5">
-        <div className="max-w-md">
-          <h3 className="text-base font-semibold text-[#f5f5f7]">
-            {de ? 'Tägliche Kampf-Auswertung' : 'Daily Battle Resolution'}
-          </h3>
-          <p className="mt-1 text-xs leading-relaxed text-[#8e8e93]">
-            {de
-              ? 'Abgeschlossene Quests laden Schaden auf. Schlage am Ende des Tages zu.'
-              : 'Completed quests queue damage. Strike the boss whenever your day is done.'}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onOpenResolve}
-          className="min-h-[40px] whitespace-nowrap rounded-full bg-[#f5f5f7] px-5 py-2 text-xs font-semibold text-[#111113] hover:bg-white"
-        >
-          {de ? 'Tag abschließen & zuschlagen' : 'End Day & Strike Boss'}
-        </button>
-      </div>
+      </details>
     </div>
   );
 }
 
 export function SoundscapeCoverArt({ trackId }: { trackId: AmbientSoundscapeId }) {
+  if (Object.hasOwn(NEW_SOUNDSCAPES, trackId)) {
+    return <img src={sceneUrl(trackId)} alt="" className="pixel-svg h-full w-full object-cover" />;
+  }
   if (trackId === 'guild-hall') {
     return (
       <svg viewBox="0 0 24 24" className="pixel-svg h-full w-full" shapeRendering="crispEdges" aria-hidden="true">
@@ -2256,7 +2150,7 @@ function ShopDiscountBanner({ save }: { save: HeroSave }) {
   );
 }
 
-type MarketFilter = 'All' | 'Supplies' | 'Cosmetics' | 'Seasonal' | EquipSlot;
+type MarketFilter = 'All' | 'Supplies' | 'Backdrops' | 'Seasonal' | EquipSlot;
 
 function MarketSection({
   save,
@@ -2285,8 +2179,9 @@ function MarketSection({
   const dailyDealEquipped = save.equipped[dailyDeal.slot] === dailyDeal.id;
   const merlinQuote = getMerlinMarketQuote(save, lang);
 
-  const featuredSupplies = QUEST_SHOP.filter((q) => q.id === 'mystery-chest' || q.id === 'healing-elixir' || q.id === 'pet-treats');
-  const [selectedFeaturedKey, setSelectedFeaturedKey] = useState<string>('daily-deal');
+  const quickPickIds = ['healing-elixir', 'scroll-damage', 'mana-tonic', 'pet-treats'];
+  const featuredSupplies = quickPickIds.flatMap((id) => QUEST_SHOP.filter((item) => item.id === id));
+  const de = lang === 'de';
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
@@ -2341,7 +2236,7 @@ function MarketSection({
 
   const filteredSeasonalCosmetics = COSMETICS.filter((c) => {
     if (c.shop !== 'Seasonal Shop' || c.seasonal !== activeSeason) return false;
-    if (categoryFilter !== 'All' && categoryFilter !== 'Seasonal' && categoryFilter !== 'Cosmetics') return false;
+    if (categoryFilter !== 'All' && categoryFilter !== 'Seasonal') return false;
     if (hideOwned && save.ownedCosmetics.includes(c.id)) return false;
     if (!normalizedQuery) return true;
     return (
@@ -2354,260 +2249,100 @@ function MarketSection({
   const upcomingGear = ITEMS.filter((i) => i.seasonal === upcomingSeason);
   const upcomingCosmetics = COSMETICS.filter((c) => c.shop === 'Seasonal Shop' && c.seasonal === upcomingSeason);
 
-  const filteredStyleCosmetics = COSMETICS.filter((c) => {
-    if (c.shop !== 'Customization Shop') return false;
-    if (categoryFilter !== 'All' && categoryFilter !== 'Cosmetics') return false;
-    if (hideOwned && save.ownedCosmetics.includes(c.id)) return false;
-    if (!normalizedQuery) return true;
-    return (
-      c.name.toLowerCase().includes(normalizedQuery) ||
-      c.type.toLowerCase().includes(normalizedQuery)
-    );
-  });
-
-  const selectedSupply =
-    selectedFeaturedKey !== 'daily-deal'
-      ? QUEST_SHOP.find((q) => q.id === selectedFeaturedKey) || featuredSupplies[0]
-      : null;
-  const selectedSupplyCost = selectedSupply ? getDiscountedCost(save, selectedSupply.cost) : 0;
+  const backdrops = AVATAR_BACKDROPS.filter((backdrop) =>
+    backdrop.cost > 0 &&
+    (categoryFilter === 'All' || categoryFilter === 'Backdrops') &&
+    (!hideOwned || !save.ownedBackdrops?.includes(backdrop.id)) &&
+    `${backdrop.name} ${backdrop.nameDe}`.toLowerCase().includes(normalizedQuery)
+  );
 
   return (
     <div className="space-y-5">
       <ShopDiscountBanner save={save} />
 
-      {/* Pixel Storefront Showcase Banner (Merlin's Market) */}
-      <div className="overflow-hidden rounded-2xl border border-[#3a3642] shadow-lg">
-        <div
-          className="relative px-4 pt-4 pb-0"
-          style={{
-            backgroundColor: '#b7bcc3',
-            backgroundImage:
-              'linear-gradient(90deg, rgba(112,117,126,0.28) 2px, transparent 2px), linear-gradient(180deg, rgba(112,117,126,0.34) 2px, transparent 2px)',
-            backgroundSize: '28px 14px',
-          }}
-        >
-          {/* Subtle Top Mortar Texture Overlay */}
-          <div
-            className="pointer-events-none absolute inset-x-0 top-0 bottom-7 opacity-25"
-            style={{
-              backgroundImage:
-                'radial-gradient(#ffffff 1px, transparent 1px), radial-gradient(#7c828d 1px, transparent 1px)',
-              backgroundSize: '18px 18px',
-              backgroundPosition: '0 0, 9px 9px',
-            }}
-          />
+      <div id="market-featured" className="scroll-mt-24 overflow-hidden rounded-[1.4rem] border border-[#a58bcd]/25 bg-[#191620] shadow-xl">
+        <div className="market-stone-wall relative isolate flex min-h-44 items-end justify-center overflow-hidden">
+          <div className="market-arch left-[6%]" aria-hidden="true"><i /><i /><i /><i /></div>
+          <div className="market-arch right-[6%]" aria-hidden="true"><i /><i /><i /><i /></div>
+          <MerlinAvatar speaking includeBackground={false} classNameWrapper="relative z-10 mb-4 h-36 w-28" />
+          <div className="market-counter absolute inset-x-0 bottom-0 z-10 h-8" aria-hidden="true" />
+        </div>
+        <div className="relative grid grid-cols-3 gap-1 border-b border-[#a58bcd]/15 p-2 text-center text-xs font-semibold">
+          <a href="#market-featured" className="rounded-xl bg-[#e7c583] px-2 py-2.5 text-[#22180f]">{de ? 'Empfohlen' : 'Featured'}</a>
+          <a href="#market-categories" className="rounded-xl border border-white/10 bg-white/5 px-2 py-2.5 text-[#eee6f3]">{de ? 'Kategorien' : 'Categories'}</a>
+          <a href="#market-deal" className="rounded-xl border border-white/10 bg-white/5 px-2 py-2.5 text-[#eee6f3]">{de ? 'Angebot' : 'Deal'}</a>
+        </div>
+        <p className="px-4 py-2.5 text-xs leading-relaxed text-[#c5b8d2]">
+          <strong className="text-[#e7c583]">Merlin</strong> · {merlinQuote}
+        </p>
 
-          {/* Merlin Situational Remark Banner */}
-          <div className="relative z-10 mb-3 rounded-xl border border-[#2d2536]/30 bg-[#141418]/90 px-3.5 py-2 text-xs text-[#f5f5f7] shadow">
-            <span className="font-bold text-[#eab949]">Merlin:</span>{' '}
-            <span className="text-[#e4e4e7]">&ldquo;{merlinQuote}&rdquo;</span>
+      <div id="market-deal" className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] bg-[#18181b] px-4 py-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#111114] p-1">
+            <GearIcon sprite={dailyDeal.sprite} className="h-full w-full" />
           </div>
-
-          <div className="relative z-10 grid grid-cols-1 items-end gap-5 sm:grid-cols-[185px_1fr]">
-            {/* Left Stall: Merlin's Counter Booth */}
-            <div className="relative mx-auto flex w-[180px] flex-col items-center pb-0 sm:mx-0">
-              {/* Hanging Sword Shop Sign */}
-              <div className="relative mb-[-6px] flex h-10 w-36 items-center justify-center rounded-md border-[3px] border-[#1f130a] bg-[#8f582c] shadow-md">
-                <div className="flex items-center gap-1.5 px-2">
-                  <GearIcon sprite="moonblade" className="h-7 w-7 -rotate-45" />
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#fde68a]">
-                    Arcana Goods
-                  </span>
-                </div>
-              </div>
-
-              {/* Merlin Behind Counter */}
-              <div className="relative flex w-full items-end justify-center pt-1">
-                <div className="relative z-10 -mb-6">
-                  <MerlinAvatar
-                    speaking={false}
-                    includeBackground={false}
-                    classNameWrapper="h-24 w-[72px]"
-                  />
-                </div>
-              </div>
-
-              {/* Wooden Shop Counter + Props */}
-              <div className="relative z-20 flex h-11 w-full items-center justify-between rounded-t-sm border-[3px] border-[#1f130a] bg-[#78431e] px-2.5 shadow-inner">
-                <div className="h-5 w-7 rounded-[2px] border-2 border-[#1f130a] bg-[#d48b2c]">
-                  <div className="mt-1.5 h-1 w-full bg-[#6b3f14]" />
-                </div>
-                <div className="h-6 w-12 rounded-[2px] border border-[#4f2b12] bg-[#5d3316]" />
-                <div className="h-5 w-6 rounded-[2px] border-2 border-[#1f130a] bg-[#a66634]" />
-              </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <p className="truncate text-sm font-semibold text-[#f5f5f7]">{dailyDeal.name}</p>
+              <span className="rounded bg-[#5b21b6] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                Daily Deal −25%
+              </span>
             </div>
-
-            {/* Right Shelf: Featured Items! + Pinned Daily Deal (-25%) + 3 White Cards */}
-            <div className="flex flex-col items-center pb-3">
-              <div className="mb-4 inline-flex items-center gap-2 border-2 border-[#7c3e06] bg-[#c96f0e] px-4 py-1 text-xs font-extrabold tracking-wide text-white shadow">
-                <span className="text-[#fde047]">◆</span>
-                <span>Featured Items!</span>
-                <span className="text-[#fde047]">◆</span>
-              </div>
-
-              <div className="grid w-full max-w-[440px] grid-cols-4 gap-2.5 sm:gap-3">
-                {/* Slot 1: Pinned Daily Deal (-25% Gold) */}
-                <button
-                  type="button"
-                  onClick={() => setSelectedFeaturedKey('daily-deal')}
-                  className={`group relative flex flex-col items-center justify-between rounded-lg bg-white px-2 pt-3.5 pb-2 text-[#111113] shadow-md transition-transform hover:-translate-y-0.5 ${
-                    selectedFeaturedKey === 'daily-deal' ? 'ring-2 ring-[#f59e0b]' : 'ring-1 ring-black/15'
-                  }`}
-                >
-                  <span
-                    aria-label="Daily Deal"
-                    className="absolute -top-2.5 left-1/2 grid h-5 w-5 -translate-x-1/2 place-items-center rounded-full bg-[#5b21b6] text-white shadow"
-                  >
-                    <Pin className="h-3 w-3 rotate-45" />
-                  </span>
-                  <span className="absolute top-1 right-1 rounded bg-[#5b21b6] px-1 py-0.5 text-[8px] font-extrabold text-white">
-                    −25%
-                  </span>
-                  <div className="grid h-11 w-11 place-items-center sm:h-12 sm:w-12">
-                    <GearIcon sprite={dailyDeal.sprite} className="h-full w-full" />
-                  </div>
-                  <div className="mt-1.5 flex items-center gap-1">
-                    {dailyDealOwned ? (
-                      <span className="text-[10px] font-extrabold text-[#16a34a]">Owned</span>
-                    ) : (
-                      <RewardValue
-                        kind="gold"
-                        value={dailyDealPrice.finalCost}
-                        iconClassName="h-3.5 w-3.5"
-                        className={`text-xs font-extrabold ${
-                          save.gold >= dailyDealPrice.finalCost ? 'text-[#d97706]' : 'text-[#8e8e93]'
-                        }`}
-                      />
-                    )}
-                  </div>
-                </button>
-
-                {/* Slots 2-4: Mystery Chest, Healing Elixir, Pet Treats */}
-                {featuredSupplies.map((item) => {
-                  const cost = getDiscountedCost(save, item.cost);
-                  const isSelected = selectedFeaturedKey === item.id;
-                  const canAfford = save.gold >= cost;
-
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setSelectedFeaturedKey(item.id)}
-                      className={`group relative flex flex-col items-center justify-between rounded-lg bg-white px-2 pt-3.5 pb-2 text-[#111113] shadow-md transition-transform hover:-translate-y-0.5 ${
-                        isSelected ? 'ring-2 ring-[#f59e0b]' : 'ring-1 ring-black/15'
-                      }`}
-                    >
-                      <div className="grid h-11 w-11 place-items-center sm:h-12 sm:w-12">
-                        <MarketSupplyIcon id={item.id} className="h-full w-full" />
-                      </div>
-                      <div className="mt-1.5 flex items-center gap-1">
-                        <RewardValue
-                          kind="gold"
-                          value={cost}
-                          iconClassName="h-3.5 w-3.5"
-                          className={`text-xs font-extrabold ${canAfford ? 'text-[#d97706]' : 'text-[#8e8e93]'}`}
-                        />
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* Warm Wooden Plank Floor Strip */}
-          <div
-            className="relative z-10 -mx-4 h-7 border-t-[3px] border-[#42230f]"
-            style={{
-              backgroundColor: '#855029',
-              backgroundImage:
-                'repeating-linear-gradient(90deg, rgba(58,29,11,0.35) 0 2px, transparent 2px 38px), repeating-linear-gradient(180deg, rgba(46,22,8,0.22) 0 1px, transparent 1px 14px)',
-            }}
-          >
-            {/* Merlin Nameplate Sitting on Counter Floor */}
-            <div className="absolute -top-2.5 left-11 inline-flex items-center gap-1.5 border border-[#7c3e06] bg-[#c96f0e] px-3 py-0.5 text-[11px] font-extrabold text-white shadow">
-              <span className="text-[#fde047]">◆</span>
-              <span>Merlin</span>
-              <span className="text-[#fde047]">◆</span>
-            </div>
+            <p className="font-mono-num truncate text-xs text-[#8e8e93]">
+              {dailyDeal.slot} · {dailyDeal.rarity} ·{' '}
+              {Object.entries(dailyDeal.stats)
+                .map(([k, v]) => `+${v} ${k.toUpperCase()}`)
+                .join(' · ')}
+            </p>
           </div>
         </div>
-
-        {/* Selected Featured Item Action Strip */}
-        {selectedFeaturedKey === 'daily-deal' ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] bg-[#18181b] px-4 py-3">
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#111114] p-1">
-                <GearIcon sprite={dailyDeal.sprite} className="h-full w-full" />
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <p className="truncate text-sm font-semibold text-[#f5f5f7]">{dailyDeal.name}</p>
-                  <span className="rounded bg-[#5b21b6] px-1.5 py-0.5 text-[10px] font-bold text-white">
-                    Daily Deal −25%
-                  </span>
-                </div>
-                <p className="font-mono-num truncate text-xs text-[#8e8e93]">
-                  {dailyDeal.slot} · {dailyDeal.rarity} ·{' '}
-                  {Object.entries(dailyDeal.stats)
-                    .map(([k, v]) => `+${v} ${k.toUpperCase()}`)
-                    .join(' · ')}
-                </p>
-              </div>
-            </div>
-            {dailyDealOwned ? (
-              <button
-                type="button"
-                onClick={() => onEquipItem(dailyDeal.id)}
-                className={`min-h-[38px] shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold ${
-                  dailyDealEquipped
-                    ? 'bg-[#30d158] text-[#092110]'
-                    : 'border border-white/[0.08] bg-[#202024] text-[#f5f5f7] hover:bg-[#2a2a30]'
-                }`}
-              >
-                {dailyDealEquipped ? 'Equipped' : 'Equip'}
-              </button>
-            ) : (
-              <button
-                type="button"
-                disabled={save.gold < dailyDealPrice.finalCost}
-                onClick={() => onBuy(dailyDeal.id)}
-                className="font-mono-num inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-full bg-[#e8b84b] px-4 py-1.5 text-xs font-semibold text-[#1a1305] transition-colors hover:bg-[#f2c65e] disabled:bg-[#27272c] disabled:text-[#636369]"
-              >
-                <span>Buy ·</span>
-                <RewardValue kind="gold" value={dailyDealPrice.finalCost} iconClassName="h-3.5 w-3.5" />
-                <span className="ml-1 line-through opacity-60">{dailyDeal.cost}</span>
-              </button>
-            )}
-          </div>
+        {dailyDealOwned ? (
+          <button
+            type="button"
+            onClick={() => onEquipItem(dailyDeal.id)}
+            className={`min-h-[38px] shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold ${
+              dailyDealEquipped
+                ? 'bg-[#30d158] text-[#092110]'
+                : 'border border-white/[0.08] bg-[#202024] text-[#f5f5f7] hover:bg-[#2a2a30]'
+            }`}
+          >
+            {dailyDealEquipped ? 'Equipped' : 'Equip'}
+          </button>
         ) : (
-          selectedSupply && (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] bg-[#18181b] px-4 py-3">
-              <div className="flex min-w-0 items-center gap-3">
-                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#111114] p-1">
-                  <MarketSupplyIcon id={selectedSupply.id} className="h-full w-full" />
-                </div>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-[#f5f5f7]">{selectedSupply.name}</p>
-                  <p className="truncate text-xs text-[#8e8e93]">{selectedSupply.desc}</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                disabled={save.gold < selectedSupplyCost}
-                onClick={() => onBuyQuestItem(selectedSupply.id)}
-                className="font-mono-num inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-full bg-[#e8b84b] px-4 py-1.5 text-xs font-semibold text-[#1a1305] transition-colors hover:bg-[#f2c65e] disabled:bg-[#27272c] disabled:text-[#636369]"
-              >
-                <span>Buy ·</span>
-                <RewardValue kind="gold" value={selectedSupplyCost} iconClassName="h-3.5 w-3.5" />
-              </button>
-            </div>
-          )
+          <button
+            type="button"
+            disabled={save.gold < dailyDealPrice.finalCost}
+            onClick={() => onBuy(dailyDeal.id)}
+            className="font-mono-num inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-full bg-[#e8b84b] px-4 py-1.5 text-xs font-semibold text-[#1a1305] transition-colors hover:bg-[#f2c65e] disabled:bg-[#27272c] disabled:text-[#636369]"
+          >
+            <span>Buy ·</span>
+            <RewardValue kind="gold" value={dailyDealPrice.finalCost} iconClassName="h-3.5 w-3.5" />
+            <span className="ml-1 line-through opacity-60">{dailyDeal.cost}</span>
+          </button>
         )}
       </div>
+      </div>
+
+      <section aria-labelledby="market-quick-picks" className="space-y-2.5">
+        <h2 id="market-quick-picks" className="text-sm font-bold text-[#f3e8d4]">{de ? 'Schnellauswahl' : 'Quick Picks'}</h2>
+        <div className="grid grid-cols-4 gap-1.5 sm:gap-3">
+          {featuredSupplies.map((item) => {
+            const cost = getDiscountedCost(save, item.cost);
+            return (
+              <button key={item.id} type="button" onClick={() => onBuyQuestItem(item.id)} disabled={save.gold < cost}
+                title={item.desc}
+                className="flex min-w-0 flex-col items-center justify-between gap-1.5 rounded-xl border border-[#a58bcd]/20 bg-gradient-to-b from-[#2a2233] to-[#18151f] px-1 py-2.5 text-center hover:border-[#d9b477]/65 disabled:opacity-50 sm:p-3">
+                <MarketSupplyIcon id={item.id} className="h-8 w-8" />
+                <span className="text-[11px] leading-tight text-[#f3eaf5] sm:text-xs">{item.name}</span>
+                <RewardValue kind="gold" value={cost} className="rounded-full bg-[#ddbb78] px-1.5 py-0.5 text-[10px] font-bold text-[#281b0e]" />
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Marketplace Search, Balance & Filter Controls */}
-      <div className="space-y-3 rounded-2xl border border-white/[0.07] bg-[#18181b] p-4">
+      <div id="market-categories" className="scroll-mt-24 space-y-3 rounded-2xl border border-[#a58bcd]/20 bg-[#1d1923] p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="relative min-w-[200px] flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#636369]" />
@@ -2615,7 +2350,8 @@ function MarketSection({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search gear, chests, cosmetics & seasonal..."
+              aria-label={de ? 'Marktplatz durchsuchen' : 'Search Market'}
+              placeholder={de ? 'Marktplatz durchsuchen…' : 'Search the market…'}
               className="min-h-[38px] w-full rounded-full border border-white/[0.08] bg-[#111114] pr-4 pl-9 text-base text-[#f5f5f7] placeholder:text-[#636369] focus:border-white/25 focus:outline-none sm:text-xs"
             />
           </div>
@@ -2643,18 +2379,17 @@ function MarketSection({
             >
               Hide Owned
             </button>
-            <div className="font-mono-num inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#e8b84b]/30 bg-[#241f14] px-3.5 py-1 text-xs font-semibold text-[#e8b84b]">
-              <RewardValue kind="gold" value={save.gold} iconClassName="h-3.5 w-3.5" />
-            </div>
+
           </div>
         </div>
 
         <div className="flex flex-wrap gap-1.5">
-          {(['All', 'Supplies', 'Cosmetics', 'Seasonal', ...EQUIP_SLOTS] as const).map((cat) => (
+          {(['All', 'Supplies', 'Backdrops', 'Seasonal', ...EQUIP_SLOTS] as const).map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setCategoryFilter(cat)}
+              aria-pressed={categoryFilter === cat}
               className={`min-h-[32px] rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
                 categoryFilter === cat
                   ? 'bg-[#f5f5f7] text-[#111113]'
@@ -2788,63 +2523,31 @@ function MarketSection({
         </div>
       )}
 
-      {/* Style & Cosmetics (Frames & Badges) */}
-      {filteredStyleCosmetics.length > 0 && (
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between px-1">
-            <h2 className="text-sm font-semibold text-[#f5f5f7]">Style &amp; Cosmetics</h2>
-            <span className="font-mono-num text-xs text-[#8e8e93]">
-              {filteredStyleCosmetics.length} items
-            </span>
-          </div>
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {filteredStyleCosmetics.map((c) => {
-              const owned = save.ownedCosmetics.includes(c.id);
-              const active = save.activeCosmetics[c.type] === c.id;
-              const cost = getDiscountedCost(save, c.cost);
+      {backdrops.length > 0 && (
+        <section className="space-y-2.5" aria-labelledby="market-backdrops">
+          <h2 id="market-backdrops" className="text-sm font-bold text-[#f3e8d4]">{de ? 'Avatar-Hintergründe' : 'Avatar Backdrops'}</h2>
+          <div className="grid grid-cols-2 gap-2.5">
+            {backdrops.map((backdrop) => {
+              const owned = save.ownedBackdrops?.includes(backdrop.id);
+              const active = AVATAR_BACKDROPS[save.avatar.bg - LEGACY_BACKDROP_COUNT]?.id === backdrop.id;
+              const cost = getDiscountedCost(save, backdrop.cost);
+              const name = de ? backdrop.nameDe : backdrop.name;
               return (
-                <div
-                  key={c.id}
-                  className="flex items-center justify-between gap-3.5 rounded-2xl border border-white/[0.07] bg-[#18181b] p-3.5"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#111114] text-xl text-[#f5f5f7]">
-                      {c.icon}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-[#f5f5f7]">{c.name}</p>
-                      <p className="truncate text-xs text-[#8e8e93]">
-                        {c.type} · Customization
-                      </p>
-                    </div>
+                <article key={backdrop.id} className="overflow-hidden rounded-xl border border-[#a58bcd]/20 bg-[#211b29]">
+                  <img src={sceneUrl(backdrop.scene)} alt="" className="pixel-svg aspect-[5/3] w-full object-cover" />
+                  <div className="space-y-2 p-2.5">
+                    <p className="text-xs font-semibold text-[#f3ecf7]">{name}</p>
+                    <button type="button" onClick={() => onBuyQuestItem(backdrop.id)} disabled={active || (!owned && save.gold < cost)}
+                      aria-label={owned ? `${de ? 'Anlegen' : 'Equip'} ${name}` : `${de ? 'Kaufen' : 'Buy'} ${name}`}
+                      className="min-h-8 rounded-full bg-[#ddbb78] px-3 text-xs font-bold text-[#2b1d0d] disabled:opacity-55">
+                      {active ? (de ? 'Aktiv' : 'Active') : owned ? (de ? 'Anlegen' : 'Equip') : <RewardValue kind="gold" value={cost} />}
+                    </button>
                   </div>
-                  {owned ? (
-                    <button
-                      type="button"
-                      onClick={() => onActivateCosmetic(c.id)}
-                      className={`min-h-[36px] shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold ${
-                        active
-                          ? 'bg-[#30d158] text-[#092110]'
-                          : 'border border-white/[0.08] bg-[#202024] text-[#f5f5f7] hover:bg-[#2a2a30]'
-                      }`}
-                    >
-                      {active ? 'Active' : 'Equip'}
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={save.gold < cost}
-                      onClick={() => onBuyCosmetic(c.id)}
-                      className="font-mono-num min-h-[36px] shrink-0 rounded-full bg-[#d4ab5a] px-4 py-1.5 text-xs font-semibold text-[#1c1508] hover:bg-[#e3ba68] disabled:bg-[#27272c] disabled:text-[#636369]"
-                    >
-                      <RewardValue kind="gold" value={cost} iconClassName="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                </div>
+                </article>
               );
             })}
           </div>
-        </div>
+        </section>
       )}
 
       {/* Seasonal Event Collection & Upcoming Preview */}
@@ -3384,6 +3087,24 @@ function AchievementsSection({ save }: { save: HeroSave }) {
       vaultSlot: 'milestones',
     },
   ];
+
+  const newMilestones: Array<Omit<RelicEntry, 'unlocked' | 'vaultSlot'>> = [
+    { id: 'ash-standard', tier: 'Epic', badge: 'map', title: de ? 'Banner in der Asche' : 'Banner in the Ash',
+      desc: de ? 'Schließe Kapitel IV ab.' : 'Complete Chapter IV.', current: Number(save.storyArc?.completedArcs.includes('map-4') ?? false), target: 1 },
+    { id: 'moon-compass', tier: 'Legendary', badge: 'map', title: de ? 'Kompass aus Mondlicht' : 'Moonveil Cartographer',
+      desc: de ? 'Schließe Kapitel V ab.' : 'Complete Chapter V.', current: Number(save.storyArc?.completedArcs.includes('map-5') ?? false), target: 1 },
+    { id: 'streak-30', tier: 'Epic', badge: 'streak', title: de ? 'Ein Monat am Stück' : 'Unbroken Moon',
+      desc: de ? 'Erreiche eine 30-Tage-Serie.' : 'Reach a 30-day habit streak.', current: maxStreak, target: 30 },
+    { id: 'focus-1500', tier: 'Legendary', badge: 'focus', title: de ? 'Zeitwächter' : 'Keeper of Hours',
+      desc: de ? 'Sammle 1.500 Fokusminuten.' : 'Accumulate 1,500 focus minutes.', current: focusMin, target: 1500 },
+    { id: 'raid-50', tier: 'Legendary', badge: 'boss', title: de ? 'Narben aus Sternenstaub' : 'Starforged Veteran',
+      desc: de ? 'Gewinne 50 Raid-Kämpfe.' : 'Win 50 raid encounters.', current: save.bossWins, target: 50 },
+    { id: 'backdrops-4', tier: 'Rare', badge: 'star', title: de ? 'Galerie der Reiche' : 'Gallery of Realms',
+      desc: de ? 'Sammle vier Hintergründe vom Marktplatz.' : 'Collect four Market backdrops.', current: save.ownedBackdrops?.length ?? 0, target: 4 },
+  ];
+  tieredList.push(...newMilestones.map((entry) => ({
+    ...entry, unlocked: entry.current >= entry.target, vaultSlot: 'milestones' as const,
+  })));
 
   const allEntries: RelicEntry[] = [...tieredList, ...prologueEntries];
   const coreGridEntries = tieredList.filter((e) => e.vaultSlot === 'core4x4');

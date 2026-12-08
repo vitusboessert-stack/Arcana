@@ -3,6 +3,7 @@ import { ChevronLeft, Dices } from 'lucide-react';
 import {
   AVATAR_DEFAULT,
   AVATAR_OPTIONS,
+  isAvatarBackdropAvailable,
   CLASS_COLORS,
   CLASS_GLYPHS,
   CLASSES,
@@ -759,7 +760,10 @@ function AvatarEditModal({
   const handleRandomize = () => {
     const next: AvatarConfig = { ...draft };
     (Object.keys(AVATAR_OPTIONS) as (keyof AvatarConfig)[]).forEach((k) => {
-      next[k] = Math.floor(Math.random() * AVATAR_OPTIONS[k].length);
+      const choices = AVATAR_OPTIONS[k].flatMap((_, index) =>
+        k !== 'bg' || isAvatarBackdropAvailable(index, save.ownedBackdrops) ? [index] : []
+      );
+      next[k] = choices[Math.floor(Math.random() * choices.length)];
     });
     setDraft(next);
   };
@@ -879,6 +883,7 @@ function AvatarEditModal({
 
             <div className="arcana-scroll grid max-h-[260px] grid-cols-3 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-4">
               {AVATAR_OPTIONS[selectedAttr].map((optLabel, idx) => {
+                if (selectedAttr === 'bg' && !isAvatarBackdropAvailable(idx, save.ownedBackdrops)) return null;
                 const isSelected = draft[selectedAttr] === idx;
                 return (
                   <button
