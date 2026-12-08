@@ -1,6 +1,6 @@
 import type { AmbientSoundscapeId } from '../types/arcana';
 
-import { NEW_SOUNDSCAPES, type SoundscapeArrangement } from './soundscapeTracks';
+import { NEW_SOUNDSCAPES, type SoundscapeArrangement, type SoundscapeVoice } from './soundscapeTracks';
 
 // Gentle 16-bit style Web Audio API sound effects + looping lo-fi fantasy soundscapes
 let audioCtx: AudioContext | null = null;
@@ -286,6 +286,19 @@ function getPinkNoiseBuffer(ctx: AudioContext): AudioBuffer {
   return buffer;
 }
 
+const SOUNDSCAPE_VOICES: Record<SoundscapeVoice, {
+  type: OscillatorType; attack: number; length: number; level: number; cutoff: number;
+  sweep?: number; overtone?: number;
+}> = {
+  lute: { type: 'triangle', attack: 0.008, length: 1.65, level: 0.088, cutoff: 2500, sweep: 450, overtone: 2 },
+  flute: { type: 'sine', attack: 0.12, length: 1.75, level: 0.077, cutoff: 2500, overtone: 3 },
+  keys: { type: 'sine', attack: 0.018, length: 2.5, level: 0.081, cutoff: 1800, overtone: 2 },
+  choir: { type: 'triangle', attack: 0.48, length: 1.12, level: 0.034, cutoff: 1050, overtone: 1.005 },
+  bell: { type: 'sine', attack: 0.009, length: 2.4, level: 0.063, cutoff: 3200, overtone: 2.76 },
+  strings: { type: 'sawtooth', attack: 0.35, length: 1.16, level: 0.043, cutoff: 650, overtone: 0.995 },
+  drum: { type: 'sine', attack: 0.008, length: 1.15, level: 0.12, cutoff: 260, sweep: 120 },
+};
+
 function scheduleLofiVoice(
   ctx: AudioContext,
   dest: AudioNode,
@@ -556,8 +569,8 @@ export function startAmbientSoundscape(trackId: AmbientSoundscapeId, volume = 0.
 
   if (arrangement) {
     tickMs = arrangement.tempo;
-    addNoiseBed('lowpass', 480, 0.8, 0.055);
-    addDrone([arrangement.root - 24, arrangement.root - 17].map(noteFrequency), 'sine', 0.045, 720);
+    const [filter, frequency, level] = arrangement.bed;
+    addNoiseBed(filter, frequency, 0.8, level);
   } else if (trackId === 'guild-hall') {
     addNoiseBed('lowpass', 420, 0.7, 0.24, 0.16);
     addDrone([146.83, 220.0], 'triangle', 0.08, 420);
@@ -611,29 +624,27 @@ export function startAmbientSoundscape(trackId: AmbientSoundscapeId, volume = 0.
     const now = ctx.currentTime + 0.05;
 
     if (arrangement) {
-      const note = arrangement.melody[step % arrangement.melody.length];
-      if (note !== null) {
+      for (const part of arrangement.parts) {
+        if (step % part.beat !== 0) continue;
+        const note = part.notes[(step / part.beat) % part.notes.length];
+        if (note === null) continue;
+        const voice = SOUNDSCAPE_VOICES[part.voice];
+        const duration = Math.min(7, tickMs / 1000 * part.beat * voice.length);
+        const freq = noteFrequency(arrangement.root + note + part.octave * 12);
         scheduleLofiVoice(ctx, lowpass, {
-          freq: noteFrequency(arrangement.root + note + 12),
-          startTime: now,
-          duration: tickMs / 650,
-          attack: arrangement.voice === 'sawtooth' ? 0.22 : 0.035,
-          gain: 0.075,
-          type: arrangement.voice,
-          cutoff: arrangement.voice === 'sawtooth' ? 750 : 2200,
+          freq, startTime: now, duration, attack: voice.attack,
+          gain: voice.level, type: voice.type, cutoff: voice.cutoff, sweepToCutoff: voice.sweep,
         });
-      }
-      if (step % 4 === 0) {
-        const bassOffset = arrangement.melody[step % arrangement.melody.length] ?? 0;
-        scheduleLofiVoice(ctx, lowpass, {
-          freq: noteFrequency(arrangement.root - 12 + bassOffset),
-          startTime: now,
-          duration: tickMs / 330,
-          attack: 0.13,
-          gain: 0.05,
-          type: 'sine',
-          cutoff: 660,
-        });
+        if (voice.overtone) {
+          scheduleLofiVoice(ctx, lowpass, {
+            freq: freq * voice.overtone, startTime: now,
+            duration: voice.overtone < 1.01 ? duration : duration * 0.52,
+            attack: voice.attack, gain: voice.level * 0.27, type: 'sine', cutoff: voice.cutoff * 1.4,
+          });
+        }
+        if (part.voice === 'drum') {
+          scheduleNoiseBurst(ctx, lowpass, now, 0.13, 330, 1.4, 0.048);
+        }
       }
     } else if (trackId === 'guild-hall') {
       if (Math.random() < 0.65) {

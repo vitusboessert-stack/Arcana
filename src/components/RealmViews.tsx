@@ -1,5 +1,5 @@
 import { RaidBossCard } from './RaidBossCard';
-import { sceneUrl } from './sceneArt';
+import { sceneUrl, soundscapeCoverUrl } from './sceneArt';
 import { NEW_SOUNDSCAPES } from '../engine/soundscapeTracks';
 import { useEffect, useRef, useState, type ChangeEvent, type PointerEvent, type TouchEvent } from 'react';
 import {
@@ -45,7 +45,6 @@ import {
 } from 'lucide-react';
 import {
   AVATAR_BACKDROPS,
-  CLASS_BONUS,
   CLASS_COLORS,
   CLASS_GLYPHS,
   CLASS_SKILLS,
@@ -81,20 +80,15 @@ import {
   getActivePet,
   getActiveStoryArc,
   getBossMechanicInfo,
-  getClassSpecBonuses,
   getCurrentBossDef,
   getDailyDealGear,
   getDiscountedCost,
-  getHomeBonuses,
   getMarketItemPrice,
   getMerlinMarketQuote,
   getOnboardingTasks,
   getPetPerkEffects,
   getPetStageLabel,
-  getPetStatBonus,
-  getRankBonuses,
   getRankProgress,
-  getSkillTreeBonuses,
   isGearAllowedForClass,
   maxHp,
   maxMp,
@@ -118,7 +112,7 @@ import {
   SkillBadgeIcon,
 } from './PixelSprite';
 import { RankEmblem } from './RankBadgeArt';
-import { AnalyticsSection, SkillTreeSection, WeeklyReviewSection } from './GrowthAnalyticsViews';
+import { AnalyticsPeriodSwitch, AnalyticsSection, SkillTreeSection, WeeklyReviewSection } from './GrowthAnalyticsViews';
 import { HomeSection, WorldMapSection } from './WorldHomeViews';
 import { PWAInstallButton } from './PwaControls';
 import { RewardList, RewardValue, type RewardChipItem } from './RewardIcons';
@@ -177,6 +171,7 @@ interface RealmViewsProps {
 }
 
 export function RealmViews(props: RealmViewsProps) {
+  const [analyticsPeriod, setAnalyticsPeriod] = useState<'week' | 'month'>('week');
   const { save, section, onBack } = props;
   const lang = save.language || 'en';
   const t = getT(lang);
@@ -346,6 +341,7 @@ export function RealmViews(props: RealmViewsProps) {
               : getRealmSectionTitle(section, lang)}
           </h1>
         </div>
+        {section === 'Analytics' && <AnalyticsPeriodSwitch period={analyticsPeriod} onChange={setAnalyticsPeriod} language={lang} />}
         {section === 'Market' && (
           <RewardValue kind="gold" value={save.gold} className="ml-auto rounded-full border border-[#e7c583]/35 bg-[#272117] px-3 py-1.5 text-sm font-bold text-[#e7c583]" />
         )}
@@ -361,6 +357,7 @@ export function RealmViews(props: RealmViewsProps) {
             costumeMode={save.costumeMode}
             activeCosmetics={save.activeCosmetics}
             activePet={activePet}
+            plainPortrait
             classNameWrapper="mx-auto aspect-[3/4] w-48 rounded-2xl border border-white/[0.1]"
           />
           <h2 className="mt-5 text-2xl font-semibold tracking-[-0.02em] text-[#f5f5f7]">{save.name}</h2>
@@ -429,7 +426,7 @@ export function RealmViews(props: RealmViewsProps) {
           onChangeAtmosphere={props.onChangeAtmosphere}
         />
       )}
-      {section === 'Analytics' && <AnalyticsSection save={save} />}
+      {section === 'Analytics' && <AnalyticsSection save={save} period={analyticsPeriod} />}
       {section === 'Weekly Review' && (
         <WeeklyReviewSection
           save={save}
@@ -519,12 +516,6 @@ function MeterBar({ value, max, color }: { value: number; max: number; color: st
 function StatsSection({ save }: { save: HeroSave }) {
   const lang = save.language || 'en';
   const st = calcStats(save);
-  const classBonus = CLASS_BONUS[save.className];
-  const petStats = getPetStatBonus(save);
-  const treeStats = getSkillTreeBonuses(save).stats;
-  const homeStats = getHomeBonuses(save).stats;
-  const rankStats = getRankBonuses(save).stats;
-  const specStats = getClassSpecBonuses(save).stats;
   const rankProg = getRankProgress(save);
   const rankName = lang === 'de' ? rankProg.rank.nameDe : rankProg.rank.nameEn;
   const nextRankName = rankProg.nextRank
@@ -532,7 +523,6 @@ function StatsSection({ save }: { save: HeroSave }) {
       ? rankProg.nextRank.nameDe
       : rankProg.nextRank.nameEn
     : null;
-  const activePet = getActivePet(save);
   return (
     <div className="space-y-4">
       <section className="relative isolate mx-auto w-full max-w-sm overflow-hidden rounded-3xl px-6 py-6 text-center">
@@ -586,40 +576,17 @@ function StatsSection({ save }: { save: HeroSave }) {
         </div>
       </div>
 
-      <details className="group rounded-2xl border border-white/[0.08] bg-[#18171b] p-4">
-        <summary className="list-none cursor-pointer font-semibold text-[#f5f5f7] [&::-webkit-details-marker]:hidden">
-          <span className="flex items-center justify-between">
-            {lang === 'de' ? 'Attribute' : 'Attributes'}
-            <ChevronRight className="h-4 w-4 text-[#bdb6c4] transition-transform group-open:rotate-90" aria-hidden="true" />
-          </span>
-          <span className="mt-2 grid grid-cols-4 gap-1 text-xs text-[#bdb6c4]">
-            {(['str', 'def', 'int', 'agi'] as const).map((stat) => (
-              <span key={stat}><span className="uppercase">{stat}</span> <b className="text-white">{st[stat]}</b></span>
-            ))}
-          </span>
-        </summary>
-        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {(['str', 'def', 'int', 'agi'] as const).map((k) => (
-            <div key={k} className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-4 text-center">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8e8e93]">{k}</p>
-              <p className="font-mono-num mt-1 text-3xl font-semibold text-[#f5f5f7]">{st[k]}</p>
-              <p className="mt-1 text-[11px] leading-snug text-[#636369]">
-                Class +{classBonus[k]}
-                {specStats[k] > 0 ? ` · Spec +${specStats[k]}` : ''}
-                {rankStats[k] > 0 ? ` · Rank +${rankStats[k]}` : ''}
-                {petStats[k] > 0 ? ` · Pet +${petStats[k]}` : ''}
-                {treeStats[k] > 0 ? ` · Tree +${treeStats[k]}` : ''}
-                {homeStats[k] > 0 ? ` · Home +${homeStats[k]}` : ''}
-              </p>
+      <section className="rounded-2xl border border-white/[0.08] bg-[#18171b] p-4">
+        <h2 className="font-semibold text-[#f5f5f7]">{lang === 'de' ? 'Attribute' : 'Attributes'}</h2>
+        <dl className="mt-3 grid grid-cols-4 gap-1">
+          {(['str', 'def', 'int', 'agi'] as const).map((stat) => (
+            <div key={stat} className="flex items-baseline gap-1.5">
+              <dt className="text-[11px] font-semibold uppercase text-[#bdb6c4]">{stat}</dt>
+              <dd className="font-mono-num text-sm font-bold text-white">{st[stat]}</dd>
             </div>
           ))}
-        </div>
-
-        <p className="mt-3 text-xs leading-relaxed text-[#8e8e93]">
-          STR increases Boss damage. DEF reduces HP lost from missed habits. INT boosts MP recovery. AGI increases Gold earned from quests.
-          {activePet ? ` Active companion ${activePet.nickname || activePet.name} also grants passive perks.` : ''}
-        </p>
-      </details>
+        </dl>
+      </section>
     </div>
   );
 }
@@ -655,6 +622,9 @@ function SkillsSection({
   const specPair = CLASS_SPECIALIZATIONS[save.className];
   const activeSpec = getActiveClassSpec(save);
   const specUnlocked = save.level >= 15;
+  const [previewId, setPreviewId] = useState<ClassSpecId | null>(null);
+  const preview = specPair.find((spec) => spec.id === previewId) ?? activeSpec ?? specPair[0];
+  const previewActive = activeSpec?.id === preview.id;
 
   return (
     <div className="space-y-4">
@@ -721,100 +691,53 @@ function SkillsSection({
         ))}
       </div>
 
-      {/* Class Specializations (2 Subpaths per Class, Lv. 15+) */}
-      <div className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-4 sm:p-5">
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <div>
-            <h3 className="text-base font-semibold text-[#f5f5f7]">
-              {de ? `${save.className}-Spezialisierung` : `${save.className} Specialization`}
-            </h3>
-            <p className="mt-0.5 text-xs text-[#8e8e93]">
-              {specUnlocked
-                ? de
-                  ? 'Wähle einen Unterpfad — jederzeit frei wechselbar.'
-                  : 'Choose one combat path — switch freely anytime.'
-                : de
-                  ? `Vorschau · Wird ab Helden-Level 15 freigeschaltet (aktuell Lv. ${save.level})`
-                  : `Preview · Unlocks at Hero Level 15 (currently Lv. ${save.level})`}
-            </p>
-          </div>
-          {!specUnlocked && (
-            <span className="font-mono-num inline-flex items-center gap-1 text-xs font-semibold text-[#eab949]">
-              <Lock className="h-3.5 w-3.5" />
-              Lv. 15
-            </span>
-          )}
-        </div>
+      <section className="specialization-panel overflow-hidden rounded-[1.4rem] border border-white/10 p-3.5 sm:p-5" data-class={save.className.toLowerCase()}>
+        <header className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="flex items-center gap-2 text-sm font-bold text-white sm:text-base">
+            <span style={{ color: CLASS_COLORS[save.className] }} aria-hidden="true">{CLASS_GLYPHS[save.className]}</span>
+            {de ? `${save.className}-Spezialisierung` : `${save.className} Specialization`}
+          </h3>
+          <button type="button" onClick={onSwitch} className="flex min-h-8 items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 text-xs font-semibold text-[#ede6f5] hover:bg-white/10">
+            {de ? 'Klassen ansehen' : 'View Classes'} <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </header>
 
-        <div className="grid grid-cols-2 gap-2 sm:gap-3">
-          {specPair.map((sp, index) => {
-            const isSelected = activeSpec?.id === sp.id;
+        <div className="specialization-gallery my-3 grid grid-cols-2 gap-3 px-5 pt-4 sm:px-12" aria-label={de ? 'Spezialisierungen vergleichen' : 'Compare specializations'}>
+          {specPair.map((spec, index) => {
             const SpecIcon = CLASS_SPEC_ICONS[save.className][index];
+            const selected = preview.id === spec.id;
+            const active = activeSpec?.id === spec.id;
             return (
-              <button
-                key={sp.id}
-                type="button"
-                disabled={!specUnlocked}
-                onClick={() => onSelectSpec(sp.id)}
-                aria-pressed={isSelected}
-                className={`flex min-h-[150px] flex-col justify-between rounded-xl border p-2.5 text-left sm:p-4 transition-colors ${
-                  isSelected
-                    ? 'bg-[#202026]'
-                    : specUnlocked
-                      ? 'border-white/[0.07] bg-[#121216] hover:bg-[#1b1b21]'
-                      : 'cursor-not-allowed border-white/[0.05] bg-[#121216]/70 opacity-75'
-                }`}
-                style={
-                  isSelected
-                    ? {
-                        borderColor: sp.accent,
-                        boxShadow: `0 0 0 1px ${sp.accent}33`,
-                        background: `linear-gradient(150deg, ${sp.accent}30, #17151e)`,
-                      }
-                    : undefined
-                }
-              >
-                <div>
-                  <div className="mb-2 flex items-center justify-between" style={{ color: sp.accent }}>
-                    <SpecIcon aria-hidden="true" className="h-5 w-5" />
-                    {isSelected && <Check className="h-4 w-4" />}
-                  </div>
-                  <div className="flex flex-wrap items-center justify-between gap-1">
-                    <span className="text-sm font-semibold text-[#f5f5f7]" style={isSelected ? { color: sp.accent } : undefined}>
-                      {de ? sp.nameDe : sp.nameEn}
-                    </span>
-                    <span className="text-[11px] font-semibold text-[#8e8e93]">
-                      {isSelected
-                        ? de
-                          ? 'Aktiv ✓'
-                          : 'Active ✓'
-                        : specUnlocked
-                          ? de
-                            ? 'Wählen'
-                            : 'Select'
-                          : 'Lv. 15'}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-[#a1a1aa]">
-                    {de ? sp.taglineDe : sp.taglineEn}
-                  </p>
-                </div>
-                <p className="font-mono-num mt-3 border-t border-white/[0.06] pt-2 text-[11px] font-medium text-[#d4d4d8]">
-                  {de ? sp.perkSummaryDe : sp.perkSummaryEn}
-                </p>
+              <button key={spec.id} type="button" aria-pressed={selected} onClick={() => setPreviewId(spec.id)}
+                className="specialization-option relative z-10 flex min-w-0 flex-col items-center gap-2 rounded-lg pb-1 text-center focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{ '--spec-color': spec.accent } as React.CSSProperties}>
+                <span className="specialization-hanger" aria-hidden="true">
+                  <span className="specialization-rod" />
+                  <span className="specialization-banner"><SpecIcon strokeWidth={2.2} className="h-8 w-8 sm:h-10 sm:w-10" /></span>
+                  {active && <span className="specialization-check"><Check className="h-3.5 w-3.5" /></span>}
+                </span>
+                <span className="text-xs font-semibold text-[#eee6f5]">{de ? spec.nameDe : spec.nameEn}</span>
+                {active && <span className="sr-only">{de ? 'Aktiv' : 'Active'}</span>}
               </button>
             );
           })}
         </div>
-      </div>
 
-      <button
-        type="button"
-        onClick={onSwitch}
-        className="min-h-[40px] rounded-full border border-white/[0.08] bg-[#18181b] px-4 py-2 text-xs font-semibold text-[#f5f5f7] hover:bg-[#202024]"
-      >
-        View Class Options
-      </button>
+        <div className="space-y-2 border-t border-white/[0.09] pt-3" aria-live="polite">
+          <p className="text-center text-xs text-[#c8bdd4]">{de ? preview.taglineDe : preview.taglineEn}</p>
+          <ul className="flex flex-wrap justify-center gap-1.5">
+            {(de ? preview.perkSummaryDe : preview.perkSummaryEn).split(' · ').map((perk) => (
+              <li key={perk} className="font-mono-num rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-semibold text-[#f0e9fa]">{perk}</li>
+            ))}
+          </ul>
+          <div className="flex justify-center">
+            <button type="button" disabled={!specUnlocked || previewActive} onClick={() => onSelectSpec(preview.id)}
+              className="min-h-9 rounded-full bg-[#f2ebf7] px-4 text-xs font-bold text-[#211927] hover:bg-white disabled:bg-white/10 disabled:text-[#c2b6ce]">
+              {!specUnlocked ? 'Lv. 15' : previewActive ? (de ? 'Aktiv' : 'Active') : (de ? 'Spezialisierung aktivieren' : 'Activate Specialization')}
+            </button>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
@@ -1543,7 +1466,7 @@ function BossSection({
 
 export function SoundscapeCoverArt({ trackId }: { trackId: AmbientSoundscapeId }) {
   if (Object.hasOwn(NEW_SOUNDSCAPES, trackId)) {
-    return <img src={sceneUrl(trackId)} alt="" className="pixel-svg h-full w-full object-cover" />;
+    return <img src={soundscapeCoverUrl(trackId)} alt="" className="pixel-svg h-full w-full object-cover" />;
   }
   if (trackId === 'guild-hall') {
     return (

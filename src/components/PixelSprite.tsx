@@ -1,6 +1,6 @@
 import { AVATAR_BACKDROPS, LEGACY_BACKDROP_COUNT } from '../types/arcana';
 import { sceneUrl } from './sceneArt';
-import { useMemo } from 'react';
+import { useId, useMemo } from 'react';
 import {
   getPetRarityStyle,
   type AvatarConfig,
@@ -44,6 +44,7 @@ interface HeroAvatarProps {
   includeBackground?: boolean;
   activePet?: OwnedPet | null;
   animatePet?: boolean;
+  plainPortrait?: boolean;
   classNameWrapper?: string;
 }
 
@@ -59,6 +60,7 @@ export function HeroAvatar({
   includeBackground = true,
   activePet = null,
   classNameWrapper = '',
+  plainPortrait = false,
 }: HeroAvatarProps) {
   const layers = useMemo(
     () =>
@@ -72,8 +74,9 @@ export function HeroAvatar({
         showClassPreview,
         showGear,
         includeBackground,
+        hideHalo: plainPortrait,
       }),
-    [avatar, className, equipped, costume, costumeMode, activeCosmetics, showClassPreview, showGear, includeBackground]
+    [avatar, className, equipped, costume, costumeMode, activeCosmetics, showClassPreview, showGear, includeBackground, plainPortrait]
   );
 
   const petData = useMemo(
@@ -82,7 +85,7 @@ export function HeroAvatar({
   );
 
   const backdrop = includeBackground && AVATAR_BACKDROPS[(avatar.bg ?? 0) - LEGACY_BACKDROP_COUNT];
-  const frameClass =
+  const frameClass = plainPortrait ? '' :
     activeCosmetics?.Frame === 'frame-gold'
       ? 'ring-2 ring-[#e8b84b]'
       : activeCosmetics?.Frame === 'frame-violet'
@@ -178,14 +181,33 @@ export function BossSprite({
   art,
   className = '',
   glow = true,
+  portrait = false,
 }: {
   wins: number;
   art?: BossArtKind;
   className?: string;
   glow?: boolean;
+  portrait?: boolean;
 }) {
   const sprite = useMemo(() => buildBossSprite(wins, art), [wins, art]);
   const auraHex = getBossGlowColor(art);
+  const portraitId = useId();
+  if (portrait) {
+    return (
+      <svg className={`pixel-svg ${className}`} viewBox="1 1 77 57" aria-hidden="true">
+        <defs>
+          <g id={portraitId} dangerouslySetInnerHTML={{ __html: sprite.rects }} />
+        </defs>
+        <g transform="translate(7 5) skewY(-8) scale(.93 1.07)">
+          {[7, 5, 3].map((depth) => (
+            <use key={depth} href={`#${portraitId}`} x={depth} y={depth / 2}
+              style={{ filter: 'brightness(.36) saturate(.58)' }} />
+          ))}
+          <use href={`#${portraitId}`} style={{ filter: 'brightness(.85) saturate(.76) contrast(1.12)' }} />
+        </g>
+      </svg>
+    );
+  }
 
   return (
     <svg

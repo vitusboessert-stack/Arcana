@@ -662,46 +662,47 @@ function buildHeatmapMatrix(weeksCount = 20): {
   return { columns, todayStr };
 }
 
-export function AnalyticsSection({ save }: { save: HeroSave }) {
-  const [period, setPeriod] = useState<'week' | 'month'>('week');
+type AnalyticsPeriod = 'week' | 'month';
+
+export function AnalyticsPeriodSwitch({ period, onChange, language }: {
+  period: AnalyticsPeriod;
+  onChange: (period: AnalyticsPeriod) => void;
+  language: HeroSave['language'];
+}) {
+  const de = language === 'de';
+  return (
+    <div className="ml-auto flex shrink-0 gap-0.5 whitespace-nowrap rounded-full border border-white/10 bg-[#18181b] p-1" role="group" aria-label={de ? 'Zeitraum' : 'Date range'}>
+      {(['week', 'month'] as const).map((option) => (
+        <button key={option} type="button" onClick={() => onChange(option)} aria-pressed={period === option}
+          className={`min-h-8 rounded-full px-2 py-1 text-[11px] font-semibold sm:px-3 sm:text-xs ${period === option ? 'bg-white text-[#151319]' : 'text-[#b9b2c2] hover:text-white'}`}>
+          {option === 'week' ? (de ? '7 Tage' : '7 Days') : (de ? '30 Tage' : '30 Days')}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function AnalyticsSection({ save, period }: { save: HeroSave; period: AnalyticsPeriod }) {
   const report = computeAnalytics(save, period);
   const { columns, todayStr } = useMemo(() => buildHeatmapMatrix(20), []);
 
   return (
     <div className="space-y-4">
-      {/* Period Switch */}
-      <div className="flex justify-end">
-        <div className="flex items-center gap-1 rounded-full border border-white/[0.07] bg-[#18181b] p-1">
-          {(['week', 'month'] as const).map((p) => (
-            <button
-              key={p}
-              type="button"
-              onClick={() => setPeriod(p)}
-              aria-pressed={period === p}
-              className={`min-h-[32px] rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
-                period === p
-                  ? 'bg-[#ecd39d] text-[#211a10]'
-                  : 'text-[#8e8e93] hover:text-[#f5f5f7]'
-              }`}
-            >
-              {p === 'week' ? (save.language === 'de' ? '7 Tage' : '7 Days') : (save.language === 'de' ? '30 Tage' : '30 Days')}
-            </button>
-          ))}
-        </div>
-      </div>
-
       <div className="grid grid-cols-2 gap-3">
         {([
           ['success', save.language === 'de' ? 'Erfolgsquote' : 'Success Rate', `${report.successRate}%`, '#f4cf77'],
           ['xp', save.language === 'de' ? 'Erhaltene XP' : 'XP Gained', `+${report.xpEarned.toLocaleString()}`, '#91baff'],
-          ['tasks', save.language === 'de' ? 'Erledigte Aufgaben' : 'Tasks Completed', report.totalCompleted, '#e8e4f2'],
+          ['tasks', save.language === 'de' ? 'Erledigte Aufgaben' : 'Tasks Completed', report.totalCompleted, '#a7e9c2'],
           ['hp', save.language === 'de' ? 'Verlorene HP' : 'HP Lost', report.hpLost, '#ff817d'],
         ] as const).map(([kind, label, value, color]) => (
-          <div key={kind} className="flex flex-col gap-1 rounded-2xl border border-[#a58bcd]/20 bg-gradient-to-br from-[#24202d] to-[#151419] p-3.5 sm:flex-row sm:items-center sm:gap-4">
-            {kind === 'success' ? <Trophy aria-hidden="true" className="h-7 w-7 shrink-0 text-[#f4cf77]" />
-              : kind === 'tasks' ? <SquareCheckBig aria-hidden="true" className="h-7 w-7 shrink-0 text-[#c2e0a9]" />
-              : <RewardIcon kind={kind} className="h-7 w-7 shrink-0" />}
-            <div>
+          <div key={kind} className="relative flex min-w-0 flex-col gap-2 overflow-hidden rounded-2xl border bg-[#18161f] p-3 sm:flex-row sm:items-center sm:gap-4 sm:p-4"
+            style={{ borderColor: `${color}32`, backgroundImage: `radial-gradient(ellipse at 5% 0%, ${color}21, transparent 72%)` }}>
+            <div className="analytics-emblem grid h-10 w-10 shrink-0 place-items-center" style={{ color, backgroundColor: `${color}18` }}>
+              {kind === 'success' ? <Trophy aria-hidden="true" className="h-5 w-5" fill="currentColor" fillOpacity={0.28} />
+                : kind === 'tasks' ? <SquareCheckBig aria-hidden="true" className="h-5 w-5" fill="currentColor" fillOpacity={0.24} />
+                : <RewardIcon kind={kind} className="h-5 w-5" />}
+            </div>
+            <div className="min-w-0">
               <p className="text-xs font-medium text-[#d3ccdb]">{label}</p>
               <p className="font-mono-num text-xl font-bold sm:text-2xl" style={{ color }}>{value}</p>
             </div>

@@ -27,13 +27,15 @@ export function RaidBossCard({
   const hpPercent = Math.min(100, Math.max(0, 100 * save.bossHp / Math.max(1, maxHp)));
 
   return (
-    <article className="overflow-hidden rounded-[1.4rem] border border-white/10 bg-[#151418]">
-      <div className={`relative isolate flex flex-col justify-end overflow-hidden px-5 pb-5 ${compact ? 'min-h-48' : 'min-h-64 sm:min-h-80'}`}
-        style={{ background: `radial-gradient(ellipse at 74% 40%, ${boss.color}66, #1d1720 68%, #151418)` }}>
-        <div className={`pointer-events-none absolute -right-5 top-1/2 -translate-y-1/2 ${compact ? 'h-48 w-52' : 'h-72 w-[78%] sm:h-96'}`}>
-          <BossSprite wins={save.bossRotationIndex ?? save.bossWins} art={boss.art} className="h-full w-full" />
+    <article className="overflow-hidden rounded-[1.4rem] border border-white/10 bg-[#100e13]">
+      <div className={`relative isolate flex flex-col justify-end overflow-hidden px-5 pb-4 ${compact ? 'min-h-52' : 'min-h-64 sm:min-h-80'}`}
+        style={{ background: `radial-gradient(ellipse at 63% 46%, ${boss.color}67, #1d1521 59%, #100e13 86%)` }}>
+        <div className={`pointer-events-none absolute -right-[13%] -top-2 w-[93%] sm:-right-[5%] sm:w-[78%] ${compact ? 'h-56 sm:h-64' : 'h-72 sm:h-[23rem]'}`}>
+          <BossSprite portrait wins={save.bossRotationIndex ?? save.bossWins} art={boss.art} className="h-full w-full" />
         </div>
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#151418] via-[#151418]/45 to-transparent" />
+        <div className="pointer-events-none absolute inset-0" style={{
+          background: 'linear-gradient(0deg,#100e13 2%,#100e13d9 16%,transparent 73%), linear-gradient(90deg,#100e13a8,transparent 58%)',
+        }} />
         <div className="relative min-w-0">
           <p className="text-xs font-semibold tracking-wide text-[#ddd0de]">{encounter}</p>
           {onOpenRaid ? (

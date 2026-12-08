@@ -18,6 +18,7 @@ export interface HeroRenderOptions {
   showGear?: boolean;
   includeBackground?: boolean;
   hideWeapon?: boolean;
+  hideHalo?: boolean;
 }
 
 export interface HeroSpriteLayers {
@@ -1073,7 +1074,7 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
     g.box(17, 14, 15, 1, '#e8c468');
     g.box(12, 15, 25, 2, '#1c1d26');
     g.box(14, 15, 11, 1, '#3b3d4d');
-  } else if (headId === 'astral-halo') {
+  } else if (headId === 'astral-halo' && !opts.hideHalo) {
     g.box(18, 7, 13, 2, '#f5d47a');
     g.box(20, 6, 9, 1, '#fef08a');
     g.set(24, 5, '#ffffff');
@@ -1122,7 +1123,7 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
     g.ellipse(34, 12, 2, 2, '#ffffff');
   }
 
-  if (d.accessory === 6 && !headId) {
+  if (d.accessory === 6 && !headId && !opts.hideHalo) {
     g.box(19, 7, 11, 2, '#f5d47a');
     g.box(21, 6, 7, 1, '#fef08a');
   }
@@ -1132,7 +1133,7 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
     g.box(19, 9, 2, 2, '#dcf6ff');
     g.box(24, 8, 2, 3, '#ffffff');
     g.box(29, 9, 2, 2, '#dcf6ff');
-  } else if (opts.activeCosmetics?.Badge === 'badge-halo') {
+  } else if (opts.activeCosmetics?.Badge === 'badge-halo' && !opts.hideHalo) {
     g.box(18, 6, 13, 2, '#f5d47a');
     g.box(20, 5, 9, 1, '#fef9c3');
   }
