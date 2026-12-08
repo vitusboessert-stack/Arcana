@@ -1,3 +1,4 @@
+import weeklyLaurelCrown from '../assets/scenes/weekly-laurel-crown.png';
 import { useMemo, useState, type FormEvent } from 'react';
 import {
   Award,
@@ -43,7 +44,7 @@ import {
   isSunday,
   today,
 } from '../engine/game';
-import { GearIcon, MerlinAvatar } from './PixelSprite';
+import { MerlinAvatar } from './PixelSprite';
 import { buildHeroSpriteLayers } from '../sprites/heroSprite';
 import { mixHex } from '../sprites/PixelGrid';
 import { RewardIcon, RewardList, RewardValue } from './RewardIcons';
@@ -875,7 +876,7 @@ export function WeeklyReviewSection({
     <div className="weekly-castle space-y-4 rounded-2xl border border-[#62496b]/50 p-2.5 sm:p-5">
       <section aria-label={de ? 'Wochenbilanz' : 'Weekly Summary'}>
         <div className="weekly-heraldry">
-          <GearIcon sprite="crown" className="h-6 w-6 sm:h-8 sm:w-8" />
+          <img src={weeklyLaurelCrown} alt="" className="weekly-laurel-crown" />
           <h2 className="weekly-heading">
             <span>{de ? 'Wochenbilanz' : 'Weekly Summary'}</span>
             <span aria-hidden="true"> · </span>

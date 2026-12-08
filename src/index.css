@@ -606,12 +606,14 @@ body:has(.welcome-scene) {
 }
 .weekly-heraldry {
   display: grid;
-  min-height: 6rem;
+  aspect-ratio: 156 / 66;
+  width: min(100%, 25rem);
+  margin-inline: auto;
   justify-items: center;
   align-content: center;
   gap: .1rem;
   padding: .5rem .3rem .9rem;
-  background: url('./assets/scenes/weekly-review-arch.webp') center top / 100% 100% no-repeat;
+  background: url('./assets/scenes/weekly-review-arch.webp') center / contain no-repeat;
 }
 .weekly-heading {
   width: fit-content;
@@ -708,31 +710,31 @@ body:has(.welcome-scene) {
   background: #8e73a2;
 }
 
-.specialization-stat-grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: .35rem;
-  padding: 0;
-}
-.specialization-stat {
-  flex: 1 1 16%;
-  min-width: 48px;
+.specialization-buff-ledger {
   display: grid;
-  align-content: start;
-  justify-items: center;
-  gap: .12rem;
-  padding: .35rem .2rem;
-  border: 1px solid #6c4a7c;
-  border-radius: .55rem;
-  background: #2b1d37;
-  box-shadow: inset 0 0 0 1px #412c4e;
-  color: #f1e7f8;
-  text-align: center;
+  gap: .25rem;
+  padding: .35rem;
+  border: 1px solid #674976;
+  border-radius: .65rem;
+  background: #191121;
+  box-shadow: inset 0 0 0 2px #302039;
 }
-.specialization-stat svg { color: var(--spec-color); }
-.specialization-stat dt { font-size: .64rem; line-height: 1.2; overflow-wrap: anywhere; }
-.specialization-stat dd { grid-row: 2; font-size: .9rem; font-weight: 750; }
+.specialization-buff {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55rem;
+  min-height: 2rem;
+  padding: .25rem .55rem;
+  background: linear-gradient(90deg, #332440, #23182d);
+  border-inline-start: 2px solid color-mix(in srgb, var(--spec-color) 66%, #4b3657);
+  border-radius: .2rem;
+  color: #eee2f2;
+  font-size: .73rem;
+}
+.specialization-buff dt { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+.specialization-buff svg { color: var(--spec-color); }
+.specialization-buff dd { color: #ffe2ae; font-size: .85rem; font-weight: 750; }
 .weekly-goals-board {
   background: #21172e;
   border: 1px solid #674a79;
@@ -757,3 +759,75 @@ body:has(.welcome-scene) {
   box-shadow: inset 0 0 0 1px #3e2a4e;
 }
 .specialization-class-link:hover { background: #38264a; }
+
+.weekly-laurel-crown {
+  width: clamp(5.5rem, 27%, 7.5rem);
+  aspect-ratio: 72 / 32;
+  margin-bottom: .12rem;
+  filter: drop-shadow(0 3px 0 #21132b);
+}
+.weekly-heading {
+  border-color: #b387ad;
+  background: #25172e;
+  box-shadow: inset 0 0 0 2px #50355b, 0 3px #1a1224;
+}
+.skills-room {
+  border-color: color-mix(in srgb, var(--class-accent) 46%, #423249);
+  background: #211629;
+}
+.skills-room-stage {
+  position: relative;
+  width: min(100%, 30rem);
+  margin-inline: auto;
+  aspect-ratio: 156 / 82;
+}
+.skills-room-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.skills-room-relic {
+  position: absolute;
+  left: 50%;
+  bottom: 18.5%;
+  width: 24%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 3px 0 #21132b) drop-shadow(0 0 9px color-mix(in srgb, var(--class-accent) 50%, transparent));
+}
+.skills-room-caption {
+  position: relative;
+  margin-top: -.25rem;
+  padding: .55rem .75rem .85rem;
+  border-top: 1px solid #58415e;
+  background: #18111f;
+  text-align: center;
+}
+.specialization-rod {
+  inset-inline: -11%;
+  border-color: #6d3e2e;
+  box-shadow: 0 3px 0 #211421;
+}
+.specialization-rod::before, .specialization-rod::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: 3px;
+  width: 6px;
+  background: linear-gradient(#ffe092 0 30%, #e8a84e 30% 73%, #97592c 73%);
+}
+.specialization-rod::after { left: auto; right: 3px; }
+.specialization-banner {
+  background: linear-gradient(160deg, #e1a85d, var(--spec-color) 46%, #e7b46d 95%);
+}
+.specialization-banner::before {
+  inset: 3px 4px 5px;
+  background: linear-gradient(90deg, #ffe2aa20 0 10%, transparent 10% 90%, #120a1a46 90%),
+    linear-gradient(165deg, color-mix(in srgb, var(--spec-color) 48%, #251630), #2b1d3a 82%);
+}
+.specialization-option[aria-pressed='true'] .specialization-banner::before {
+  background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--spec-color) 51%, #322044), transparent 70%),
+    linear-gradient(165deg, #3e2852, #25172e);
+}

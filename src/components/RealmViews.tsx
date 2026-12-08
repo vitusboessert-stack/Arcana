@@ -599,12 +599,12 @@ function StatsSection({ save }: { save: HeroSave }) {
   );
 }
 
-const CLASS_SKILL_SCENES = {
-  Knight: 'iron-forge',
-  Mage: 'evernight',
-  Healer: 'the-last-sanctuary',
-  Rogue: 'sleeping-city',
-  Bowman: 'whispering-woods',
+const CLASS_SKILL_ROOMS = {
+  Knight: { scene: 'skill-room-knight', relic: 'paladinhelm' },
+  Mage: { scene: 'skill-room-mage', relic: 'witchhat' },
+  Healer: { scene: 'skill-room-healer', relic: 'crozier' },
+  Rogue: { scene: 'skill-room-rogue', relic: 'hood' },
+  Bowman: { scene: 'skill-room-bowman', relic: 'longbow' },
 } as const;
 
 const CLASS_SPECIALIZATION_MARKS = {
@@ -648,11 +648,10 @@ function SpecializationStats({ spec, de }: { spec: ClassSpecializationDef; de: b
   }
 
   return (
-    <dl className="specialization-stat-grid" style={{ '--spec-color': spec.accent } as React.CSSProperties}>
+    <dl className="specialization-buff-ledger" style={{ '--spec-color': spec.accent } as React.CSSProperties}>
       {values.map(({ key, label, value, Icon }) => (
-        <div key={key} className="specialization-stat">
-          <Icon aria-hidden="true" className="h-4 w-4 sm:h-5 sm:w-5" />
-          <dt>{label}</dt>
+        <div key={key} className="specialization-buff">
+          <dt><Icon aria-hidden="true" className="h-4 w-4 shrink-0" />{label}</dt>
           <dd className="font-mono-num">{value}</dd>
         </div>
       ))}
@@ -689,31 +688,28 @@ function SkillsSection({
 
   return (
     <div className="space-y-4">
-      <div className="flex min-h-40 items-end gap-3 rounded-2xl border bg-[#18181b] bg-cover bg-center p-4 sm:min-h-52"
-        style={{
-          borderColor: `${CLASS_COLORS[save.className]}55`,
-          backgroundImage: `linear-gradient(0deg, #15131df5, transparent 90%), url(${sceneUrl(CLASS_SKILL_SCENES[save.className])})`,
-        }}>
-        <span className="text-4xl" style={{ color: CLASS_COLORS[save.className] }}>
-          {CLASS_GLYPHS[save.className]}
-        </span>
-        <div>
+      <section className="skills-room overflow-hidden rounded-2xl border" style={{
+        '--class-accent': CLASS_COLORS[save.className],
+      } as React.CSSProperties}>
+        <div className="skills-room-stage" aria-hidden="true">
+          <img src={sceneUrl(CLASS_SKILL_ROOMS[save.className].scene)} alt="" className="skills-room-art" />
+          <div className="skills-room-relic"><GearIcon sprite={CLASS_SKILL_ROOMS[save.className].relic} className="h-full w-full" /></div>
+        </div>
+        <div className="skills-room-caption">
           <h2 className="text-base font-semibold text-[#f5f5f7]">
             {save.className} Skills
             {activeSpec ? ` · ${de ? activeSpec.nameDe : activeSpec.nameEn}` : ''}
           </h2>
-          <p className="font-mono-num text-xs text-[#b9b1c7]">
-            {save.level < 10 ? (
-              'Locked until level 10'
-            ) : (
+          <p className="font-mono-num mt-1 text-xs text-[#c8b9d1]">
+            {save.level < 10 ? (de ? 'Ab Level 10 verfügbar' : 'Locked until level 10') : (
               <span className="inline-flex items-center gap-1">
                 <RewardValue kind="mp" value={`${save.mp} / ${maxMp(save.level)}`} iconClassName="h-3.5 w-3.5" />
-                <span>available</span>
+                <span>{de ? 'verfügbar' : 'available'}</span>
               </span>
             )}
           </p>
         </div>
-      </div>
+      </section>
 
       <div className="space-y-2.5">
         {CLASS_SKILLS[save.className].map(([name, cost, desc], idx) => (
