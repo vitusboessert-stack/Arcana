@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react';
-import { BookOpen, Check, ChevronLeft, ChevronRight, Flag, Flame, Plus } from 'lucide-react';
+import { useState } from 'react';
+import { BookOpen, Check, ChevronLeft, ChevronRight, Flag, Flame } from 'lucide-react';
 import { WORLD_MAPS, WORLD_REGIONS, type HeroSave, type WorldMapId } from '../types/arcana';
 import { CAMP_QUESTS, campProgress, completedChapters, readAdventure, type CampStatue } from '../engine/adventure';
 import { sceneUrl } from './sceneArt';
@@ -149,62 +149,54 @@ export function CampPixelArt({ kind, color = '#538ccf', animate = false }: {
   );
 }
 
-export function AdventureChains({ save, onCreate, onRestore }: {
-  save: HeroSave; onCreate: (title: string, steps: string[]) => void; onRestore: (id: string) => void;
+export function AdventureChains({ save, onRestore }: {
+  save: HeroSave; onRestore: (id: string) => void;
 }) {
   const de = save.language === 'de';
   const chains = readAdventure(save).chains;
-  const [title, setTitle] = useState('');
-  const [steps, setSteps] = useState('');
-  const lines = steps.split('\n').map((line) => line.trim()).filter(Boolean);
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    if (lines.length < 2 || !title.trim()) return;
-    onCreate(title, lines);
-    setTitle('');
-    setSteps('');
-  }
 
   return (
-    <section className={PANEL}>
-      <h2 className="text-base font-bold text-white">{de ? 'Abenteuerketten' : 'Adventure Chains'}</h2>
-      {chains.map((chain) => (
-        <div key={chain.id} className="mt-3 rounded-xl border border-white/10 bg-[#111116] p-3">
-          <div className="flex justify-between gap-2">
-            <h3 className="break-words text-sm font-bold text-white">{chain.title}</h3>
-            <span className="shrink-0 text-xs text-[#eab949]">{chain.next}/{chain.steps.length}</span>
+    <details className="group rounded-2xl border border-[#654585] bg-gradient-to-b from-[#2f2040] to-[#201729] shadow-[inset_0_1px_0_#ddbdff20,0_8px_20px_#0005]">
+      <summary className="flex min-h-[58px] cursor-pointer list-none items-center gap-3 rounded-2xl px-4 py-3 [&::-webkit-details-marker]:hidden">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#7956a0] bg-[#231632]">
+          <svg viewBox="0 0 24 24" className="h-7 w-7" shapeRendering="crispEdges" aria-hidden="true">
+            <path fill="#8d67bb" d="M5 15h2v-2h3V9h5v2h-3v4H8v3H5z" />
+            <path fill="#c69ef2" d="M4 14h4v2h2v4H8v2H4v-2H2v-4h2zM16 3h4v2h2v4h-2v2h-4V9h-2V5h2z" />
+            <path fill="#4a2d68" d="M5 17h2v2H5zM17 6h2v2h-2z" />
+            <path fill="#f3d9ff" d="M4 15h4v1H4zM16 4h4v1h-4zM8 5h1v2h2v1H9v2H8V8H6V7h2z" />
+          </svg>
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-semibold text-[#f5eefc]">{de ? 'Abenteuerketten' : 'Adventure Chains'}</span>
+          <span className="mt-0.5 block text-[11px] leading-snug text-[#c5afd9]">{de ? 'Projekte und ihre nächsten Etappen' : 'Projects and their next steps'}</span>
+        </span>
+        {chains.length > 0 && <span className="rounded-full border border-white/10 bg-black/25 px-2 py-0.5 text-xs text-[#e2c6fa]">{chains.filter((chain) => chain.next === chain.steps.length).length}/{chains.length}</span>}
+        <ChevronRight className="h-4 w-4 shrink-0 text-[#d9baef] transition-transform group-open:rotate-90 motion-reduce:transition-none" aria-hidden="true" />
+      </summary>
+      <div className="space-y-2 border-t border-[#bb91e4]/20 px-4 py-3">
+        {chains.length === 0 && <p className="text-xs text-[#c5afd9]">{de ? 'Erstelle deine erste Kette über „Neues To-Do“.' : 'Create your first chain from “New To-Do”.'}</p>}
+        {chains.map((chain) => (
+          <div key={chain.id} className="rounded-xl border border-[#7956a0]/50 bg-[#1a1223] p-3">
+            <div className="flex justify-between gap-2">
+              <h3 className="break-words text-sm font-bold text-white">{chain.title}</h3>
+              <span className="shrink-0 text-xs text-[#eab949]">{chain.next}/{chain.steps.length}</span>
+            </div>
+            <ol className="mt-2 space-y-1">
+              {chain.steps.map((step, index) => (
+                <li key={index} aria-current={index === chain.next ? 'step' : undefined}
+                  className={`flex items-baseline gap-2 break-words text-xs ${index === chain.next ? 'font-bold text-[#e4c6ff]' : 'text-[#a39caf]'}`}>
+                  <span aria-hidden="true">{index < chain.next ? '✓' : index === chain.next ? '◆' : '◇'}</span>
+                  {step}
+                </li>
+              ))}
+            </ol>
+            {chain.next < chain.steps.length && !save.todos.some(({ id }) => id === chain.todoId) && (
+              <button type="button" className={`${ACTION} mt-2`} onClick={() => onRestore(chain.id)}>{de ? 'Aktuelle Aufgabe wiederherstellen' : 'Restore current to-do'}</button>
+            )}
           </div>
-          <ol className="mt-2 space-y-1">
-            {chain.steps.map((step, index) => (
-              <li key={index} aria-current={index === chain.next ? 'step' : undefined}
-                className={`flex items-baseline gap-2 break-words text-xs ${index === chain.next ? 'font-bold text-[#e4c6ff]' : 'text-[#a39caf]'}`}>
-                <span aria-hidden="true">{index < chain.next ? '✓' : index === chain.next ? '◆' : '◇'}</span>
-                {step}
-              </li>
-            ))}
-          </ol>
-          {chain.next < chain.steps.length && !save.todos.some(({ id }) => id === chain.todoId) && (
-            <button type="button" className={`${ACTION} mt-2`} onClick={() => onRestore(chain.id)}>{de ? 'Aktuelle Aufgabe wiederherstellen' : 'Restore current to-do'}</button>
-          )}
-        </div>
-      ))}
-      <details className="mt-3">
-        <summary className="cursor-pointer text-xs font-semibold text-[#d6bbec]">{de ? 'Neue Abenteuerkette' : 'New adventure chain'}</summary>
-        <form className="mt-3 space-y-2" onSubmit={submit}>
-          <label className="block text-xs text-[#c5bdcc]">{de ? 'Projektname' : 'Project name'}
-            <input maxLength={70} value={title} onChange={(event) => setTitle(event.target.value)} className="mt-1 min-h-10 w-full rounded-xl border border-white/10 bg-[#111116] px-3 text-base text-white" />
-          </label>
-          <label className="block text-xs text-[#c5bdcc]">{de ? 'Mindestens zwei Etappen, eine pro Zeile' : 'At least two steps, one per line'}
-            <textarea rows={3} maxLength={850} value={steps} onChange={(event) => setSteps(event.target.value)}
-              placeholder={de ? 'Lebenslauf\nAnschreiben\nVersand' : 'Résumé\nCover letter\nSend application'}
-              className="mt-1 w-full rounded-xl border border-white/10 bg-[#111116] p-3 text-base text-white" />
-          </label>
-          <button type="submit" className={`${ACTION} inline-flex items-center gap-1`} disabled={!title.trim() || lines.length < 2}>
-            <Plus className="h-4 w-4" aria-hidden="true" />{de ? 'Kette starten' : 'Start chain'}
-          </button>
-        </form>
-      </details>
-    </section>
+        ))}
+      </div>
+    </details>
   );
 }
 

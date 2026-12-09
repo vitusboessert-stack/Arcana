@@ -1556,10 +1556,6 @@ export default function App() {
                 </div>
               </div>
 
-              <AdventureChains save={save}
-                onCreate={(title, steps) => mutate((draft) => addAdventureChain(draft, title, steps))}
-                onRestore={(id) => mutate((draft) => restoreAdventureStep(draft, id))} />
-
               {/* Daily To-Do Reset Info & Mode Switcher */}
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-[#18181b] px-4 py-3">
                 <div className="flex items-center gap-2.5 text-xs text-[#8e8e93]">
@@ -1671,6 +1667,9 @@ export default function App() {
                   )}
                 </div>
               )}
+
+              <AdventureChains save={save}
+                onRestore={(id) => mutate((draft) => restoreAdventureStep(draft, id))} />
 
               {/* Time-of-Day Filter for To-Dos */}
               {save.todos.length > 0 && (
@@ -2407,6 +2406,12 @@ export default function App() {
           });
           setModal(null);
           notify('Habit removed');
+        }}
+        onCreateChain={(title, steps) => {
+          mutate((draft) => addAdventureChain(draft, title, steps));
+          setTodoTimeFilter('all');
+          setModal(null);
+          notify(lang === 'de' ? 'Abenteuerkette gestartet' : 'Adventure chain started');
         }}
         onCreateTodo={(title, dueDate, priority, domain, timeOfDay) => {
           mutate((d) => {

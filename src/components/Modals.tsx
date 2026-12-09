@@ -101,6 +101,7 @@ interface ModalsProps {
   ) => void;
   onCompleteHabit: (id: string, mode: 'full' | 'minimal') => void;
   onDeleteHabit: (id: string) => void;
+  onCreateChain: (title: string, steps: string[]) => void;
   onCreateTodo: (title: string, dueDate: string, priority: TaskPriority, domain: LifeDomain, timeOfDay: TimeOfDay) => void;
   onUpdateTodo: (id: string, title: string, dueDate: string, priority: TaskPriority, domain: LifeDomain, timeOfDay: TimeOfDay) => void;
   onDeleteTodo: (id: string) => void;
@@ -191,6 +192,7 @@ export function Modals(props: ModalsProps) {
             submitLabel={lang === 'de' ? 'Aufgabe hinzufügen' : 'Add To-Do'}
             onClose={onClose}
             onSubmit={props.onCreateTodo}
+            onCreateChain={props.onCreateChain}
           />
         )}
 
@@ -602,6 +604,7 @@ function TodoFormModal({
   onClose,
   onDelete,
   onSubmit,
+  onCreateChain,
 }: {
   lang: 'en' | 'de';
   titleText: string;
@@ -609,6 +612,7 @@ function TodoFormModal({
   initialTodo?: TodoItem;
   onClose: () => void;
   onDelete?: () => void;
+  onCreateChain?: (title: string, steps: string[]) => void;
   onSubmit: (title: string, dueDate: string, priority: TaskPriority, domain: LifeDomain, timeOfDay: TimeOfDay) => void;
 }) {
   const [title, setTitle] = useState(initialTodo?.title || '');
@@ -620,23 +624,46 @@ function TodoFormModal({
   const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>(initialTodo?.timeOfDay || 'any');
   const [domainManual, setDomainManual] = useState(Boolean(initialTodo?.domain));
 
+  const [isChain, setIsChain] = useState(false);
+  const [stepsText, setStepsText] = useState('');
+  const steps = stepsText.split('\n').map((step) => step.trim()).filter(Boolean);
+  const de = lang === 'de';
+  const validSteps = steps.length >= 2 && steps.length <= 12 && steps.every((step) => step.length <= 70);
+
   return (
     <div>
       <ModalHeader title={titleText} onClose={onClose} />
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (title.trim()) onSubmit(title.trim(), dueDate, priority, domain, timeOfDay);
+          if (!title.trim()) return;
+          if (isChain) {
+            if (title.trim().length <= 70 && validSteps) onCreateChain?.(title.trim(), steps);
+          } else {
+            onSubmit(title.trim(), dueDate, priority, domain, timeOfDay);
+          }
         }}
         className="space-y-4"
       >
+        {onCreateChain && (
+          <fieldset className="grid grid-cols-2 gap-2">
+            <legend className="mb-1.5 text-xs font-semibold text-[#d1d1d6]">{de ? 'Art' : 'Type'}</legend>
+            {[false, true].map((chain) => (
+              <button key={String(chain)} type="button" aria-pressed={isChain === chain} onClick={() => setIsChain(chain)}
+                className={`min-h-11 rounded-xl border px-2 text-xs font-semibold ${isChain === chain ? 'border-[#a87cda] bg-[#39254e] text-[#efe0ff]' : 'border-white/10 bg-[#202024] text-[#bbb8c1]'}`}>
+                {chain ? (de ? 'Abenteuerkette' : 'Adventure Chain') : (de ? 'Einzelaufgabe' : 'Single To-Do')}
+              </button>
+            ))}
+          </fieldset>
+        )}
         <div>
-          <label className="block text-xs font-semibold text-[#d1d1d6]">
-            {lang === 'de' ? 'Aufgabentitel' : 'Quest Name'}
+          <label htmlFor="todo-title" className="block text-xs font-semibold text-[#d1d1d6]">
+            {isChain ? (de ? 'Projektname' : 'Project name') : (de ? 'Aufgabentitel' : 'Quest Name')}
           </label>
           <input
             type="text"
-            maxLength={90}
+            id="todo-title"
+            maxLength={isChain ? 70 : 90}
             required
             value={title}
             onChange={(e) => {
@@ -648,88 +675,99 @@ function TodoFormModal({
             className="mt-1.5 min-h-[44px] w-full rounded-xl border border-white/[0.1] bg-[#111114] px-3.5 py-2 text-base text-[#f5f5f7] focus:border-white/30 focus:outline-none sm:text-sm"
           />
         </div>
-        <div>
+        {isChain ? (
           <label className="block text-xs font-semibold text-[#d1d1d6]">
-            {lang === 'de' ? 'Tageszeit' : 'Time of Day'}
+            {de ? '2–12 Etappen, eine pro Zeile (je max. 70 Zeichen)' : '2–12 steps, one per line (70 characters each)'}
+            <textarea required rows={4} maxLength={864} value={stepsText} onChange={(event) => setStepsText(event.target.value)}
+              placeholder={de ? 'Lebenslauf\nAnschreiben\nVersand' : 'Résumé\nCover letter\nSend application'}
+              className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#111114] p-3 text-base text-[#f5f5f7]" />
           </label>
-          <div className="mt-1.5 grid grid-cols-4 gap-2">
-            {(['morning', 'day', 'evening', 'any'] as const).map((slot) => {
-              const active = timeOfDay === slot;
-              return (
-                <button
-                  key={slot}
-                  type="button"
-                  onClick={() => setTimeOfDay(slot)}
-                  className={`min-h-[40px] rounded-xl border text-xs font-semibold transition-colors ${
-                    active
-                      ? 'border-white/40 bg-[#f5f5f7] text-[#111113]'
-                      : 'border-white/[0.08] bg-[#202024] text-[#8e8e93] hover:text-[#f5f5f7]'
-                  }`}
-                >
-                  {getTimeOfDayLabel(slot, lang)}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label className="block text-xs font-semibold text-[#d1d1d6]">
-              {lang === 'de' ? 'Priorität' : 'Priority Grade'}
-            </label>
-            <div className="mt-1.5 grid grid-cols-3 gap-2">
-              {(['A', 'B', 'C'] as const).map((p) => {
-                const cfg = PRIORITY_CONFIG[p];
-                const active = priority === p;
-                return (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => setPriority(p)}
-                    style={{
-                      borderColor: active ? cfg.color : 'rgba(255,255,255,0.08)',
-                      backgroundColor: active ? cfg.bg : '#202024',
-                      color: active ? cfg.color : '#8e8e93',
-                    }}
-                    className="min-h-[42px] rounded-xl border text-xs font-semibold transition-colors"
-                  >
-                    {p} · {cfg.xpMult}x
-                  </button>
-                );
-              })}
+        ) : (
+          <>
+            <div>
+              <label className="block text-xs font-semibold text-[#d1d1d6]">
+                {lang === 'de' ? 'Tageszeit' : 'Time of Day'}
+              </label>
+              <div className="mt-1.5 grid grid-cols-4 gap-2">
+                {(['morning', 'day', 'evening', 'any'] as const).map((slot) => {
+                  const active = timeOfDay === slot;
+                  return (
+                    <button
+                      key={slot}
+                      type="button"
+                      onClick={() => setTimeOfDay(slot)}
+                      className={`min-h-[40px] rounded-xl border text-xs font-semibold transition-colors ${
+                        active
+                          ? 'border-white/40 bg-[#f5f5f7] text-[#111113]'
+                          : 'border-white/[0.08] bg-[#202024] text-[#8e8e93] hover:text-[#f5f5f7]'
+                      }`}
+                    >
+                      {getTimeOfDayLabel(slot, lang)}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-[#d1d1d6]">
-              {lang === 'de' ? 'Lebensbereich' : 'Life Domain'}
-            </label>
-            <select
-              value={domain}
-              onChange={(e) => {
-                setDomain(e.target.value as LifeDomain);
-                setDomainManual(true);
-              }}
-              className="mt-1.5 min-h-[42px] w-full rounded-xl border border-white/[0.1] bg-[#111114] px-3 py-2 text-base text-[#f5f5f7] focus:border-white/30 focus:outline-none sm:text-sm"
-            >
-              {LIFE_DOMAINS.map((d) => (
-                <option key={d} value={d}>
-                  {getDomainLabel(d, lang)}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-        <div>
-          <label className="block text-xs font-semibold text-[#d1d1d6]">
-            {lang === 'de' ? 'Fälligkeitsdatum (Optional)' : 'Due Date (Optional)'}
-          </label>
-          <input
-            type="date"
-            value={dueDate}
-            onChange={(e) => setDueDate(e.target.value)}
-            className="mt-1.5 min-h-[44px] w-full rounded-xl border border-white/[0.1] bg-[#111114] px-3.5 py-2 text-base text-[#f5f5f7] focus:border-white/30 focus:outline-none sm:text-sm"
-          />
-        </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label className="block text-xs font-semibold text-[#d1d1d6]">
+                  {lang === 'de' ? 'Priorität' : 'Priority Grade'}
+                </label>
+                <div className="mt-1.5 grid grid-cols-3 gap-2">
+                  {(['A', 'B', 'C'] as const).map((p) => {
+                    const cfg = PRIORITY_CONFIG[p];
+                    const active = priority === p;
+                    return (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => setPriority(p)}
+                        style={{
+                          borderColor: active ? cfg.color : 'rgba(255,255,255,0.08)',
+                          backgroundColor: active ? cfg.bg : '#202024',
+                          color: active ? cfg.color : '#8e8e93',
+                        }}
+                        className="min-h-[42px] rounded-xl border text-xs font-semibold transition-colors"
+                      >
+                        {p} · {cfg.xpMult}x
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#d1d1d6]">
+                  {lang === 'de' ? 'Lebensbereich' : 'Life Domain'}
+                </label>
+                <select
+                  value={domain}
+                  onChange={(e) => {
+                    setDomain(e.target.value as LifeDomain);
+                    setDomainManual(true);
+                  }}
+                  className="mt-1.5 min-h-[42px] w-full rounded-xl border border-white/[0.1] bg-[#111114] px-3 py-2 text-base text-[#f5f5f7] focus:border-white/30 focus:outline-none sm:text-sm"
+                >
+                  {LIFE_DOMAINS.map((d) => (
+                    <option key={d} value={d}>
+                      {getDomainLabel(d, lang)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#d1d1d6]">
+                {lang === 'de' ? 'Fälligkeitsdatum (Optional)' : 'Due Date (Optional)'}
+              </label>
+              <input
+                type="date"
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-white/[0.1] bg-[#111114] px-3.5 py-2 text-base text-[#f5f5f7] focus:border-white/30 focus:outline-none sm:text-sm"
+              />
+            </div>
+          </>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
           {onDelete ? (
             <button
@@ -745,9 +783,10 @@ function TodoFormModal({
 
           <button
             type="submit"
-            className="min-h-[42px] rounded-full bg-[#f5f5f7] px-6 py-2 text-xs font-semibold text-[#111113] hover:bg-white"
+            disabled={isChain && (!title.trim() || title.trim().length > 70 || !validSteps)}
+            className="min-h-[42px] rounded-full bg-[#f5f5f7] px-6 py-2 text-xs font-semibold text-[#111113] hover:bg-white disabled:opacity-45"
           >
-            {submitLabel}
+            {isChain ? (de ? 'Kette starten' : 'Start chain') : submitLabel}
           </button>
         </div>
       </form>

@@ -1,6 +1,6 @@
 import { CAMP_QUESTS, campProgress, readAdventure, type CampStatue } from '../engine/adventure';
 import { CampAdventure, CampPixelArt } from './AdventureViews';
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   BookOpen,
   Check,
@@ -1041,7 +1041,7 @@ export function WorldMapSection({
           </button>
         </div>
       )}
-      <section key={activeMapId}
+      <section key={`campaign-${activeMapId}`}
         onTouchStart={(event) => {
           const touch = event.touches[0];
           swipeStart.current = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
@@ -1075,13 +1075,14 @@ export function WorldMapSection({
             return (
               <button key={stage.id} type="button" aria-label={stage.bossName} aria-pressed={selected.id === stage.regionId}
                 onClick={() => openRegionSheet(stage.regionId)}
-                className={`relative grid h-14 min-w-0 flex-1 place-items-center rounded-xl border bg-[#1a191f] ${current ? 'border-white/30' : 'border-white/10'}`}>
+                style={{ '--boss-color': stage.color } as CSSProperties}
+                className={`raid-backdrop relative grid h-14 min-w-0 flex-1 place-items-center overflow-hidden rounded-xl border ${current ? 'border-white/30' : 'border-white/10'}`}>
                 {defeated ? (
                   <svg viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden="true" className="map-victory-stamp h-8 w-8">
                     <path d="M4 2h8v2h3v5h-3v2h-3v2h3v2H4v-2h3v-2H4V9H1V4h3zm0 4H3v2h1zm8 0v2h1V6z" fill="#e8b84b" fillRule="evenodd" />
                     <path d="M5 3h6v2H5zM5 13h6v1H5z" fill="#ffe59a" />
                   </svg>
-                ) : <BossSprite art={stage.art} wins={index} glow={false} className="h-12 w-14 max-w-full" />}
+                ) : <BossSprite portrait art={stage.art} wins={index} className="absolute -bottom-3 h-[72px] w-[85px] max-w-full [mask-image:linear-gradient(black_58%,transparent_90%)]" />}
               </button>
             );
           })}
@@ -1461,7 +1462,7 @@ export function WorldMapSection({
         <ChevronRight className="h-4 w-4 shrink-0 text-[#a2a2b3]" aria-hidden="true" />
       </button>
 
-      <CampAdventure key={activeMapId} save={save} mapId={activeMapId}
+      <CampAdventure key={`camp-${activeMapId}`} save={save} mapId={activeMapId}
         onChoose={onChooseCommission} onPlace={onPlaceCamp} onAlbum={onAlbum} />
 
       {unlockedMaps.length > 1 && (
@@ -1566,7 +1567,10 @@ export function WorldMapSection({
             {mastery > 0 && <span className="px-1 py-1 text-[#eab949]">★ {de ? 'Meisterschaft' : 'Mastery'} {mastery}</span>}
           </div>
           {selectedBoss && selectedMechanic && (
-            <section className="mt-3 rounded-xl border border-white/10 bg-[#211b27] p-3 text-xs">
+            <section className="raid-backdrop relative isolate mt-3 overflow-hidden rounded-xl border border-white/10 p-3 text-xs"
+              style={{ '--boss-color': selectedBoss.color } as CSSProperties}>
+              <BossSprite portrait art={selectedBoss.art} wins={mapArcDef.stages.indexOf(selectedBoss)}
+                className="pointer-events-none absolute -top-2 -right-3 -z-10 w-40 max-w-[48%] opacity-40 [mask-image:linear-gradient(135deg,transparent,black_50%,transparent_85%)]" />
               <h3 className="font-bold text-white">{selectedBoss.bossName}</h3>
               <p className="mt-1 font-semibold" style={{ color: selectedMechanic.accent }}>{selectedMechanic.title}</p>
               <p className="mt-1 text-[#ccc6d4]">{selectedMechanic.detail}</p>

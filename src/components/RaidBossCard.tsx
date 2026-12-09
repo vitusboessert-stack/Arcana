@@ -40,7 +40,7 @@ export function RaidBossCard({
   const Heading = onBack ? 'h1' : 'h2';
 
   return (
-    <article className="raid-encounter mx-auto w-full max-w-[32rem]" style={{ '--boss-color': boss.color } as CSSProperties}>
+    <article className="raid-encounter raid-backdrop mx-auto w-full max-w-[32rem]" style={{ '--boss-color': boss.color } as CSSProperties}>
       <header className="relative z-10 flex min-h-11 items-center gap-3">
         {onBack && (
           <button type="button" onClick={onBack} aria-label={getT(save.language ?? 'en').backToRealm}
@@ -58,7 +58,6 @@ export function RaidBossCard({
         <div className="raid-hero-art" aria-hidden="true">
           <BossSprite portrait wins={save.bossRotationIndex ?? save.bossWins} art={boss.art} className="block h-auto w-full" />
         </div>
-        <div className="raid-hero-fade" aria-hidden="true" />
         <div className="raid-hero-copy">
           <h2 className="text-[21px] leading-tight font-semibold tracking-[-.01em] text-[#f5f5f7]">
             {onOpenRaid ? (
