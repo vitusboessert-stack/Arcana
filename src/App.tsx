@@ -24,6 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  CLASS_COLORS,
   DOMAIN_META,
   PRIORITY_CONFIG,
   STORE_KEY,
@@ -148,6 +149,27 @@ export default function App() {
     return loaded;
   });
   const [screen, setScreen] = useState<AppScreen>(() => (save ? 'splash' : 'start'));
+  const previousLevel = useRef(save?.level);
+  const [levelUp, setLevelUp] = useState<{ level: number; color: string } | null>(null);
+  const heroLevel = save?.level;
+  const heroClass = save?.className;
+
+  useEffect(() => {
+    const before = previousLevel.current;
+    previousLevel.current = heroLevel;
+    if (screen !== 'game' || heroLevel === undefined || (before !== undefined && heroLevel < before)) {
+      setLevelUp(null);
+    } else if (before !== undefined && heroLevel > before && heroClass) {
+      setLevelUp({ level: heroLevel, color: CLASS_COLORS[heroClass] });
+    }
+  }, [screen, heroLevel, heroClass]);
+
+  useEffect(() => {
+    if (!levelUp) return;
+    const timer = window.setTimeout(() => setLevelUp(null), 2000);
+    return () => window.clearTimeout(timer);
+  }, [levelUp]);
+
   const [tab, setTab] = useState<TabId>('habits');
   const [realmSection, setRealmSection] = useState<RealmSection>('');
   const [timeFilter, setTimeFilter] = useState<'all' | TimeOfDay>('all');
@@ -2184,6 +2206,8 @@ export default function App() {
                   }
                   const restored = parsed.version === 1 ? migrateV1(parsed) : hydrate(parsed);
                   persistSave(restored);
+                  previousLevel.current = restored.level;
+                  setLevelUp(null);
                   setSave(restored);
                   setTab('habits');
                   setRealmSection('');
@@ -2417,6 +2441,8 @@ export default function App() {
         }}
       />
 
+      {levelUp && <LevelUpBurst key={levelUp.level} {...levelUp} lang={lang} />}
+
       <ToastBanner
         message={toast}
         lang={lang}
@@ -2429,6 +2455,37 @@ export default function App() {
           max: xpNeeded(save.level),
         } : undefined}
       />
+    </div>
+  );
+}
+
+const LEVEL_UP_SPARKS = [
+  [-106, -17, 4], [-88, 17, 3], [-73, -30, 5], [-62, 33, 3],
+  [-31, -38, 3], [26, -38, 3], [58, 31, 4], [72, -28, 4],
+  [89, 15, 3], [108, -12, 4],
+] as const;
+
+function LevelUpBurst({ level, color, lang }: { level: number; color: string; lang: 'en' | 'de' }) {
+  return (
+    <div role="status" className="level-up-burst" style={{ '--level-color': color } as React.CSSProperties}>
+      <div className="level-up-badge">
+        <span className="level-up-emblem" aria-hidden="true">✦</span>
+        {lang === 'de' ? 'Stufe' : 'Level'} {level}
+      </div>
+      {LEVEL_UP_SPARKS.map(([x, y, size], index) => (
+        <span
+          key={x}
+          aria-hidden="true"
+          className="level-up-spark"
+          style={{
+            '--spark-x': `${x}px`,
+            '--spark-y': `${y}px`,
+            '--spark-delay': `${index % 3 * 40}ms`,
+            width: size,
+            height: size,
+          } as React.CSSProperties}
+        />
+      ))}
     </div>
   );
 }

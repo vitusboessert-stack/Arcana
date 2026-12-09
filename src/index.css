@@ -838,3 +838,51 @@ body:has(.welcome-scene) {
   from { opacity: .8; transform: translateY(3px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+.level-up-burst {
+  position: fixed;
+  inset: calc(env(safe-area-inset-top) + 4.65rem) 0 auto;
+  z-index: 71;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+.level-up-badge {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .5rem .85rem;
+  border: 1px solid color-mix(in srgb, var(--level-color), #17131b 45%);
+  border-radius: .65rem;
+  background: color-mix(in srgb, var(--level-color) 13%, #151218);
+  color: #f5f5f7;
+  font-size: .85rem;
+  font-weight: 750;
+}
+.level-up-emblem { color: var(--level-color); }
+.level-up-spark {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: var(--level-color);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .level-up-badge { animation: level-up-badge 2s ease-out both; }
+  .level-up-spark {
+    display: block;
+    animation: level-up-spark 640ms steps(9, end) var(--spark-delay) both;
+  }
+}
+@keyframes level-up-badge {
+  0% { opacity: 0; transform: translateY(4px); }
+  12%, 83% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; }
+}
+@keyframes level-up-spark {
+  0% { opacity: 0; transform: translate(-50%, -50%); }
+  18% { opacity: 1; }
+  68% { opacity: .8; }
+  100% { opacity: 0; transform: translate(var(--spark-x), var(--spark-y)); }
+}
