@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   Check,
@@ -30,6 +30,7 @@ import {
   type HeroSave,
   type HomeRoomId,
   type WorldMapId,
+  type WorldRegionDef,
 } from '../types/arcana';
 import {
   ATMOSPHERE_PRESETS,
@@ -854,15 +855,30 @@ const CAMPAIGN_SCENES: Record<WorldMapId, string> = {
   'map-5': 'moonlit-ruins',
 };
 
+function mapRoute(regions: WorldRegionDef[], from: string, to: string) {
+  const start = regions.findIndex(({ id }) => id === from);
+  const end = regions.findIndex(({ id }) => id === to);
+  if (start < 0 || end < 0 || start === end) return '';
+  const route = regions.slice(Math.min(start, end), Math.max(start, end) + 1);
+  if (start > end) route.reverse();
+  return route.map((region, index) =>
+    `${index === 0 ? 'M' : 'L'} ${MAP_OFFSET_X + region.mapX * 5.12} ${MAP_OFFSET_Y + region.mapY * 2.88}`
+  ).join(' ');
+}
+
 export function WorldMapSection({
   save,
   onTravel,
   onExplore,
+  onAcknowledgeMap,
+  onViewBoss,
   onSelectStoryArc,
   onOpenStoryCutscene,
 }: {
   save: HeroSave;
   onTravel: (regionId: string) => void;
+  onAcknowledgeMap: (mapId: WorldMapId) => void;
+  onViewBoss: () => void;
   onExplore: (regionId: string, mode?: 'scout' | 'trial') => RegionEncounterResult | undefined;
   onSelectStoryArc?: (mapId: WorldMapId) => void;
   onOpenStoryCutscene?: (arcId: WorldMapId, stageId?: string, mode?: 'stage' | 'victory') => void;
@@ -886,6 +902,25 @@ export function WorldMapSection({
     : defaultMapId;
   const [selectedId, setSelectedId] = useState(currentRegionDef.id);
   const [encounter, setEncounter] = useState<RegionEncounterResult | null>(null);
+  const sheetRef = useRef<HTMLDialogElement>(null);
+  const sheetTitle = useId();
+  const mapRef = useRef<HTMLDivElement>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [journey, setJourney] = useState<{ from: string; to: string }>();
+  const lastCamp = useRef(currentRegionDef.id);
+  useEffect(() => {
+    const from = lastCamp.current;
+    lastCamp.current = currentRegionDef.id;
+    if (from !== currentRegionDef.id) setJourney({ from, to: currentRegionDef.id });
+  }, [currentRegionDef.id]);
+  useEffect(() => {
+    if (!journey) return;
+    const timer = window.setTimeout(() => setJourney(undefined), 740);
+    return () => window.clearTimeout(timer);
+  }, [journey]);
+
+  const discovery = unlockedMaps.find(({ id }) => id !== 'map-1'
+    && !save.storyArc?.completedArcs?.includes(id) && !save.world.acknowledgedMaps?.includes(id));
   const activeMapDef = unlockedMaps.find(({ id }) => id === activeMapId) ?? unlockedMaps[0];
   const mapArcDef = getStoryArcDef(activeMapId);
   const mapArcStageIdx = Math.max(
@@ -905,10 +940,15 @@ export function WorldMapSection({
     () => WORLD_REGIONS.filter((r) => r.mapId === activeMapId),
     [activeMapId]
   );
+  const campIndex = mapRegions.findIndex(({ id }) => id === currentRegionDef.id);
+  const nextRegion = mapRegions.slice(campIndex + 1).find((region) =>
+    isRegionUnlocked(save, region) && !save.world.claimedChests.includes(region.id));
+  const suggestedRoute = nextRegion ? mapRoute(mapRegions, currentRegionDef.id, nextRegion.id) : '';
+  const travelRoute = journey ? mapRoute(mapRegions, journey.from, journey.to) : '';
   const selected =
     mapRegions.find((r) => r.id === selectedId) ||
     mapRegions.find((r) => r.id === currentRegionDef.id) ||
-    mapRegions[0];
+    mapRegions.find((region) => isRegionUnlocked(save, region)) || mapRegions[0];
 
   const unlocked = isRegionUnlocked(save, selected);
   const isCurrent = save.world.currentRegionId === selected.id;
@@ -952,20 +992,39 @@ export function WorldMapSection({
 
   const frame = MAP_FRAME_PALETTES[activeMapId];
 
-  const handleSelectMap = (mapId: WorldMapId) => {
+  const openRegionSheet = (id: string) => {
+    setSelectedId(id);
+    setEncounter(null);
+    setSheetOpen(true);
+    sheetRef.current?.showModal();
+  };
+
+  const handleSelectMap = (mapId: WorldMapId, highlightFirst = false) => {
+    if (!isMapUnlocked(save, mapId)) return;
     setMapSelection({ basis: defaultMapId, id: mapId });
     setEncounter(null);
     const regionsForMap = WORLD_REGIONS.filter((r) => r.mapId === mapId);
     const campOnMap = regionsForMap.find((r) => r.id === save.world.currentRegionId);
-    if (campOnMap) {
-      setSelectedId(campOnMap.id);
-    } else if (regionsForMap[0]) {
-      setSelectedId(regionsForMap[0].id);
-    }
+    const firstReachable = regionsForMap.find((region) => isRegionUnlocked(save, region));
+    setSelectedId((!highlightFirst && campOnMap ? campOnMap : firstReachable ?? regionsForMap[0])?.id ?? '');
+    if (highlightFirst) requestAnimationFrame(() => mapRef.current?.scrollIntoView({ block: 'center' }));
   };
 
   return (
     <div className="space-y-4">
+      {discovery && (
+        <div className="flex items-center gap-2 rounded-xl border border-[#d9ba7638] bg-[#211d15] px-3 text-[#f3ca6b]">
+          <button type="button" className="flex min-h-11 flex-1 items-center gap-2 text-left text-xs font-bold"
+            onClick={() => { handleSelectMap(discovery.id, true); onAcknowledgeMap(discovery.id); }}>
+            <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {de ? `${discovery.nameDe.replace(/^.+? · /, '')} entdeckt` : `${discovery.name.replace(/^.+? · /, '')} discovered`}
+            <ChevronRight className="ml-auto h-4 w-4 shrink-0" aria-hidden="true" />
+          </button>
+          <button type="button" onClick={() => onAcknowledgeMap(discovery.id)} aria-label={t.close} className="grid h-9 w-9 place-items-center">
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      )}
       <section key={activeMapId} className="section-enter relative isolate overflow-hidden rounded-2xl border border-white/[0.08] bg-[#16161b] px-4 pb-4 pt-16 sm:px-5">
         <img src={sceneUrl(CAMPAIGN_SCENES[activeMapId])} alt="" className="campaign-map-hero pixel-svg absolute inset-x-0 top-0 -z-10 h-40 w-full object-cover" />
         <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: activeMapDef.accent }}>
@@ -981,7 +1040,7 @@ export function WorldMapSection({
             const current = !mapArcCompleted && index === mapArcStageIdx;
             return (
               <button key={stage.id} type="button" aria-label={stage.bossName} aria-pressed={selected.id === stage.regionId}
-                onClick={() => { setSelectedId(stage.regionId); setEncounter(null); }}
+                onClick={() => openRegionSheet(stage.regionId)}
                 className={`relative grid h-14 min-w-0 flex-1 place-items-center rounded-xl border bg-[#1a191f] ${current ? 'border-white/30' : 'border-white/10'}`}>
                 <BossSprite art={stage.art} wins={index} glow={false} className="h-12 w-14 max-w-full" />
                 {defeated && <Check aria-hidden="true" className="absolute right-1 top-1 h-3.5 w-3.5 text-[#70e292]" />}
@@ -1015,7 +1074,7 @@ export function WorldMapSection({
       </section>
 
       {/* Minecraft-Style Pixel Locator Map with Banners */}
-      <div className="overflow-hidden rounded-2xl border border-white/[0.1] bg-[#141418] p-2 shadow-inner">
+      <div ref={mapRef} className="overflow-hidden rounded-2xl border border-white/[0.1] bg-[#141418] p-2 shadow-inner">
         <svg
           viewBox="0 0 544 320"
           className="pixel-svg h-auto w-full select-none"
@@ -1141,6 +1200,10 @@ export function WorldMapSection({
             );
           })}
 
+          {suggestedRoute && (
+            <path key={suggestedRoute} d={suggestedRoute} className="map-suggested-route" fill="none"
+              stroke="#fff1a8" strokeWidth="3" strokeDasharray="3 7" pointerEvents="none" aria-hidden="true" />
+          )}
           {/* Standing Minecraft Pixel Banners + Dark Translucent Nameplates */}
           {mapRegions.map((reg) => {
             const bx = Math.round(MAP_OFFSET_X + (reg.mapX / 100) * 512);
@@ -1159,7 +1222,17 @@ export function WorldMapSection({
             return (
               <g
                 key={reg.id}
-                onClick={() => setSelectedId(reg.id)}
+                role="button"
+                tabIndex={0}
+                aria-label={reg.name}
+                aria-pressed={active}
+                onClick={() => openRegionSheet(reg.id)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    openRegionSheet(reg.id);
+                  }
+                }}
                 className="cursor-pointer"
               >
                 {atmos.litWindows && regUnlocked && (
@@ -1271,11 +1344,18 @@ export function WorldMapSection({
               })}
             </g>
           )}
+          {travelRoute && (
+            <g key={travelRoute} className="map-travel-marker" pointerEvents="none" aria-hidden="true">
+              <animateMotion path={travelRoute} dur="700ms" fill="freeze" />
+              <rect x={-5} y={-8} width={10} height={10} rx={2} fill="#171321" stroke="#fff1a8" strokeWidth={2} />
+              <rect x={-2} y={-5} width={4} height={4} fill="#fff1a8" />
+            </g>
+          )}
         </svg>
       </div>
 
       <button type="button"
-        onClick={() => { handleSelectMap(currentRegionDef.mapId); setSelectedId(currentRegionDef.id); }}
+        onClick={() => { handleSelectMap(currentRegionDef.mapId); openRegionSheet(currentRegionDef.id); }}
         className="flex min-h-14 w-full items-center gap-3 rounded-xl border border-white/10 bg-[#18181b] px-3 text-left">
         <MapPin className="h-5 w-5 shrink-0 text-[#70e292]" aria-hidden="true" />
         <span className="min-w-0 flex-1">
@@ -1285,13 +1365,6 @@ export function WorldMapSection({
         <span className="rounded-md bg-[#193325] px-2 py-1 text-[10px] font-bold text-[#70e292]">{currentRegionDef.difficulty}</span>
         <ChevronRight className="h-4 w-4 shrink-0 text-[#a2a2b3]" aria-hidden="true" />
       </button>
-
-      {nextMap && nextMap.id !== activeMapId && (
-        <button type="button" onClick={() => handleSelectMap(nextMap.id)}
-          className="w-full rounded-xl border border-[#d9ba7638] bg-[#211d15] px-3 py-2.5 text-left text-xs font-semibold text-[#f3ca6b]">
-          {de ? 'Neues Gebiet verfügbar' : 'New area unlocked'} · {de ? nextMap.nameDe : nextMap.name}
-        </button>
-      )}
 
       {unlockedMaps.length > 1 && (
         <details className="rounded-xl border border-white/10 bg-[#18181b] px-3 py-2.5 text-xs text-[#d4d4d8]">
@@ -1362,6 +1435,64 @@ export function WorldMapSection({
           )}
         </div>
       </details>
+
+      <dialog ref={sheetRef} aria-labelledby={sheetTitle} className="raid-briefing map-location-sheet"
+        onClose={() => setSheetOpen(false)}
+        onClick={(event) => { if (event.target === event.currentTarget) sheetRef.current?.close(); }}>
+        <div className="px-5 pb-5 pt-3">
+          <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-white/20" aria-hidden="true" />
+          <div className="flex items-start gap-3">
+            <MapPin className="mt-1 h-5 w-5 shrink-0" style={{ color: selected.color }} aria-hidden="true" />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold text-[#b8b2c2]">{selected.biome} · Lv. {selected.reqLevel}</p>
+              <h2 id={sheetTitle} className="text-lg font-bold text-white">{selected.name}</h2>
+            </div>
+            <form method="dialog">
+              <button type="submit" className="raid-round-action text-[#e2dce7]" aria-label={t.close}><X className="h-4 w-4" aria-hidden="true" /></button>
+            </form>
+          </div>
+          <p className="mt-2 text-sm text-[#c8c3d0]">{selected.desc}</p>
+          {!chestClaimed && (
+            <div className="mt-3 text-sm text-[#eab949]">
+              <RewardList items={[
+                { kind: 'xp', value: `+${selected.rewardXp}` },
+                { kind: 'gold', value: `+${selected.rewardGold}` },
+                ...(selected.rewardEgg ? [{ kind: 'egg' as const, value: '+1' }] : []),
+              ]} />
+            </div>
+          )}
+          {encounter?.regionId === selected.id && (
+            <div role="status" className="mt-3 rounded-xl bg-[#24212a] p-3 text-xs">
+              <p className="font-bold text-white">{de ? encounter.titleDe : encounter.titleEn}</p>
+              <p className="mt-1 text-[#d3ccdd]"><FormattedRewardText text={encounter.rewardSummary} /></p>
+            </div>
+          )}
+          <div className="mt-4 flex flex-wrap gap-2">
+            {mapArcIsCurrent && mapArcStage?.regionId === selected.id && (
+              <button type="button" onClick={() => { sheetRef.current?.close(); onViewBoss(); }}
+                className="min-h-11 rounded-full bg-[#f5f5f7] px-4 text-xs font-bold text-[#141416]">
+                {de ? 'Boss ansehen' : 'View Boss'}
+              </button>
+            )}
+            {unlocked && (!chestClaimed || canScout) && (
+              <button type="button" onClick={() => {
+                const result = onExplore(selected.id, 'scout');
+                if (result) setEncounter(result);
+              }} className="min-h-11 rounded-full bg-[#f5f5f7] px-4 text-xs font-bold text-[#141416]">
+                {chestClaimed ? t.scoutEncounterBtn : t.exploreChestBtn}
+              </button>
+            )}
+            {unlocked && chestClaimed && !isCurrent && (
+              <button type="button" onClick={() => { sheetRef.current?.close(); onTravel(selected.id); }}
+                className="min-h-11 rounded-full border border-white/15 bg-[#27272c] px-4 text-xs font-bold text-white">
+                {t.travelHere}
+              </button>
+            )}
+            {!unlocked && <p className="text-xs text-[#b8b2c2]">{t.unlockReqMissing}</p>}
+            {unlocked && isCurrent && chestClaimed && !canScout && <p className="text-xs text-[#b8b2c2]">{t.campedHere}</p>}
+          </div>
+        </div>
+      </dialog>
 
       {/* Selected Region Detail Card */}
       <div className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-5">
@@ -1508,7 +1639,7 @@ export function WorldMapSection({
         </div>
       </div>
 
-      {encounter && (
+      {encounter && !sheetOpen && (
         <div
           className={`flex items-start justify-between gap-3 rounded-2xl border p-4 ${
             encounter.kind === 'trial-loss'

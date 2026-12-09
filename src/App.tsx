@@ -2090,6 +2090,10 @@ export default function App() {
                 }
                 if (res?.msg) notify(res.msg);
               }}
+              onAcknowledgeMap={(mapId) => mutate((draft) => {
+                const seen = draft.world.acknowledgedMaps ??= [];
+                if (!seen.includes(mapId)) seen.push(mapId);
+              })}
               onTravelRegion={(regionId) => {
                 const res = mutate((d) => travelToRegion(d, regionId));
                 if (res?.msg) notify(res.msg);

@@ -394,6 +394,7 @@ export interface DailyQuestBoard {
 }
 
 export interface WorldState {
+  acknowledgedMaps?: WorldMapId[];
   currentRegionId: string;
   exploredRegions: string[];
   claimedChests: string[];

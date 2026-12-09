@@ -867,6 +867,9 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
       claimedChests: Array.isArray(raw.world?.claimedChests)
         ? raw.world.claimedChests
         : base.world.claimedChests,
+      acknowledgedMaps: Array.isArray(raw.world?.acknowledgedMaps)
+        ? WORLD_MAPS.filter(({ id }) => raw.world?.acknowledgedMaps?.includes(id)).map(({ id }) => id)
+        : [],
       lastEncounterByRegion:
         raw.world?.lastEncounterByRegion && typeof raw.world.lastEncounterByRegion === 'object'
           ? raw.world.lastEncounterByRegion

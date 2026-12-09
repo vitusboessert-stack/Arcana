@@ -138,6 +138,7 @@ interface RealmViewsProps {
   onClaimDailyChallenge: (id: string) => void;
   onUnlockSkillNode: (nodeId: string) => void;
   onTravelRegion: (regionId: string) => void;
+  onAcknowledgeMap: (mapId: WorldMapId) => void;
   onExploreRegion: (regionId: string, mode?: 'scout' | 'trial') => RegionEncounterResult | undefined;
   onUpgradeHomeRoom: (roomId: HomeRoomId) => void;
   onBuyHomeFurniture: (id: string) => void;
@@ -405,6 +406,8 @@ export function RealmViews(props: RealmViewsProps) {
         <WorldMapSection
           save={save}
           onTravel={props.onTravelRegion}
+          onAcknowledgeMap={props.onAcknowledgeMap}
+          onViewBoss={() => props.onOpenSection('Boss')}
           onExplore={props.onExploreRegion}
           onSelectStoryArc={props.onSelectStoryArc}
           onOpenStoryCutscene={props.onOpenStoryCutscene}
