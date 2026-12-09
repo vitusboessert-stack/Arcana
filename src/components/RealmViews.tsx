@@ -1,3 +1,4 @@
+import { specializationHeraldry } from '../sprites/specializationHeraldry';
 import { RaidBossCard } from './RaidBossCard';
 import { sceneUrl, soundscapeCoverUrl } from './sceneArt';
 import { NEW_SOUNDSCAPES } from '../engine/soundscapeTracks';
@@ -645,14 +646,6 @@ function SpecializationStats({ spec, de }: { spec: ClassSpecializationDef; de: b
   );
 }
 
-const CLASS_SPEC_ICONS = {
-  Knight: ['paladinhelm', 'greataxe'],
-  Mage: ['hourglass', 'flame'],
-  Healer: ['orb', 'wardstaff'],
-  Rogue: ['twinblades', 'crown'],
-  Bowman: ['longbow', 'shortbow'],
-} as const;
-
 function SkillsSection({
   save,
   onCast,
@@ -744,8 +737,8 @@ function SkillsSection({
         </header>
 
         <div className="specialization-gallery mt-3 grid grid-cols-2 gap-2 px-3 pt-5 sm:px-10" aria-label={de ? 'Spezialisierungen vergleichen' : 'Compare specializations'}>
-          {specPair.map((spec, index) => {
-            const crest = CLASS_SPEC_ICONS[save.className][index];
+          {specPair.map((spec) => {
+            const { banner, mark } = specializationHeraldry(spec.id);
             const selected = preview.id === spec.id;
             const active = activeSpec?.id === spec.id;
             return (
@@ -753,18 +746,15 @@ function SkillsSection({
                 className="specialization-option relative z-10 flex min-w-0 flex-col items-center gap-1 rounded-lg pb-2 text-center focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{ '--spec-color': spec.accent } as React.CSSProperties}>
                 <span className="specialization-hanger" aria-hidden="true">
-                  <span className="specialization-rod" />
-                  <span className="specialization-banner">
-                    {crest === 'hourglass' || crest === 'flame'
-                      ? <span className={`specialization-crest specialization-crest--${crest} h-8 w-8 sm:h-10 sm:w-10`} />
-                      : <GearIcon sprite={crest} className="h-9 w-9 sm:h-11 sm:w-11" />}
-                  </span>
+                  <svg viewBox="0 0 28 38" className="h-full w-full" shapeRendering="crispEdges">
+                    <g dangerouslySetInnerHTML={{ __html: banner }} />
+                  </svg>
                   {active && <span className="specialization-check"><Check className="h-3.5 w-3.5" /></span>}
                 </span>
                 <span className="specialization-pedestal" aria-hidden="true">
-                  {crest === 'hourglass' || crest === 'flame'
-                    ? <span className={`specialization-crest specialization-crest--${crest} h-3 w-3`} />
-                    : <GearIcon sprite={crest} className="h-4 w-4" />}
+                  <svg viewBox="0 0 11 11" className="h-3 w-3" shapeRendering="crispEdges">
+                    <g dangerouslySetInnerHTML={{ __html: mark }} />
+                  </svg>
                 </span>
                 <span className="specialization-name max-w-full break-words px-2 py-1 text-xs font-semibold text-[#eee6f5]">{de ? spec.nameDe : spec.nameEn}</span>
                 {active && <span className="sr-only">{de ? 'Aktiv' : 'Active'}</span>}
