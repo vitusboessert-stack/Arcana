@@ -1,3 +1,4 @@
+import { buildChallengeMedallion } from '../sprites/challengeBadges';
 import { AVATAR_BACKDROPS, LEGACY_BACKDROP_COUNT } from '../types/arcana';
 import { sceneUrl } from './sceneArt';
 import { useMemo } from 'react';
@@ -18,7 +19,6 @@ import type { AchievementTier } from '../types/arcana';
 import {
   buildAchievementBadge,
   buildBossSprite,
-  buildChallengeBadge,
   buildHomeFurnitureIcon,
   buildHomeRoomIcon,
   buildItemSprite,
@@ -29,7 +29,6 @@ import {
   getBossGlowColor,
   type AchievementBadgeId,
   type BossArtKind,
-  type ChallengeBadgeId,
 } from '../sprites/worldSprites';
 
 interface HeroAvatarProps {
@@ -322,24 +321,17 @@ export function AchievementBadgeIcon({
   );
 }
 
-export function ChallengeBadgeIcon({
-  id,
-  completed,
-  className = '',
-}: {
-  id: ChallengeBadgeId;
+export function ChallengeBadgeIcon({ id, name, weekly = false, completed, className = '' }: {
+  id: string;
+  name: string;
+  weekly?: boolean;
   completed: boolean;
   className?: string;
 }) {
-  const icon = useMemo(() => buildChallengeBadge(id, completed), [id, completed]);
-
+  const rects = useMemo(() => buildChallengeMedallion(id, weekly, completed), [id, weekly, completed]);
   return (
-    <svg
-      className={`pixel-svg ${className}`}
-      viewBox={`0 0 ${icon.width} ${icon.height}`}
-      aria-hidden="true"
-    >
-      <g dangerouslySetInnerHTML={{ __html: icon.rects }} />
+    <svg className={`pixel-svg ${className}`} viewBox="0 0 32 32" shapeRendering="crispEdges" role="img" aria-label={name}>
+      <g dangerouslySetInnerHTML={{ __html: rects }} />
     </svg>
   );
 }

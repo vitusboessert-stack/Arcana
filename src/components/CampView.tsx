@@ -40,7 +40,7 @@ interface CampProps {
   onReflection: (date: string, reflection: CampReflection) => void;
   onOpenRealm: (section: RealmSection) => void;
   onHabits: () => void;
-  onFocus: (task?: TodoItem) => void;
+  onFocus: () => void;
   onTask: (task: TodoItem) => void;
   onStrike: () => void;
   onAmbience: () => void;
@@ -235,7 +235,7 @@ function CampDay({ save, date, hour, onSeen, onDraft, onImport, onReflection, on
 
       <div className="grid grid-cols-2 gap-2.5">
         <CampAction icon={Pencil} label={de ? 'Aufgaben sammeln' : 'Quest Dump'} onClick={openPlanning} />
-        <CampAction icon={Target} label={de ? 'Fokus starten' : 'Start Focus'} onClick={() => onFocus(next)} />
+        <CampAction icon={Target} label={de ? 'Fokus starten' : 'Start Focus'} onClick={onFocus} />
         <CampAction icon={Moon} label={de ? 'Abendreflexion' : 'Evening Reflection'} onClick={() => reflectionDialog.current?.showModal()} />
         <CampAction icon={BookOpen} label={de ? 'Lagerjournal' : 'Camp Journal'} onClick={() => journalDialog.current?.showModal()} />
       </div>

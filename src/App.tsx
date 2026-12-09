@@ -3,7 +3,6 @@ import { MERLIN_WORD_MS, MerlinDialogue } from './components/MerlinDialogue';
 import { addTodo, importCampQuests } from './engine/camp';
 import { AdventureChains } from './components/AdventureViews';
 import { CAMP_QUESTS, campProgress, completedChapters, writeAdventure } from './engine/adventure';
-import { RaidBossCard } from './components/RaidBossCard';
 import { useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
@@ -803,13 +802,7 @@ export default function App() {
               })}
               onOpenRealm={openCampDestination}
               onHabits={() => handleTabSwitch('habits')}
-              onFocus={(task) => {
-                if (task && !save.focus.active) {
-                  mutate((draft) => startFocusSession(draft, 25, 'todo', task.id, task.title, task.domain ?? 'Discipline'));
-                  setFocusNowMs(Date.now());
-                }
-                handleTabSwitch('focus');
-              }}
+              onFocus={() => handleTabSwitch('focus')}
               onTask={(todo) => {
                 setTodoTimeFilter('all');
                 handleTabSwitch('todos');
@@ -1464,14 +1457,6 @@ export default function App() {
                 </div>
               )}
 
-              <RaidBossCard
-                save={save}
-                onOpenRaid={() => {
-                  handleTabSwitch('realm');
-                  setRealmSection('Boss');
-                }}
-                onStrike={() => setModal({ type: 'resolve-preview' })}
-              />
             </section>
           )}
 
