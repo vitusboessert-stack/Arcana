@@ -24,6 +24,9 @@ export default defineConfig(() => {
 
       VitePWA({
         registerType: 'prompt',
+        strategies: 'injectManifest',
+        srcDir: 'src',
+        filename: 'sw.js',
 
         includeAssets: [
           'icon.svg',
@@ -70,13 +73,9 @@ export default defineConfig(() => {
           ],
         },
 
-        workbox: {
-          // Make the new release available to the next navigation even if a tab stays open.
-          skipWaiting: true,
-          clientsClaim: false,
+        injectManifest: {
           globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,woff2}'],
           globIgnores: ['assets/aistudio/**'],
-          cleanupOutdatedCaches: true,
         },
 
         devOptions: {
