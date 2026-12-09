@@ -129,7 +129,7 @@ import { OnboardingFlow } from './components/OnboardingFlow';
 import { HeroAvatar, QuestBoardIcon } from './components/PixelSprite';
 import { OfflineIndicator, PWAInstallButton } from './components/PwaControls';
 import { RankEmblem } from './components/RankBadgeArt';
-import { RealmViews } from './components/RealmViews';
+import { AmbientPlayerCard, RealmViews } from './components/RealmViews';
 import {
   DomainBadgeIcon,
   FormattedRewardText,
@@ -622,6 +622,32 @@ export default function App() {
     openRealmSection(section);
   };
 
+  const ambientTrackId = save.ambientAutoWeather ? atmos.recommendedTrack : save.ambientTrack || 'guild-hall';
+  const ambientVolume = save.ambientVolume ?? 0.45;
+
+  const toggleAmbient = (enabled: boolean) => {
+    syncAmbientAudio(enabled, ambientTrackId, ambientVolume);
+    mutate((draft) => {
+      draft.ambientEnabled = enabled;
+      if (draft.ambientAutoWeather) draft.ambientTrack = ambientTrackId;
+    });
+  };
+
+  const selectAmbientTrack = (trackId: typeof ambientTrackId) => {
+    syncAmbientAudio(true, trackId, ambientVolume);
+    mutate((draft) => {
+      draft.ambientTrack = trackId;
+      draft.ambientEnabled = true;
+      draft.ambientAutoWeather = false;
+    });
+  };
+
+  const changeAmbientVolume = (volume: number) => {
+    const clamped = Math.max(0, Math.min(1, volume));
+    setAmbientVolume(clamped);
+    mutate((draft) => { draft.ambientVolume = clamped; });
+  };
+
   const handleQuickAdd = () => {
     if (tab === 'camp') openCampDestination('Settings');
     else if (tab === 'habits') setModal({ type: 'habit-add' });
@@ -809,12 +835,9 @@ export default function App() {
                 setModal({ type: 'todo-edit', todo });
               }}
               onStrike={() => setModal({ type: 'resolve-preview' })}
-              onAmbience={() => {
-                const enabled = !save.ambientEnabled;
-                const track = save.ambientAutoWeather ? atmos.recommendedTrack : save.ambientTrack || 'guild-hall';
-                syncAmbientAudio(enabled, track, save.ambientVolume ?? 0.45);
-                mutate((draft) => { draft.ambientEnabled = enabled; });
-              }}
+              musicPlayer={<AmbientPlayerCard lang={lang} enabled={Boolean(save.ambientEnabled)}
+                trackId={ambientTrackId} volume={ambientVolume} onToggle={toggleAmbient}
+                onSelectTrack={selectAmbientTrack} onChangeVolume={changeAmbientVolume} />}
             />
           )}
 
@@ -1888,31 +1911,9 @@ export default function App() {
               }}
               onDismissResult={() => setLastFocusResult(null)}
               ambientEnabled={Boolean(save.ambientEnabled)}
-              ambientTrackId={
-                save.ambientAutoWeather
-                  ? atmos.recommendedTrack
-                  : save.ambientTrack || 'guild-hall'
-              }
-              onToggleAmbient={(enabled) => {
-                const track = save.ambientAutoWeather
-                  ? atmos.recommendedTrack
-                  : save.ambientTrack || 'guild-hall';
-                const vol = typeof save.ambientVolume === 'number' ? save.ambientVolume : 0.45;
-                syncAmbientAudio(enabled, track, vol);
-                mutate((d) => {
-                  d.ambientEnabled = enabled;
-                  if (d.ambientAutoWeather) d.ambientTrack = track;
-                });
-              }}
-              onSelectAmbientTrack={(trackId) => {
-                const vol = typeof save.ambientVolume === 'number' ? save.ambientVolume : 0.45;
-                syncAmbientAudio(true, trackId, vol);
-                mutate((d) => {
-                  d.ambientTrack = trackId;
-                  d.ambientEnabled = true;
-                  d.ambientAutoWeather = false;
-                });
-              }}
+              ambientTrackId={ambientTrackId}
+              onToggleAmbient={toggleAmbient}
+              onSelectAmbientTrack={selectAmbientTrack}
             />
           )}
 
@@ -2232,33 +2233,9 @@ export default function App() {
                 }
                 setModal({ type: 'story-cutscene', arcId, stageId, mode });
               }}
-              onToggleAmbient={(enabled) => {
-                const track = save.ambientAutoWeather
-                  ? atmos.recommendedTrack
-                  : save.ambientTrack || 'guild-hall';
-                const vol = typeof save.ambientVolume === 'number' ? save.ambientVolume : 0.45;
-                syncAmbientAudio(enabled, track, vol);
-                mutate((d) => {
-                  d.ambientEnabled = enabled;
-                  if (d.ambientAutoWeather) d.ambientTrack = track;
-                });
-              }}
-              onSelectAmbientTrack={(trackId) => {
-                const vol = typeof save.ambientVolume === 'number' ? save.ambientVolume : 0.45;
-                syncAmbientAudio(true, trackId, vol);
-                mutate((d) => {
-                  d.ambientTrack = trackId;
-                  d.ambientEnabled = true;
-                  d.ambientAutoWeather = false;
-                });
-              }}
-              onChangeAmbientVolume={(volume) => {
-                const clamped = Math.max(0, Math.min(1, volume));
-                setAmbientVolume(clamped);
-                mutate((d) => {
-                  d.ambientVolume = clamped;
-                });
-              }}
+              onToggleAmbient={toggleAmbient}
+              onSelectAmbientTrack={selectAmbientTrack}
+              onChangeAmbientVolume={changeAmbientVolume}
               onToggleAmbientAutoWeather={(enabled) => {
                 const nextTrack = enabled
                   ? atmos.recommendedTrack

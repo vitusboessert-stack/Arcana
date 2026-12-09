@@ -1679,7 +1679,7 @@ export function SoundscapeCoverArt({ trackId }: { trackId: AmbientSoundscapeId }
   );
 }
 
-function AmbientPlayerCard({
+export function AmbientPlayerCard({
   lang,
   enabled,
   trackId,

@@ -1,6 +1,6 @@
 import { getDomainLabel } from '../i18n/translations';
-import { useEffect, useRef, useState } from 'react';
-import { BookOpen, Check, ChevronRight, Map, Moon, Music2, Pause, Pencil, Play, Plus, Settings, Swords, Target, Trophy, X, type LucideIcon } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { BookOpen, Check, ChevronRight, Map, Moon, Pencil, Play, Plus, Settings, Swords, Target, Trophy, X, type LucideIcon } from 'lucide-react';
 import { campQuestConflicts, campQuestKey, parseCampQuests, type CampQuest } from '../engine/camp';
 import { getCurrentBossDef, getCurrentBossMaxHp, isHabitDue, today } from '../engine/game';
 import { LIFE_DOMAINS, WORLD_REGIONS, type CampReflection, type HeroSave, type RealmSection, type TodoItem } from '../types/arcana';
@@ -43,7 +43,7 @@ interface CampProps {
   onFocus: () => void;
   onTask: (task: TodoItem) => void;
   onStrike: () => void;
-  onAmbience: () => void;
+  musicPlayer: ReactNode;
 }
 
 export function CampView(props: CampProps) {
@@ -63,7 +63,7 @@ export function CampView(props: CampProps) {
   return <CampDay key={date} {...props} date={date} hour={now.getHours()} />;
 }
 
-function CampDay({ save, date, hour, onSeen, onDraft, onImport, onReflection, onOpenRealm, onHabits, onFocus, onTask, onStrike, onAmbience }: CampProps & { date: string; hour: number }) {
+function CampDay({ save, date, hour, onSeen, onDraft, onImport, onReflection, onOpenRealm, onHabits, onFocus, onTask, onStrike, musicPlayer }: CampProps & { date: string; hour: number }) {
   const de = save.language === 'de';
   const [planning, setPlanning] = useState(save.campPlanning?.briefingDate !== date);
   const planningCard = useRef<HTMLDivElement>(null);
@@ -238,16 +238,11 @@ function CampDay({ save, date, hour, onSeen, onDraft, onImport, onReflection, on
         <CampAction icon={Target} label={de ? 'Fokus starten' : 'Start Focus'} onClick={onFocus} />
         <CampAction icon={Moon} label={de ? 'Abendreflexion' : 'Evening Reflection'} onClick={() => reflectionDialog.current?.showModal()} />
         <CampAction icon={BookOpen} label={de ? 'Lagerjournal' : 'Camp Journal'} onClick={() => journalDialog.current?.showModal()} />
+        <CampAction icon={Map} label={de ? 'Weltkarte' : 'World Map'} onClick={() => onOpenRealm('World Map')} />
+        <CampAction icon={Trophy} label={de ? 'Meilensteine' : 'Milestones'} onClick={() => onOpenRealm('Achievements')} />
       </div>
 
-      <div className="flex flex-wrap justify-center gap-2">
-        <button type="button" onClick={() => onOpenRealm('World Map')} className={SECONDARY}><Map size={14} className="mr-1 inline" aria-hidden="true" />{de ? 'Weltkarte' : 'World Map'}</button>
-        <button type="button" onClick={() => onOpenRealm('Achievements')} className={SECONDARY}><Trophy size={14} className="mr-1 inline text-[#e7b45b]" aria-hidden="true" />{de ? 'Meilensteine' : 'Milestones'}</button>
-        <button type="button" onClick={onAmbience} aria-pressed={Boolean(save.ambientEnabled)} className={SECONDARY}>
-          {save.ambientEnabled ? <Pause size={14} className="mr-1 inline" aria-hidden="true" /> : <Music2 size={14} className="mr-1 inline" aria-hidden="true" />}
-          {de ? 'Lagerklänge' : 'Camp Ambience'}
-        </button>
-      </div>
+      {musicPlayer}
 
       <dialog ref={reflectionDialog} aria-labelledby="camp-reflection-heading" className="camp-dialog">
         <header className="flex items-center justify-between gap-3">
