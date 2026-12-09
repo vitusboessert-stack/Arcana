@@ -36,7 +36,7 @@ export function MerlinDialogue({ text, emphasis, title, active = true, children 
   return (
     <div className="merlin-dialogue">
       <div className="merlin-nameplate">
-        <MerlinAvatar speaking={false} includeBackground={false} classNameWrapper="merlin-portrait" />
+        <MerlinAvatar portrait includeBackground={false} classNameWrapper="merlin-portrait" />
         <span><strong>Merlin</strong> <span>The Wise</span></span>
       </div>
       {title && <p className="merlin-context">{title}</p>}

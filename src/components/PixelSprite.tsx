@@ -132,23 +132,25 @@ export function HeroAvatar({
 }
 
 export function MerlinAvatar({
+  portrait = false,
   speaking = false,
   sleeping = false,
   includeBackground = true,
   classNameWrapper = '',
 }: {
+  portrait?: boolean;
   speaking?: boolean;
   sleeping?: boolean;
   includeBackground?: boolean;
   classNameWrapper?: string;
 }) {
-  const layers = useMemo(() => buildMerlinSpriteLayers(), []);
+  const layers = useMemo(() => buildMerlinSpriteLayers(portrait), [portrait]);
 
   return (
     <div className={`relative select-none overflow-hidden ${classNameWrapper}`}>
       <svg
         className="pixel-svg h-full w-full"
-        viewBox="0 0 48 64"
+        viewBox={portrait ? "3 0 42 42" : "0 0 48 64"}
         preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
       >

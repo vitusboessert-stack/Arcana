@@ -1378,7 +1378,7 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
   };
 }
 
-export function buildMerlinSpriteLayers(): HeroSpriteLayers {
+export function buildMerlinSpriteLayers(portrait = false): HeroSpriteLayers {
   const bgGrid = new PixelGrid(48, 64);
   drawBiomeBackground(bgGrid, 2); // Arcane Hall
   bgGrid.box(16, 57, 17, 2, '#1e1929');
@@ -1389,6 +1389,14 @@ export function buildMerlinSpriteLayers(): HeroSpriteLayers {
   const robeDark = '#2d1f59';
   const skin = '#edc8aa';
   const skinShadow = '#c99f80';
+
+  if (portrait) {
+    // The staff crosses behind the shoulder, with the crystal beside the hat.
+    g.line(21, 43, 10, 15, '#875a36', 2);
+    g.box(10, 16, 3, 2, '#e3be6b');
+    g.ellipse(10, 13, 3, 4, '#5ae3eb');
+    g.set(9, 12, '#ffffff');
+  }
 
   // Flowing dark-violet cape behind robe
   g.poly([[14, 34], [34, 34], [37, 56], [11, 56]], '#2b1e54');
@@ -1464,23 +1472,25 @@ export function buildMerlinSpriteLayers(): HeroSpriteLayers {
   g.box(21, 10, 3, 1, '#ffe885');
   g.set(22, 10, '#ffffff');
 
-  // Front arm & Gnarled Glowing Crystal Staff
-  g.box(13, 36, 4, 8, robeLight);
-  g.box(13, 44, 3, 2, skin);
-  g.line(9, 56, 9, 20, '#875a36', 2);
-  g.box(8, 21, 3, 2, '#e3be6b');
-  g.ellipse(9, 17, 3, 3, '#5ae3eb');
-  g.set(8, 16, '#ffffff');
+  if (!portrait) {
+    // Front arm & Gnarled Glowing Crystal Staff
+    g.box(13, 36, 4, 8, robeLight);
+    g.box(13, 44, 3, 2, skin);
+    g.line(9, 56, 9, 20, '#875a36', 2);
+    g.box(8, 21, 3, 2, '#e3be6b');
+    g.ellipse(9, 17, 3, 3, '#5ae3eb');
+    g.set(8, 16, '#ffffff');
 
-  // Floating Arcane Tome / Rune in free right hand
-  g.box(34, 38, 6, 5, '#5ce6e8');
-  g.box(35, 39, 4, 3, '#ffffff');
+    // Floating Arcane Tome / Rune in free right hand
+    g.box(34, 38, 6, 5, '#5ce6e8');
+    g.box(35, 39, 4, 3, '#ffffff');
+  }
 
   g.applyOutline(SPRITE_INK);
 
   // Floating arcane motes around staff and spell
   const wispGrid = new PixelGrid(48, 64);
-  wispGrid.set(5, 14, '#8ff5ff');
+  wispGrid.set(portrait ? 6 : 5, portrait ? 10 : 14, '#8ff5ff');
   wispGrid.set(13, 12, '#ffe885');
   wispGrid.set(36, 33, '#9cf5ff');
   wispGrid.set(40, 36, '#ffe885');
