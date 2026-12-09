@@ -1,3 +1,4 @@
+import { SkillStatIcon, type SkillStatGlyph } from './SkillStatIcon';
 import { specializationHeraldry } from '../sprites/specializationHeraldry';
 import { RaidBossCard } from './RaidBossCard';
 import { sceneUrl, soundscapeCoverUrl } from './sceneArt';
@@ -5,14 +6,6 @@ import { NEW_SOUNDSCAPES } from '../engine/soundscapeTracks';
 import { useEffect, useRef, useState, type ChangeEvent, type PointerEvent, type TouchEvent } from 'react';
 import {
   Award,
-  BookOpen,
-  Coins,
-  Heart,
-  Shield,
-  ScrollText,
-  Target,
-  Wind,
-  Zap,
   BarChart3,
   CalendarCheck2,
   ChevronRight,
@@ -603,42 +596,42 @@ const CLASS_SKILL_ROOMS = {
 } as const;
 
 const SPECIALIZATION_ATTRIBUTES = [
-  ['str', Swords],
-  ['def', Shield],
-  ['int', BookOpen],
-  ['agi', Wind],
+  ['str', 'sword'],
+  ['def', 'shield'],
+  ['int', 'book'],
+  ['agi', 'wind'],
 ] as const;
 
 const SPECIALIZATION_BONUSES = [
-  ['focusXpMult', 'Focus XP', 'Fokus-XP', Target, true],
-  ['questXpMult', 'Quest XP', 'Quest-XP', ScrollText, true],
-  ['focusGoldMult', 'Focus Gold', 'Fokus-Gold', Coins, true],
-  ['focusDmgMult', 'Focus DMG', 'Fokus-Schaden', Target, true],
-  ['bossDmgMult', 'Boss DMG', 'Boss-Schaden', Swords, true],
-  ['skillDmgMult', 'Skill DMG', 'Skill-Schaden', Sparkles, true],
-  ['bonusGoldPerQuest', 'Quest Gold', 'Quest-Gold', Coins, false],
-  ['rolloverBlock', 'Daily Block', 'Tageswechsel-Block', Shield, false],
-  ['cleanHealHp', 'Clean Day HP', 'HP an sauberen Tagen', Heart, false],
-  ['cleanHealMp', 'Clean Day MP', 'MP an sauberen Tagen', Zap, false],
+  ['focusXpMult', 'Focus XP', 'Fokus-XP', 'target', true],
+  ['questXpMult', 'Quest XP', 'Quest-XP', 'scroll', true],
+  ['focusGoldMult', 'Focus Gold', 'Fokus-Gold', 'coin', true],
+  ['focusDmgMult', 'Focus DMG', 'Fokus-Schaden', 'target', true],
+  ['bossDmgMult', 'Boss DMG', 'Boss-Schaden', 'sword', true],
+  ['skillDmgMult', 'Skill DMG', 'Skill-Schaden', 'spark', true],
+  ['bonusGoldPerQuest', 'Quest Gold', 'Quest-Gold', 'coin', false],
+  ['rolloverBlock', 'Daily Block', 'Tageswechsel-Block', 'shield', false],
+  ['cleanHealHp', 'Clean Day HP', 'HP an sauberen Tagen', 'heart', false],
+  ['cleanHealMp', 'Clean Day MP', 'MP an sauberen Tagen', 'bolt', false],
 ] as const;
 
 function SpecializationStats({ spec, de }: { spec: ClassSpecializationDef; de: boolean }) {
-  const values: { key: string; label: string; value: string; Icon: typeof Shield }[] = SPECIALIZATION_ATTRIBUTES.flatMap(([key, Icon]) => {
+  const values: { key: string; label: string; value: string; glyph: SkillStatGlyph }[] = SPECIALIZATION_ATTRIBUTES.flatMap(([key, glyph]) => {
     const value = spec.stats[key];
-    return value ? [{ key, label: key.toUpperCase(), value: `+${value}`, Icon }] : [];
+    return value ? [{ key, label: key.toUpperCase(), value: `+${value}`, glyph }] : [];
   });
-  for (const [key, en, localized, Icon, percent] of SPECIALIZATION_BONUSES) {
+  for (const [key, en, localized, glyph, percent] of SPECIALIZATION_BONUSES) {
     const bonus = spec[key];
     if (bonus === undefined || bonus === (percent ? 1 : 0)) continue;
     const value = percent ? `${Math.round((bonus - 1) * 100)}%` : String(bonus);
-    values.push({ key, label: de ? localized : en, value: `+${value}`, Icon });
+    values.push({ key, label: de ? localized : en, value: `+${value}`, glyph });
   }
 
   return (
     <dl className="specialization-buff-pills" style={{ '--spec-color': spec.accent } as React.CSSProperties}>
-      {values.map(({ key, label, value, Icon }) => (
+      {values.map(({ key, label, value, glyph }) => (
         <div key={key} className="specialization-buff">
-          <dt><Icon aria-hidden="true" className="h-4 w-4 shrink-0" />{label}</dt>
+          <dt><SkillStatIcon glyph={glyph} />{label}</dt>
           <dd className="font-mono-num">{value}</dd>
         </div>
       ))}

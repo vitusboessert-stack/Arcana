@@ -5,8 +5,8 @@ import { bossArtFor } from './worldSprites';
 type Vertex = [x: number, y: number, z: number];
 type Point = [x: number, y: number];
 type Face = { vertices: Vertex[]; color: string; emissive: boolean };
-const WIDTH = 128;
-const HEIGHT = 112;
+const WIDTH = 256;
+const HEIGHT = 224;
 
 function makeModel(kind: BossArtKind): Face[] {
   const faces: Face[] = [];
@@ -26,11 +26,19 @@ function makeModel(kind: BossArtKind): Face[] {
     plate([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], z, depth, color, emissive);
   }
   function bevel(x: number, y: number, w: number, h: number, z: number, depth: number, color: string) {
-    const rim: Point[] = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
-    solid([[x + 2, y + 2], [x + w - 2, y + 2], [x + w - 2, y + h - 2], [x + 2, y + h - 2]],
-      rim, z, z - 3, color);
-    plate(rim, z - 3, depth - 3, color);
+    function ring(inset: number, corner: number): Point[] {
+      const l = x + inset, r = x + w - inset;
+      const t = y + inset, b = y + h - inset;
+      return [[l + corner, t], [r - corner, t], [r, t + corner], [r, b - corner],
+        [r - corner, b], [l + corner, b], [l, b - corner], [l, t + corner]];
+    }
+    const edge = Math.min(w, h) * .17;
+    const inset = Math.min(1.7, edge * .7);
+    const rim = ring(0, edge);
+    solid(ring(inset, edge - inset * .55), rim, z, z - 2, color);
+    plate(rim, z - 2, depth - 2, color);
   }
+
   function jewel(x: number, y: number, z: number, tint: string, radius = 4) {
     const rim: Point[] = [[x, y - radius], [x + radius, y], [x, y + radius], [x - radius, y]];
     solid(rim.map(([u, v]) => [(u + x) / 2, (v + y) / 2]), rim, z + 2, z, tint);
@@ -42,8 +50,13 @@ function makeModel(kind: BossArtKind): Face[] {
     if (!cyclops) block(x + 9, y + 1, 5, 2, z + 1, 1, color, true);
   }
   function horns(z: number, tint: string) {
-    plate([[-12, 19], [-20, 11], [-19, 5], [-8, 15]], z, 4, tint);
-    plate([[8, 15], [19, 5], [20, 11], [12, 19]], z, 4, tint);
+    for (const sign of [-1, 1]) {
+      const base: Point[] = [[8, 17], [12, 13], [18, 10], [19, 13], [15, 19]];
+      const tip: Point[] = [[12, 13], [17, 7], [22, 3], [21, 10], [18, 13]];
+      plate(base.map(([x, y]) => [x * sign, y]), z, 5, tint);
+      solid(tip.map(([x, y]) => [x * sign, y]),
+        tip.map(([x, y]) => [(x - .6) * sign, y + .5]), z, z - 2.5, shadeHex(tint, 1.08));
+    }
   }
 
   if (kind === 'golem' || kind === 'titan' || kind === 'cyclops') {
@@ -53,11 +66,19 @@ function makeModel(kind: BossArtKind): Face[] {
     bevel(-22, 32, 44, 37, 9, 21, stone);
     bevel(-34, 30, 17, 26, 10, 18, metal);
     bevel(17, 30, 17, 26, 10, 18, metal);
+    for (const x of [-34, 17]) {
+      bevel(x + 2.5, 33, 12, 19, 10.8, 3.5, shadeHex(metal, 1.12));
+      const rivet = kind === 'cyclops' ? '#bcb09a' : shadeHex(stone, 1.4);
+      block(x + 5, 36, 1.4, 1.4, 11.1, 1, rivet);
+      block(x + 11, 48, 1.4, 1.4, 11.1, 1, rivet);
+    }
     block(-30, 54, 11, 18, 8, 14, stone);
     block(19, 54, 11, 18, 8, 14, stone);
     bevel(-14, 14, 28, 23, 12, 21, stone);
     if (kind !== 'golem') horns(1, kind === 'titan' ? '#c1c6d1' : '#ead1a0');
-    visor(-8, 23, 12.5, eye, kind === 'cyclops');
+    bevel(-10, 20, 20, 10, 12.7, 3.5, shadeHex(stone, .8));
+    visor(-8, 23, 13.2, eye, kind === 'cyclops');
+    if (kind === 'cyclops') block(-2, 24.2, 4, .7, 14.5, .5, '#ffc07d', true);
     if (kind === 'cyclops') {
       block(-9, 31, 18, 2, 13, 1, '#553530');
       block(-8, 29, 2, 3, 14, 1, '#e5c4a0');
@@ -149,7 +170,7 @@ const pitch = 0.13;
 function project([x, y, z]: Vertex): Vertex {
   const horizontal = x * Math.cos(yaw) + z * Math.sin(yaw);
   const depth = z * Math.cos(yaw) - x * Math.sin(yaw);
-  return [64 + horizontal * 1.55, 6 + (y * Math.cos(pitch) + depth * Math.sin(pitch)) * 1.4,
+  return [WIDTH / 2 + horizontal * 3.1, 12 + (y * Math.cos(pitch) + depth * Math.sin(pitch)) * 2.8,
     depth * Math.cos(pitch) - y * Math.sin(pitch)];
 }
 
@@ -167,9 +188,14 @@ export function buildBossPortrait(index: number, art?: BossArtKind) {
       const ny = uz * vx - ux * vz;
       const nz = ux * vy - uy * vx;
       if (Math.abs(nz) < 0.001) continue;
-      const normalSign = Math.sign(nz);
-      const light = (nx * -.5 + ny * -.65 + nz * .57) * normalSign / Math.hypot(nx, ny, nz);
-      const color = face.emissive ? face.color : shadeHex(face.color, .57 + .57 * Math.max(0, light));
+      // Undo the viewport scale before lighting the camera-space normal.
+      const normalX = nx * 3.1 * Math.sign(nz);
+      const normalY = ny * 2.8 * Math.sign(nz);
+      const normalZ = Math.abs(nz);
+      const length = Math.hypot(normalX, normalY, normalZ);
+      const key = Math.max(0, (-.44 * normalX - .66 * normalY + .61 * normalZ) / length);
+      const fill = Math.max(0, (.84 * normalX - .32 * normalY + .44 * normalZ) / length);
+      const color = face.emissive ? face.color : shadeHex(face.color, .43 + .68 * key + .19 * fill);
       const minX = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0])));
       const maxX = Math.min(WIDTH - 1, Math.ceil(Math.max(a[0], b[0], c[0])));
       const minY = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1])));
@@ -191,5 +217,24 @@ export function buildBossPortrait(index: number, art?: BossArtKind) {
     }
   }
   grid.applyOutline('#211822');
-  return { width: WIDTH, height: HEIGHT, rects: grid.toSvgRects() };
+  // Batch horizontal spans by color to keep the higher resolution out of the DOM node count.
+  const paths = new Map<string, string[]>();
+  for (let y = 0; y < HEIGHT; y++) {
+    for (let x = 0; x < WIDTH;) {
+      const color = grid.get(x, y);
+      let end = x + 1;
+      while (end < WIDTH && grid.get(end, y) === color) end++;
+      if (color) {
+        const spans = paths.get(color) ?? [];
+        spans.push(`M${x} ${y}h${end - x}v1H${x}z`);
+        paths.set(color, spans);
+      }
+      x = end;
+    }
+  }
+  return {
+    width: WIDTH,
+    height: HEIGHT,
+    rects: Array.from(paths, ([color, spans]) => `<path fill="${color}" d="${spans.join('')}"/>`).join(''),
+  };
 }
