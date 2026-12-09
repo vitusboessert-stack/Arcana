@@ -1,3 +1,6 @@
+import { CampView } from './components/CampView';
+import { MERLIN_WORD_MS, MerlinDialogue } from './components/MerlinDialogue';
+import { addTodo, importCampQuests } from './engine/camp';
 import { AdventureChains } from './components/AdventureViews';
 import { CAMP_QUESTS, campProgress, completedChapters, writeAdventure } from './engine/adventure';
 import { RaidBossCard } from './components/RaidBossCard';
@@ -22,6 +25,8 @@ import {
   Plus,
   RotateCcw,
   Sun,
+  Tent,
+  Settings,
   Sunrise,
   X,
 } from 'lucide-react';
@@ -108,7 +113,6 @@ import {
   today,
   toggleQuestPin,
   travelToRegion,
-  uid,
   unequipSlot,
   unlockSkillNode,
   updateHabit,
@@ -124,7 +128,7 @@ import { getDomainLabel, getT, getTimeOfDayLabel } from './i18n/translations';
 import { FocusDungeonView, type FocusClaimResult } from './components/FocusDungeonView';
 import { Modals, type ActiveModal } from './components/Modals';
 import { OnboardingFlow } from './components/OnboardingFlow';
-import { HeroAvatar, MerlinAvatar, QuestBoardIcon } from './components/PixelSprite';
+import { HeroAvatar, QuestBoardIcon } from './components/PixelSprite';
 import { OfflineIndicator, PWAInstallButton } from './components/PwaControls';
 import { RankEmblem } from './components/RankBadgeArt';
 import { RealmViews } from './components/RealmViews';
@@ -176,15 +180,12 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [levelUp]);
 
-  const [tab, setTab] = useState<TabId>('habits');
+  const [tab, setTab] = useState<TabId>('camp');
   const [realmSection, setRealmSection] = useState<RealmSection>('');
   const [timeFilter, setTimeFilter] = useState<'all' | TimeOfDay>('all');
   const [todoTimeFilter, setTodoTimeFilter] = useState<'all' | TimeOfDay>('all');
   const [modal, setModal] = useState<ActiveModal>(null);
   const [merlinSpeech, setMerlinSpeech] = useState<MerlinSpeech | null>(null);
-  const [merlinSpeechKey, setMerlinSpeechKey] = useState(0);
-  const [merlinCollapsing, setMerlinCollapsing] = useState(false);
-  const merlinManualTimerRef = useRef<number | null>(null);
   const [dailyBoardOpen, setDailyBoardOpen] = useState<boolean>(() => {
     try {
       return window.localStorage.getItem('arcana_daily_board_open') === 'true';
@@ -237,32 +238,11 @@ export default function App() {
   }, [dailyBoardOpen]);
 
   useEffect(() => {
-    if (merlinManualTimerRef.current) {
-      window.clearTimeout(merlinManualTimerRef.current);
-      merlinManualTimerRef.current = null;
-    }
-    if (!merlinSpeech) {
-      setMerlinCollapsing(false);
-      return;
-    }
-    setMerlinCollapsing(false);
-    setMerlinSpeechKey((k) => k + 1);
-    const collapseId = window.setTimeout(() => {
-      setMerlinCollapsing(true);
-    }, 9550);
-    const clearId = window.setTimeout(() => {
-      setMerlinSpeech(null);
-      setMerlinCollapsing(false);
-    }, 10000);
-    return () => {
-      window.clearTimeout(collapseId);
-      window.clearTimeout(clearId);
-      if (merlinManualTimerRef.current) {
-        window.clearTimeout(merlinManualTimerRef.current);
-        merlinManualTimerRef.current = null;
-      }
-    };
-  }, [merlinSpeech]);
+    if (!merlinSpeech || tab !== 'habits') return;
+    const duration = Math.max(10000, merlinSpeech.text.split(/\s+/).length * MERLIN_WORD_MS + 4500);
+    const timer = window.setTimeout(() => setMerlinSpeech(null), duration);
+    return () => window.clearTimeout(timer);
+  }, [tab, merlinSpeech]);
 
   useEffect(() => {
     if (!save) return;
@@ -373,9 +353,11 @@ export default function App() {
     const onVisibility = () => {
       if (document.visibilityState === 'visible') checkRollover();
     };
+    const timer = window.setInterval(checkRollover, 15000);
     window.addEventListener('focus', checkRollover);
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
+      window.clearInterval(timer);
       window.removeEventListener('focus', checkRollover);
       document.removeEventListener('visibilitychange', onVisibility);
     };
@@ -468,6 +450,7 @@ export default function App() {
             if (save) {
               pendingRolloverRef.current = mutate((draft) => resolveDays(draft)) || pendingRolloverRef.current;
               setFirstWelcome(false);
+              setTab('camp');
               setScreen('splash');
             }
           }}
@@ -487,7 +470,7 @@ export default function App() {
               setSave(fresh);
             }
             setFirstWelcome(!save);
-            setTab('realm');
+            setTab('camp');
             setScreen('splash');
             setRealmSection('');
             notify(lang === 'de' ? 'Dein Abenteuer beginnt!' : 'Your adventure begins!');
@@ -616,6 +599,7 @@ export default function App() {
     p === 'A' ? 'B' : p === 'B' ? 'C' : 'A';
 
   const navItems: { id: TabId; label: string; icon: typeof ListChecks }[] = [
+    { id: 'camp', label: 'Camp', icon: Tent },
     { id: 'habits', label: t.navHabits, icon: ListChecks },
     { id: 'todos', label: t.navTodos, icon: CheckCircle2 },
     { id: 'focus', label: t.navFocus, icon: Compass },
@@ -633,17 +617,16 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
-  const pageTitle =
-    tab === 'habits'
-      ? t.navHabits
-      : tab === 'todos'
-        ? t.navTodos
-        : tab === 'focus'
-          ? t.navFocus
-          : t.navRealm;
+  const pageTitle = navItems.find((item) => item.id === tab)?.label;
+
+  const openCampDestination = (section: RealmSection) => {
+    handleTabSwitch('realm');
+    openRealmSection(section);
+  };
 
   const handleQuickAdd = () => {
-    if (tab === 'habits') setModal({ type: 'habit-add' });
+    if (tab === 'camp') openCampDestination('Settings');
+    else if (tab === 'habits') setModal({ type: 'habit-add' });
     else if (tab === 'todos') setModal({ type: 'todo-add' });
     else setModal({ type: 'avatar-edit' });
   };
@@ -657,7 +640,7 @@ export default function App() {
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-6 px-6 py-4">
           <button
             type="button"
-            onClick={() => handleTabSwitch('habits')}
+            onClick={() => handleTabSwitch('camp')}
             className="shrink-0 whitespace-nowrap text-base font-bold tracking-[0.2em] text-[#f5f5f7]"
           >
             ARCANA
@@ -711,10 +694,10 @@ export default function App() {
           <button
             type="button"
             onClick={handleQuickAdd}
-            aria-label="Quick Add"
+            aria-label={tab === 'camp' ? (lang === 'de' ? 'Einstellungen' : 'Settings') : 'Quick Add'}
             className="grid h-10 w-10 justify-self-end place-items-center rounded-full border border-white/[0.1] bg-[#18181b] text-[#f5f5f7] transition-colors hover:bg-[#242429]"
           >
-            <Plus className="h-4 w-4" strokeWidth={2.2} />
+            {tab === 'camp' ? <Settings className="h-4 w-4" /> : <Plus className="h-4 w-4" strokeWidth={2.2} />}
           </button>
         </header>
       )}
@@ -727,7 +710,7 @@ export default function App() {
         }`}
       >
         {/* Top Profile & HP / EXP / MP Header */}
-        {tab !== 'realm' && (
+        {tab !== 'realm' && tab !== 'camp' && (
           <section className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-4 shadow-sm">
             <div className="flex items-center gap-4">
               <button
@@ -801,6 +784,48 @@ export default function App() {
 
         {/* Active Tab Workspace */}
         <main key={tab} className={tab === 'realm' ? 'min-w-0' : 'min-w-0 section-enter'}>
+          {tab === 'camp' && (
+            <CampView save={save}
+              onSeen={(date) => mutate((draft) => {
+                (draft.campPlanning ??= {}).briefingDate = date;
+              })}
+              onDraft={(date, text) => mutate((draft) => {
+                (draft.campPlanning ??= {}).dump = { date, text };
+              })}
+              onImport={(date, quests) => mutate((draft) => {
+                const count = importCampQuests(draft, quests);
+                (draft.campPlanning ??= {}).briefingDate = date;
+                delete draft.campPlanning.dump;
+                return count;
+              }) ?? 0}
+              onReflection={(date, reflection) => mutate((draft) => {
+                const camp = (draft.campPlanning ??= {});
+                (camp.reflections ??= {})[date] = reflection;
+              })}
+              onOpenRealm={openCampDestination}
+              onHabits={() => handleTabSwitch('habits')}
+              onFocus={(task) => {
+                if (task && !save.focus.active) {
+                  mutate((draft) => startFocusSession(draft, 25, 'todo', task.id, task.title, task.domain ?? 'Discipline'));
+                  setFocusNowMs(Date.now());
+                }
+                handleTabSwitch('focus');
+              }}
+              onTask={(todo) => {
+                setTodoTimeFilter('all');
+                handleTabSwitch('todos');
+                setModal({ type: 'todo-edit', todo });
+              }}
+              onStrike={() => setModal({ type: 'resolve-preview' })}
+              onAmbience={() => {
+                const enabled = !save.ambientEnabled;
+                const track = save.ambientAutoWeather ? atmos.recommendedTrack : save.ambientTrack || 'guild-hall';
+                syncAmbientAudio(enabled, track, save.ambientVolume ?? 0.45);
+                mutate((draft) => { draft.ambientEnabled = enabled; });
+              }}
+            />
+          )}
+
           {tab === 'habits' && (
             <section className="space-y-6">
               <div className="flex flex-col items-center gap-3 py-1 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-4">
@@ -1163,101 +1188,23 @@ export default function App() {
                 (() => {
                   const insight = getMerlinWeeklyInsight(save, lang);
                   return (
-                    <div className="flex items-start gap-3.5 rounded-2xl border border-[#9b7bf0]/35 bg-[#1a1822] p-4 shadow-lg">
-                      <div className="grid h-16 w-12 shrink-0 place-items-center rounded-xl border border-white/[0.08] bg-[#111114] p-1">
-                        <MerlinAvatar speaking includeBackground={false} classNameWrapper="h-14 w-10" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <p className="text-xs font-bold tracking-wide text-[#c4b5fd]">
-                              {lang === 'de' ? 'Merlins Montags-Tipp' : "Merlin's Monday Insight"}
-                              {insight.hasData && insight.weakestDayName
-                                ? ` · ${insight.weakestDayName} (${insight.weakestDayRate}%)`
-                                : ''}
-                            </p>
-                            <p className="mt-1 text-sm font-semibold text-[#f5f5f7]">{insight.headline}</p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => mutate((d) => dismissMerlinWeeklyTip(d))}
-                            aria-label={lang === 'de' ? 'Tipp schließen' : 'Dismiss insight'}
-                            className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#8e8e93] hover:bg-white/[0.08] hover:text-[#f5f5f7]"
-                          >
-                            <X className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                        <p className="mt-1 text-xs leading-relaxed text-[#d4d4d8]">{insight.analysis}</p>
-                        <p className="mt-1.5 text-xs leading-relaxed text-[#eab949]">{insight.actionTip}</p>
-                      </div>
-                    </div>
+                    <MerlinDialogue lang={lang}
+                      title={lang === 'de' ? 'Merlins Montags-Tipp' : "Merlin's Monday Insight"}
+                      text={`${insight.headline} ${insight.analysis} ${insight.actionTip}`}>
+                      <button type="button" onClick={() => mutate((draft) => dismissMerlinWeeklyTip(draft))}
+                        className="mt-1 min-h-8 text-xs font-semibold text-[#d9c7e9]">
+                        {lang === 'de' ? 'Tipp schließen' : 'Dismiss insight'}
+                      </button>
+                    </MerlinDialogue>
                   );
                 })()}
 
-              {/* Merlin Accountability & Motivation Speech Bubble (Onboarding style, auto-collapses after 10s) */}
               {merlinSpeech && (
-                <div
-                  key={merlinSpeechKey}
-                  className={`grid transition-[grid-template-rows,opacity,transform] duration-[450ms] ease-in-out origin-top ${
-                    merlinCollapsing
-                      ? 'pointer-events-none grid-rows-[0fr] opacity-0 scale-95 -translate-y-2'
-                      : 'grid-rows-[1fr] opacity-100 scale-100 translate-y-0'
-                  }`}
-                >
-                  <div className={merlinCollapsing ? 'overflow-hidden' : 'overflow-visible pt-2'}>
-                    <div
-                      onClick={() => {
-                        if (merlinCollapsing) return;
-                        setMerlinCollapsing(true);
-                        if (merlinManualTimerRef.current) {
-                          window.clearTimeout(merlinManualTimerRef.current);
-                        }
-                        merlinManualTimerRef.current = window.setTimeout(() => {
-                          merlinManualTimerRef.current = null;
-                          setMerlinSpeech(null);
-                          setMerlinCollapsing(false);
-                        }, 380);
-                      }}
-                      className={`animate-merlin-in relative cursor-pointer rounded-2xl border p-4 shadow-xl ${
-                        merlinSpeech.kind === 'bad-habit-slip'
-                          ? 'border-[#e8b84b]/40 bg-[#1f1a15]'
-                          : 'border-[#3a3548] bg-[#1b1922]'
-                      }`}
-                    >
-                      <div className="mb-2 flex items-center justify-between gap-3">
-                        <div className="flex min-w-0 items-center gap-2">
-                          <span className="inline-flex shrink-0 items-center gap-1.5 rounded bg-[#c96f0e] px-2.5 py-0.5 text-[11px] font-extrabold text-white">
-                            <span className="text-[#fde047]">◆</span>
-                            Merlin
-                            <span className="text-[#fde047]">◆</span>
-                          </span>
-                          <span className="truncate text-[11px] font-semibold text-[#b8abdb]">
-                            {merlinSpeech.title}
-                          </span>
-                        </div>
-                        <MerlinAvatar
-                          speaking={!merlinCollapsing}
-                          includeBackground={false}
-                          classNameWrapper="-mt-7 h-12 w-10 shrink-0"
-                        />
-                      </div>
-                      <p className="text-sm leading-relaxed text-[#ece9f5]">{merlinSpeech.text}</p>
-                      {merlinSpeech.tip && (
-                        <p className="mt-1.5 text-xs text-[#b8abdb]">{merlinSpeech.tip}</p>
-                      )}
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none mt-3 h-1 overflow-hidden rounded-full bg-white/10"
-                      >
-                        <div
-                          className={`animate-merlin-timer h-full w-full ${
-                            merlinSpeech.kind === 'bad-habit-slip' ? 'bg-[#e8b84b]/60' : 'bg-[#9b7bf0]/65'
-                          }`}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <MerlinDialogue lang={lang} title={`Merlin · ${merlinSpeech.title}`} text={merlinSpeech.text}>
+                  {merlinSpeech.tip && <p className="mt-1.5 text-xs text-[#b8abdb]">{merlinSpeech.tip}</p>}
+                  <button type="button" className="mt-1 min-h-8 text-xs font-semibold text-[#d9c7e9]"
+                    onClick={() => setMerlinSpeech(null)}>{lang === 'de' ? 'Verstanden' : 'Got it'}</button>
+                </MerlinDialogue>
               )}
 
               {/* Minimal Habit Cards Grouped by Time of Day */}
@@ -2356,7 +2303,7 @@ export default function App() {
 
       {/* Mobile navigation covers content until it is scrolled above the dock. */}
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-white/[0.1] bg-[#151419] px-3 pt-1.5 pb-[calc(env(safe-area-inset-bottom)+0.375rem)] shadow-[0_-8px_24px_#0d0d0f66] lg:hidden">
-        <div className="mx-auto grid max-w-md grid-cols-4 items-center gap-1">
+        <div className="mx-auto grid max-w-md grid-cols-5 items-center gap-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;
@@ -2415,7 +2362,7 @@ export default function App() {
         }}
         onCreateTodo={(title, dueDate, priority, domain, timeOfDay) => {
           mutate((d) => {
-            d.todos.unshift({ id: uid(), title, dueDate, priority, domain, timeOfDay, done: false });
+            addTodo(d, title, dueDate, priority, domain, timeOfDay);
             syncDailyQuestBoard(d);
           });
           setModal(null);
@@ -2489,6 +2436,7 @@ export default function App() {
             setModal({ type: 'resolution-summary', summary });
           } else {
             setModal(null);
+            notify(lang === 'de' ? 'Der Tag wurde bereits ausgewertet.' : 'Today has already been resolved.');
           }
         }}
         onOpenRankDetail={() => setModal({ type: 'rank-detail' })}

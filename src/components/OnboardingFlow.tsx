@@ -1,3 +1,4 @@
+import { MERLIN_WORD_MS, MerlinDialogue } from './MerlinDialogue';
 import { ClassSeal } from './ClassSeal';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Check, ChevronRight } from 'lucide-react';
@@ -45,11 +46,9 @@ export function OnboardingFlow({
   const [heroName, setHeroName] = useState(existingHeroName || '');
   const [avatar, setAvatar] = useState<AvatarConfig>(initialAvatar || { ...AVATAR_DEFAULT });
   const [selectedClass, setSelectedClass] = useState<ClassName>(initialClass);
-  const [typedText, setTypedText] = useState('');
   const [dialogDone, setDialogDone] = useState(false);
 
   function goToStep(next: number) {
-    setTypedText('');
     setDialogDone(false);
     setStep(next);
   }
@@ -60,22 +59,10 @@ export function OnboardingFlow({
 
   useEffect(() => {
     if (mode !== 'onboarding' || dialogDone) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setTypedText(DIALOGUES[step]);
-      setDialogDone(true);
-      return;
-    }
-    const words = DIALOGUES[step].split(' ');
-    let count = 0;
-    const timer = window.setInterval(() => {
-      count++;
-      setTypedText(words.slice(0, count).join(' '));
-      if (count === words.length) {
-        window.clearInterval(timer);
-        setDialogDone(true);
-      }
-    }, 60);
-    return () => window.clearInterval(timer);
+    const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0
+      : DIALOGUES[step].split(/\s+/).length * MERLIN_WORD_MS;
+    const timer = window.setTimeout(() => setDialogDone(true), duration);
+    return () => window.clearTimeout(timer);
   }, [mode, step, dialogDone]);
 
   if (mode === 'start') {
@@ -138,26 +125,12 @@ export function OnboardingFlow({
 
   const canProceed = dialogDone && (step !== 0 || heroName.trim().length > 0);
   const dialogue = (
-    <div className="flex items-start gap-3 rounded-2xl border border-[#64533e] bg-[#231e19] p-3.5 sm:p-4">
-      <MerlinAvatar speaking={!dialogDone} includeBackground={false}
-        classNameWrapper="h-16 w-12 shrink-0" />
-      <div className="min-w-0 flex-1">
-        <p className="text-xs font-bold tracking-wide text-[#e8b84b]">Merlin · Keeper of Arcana</p>
-        <p className="mt-1 grid text-sm leading-relaxed text-[#fff7e7]">
-          {!dialogDone && <span aria-hidden="true" className="invisible col-start-1 row-start-1">{DIALOGUES[step]}</span>}
-          <span className="col-start-1 row-start-1">{typedText}</span>
-        </p>
-        {!dialogDone && (
-          <button type="button" className="mt-1 min-h-8 text-xs font-semibold text-[#d6c29d] underline-offset-4 hover:underline"
-            onClick={() => {
-              setTypedText(DIALOGUES[step]);
-              setDialogDone(true);
-            }}>
-            Skip dialogue
-          </button>
-        )}
-      </div>
-    </div>
+    <MerlinDialogue key={step} title="Merlin · Keeper of Arcana" text={DIALOGUES[step]} active={!dialogDone}>
+      {!dialogDone && (
+        <button type="button" className="mt-1 min-h-8 text-xs font-semibold text-[#d6c29d] underline-offset-4 hover:underline"
+          onClick={() => setDialogDone(true)}>Skip dialogue</button>
+      )}
+    </MerlinDialogue>
   );
 
   return (

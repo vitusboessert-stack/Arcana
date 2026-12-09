@@ -1,0 +1,65 @@
+import { LIFE_DOMAINS, type HeroSave, type LifeDomain, type TaskPriority } from '../types/arcana';
+import { inferDomain, shiftDate, syncDailyQuestBoard, today, uid } from './game';
+
+export interface CampQuest {
+  id: number;
+  title: string;
+  dueDate: string;
+  priority: TaskPriority;
+  domain: LifeDomain;
+}
+
+export function addTodo(save: HeroSave, title: string, dueDate: string, priority: TaskPriority, domain: LifeDomain, timeOfDay: HeroSave['todos'][number]['timeOfDay'] = 'any') {
+  save.todos.unshift({ id: uid(), title, dueDate, priority, domain, timeOfDay, done: false });
+}
+
+export function campQuestKey(title: string) {
+  return title.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+export function campQuestConflicts(save: HeroSave) {
+  return new Set([...save.habits, ...save.todos].map(({ title }) => campQuestKey(title)));
+}
+
+export function parseCampQuests(text: string): CampQuest[] {
+  return text.split(/\r?\n|\s+[•▪]\s+/).slice(0, 40).flatMap((line, id) => {
+    let title = line.replace(/^\s*(?:(?:[-*•▪]|\d+[.)])\s+)?(?:\[[ xX]\]\s*)?/, '').trim();
+    const priority = title.match(/(?:^|\s)(?:!|priority\s+|priorität\s+)([ABC])\b/i);
+    if (priority) title = title.replace(priority[0], ' ').trim();
+    const category = title.match(/(?:^|\s)#([a-z]+)\b/i);
+    const domain = LIFE_DOMAINS.find((item) => item.toLowerCase() === category?.[1].toLowerCase());
+    if (category && domain) title = title.replace(category[0], ' ').trim();
+    const deadline = title.match(/(?:^|\s)(?:(?:due|bis|by)\s+)?(\d{4}-\d{2}-\d{2}|tomorrow|morgen|today|heute)\s*$/i);
+    let dueDate = '';
+    if (deadline) {
+      const value = deadline[1].toLowerCase();
+      if (/^\d/.test(value)) {
+        const date = new Date(`${value}T00:00:00Z`);
+        if (!Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value) dueDate = value;
+      } else if (value === 'tomorrow' || value === 'morgen') {
+        dueDate = shiftDate(today(), 1);
+      } else {
+        dueDate = today();
+      }
+      if (dueDate) title = title.slice(0, deadline.index).trim();
+    }
+    title = title.slice(0, 90);
+    if (!campQuestKey(title)) return [];
+    return [{ id, title, dueDate, priority: (priority?.[1].toUpperCase() ?? 'B') as TaskPriority, domain: domain ?? inferDomain(title) }];
+  });
+}
+
+export function importCampQuests(save: HeroSave, quests: CampQuest[]) {
+  const existing = campQuestConflicts(save);
+  let count = 0;
+  for (const { title, dueDate, priority, domain } of quests) {
+    const clean = title.trim().slice(0, 90);
+    const key = campQuestKey(clean);
+    if (!key || existing.has(key)) continue;
+    addTodo(save, clean, dueDate, priority, domain);
+    existing.add(key);
+    count += 1;
+  }
+  if (count) syncDailyQuestBoard(save);
+  return count;
+}

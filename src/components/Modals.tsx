@@ -1,3 +1,4 @@
+import { MerlinDialogue } from './MerlinDialogue';
 import { ClassSeal } from './ClassSeal';
 import { useState, type CSSProperties, type FormEvent } from 'react';
 import { ChevronLeft, Dices } from 'lucide-react';
@@ -2110,12 +2111,7 @@ function MerlinCutsceneModal({
           </p>
         </div>
 
-        <div className="rounded-2xl border border-white/[0.08] bg-[#121218] p-4 text-left">
-          <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-[#eab949]">Merlin</p>
-          <p className="text-sm leading-relaxed text-[#e4e4ec]">
-            {de ? arc.victoryMerlinDe : arc.victoryMerlinEn}
-          </p>
-        </div>
+        <MerlinDialogue lang={de ? 'de' : 'en'} text={de ? arc.victoryMerlinDe : arc.victoryMerlinEn} />
 
         {trophy && (
           <div className="rounded-2xl border border-[#eab949]/40 bg-[#1c170e] p-4 text-left">
@@ -2189,18 +2185,7 @@ function MerlinCutsceneModal({
         </p>
       </div>
 
-      {/* Merlin Story Dialogue */}
-      <div className="flex items-start gap-3.5 rounded-2xl border border-white/[0.08] bg-[#121218] p-4">
-        <div className="grid h-16 w-12 shrink-0 place-items-center rounded-xl border border-white/[0.08] bg-[#0a0a0f] p-1">
-          <MerlinAvatar speaking includeBackground={false} classNameWrapper="h-14 w-10" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#eab949]">Merlin</p>
-          <p className="mt-1 text-xs leading-relaxed text-[#e4e4ec]">
-            {de ? stage.merlinTextDe : stage.merlinTextEn}
-          </p>
-        </div>
-      </div>
+      <MerlinDialogue lang={de ? 'de' : 'en'} text={de ? stage.merlinTextDe : stage.merlinTextEn} />
 
       {/* Boss Special Mechanic Callout */}
       <div className="rounded-2xl border border-white/[0.08] bg-[#121218] p-3.5">

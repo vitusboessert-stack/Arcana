@@ -1469,6 +1469,10 @@ export function earnRewards(s: HeroSave, xp = 0, gold = 0, msg = ''): boolean {
   let leveledUp = false;
   s.xp += xp;
   s.gold += gold;
+  if (gold > 0) {
+    const record = ensureDailyRecord(s);
+    record.goldEarned = (record.goldEarned ?? 0) + gold;
+  }
   if (xp > 0) {
     ensureDailyRecord(s).xpEarned += xp;
     s.rankXp = getHeroRankXp(s) + xp;
@@ -1489,6 +1493,10 @@ export function earnRewards(s: HeroSave, xp = 0, gold = 0, msg = ''): boolean {
     s.highestRankIndex = nextIdx;
     const rew = newRank.promotionReward;
     s.gold += rew.gold;
+    if (rew.gold > 0) {
+      const record = ensureDailyRecord(s);
+      record.goldEarned = (record.goldEarned ?? 0) + rew.gold;
+    }
     s.xp += rew.xp;
     s.rankXp = getHeroRankXp(s) + rew.xp;
     if (rew.xp > 0) {
@@ -2319,6 +2327,10 @@ export function completeTodo(
 
   t.done = true;
   const date = today();
+  const dailyRecord = ensureDailyRecord(s, date);
+  dailyRecord.todosCompleted = dailyRecord.todosCompleted === undefined
+    ? s.todos.filter((task) => task.done).length
+    : dailyRecord.todosCompleted + 1;
   recordCampActivity(s, date);
   finishCommission(s, date, id, 1);
   const chain = readAdventure(s).chains.find((item) => item.todoId === id);
@@ -3783,7 +3795,7 @@ export interface DayResolutionSummary {
 export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = false): DayResolutionSummary | null {
   const rawElapsed = dayBetween(s.lastDay, targetDay);
   const elapsed = forceSingleDay ? Math.max(1, rawElapsed) : rawElapsed;
-  if (elapsed <= 0) return null;
+  if (elapsed <= 0 || (forceSingleDay && rawElapsed <= 0 && s.dailyHistory?.[targetDay]?.resolved)) return null;
 
   const bossWinsBefore = s.bossWins;
   const bossRotationBefore = s.bossRotationIndex ?? bossWinsBefore;
@@ -3816,9 +3828,14 @@ export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = f
   let totalDoubleMissedCount = 0;
   let totalRankXpLost = 0;
   let leveledUp = false;
+  let daysApplied = 0;
 
   for (let n = 0; n < clamped; n++) {
-    const day = forceSingleDay && rawElapsed <= 0 ? today() : shiftDate(s.lastDay, n);
+    const day = forceSingleDay && rawElapsed <= 0 ? targetDay : shiftDate(s.lastDay, n);
+    const record = ensureDailyRecord(s, day);
+    if (record.resolved) continue;
+    record.resolved = true;
+    daysApplied += 1;
 
     const doneGood = s.habits.filter((h) => h.kind === 'good' && isHabitDue(h, day) && h.doneDates.includes(day));
     for (const h of doneGood) {
@@ -3829,7 +3846,7 @@ export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = f
     const clean = s.habits.filter((h) => h.kind === 'bad' && isHabitDue(h, day) && !h.slips.includes(day));
     const activeBossForDay = getCurrentBossDef(s);
     const cleanOathDmg = activeBossForDay.mechanic === 'clean-oath' && clean.length > 0 ? clean.length * 14 : 0;
-    const dmg = (n === 0 ? s.damageQueued : 0) + cleanOathDmg;
+    const dmg = (daysApplied === 1 ? s.damageQueued : 0) + cleanOathDmg;
 
     let dayDoubleMissed = 0;
     for (const h of missed) {
@@ -4045,12 +4062,13 @@ export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = f
 
   const bossHpAfter = bossDefeated ? 0 : s.bossHp;
 
-  s.damageQueued = 0;
+  if (daysApplied > 0) s.damageQueued = 0;
   s.lastDay = targetDay;
   syncDailyQuestBoard(s);
   syncDailyChallenges(s, targetDay);
   syncWeeklyChallenges(s, getIsoWeekKey(targetDay));
   ensureWeeklyBoss(s);
+  if (!daysApplied && !bossVanished) return null;
 
   let fainted = false;
   if (s.hp <= 0) {

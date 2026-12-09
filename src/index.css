@@ -1074,3 +1074,39 @@ html.map-sheet-scroll-lock body {
   }
 }
 @keyframes camp-banner-unroll { from { transform: scaleY(.18); } to { transform: scaleY(1); } }
+
+.camp-landscape {
+  position: relative;
+  height: clamp(165px, 42vw, 265px);
+  isolation: isolate;
+}
+.camp-landscape::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(transparent 62%, #17131e55);
+}
+.camp-night > img { filter: brightness(.61) saturate(.86); }
+.camp-evening > img { filter: sepia(.24) saturate(1.25) brightness(.84); }
+.camp-morning > img { filter: brightness(1.19) sepia(.15); }
+.camp-day > img { filter: brightness(1.09) saturate(1.18); }
+.camp-progress { accent-color: #b393e9; }
+@media (prefers-reduced-motion: no-preference) {
+  .camp-fire { animation: camp-fire 1.7s steps(2) infinite alternate; }
+  @keyframes camp-fire { from { opacity: .8; } to { opacity: 1; } }
+}
+.camp-region-map-2 > img { background: #394b6a; mix-blend-mode: screen; opacity: .76; }
+.camp-region-map-3 > img { background: #58416f; mix-blend-mode: screen; opacity: .76; }
+.camp-region-map-2 { background: #293d5d; }
+.camp-region-map-3 { background: #342249; }
+.camp-progress {
+  overflow: hidden;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: #282432;
+}
+.camp-progress::-webkit-progress-bar { background: #282432; }
+.camp-progress::-webkit-progress-value { background: #b393e9; }
+.camp-progress::-moz-progress-bar { background: #b393e9; }

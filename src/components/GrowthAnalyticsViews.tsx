@@ -1,3 +1,4 @@
+import { MerlinDialogue } from './MerlinDialogue';
 import weeklyLaurelCrown from '../assets/scenes/weekly-laurel-crown.png';
 import { useMemo, useState, type FormEvent } from 'react';
 import {
@@ -38,6 +39,7 @@ import {
 import {
   computeAnalytics,
   DOMAIN_XP_PER_LEVEL,
+  getIsoWeekKey,
   getMerlinWeeklyInsight,
   getWeeklyReviewSummary,
   inferDomain,
@@ -854,6 +856,10 @@ export function WeeklyReviewSection({
   const de = save.language === 'de';
   const summary = getWeeklyReviewSummary(save);
   const merlinInsight = getMerlinWeeklyInsight(save, save.language || 'en');
+  const [insightOpen, setInsightOpen] = useState(false);
+  const weeklyReflections = Object.entries(save.campPlanning?.reflections ?? {})
+    .filter(([date]) => getIsoWeekKey(date) === getIsoWeekKey())
+    .sort(([a], [b]) => b.localeCompare(a));
   const sundayEditable = isSunday();
   const [goals, setGoals] = useState(() => Array.from({ length: 3 }, (_, index) => summary.currentGoals[index] ?? ''));
 
@@ -928,9 +934,9 @@ export function WeeklyReviewSection({
         )}
       </section>
 
-      <details className="weekly-insight group mx-1 border border-[#9573b5]/55 bg-[#21192eee]">
+      <details onToggle={(event) => setInsightOpen(event.currentTarget.open)} className="weekly-insight group mx-1 border border-[#9573b5]/55 bg-[#21192eee]">
         <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-2 [&::-webkit-details-marker]:hidden">
-          <MerlinAvatar speaking includeBackground={false} classNameWrapper="h-14 w-10 shrink-0" />
+          <MerlinAvatar includeBackground={false} classNameWrapper="h-14 w-10 shrink-0" />
           <span className="min-w-0 flex-1">
             <span className="block text-xs font-semibold text-[#d3b8f5]">{de ? 'Merlins Wochen-Analyse' : "Merlin's Insight"}</span>
             <span className="mt-1 block text-sm font-semibold text-white">{merlinInsight.headline}</span>
@@ -940,9 +946,21 @@ export function WeeklyReviewSection({
           </span>
           <ChevronRight className="h-4 w-4 shrink-0 text-[#d3b8f5] transition-transform group-open:rotate-90" aria-hidden="true" />
         </summary>
-        <p className="border-t border-white/10 px-4 pt-3 text-xs leading-relaxed text-[#e0d7e8]">{merlinInsight.analysis}</p>
-        <p className="px-4 pb-4 pt-2 text-xs leading-relaxed text-[#c5b7d0]">{merlinInsight.actionTip}</p>
+        {insightOpen && <MerlinDialogue lang={de ? 'de' : 'en'} text={`${merlinInsight.analysis} ${merlinInsight.actionTip}`} />}
       </details>
+
+      {weeklyReflections.length > 0 && (
+        <details className="rounded-2xl border border-white/10 bg-[#18171e] p-4">
+          <summary className="cursor-pointer text-sm font-semibold text-white">{de ? 'Reflexionen aus dem Camp' : 'Camp reflections'}</summary>
+          {weeklyReflections.map(([date, entry]) => (
+            <div key={date} className="mt-3 border-t border-white/10 pt-2 text-xs text-[#dacde6]">
+              <p className="font-bold text-white">{date}</p>
+              {[entry.wentWell, entry.improve, entry.tomorrow].filter(Boolean).map((text, index) =>
+                <p key={index} className="mt-1 whitespace-pre-wrap break-words">{text}</p>)}
+            </div>
+          ))}
+        </details>
+      )}
 
       <section aria-labelledby="weekly-goals-title">
         <h3 id="weekly-goals-title" className="weekly-goals-heading relative z-10 mx-auto w-fit px-4 py-1 text-[13px] font-bold text-[#281b21]">

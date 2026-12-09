@@ -16,7 +16,7 @@ export type HabitKind = 'good' | 'bad';
 export type HabitRhythm = 'daily' | 'every' | 'monthly' | 'weekdays';
 export type TaskPriority = 'A' | 'B' | 'C';
 export type LifeDomain = 'Knowledge' | 'Strength' | 'Discipline' | 'Mindfulness';
-export type TabId = 'habits' | 'todos' | 'focus' | 'realm';
+export type TabId = 'camp' | 'habits' | 'todos' | 'focus' | 'realm';
 export type AtmosphereOverride =
   | 'auto'
   | 'dawn'
@@ -470,6 +470,9 @@ export interface DailyStatsRecord {
   completedTasks: number;
   focusMinutes: number;
   xpEarned: number;
+  goldEarned?: number;
+  todosCompleted?: number;
+  resolved?: boolean;
   hpLost: number;
   cleanDay: boolean;
 }
@@ -489,7 +492,20 @@ export interface WeeklyReviewState {
   pastReviews: WeeklyReviewHistory[];
 }
 
+export interface CampReflection {
+  wentWell: string;
+  improve: string;
+  tomorrow: string;
+}
+
+export interface CampPlanning {
+  briefingDate?: string;
+  dump?: { date: string; text: string };
+  reflections?: Record<string, CampReflection>;
+}
+
 export interface HeroSave {
+  campPlanning?: CampPlanning;
   adventure?: AdventureState;
   version: number;
   name: string;

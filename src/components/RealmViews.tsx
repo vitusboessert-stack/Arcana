@@ -1,3 +1,4 @@
+import { MerlinDialogue } from './MerlinDialogue';
 import type { CampStatue } from '../engine/adventure';
 import { TravelAlbum } from './AdventureViews';
 import { buildClassRelic } from '../sprites/classRelics';
@@ -1407,6 +1408,7 @@ function BossSection({
   onOpenWorldMap?: () => void;
 }) {
   const briefing = useRef<HTMLDialogElement>(null);
+  const [briefingOpen, setBriefingOpen] = useState(false);
   const briefingTitle = useId();
   const lang = save.language || 'en';
   const de = lang === 'de';
@@ -1425,9 +1427,9 @@ function BossSection({
         save={save}
         onBack={onBack}
         onStrike={onOpenResolve}
-        onBriefing={() => briefing.current?.showModal()}
+        onBriefing={() => { briefing.current?.showModal(); setBriefingOpen(true); }}
       />
-      <dialog ref={briefing} aria-labelledby={briefingTitle} className="raid-briefing"
+      <dialog ref={briefing} aria-labelledby={briefingTitle} className="raid-briefing" onClose={() => setBriefingOpen(false)}
         onClick={(event) => {
           if (event.target === event.currentTarget) briefing.current?.close();
         }}>
@@ -1481,15 +1483,7 @@ function BossSection({
 
           {/* Active Boss Special Mechanic & Chapter Trophy Panel */}
           <div className="mt-5 grid grid-cols-1 gap-2.5 text-left sm:grid-cols-2">
-            <div className="rounded-xl border border-white/[0.06] bg-[#121216] p-3.5">
-              <div className="flex items-center gap-2">
-                <ShieldAlert className="h-4 w-4 shrink-0" style={{ color: mech.accent }} />
-                <p className="text-xs font-bold" style={{ color: mech.accent }}>
-                  {de ? 'Boss-Mechanik:' : 'Special Mechanic:'} {mech.title}
-                </p>
-              </div>
-              <p className="mt-1 text-xs leading-relaxed text-[#b4b4c0]">{mech.detail}</p>
-            </div>
+            {briefingOpen && <MerlinDialogue lang={lang} title={`Merlin · ${mech.title}`} text={mech.detail} />}
 
             <div className="rounded-xl border border-white/[0.06] bg-[#121216] p-3.5">
               <div className="flex items-center gap-2">
@@ -2243,7 +2237,7 @@ function MarketSection({
 
       <div id="market-featured" className="scroll-mt-24 overflow-hidden rounded-[1.4rem] border border-[#a58bcd]/25 bg-[#191620] shadow-xl">
         <div className="market-stone-wall relative isolate flex min-h-44 items-end justify-center overflow-hidden">
-          <MerlinAvatar speaking includeBackground={false} classNameWrapper="relative z-10 mb-4 h-36 w-28" />
+          <MerlinAvatar includeBackground={false} classNameWrapper="relative z-10 mb-4 h-36 w-28" />
           <div className="market-counter absolute inset-x-0 bottom-0 z-10 h-8" aria-hidden="true" />
         </div>
         <div className="relative grid grid-cols-3 gap-1 border-b border-[#a58bcd]/15 p-2 text-center text-xs font-semibold">
@@ -2251,9 +2245,7 @@ function MarketSection({
           <a href="#market-categories" className="rounded-xl border border-white/10 bg-white/5 px-2 py-2.5 text-[#eee6f3]">{de ? 'Kategorien' : 'Categories'}</a>
           <a href="#market-deal" className="rounded-xl border border-white/10 bg-white/5 px-2 py-2.5 text-[#eee6f3]">{de ? 'Angebot' : 'Deal'}</a>
         </div>
-        <p className="px-4 py-2.5 text-xs leading-relaxed text-[#c5b8d2]">
-          <strong className="text-[#e7c583]">Merlin</strong> · {merlinQuote}
-        </p>
+        <div className="p-3"><MerlinDialogue lang={lang} text={merlinQuote} /></div>
 
       <div id="market-deal" className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] bg-[#18181b] px-4 py-3">
         <div className="flex min-w-0 items-center gap-3">
