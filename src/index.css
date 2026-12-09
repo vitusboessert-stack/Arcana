@@ -961,7 +961,7 @@ body:has(.welcome-scene) {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  mask-image: linear-gradient(black 63%, #0008);
+  mask-image: linear-gradient(black 49%, #000b 72%, #0004);
 }
 .map-boss-art {
   position: relative;
@@ -971,7 +971,7 @@ body:has(.welcome-scene) {
 .map-boss-portrait {
   position: absolute;
   top: 4px;
-  right: -24%;
+  right: -34%;
   width: 118%;
   max-width: 210px;
   pointer-events: none;
@@ -991,7 +991,6 @@ body:has(.welcome-scene) {
 .map-boss-badge svg { width: 15px; height: 15px; }
 .map-boss-badge-current { color: #fa7b85; }
 .map-boss-copy {
-  --boss-plate: polygon(0 20%, 11% 5%, 50% 0, 89% 5%, 100% 20%, 100% 72%, 91% 100%, 9% 100%, 0 72%);
   position: relative;
   display: grid;
   align-content: center;
@@ -1000,32 +999,7 @@ body:has(.welcome-scene) {
   margin: 0 3px 5px;
   padding: 5px 3px 7px;
   text-align: center;
-}
-.map-boss-copy::before,
-.map-boss-copy::after {
-  position: absolute;
-  z-index: -1;
-  content: '';
-  clip-path: var(--boss-plate);
-}
-.map-boss-copy::before {
-  inset: 0;
-  background: color-mix(in srgb, var(--boss-color) 38%, #211b29);
-}
-.map-boss-copy::after {
-  inset: 1px;
-  background: color-mix(in srgb, var(--boss-color) 12%, #151019);
-}
-.map-boss-card::after {
-  position: absolute;
-  bottom: 3px;
-  left: calc(50% - 2px);
-  width: 5px;
-  height: 5px;
-  content: '';
-  transform: rotate(45deg);
-  background: var(--boss-color);
-  box-shadow: 0 0 6px var(--boss-color);
+  text-shadow: 0 1px 3px #100d18;
 }
 .map-boss-number {
   display: block;

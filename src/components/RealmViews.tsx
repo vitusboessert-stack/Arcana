@@ -1904,35 +1904,54 @@ function AmbientPlayerCard({
   );
 }
 
-const DAILY_CHALLENGE_EMBLEMS: Record<string, string> = {
-  'dc-habit-3': 'M5 8h2v3h2V8h1V6h1v2h1v3h2V8h2v7H5z',
-  'dc-habit-5': 'M11 4v5h5v2h-2v2h-2v2h-2v2H8v-6H5V9h2V7h2V5h2z',
-  'dc-priority-a': 'M5 5h2v1h1v1h1v1h1v2H8V9H7V8H6V7H5zM14 5h2v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h1v1H9l-2 2H5v-2l2-2v-2h1v1h1v-1h1V9h1V8h1V7h1V6h1zM13 11h1v1h1v1h-1v1h1v1h1v1h-2l-2-2h-1v-1h1v-1h1z',
-  'dc-todo-2': 'M6 4h8v2h2v8h-2v2H5v-2h1zm2 6v2h2v2h2v-2h2V9h-2v2h-2v-1z',
-  'dc-todo-4': 'M6 5h8v1h1v10H5V6h1zm1 3v1h1v1h1V9h1V8h1V7h-1v1H9v1H8V8zm4 1v1h3V9zm-4 3v1h1v1h1v-1h1v-1h1v-1h-1v1H9v1H8v-1zm4 1v1h3v-1z',
-  'dc-boss-40': 'M5 6h2v2h2V6h2v2h2V6h2v4h-1v5H6v-5H5zm4 5v4h2v-4z',
-  'dc-boss-75': 'M6 4h2v3h4V5h3v2h-1v2h2v4h-4v3H7v-2H5v-4h1zm4 5v2h2V9z',
-  'dc-clean-1': 'M10 4h2v4h2v2h1v4h-2v2H7v-2H5v-4h2V8h2zm0 6v3H8v2h4v-4z',
-  'dc-focus-25': 'M6 4h8v2h-1v3h-2v2h2v3h1v2H6v-2h1v-3h2V9H7V6H6zm2 2v1h4V6zm1 7v1h2v-1z',
-  'dc-explore-1': 'M10 4h2v4h4v2h-3v2h-2v4H9v-3H5v-2h3V9h2zm0 6v2h2v-2z',
+const DAILY_BADGE_FRAMES = {
+  round: 'M8 1h8v1h3v2h2v3h2v10h-2v3h-2v2h-3v1H8v-1H5v-2H3v-3H1V7h2V4h2V2h3z',
+  octagon: 'M7 1h10v2h2v2h2v2h2v10h-2v2h-2v2h-2v2H7v-2H5v-2H3v-2H1V7h2V5h2V3h2z',
+  shield: 'M2 1h20v13h-2v3h-2v2h-2v2h-2v2h-4v-2H8v-2H6v-2H4v-3H2z',
+  gear: 'M8 1h8v2h4v3h2v3h1v6h-1v3h-2v3h-4v2H8v-2H4v-3H2v-3H1V9h1V6h2V3h4z',
+} as const;
+
+const DAILY_CHALLENGE_EMBLEMS: Record<string, {
+  path: string; bounds: string; frame: keyof typeof DAILY_BADGE_FRAMES;
+}> = {
+  'dc-habit-3': { frame: 'gear', bounds: '5 6 11 9',
+    path: 'M5 8h2v3h2V8h1V6h1v2h1v3h2V8h2v7H5z' },
+  'dc-habit-5': { frame: 'round', bounds: '5 4 11 13',
+    path: 'M11 4v5h5v2h-2v2h-2v2h-2v2H8v-6H5V9h2V7h2V5h2z' },
+  'dc-priority-a': { frame: 'octagon', bounds: '5 5 11 11',
+    path: 'M5 5h2v1h1v1h1v1h1v2H8V9H7V8H6V7H5zM14 5h2v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h1v1H9l-2 2H5v-2l2-2v-2h1v1h1v-1h1V9h1V8h1V7h1V6h1zM13 11h1v1h1v1h-1v1h1v1h1v1h-2l-2-2h-1v-1h1v-1h1z' },
+  'dc-todo-2': { frame: 'shield', bounds: '5 4 11 12',
+    path: 'M6 4h8v2h2v8h-2v2H5v-2h1zm2 6v2h2v2h2v-2h2V9h-2v2h-2v-1z' },
+  'dc-todo-4': { frame: 'octagon', bounds: '5 5 10 11',
+    path: 'M6 5h8v1h1v10H5V6h1zm1 3v1h1v1h1V9h1V8h1V7h-1v1H9v1H8V8zm4 1v1h3V9zm-4 3v1h1v1h1v-1h1v-1h1v-1h-1v1H9v1H8v-1zm4 1v1h3v-1z' },
+  'dc-boss-40': { frame: 'shield', bounds: '5 6 10 9',
+    path: 'M5 6h2v2h2V6h2v2h2V6h2v4h-1v5H6v-5H5zm4 5v4h2v-4z' },
+  'dc-boss-75': { frame: 'round', bounds: '5 4 11 12',
+    path: 'M6 4h2v3h4V5h3v2h-1v2h2v4h-4v3H7v-2H5v-4h1zm4 5v2h2V9z' },
+  'dc-clean-1': { frame: 'gear', bounds: '5 4 10 12',
+    path: 'M10 4h2v4h2v2h1v4h-2v2H7v-2H5v-4h2V8h2zm0 6v3H8v2h4v-4z' },
+  'dc-focus-25': { frame: 'round', bounds: '6 4 8 12',
+    path: 'M6 4h8v2h-1v3h-2v2h2v3h1v2H6v-2h1v-3h2V9H7V6H6zm2 2v1h4V6zm1 7v1h2v-1z' },
+  'dc-explore-1': { frame: 'octagon', bounds: '5 4 11 12',
+    path: 'M10 4h2v4h4v2h-3v2h-2v4H9v-3H5v-2h3V9h2zm0 6v2h2v-2z' },
 };
 
 function DailyChallengeBadge({ id, color, name, completed }: {
   id: string; color: string; name: string; completed: boolean;
 }) {
   const emblem = DAILY_CHALLENGE_EMBLEMS[id];
+  const frame = DAILY_BADGE_FRAMES[emblem.frame];
   return (
     <svg viewBox="0 0 24 24" shapeRendering="crispEdges" role="img" aria-label={name}
       className="daily-challenge-medallion h-16 w-16 shrink-0 self-center sm:h-[72px] sm:w-[72px]"
       style={{ color, filter: completed ? `drop-shadow(0 0 5px ${color}66)` : undefined }}>
-      <path d="M9 1h6v1h3v2h2v2h2v3h1v6h-1v3h-2v2h-2v2h-3v1H9v-1H6v-2H4v-2H2v-3H1V9h1V6h2V4h2V2h3z" fill="#100e17" />
-      <path d="M9 2h6v1h3v2h2v2h1v2h1v6h-1v2h-1v2h-2v2h-3v1H9v-1H6v-2H4v-2H3v-2H2V9h1V7h1V5h2V3h3z" fill="currentColor" />
-      <path d="M9 4h6v1h3v2h2v3h1v4h-1v3h-2v2h-3v1H9v-1H6v-2H4v-3H3v-4h1V7h2V5h3z"
-        fill="#211a2c" />
-      <path d="M9 2h6v1H9zM6 3h3v1H6zM4 5h2v1H4z" fill="#fff1d2" opacity=".29" />
-      <path d="M18 20h-3v2H9v-1H6v-1h3v1h6v-1h3zM20 17h1v2h-1z" fill="#15111d" opacity=".34" />
-      <path d={emblem} transform="translate(2 3)" fill="#100e17" fillRule="evenodd" />
-      <path d={emblem} transform="translate(2 2)" fill="currentColor" fillRule="evenodd" />
+      <path d={frame} fill="#100e17" />
+      <path d={frame} transform="translate(1 1) scale(.92)" fill="currentColor" />
+      <path d={frame} transform="translate(2 2) scale(.84)" fill="#332938" />
+      <path d={frame} transform="translate(3 3) scale(.75)" fill="#191623" />
+      <svg x="6" y="6" width="12" height="12" viewBox={emblem.bounds} overflow="hidden">
+        <path d={emblem.path} fill="currentColor" fillRule="evenodd" />
+      </svg>
     </svg>
   );
 }
