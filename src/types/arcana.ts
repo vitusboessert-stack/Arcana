@@ -745,7 +745,7 @@ export const CLASS_DESCRIPTIONS: Record<ClassName, string> = {
   Knight: 'Steel-clad frontliner with shielded resolve and heavy strikes.',
   Mage: 'Runic caster with starbound robes and high-impact arcane focus.',
   Healer: 'Sacred guardian wrapped in emerald light and restorative blessings.',
-  Rogue: 'Masked skirmisher who lands swift ambushes from the shadows.',
+  Rogue: 'Hooded skirmisher who lands swift ambushes from the shadows.',
   Bowman: 'Precision marksman trained in longbow focus and steady aim.',
 };
 

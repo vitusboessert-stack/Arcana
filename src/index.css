@@ -956,3 +956,19 @@ html.map-sheet-scroll-lock body {
 .map-location-sheet {
   overscroll-behavior: contain;
 }
+
+.map-fog-reveal { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .map-fog-reveal { animation: map-fog-reveal 440ms steps(6, end) both; }
+  .map-victory-stamp { animation: map-victory-stamp 240ms steps(5, end) both; }
+  .map-chest-discovery { animation: map-victory-stamp 260ms steps(5, end) both; }
+  .map-walking-hero { animation: map-walking-hero 170ms steps(2, end) infinite; }
+}
+@keyframes map-fog-reveal { from { opacity: .46; } to { opacity: 0; } }
+@keyframes map-victory-stamp { from { opacity: .3; transform: scale(.88); } to { opacity: 1; transform: scale(1); } }
+@keyframes map-walking-hero { 50% { transform: translateY(-2px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .map-camp-while-traveling { visibility: hidden; }
+  .map-banner-reveal { transform-box: fill-box; transform-origin: top; animation: map-banner-reveal 320ms steps(5, end) both; }
+}
+@keyframes map-banner-reveal { from { opacity: .35; transform: scaleY(.18); } to { opacity: 1; transform: scaleY(1); } }

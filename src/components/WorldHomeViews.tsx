@@ -3,13 +3,9 @@ import {
   BookOpen,
   Check,
   ChevronRight,
-  Compass,
   Crown,
   Eye,
-  Flame,
   Lock,
-  MapPin,
-  Shield,
   Sparkles,
   Swords,
   Tag,
@@ -58,6 +54,7 @@ import {
 import { getT } from '../i18n/translations';
 import { sceneUrl } from './sceneArt';
 import { RegionIcon } from './RegionIcon';
+import { useMapViewport } from './useMapViewport';
 import { buildHeroSpriteLayers } from '../sprites/heroSprite';
 import { buildPetSprite } from '../sprites/worldSprites';
 import { BossSprite, HomeFurnitureIcon, HomeRoomIcon } from './PixelSprite';
@@ -848,6 +845,8 @@ export function WorldMapSection({
   const [encounter, setEncounter] = useState<RegionEncounterResult | null>(null);
   const sheetRef = useRef<HTMLDialogElement>(null);
   const sheetTitle = useId();
+  const viewport = useMapViewport();
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const mapRef = useRef<HTMLDivElement>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const leavingForBoss = useRef(false);
@@ -904,6 +903,26 @@ export function WorldMapSection({
     isRegionUnlocked(save, region) && !save.world.claimedChests.includes(region.id));
   const suggestedRoute = nextRegion ? mapRoute(mapRegions, currentRegionDef.id, nextRegion.id) : '';
   const travelRoute = journey ? mapRoute(mapRegions, journey.from, journey.to) : '';
+  const campSprite = useMemo(() => buildHeroSpriteLayers({
+    avatar: save.avatar, className: save.className, equipped: save.equipped,
+    costume: save.costume, costumeMode: save.costumeMode,
+    includeBackground: false, hideHalo: true, hideWeapon: true,
+  }).charRects, [save.avatar, save.className, save.equipped, save.costume, save.costumeMode]);
+  const unlockedRegionKey = mapRegions.filter((region) => isRegionUnlocked(save, region)).map(({ id }) => id).join(',');
+  const [revealedRegions, setRevealedRegions] = useState<{ mapId: WorldMapId; ids: string[] }>();
+  useEffect(() => {
+    const key = `arcana-map-visible:${activeMapId}`;
+    const available = unlockedRegionKey.split(',').filter(Boolean);
+    try {
+      const previous = sessionStorage.getItem(key)?.split(',');
+      sessionStorage.setItem(key, unlockedRegionKey);
+      if (previous) {
+        const ids = available.filter((id) => !previous.includes(id));
+        if (ids.length) setRevealedRegions({ mapId: activeMapId, ids });
+      }
+    } catch { /* The map still works when browser storage is unavailable. */ }
+  }, [activeMapId, unlockedRegionKey]);
+
   const selected =
     mapRegions.find((r) => r.id === selectedId) ||
     mapRegions.find((r) => r.id === currentRegionDef.id) ||
@@ -921,6 +940,8 @@ export function WorldMapSection({
   const maxDomainLv = getMaxDomainLevel(save);
   const mastery = getRegionMastery(save, selected.id);
   const diffStyle = DIFFICULTY_STYLES[selected.difficulty];
+  const selectedBoss = mapArcDef.stages.find((stage) => stage.regionId === selected.id);
+  const selectedMechanic = selectedBoss && getBossMechanicInfo(selectedBoss.mechanic, selectedBoss.mechanicDomain, lang);
   const heroPower = getHeroExplorationPower(save);
   const trialThreshold = getRegionTrialThreshold(selected);
   const trialFavored = heroPower >= trialThreshold;
@@ -960,6 +981,7 @@ export function WorldMapSection({
 
   const handleSelectMap = (mapId: WorldMapId, highlightFirst = false) => {
     if (!isMapUnlocked(save, mapId)) return;
+    viewport.reset();
     setMapSelection({ basis: defaultMapId, id: mapId });
     setEncounter(null);
     const regionsForMap = WORLD_REGIONS.filter((r) => r.mapId === mapId);
@@ -984,7 +1006,25 @@ export function WorldMapSection({
           </button>
         </div>
       )}
-      <section key={activeMapId} className="section-enter relative isolate overflow-hidden rounded-2xl border border-white/[0.08] bg-[#16161b] px-4 pb-4 pt-16 sm:px-5">
+      <section key={activeMapId}
+        onTouchStart={(event) => {
+          const touch = event.touches[0];
+          swipeStart.current = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+        }}
+        onTouchCancel={() => { swipeStart.current = null; }}
+        onTouchEnd={(event) => {
+          const start = swipeStart.current;
+          swipeStart.current = null;
+          if (!start) return;
+          const touch = event.changedTouches[0];
+          if (!touch) return;
+          const dx = touch.clientX - start.x;
+          if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(touch.clientY - start.y) * 1.4) return;
+          const current = unlockedMaps.findIndex(({ id }) => id === activeMapId);
+          const target = unlockedMaps[current + (dx < 0 ? 1 : -1)];
+          if (target) handleSelectMap(target.id);
+        }}
+        className="section-enter relative isolate overflow-hidden rounded-2xl border border-white/[0.08] bg-[#16161b] px-4 pb-4 pt-16 sm:px-5">
         <img src={sceneUrl(CAMPAIGN_SCENES[activeMapId])} alt="" className="campaign-map-hero pixel-svg absolute inset-x-0 top-0 -z-10 h-40 w-full object-cover" />
         <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: activeMapDef.accent }}>
           {de ? 'Story-Kampagne · Kapitel' : 'Story Campaign · Chapter'} {mapArcDef.chapterNumeral}
@@ -1001,8 +1041,12 @@ export function WorldMapSection({
               <button key={stage.id} type="button" aria-label={stage.bossName} aria-pressed={selected.id === stage.regionId}
                 onClick={() => openRegionSheet(stage.regionId)}
                 className={`relative grid h-14 min-w-0 flex-1 place-items-center rounded-xl border bg-[#1a191f] ${current ? 'border-white/30' : 'border-white/10'}`}>
-                <BossSprite art={stage.art} wins={index} glow={false} className="h-12 w-14 max-w-full" />
-                {defeated && <Check aria-hidden="true" className="absolute right-1 top-1 h-3.5 w-3.5 text-[#70e292]" />}
+                {defeated ? (
+                  <svg viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden="true" className="map-victory-stamp h-8 w-8">
+                    <path d="M4 2h8v2h3v5h-3v2h-3v2h3v2H4v-2h3v-2H4V9H1V4h3zm0 4H3v2h1zm8 0v2h1V6z" fill="#e8b84b" fillRule="evenodd" />
+                    <path d="M5 3h6v2H5zM5 13h6v1H5z" fill="#ffe59a" />
+                  </svg>
+                ) : <BossSprite art={stage.art} wins={index} glow={false} className="h-12 w-14 max-w-full" />}
               </button>
             );
           })}
@@ -1024,6 +1068,11 @@ export function WorldMapSection({
             ? <Check key={id} className="relative h-4 w-4 rounded-full bg-[#70e292] p-0.5 text-[#12241b]" />
             : <span key={id} className="relative h-4 w-4 rounded-full border border-[#73717d] bg-[#16161b]" />)}
         </div>
+        {mapArcCompleted && (
+          <span className="map-victory-stamp mt-3 inline-flex rounded-md border border-[#d4aa51]/50 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#e8b84b]">
+            {de ? 'Kapitel abgeschlossen' : 'Chapter complete'}
+          </span>
+        )}
         {!mapArcIsCurrent && !mapArcCompleted && onSelectStoryArc && (
           <button type="button" onClick={() => onSelectStoryArc(activeMapId)}
             className="mt-4 min-h-10 rounded-full bg-[#f5f5f7] px-4 text-xs font-bold text-[#16161b] hover:bg-white">
@@ -1033,10 +1082,11 @@ export function WorldMapSection({
       </section>
 
       {/* Minecraft-Style Pixel Locator Map with Banners */}
-      <div ref={mapRef} className="overflow-hidden rounded-2xl border border-white/[0.1] bg-[#141418] p-2 shadow-inner">
+      <div ref={mapRef} className="relative overflow-hidden rounded-2xl border border-white/[0.1] bg-[#141418] p-2 shadow-inner">
         <svg
-          viewBox="0 0 544 320"
-          className="pixel-svg h-auto w-full select-none"
+          ref={viewport.mapSvgRef}
+          viewBox={viewport.viewBox}
+          className="pixel-svg aspect-[544/320] h-auto w-full touch-pan-y select-none"
           shapeRendering="crispEdges"
           aria-label={`ARCANA Pixel Map: ${activeMapDef.name}`}
         >
@@ -1141,21 +1191,18 @@ export function WorldMapSection({
             );
           })}
 
-          {/* Subtle Fog Overlay on Locked Sectors */}
-          {mapRegions.map((reg) => {
-            if (isRegionUnlocked(save, reg)) return null;
-            const bx = Math.round(MAP_OFFSET_X + (reg.mapX / 100) * 512);
-            const by = Math.round(MAP_OFFSET_Y + (reg.mapY / 100) * 288);
+          {/* Pixel clouds dim unexplored terrain without covering its interactive pins. */}
+          {mapRegions.map((region) => {
+            const revealing = revealedRegions?.mapId === activeMapId && revealedRegions.ids.includes(region.id);
+            if (!revealing && save.world.exploredRegions.includes(region.id)) return null;
+            const x = MAP_OFFSET_X + region.mapX * 5.12;
+            const y = MAP_OFFSET_Y + region.mapY * 2.88;
             return (
-              <rect
-                key={`fog-${reg.id}`}
-                x={Math.max(16, bx - 44)}
-                y={Math.max(16, by - 36)}
-                width={88}
-                height={72}
-                fill="#0f0e17"
-                opacity="0.22"
-              />
+              <g key={region.id} transform={`translate(${x},${y})`} pointerEvents="none">
+                <path className={revealing ? 'map-fog-reveal' : undefined}
+                  d="M-44 -9h12v-8h14v-8h33v7h17v9h12v19H30v8h-50v-7h-24z"
+                  fill="#777789" opacity={isRegionUnlocked(save, region) && !revealing ? .13 : .46} />
+              </g>
             );
           })}
 
@@ -1167,6 +1214,7 @@ export function WorldMapSection({
           {mapRegions.map((reg) => {
             const bx = Math.round(MAP_OFFSET_X + (reg.mapX / 100) * 512);
             const by = Math.round(MAP_OFFSET_Y + (reg.mapY / 100) * 288);
+            const justRevealed = revealedRegions?.mapId === activeMapId && revealedRegions.ids.includes(reg.id);
             const regUnlocked = isRegionUnlocked(save, reg);
             const active = selected.id === reg.id;
             const here = save.world.currentRegionId === reg.id;
@@ -1185,7 +1233,7 @@ export function WorldMapSection({
                 tabIndex={0}
                 aria-label={reg.name}
                 aria-pressed={active}
-                onClick={() => openRegionSheet(reg.id)}
+                onClick={() => { if (viewport.pinClickAllowed()) openRegionSheet(reg.id); }}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault();
@@ -1201,17 +1249,25 @@ export function WorldMapSection({
                     <rect x={bx - 12} y={by - 6} width={2} height={3} fill="#fde047" />
                   </g>
                 )}
+                <g className={justRevealed ? 'map-banner-reveal' : undefined}>
                 <PixelBannerMarker
                   x={bx}
                   y={by}
                   color={reg.color}
                   unlocked={regUnlocked}
                   selected={active}
-                  isCurrent={here}
+                  isCurrent={here && !travelRoute}
                   hasChest={!claimed}
                   regionId={reg.id}
                   isStoryBoss={isBossBanner}
                 />
+                </g>
+
+                {here && (
+                  <svg className={travelRoute ? "map-camp-while-traveling" : undefined} x={bx - 29} y={by - 25} width={22} height={29} viewBox="0 0 48 64" aria-hidden="true" pointerEvents="none">
+                    <g dangerouslySetInnerHTML={{ __html: campSprite }} />
+                  </svg>
+                )}
 
                 {/* Dark translucent banner nameplate with Required Level directly under the banner */}
                 <rect
@@ -1306,11 +1362,19 @@ export function WorldMapSection({
           {travelRoute && (
             <g key={travelRoute} className="map-travel-marker" pointerEvents="none" aria-hidden="true">
               <animateMotion path={travelRoute} dur="700ms" fill="freeze" />
-              <rect x={-5} y={-8} width={10} height={10} rx={2} fill="#171321" stroke="#fff1a8" strokeWidth={2} />
-              <rect x={-2} y={-5} width={4} height={4} fill="#fff1a8" />
+              <g className="map-walking-hero">
+                <svg x={-12} y={-28} width={24} height={32} viewBox="0 0 48 64" aria-hidden="true">
+                  <g dangerouslySetInnerHTML={{ __html: campSprite }} />
+                </svg>
+              </g>
             </g>
           )}
         </svg>
+        <div className="absolute bottom-4 right-4 flex gap-1 rounded-full border border-white/20 bg-[#141418]/95 px-1 text-white">
+          <button type="button" className="h-9 w-9 disabled:opacity-40" aria-label={de ? 'Verkleinern' : 'Zoom out'} disabled={viewport.scale <= 1} onClick={() => viewport.zoom(-.5)}>−</button>
+          <button type="button" className="h-9 w-9 disabled:opacity-40" aria-label={de ? 'Vergrößern' : 'Zoom in'} disabled={viewport.scale >= 3} onClick={() => viewport.zoom(.5)}>+</button>
+          {viewport.scale > 1 && <button type="button" className="h-9 px-2 text-xs" onClick={viewport.reset}>{de ? 'Zurücksetzen' : 'Reset'}</button>}
+        </div>
       </div>
 
       <button type="button"
@@ -1415,6 +1479,23 @@ export function WorldMapSection({
             </form>
           </div>
           <p className="mt-2 text-sm text-[#c8c3d0]">{selected.desc}</p>
+          <div className="mt-2 flex gap-2 text-xs">
+            <span className="rounded px-2 py-1 font-bold" style={{ color: diffStyle.color, background: diffStyle.bg }}>{selected.difficulty}</span>
+            {mastery > 0 && <span className="px-1 py-1 text-[#eab949]">★ {de ? 'Meisterschaft' : 'Mastery'} {mastery}</span>}
+          </div>
+          {selectedBoss && selectedMechanic && (
+            <section className="mt-3 rounded-xl border border-white/10 bg-[#211b27] p-3 text-xs">
+              <h3 className="font-bold text-white">{selectedBoss.bossName}</h3>
+              <p className="mt-1 font-semibold" style={{ color: selectedMechanic.accent }}>{selectedMechanic.title}</p>
+              <p className="mt-1 text-[#ccc6d4]">{selectedMechanic.detail}</p>
+              <p className="mt-2 text-[#eab949]">
+                {de ? 'Kapitelbelohnung' : 'Chapter reward'} · <RewardList items={[
+                  { kind: 'xp', value: `+${mapArcDef.rewardXp}` },
+                  { kind: 'gold', value: `+${mapArcDef.rewardGold}` },
+                ]} />
+              </p>
+            </section>
+          )}
           {!chestClaimed && (
             <div className="mt-3 text-sm text-[#eab949]">
               <RewardList items={[
@@ -1425,11 +1506,71 @@ export function WorldMapSection({
             </div>
           )}
           {encounter?.regionId === selected.id && (
-            <div role="status" className="mt-3 rounded-xl bg-[#24212a] p-3 text-xs">
-              <p className="font-bold text-white">{de ? encounter.titleDe : encounter.titleEn}</p>
+            <div role="status" className={`mt-3 rounded-xl bg-[#24212a] p-3 text-xs ${encounter.kind === 'cache' ? 'map-chest-discovery' : ''}`}>
+              <div className="flex items-center gap-2">
+                {encounter.kind === 'cache' && (
+                  <svg className="h-7 w-7 shrink-0" viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden="true">
+                    <path d="M2 6h12v8H2z" fill="#885124" />
+                    <path d="M2 4h12v3H2zM3 9h10v2H3z" fill="#e2a443" />
+                    <path d="M6 6h4v5H6zM3 4h10v1H3z" fill="#ffe38b" />
+                    <path d="M7 8h2v2H7z" fill="#593921" />
+                  </svg>
+                )}
+                <p className="font-bold text-white">{de ? encounter.titleDe : encounter.titleEn}</p>
+              </div>
+              <p className="mt-1 text-[#b8b2c2]">{de ? encounter.descDe : encounter.descEn}</p>
               <p className="mt-1 text-[#d3ccdd]"><FormattedRewardText text={encounter.rewardSummary} /></p>
             </div>
           )}
+          <details className="mt-4 rounded-xl border border-white/10 px-3 py-2.5">
+            <summary className="cursor-pointer text-xs font-semibold text-[#d4d4d8]">{de ? 'Voraussetzungen und Wächter' : 'Requirements & Guardian'}</summary>
+            <p className="mt-2 text-xs italic text-[#a2a2b3]">{selected.lore}</p>
+            {/* Solo Unlock Requirements */}
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <div className="rounded-xl bg-[#202024] px-3 py-2 text-xs">
+                <p className="text-[#8e8e93]">Hero Level</p>
+                <p className={`font-mono-num font-bold ${save.level >= selected.reqLevel ? 'text-[#30d158]' : 'text-[#f5f5f7]'}`}>
+                  {save.level} / {selected.reqLevel}
+                </p>
+              </div>
+              <div className="rounded-xl bg-[#202024] px-3 py-2 text-xs">
+                <p className="text-[#8e8e93]">Quests Done</p>
+                <p className={`font-mono-num font-bold ${totalChecks >= selected.reqChecks ? 'text-[#30d158]' : 'text-[#f5f5f7]'}`}>
+                  {totalChecks} / {selected.reqChecks}
+                </p>
+              </div>
+              <div className="rounded-xl bg-[#202024] px-3 py-2 text-xs">
+                <p className="text-[#8e8e93]">Boss Wins</p>
+                <p className={`font-mono-num font-bold ${save.bossWins >= selected.reqBossWins ? 'text-[#30d158]' : 'text-[#f5f5f7]'}`}>
+                  {save.bossWins} / {selected.reqBossWins}
+                </p>
+              </div>
+              <div className="rounded-xl bg-[#202024] px-3 py-2 text-xs">
+                <p className="truncate text-[#8e8e93]">
+                  {lang === 'de' ? selected.trialLabelDe : selected.trialLabelEn}
+                </p>
+                <p className={`font-mono-num font-bold ${trialSatisfied ? 'text-[#30d158]' : 'text-[#fbbf24]'}`}>
+                  {trialProgressText}
+                </p>
+              </div>
+            </div>
+
+            {/* Guardian Trial Power Meter */}
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.06] bg-[#141418] px-3.5 py-2.5 text-xs">
+              <div className="flex items-center gap-2">
+                <Swords className="h-4 w-4 text-[#fb923c]" />
+                <span className="text-[#d4d4d8]">
+                  {lang === 'de' ? 'Wächter:' : 'Guardian:'}{' '}
+                  <strong className="text-[#f5f5f7]">
+                    {lang === 'de' ? selected.guardianNameDe : selected.guardianName}
+                  </strong>
+                </span>
+              </div>
+              <span className={`font-mono-num font-semibold ${trialFavored ? 'text-[#30d158]' : 'text-[#fb923c]'}`}>
+                {lang === 'de' ? 'Kraft' : 'Power'}: {heroPower} / {trialThreshold}
+              </span>
+            </div>
+          </details>
           <div className="mt-4 flex flex-wrap gap-2">
             {mapArcIsCurrent && mapArcStage?.regionId === selected.id && (
               <button type="button" onClick={() => {
@@ -1455,232 +1596,21 @@ export function WorldMapSection({
                 {t.travelHere}
               </button>
             )}
+            {canScout && (
+              <button type="button" onClick={() => {
+                const result = onExplore(selected.id, 'trial');
+                if (result) setEncounter(result);
+              }} className="min-h-11 rounded-full border border-[#fb923c]/45 bg-[#2a1b14] px-4 text-xs font-bold text-[#fde68a]">
+                {t.challengeGuardianBtn} ({de ? '2× Beute · HP-Risiko' : '2× Loot · HP risk'})
+              </button>
+            )}
             {!unlocked && <p className="text-xs text-[#b8b2c2]">{t.unlockReqMissing}</p>}
             {unlocked && isCurrent && chestClaimed && !canScout && <p className="text-xs text-[#b8b2c2]">{t.campedHere}</p>}
           </div>
         </div>
       </dialog>
 
-      {/* Selected Region Detail Card */}
-      <div className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="text-xs font-semibold" style={{ color: selected.color }}>
-                {selected.biome} {isCurrent ? '· Current Camp' : ''}
-              </p>
-              <span
-                className="rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
-                style={{ color: diffStyle.color, backgroundColor: diffStyle.bg }}
-              >
-                {selected.difficulty}
-              </span>
-              {mastery > 0 && (
-                <span className="font-mono-num rounded-md bg-[#242429] px-2 py-0.5 text-[10px] font-semibold text-[#eab949]">
-                  ★ Mastery {mastery}
-                </span>
-              )}
-            </div>
-            <h2 className="mt-1 text-xl font-bold text-[#f5f5f7]">{selected.name}</h2>
-          </div>
 
-          <span className="font-mono-num inline-flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[#eab949]">
-            <span>{lang === 'de' ? 'Entdeckung:' : 'Discovery:'}</span>
-            <RewardList
-              items={[
-                { kind: 'xp', value: `+${selected.rewardXp}` },
-                { kind: 'gold', value: `+${selected.rewardGold}` },
-                ...(selected.rewardEgg ? [{ kind: 'egg' as const, value: '+1' }] : []),
-              ]}
-              iconClassName="h-3.5 w-3.5"
-            />
-          </span>
-        </div>
-
-        <p className="mt-2 text-sm text-[#d4d4d8]">{selected.desc}</p>
-        <p className="mt-1 text-xs italic text-[#8e8e93]">{selected.lore}</p>
-
-        {/* Solo Unlock Requirements */}
-        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <div className="rounded-xl bg-[#202024] px-3 py-2 text-xs">
-            <p className="text-[#8e8e93]">Hero Level</p>
-            <p className={`font-mono-num font-bold ${save.level >= selected.reqLevel ? 'text-[#30d158]' : 'text-[#f5f5f7]'}`}>
-              {save.level} / {selected.reqLevel}
-            </p>
-          </div>
-          <div className="rounded-xl bg-[#202024] px-3 py-2 text-xs">
-            <p className="text-[#8e8e93]">Quests Done</p>
-            <p className={`font-mono-num font-bold ${totalChecks >= selected.reqChecks ? 'text-[#30d158]' : 'text-[#f5f5f7]'}`}>
-              {totalChecks} / {selected.reqChecks}
-            </p>
-          </div>
-          <div className="rounded-xl bg-[#202024] px-3 py-2 text-xs">
-            <p className="text-[#8e8e93]">Boss Wins</p>
-            <p className={`font-mono-num font-bold ${save.bossWins >= selected.reqBossWins ? 'text-[#30d158]' : 'text-[#f5f5f7]'}`}>
-              {save.bossWins} / {selected.reqBossWins}
-            </p>
-          </div>
-          <div className="rounded-xl bg-[#202024] px-3 py-2 text-xs">
-            <p className="truncate text-[#8e8e93]">
-              {lang === 'de' ? selected.trialLabelDe : selected.trialLabelEn}
-            </p>
-            <p className={`font-mono-num font-bold ${trialSatisfied ? 'text-[#30d158]' : 'text-[#fbbf24]'}`}>
-              {trialProgressText}
-            </p>
-          </div>
-        </div>
-
-        {/* Guardian Trial Power Meter */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.06] bg-[#141418] px-3.5 py-2.5 text-xs">
-          <div className="flex items-center gap-2">
-            <Swords className="h-4 w-4 text-[#fb923c]" />
-            <span className="text-[#d4d4d8]">
-              {lang === 'de' ? 'Wächter:' : 'Guardian:'}{' '}
-              <strong className="text-[#f5f5f7]">
-                {lang === 'de' ? selected.guardianNameDe : selected.guardianName}
-              </strong>
-            </span>
-          </div>
-          <span className={`font-mono-num font-semibold ${trialFavored ? 'text-[#30d158]' : 'text-[#fb923c]'}`}>
-            {lang === 'de' ? 'Kraft' : 'Power'}: {heroPower} / {trialThreshold}
-          </span>
-        </div>
-
-        <div className="mt-4 flex flex-wrap gap-3">
-          {!unlocked ? (
-            <div className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#202024] px-4 py-2 text-xs font-medium text-[#8e8e93]">
-              <Lock className="h-4 w-4" />
-              {t.unlockReqMissing}
-            </div>
-          ) : !chestClaimed ? (
-            <button
-              type="button"
-              onClick={() => {
-                const enc = onExplore(selected.id, 'scout');
-                if (enc) setEncounter(enc);
-              }}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#f5f5f7] px-5 py-2 text-xs font-semibold text-[#111114] hover:bg-white"
-            >
-              <Compass className="h-4 w-4" />
-              {t.exploreChestBtn}
-            </button>
-          ) : (
-            <>
-              <button
-                type="button"
-                disabled={isCurrent}
-                onClick={() => onTravel(selected.id)}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#27272c] px-5 py-2 text-xs font-semibold text-[#f5f5f7] hover:bg-[#323238] disabled:opacity-50"
-              >
-                <MapPin className="h-4 w-4 text-[#30d158]" />
-                {isCurrent ? t.campedHere : t.travelHere}
-              </button>
-              {canScout && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const enc = onExplore(selected.id, 'scout');
-                      if (enc) setEncounter(enc);
-                    }}
-                    className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#f5f5f7] px-5 py-2 text-xs font-semibold text-[#111114] hover:bg-white"
-                  >
-                    <Compass className="h-4 w-4" />
-                    {t.scoutEncounterBtn}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const enc = onExplore(selected.id, 'trial');
-                      if (enc) setEncounter(enc);
-                    }}
-                    className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#fb923c]/45 bg-[#2a1b14] px-5 py-2 text-xs font-semibold text-[#fde68a] hover:bg-[#38231a]"
-                  >
-                    <Swords className="h-4 w-4 text-[#fb923c]" />
-                    {t.challengeGuardianBtn} ({lang === 'de' ? '2× Beute · HP-Risiko' : '2× Loot · −HP Risk'})
-                  </button>
-                </>
-              )}
-            </>
-          )}
-        </div>
-      </div>
-
-      {encounter && !sheetOpen && (
-        <div
-          className={`flex items-start justify-between gap-3 rounded-2xl border p-4 ${
-            encounter.kind === 'trial-loss'
-              ? 'border-[#ff453a]/45 bg-[#261517]'
-              : encounter.kind === 'trial-win'
-                ? 'border-[#30d158]/45 bg-[#15241a]'
-                : encounter.kind === 'ambush'
-                  ? 'border-[#fb923c]/40 bg-[#211915]'
-                  : 'border-[#eab949]/35 bg-[#1b1916]'
-          }`}
-        >
-          <div className="flex min-w-0 items-start gap-3">
-            <div
-              className={`mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl ${
-                encounter.kind === 'trial-loss'
-                  ? 'bg-[#ff453a]/15 text-[#ff6961]'
-                  : encounter.kind === 'trial-win'
-                    ? 'bg-[#30d158]/15 text-[#30d158]'
-                    : encounter.kind === 'ambush'
-                      ? 'bg-[#fb923c]/15 text-[#fb923c]'
-                      : 'bg-[#eab949]/15 text-[#eab949]'
-              }`}
-            >
-              {encounter.kind === 'ambush' || encounter.kind === 'trial-win' || encounter.kind === 'trial-loss' ? (
-                <Swords className="h-4 w-4" />
-              ) : encounter.kind === 'merchant' ? (
-                <Tag className="h-4 w-4" />
-              ) : encounter.kind === 'shrine' ? (
-                <Flame className="h-4 w-4" />
-              ) : encounter.kind === 'critter' ? (
-                <Shield className="h-4 w-4" />
-              ) : (
-                <Compass className="h-4 w-4" />
-              )}
-            </div>
-            <div className="min-w-0">
-              <p
-                className={`text-[11px] font-semibold uppercase tracking-wider ${
-                  encounter.kind === 'trial-loss'
-                    ? 'text-[#ff6961]'
-                    : encounter.kind === 'trial-win'
-                      ? 'text-[#30d158]'
-                      : encounter.kind === 'ambush'
-                        ? 'text-[#fb923c]'
-                        : 'text-[#eab949]'
-                }`}
-              >
-                {t.encounterTitle}
-              </p>
-              <h3 className="mt-0.5 text-base font-semibold text-[#f5f5f7]">
-                {save.language === 'de' ? encounter.titleDe : encounter.titleEn}
-              </h3>
-              <p className="mt-1 text-xs text-[#d4d4d8]">
-                {save.language === 'de' ? encounter.descDe : encounter.descEn}
-              </p>
-              <p
-                className={`font-mono-num mt-2 text-xs font-semibold ${
-                  encounter.kind === 'trial-loss' ? 'text-[#ff6961]' : 'text-[#30d158]'
-                }`}
-              >
-                <FormattedRewardText text={encounter.rewardSummary} iconClassName="h-3.5 w-3.5" />
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setEncounter(null)}
-            aria-label={t.close}
-            className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#27272c] text-[#8e8e93] hover:text-[#f5f5f7]"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      )}
     </div>
   );
 }

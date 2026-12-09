@@ -1074,18 +1074,11 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
       g.line(24, 12, 29, 13, '#d5b36c');
       g.line(32, 17, 33, 28, '#569779');
     } else if (opts.className === 'Rogue') {
-      // The hood and mask share the same eye opening and overlap at the cheeks.
-      g.poly([[14, 29], [13, 19], [16, 13], [22, 9], [28, 9], [33, 13], [35, 20], [35, 29], [31, 33], [31, 21], [19, 21], [19, 33]], '#363847');
-      g.poly([[16, 19], [19, 14], [24, 11], [28, 12], [33, 16], [34, 20], [30, 21], [19, 21]], '#454757');
-      g.line(16, 17, 22, 11, '#575869');
-      // A fitted cloth wrap tucks into the hood, with a seam over the bridge of the nose.
-      g.poly([[17, 26], [21, 26], [24, 25], [27, 25], [29, 26], [33, 26], [32, 30], [29, 33], [21, 33], [18, 30]], '#23232f');
-      g.poly([[19, 27], [24, 26], [27, 26], [31, 27], [30, 30], [27, 32], [23, 31], [20, 29]], '#42394d');
-      g.line(21, 27, 25, 26, '#696075');
-      g.line(25, 26, 29, 27, '#696075');
-      g.line(26, 27, 26, 31, '#302939');
-      g.poly([[17, 31], [22, 33], [29, 33], [33, 31], [31, 35], [25, 36], [20, 34]], '#74334c');
-      g.line(20, 33, 24, 34, '#ab526b');
+      // A pointed hood frames the uncovered face.
+      g.poly([[14, 30], [13, 20], [15, 15], [20, 10], [26, 8], [32, 13], [35, 20], [35, 29], [31, 33], [31, 20], [28, 17], [25, 16], [20, 20], [19, 30], [21, 33]], '#363847');
+      g.poly([[14, 21], [16, 15], [21, 11], [26, 9], [32, 14], [34, 20], [30, 18], [26, 15], [21, 18], [18, 22]], '#5a5869');
+      g.line(16, 17, 22, 12, '#7b768a');
+      g.poly([[17, 32], [22, 33], [29, 33], [33, 32], [31, 35], [25, 37], [20, 35]], '#74334c');
     } else {
       // Swept Ranger cap with dipped curved brim & feather
       g.poly([[16, 16], [19, 11], [23, 8], [28, 9], [33, 16]], '#4f7045');
@@ -1285,19 +1278,23 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
   }
   if (!opts.hideWeapon) {
     if (opts.showClassPreview && opts.className === 'Knight') {
-      // Side scabbard with a bright steel crossguard and a wrapped grip.
-      g.poly([[12, 42], [17, 43], [14, 56], [11, 58], [9, 56]], '#352632');
-      g.line(13, 44, 10, 55, '#9d7663');
-      g.box(10, 55, 3, 2, '#c6a674');
-      g.box(12, 42, 4, 2, '#c6a674');
-      g.line(13, 40, 15, 33, '#232a3d', 3);
-      g.line(14, 39, 16, 34, '#7285a2');
-      g.box(13, 37, 3, 1, '#acb9cc');
-      g.box(14, 34, 3, 1, '#acb9cc');
-      g.box(14, 31, 4, 2, '#e1ecf5');
-      g.box(10, 40, 8, 2, '#d6e0ea');
-      g.box(11, 42, 6, 1, '#8599af');
-      g.set(14, 40, '#f4cc77');
+      // Beveled pauldrons sit above the side-mounted scabbard and hilt.
+      g.poly([[14, 36], [16, 33], [20, 33], [22, 36], [21, 39], [14, 39]], '#76879a');
+      g.line(15, 36, 18, 34, '#d7e3ef');
+      g.box(15, 38, 6, 1, '#526478');
+      g.poly([[28, 35], [30, 33], [33, 33], [36, 36], [35, 39], [29, 39]], '#8495ab');
+      g.line(30, 34, 33, 34, '#d7e3ef');
+      g.box(30, 38, 5, 1, '#516175');
+      g.poly([[11, 45], [16, 46], [13, 56], [10, 58], [8, 56]], '#352632');
+      g.line(12, 47, 9, 55, '#9d7663');
+      g.box(9, 55, 3, 2, '#c6a674');
+      g.box(11, 45, 4, 2, '#c6a674');
+      g.line(12, 44, 13, 39, '#34394b', 2);
+      g.box(12, 40, 2, 1, '#91a5bc');
+      g.box(12, 38, 3, 2, '#e1ecf5');
+      g.box(9, 43, 8, 2, '#d6e0ea');
+      g.box(10, 45, 6, 1, '#8599af');
+      g.set(13, 43, '#f4cc77');
     } else if (opts.showClassPreview && opts.className !== 'Knight') {
       const previewWeapon: Record<Exclude<ClassName, 'Knight'>, string> = {
         Mage: 'runestaff',
