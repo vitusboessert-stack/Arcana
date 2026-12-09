@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   Check,
@@ -57,6 +57,7 @@ import {
 } from '../engine/game';
 import { getT } from '../i18n/translations';
 import { sceneUrl } from './sceneArt';
+import { RegionIcon } from './RegionIcon';
 import { buildHeroSpriteLayers } from '../sprites/heroSprite';
 import { buildPetSprite } from '../sprites/worldSprites';
 import { BossSprite, HomeFurnitureIcon, HomeRoomIcon } from './PixelSprite';
@@ -580,7 +581,7 @@ function PixelBannerMarker({
   selected,
   isCurrent,
   hasChest,
-  biome,
+  regionId,
   isStoryBoss = false,
 }: {
   x: number;
@@ -590,7 +591,7 @@ function PixelBannerMarker({
   selected: boolean;
   isCurrent: boolean;
   hasChest: boolean;
-  biome: string;
+  regionId: string;
   isStoryBoss?: boolean;
 }) {
   const cloth = isStoryBoss
@@ -685,67 +686,10 @@ function PixelBannerMarker({
         </>
       )}
 
-      {/* Banner Heraldic Pattern: Story Boss Skull AS the Banner Emblem, OR Clearer Biome Emblem */}
-      {isStoryBoss ? (
-        <g>
-          {/* Crisp Pixel Boss Skull Woven Directly Onto the Banner */}
-          <rect x={x - 4} y={y - 17} width={8} height={6} fill="#180a0e" />
-          <rect x={x - 3} y={y - 16} width={6} height={5} fill="#fef2f2" />
-          <rect x={x - 2} y={y - 14} width={1.5} height={2} fill="#dc2626" />
-          <rect x={x + 0.5} y={y - 14} width={1.5} height={2} fill="#dc2626" />
-          <rect x={x - 2} y={y - 11} width={4} height={2} fill="#fca5a5" />
-          <rect x={x - 1} y={y - 10} width={1} height={1} fill="#180a0e" />
-          <rect x={x + 0.5} y={y - 10} width={1} height={1} fill="#180a0e" />
-        </g>
-      ) : (
-        <>
-          {biome === 'Forest' && (
-            <g>
-              <rect x={x - 1} y={y - 17} width={2} height={2} fill="#ecfdf5" />
-              <rect x={x - 3} y={y - 15} width={6} height={3} fill="#d1fae5" />
-              <rect x={x - 4} y={y - 12} width={8} height={3} fill="#064e3b" />
-              <rect x={x - 1} y={y - 9} width={2} height={3} fill="#3f2a1d" />
-            </g>
-          )}
-          {biome === 'Village' && (
-            <g>
-              <rect x={x - 4} y={y - 15} width={8} height={2} fill="#451a03" />
-              <rect x={x - 3} y={y - 13} width={6} height={5} fill="#fef3c7" />
-              <rect x={x - 1} y={y - 11} width={2} height={3} fill="#f59e0b" />
-            </g>
-          )}
-          {biome === 'Dungeon' && (
-            <g>
-              <rect x={x - 4} y={y - 16} width={8} height={8} fill="#181029" />
-              <rect x={x - 2} y={y - 15} width={4} height={6} fill="#a855f7" />
-              <rect x={x - 1} y={y - 14} width={2} height={4} fill="#f3e8ff" />
-            </g>
-          )}
-          {biome === 'Castle' && (
-            <g>
-              <rect x={x - 4} y={y - 16} width={2} height={2} fill="#e2e8f0" />
-              <rect x={x - 1} y={y - 16} width={2} height={2} fill="#e2e8f0" />
-              <rect x={x + 2} y={y - 16} width={2} height={2} fill="#e2e8f0" />
-              <rect x={x - 4} y={y - 14} width={8} height={6} fill="#1e293b" />
-              <rect x={x - 1.5} y={y - 12} width={3} height={4} fill="#93c5fd" />
-            </g>
-          )}
-          {biome === 'Sanctuary' && (
-            <g>
-              <rect x={x - 1} y={y - 17} width={2} height={9} fill="#ffffff" />
-              <rect x={x - 4} y={y - 14} width={8} height={2.5} fill="#e0f2fe" />
-              <rect x={x - 1.5} y={y - 14} width={3} height={2.5} fill="#fde047" />
-            </g>
-          )}
-          {biome === 'Citadel' && (
-            <g>
-              <rect x={x - 3} y={y - 16} width={6} height={7} fill="#1e1121" />
-              <rect x={x - 1.5} y={y - 15} width={3} height={5} fill="#fde047" />
-              <rect x={x - 3} y={y - 11} width={6} height={1.5} fill="#f87171" />
-            </g>
-          )}
-        </>
-      )}
+      <g transform={`translate(${x - 5}, ${y - 17})`} color={unlocked ? '#fff2d6' : '#c4c6d0'}>
+        <rect width={10} height={10} fill="#16121e" />
+        <RegionIcon regionId={regionId} className="h-[10px] w-[10px]" />
+      </g>
 
       {/* Unclaimed Discovery Chest Pixel Icon */}
       {unlocked && hasChest && (
@@ -906,6 +850,21 @@ export function WorldMapSection({
   const sheetTitle = useId();
   const mapRef = useRef<HTMLDivElement>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const leavingForBoss = useRef(false);
+  useLayoutEffect(() => {
+    if (!sheetOpen) return;
+    const scrollTop = window.scrollY;
+    const root = document.documentElement;
+    root.style.setProperty('--map-scroll-top', `-${scrollTop}px`);
+    root.classList.add('map-sheet-scroll-lock');
+    return () => {
+      root.classList.remove('map-sheet-scroll-lock');
+      root.style.removeProperty('--map-scroll-top');
+      window.scrollTo({ top: leavingForBoss.current ? 0 : scrollTop, behavior: 'instant' });
+      leavingForBoss.current = false;
+    };
+  }, [sheetOpen]);
+
   const [journey, setJourney] = useState<{ from: string; to: string }>();
   const lastCamp = useRef(currentRegionDef.id);
   useEffect(() => {
@@ -1250,7 +1209,7 @@ export function WorldMapSection({
                   selected={active}
                   isCurrent={here}
                   hasChest={!claimed}
-                  biome={reg.biome}
+                  regionId={reg.id}
                   isStoryBoss={isBossBanner}
                 />
 
@@ -1357,7 +1316,9 @@ export function WorldMapSection({
       <button type="button"
         onClick={() => { handleSelectMap(currentRegionDef.mapId); openRegionSheet(currentRegionDef.id); }}
         className="flex min-h-14 w-full items-center gap-3 rounded-xl border border-white/10 bg-[#18181b] px-3 text-left">
-        <MapPin className="h-5 w-5 shrink-0 text-[#70e292]" aria-hidden="true" />
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#193325] text-[#70e292]">
+          <RegionIcon regionId={currentRegionDef.id} className="h-5 w-5" />
+        </span>
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-bold text-[#f5f5f7]">{currentRegionDef.name}</span>
           <span className="block text-xs text-[#a2a2b3]">{t.currentCamp} · Lv. {currentRegionDef.reqLevel}</span>
@@ -1442,7 +1403,9 @@ export function WorldMapSection({
         <div className="px-5 pb-5 pt-3">
           <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-white/20" aria-hidden="true" />
           <div className="flex items-start gap-3">
-            <MapPin className="mt-1 h-5 w-5 shrink-0" style={{ color: selected.color }} aria-hidden="true" />
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-current/25 bg-white/5" style={{ color: selected.color }}>
+              <RegionIcon regionId={selected.id} className="h-7 w-7" />
+            </span>
             <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold text-[#b8b2c2]">{selected.biome} · Lv. {selected.reqLevel}</p>
               <h2 id={sheetTitle} className="text-lg font-bold text-white">{selected.name}</h2>
@@ -1469,7 +1432,11 @@ export function WorldMapSection({
           )}
           <div className="mt-4 flex flex-wrap gap-2">
             {mapArcIsCurrent && mapArcStage?.regionId === selected.id && (
-              <button type="button" onClick={() => { sheetRef.current?.close(); onViewBoss(); }}
+              <button type="button" onClick={() => {
+                leavingForBoss.current = true;
+                sheetRef.current?.close();
+                onViewBoss();
+              }}
                 className="min-h-11 rounded-full bg-[#f5f5f7] px-4 text-xs font-bold text-[#141416]">
                 {de ? 'Boss ansehen' : 'View Boss'}
               </button>

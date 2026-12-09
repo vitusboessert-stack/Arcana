@@ -1078,11 +1078,14 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
       g.poly([[14, 29], [13, 19], [16, 13], [22, 9], [28, 9], [33, 13], [35, 20], [35, 29], [31, 33], [31, 21], [19, 21], [19, 33]], '#363847');
       g.poly([[16, 19], [19, 14], [24, 11], [28, 12], [33, 16], [34, 20], [30, 21], [19, 21]], '#454757');
       g.line(16, 17, 22, 11, '#575869');
-      g.poly([[16, 25], [21, 25], [24, 26], [27, 26], [31, 25], [34, 25], [33, 30], [29, 33], [21, 33], [17, 30]], '#242632');
-      g.line(19, 26, 24, 27, '#505262');
-      g.line(25, 27, 31, 26, '#414352');
-      g.poly([[18, 30], [22, 32], [27, 33], [32, 30], [32, 34], [27, 37], [21, 35]], '#7d3448');
-      g.line(20, 32, 25, 34, '#a24d63');
+      // A fitted cloth wrap tucks into the hood, with a seam over the bridge of the nose.
+      g.poly([[17, 26], [21, 26], [24, 25], [27, 25], [29, 26], [33, 26], [32, 30], [29, 33], [21, 33], [18, 30]], '#23232f');
+      g.poly([[19, 27], [24, 26], [27, 26], [31, 27], [30, 30], [27, 32], [23, 31], [20, 29]], '#42394d');
+      g.line(21, 27, 25, 26, '#696075');
+      g.line(25, 26, 29, 27, '#696075');
+      g.line(26, 27, 26, 31, '#302939');
+      g.poly([[17, 31], [22, 33], [29, 33], [33, 31], [31, 35], [25, 36], [20, 34]], '#74334c');
+      g.line(20, 33, 24, 34, '#ab526b');
     } else {
       // Swept Ranger cap with dipped curved brim & feather
       g.poly([[16, 16], [19, 11], [23, 8], [28, 9], [33, 16]], '#4f7045');
@@ -1282,14 +1285,19 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
   }
   if (!opts.hideWeapon) {
     if (opts.showClassPreview && opts.className === 'Knight') {
-      // Belt-mounted sword. Only the guard, grip and pommel protrude from the scabbard.
-      g.poly([[14, 43], [18, 45], [12, 57], [9, 57], [9, 54]], '#302521');
-      g.line(15, 45, 10, 55, '#936b4c');
-      g.box(10, 55, 2, 2, '#c5a363');
-      g.line(16, 44, 18, 38, '#674439', 2);
-      g.line(14, 42, 19, 44, '#d4b775');
-      g.box(18, 37, 2, 2, '#a6b9cf');
-      g.box(15, 45, 4, 1, '#c1a477');
+      // Side scabbard with a bright steel crossguard and a wrapped grip.
+      g.poly([[12, 42], [17, 43], [14, 56], [11, 58], [9, 56]], '#352632');
+      g.line(13, 44, 10, 55, '#9d7663');
+      g.box(10, 55, 3, 2, '#c6a674');
+      g.box(12, 42, 4, 2, '#c6a674');
+      g.line(13, 40, 15, 33, '#232a3d', 3);
+      g.line(14, 39, 16, 34, '#7285a2');
+      g.box(13, 37, 3, 1, '#acb9cc');
+      g.box(14, 34, 3, 1, '#acb9cc');
+      g.box(14, 31, 4, 2, '#e1ecf5');
+      g.box(10, 40, 8, 2, '#d6e0ea');
+      g.box(11, 42, 6, 1, '#8599af');
+      g.set(14, 40, '#f4cc77');
     } else if (opts.showClassPreview && opts.className !== 'Knight') {
       const previewWeapon: Record<Exclude<ClassName, 'Knight'>, string> = {
         Mage: 'runestaff',

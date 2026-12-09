@@ -944,3 +944,15 @@ body:has(.welcome-scene) {
   from { stroke-dashoffset: 10; }
   to { stroke-dashoffset: 0; }
 }
+
+html.map-sheet-scroll-lock {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+html.map-sheet-scroll-lock body {
+  position: fixed;
+  inset: var(--map-scroll-top) 0 auto;
+}
+.map-location-sheet {
+  overscroll-behavior: contain;
+}
