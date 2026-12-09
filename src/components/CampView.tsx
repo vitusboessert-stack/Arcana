@@ -10,19 +10,11 @@ import { sceneUrl } from './sceneArt';
 import { displayBossName } from './RaidBossCard';
 
 const SCENES = {
-  'map-1': 'whispering-woods',
-  'map-2': 'the-last-sanctuary',
-  'map-3': 'silver-citadel',
-  'map-4': 'campaign-ashen-marches',
-  'map-5': 'moonlit-ruins',
-} as const;
-
-const GROUND = {
-  'map-1': '#262c24',
-  'map-2': '#777f9b',
-  'map-3': '#3f305a',
-  'map-4': '#51302c',
-  'map-5': '#303652',
+  'map-1': 'camp-eldoria',
+  'map-2': 'camp-frostfang',
+  'map-3': 'camp-aetherium',
+  'map-4': 'camp-ashen',
+  'map-5': 'camp-moonveil',
 } as const;
 
 const PANEL = 'rounded-2xl border border-white/10 bg-[#18171e] p-4';
@@ -136,40 +128,18 @@ function CampDay({ save, date, hour, onSeen, onDraft, onImport, onReflection, on
 
   return (
     <section className="space-y-4 pb-4" aria-label="Camp">
-      <div className="camp-hero relative overflow-hidden rounded-2xl bg-[#16131f]">
-        <div className={`camp-landscape camp-${dayPhase} camp-region-${region.mapId}`}>
-          <img src={sceneUrl(SCENES[region.mapId])} alt="" className="pixel-svg absolute inset-0 h-full w-full object-cover" />
-          <svg viewBox="0 0 180 65" preserveAspectRatio="xMidYMax meet" className="absolute inset-x-0 bottom-0 h-full w-full" shapeRendering="crispEdges" aria-hidden="true">
-            {region.mapId === 'map-1' && (
-              <g aria-hidden="true">
-                <path d="M138 57V27h5v-6h7v-4h14v4h7v6h6v30h-9V31h-5v-6h-12v6h-5v26z" fill="#222138" />
-                <path d="M139 32h6v-5h6v-5h13v-3h-14v4h-7v6h-4zM168 31h4v23h-4z" fill="#565172" />
-                <path d="M0 57V12H8v13h3v-6h4v-5h7v-4h8V7h9v4h-8v4h-8v5h-6v8h-4v17h-3v12z" fill="#322533" />
-                <path d="M8 51V30h3v-8h5v-6h8v-3h10v2h-9v4h-7v5h-4v7h-3v20z" fill="#906044" />
-                <path d="M0 6h12V4h11V2h16v3h15v3H43v4H31v3H17v4H5v-5H0zM173 7h7v12h-8v-5h-8v-3h-9V8h18z" fill="#242a3e" />
-                <path d="M21 19h1v7h-1zm14-5h1v7h-1z" fill="#9f7243" />
-                <path d="M19 26h5v6h-5zm14-5h5v7h-5z" fill="#b47546" />
-                <path d="M20 27h3v4h-3zm14-5h3v5h-3z" fill="#ffce80" />
-              </g>
-            )}
-            <path d="M0 58h30v-3h39v3h46v-3h35v3h30v7H0z" fill={GROUND[region.mapId]} />
-            {region.mapId === 'map-2' && (
-              <path d="M7 56h18v2H7zm29-2h18v2H36zm108 0h15v2h-15zM12 16h2v2h-2zm58-8h2v2h-2zm18 23h2v2h-2zm52-16h2v2h-2zm23 22h2v2h-2z" fill="#b9c9e8" />
-            )}
-            {region.mapId === 'map-4' && <path d="M9 33h2v2H9zm49-25h2v2h-2zm44 22h2v2h-2zm42-15h2v2h-2zm17 19h2v2h-2z" fill="#e58b50" />}
-
-            <path d="M9 55L39 13h8l30 42z" fill="#483345" />
-            <path d="M13 54L42 15l4 4 25 35z" fill="#b48158" />
-            <path d="M42 15l6 5 24 34H50z" fill="#e1ae71" />
-            <path d="M38 54l7-21 8 21z" fill="#392331" />
-            <path d="M8 56h69v2H8zm33-46h2v5h-2z" fill="#272030" />
-            <path d="M116 55h5v-2h10v2h5v3h-20z" fill="#6a4240" />
+      <div className="camp-hero">
+        <div className={`camp-landscape camp-${dayPhase}`}>
+          <img src={sceneUrl(SCENES[region.mapId])} alt="" className="pixel-svg block h-full w-full" />
+          <svg viewBox="0 0 240 144" className="camp-flames absolute inset-0 h-full w-full" shapeRendering="crispEdges" aria-hidden="true">
             <g className="camp-fire">
-              <path d="M124 38h3v5h3v4h3v6h-3v3h-9v-3h-3v-6h3v-4h3z" fill="#ec6d43" />
-              <path d="M125 44h3v5h2v5h-8v-4h3z" fill="#ffd47f" />
+              <path d="M157 109h-5v-2h-3v-6h2v-5h3v3h2v-7h2v-5h2v8h2v-3h2v7h2v-2h2v8h-2v3h-5v2h-4z" fill="#c95b45" />
+              <path d="M155 108v-2h-3v-5h3v-3h3v-4h2v6h3v-1h2v5h-2v4z" fill="#ff9b54" />
+              <path d="M157 108v-4h2v-4h2v4h2v4z" fill="#ffe2a0" />
+              <path d="M151 92h1v2h-1zm13-6h1v2h-1zm-7-6h1v2h-1z" fill="#ed9364" />
             </g>
           </svg>
-          <div className="absolute bottom-1 left-[44%] h-[72%] w-[28%] max-w-36">
+          <div className="camp-avatar absolute">
             <HeroAvatar avatar={save.avatar} className={save.className} equipped={save.equipped} costume={save.costume}
               costumeMode={save.costumeMode} activeCosmetics={save.activeCosmetics} activePet={pet} includeBackground={false}
               plainPortrait classNameWrapper="h-full w-full" />

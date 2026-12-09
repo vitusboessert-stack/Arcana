@@ -677,7 +677,7 @@ export default function App() {
 
       {/* Mobile Top Header (safe-area aware for notched/Dynamic Island devices) */}
       {tab !== 'realm' && (
-        <header className="sticky top-0 z-20 grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-white/[0.06] bg-[#0d0d0f]/92 px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-3.5 backdrop-blur-xl lg:hidden">
+        <header className={`sticky top-0 z-20 grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-3.5 lg:hidden ${tab === 'camp' ? 'bg-[#0d0d0f]' : 'border-b border-white/[0.06] bg-[#0d0d0f]/92 backdrop-blur-xl'}`}>
           <button
             type="button"
             onClick={() => setModal({ type: 'rank-detail' })}
