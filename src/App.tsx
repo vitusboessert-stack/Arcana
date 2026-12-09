@@ -187,7 +187,7 @@ export default function App() {
     }
   });
   const [toast, setToast] = useState<string>('');
-  const [completedTask, setCompletedTask] = useState<string | null>(null);
+  const [completedTask, setCompletedTask] = useState<{ key: string; xp: number; gold: number } | null>(null);
   const [undoSnapshot, setUndoSnapshot] = useState<HeroSave | null>(null);
   const [focusNowMs, setFocusNowMs] = useState(() => Date.now());
   const [lastFocusResult, setLastFocusResult] = useState<FocusClaimResult | null>(null);
@@ -199,7 +199,7 @@ export default function App() {
 
   const atmos = useAtmosphere(save?.atmosphereMode || 'auto');
 
-  const notify = (msg: string, undoTarget: HeroSave | null = null, task: string | null = null) => {
+  const notify = (msg: string, undoTarget: HeroSave | null = null, task: typeof completedTask = null) => {
     setToast(msg);
     setCompletedTask(task);
     setUndoSnapshot(undoTarget);
@@ -532,7 +532,7 @@ export default function App() {
         .join(' · ');
       notify(
         `${res.leveledUp ? 'Level Up! ' : ''}+${res.xp} XP · +${res.gold} Gold${extras ? ` (${extras})` : ''}`,
-        snapshot, `habit:${habitId}`
+        snapshot, { key: `habit:${habitId}`, xp: res.xp, gold: res.gold }
       );
     }
   };
@@ -559,7 +559,7 @@ export default function App() {
         .join(' · ');
       notify(
         `${res.leveledUp ? 'Level Up! ' : ''}+${res.xp} XP · +${res.gold} Gold${extras ? ` (${extras})` : ''}`,
-        snapshot, `todo:${todoId}`
+        snapshot, { key: `todo:${todoId}`, xp: res.xp, gold: res.gold }
       );
     }
   };
@@ -1028,7 +1028,7 @@ export default function App() {
                                   >
                                     {q.done ? (
                                       <>
-                                        <Check className={`h-3 w-3 stroke-[3] ${completedTask === `${q.refType}:${q.refId}` ? 'animate-check-pop' : ''}`} />
+                                        <Check className={`h-3 w-3 stroke-[3] ${completedTask?.key === `${q.refType}:${q.refId}` ? 'animate-check-pop' : ''}`} />
                                         {t.dailyBoardSealed}
                                       </>
                                     ) : (
@@ -1388,7 +1388,7 @@ export default function App() {
                                               : 'border-white/[0.16] bg-white/[0.08] text-transparent hover:border-white/35 hover:bg-white/[0.14]'
                                           }`}
                                         >
-                                          {done && <Check className={`h-3.5 w-3.5 stroke-[3] ${completedTask === `habit:${h.id}` ? 'animate-check-pop' : ''}`} />}
+                                          {done && <Check className={`h-3.5 w-3.5 stroke-[3] ${completedTask?.key === `habit:${h.id}` ? 'animate-check-pop' : ''}`} />}
                                         </span>
                                       ) : (
                                         <span
@@ -1787,7 +1787,7 @@ export default function App() {
                                             : 'border-white/[0.16] bg-white/[0.08] text-transparent hover:border-white/35 hover:bg-white/[0.14]'
                                         }`}
                                       >
-                                        {todo.done && <Check className={`h-3.5 w-3.5 stroke-[3] ${completedTask === `todo:${todo.id}` ? 'animate-check-pop' : ''}`} />}
+                                        {todo.done && <Check className={`h-3.5 w-3.5 stroke-[3] ${completedTask?.key === `todo:${todo.id}` ? 'animate-check-pop' : ''}`} />}
                                       </span>
                                     </button>
 
@@ -2449,7 +2449,7 @@ export default function App() {
         onUndo={undoSnapshot ? handleUndo : undefined}
         undoLabel={t.undo}
         xpProgress={completedTask && undoSnapshot ? {
-          key: completedTask,
+          ...completedTask,
           before: save.level === undoSnapshot.level ? undoSnapshot.xp : 0,
           after: save.xp,
           max: xpNeeded(save.level),
@@ -2594,7 +2594,7 @@ function ToastBanner({
   lang?: 'en' | 'de';
   onUndo?: () => void;
   undoLabel?: string;
-  xpProgress?: { key: string; before: number; after: number; max: number };
+  xpProgress?: { key: string; before: number; after: number; max: number; xp: number; gold: number };
 }) {
   if (!message) return null;
   return (
@@ -2603,23 +2603,31 @@ function ToastBanner({
       aria-live="polite"
       className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+0.75rem)] z-[70] flex justify-center px-3"
     >
-      <div className="flex w-full max-w-md items-center gap-3 rounded-2xl border border-white/[0.1] bg-[#18181b]/95 px-3.5 py-2.5 shadow-2xl backdrop-blur-xl">
-        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#30d158]/30 bg-[#183322]">
-          <span className="grid h-5 w-5 place-items-center rounded-full bg-white text-[#153620]">
+      <div className={`flex w-full max-w-md items-center gap-3 rounded-2xl border px-3.5 py-2.5 shadow-2xl backdrop-blur-xl ${xpProgress ? 'border-white/15 bg-[#151517]/95' : 'border-white/10 bg-[#18181b]/95'}`}>
+        <div className={`grid shrink-0 place-items-center rounded-xl bg-[#183322] ${xpProgress ? 'h-11 w-11 sm:h-12 sm:w-12' : 'h-9 w-9 border border-[#30d158]/30'}`}>
+          <span className={`grid place-items-center rounded-full bg-white text-[#153620] ${xpProgress ? 'h-6 w-6' : 'h-5 w-5'}`}>
             <Check className="h-3 w-3 stroke-[3]" />
           </span>
         </div>
+        {xpProgress && <span aria-hidden="true" className="h-9 w-px shrink-0 bg-white/10" />}
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[13px] font-bold text-[#f5f5f7]">
+          <div className={xpProgress ? 'sr-only' : 'truncate text-[13px] font-bold text-[#f5f5f7]'}>
             <FormattedRewardText text={message} iconClassName="h-3.5 w-3.5" />
           </div>
+          {xpProgress && (
+            <div aria-hidden="true" className="font-mono-num flex items-center gap-1.5 whitespace-nowrap text-sm font-bold text-[#f5f5f7] sm:text-base">
+              <RewardValue kind="xp" value={`+${xpProgress.xp}`} />
+              <span className="text-white/70">·</span>
+              <RewardValue kind="gold" value={`+${xpProgress.gold}`} />
+            </div>
+          )}
           {xpProgress && (
             <div className="mt-1.5 flex items-center gap-2 text-[10px] font-semibold text-[#f0c05e]">
               <span aria-hidden="true">XP</span>
               <div role="meter" aria-label="XP" aria-valuemin={0} aria-valuemax={xpProgress.max}
                 aria-valuenow={Math.min(xpProgress.after, xpProgress.max)}
-                className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-[#362c20]">
-                <div key={xpProgress.key} className="completion-xp-fill h-full rounded-full bg-[#edbc58]"
+                className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-[#3e332a]">
+                <div key={xpProgress.key} className="completion-xp-fill h-full rounded-full bg-[#ffd065]"
                   style={{
                     '--progress-from': `${Math.min(100, 100 * xpProgress.before / xpProgress.max)}%`,
                     width: `${Math.min(100, 100 * xpProgress.after / xpProgress.max)}%`,
@@ -2637,10 +2645,11 @@ function ToastBanner({
           <button
             type="button"
             onClick={onUndo}
-            className="pointer-events-auto inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-full border border-white/[0.1] bg-[#242429] px-3 py-1 text-[11px] font-semibold text-[#f5f5f7] transition-colors hover:bg-[#303036]"
+            aria-label={undoLabel}
+            className={`pointer-events-auto inline-flex shrink-0 items-center justify-center gap-1 rounded-full bg-[#242429] text-[#f5f5f7] transition-colors hover:bg-[#303036] ${xpProgress ? 'h-11 w-12 sm:w-14' : 'min-h-8 border border-white/10 px-3 py-1 text-[11px] font-semibold'}`}
           >
-            <RotateCcw className="h-3 w-3" />
-            {undoLabel}
+            <RotateCcw aria-hidden="true" className={xpProgress ? "h-5 w-5" : "h-3 w-3"} />
+            {!xpProgress && undoLabel}
           </button>
         )}
       </div>

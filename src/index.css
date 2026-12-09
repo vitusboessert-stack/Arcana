@@ -886,3 +886,39 @@ body:has(.welcome-scene) {
   68% { opacity: .8; }
   100% { opacity: 0; transform: translate(var(--spark-x), var(--spark-y)); }
 }
+
+.onboarding-shell {
+  padding-top: calc(env(safe-area-inset-top) + .875rem);
+}
+.onboarding-mark {
+  background: url('./assets/scenes/welcome-mark.png') center / contain no-repeat;
+  image-rendering: pixelated;
+}
+.onboarding-footer {
+  padding-block: .625rem calc(env(safe-area-inset-bottom) + .625rem);
+  border-top: 1px solid #ffffff12;
+  background: var(--bg-canvas);
+}
+.onboarding-class-card {
+  aspect-ratio: 1.54;
+  background: #191523;
+  border-color: color-mix(in srgb, var(--onboarding-class-color) 57%, #21192c);
+}
+.onboarding-class-card:hover,
+.onboarding-class-card[aria-pressed='true'] {
+  border-color: var(--onboarding-class-color);
+}
+.onboarding-class-card > .onboarding-class-scene {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  width: 55%;
+  mask-image: linear-gradient(90deg, transparent, black 35%);
+}
+.onboarding-class-scene svg {
+  mask-image: linear-gradient(0deg, transparent, black 14%);
+}
+.onboarding-class-seal {
+  background: #15121e;
+  border-color: color-mix(in srgb, var(--onboarding-class-color) 70%, #21192c);
+}

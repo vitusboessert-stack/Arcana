@@ -1,5 +1,6 @@
 import { ClassSeal } from './ClassSeal';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
+import { Check, ChevronRight } from 'lucide-react';
 import {
   AVATAR_DEFAULT,
   CLASS_COLORS,
@@ -47,24 +48,35 @@ export function OnboardingFlow({
   const [typedText, setTypedText] = useState('');
   const [dialogDone, setDialogDone] = useState(false);
 
-  useEffect(() => {
-    if (mode !== 'onboarding') return;
+  function goToStep(next: number) {
     setTypedText('');
     setDialogDone(false);
+    setStep(next);
+  }
+
+  useEffect(() => {
+    if (mode === 'onboarding') window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [mode, step]);
+
+  useEffect(() => {
+    if (mode !== 'onboarding' || dialogDone) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setTypedText(DIALOGUES[step]);
+      setDialogDone(true);
+      return;
+    }
     const words = DIALOGUES[step].split(' ');
-    let idx = 0;
+    let count = 0;
     const timer = window.setInterval(() => {
-      if (idx < words.length) {
-        const nextWord = words[idx];
-        setTypedText((prev) => (prev ? `${prev} ${nextWord}` : nextWord));
-        idx++;
-      } else {
+      count++;
+      setTypedText(words.slice(0, count).join(' '));
+      if (count === words.length) {
         window.clearInterval(timer);
         setDialogDone(true);
       }
     }, 60);
     return () => window.clearInterval(timer);
-  }, [mode, step]);
+  }, [mode, step, dialogDone]);
 
   if (mode === 'start') {
     return (
@@ -107,7 +119,7 @@ export function OnboardingFlow({
             <button
               type="button"
               onClick={() => {
-                setStep(0);
+                goToStep(0);
                 onStartNew();
               }}
               className="min-h-[48px] rounded-xl bg-[#9b7bf0] px-8 py-3 text-sm font-bold text-[#14111c] transition-colors hover:bg-[#b094f7] whitespace-nowrap"
@@ -125,207 +137,98 @@ export function OnboardingFlow({
   }
 
   const canProceed = dialogDone && (step !== 0 || heroName.trim().length > 0);
+  const dialogue = (
+    <div className="flex items-start gap-3 rounded-2xl border border-[#64533e] bg-[#231e19] p-3.5 sm:p-4">
+      <MerlinAvatar speaking={!dialogDone} includeBackground={false}
+        classNameWrapper="h-16 w-12 shrink-0" />
+      <div className="min-w-0 flex-1">
+        <p className="text-xs font-bold tracking-wide text-[#e8b84b]">Merlin · Keeper of Arcana</p>
+        <p className="mt-1 grid text-sm leading-relaxed text-[#fff7e7]">
+          {!dialogDone && <span aria-hidden="true" className="invisible col-start-1 row-start-1">{DIALOGUES[step]}</span>}
+          <span className="col-start-1 row-start-1">{typedText}</span>
+        </p>
+        {!dialogDone && (
+          <button type="button" className="mt-1 min-h-8 text-xs font-semibold text-[#d6c29d] underline-offset-4 hover:underline"
+            onClick={() => {
+              setTypedText(DIALOGUES[step]);
+              setDialogDone(true);
+            }}>
+            Skip dialogue
+          </button>
+        )}
+      </div>
+    </div>
+  );
 
   return (
-    <div className="mx-auto min-h-dvh max-w-5xl px-4 py-8 sm:px-6">
-      <header className="mb-6 flex items-center justify-between border-b border-[#2e2d38] pb-4">
-        <span className="text-lg font-bold tracking-[0.18em] text-[#f4f4f8]">ARCANA</span>
-        <span className="text-xs font-bold text-[#a2a2b3]">
-          Chapter {step + 1} of 3 · Character Creation
-        </span>
+    <div className="onboarding-shell mx-auto flex min-h-dvh max-w-3xl flex-col px-4 sm:px-6">
+      <header className="mb-4 flex min-w-0 items-center justify-between gap-4 border-b border-[#2e2d38] pb-3">
+        <span className="onboarding-mark h-9 w-10 shrink-0" role="img" aria-label="Arcana" />
+        <p className="min-w-0 text-right text-xs font-semibold text-[#b8b4c6]">
+          Chapter {step + 1} of 3 <span className="block text-[#9691a4] sm:inline">Character Creation</span>
+        </p>
       </header>
 
-      {step !== 1 && (
-        <div className="mx-auto mb-8 grid max-w-3xl grid-cols-1 items-end gap-5 sm:grid-cols-[160px_1fr]">
-          <MerlinAvatar
-            speaking={!dialogDone}
-            classNameWrapper="mx-auto aspect-[3/4] w-36 rounded-2xl border border-[#4a4563] shadow-xl sm:mx-0"
-          />
-          <div className="flex min-h-[164px] flex-col justify-between rounded-2xl border border-[#6e5d46] bg-[#2a231c] p-5 shadow-xl">
-            <div>
-              <p className="text-xs font-bold tracking-wider text-[#e8b84b]">
-                Merlin · Keeper of Arcana
-              </p>
-              <p className="mt-2.5 text-base leading-relaxed text-[#fff7e7]">{typedText}</p>
-            </div>
-            <div className="mt-4 flex items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setTypedText(DIALOGUES[step]);
-                  setDialogDone(true);
-                }}
-                className={`text-xs font-bold text-[#d6c29d] underline-offset-4 hover:underline ${
-                  dialogDone ? 'invisible' : ''
-                }`}
-              >
-                Skip dialogue
-              </button>
-              <button
-                type="button"
-                disabled={!canProceed}
-                onClick={() => {
-                  if (step < 2) {
-                    setStep(step + 1);
-                  } else {
-                    onComplete(heroName.trim() || 'Adventurer', avatar, selectedClass);
-                  }
-                }}
-                className="min-h-[42px] rounded-xl bg-[#9b7bf0] px-5 py-2 text-sm font-bold text-[#14111c] transition-colors hover:bg-[#b094f7] disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap"
-              >
-                {step === 2 ? 'Enter the Realm' : 'Continue'} ›
-              </button>
+      <div key={step} className="section-enter flex-1">
+        {step === 0 && (
+          <div className="mx-auto max-w-xl space-y-4">
+            {dialogue}
+            <div className="rounded-2xl border border-[#343340] bg-[#222229] p-4">
+              <label htmlFor="hero-name-input" className="block text-sm font-bold text-[#f4f4f8]">Your Hero Name</label>
+              <input id="hero-name-input" type="text" maxLength={24} value={heroName}
+                onChange={(event) => setHeroName(event.target.value)} placeholder="Write your adventurer name" autoComplete="off"
+                className="mt-2 min-h-[46px] w-full rounded-xl border border-[#3d3c4c] bg-[#18181c] px-4 text-base text-[#f4f4f8] placeholder:text-[#767687] focus:border-[#9b7bf0] focus:outline-none" />
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {step === 0 && (
-        <div className="mx-auto max-w-xl rounded-2xl border border-[#343340] bg-[#222229] p-6">
-          <label htmlFor="hero-name-input" className="block text-sm font-bold text-[#f4f4f8]">
-            Your Hero Name
-          </label>
-          <input
-            id="hero-name-input"
-            type="text"
-            maxLength={24}
-            value={heroName}
-            onChange={(e) => setHeroName(e.target.value)}
-            placeholder="Write your adventurer name"
-            autoComplete="off"
-            className="mt-2.5 min-h-[46px] w-full rounded-xl border border-[#3d3c4c] bg-[#18181c] px-4 py-2.5 text-base text-[#f4f4f8] placeholder:text-[#767687] focus:border-[#9b7bf0] focus:outline-none"
-          />
-          <p className="mt-2.5 text-xs text-[#a2a2b3]">
-            Enter a name to unlock the next chapter. You can revisit Merlin anytime from Settings.
-          </p>
-        </div>
-      )}
+        {step === 1 && <AvatarWorkshop avatar={avatar} className={selectedClass} onChange={setAvatar} merlinSection={dialogue} />}
 
-      {step === 1 && (
-        <AvatarWorkshop
-          avatar={avatar}
-          className={selectedClass}
-          onChange={setAvatar}
-          merlinSection={
-            <div className="relative rounded-2xl border border-[#3a3548] bg-[#1b1922] p-4 shadow-xl">
-              <div className="mb-2 flex items-center justify-between gap-3">
-                <span className="inline-flex items-center gap-1.5 rounded bg-[#c96f0e] px-2.5 py-0.5 text-[11px] font-extrabold text-white">
-                  <span className="text-[#fde047]">◆</span>
-                  Merlin
-                  <span className="text-[#fde047]">◆</span>
-                </span>
-                <MerlinAvatar
-                  speaking={!dialogDone}
-                  includeBackground={false}
-                  classNameWrapper="-mt-8 h-12 w-10 shrink-0"
-                />
-              </div>
-              <p className="text-sm leading-relaxed text-[#ece9f5]">{typedText}</p>
-              <div className="mt-3 flex items-center justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTypedText(DIALOGUES[step]);
-                    setDialogDone(true);
-                  }}
-                  className={`text-xs font-bold text-[#b8abdb] underline-offset-4 hover:underline ${
-                    dialogDone ? 'invisible' : ''
-                  }`}
-                >
-                  Skip dialogue
-                </button>
-                <button
-                  type="button"
-                  disabled={!canProceed}
-                  onClick={() => setStep(2)}
-                  className="min-h-[38px] rounded-xl bg-[#9b7bf0] px-4 py-1.5 text-xs font-bold text-[#14111c] transition-colors hover:bg-[#b094f7] disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap"
-                >
-                  Continue ›
-                </button>
-              </div>
+        {step === 2 && (
+          <div className="space-y-4">
+            {dialogue}
+            <h2 className="text-xl font-bold text-[#f4f4f8]">Choose Your Combat Class</h2>
+            <div className="grid gap-3 md:grid-cols-2" role="group" aria-label="Combat classes">
+              {CLASSES.map((c) => {
+                const active = selectedClass === c;
+                return (
+                  <button key={c} type="button" onClick={() => setSelectedClass(c)} aria-pressed={active}
+                    style={{ '--onboarding-class-color': CLASS_COLORS[c] } as CSSProperties}
+                    className="onboarding-class-card relative isolate flex min-h-48 min-w-0 flex-col items-start overflow-hidden rounded-2xl border p-3.5 text-left sm:p-4">
+                    <HeroAvatar avatar={{ ...avatar, bg: 0 }} className={c} showClassPreview
+                      classNameWrapper="onboarding-class-scene" />
+                    <span className="onboarding-class-seal grid h-9 w-9 place-items-center rounded-lg border">
+                      <ClassSeal className={c} />
+                    </span>
+                    <span className="mt-2 text-lg font-bold text-white">{c}</span>
+                    <span className="mt-1 max-w-[53%] text-xs leading-snug text-[#c7c3d4]">{CLASS_DESCRIPTIONS[c]}</span>
+                    <span className={`mt-3 inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-xs font-bold ${active ? 'bg-[#353045] text-white' : 'bg-[#f0edf4] text-[#191620]'}`}>
+                      {active ? 'Selected Path' : 'Choose Class'}
+                      {active ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-          }
-        />
-      )}
-
-      {step === 2 && (
-        <div>
-          <div className="mb-5 text-center">
-            <h2 className="text-2xl font-bold text-[#f4f4f8]">Choose Your Combat Class</h2>
-            <p className="mt-1 text-sm text-[#a2a2b3]">
-              These previews show class armor; your customized hair, face, and unlocked gear always remain yours.
-            </p>
           </div>
+        )}
+      </div>
 
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
-            {CLASSES.map((c) => {
-              const active = selectedClass === c;
-              return (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setSelectedClass(c)}
-                  style={{ borderColor: active ? CLASS_COLORS[c] : undefined }}
-                  className={`flex flex-col items-center rounded-2xl border p-4 text-center transition-all ${
-                    active
-                      ? 'bg-[#2b2838] ring-1 ring-inset'
-                      : 'border-[#343340] bg-[#222229] hover:bg-[#2a2933]'
-                  }`}
-                >
-                  <span
-                    className="grid h-11 w-11 place-items-center rounded-xl border text-2xl"
-                    style={{
-                      color: CLASS_COLORS[c],
-                      borderColor: `${CLASS_COLORS[c]}66`,
-                    }}
-                  >
-                    <ClassSeal className={c} />
-                  </span>
-                  <span className="mt-2.5 text-base font-bold" style={{ color: CLASS_COLORS[c] }}>
-                    {c}
-                  </span>
-                  <p className="mt-1.5 min-h-[48px] text-xs leading-relaxed text-[#a2a2b3]">
-                    {CLASS_DESCRIPTIONS[c]}
-                  </p>
-                  <HeroAvatar
-                    avatar={avatar}
-                    className={c}
-                    showClassPreview
-                    classNameWrapper="mt-3 aspect-[3/4] w-28 rounded-xl border border-[#3a3947]"
-                  />
-                  <span className="mt-3 text-xs font-bold text-[#e0def0]">
-                    {active ? 'Selected Path' : 'Choose Class'}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      <div className="mt-8 flex items-center justify-between">
-        <button
-          type="button"
-          onClick={() => {
-            if (step > 0) setStep(step - 1);
-            else onBackToStart();
-          }}
-          className="min-h-[42px] rounded-xl px-4 py-2 text-sm font-bold text-[#a2a2b3] hover:bg-[#222229] hover:text-[#f4f4f8]"
-        >
+      <footer className="onboarding-footer sticky bottom-0 z-10 mt-4 flex items-center justify-between gap-2">
+        <button type="button"
+          onClick={() => step === 0 ? onBackToStart() : goToStep(step - 1)}
+          className="min-h-11 rounded-xl px-2 text-sm font-bold text-[#b8b4c6] hover:text-white">
           ← Back
         </button>
-
-        <div className="flex items-center gap-2">
-          {[0, 1, 2].map((n) => (
-            <span
-              key={n}
-              className={`h-2 w-2 rounded-full transition-colors ${
-                n === step ? 'bg-[#9b7bf0]' : 'bg-[#3d3c4c]'
-              }`}
-            />
-          ))}
+        <div className="flex items-center gap-1.5" aria-hidden="true">
+          {[0, 1, 2].map((n) => <span key={n} className={`h-1.5 w-1.5 rounded-full ${n === step ? 'bg-[#9b7bf0]' : 'bg-[#3d3c4c]'}`} />)}
         </div>
-      </div>
+        <button type="button" disabled={!canProceed}
+          onClick={() => step < 2 ? goToStep(step + 1) : onComplete(heroName.trim() || 'Adventurer', avatar, selectedClass)}
+          className="min-h-11 rounded-xl bg-[#9b7bf0] px-3 text-sm font-bold whitespace-nowrap text-[#14111c] hover:bg-[#b094f7] disabled:opacity-40 sm:px-5">
+          {step === 2 ? 'Enter the Realm' : 'Continue'} ›
+        </button>
+      </footer>
     </div>
   );
 }

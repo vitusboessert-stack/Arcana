@@ -735,13 +735,20 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
     g.poly([[16, 34], [33, 34], [36, 55], [13, 55]], '#8f2940');
     g.line(17, 35, 15, 53, '#c74c66', 1);
     g.box(18, 34, 13, 2, '#ebd074');
-  } else if (backId === 'nightcloak' || (opts.showClassPreview && opts.className === 'Rogue')) {
+  } else if (opts.showClassPreview && opts.className === 'Rogue') {
+    g.poly([[17, 33], [31, 33], [37, 55], [32, 57], [25, 52], [16, 57], [12, 55]], '#3f253b');
+    g.line(16, 39, 13, 54, '#8c3d56');
+    g.line(32, 39, 35, 54, '#8c3d56');
+  } else if (backId === 'nightcloak') {
     g.poly([[17, 34], [32, 34], [36, 54], [28, 56], [14, 53]], '#2e2542');
     g.line(17, 35, 15, 52, '#5c4b85', 1);
     g.box(18, 34, 13, 2, '#c9a659');
   } else if (opts.showClassPreview && opts.className === 'Knight') {
-    g.poly([[16, 34], [32, 34], [35, 54], [15, 54]], '#823244');
-    g.line(17, 35, 16, 53, '#b84b60', 1);
+    g.poly([[16, 33], [32, 33], [36, 55], [14, 55]], '#24446d');
+    g.line(17, 35, 15, 54, '#4d79a4');
+  } else if (opts.showClassPreview && opts.className === 'Healer') {
+    g.poly([[16, 32], [32, 32], [36, 56], [14, 56]], '#235244');
+    g.line(17, 35, 15, 55, '#4d9577');
   } else if (opts.showClassPreview && opts.className === 'Mage') {
     g.poly([[16, 34], [32, 34], [36, 55], [14, 55]], '#46367d');
     g.line(17, 35, 15, 54, '#755cc4', 1);
@@ -778,10 +785,18 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
   // 5. Torso & Detailed Armor / Clothing
   if (opts.showClassPreview) {
     if (opts.className === 'Knight') {
+      for (const x of [19, 25]) {
+        g.box(x, 46, 5, 10, '#596779');
+        g.box(x, 47, 4, 3, '#aebccc');
+        g.box(x + 1, 51, 2, 4, '#93a4b8');
+        g.box(x, 55, 5, 2, '#8192a5');
+      }
       g.box(18, 34, 14, 12, '#8b99ab');
       g.box(19, 35, 5, 9, '#ccd7e3');
       g.box(27, 35, 4, 9, '#657285');
-      g.box(22, 36, 5, 5, '#dec273');
+      g.poly([[22, 36], [28, 36], [27, 40], [25, 42], [22, 39]], '#dec273');
+      g.box(17, 34, 4, 3, '#c6d3e2');
+      g.box(29, 34, 4, 3, '#a2b3c7');
       g.box(18, 44, 14, 2, '#4d3a2c');
       g.box(24, 44, 3, 2, '#f0ce73');
     } else if (opts.className === 'Mage') {
@@ -796,13 +811,25 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
       g.box(27, 35, 4, 11, '#98c4ab');
       g.box(23, 37, 4, 6, '#58a882');
       g.box(21, 39, 8, 2, '#58a882');
-      g.box(18, 44, 14, 2, '#d4af63');
+      g.poly([[19, 45], [31, 45], [33, 56], [17, 56]], '#dfdfca');
+      g.box(23, 46, 2, 10, '#60a885');
+      g.box(18, 55, 14, 1, '#d4af63');
+      g.box(18, 44, 14, 2, '#73543d');
+      g.box(23, 44, 3, 2, '#d4af63');
+      g.box(28, 44, 4, 5, '#9b724e');
     } else if (opts.className === 'Rogue') {
       g.box(18, 34, 14, 12, '#353a47');
       g.box(19, 35, 4, 10, '#51586b');
       g.box(27, 35, 4, 10, '#222630');
       g.line(19, 34, 29, 44, '#7d3448', 2);
-      g.box(18, 44, 14, 2, '#1f222b');
+      g.box(18, 44, 14, 2, '#584638');
+      g.box(24, 44, 3, 2, '#c89552');
+      g.box(28, 45, 4, 4, '#745a43');
+      for (const x of [19, 25]) {
+        g.box(x, 47, 5, 10, '#272835');
+        g.box(x + 1, 48, 3, 4, '#454958');
+        g.box(x, 54, 4, 1, '#565669');
+      }
     } else {
       g.box(18, 34, 14, 12, '#527347');
       g.box(19, 35, 4, 10, '#749c64');
@@ -1009,10 +1036,17 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
 
   if (opts.showClassPreview) {
     if (opts.className === 'Knight') {
-      g.box(16, 13, 18, 6, '#93a2b5');
-      g.box(18, 14, 7, 3, '#d4e0ed');
-      g.box(17, 18, 16, 2, '#4c5769');
-      g.box(23, 11, 4, 3, '#c9495e');
+      // Steel cheek guards frame the face while leaving the eyes visible.
+      g.poly([[15, 17], [19, 17], [19, 26], [22, 29], [29, 29], [31, 26], [31, 17], [34, 17], [34, 28], [30, 32], [19, 31], [15, 27]], '#697889');
+      g.line(16, 21, 16, 26, '#aebccc');
+      g.line(19, 30, 27, 30, '#93a4b8');
+      g.poly([[16, 19], [17, 15], [21, 12], [27, 12], [31, 15], [32, 19]], '#b6c3d0');
+      g.line(18, 17, 23, 13, '#edf2f7');
+      g.box(20, 18, 11, 2, '#485566');
+      g.box(24, 16, 1, 4, '#738499');
+      g.box(27, 16, 1, 4, '#738499');
+      g.poly([[21, 11], [22, 7], [26, 5], [30, 6], [33, 9], [32, 13], [28, 10]], '#973d51');
+      g.line(23, 8, 29, 7, '#cd6873');
     } else if (opts.className === 'Mage') {
       // Sculpted crooked wizard hat with curved wide brim & star emblem
       g.poly([[16, 15], [19, 8], [23, 3], [27, 2], [29, 4], [27, 7], [32, 15]], '#5d439c');
@@ -1032,12 +1066,17 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
       g.set(22, 11, '#ffe885');
       g.set(22, 10, '#ffffff');
     } else if (opts.className === 'Healer') {
-      g.box(18, 13, 14, 2, '#ebd078');
-      g.box(23, 11, 4, 2, '#7ce0b2');
+      g.poly([[14, 27], [13, 20], [15, 13], [21, 8], [28, 8], [33, 13], [35, 20], [35, 29], [31, 33], [32, 18], [28, 13], [22, 13], [18, 19], [18, 30]], '#edebd6');
+      g.line(17, 23, 18, 16, '#6d9d80');
+      g.line(18, 16, 23, 12, '#6d9d80');
+      g.line(24, 12, 29, 13, '#d5b36c');
+      g.line(32, 17, 33, 28, '#569779');
     } else if (opts.className === 'Rogue') {
-      g.box(16, 13, 18, 7, '#343947');
-      g.box(18, 14, 6, 3, '#52596e');
-      g.box(18, 26, 14, 6, '#272b36');
+      g.poly([[14, 27], [13, 19], [16, 13], [22, 9], [28, 9], [33, 13], [35, 20], [35, 29], [31, 34], [31, 18], [27, 14], [22, 15], [18, 20], [18, 31]], '#363847');
+      g.line(16, 17, 22, 11, '#575869');
+      g.line(29, 12, 33, 19, '#49495a');
+      g.box(18, 26, 14, 6, '#242632');
+      g.poly([[17, 32], [32, 32], [29, 36], [25, 37]], '#7d3448');
     } else {
       // Swept Ranger cap with dipped curved brim & feather
       g.poly([[16, 16], [19, 11], [23, 8], [28, 9], [33, 16]], '#4f7045');
@@ -1236,9 +1275,9 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
   if (!opts.hideWeapon) {
     if (opts.showClassPreview) {
       const previewWeapon: Record<ClassName, string> = {
-        Knight: 'moonblade',
+        Knight: 'training-sword',
         Mage: 'runestaff',
-        Healer: 'runestaff',
+        Healer: 'acolyte-scepter',
         Rogue: 'shadowdagger',
         Bowman: 'huntingbow',
       };
