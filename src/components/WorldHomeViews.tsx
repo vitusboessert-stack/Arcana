@@ -7,7 +7,6 @@ import {
   ChevronRight,
   Crown,
   Eye,
-  Flame,
   Lock,
   Sparkles,
   Swords,
@@ -1103,11 +1102,17 @@ export function WorldMapSection({
                 <span className="map-boss-art">
                   <BossSprite portrait art={stage.art} wins={index} className="map-boss-portrait" />
                 </span>
-                {(current || defeated) && (
-                  <span className="map-boss-badge" aria-hidden="true">
-                    {defeated ? <Trophy className="h-3.5 w-3.5 text-[#e8b84b]" /> : <Flame className="h-3.5 w-3.5 fill-current" />}
-                  </span>
-                )}
+                <span className={`map-boss-badge ${current ? 'map-boss-badge-current' : ''}`} aria-hidden="true">
+                  {defeated ? <Trophy className="h-3.5 w-3.5 text-[#e8b84b]" /> : (
+                    <svg viewBox="0 0 16 16" shapeRendering="crispEdges">
+                      <path fill="currentColor" fillRule="evenodd" d={current
+                        ? 'M8 1h2v3h2v3h2v5h-2v2H5v-2H3V8h2V5h2V3h1zm0 7v2H7v2h4v-2h-1V8z'
+                        : index === 1
+                          ? 'M7 1h2v3h2V2h2v2h-1v2h3v3h-3v2h1v3h-2v-2H9v3H7v-3H5v2H3v-3h1V9H1V6h3V4H3V2h2v2h2zm-1 5v4h4V6z'
+                          : 'M11 2h2v2H8v1H5v2H4v4h2v1h5v-1h1V8H9v1h2v2H8V9H6V7h2V6h5v1h1v5h-2v2H5v-1H3v-2H2V6h2V4h3V3h4z'} />
+                    </svg>
+                  )}
+                </span>
                 <span className="map-boss-copy">
                   <span className="map-boss-number">Boss {index + 1}</span>
                   <span className="map-boss-name">{bossName}</span>

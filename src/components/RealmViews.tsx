@@ -1905,11 +1905,11 @@ function AmbientPlayerCard({
 }
 
 const DAILY_CHALLENGE_EMBLEMS: Record<string, string> = {
-  'dc-habit-3': 'M9 5h2v2H9zM5 8h2v2H5zm8 0h2v2h-2zM8 9h4v1h1v3H7v-3h1zm-4 5h12v2H4z',
+  'dc-habit-3': 'M5 8h2v3h2V8h1V6h1v2h1v3h2V8h2v7H5z',
   'dc-habit-5': 'M11 4v5h5v2h-2v2h-2v2h-2v2H8v-6H5V9h2V7h2V5h2z',
-  'dc-priority-a': 'M13 4h3v3h-1v2h-2v2h-2v2H9v2H7v2H5v-2h1v-1H4v-2h2v-1h2l5-5z',
+  'dc-priority-a': 'M5 5h2v1h1v1h1v1h1v2H8V9H7V8H6V7H5zM14 5h2v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h1v1H9l-2 2H5v-2l2-2v-2h1v1h1v-1h1V9h1V8h1V7h1V6h1zM13 11h1v1h1v1h-1v1h1v1h1v1h-2l-2-2h-1v-1h1v-1h1z',
   'dc-todo-2': 'M6 4h8v2h2v8h-2v2H5v-2h1zm2 6v2h2v2h2v-2h2V9h-2v2h-2v-1z',
-  'dc-todo-4': 'M5 5h10v2h1v9H5zm2 2v2h7V7zm0 4v1h7v-1zm0 3v1h5v-1z',
+  'dc-todo-4': 'M6 5h8v1h1v10H5V6h1zm1 3v1h1v1h1V9h1V8h1V7h-1v1H9v1H8V8zm4 1v1h3V9zm-4 3v1h1v1h1v-1h1v-1h1v-1h-1v1H9v1H8v-1zm4 1v1h3v-1z',
   'dc-boss-40': 'M5 6h2v2h2V6h2v2h2V6h2v4h-1v5H6v-5H5zm4 5v4h2v-4z',
   'dc-boss-75': 'M6 4h2v3h4V5h3v2h-1v2h2v4h-4v3H7v-2H5v-4h1zm4 5v2h2V9z',
   'dc-clean-1': 'M10 4h2v4h2v2h1v4h-2v2H7v-2H5v-4h2V8h2zm0 6v3H8v2h4v-4z',
@@ -1922,18 +1922,18 @@ function DailyChallengeBadge({ id, color, name, completed }: {
 }) {
   const emblem = DAILY_CHALLENGE_EMBLEMS[id];
   return (
-    <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl border bg-[#111114] p-1.5"
-      style={{ color, borderColor: completed ? `${color}66` : 'rgba(255,255,255,0.08)' }}>
-      <svg viewBox="0 0 24 24" shapeRendering="crispEdges" role="img" aria-label={name} className="h-12 w-12">
-        <path d="M7 2h10v2h3v3h2v10h-2v3h-3v2H7v-2H4v-3H2V7h2V4h3z" fill="#17101d" />
-        <path d="M7 3h10v2h2v2h2v10h-2v2h-2v2H7v-2H5v-2H3V7h2V5h2z" fill="currentColor" opacity=".8" />
-        <path d="M8 5h8v2h2v2h1v6h-1v2h-2v2H8v-2H6v-2H5V9h1V7h2z" fill="#252036" />
-        <path d="M7 4h7v1H7zM5 6h2v1H5zM16 19h2v1h-2z" fill="#fff1d2" opacity=".66" />
-        <path d={emblem} transform="translate(2 3)" fill="#0d0a14" fillRule="evenodd" />
-        <path d={emblem} transform="translate(2 2)" fill="currentColor" fillRule="evenodd" />
-        <path d="M10 7h3v1h-3zM7 10h1v1H7zM16 14h1v1h-1z" fill="#fff1d2" opacity=".75" />
-      </svg>
-    </span>
+    <svg viewBox="0 0 24 24" shapeRendering="crispEdges" role="img" aria-label={name}
+      className="daily-challenge-medallion h-16 w-16 shrink-0 self-center sm:h-[72px] sm:w-[72px]"
+      style={{ color, filter: completed ? `drop-shadow(0 0 5px ${color}66)` : undefined }}>
+      <path d="M9 1h6v1h3v2h2v2h2v3h1v6h-1v3h-2v2h-2v2h-3v1H9v-1H6v-2H4v-2H2v-3H1V9h1V6h2V4h2V2h3z" fill="#100e17" />
+      <path d="M9 2h6v1h3v2h2v2h1v2h1v6h-1v2h-1v2h-2v2h-3v1H9v-1H6v-2H4v-2H3v-2H2V9h1V7h1V5h2V3h3z" fill="currentColor" />
+      <path d="M9 4h6v1h3v2h2v3h1v4h-1v3h-2v2h-3v1H9v-1H6v-2H4v-3H3v-4h1V7h2V5h3z"
+        fill="#211a2c" />
+      <path d="M9 2h6v1H9zM6 3h3v1H6zM4 5h2v1H4z" fill="#fff1d2" opacity=".29" />
+      <path d="M18 20h-3v2H9v-1H6v-1h3v1h6v-1h3zM20 17h1v2h-1z" fill="#15111d" opacity=".34" />
+      <path d={emblem} transform="translate(2 3)" fill="#100e17" fillRule="evenodd" />
+      <path d={emblem} transform="translate(2 2)" fill="currentColor" fillRule="evenodd" />
+    </svg>
   );
 }
 

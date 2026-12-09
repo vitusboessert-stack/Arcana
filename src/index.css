@@ -941,7 +941,7 @@ body:has(.welcome-scene) {
   isolation: isolate;
   display: grid;
   grid-template-rows: 1fr auto;
-  min-height: clamp(118px, 36vw, 154px);
+  min-height: clamp(126px, 39vw, 165px);
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--boss-color) 28%, #36313f);
   border-radius: 14px;
@@ -964,33 +964,32 @@ body:has(.welcome-scene) {
   mask-image: linear-gradient(black 63%, #0008);
 }
 .map-boss-art {
-  display: grid;
-  min-height: 48px;
+  position: relative;
+  min-height: 65px;
   min-width: 0;
-  place-items: center;
-  padding: 6px 19px 0 5px;
-}
-.map-boss-card:has(.map-boss-badge) .map-boss-art {
-  padding-right: 32px;
 }
 .map-boss-portrait {
-  display: block;
-  width: 100%;
-  max-width: 116px;
-  mask-image: linear-gradient(black 72%, transparent 100%);
+  position: absolute;
+  top: 4px;
+  right: -24%;
+  width: 118%;
+  max-width: 210px;
+  pointer-events: none;
+  mask-image: linear-gradient(black 42%, #000b 59%, transparent 88%);
 }
 .map-boss-badge {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 9px;
+  left: 7px;
   display: grid;
-  width: 24px;
-  height: 24px;
+  width: 19px;
+  height: 19px;
   place-items: center;
-  border-radius: 50%;
-  background: #15121c;
-  color: #fa7b85;
+  color: var(--boss-color);
+  filter: drop-shadow(0 1px 2px #16111b);
 }
+.map-boss-badge svg { width: 15px; height: 15px; }
+.map-boss-badge-current { color: #fa7b85; }
 .map-boss-copy {
   --boss-plate: polygon(0 20%, 11% 5%, 50% 0, 89% 5%, 100% 20%, 100% 72%, 91% 100%, 9% 100%, 0 72%);
   position: relative;
