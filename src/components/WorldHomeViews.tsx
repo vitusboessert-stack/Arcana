@@ -4,7 +4,6 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSP
 import {
   BookOpen,
   Check,
-  ChevronLeft,
   ChevronRight,
   Crown,
   Eye,
@@ -905,19 +904,6 @@ export function WorldMapSection({
     return () => window.clearTimeout(timer);
   }, [journey]);
 
-  const bossRail = useRef<HTMLDivElement>(null);
-  function scrollBossRail(direction: number) {
-    const rail = bossRail.current;
-    const first = rail?.firstElementChild;
-    const second = first?.nextElementSibling;
-    if (!rail || !first || !second) return;
-    const cardStep = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
-    rail.scrollBy({
-      left: direction * cardStep,
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-    });
-  }
-
   const discovery = unlockedMaps.find(({ id }) => id !== 'map-1'
     && !save.storyArc?.completedArcs?.includes(id) && !save.world.acknowledgedMaps?.includes(id));
   const activeMapDef = unlockedMaps.find(({ id }) => id === activeMapId) ?? unlockedMaps[0];
@@ -1085,52 +1071,39 @@ export function WorldMapSection({
           {de ? mapArcDef.titleDe : mapArcDef.titleEn}
         </h3>
         <p className="mt-1 text-sm leading-snug text-[#c2bfca]">{de ? mapArcDef.summaryDe : mapArcDef.summaryEn}</p>
-        <div className="mt-4 flex items-center gap-1.5 sm:gap-2">
-          <button type="button" className="map-boss-arrow sm:hidden" onClick={() => scrollBossRail(-1)}
-            aria-label={de ? 'Vorheriger Boss' : 'Previous boss'}>
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-          </button>
-          <div ref={bossRail} className="map-boss-rail min-w-0 flex-1"
-            onTouchStart={(event) => {
-              if (window.matchMedia('(max-width: 639px)').matches) event.stopPropagation();
-            }}>
-            {mapArcDef.stages.map((stage, index) => {
-              const defeated = mapArcCompleted || index < mapArcStageIdx;
-              const current = !mapArcCompleted && index === mapArcStageIdx;
-              const activeFight = current && mapArcIsCurrent;
-              const hp = defeated ? 0 : activeFight ? Math.max(0, Math.min(1, save.bossHp / getCurrentBossMaxHp(save))) : 1;
-              const bossName = stage.bossName === stage.bossName.toUpperCase()
-                ? stage.bossName.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase())
-                : stage.bossName;
-              return (
-                <button key={stage.id} type="button" aria-pressed={selected.id === stage.regionId}
-                  aria-label={`Boss ${index + 1} · ${stage.bossName}${defeated ? (de ? ' · Besiegt' : ' · Defeated') : current ? (de ? ' · Nächster Kampf' : ' · Next encounter') : ''}`}
-                  onClick={() => openRegionSheet(stage.regionId)}
-                  style={{ '--boss-color': stage.color } as CSSProperties}
-                  className={`map-boss-card ${current ? 'map-boss-current' : ''}`}>
-                  <BossSprite portrait art={stage.art} wins={index} className="map-boss-portrait" />
-                  {(current || defeated) && (
-                    <span className="map-boss-badge" aria-hidden="true">
-                      {defeated ? <Trophy className="h-3.5 w-3.5 text-[#e8b84b]" /> : <Flame className="h-3.5 w-3.5 fill-current" />}
-                    </span>
-                  )}
-                  <span className="map-boss-copy">
-                    <span className="map-boss-number">Boss {index + 1}</span>
-                    <span className="map-boss-name">{bossName}</span>
-                    <span className="map-boss-hp" aria-hidden="true">
-                      {[0, 1, 2, 3].map((segment) => (
-                        <span key={segment}><span style={{ width: `${100 * Math.max(0, Math.min(1, hp * 4 - segment))}%` }} /></span>
-                      ))}
-                    </span>
+        <div className="map-boss-grid mt-4">
+          {mapArcDef.stages.map((stage, index) => {
+            const defeated = mapArcCompleted || index < mapArcStageIdx;
+            const current = !mapArcCompleted && index === mapArcStageIdx;
+            const activeFight = current && mapArcIsCurrent;
+            const hp = defeated ? 0 : activeFight ? Math.max(0, Math.min(1, save.bossHp / getCurrentBossMaxHp(save))) : 1;
+            const bossName = stage.bossName === stage.bossName.toUpperCase()
+              ? stage.bossName.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase())
+              : stage.bossName;
+            return (
+              <button key={stage.id} type="button" aria-pressed={selected.id === stage.regionId}
+                aria-label={`Boss ${index + 1} · ${stage.bossName}${defeated ? (de ? ' · Besiegt' : ' · Defeated') : current ? (de ? ' · Nächster Kampf' : ' · Next encounter') : ''}`}
+                onClick={() => openRegionSheet(stage.regionId)}
+                style={{ '--boss-color': stage.color } as CSSProperties}
+                className={`map-boss-card ${current ? 'map-boss-current' : ''}`}>
+                <BossSprite portrait art={stage.art} wins={index} className="map-boss-portrait" />
+                {(current || defeated) && (
+                  <span className="map-boss-badge" aria-hidden="true">
+                    {defeated ? <Trophy className="h-3.5 w-3.5 text-[#e8b84b]" /> : <Flame className="h-3.5 w-3.5 fill-current" />}
                   </span>
-                </button>
-              );
-            })}
-          </div>
-          <button type="button" className="map-boss-arrow sm:hidden" onClick={() => scrollBossRail(1)}
-            aria-label={de ? 'Nächster Boss' : 'Next boss'}>
-            <ChevronRight className="h-4 w-4" aria-hidden="true" />
-          </button>
+                )}
+                <span className="map-boss-copy">
+                  <span className="map-boss-number">Boss {index + 1}</span>
+                  <span className="map-boss-name">{bossName}</span>
+                  <span className="map-boss-hp" aria-hidden="true">
+                    {[0, 1, 2, 3].map((segment) => (
+                      <span key={segment}><span style={{ width: `${100 * Math.max(0, Math.min(1, hp * 4 - segment))}%` }} /></span>
+                    ))}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
         </div>
         {onOpenStoryCutscene && (
           <button type="button" onClick={() => onOpenStoryCutscene(activeMapId, mapArcStage?.id, mapArcCompleted ? 'victory' : 'stage')}

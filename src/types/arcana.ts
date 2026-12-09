@@ -978,10 +978,10 @@ export const CLASS_SPECIALIZATIONS: Record<ClassName, [ClassSpecializationDef, C
 
 export const AVATAR_BACKDROPS = [
   { id: 'backdrop-moonlit-ruins', name: 'Moonlit Ruins', nameDe: 'Mondruinen', scene: 'moonlit-ruins', cost: 0 },
-  { id: 'backdrop-glasswater', name: 'Glasswater Hamlet', nameDe: 'Glaswasser-Weiler', scene: 'mistbound-village', cost: 145 },
-  { id: 'backdrop-emberglass', name: 'Emberglass Forge', nameDe: 'Glutglas-Schmiede', scene: 'iron-forge', cost: 180 },
-  { id: 'backdrop-silver-citadel', name: 'Silver Citadel', nameDe: 'Silberzitadelle', scene: 'silver-citadel', cost: 210 },
-  { id: 'backdrop-dreamers-refuge', name: "Dreamer's Refuge", nameDe: 'Traumzuflucht', scene: 'dreamers-refuge', cost: 240 },
+  { id: 'backdrop-glasswater', name: 'Glasswater Hamlet', nameDe: 'Glaswasser-Weiler', scene: 'avatar-glasswater', cost: 145 },
+  { id: 'backdrop-emberglass', name: 'Emberglass Forge', nameDe: 'Glutglas-Schmiede', scene: 'avatar-emberglass', cost: 180 },
+  { id: 'backdrop-silver-citadel', name: 'Silver Citadel', nameDe: 'Silberzitadelle', scene: 'avatar-silver-citadel', cost: 210 },
+  { id: 'backdrop-dreamers-refuge', name: "Dreamer's Refuge", nameDe: 'Traumzuflucht', scene: 'avatar-dreamers-refuge', cost: 240 },
 ];
 
 export const LEGACY_BACKDROP_COUNT = 5;

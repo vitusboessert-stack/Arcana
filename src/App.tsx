@@ -154,6 +154,7 @@ export default function App() {
     return loaded;
   });
   const [screen, setScreen] = useState<AppScreen>(() => (save ? 'splash' : 'start'));
+  const [firstWelcome, setFirstWelcome] = useState(false);
   const previousLevel = useRef(save?.level);
   const [levelUp, setLevelUp] = useState<{ level: number; color: string } | null>(null);
   const heroLevel = save?.level;
@@ -406,9 +407,10 @@ export default function App() {
     }
   };
 
+  const hasSave = Boolean(save);
   useEffect(() => {
     if (screen !== 'splash') return;
-    if (!save) {
+    if (!hasSave) {
       setScreen('start');
       return;
     }
@@ -423,7 +425,7 @@ export default function App() {
       window.clearTimeout(timer);
       if (previousColor !== undefined) themeColor?.setAttribute('content', previousColor);
     };
-  }, [screen, save]);
+  }, [screen, hasSave]);
 
   const lang = save?.language || 'en';
   const t = getT(lang);
@@ -443,7 +445,7 @@ export default function App() {
       <button type="button" onClick={finishSplash} className="welcome-scene" aria-label={lang === 'de' ? 'Spiel öffnen' : 'Open game'}>
         <span className="welcome-mark" aria-hidden="true" />
         <span className="welcome-title">
-          <span>{lang === 'de' ? 'Willkommen zurück' : 'Welcome Back'}</span>
+          <span>{firstWelcome ? (lang === 'de' ? 'Willkommen' : 'Welcome') : (lang === 'de' ? 'Willkommen zurück' : 'Welcome Back')}</span>
           <strong>{save.name}</strong>
         </span>
         <span className="welcome-star" aria-hidden="true"><i /><b /><i /></span>
@@ -464,12 +466,9 @@ export default function App() {
           onStartNew={() => setScreen('onboarding')}
           onContinueExisting={() => {
             if (save) {
-              const summary = mutate((d) => resolveDays(d)) || pendingRolloverRef.current;
-              pendingRolloverRef.current = null;
-              setScreen('game');
-              if (summary) {
-                setModal({ type: 'resolution-summary', summary });
-              }
+              pendingRolloverRef.current = mutate((draft) => resolveDays(draft)) || pendingRolloverRef.current;
+              setFirstWelcome(false);
+              setScreen('splash');
             }
           }}
           onBackToStart={() => setScreen('start')}
@@ -487,8 +486,9 @@ export default function App() {
               persistSave(fresh);
               setSave(fresh);
             }
-            setScreen('game');
-            setTab('habits');
+            setFirstWelcome(!save);
+            setTab('realm');
+            setScreen('splash');
             setRealmSection('');
             notify(lang === 'de' ? 'Dein Abenteuer beginnt!' : 'Your adventure begins!');
           }}

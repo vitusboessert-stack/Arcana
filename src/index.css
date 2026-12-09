@@ -931,43 +931,22 @@ body:has(.welcome-scene) {
   mask-image: linear-gradient(90deg, transparent, #0007 42%, black 70%), linear-gradient(black 40%, transparent);
   mask-composite: intersect;
 }
-.map-boss-rail {
+.map-boss-grid {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(124px, 47%);
-  gap: 8px;
-  overflow-x: auto;
-  padding: 5px 3px 8px;
-  scrollbar-width: none;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: 3px;
-  touch-action: pan-x pan-y;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(5px, 1.6vw, 8px);
 }
-.map-boss-rail::-webkit-scrollbar { display: none; }
-.map-boss-arrow {
-  display: grid;
-  width: 30px;
-  height: 36px;
-  flex: none;
-  place-items: center;
-  border: 1px solid #ffffff24;
-  border-radius: 50%;
-  background: #24202c;
-  color: #eee7f5;
-}
-.map-boss-arrow:hover { background: #37303e; }
 .map-boss-card {
   position: relative;
   isolation: isolate;
   display: flex;
-  min-height: 132px;
+  min-height: clamp(104px, 31vw, 132px);
   align-items: flex-end;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--boss-color) 28%, #36313f);
   border-radius: 14px;
   background: radial-gradient(ellipse at 65% 32%, color-mix(in srgb, var(--boss-color) 26%, #211b29), #17151e 75%);
   text-align: left;
-  scroll-snap-align: start;
 }
 .map-boss-card:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
 .map-boss-card:hover { border-color: var(--boss-color); }
@@ -980,7 +959,7 @@ body:has(.welcome-scene) {
   top: -4px;
   right: -3%;
   z-index: -1;
-  width: clamp(120px, 108%, 245px);
+  width: clamp(92px, 108%, 245px);
   max-width: none;
   mask-image: linear-gradient(black 30%, #000a 48%, transparent 73%);
 }
@@ -1000,7 +979,7 @@ body:has(.welcome-scene) {
   display: block;
   width: 100%;
   min-width: 0;
-  padding: 8px;
+  padding: clamp(5px, 1.6vw, 8px);
 }
 .map-boss-number {
   display: block;
@@ -1012,12 +991,13 @@ body:has(.welcome-scene) {
 }
 .map-boss-name {
   display: -webkit-box;
-  min-height: 2.3em;
+  min-height: 3.45em;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
+  overflow-wrap: anywhere;
   color: #f5f2fa;
-  font-size: clamp(11px, 3.2vw, 15px);
+  font-size: clamp(10px, 2.8vw, 15px);
   font-weight: 750;
   line-height: 1.15;
 }
@@ -1041,10 +1021,8 @@ body:has(.welcome-scene) {
 }
 .map-boss-current .map-boss-hp > span > span { background: #fa6975; }
 @media (min-width: 640px) {
-  .map-boss-arrow { display: none; }
-  .map-boss-rail { grid-auto-columns: calc((100% - 16px) / 3); }
   .map-boss-card { min-height: clamp(132px, 17vw, 168px); }
-  .map-boss-name { min-height: 0; }
+  .map-boss-name { min-height: 2.3em; }
 }
 .map-suggested-route { opacity: .8; }
 .map-travel-marker { display: none; }

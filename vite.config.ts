@@ -23,7 +23,8 @@ export default defineConfig(() => {
       tailwindcss(),
 
       VitePWA({
-        registerType: 'autoUpdate',
+        // Let updates activate after the current app session closes.
+        registerType: 'prompt',
 
         includeAssets: [
           'icon.svg',
