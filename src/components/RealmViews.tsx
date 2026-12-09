@@ -1,9 +1,10 @@
+import { buildClassRelic } from '../sprites/classRelics';
 import { SkillStatIcon, type SkillStatGlyph } from './SkillStatIcon';
 import { specializationHeraldry } from '../sprites/specializationHeraldry';
 import { RaidBossCard } from './RaidBossCard';
 import { sceneUrl, soundscapeCoverUrl } from './sceneArt';
 import { NEW_SOUNDSCAPES } from '../engine/soundscapeTracks';
-import { useEffect, useRef, useState, type ChangeEvent, type PointerEvent, type TouchEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type PointerEvent, type TouchEvent } from 'react';
 import {
   Award,
   BarChart3,
@@ -320,7 +321,7 @@ export function RealmViews(props: RealmViewsProps) {
 
   return (
     <div>
-      <div className="mb-5 flex items-center gap-3">
+      {section !== 'Boss' && <div className="mb-5 flex items-center gap-3">
         <button
           type="button"
           onClick={onBack}
@@ -332,16 +333,14 @@ export function RealmViews(props: RealmViewsProps) {
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8e8e93]">{t.realmTitle}</p>
           <h1 className="text-xl font-semibold tracking-[-0.02em] text-[#f5f5f7]">
-            {section === 'Boss' && !getActiveStoryArc(save).stage
-              ? (lang === 'de' ? 'Endlos-Raid' : 'Endless Raid')
-              : getRealmSectionTitle(section, lang)}
+            {getRealmSectionTitle(section, lang)}
           </h1>
         </div>
         {section === 'Analytics' && <AnalyticsPeriodSwitch period={analyticsPeriod} onChange={setAnalyticsPeriod} language={lang} />}
         {section === 'Market' && (
           <RewardValue kind="gold" value={save.gold} className="ml-auto rounded-full border border-[#e7c583]/35 bg-[#272117] px-3 py-1.5 text-sm font-bold text-[#e7c583]" />
         )}
-      </div>
+      </div>}
 
       {section === 'Profile' && (
         <div className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-6 text-center">
@@ -459,6 +458,7 @@ export function RealmViews(props: RealmViewsProps) {
       {section === 'Boss' && (
         <BossSection
           save={save}
+          onBack={onBack}
           onOpenResolve={props.onOpenResolveDay}
           onOpenCutscene={props.onOpenStoryCutscene}
           onOpenWorldMap={() => props.onOpenSection('World Map')}
@@ -588,11 +588,11 @@ function StatsSection({ save }: { save: HeroSave }) {
 }
 
 const CLASS_SKILL_ROOMS = {
-  Knight: { scene: 'skill-room-knight', relic: 'paladinhelm' },
-  Mage: { scene: 'skill-room-mage', relic: 'witchhat' },
-  Healer: { scene: 'skill-room-healer', relic: 'crozier' },
-  Rogue: { scene: 'skill-room-rogue', relic: 'hood' },
-  Bowman: { scene: 'skill-room-bowman', relic: 'longbow' },
+  Knight: 'skill-room-knight',
+  Mage: 'skill-room-mage',
+  Healer: 'skill-room-healer',
+  Rogue: 'skill-room-rogue',
+  Bowman: 'skill-room-bowman',
 } as const;
 
 const SPECIALIZATION_ATTRIBUTES = [
@@ -652,6 +652,7 @@ function SkillsSection({
 }) {
   const de = save.language === 'de';
   const specPair = CLASS_SPECIALIZATIONS[save.className];
+  const relic = useMemo(() => buildClassRelic(save.className), [save.className]);
   const activeSpec = getActiveClassSpec(save);
   const specUnlocked = save.level >= 15;
   const [previewId, setPreviewId] = useState<ClassSpecId | null>(null);
@@ -663,8 +664,10 @@ function SkillsSection({
       style={{ '--class-accent': CLASS_COLORS[save.className] } as React.CSSProperties}>
       <section className="skills-room">
         <div className="skills-room-stage" aria-hidden="true">
-          <img src={sceneUrl(CLASS_SKILL_ROOMS[save.className].scene)} alt="" className="skills-room-art" />
-          <div className="skills-room-relic"><GearIcon sprite={CLASS_SKILL_ROOMS[save.className].relic} className="h-full w-full" /></div>
+          <img src={sceneUrl(CLASS_SKILL_ROOMS[save.className])} alt="" className="skills-room-art" />
+          <svg className="skills-room-relic" viewBox="0 0 32 32" shapeRendering="crispEdges">
+            <g dangerouslySetInnerHTML={{ __html: relic }} />
+          </svg>
         </div>
         <div className="skills-room-caption">
           <h2 className="text-base font-semibold text-[#f5f5f7]">
@@ -1378,15 +1381,19 @@ function PetsSection({
 
 function BossSection({
   save,
+  onBack,
   onOpenResolve,
   onOpenCutscene,
   onOpenWorldMap,
 }: {
   save: HeroSave;
+  onBack: () => void;
   onOpenResolve: () => void;
   onOpenCutscene?: (arcId: WorldMapId, stageId?: string, mode?: 'stage' | 'victory') => void;
   onOpenWorldMap?: () => void;
 }) {
+  const briefing = useRef<HTMLDialogElement>(null);
+  const briefingTitle = useId();
   const lang = save.language || 'en';
   const de = lang === 'de';
   const boss = getCurrentBossDef(save);
@@ -1399,96 +1406,117 @@ function BossSection({
   const isStoryBoss = Boolean(activeArc.stage && boss.arcId);
 
   return (
-    <div className="space-y-4">
+    <div>
       <RaidBossCard
         save={save}
+        onBack={onBack}
         onStrike={onOpenResolve}
-        onBriefing={onOpenCutscene && (() => onOpenCutscene(
-          activeArc.arc.id,
-          activeArc.stage?.id,
-          activeArc.completed ? 'victory' : 'stage'
-        ))}
+        onBriefing={() => briefing.current?.showModal()}
       />
-      <details className="rounded-2xl border border-white/[0.08] bg-[#18181b] p-4">
-        <summary className="cursor-pointer text-sm font-semibold text-[#e8dcef]">{de ? 'Begegnungsdetails' : 'Encounter details'}</summary>
-        {targetRegion && onOpenWorldMap && (
-          <button type="button" onClick={onOpenWorldMap} className="mt-3 inline-flex items-center gap-2 text-xs text-[#c8aacd] hover:text-white">
-            <MapIcon className="h-3.5 w-3.5" />{targetRegion.name}
-          </button>
-        )}
-        {((save.bossBonusMaxHp || 0) > 0 || (save.bossHealedTotal || 0) > 0) && (
-          <div className="mx-auto mt-4 flex max-w-md flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-xl border border-[#ff453a]/30 bg-[#2a1719] px-3.5 py-2 text-xs text-[#fca5a5]">
-            {(save.bossBonusMaxHp || 0) > 0 && (
-              <span className="font-mono-num inline-flex items-center gap-1 font-semibold">
-                <RewardValue kind="hp" value={`+${save.bossBonusMaxHp}`} iconClassName="h-3.5 w-3.5" />
-                <span>{de ? 'Max gestärkt' : 'Bonus Max'}</span>
-              </span>
-            )}
-            {(save.bossHealedTotal || 0) > 0 && (
-              <span className="font-mono-num inline-flex items-center gap-1 font-semibold">
-                <RewardValue kind="hp" value={`+${save.bossHealedTotal}`} iconClassName="h-3.5 w-3.5" />
-                <span>{de ? 'regeneriert' : 'regenerated'}</span>
-              </span>
-            )}
-            {(save.bossEnrageCount || 0) > 0 && (
-              <span className="font-mono-num text-[#f87171]">
-                {de ? `(${save.bossEnrageCount}x Wut)` : `(${save.bossEnrageCount}x Enraged)`}
-              </span>
-            )}
-          </div>
-        )}
-
-        {/* Active Boss Special Mechanic & Chapter Trophy Panel */}
-        <div className="mt-5 grid grid-cols-1 gap-2.5 text-left sm:grid-cols-2">
-          <div className="rounded-xl border border-white/[0.06] bg-[#121216] p-3.5">
-            <div className="flex items-center gap-2">
-              <ShieldAlert className="h-4 w-4 shrink-0" style={{ color: mech.accent }} />
-              <p className="text-xs font-bold" style={{ color: mech.accent }}>
-                {de ? 'Boss-Mechanik:' : 'Special Mechanic:'} {mech.title}
-              </p>
+      <dialog ref={briefing} aria-labelledby={briefingTitle} className="raid-briefing"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) briefing.current?.close();
+        }}>
+        <div className="p-5">
+          <header className="flex items-center justify-between gap-3">
+            <h2 id={briefingTitle} className="text-base font-semibold text-[#f5f5f7]">{de ? 'Merlins Briefing' : "Merlin's Briefing"}</h2>
+            <form method="dialog">
+              <button type="submit" className="raid-round-action text-[#d9d4df]" aria-label={de ? 'Schließen' : 'Close'}>
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </form>
+          </header>
+          {onOpenCutscene && (
+            <button type="button" className="mt-3 inline-flex min-h-9 items-center gap-2 text-sm font-semibold text-[#d1b3ee]"
+              onClick={() => {
+                briefing.current?.close();
+                onOpenCutscene(activeArc.arc.id, activeArc.stage?.id, activeArc.completed ? 'victory' : 'stage');
+              }}>
+              <Play className="h-4 w-4" aria-hidden="true" />{de ? 'Geschichte ansehen' : 'Watch story'}
+            </button>
+          )}
+          {targetRegion && onOpenWorldMap && (
+            <button type="button" onClick={() => {
+              briefing.current?.close();
+              onOpenWorldMap();
+            }} className="mt-3 inline-flex items-center gap-2 text-xs text-[#c8aacd] hover:text-white">
+              <MapIcon className="h-3.5 w-3.5" />{targetRegion.name}
+            </button>
+          )}
+          {((save.bossBonusMaxHp || 0) > 0 || (save.bossHealedTotal || 0) > 0) && (
+            <div className="mx-auto mt-4 flex max-w-md flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-xl border border-[#ff453a]/30 bg-[#2a1719] px-3.5 py-2 text-xs text-[#fca5a5]">
+              {(save.bossBonusMaxHp || 0) > 0 && (
+                <span className="font-mono-num inline-flex items-center gap-1 font-semibold">
+                  <RewardValue kind="hp" value={`+${save.bossBonusMaxHp}`} iconClassName="h-3.5 w-3.5" />
+                  <span>{de ? 'Max gestärkt' : 'Bonus Max'}</span>
+                </span>
+              )}
+              {(save.bossHealedTotal || 0) > 0 && (
+                <span className="font-mono-num inline-flex items-center gap-1 font-semibold">
+                  <RewardValue kind="hp" value={`+${save.bossHealedTotal}`} iconClassName="h-3.5 w-3.5" />
+                  <span>{de ? 'regeneriert' : 'regenerated'}</span>
+                </span>
+              )}
+              {(save.bossEnrageCount || 0) > 0 && (
+                <span className="font-mono-num text-[#f87171]">
+                  {de ? `(${save.bossEnrageCount}x Wut)` : `(${save.bossEnrageCount}x Enraged)`}
+                </span>
+              )}
             </div>
-            <p className="mt-1 text-xs leading-relaxed text-[#b4b4c0]">{mech.detail}</p>
-          </div>
+          )}
 
-          <div className="rounded-xl border border-white/[0.06] bg-[#121216] p-3.5">
-            <div className="flex items-center gap-2">
-              <Trophy className="h-4 w-4 shrink-0 text-[#e8b84b]" />
-              <p className="text-xs font-bold text-[#e8b84b]">
-                {isStoryBoss
-                  ? de
-                    ? `Kapitel-${activeArc.arc.chapterNumeral}-Trophäe`
-                    : `Chapter ${activeArc.arc.chapterNumeral} Trophy`
-                  : de
-                    ? 'Endlos-Raid Belohnung'
-                    : 'Endless Raid Reward'}
-              </p>
+          {/* Active Boss Special Mechanic & Chapter Trophy Panel */}
+          <div className="mt-5 grid grid-cols-1 gap-2.5 text-left sm:grid-cols-2">
+            <div className="rounded-xl border border-white/[0.06] bg-[#121216] p-3.5">
+              <div className="flex items-center gap-2">
+                <ShieldAlert className="h-4 w-4 shrink-0" style={{ color: mech.accent }} />
+                <p className="text-xs font-bold" style={{ color: mech.accent }}>
+                  {de ? 'Boss-Mechanik:' : 'Special Mechanic:'} {mech.title}
+                </p>
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-[#b4b4c0]">{mech.detail}</p>
             </div>
-            <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-[#d4d4d8]">
-              {isStoryBoss && chapterTrophy ? (
-                <>
-                  <span>{de ? (chapterTrophy.nameDe || chapterTrophy.name) : chapterTrophy.name} ·</span>
+
+            <div className="rounded-xl border border-white/[0.06] bg-[#121216] p-3.5">
+              <div className="flex items-center gap-2">
+                <Trophy className="h-4 w-4 shrink-0 text-[#e8b84b]" />
+                <p className="text-xs font-bold text-[#e8b84b]">
+                  {isStoryBoss
+                    ? de
+                      ? `Kapitel-${activeArc.arc.chapterNumeral}-Trophäe`
+                      : `Chapter ${activeArc.arc.chapterNumeral} Trophy`
+                    : de
+                      ? 'Endlos-Raid Belohnung'
+                      : 'Endless Raid Reward'}
+                </p>
+              </div>
+              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-[#d4d4d8]">
+                {isStoryBoss && chapterTrophy ? (
+                  <>
+                    <span>{de ? (chapterTrophy.nameDe || chapterTrophy.name) : chapterTrophy.name} ·</span>
+                    <RewardList
+                      iconClassName="h-3.5 w-3.5"
+                      items={[
+                        { kind: 'xp', value: `+${activeArc.arc.rewardXp}` },
+                        { kind: 'gold', value: `+${activeArc.arc.rewardGold}` },
+                      ]}
+                    />
+                  </>
+                ) : (
                   <RewardList
                     iconClassName="h-3.5 w-3.5"
                     items={[
-                      { kind: 'xp', value: `+${activeArc.arc.rewardXp}` },
-                      { kind: 'gold', value: `+${activeArc.arc.rewardGold}` },
+                      { kind: 'gold', value: '+' },
+                      { kind: 'xp', value: '+' },
+                      { kind: 'egg', value: '+1' },
                     ]}
                   />
-                </>
-              ) : (
-                <RewardList
-                  iconClassName="h-3.5 w-3.5"
-                  items={[
-                    { kind: 'gold', value: '+' },
-                    { kind: 'xp', value: '+' },
-                    { kind: 'egg', value: '+1' },
-                  ]}
-                />
-              )}
+                )}
+              </div>
             </div>
           </div>
         </div>
-      </details>
+      </dialog>
     </div>
   );
 }
