@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   BookOpen,
   Check,
+  ChevronRight,
   Compass,
   Crown,
   Eye,
@@ -54,6 +55,7 @@ import {
   type RegionEncounterResult,
 } from '../engine/game';
 import { getT } from '../i18n/translations';
+import { sceneUrl } from './sceneArt';
 import { buildHeroSpriteLayers } from '../sprites/heroSprite';
 import { buildPetSprite } from '../sprites/worldSprites';
 import { BossSprite, HomeFurnitureIcon, HomeRoomIcon } from './PixelSprite';
@@ -844,6 +846,14 @@ function buildFrontierTerrain(mapId: 'map-4' | 'map-5') {
   return { tiles, canopy, villages };
 }
 
+const CAMPAIGN_SCENES: Record<WorldMapId, string> = {
+  'map-1': 'whispering-woods',
+  'map-2': 'the-last-sanctuary',
+  'map-3': 'silver-citadel',
+  'map-4': 'iron-forge',
+  'map-5': 'moonlit-ruins',
+};
+
 export function WorldMapSection({
   save,
   onTravel,
@@ -862,12 +872,21 @@ export function WorldMapSection({
   const de = lang === 'de';
   const atmos = useAtmosphere(save.atmosphereMode || 'auto');
   const currentRegionDef = WORLD_REGIONS.find((r) => r.id === save.world.currentRegionId) || WORLD_REGIONS[0];
-  const [activeMapId, setActiveMapId] = useState<WorldMapId>(currentRegionDef.mapId);
+  const activeStory = getActiveStoryArc(save);
+  const unlockedMaps = WORLD_MAPS.filter(({ id }) => isMapUnlocked(save, id));
+  const storyIndex = WORLD_MAPS.findIndex(({ id }) => id === activeStory.arc.id);
+  const nextMap = WORLD_MAPS.slice(storyIndex + 1).find(({ id }) =>
+    isMapUnlocked(save, id) && !save.storyArc?.completedArcs?.includes(id));
+  const defaultMapId = activeStory.completed && nextMap
+    ? nextMap.id
+    : unlockedMaps.some(({ id }) => id === activeStory.arc.id) ? activeStory.arc.id : unlockedMaps[0].id;
+  const [mapSelection, setMapSelection] = useState<{ basis: WorldMapId; id: WorldMapId }>();
+  const activeMapId = mapSelection?.basis === defaultMapId && unlockedMaps.some(({ id }) => id === mapSelection.id)
+    ? mapSelection.id
+    : defaultMapId;
   const [selectedId, setSelectedId] = useState(currentRegionDef.id);
   const [encounter, setEncounter] = useState<RegionEncounterResult | null>(null);
-
-  const activeMapDef = WORLD_MAPS.find((m) => m.id === activeMapId) || WORLD_MAPS[0];
-  const activeStory = getActiveStoryArc(save);
+  const activeMapDef = unlockedMaps.find(({ id }) => id === activeMapId) ?? unlockedMaps[0];
   const mapArcDef = getStoryArcDef(activeMapId);
   const mapArcStageIdx = Math.max(
     0,
@@ -878,7 +897,6 @@ export function WorldMapSection({
     mapArcStageIdx >= mapArcDef.stages.length;
   const mapArcStage = !mapArcCompleted ? mapArcDef.stages[mapArcStageIdx] : null;
   const mapArcIsCurrent = activeStory.arc.id === activeMapId;
-  const mapOpen = isMapUnlocked(save, activeMapId);
   const mapArcTrophy = HOME_TROPHIES[mapArcDef.rewardTrophyId];
   const mapStageMechanic = mapArcStage
     ? getBossMechanicInfo(mapArcStage.mechanic, mapArcStage.mechanicDomain, lang)
@@ -889,7 +907,7 @@ export function WorldMapSection({
   );
   const selected =
     mapRegions.find((r) => r.id === selectedId) ||
-    WORLD_REGIONS.find((r) => r.id === selectedId) ||
+    mapRegions.find((r) => r.id === currentRegionDef.id) ||
     mapRegions[0];
 
   const unlocked = isRegionUnlocked(save, selected);
@@ -935,7 +953,7 @@ export function WorldMapSection({
   const frame = MAP_FRAME_PALETTES[activeMapId];
 
   const handleSelectMap = (mapId: WorldMapId) => {
-    setActiveMapId(mapId);
+    setMapSelection({ basis: defaultMapId, id: mapId });
     setEncounter(null);
     const regionsForMap = WORLD_REGIONS.filter((r) => r.mapId === mapId);
     const campOnMap = regionsForMap.find((r) => r.id === save.world.currentRegionId);
@@ -948,76 +966,53 @@ export function WorldMapSection({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-white/[0.07] bg-[#18181b] px-4 py-3 text-xs">
-        <p className="text-[#8e8e93]">
-          {t.currentCamp}:{' '}
-          <strong className="text-[#f5f5f7]">
-            {WORLD_REGIONS.find((r) => r.id === save.world.currentRegionId)?.name || 'Whispering Woods'}
-          </strong>
+      <section key={activeMapId} className="section-enter relative isolate overflow-hidden rounded-2xl border border-white/[0.08] bg-[#16161b] px-4 pb-4 pt-16 sm:px-5">
+        <img src={sceneUrl(CAMPAIGN_SCENES[activeMapId])} alt="" className="campaign-map-hero pixel-svg absolute inset-x-0 top-0 -z-10 h-40 w-full object-cover" />
+        <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: activeMapDef.accent }}>
+          {de ? 'Story-Kampagne · Kapitel' : 'Story Campaign · Chapter'} {mapArcDef.chapterNumeral}
         </p>
-        <p className="font-mono-num mt-0.5 font-semibold text-[#30d158]">
-          {save.world.exploredRegions.length} / {WORLD_REGIONS.length} {t.regionsExplored}
-        </p>
-      </div>
-
-      {/* 3-World Map Realm Switcher */}
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {WORLD_MAPS.map((m) => {
-          const active = activeMapId === m.id;
-          const mapOpen = isMapUnlocked(save, m.id);
-          const regionsInMap = WORLD_REGIONS.filter((r) => r.mapId === m.id);
-          const exploredInMap = regionsInMap.filter((r) =>
-            save.world.exploredRegions.includes(r.id)
-          ).length;
-
-          return (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => handleSelectMap(m.id)}
-              className={`flex items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-left transition-colors ${
-                active
-                  ? 'border-white/30 bg-[#23232a]'
-                  : 'border-white/[0.07] bg-[#18181b] hover:bg-[#202024]'
-              }`}
-            >
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  {!mapOpen && <Lock className="h-3 w-3 shrink-0 text-[#8e8e93]" />}
-                  <p
-                    className="truncate text-xs font-bold"
-                    style={{ color: active ? m.accent : '#f5f5f7' }}
-                  >
-                    {lang === 'de' ? m.nameDe : m.name}
-                  </p>
-                </div>
-                <p className="mt-0.5 text-[11px] text-[#8e8e93]">{m.levelRange}</p>
-              </div>
-              <span className="font-mono-num shrink-0 text-[11px] font-semibold text-[#d4d4d8]">
-                {exploredInMap}/{regionsInMap.length}
-              </span>
+        <h3 className="mt-1 text-[1.4rem] leading-tight font-bold text-[#f5f5f7]">
+          {de ? mapArcDef.titleDe : mapArcDef.titleEn}
+        </h3>
+        <p className="mt-1 text-sm leading-snug text-[#c2bfca]">{de ? mapArcDef.summaryDe : mapArcDef.summaryEn}</p>
+        <div className="mt-3 flex items-center gap-2">
+          {mapArcDef.stages.map((stage, index) => {
+            const defeated = mapArcCompleted || index < mapArcStageIdx;
+            const current = !mapArcCompleted && index === mapArcStageIdx;
+            return (
+              <button key={stage.id} type="button" aria-label={stage.bossName} aria-pressed={selected.id === stage.regionId}
+                onClick={() => { setSelectedId(stage.regionId); setEncounter(null); }}
+                className={`relative grid h-14 min-w-0 flex-1 place-items-center rounded-xl border bg-[#1a191f] ${current ? 'border-white/30' : 'border-white/10'}`}>
+                <BossSprite art={stage.art} wins={index} glow={false} className="h-12 w-14 max-w-full" />
+                {defeated && <Check aria-hidden="true" className="absolute right-1 top-1 h-3.5 w-3.5 text-[#70e292]" />}
+              </button>
+            );
+          })}
+          {onOpenStoryCutscene && (
+            <button type="button" title={de ? 'Merlins Story' : "Merlin's Story"} aria-label={de ? 'Merlins Story' : "Merlin's Story"}
+              onClick={() => onOpenStoryCutscene(activeMapId, mapArcStage?.id, mapArcCompleted ? 'victory' : 'stage')}
+              className="grid min-h-11 w-9 shrink-0 place-items-center rounded-lg text-[#c2bfca] hover:bg-white/10">
+              <ChevronRight className="h-5 w-5" aria-hidden="true" />
             </button>
-          );
-        })}
-      </div>
-
-      {!isMapUnlocked(save, activeMapId) && (
-        <div className="flex items-center gap-2 rounded-2xl border border-[#fbbf24]/30 bg-[#211d15] px-4 py-2.5 text-xs text-[#fde68a]">
-          <Lock className="h-4 w-4 shrink-0" />
-          <span>
-            {lang === 'de'
-              ? `${activeMapDef.nameDe} öffnet sich ab Level ${activeMapDef.unlockReqLevel} (oder nach Erkunden der vorherigen Zitadelle).`
-              : `${activeMapDef.name} unlocks at Hero Level ${activeMapDef.unlockReqLevel} (or by conquering the previous Citadel).`}
-          </span>
+          )}
         </div>
-      )}
-
-      {discountPct > 0 && (
-        <div className="flex items-center gap-2.5 rounded-2xl border border-[#eab949]/30 bg-[#221e14] px-4 py-2.5 text-xs text-[#f3ca6b]">
-          <Tag className="h-4 w-4 shrink-0" />
-          <span>{t.merchantDiscountBanner}</span>
+        <div className="mt-4 flex justify-between gap-2 text-xs font-semibold text-[#f5f5f7]">
+          <span>{de ? 'Kapitelfortschritt' : 'Chapter Progress'}</span>
+          <span className="font-mono-num">{mapRegions.filter(({ id }) => save.world.exploredRegions.includes(id)).length} / {mapRegions.length}</span>
         </div>
-      )}
+        <div className="relative mt-2 flex justify-between" aria-hidden="true">
+          <span className="absolute inset-x-2 top-1/2 h-px bg-[#62606c]" />
+          {mapRegions.map(({ id }) => save.world.exploredRegions.includes(id)
+            ? <Check key={id} className="relative h-4 w-4 rounded-full bg-[#70e292] p-0.5 text-[#12241b]" />
+            : <span key={id} className="relative h-4 w-4 rounded-full border border-[#73717d] bg-[#16161b]" />)}
+        </div>
+        {!mapArcIsCurrent && !mapArcCompleted && onSelectStoryArc && (
+          <button type="button" onClick={() => onSelectStoryArc(activeMapId)}
+            className="mt-4 min-h-10 rounded-full bg-[#f5f5f7] px-4 text-xs font-bold text-[#16161b] hover:bg-white">
+            {de ? 'Kapitel aktivieren' : 'Activate Chapter'}
+          </button>
+        )}
+      </section>
 
       {/* Minecraft-Style Pixel Locator Map with Banners */}
       <div className="overflow-hidden rounded-2xl border border-white/[0.1] bg-[#141418] p-2 shadow-inner">
@@ -1279,95 +1274,48 @@ export function WorldMapSection({
         </svg>
       </div>
 
-      {/* Map Story-Arc Campaign Panel */}
-      <div className="rounded-2xl border border-white/[0.08] bg-[#16161b] p-4 sm:p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: activeMapDef.accent }}>
-              {de ? `Story-Kampagne · Kapitel ${mapArcDef.chapterNumeral}` : `Story Campaign · Chapter ${mapArcDef.chapterNumeral}`}
-              {mapArcIsCurrent ? (de ? ' · Aktiv' : ' · Active') : ''}
-            </p>
-            <h3 className="mt-0.5 text-base font-bold text-[#f5f5f7]">
-              {de ? mapArcDef.titleDe : mapArcDef.titleEn}
-            </h3>
-            <p className="mt-0.5 text-xs text-[#8e8e93]">
-              {de ? mapArcDef.summaryDe : mapArcDef.summaryEn}
-            </p>
+      <button type="button"
+        onClick={() => { handleSelectMap(currentRegionDef.mapId); setSelectedId(currentRegionDef.id); }}
+        className="flex min-h-14 w-full items-center gap-3 rounded-xl border border-white/10 bg-[#18181b] px-3 text-left">
+        <MapPin className="h-5 w-5 shrink-0 text-[#70e292]" aria-hidden="true" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-bold text-[#f5f5f7]">{currentRegionDef.name}</span>
+          <span className="block text-xs text-[#a2a2b3]">{t.currentCamp} · Lv. {currentRegionDef.reqLevel}</span>
+        </span>
+        <span className="rounded-md bg-[#193325] px-2 py-1 text-[10px] font-bold text-[#70e292]">{currentRegionDef.difficulty}</span>
+        <ChevronRight className="h-4 w-4 shrink-0 text-[#a2a2b3]" aria-hidden="true" />
+      </button>
+
+      {nextMap && nextMap.id !== activeMapId && (
+        <button type="button" onClick={() => handleSelectMap(nextMap.id)}
+          className="w-full rounded-xl border border-[#d9ba7638] bg-[#211d15] px-3 py-2.5 text-left text-xs font-semibold text-[#f3ca6b]">
+          {de ? 'Neues Gebiet verfügbar' : 'New area unlocked'} · {de ? nextMap.nameDe : nextMap.name}
+        </button>
+      )}
+
+      {unlockedMaps.length > 1 && (
+        <details className="rounded-xl border border-white/10 bg-[#18181b] px-3 py-2.5 text-xs text-[#d4d4d8]">
+          <summary className="cursor-pointer font-semibold">{de ? 'Freigeschaltete Karten' : 'Unlocked Maps'}</summary>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {unlockedMaps.map((map) => (
+              <button key={map.id} type="button" aria-pressed={activeMapId === map.id} onClick={() => handleSelectMap(map.id)}
+                className="min-h-9 rounded-lg border border-white/10 px-2.5 aria-pressed:bg-[#35313e]">
+                {de ? map.nameDe : map.name}
+              </button>
+            ))}
           </div>
+        </details>
+      )}
 
-          <div className="flex flex-wrap items-center gap-2">
-            {!mapArcIsCurrent && mapOpen && onSelectStoryArc && (
-              <button
-                type="button"
-                onClick={() => onSelectStoryArc(activeMapId)}
-                className="min-h-[38px] whitespace-nowrap rounded-full bg-[#f5f5f7] px-3.5 py-1.5 text-xs font-semibold text-[#111114] transition-colors hover:bg-white"
-              >
-                {de ? 'Kampagne aktivieren' : 'Activate Chapter'}
-              </button>
-            )}
-            {onOpenStoryCutscene && (
-              <button
-                type="button"
-                onClick={() =>
-                  onOpenStoryCutscene(
-                    activeMapId,
-                    mapArcStage?.id,
-                    mapArcCompleted ? 'victory' : 'stage'
-                  )
-                }
-                className="inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-full border border-white/[0.1] bg-[#202026] px-3.5 py-1.5 text-xs font-semibold text-[#f5f5f7] transition-colors hover:bg-[#2a2a32]"
-              >
-                <BookOpen className="h-3.5 w-3.5 text-[#c084fc]" />
-                {de ? 'Merlins Story' : "Merlin's Story"}
-              </button>
-            )}
-          </div>
+      {discountPct > 0 && (
+        <div className="flex items-center gap-2 rounded-xl border border-[#eab949]/30 bg-[#221e14] px-3 py-2 text-xs text-[#f3ca6b]">
+          <Tag className="h-4 w-4 shrink-0" />
+          <span>{t.merchantDiscountBanner}</span>
         </div>
+      )}
 
-        {/* 3 Boss Stage Progression Track */}
-        <div className="mt-3.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
-          {mapArcDef.stages.map((st, idx) => {
-            const defeated = mapArcCompleted || idx < mapArcStageIdx;
-            const currentStage = !mapArcCompleted && idx === mapArcStageIdx;
-            const stageReg = WORLD_REGIONS.find((r) => r.id === st.regionId);
-            const mech = getBossMechanicInfo(st.mechanic, st.mechanicDomain, lang);
-            return (
-              <button
-                key={st.id}
-                type="button"
-                onClick={() => setSelectedId(st.regionId)}
-                className={`flex items-center gap-2.5 rounded-xl border p-2.5 text-left transition-colors ${
-                  currentStage
-                    ? 'border-[#ef4444]/45 bg-[#23171b]'
-                    : defeated
-                      ? 'border-[#30d158]/30 bg-[#15221a]'
-                      : 'border-white/[0.06] bg-[#1c1c21] opacity-75 hover:opacity-100'
-                }`}
-              >
-                <div className="h-11 w-12 shrink-0 rounded-lg bg-[#111116] p-1">
-                  <BossSprite art={st.art} wins={idx} glow={false} className="h-full w-full" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="font-mono-num text-[10px] font-semibold uppercase tracking-wider text-[#8e8e93]">
-                      {de ? `Boss ${idx + 1}` : `Boss ${idx + 1}`}
-                    </span>
-                    {defeated ? (
-                      <Check className="h-3.5 w-3.5 shrink-0 text-[#30d158]" />
-                    ) : currentStage ? (
-                      <Flame className="h-3.5 w-3.5 shrink-0 text-[#ef4444]" />
-                    ) : null}
-                  </div>
-                  <p className="truncate text-xs font-bold text-[#f5f5f7]">{st.bossName}</p>
-                  <p className="truncate text-[10px] text-[#9c9cb0]">
-                    {stageReg?.name || st.regionId} · {mech.shortHint}
-                  </p>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
+      <details className="rounded-xl border border-white/[0.08] bg-[#16161b] px-4 py-3">
+        <summary className="cursor-pointer text-xs font-semibold text-[#d4d4d8]">{de ? 'Kapiteldetails' : 'Chapter Details'}</summary>
         {/* Active Stage Mechanic & Chapter Trophy — Balanced 2-Column Footer */}
         <div className="mt-4 grid grid-cols-1 gap-4 border-t border-white/[0.07] pt-3.5 text-xs sm:grid-cols-[1.45fr_1fr] sm:items-start">
           {mapArcStage && mapStageMechanic ? (
@@ -1413,7 +1361,7 @@ export function WorldMapSection({
             </div>
           )}
         </div>
-      </div>
+      </details>
 
       {/* Selected Region Detail Card */}
       <div className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-5">

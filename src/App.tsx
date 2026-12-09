@@ -2219,13 +2219,16 @@ export default function App() {
               onGoStart={() => setScreen('start')}
               onOpenResetConfirm={() => setModal({ type: 'confirm-reset' })}
               onSelectStoryArc={(mapId: WorldMapId) => {
-                const res = mutate((d) => selectStoryArc(d, mapId));
+                const res = mutate((d) => {
+                  const selection = selectStoryArc(d, mapId);
+                  if (selection.ok && selection.shouldShowCutscene) markCutsceneSeen(d, selection.cutsceneId);
+                  return selection;
+                });
                 if (!res) return;
                 if (res.ok) {
                   playSfx('quest', save.soundEnabled);
                   notify(res.msg);
                   if (res.shouldShowCutscene) {
-                    mutate((d) => markCutsceneSeen(d, res.cutsceneId));
                     setModal({
                       type: 'story-cutscene',
                       arcId: mapId,

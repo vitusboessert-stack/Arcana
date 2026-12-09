@@ -757,8 +757,10 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
     g.line(17, 35, 16, 50, '#ba5b76', 1);
   }
 
+  const enclosedClassHead = opts.showClassPreview && (opts.className === 'Knight' || opts.className === 'Rogue');
+
   // 2. Back hair layer
-  if (headId !== 'silkhood') {
+  if (headId !== 'silkhood' && !enclosedClassHead) {
     drawBackHair(g, d.hair, hairBase, hairDark, hairLight);
   }
 
@@ -1009,7 +1011,7 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
     headId === 'silkhood' ||
     headId === 'paladin-helm' ||
     headId === 'pumpkin-helm';
-  if (!hidesHair && !(opts.showClassPreview && opts.className === 'Rogue')) {
+  if (!hidesHair && !enclosedClassHead) {
     g.box(18, 19, 13, 1, skinShadow);
     if (headId === 'witch-hat' || headId === 'santa-hat') {
       // Keep the sideburns and fringe below the brim and tuck the crown under it.
@@ -1036,17 +1038,15 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
 
   if (opts.showClassPreview) {
     if (opts.className === 'Knight') {
-      // Steel cheek guards frame the face while leaving the eyes visible.
-      g.poly([[15, 17], [19, 17], [19, 26], [22, 29], [29, 29], [31, 26], [31, 17], [34, 17], [34, 28], [30, 32], [19, 31], [15, 27]], '#697889');
-      g.line(16, 21, 16, 26, '#aebccc');
-      g.poly([[16, 27], [20, 28], [22, 29], [29, 29], [33, 27], [33, 31], [29, 34], [21, 34], [17, 31]], '#697889');
-      g.box(22, 33, 6, 1, '#485566');
-      g.line(19, 30, 28, 30, '#93a4b8');
-      g.poly([[16, 19], [17, 15], [21, 12], [27, 12], [31, 15], [32, 19]], '#b6c3d0');
+      g.poly([[18, 14], [22, 11], [28, 11], [33, 15], [35, 20], [35, 28], [31, 33], [28, 34], [21, 34], [17, 31], [15, 27], [15, 19]], '#697889');
+      g.poly([[16, 20], [17, 16], [22, 12], [28, 12], [32, 16], [34, 20], [30, 21], [20, 21]], '#b6c3d0');
       g.line(18, 17, 23, 13, '#edf2f7');
-      g.box(20, 18, 11, 2, '#485566');
-      g.box(24, 16, 1, 4, '#738499');
-      g.box(27, 16, 1, 4, '#738499');
+      g.box(19, 20, 13, 3, '#262d3b');
+      g.box(20, 21, 11, 1, '#111824');
+      g.poly([[18, 23], [32, 23], [32, 28], [29, 31], [21, 31], [18, 28]], '#98a7b9');
+      g.line(19, 24, 30, 24, '#ced9e4');
+      for (const x of [22, 25, 28]) g.box(x, 26, 1, 3, '#4e5e70');
+      g.box(22, 33, 6, 1, '#485566');
       g.poly([[21, 11], [22, 7], [26, 5], [30, 6], [33, 9], [32, 13], [28, 10]], '#973d51');
       g.line(23, 8, 29, 7, '#cd6873');
     } else if (opts.className === 'Mage') {
@@ -1078,9 +1078,10 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
       g.poly([[14, 29], [13, 19], [16, 13], [22, 9], [28, 9], [33, 13], [35, 20], [35, 29], [31, 33], [31, 21], [19, 21], [19, 33]], '#363847');
       g.poly([[16, 19], [19, 14], [24, 11], [28, 12], [33, 16], [34, 20], [30, 21], [19, 21]], '#454757');
       g.line(16, 17, 22, 11, '#575869');
-      g.poly([[17, 25], [21, 26], [24, 27], [28, 27], [32, 25], [33, 28], [31, 32], [26, 34], [20, 32], [17, 29]], '#242632');
-      g.line(21, 27, 27, 28, '#404250');
-      g.poly([[18, 31], [24, 34], [28, 34], [32, 31], [31, 34], [26, 37], [21, 35]], '#7d3448');
+      g.poly([[16, 25], [20, 25], [23, 26], [29, 26], [32, 25], [34, 26], [33, 31], [30, 33], [21, 33], [17, 30]], '#242632');
+      g.line(20, 27, 24, 28, '#464858');
+      g.line(25, 28, 30, 27, '#3b3d4b');
+      g.poly([[18, 31], [23, 33], [29, 33], [32, 31], [32, 34], [26, 37], [21, 35]], '#7d3448');
     } else {
       // Swept Ranger cap with dipped curved brim & feather
       g.poly([[16, 16], [19, 11], [23, 8], [28, 9], [33, 16]], '#4f7045');
@@ -1182,7 +1183,9 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
   }
 
   // 10. Eyewear
-  if (eyewearId === 'arcane-visor') {
+  if (opts.showClassPreview && opts.className === 'Knight') {
+    // The closed visor conceals eyewear.
+  } else if (eyewearId === 'arcane-visor') {
     g.box(20, ey - 1, 12, 4, '#394159');
     g.box(21, ey, 10, 2, '#63ecff');
   } else if (eyewearId === 'starlight-shades') {

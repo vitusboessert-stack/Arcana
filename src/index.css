@@ -923,3 +923,8 @@ body:has(.welcome-scene) {
   background: #15121e;
   border-color: color-mix(in srgb, var(--onboarding-class-color) 70%, #21192c);
 }
+
+.campaign-map-hero {
+  mask-image: linear-gradient(black, transparent 93%);
+  object-position: center 38%;
+}
