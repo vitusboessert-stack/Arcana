@@ -789,6 +789,13 @@ body:has(.welcome-scene) {
   text-align: center;
 }
 
+.raid-encounter {
+  --raid-surface: #111015;
+  padding: clamp(12px, 4vw, 20px);
+  border: 1px solid #ffffff15;
+  border-radius: 24px;
+  background: var(--raid-surface);
+}
 .raid-round-action {
   display: grid;
   place-items: center;
@@ -807,7 +814,7 @@ body:has(.welcome-scene) {
   min-height: clamp(200px, 54vw, 240px);
   margin-inline: -4px;
   overflow: hidden;
-  background: radial-gradient(ellipse at 68% 45%, color-mix(in srgb, var(--boss-color) 20%, var(--bg-canvas)), transparent 69%);
+  background: radial-gradient(ellipse at 68% 45%, color-mix(in srgb, var(--boss-color) 20%, var(--raid-surface)), transparent 69%);
 }
 .raid-hero-art {
   position: absolute;
@@ -820,7 +827,7 @@ body:has(.welcome-scene) {
 .raid-hero-fade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, transparent 39%, color-mix(in srgb, var(--bg-canvas) 62%, transparent) 69%, var(--bg-canvas) 98%);
+  background: linear-gradient(to bottom, transparent 39%, color-mix(in srgb, var(--raid-surface) 62%, transparent) 69%, var(--raid-surface) 98%);
   pointer-events: none;
 }
 .raid-hero-copy {
@@ -862,13 +869,15 @@ body:has(.welcome-scene) {
 .raid-briefing::backdrop { background: #0009; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .section-trigger { transition-property: background-color, color, scale; }
-  .section-trigger:active { scale: .98; }
+  .section-trigger {
+    transition: background-color 180ms ease-out, color 180ms ease-out, scale 180ms cubic-bezier(.22, 1, .36, 1);
+  }
+  .section-trigger:active { scale: .99; }
   .section-enter {
-    animation: section-enter 165ms cubic-bezier(.2, .75, .25, 1) 35ms backwards;
+    animation: section-enter 220ms cubic-bezier(.22, 1, .36, 1) 20ms backwards;
   }
 }
 @keyframes section-enter {
-  from { opacity: .48; transform: translateY(5px); }
+  from { opacity: .8; transform: translateY(3px); }
   to { opacity: 1; transform: translateY(0); }
 }
