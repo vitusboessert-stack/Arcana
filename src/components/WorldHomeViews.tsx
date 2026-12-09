@@ -1,3 +1,5 @@
+import { CAMP_QUESTS, campProgress, readAdventure, type CampStatue } from '../engine/adventure';
+import { CampAdventure, CampPixelArt } from './AdventureViews';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
@@ -829,6 +831,9 @@ export function WorldMapSection({
   onTravel,
   onExplore,
   onAcknowledgeMap,
+  onChooseCommission,
+  onPlaceCamp,
+  onAlbum,
   onViewBoss,
   onSelectStoryArc,
   onOpenStoryCutscene,
@@ -836,6 +841,9 @@ export function WorldMapSection({
   save: HeroSave;
   onTravel: (regionId: string) => void;
   onAcknowledgeMap: (mapId: WorldMapId) => void;
+  onChooseCommission: (mapId: WorldMapId, route: 0 | 1, todoId?: string) => void;
+  onPlaceCamp: (item: { banner: WorldMapId | null } | { statue: CampStatue | null }) => void;
+  onAlbum: () => void;
   onViewBoss: () => void;
   onExplore: (regionId: string, mode?: 'scout' | 'trial') => RegionEncounterResult | undefined;
   onSelectStoryArc?: (mapId: WorldMapId) => void;
@@ -915,6 +923,16 @@ export function WorldMapSection({
     () => WORLD_REGIONS.filter((r) => r.mapId === activeMapId),
     [activeMapId]
   );
+  const commission = readAdventure(save).commissions[activeMapId];
+  const commissionRoute = commission && CAMP_QUESTS[activeMapId].routes[commission.route];
+  const commissionSpot = commissionRoute && mapRegions.find(({ id }) => id === commissionRoute.target);
+  const isShaftShortcut = activeMapId === 'map-4' && commission?.route === 1;
+  const commissionPath = commissionSpot && mapRoute(
+    isShaftShortcut && commission?.completedOn ? [mapRegions[0], commissionSpot] : mapRegions,
+    mapRegions[0].id,
+    commissionSpot.id,
+  );
+  const camp = campProgress(save);
   const campIndex = mapRegions.findIndex(({ id }) => id === currentRegionDef.id);
   const nextRegion = mapRegions.slice(campIndex + 1).find((region) =>
     isRegionUnlocked(save, region) && !save.world.claimedChests.includes(region.id));
@@ -1232,6 +1250,10 @@ export function WorldMapSection({
             })}
           </g>
 
+          {commissionPath && (!commission?.completedOn || isShaftShortcut || (activeMapId === 'map-3' && commission.route === 1)) && (
+            <path key={commissionPath} d={commissionPath} className={commission?.completedOn ? undefined : 'map-suggested-route'}
+              fill="none" stroke="#ffe396" strokeWidth="3" strokeDasharray="3 7" pointerEvents="none" aria-hidden="true" />
+          )}
           {suggestedRoute && (
             <path key={suggestedRoute} d={suggestedRoute} className="map-suggested-route" fill="none"
               stroke="#fff1a8" strokeWidth="3" strokeDasharray="3 7" pointerEvents="none" aria-hidden="true" />
@@ -1289,6 +1311,28 @@ export function WorldMapSection({
                 />
                 </g>
 
+                {commission?.completedOn && commissionSpot?.id === reg.id && (
+                  <g transform={`translate(${bx + 9}, ${by - 35}) scale(.61)`}>
+                    <title>{commissionRoute?.place[de ? 0 : 1]}</title>
+                    <CampPixelArt kind="landmark" color={reg.color} />
+                  </g>
+                )}
+                {commission?.completedOn && reg.id === 'whispering-woods' && (
+                  <g transform={`translate(${bx - 41}, ${by - 29}) scale(.75)`}>
+                    <title>{de ? 'Geretteter Händler' : 'Rescued merchant'}</title>
+                    <CampPixelArt kind="merchant" />
+                  </g>
+                )}
+                {here && camp.banner && (
+                  <g transform={`translate(${bx + 15}, ${by - 31}) scale(.73)`} pointerEvents="none">
+                    <CampPixelArt kind="banner" color={WORLD_MAPS.find(({ id }) => id === camp.banner)?.accent} />
+                  </g>
+                )}
+                {here && camp.statue && (
+                  <g transform={`translate(${bx + 34}, ${by - 23}) scale(.61)`} pointerEvents="none">
+                    <CampPixelArt kind={camp.statue} />
+                  </g>
+                )}
                 {here && (
                   <svg className={travelRoute ? "map-camp-while-traveling" : undefined} x={bx - 29} y={by - 25} width={22} height={29} viewBox="0 0 48 64" aria-hidden="true" pointerEvents="none">
                     <g dangerouslySetInnerHTML={{ __html: campSprite }} />
@@ -1417,6 +1461,9 @@ export function WorldMapSection({
         <ChevronRight className="h-4 w-4 shrink-0 text-[#a2a2b3]" aria-hidden="true" />
       </button>
 
+      <CampAdventure key={activeMapId} save={save} mapId={activeMapId}
+        onChoose={onChooseCommission} onPlace={onPlaceCamp} onAlbum={onAlbum} />
+
       {unlockedMaps.length > 1 && (
         <details className="rounded-xl border border-white/10 bg-[#18181b] px-3 py-2.5 text-xs text-[#d4d4d8]">
           <summary className="cursor-pointer font-semibold">{de ? 'Freigeschaltete Karten' : 'Unlocked Maps'}</summary>
@@ -1505,6 +1552,15 @@ export function WorldMapSection({
             </form>
           </div>
           <p className="mt-2 text-sm text-[#c8c3d0]">{selected.desc}</p>
+          {commission?.completedOn && commissionSpot?.id === selected.id && commissionRoute && (
+            <div className="mt-3 rounded-xl border border-[#ad8b5655] bg-[#2b2319] p-3 text-xs text-[#f3dcad]">
+              <p className="font-bold">{commissionRoute.place[de ? 0 : 1]}</p>
+              <p className="mt-1">{commissionRoute.result[de ? 0 : 1]}</p>
+            </div>
+          )}
+          {commission?.completedOn && selected.id === 'whispering-woods' && commissionRoute && (
+            <p className="mt-2 text-xs text-[#f3dcad]">{de ? 'Der gerettete Händler sitzt am Lagerfeuer.' : 'The rescued merchant is sitting by the fire.'}</p>
+          )}
           <div className="mt-2 flex gap-2 text-xs">
             <span className="rounded px-2 py-1 font-bold" style={{ color: diffStyle.color, background: diffStyle.bg }}>{selected.difficulty}</span>
             {mastery > 0 && <span className="px-1 py-1 text-[#eab949]">★ {de ? 'Meisterschaft' : 'Mastery'} {mastery}</span>}

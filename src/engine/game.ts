@@ -1,3 +1,4 @@
+import { finishCommission, hydrateAdventure, readAdventure, recordCampActivity, writeAdventure, type AdventureChain } from './adventure';
 import { AMBIENT_SOUNDSCAPES } from './sound';
 import {
   AVATAR_BACKDROPS,
@@ -771,6 +772,7 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
   const merged: HeroSave = {
     ...base,
     ...raw,
+    adventure: hydrateAdventure(raw.adventure),
     version: 2,
     avatar: {
       ...base.avatar,
@@ -797,6 +799,8 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
           pinnedToBoard: Boolean(h.pinnedToBoard),
           createdDate: h.createdDate || today(),
           doneDates: Array.isArray(h.doneDates) ? h.doneDates : h.completedDates || [],
+          minimalGoal: typeof h.minimalGoal === 'string' ? h.minimalGoal.trim().slice(0, 70) : undefined,
+          minimalDates: Array.isArray(h.minimalDates) ? h.minimalDates.filter((date) => typeof date === 'string') : [],
           slips: Array.isArray(h.slips) ? h.slips : [],
           streak: h.streak || 0,
           consecutiveMisses: typeof h.consecutiveMisses === 'number' ? h.consecutiveMisses : 0,
@@ -817,6 +821,7 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
               : 'any',
           pinnedToBoard: Boolean(t.pinnedToBoard),
           done: Boolean(t.done),
+          chainId: typeof t.chainId === 'string' ? t.chainId : undefined,
         }))
       : [],
     owned: Array.isArray(raw.owned) ? raw.owned : base.owned,
@@ -1852,7 +1857,8 @@ export function getRoutineProgress(
 // ============================================================
 export function completeHabit(
   s: HeroSave,
-  id: string
+  id: string,
+  mode: 'full' | 'minimal' = 'full'
 ): {
   ok: boolean;
   leveledUp: boolean;
@@ -1866,7 +1872,7 @@ export function completeHabit(
 } {
   const h = s.habits.find((x) => x.id === id);
   const d = today();
-  if (!h || h.kind !== 'good' || h.doneDates.includes(d) || !isHabitDue(h, d)) {
+  if (!h || h.kind !== 'good' || (mode === 'minimal' && !h.minimalGoal) || h.doneDates.includes(d) || !isHabitDue(h, d)) {
     return {
       ok: false,
       leveledUp: false,
@@ -1903,6 +1909,8 @@ export function completeHabit(
   );
 
   h.doneDates.push(d);
+  if (mode === 'minimal') (h.minimalDates ??= []).push(d);
+  recordCampActivity(s, d);
   h.streak++;
   h.consecutiveMisses = 0;
 
@@ -2088,7 +2096,8 @@ export function addHabit(
   weekdays: number[],
   priority: TaskPriority = 'B',
   domain?: LifeDomain,
-  timeOfDay: TimeOfDay = 'any'
+  timeOfDay: TimeOfDay = 'any',
+  minimalGoal?: string
 ) {
   s.habits.unshift({
     id: uid(),
@@ -2103,6 +2112,7 @@ export function addHabit(
     pinnedToBoard: false,
     createdDate: today(),
     doneDates: [],
+    minimalGoal: kind === 'good' ? minimalGoal?.trim().slice(0, 70) : undefined,
     slips: [],
     streak: 0,
     consecutiveMisses: 0,
@@ -2120,12 +2130,14 @@ export function updateHabit(
   weekdays: number[],
   priority: TaskPriority = 'B',
   domain?: LifeDomain,
-  timeOfDay?: TimeOfDay
+  timeOfDay?: TimeOfDay,
+  minimalGoal?: string
 ) {
   const h = s.habits.find((x) => x.id === id);
   if (!h) return;
   h.title = title.trim() || h.title;
   h.kind = kind;
+  if (minimalGoal !== undefined || kind === 'bad') h.minimalGoal = kind === 'good' ? minimalGoal?.trim().slice(0, 70) : undefined;
   h.rhythm = rhythm;
   h.everyDays = everyDays;
   h.weekdays = weekdays;
@@ -2225,6 +2237,31 @@ export function reorderOrMoveTodo(
   return { ok: true };
 }
 
+function queueChainStep(save: HeroSave, chain: AdventureChain) {
+  const title = chain.steps[chain.next];
+  if (!title) return;
+  const id = uid();
+  chain.todoId = id;
+  save.todos.unshift({ id, title, dueDate: '', priority: 'B', domain: inferDomain(title), timeOfDay: 'any', done: false, chainId: chain.id });
+}
+
+export function addAdventureChain(save: HeroSave, title: string, steps: string[]) {
+  const cleanTitle = title.trim().slice(0, 70);
+  const cleanSteps = steps.map((step) => step.trim().slice(0, 70)).filter(Boolean).slice(0, 12);
+  if (!cleanTitle || cleanSteps.length < 2) return;
+  const chain: AdventureChain = { id: uid(), title: cleanTitle, steps: cleanSteps, next: 0 };
+  writeAdventure(save).chains.push(chain);
+  queueChainStep(save, chain);
+  syncDailyQuestBoard(save);
+}
+
+export function restoreAdventureStep(save: HeroSave, id: string) {
+  const chain = readAdventure(save).chains.find((item) => item.id === id);
+  if (!chain || save.todos.some((todo) => todo.id === chain.todoId)) return;
+  queueChainStep(save, chain);
+  syncDailyQuestBoard(save);
+}
+
 export function completeTodo(
   s: HeroSave,
   id: string
@@ -2281,6 +2318,15 @@ export function completeTodo(
   const dmgGain = mechRes.dmg;
 
   t.done = true;
+  const date = today();
+  recordCampActivity(s, date);
+  finishCommission(s, date, id, 1);
+  const chain = readAdventure(s).chains.find((item) => item.todoId === id);
+  if (chain && chain.next < chain.steps.length) {
+    chain.next++;
+    chain.todoId = undefined;
+    queueChainStep(s, chain);
+  }
   s.todoChecks++;
   s.damageQueued += dmgGain;
   if (petPerk.bonusMp > 0) {
@@ -2685,6 +2731,7 @@ export function startFocusSession(
     questTitle: questTitle || 'Dungeon Delve',
     domain,
     pomodoroMode,
+    campRegionId: s.world.currentRegionId,
   };
 }
 
@@ -2811,6 +2858,8 @@ export function completeFocusSession(s: HeroSave): {
   s.focus.active = null;
   s.focus.totalMinutes += active.durationMin;
   s.focus.sessionsCompleted += 1;
+  recordCampActivity(s, d, true, active.campRegionId);
+  if (active.questRefType === 'free') finishCommission(s, d, active.questRefId, 0);
   s.focus.history.unshift({
     id: uid(),
     date: d,
@@ -3049,6 +3098,10 @@ export function computeAnalytics(s: HeroSave, period: 'week' | 'month'): Analyti
 export function getWeeklyReviewSummary(s: HeroSave) {
   const analytics = computeAnalytics(s, 'week');
   const weekKey = getIsoWeekKey();
+  const reviewDays = Array.from({ length: 7 }, (_, index) => shiftDate(today(), -index));
+  const minimalDone = s.habits.reduce((total, habit) => total + (habit.kind === 'good'
+    ? reviewDays.filter((day) => isHabitDue(habit, day) && habit.doneDates.includes(day) && habit.minimalDates?.includes(day)).length
+    : 0), 0);
   const wb = ensureWeeklyBoss(s);
   return {
     weekKey,
@@ -3058,6 +3111,8 @@ export function getWeeklyReviewSummary(s: HeroSave) {
     hpLost: analytics.hpLost,
     successRate: analytics.successRate,
     goodDone: analytics.goodDone,
+    minimalDone,
+    fullHabitsDone: analytics.goodDone - minimalDone,
     goodDue: analytics.goodDue,
     badSlips: analytics.badSlips,
     badDue: analytics.badDue,
@@ -3960,9 +4015,14 @@ export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = f
   let todosResetCount = 0;
   const resetMode = s.todoResetMode || 'clear-done';
   if (resetMode === 'clear-all') {
-    todosResetCount = s.todos.length;
-    s.todos = [];
+    const activeSteps = new Set(readAdventure(s).chains.map(({ todoId }) => todoId));
+    const beforeCount = s.todos.length;
+    s.todos = s.todos.filter((todo) => activeSteps.has(todo.id) && !todo.done);
+    todosResetCount = beforeCount - s.todos.length;
   } else if (resetMode === 'uncheck-all') {
+    const beforeCount = s.todos.length;
+    s.todos = s.todos.filter((todo) => !todo.chainId || !todo.done);
+    todosResetCount = beforeCount - s.todos.length;
     for (const t of s.todos) {
       if (t.done) {
         t.done = false;

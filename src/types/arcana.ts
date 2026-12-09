@@ -1,3 +1,4 @@
+import type { AdventureState } from '../engine/adventure';
 import type { NEW_SOUNDSCAPES } from '../engine/soundscapeTracks';
 
 export type ClassName = 'Knight' | 'Mage' | 'Healer' | 'Rogue' | 'Bowman';
@@ -51,6 +52,7 @@ export type RealmSection =
   | 'Skills'
   | 'Skill Tree'
   | 'World Map'
+  | 'Travel Album'
   | 'My Home'
   | 'Analytics'
   | 'Weekly Review'
@@ -95,12 +97,15 @@ export interface HabitItem {
   pinnedToBoard?: boolean;
   createdDate: string;
   doneDates: string[];
+  minimalGoal?: string;
+  minimalDates?: string[];
   slips: string[];
   streak: number;
   consecutiveMisses?: number;
 }
 
 export interface TodoItem {
+  chainId?: string;
   id: string;
   title: string;
   dueDate: string;
@@ -441,6 +446,7 @@ export interface ActiveFocusSession {
   questTitle: string;
   domain: LifeDomain;
   pomodoroMode?: boolean;
+  campRegionId?: string;
 }
 
 export interface FocusHistoryEntry {
@@ -484,6 +490,7 @@ export interface WeeklyReviewState {
 }
 
 export interface HeroSave {
+  adventure?: AdventureState;
   version: number;
   name: string;
   className: ClassName;

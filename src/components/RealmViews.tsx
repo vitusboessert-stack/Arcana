@@ -1,3 +1,5 @@
+import type { CampStatue } from '../engine/adventure';
+import { TravelAlbum } from './AdventureViews';
 import { buildClassRelic } from '../sprites/classRelics';
 import { SkillStatIcon, type SkillStatGlyph } from './SkillStatIcon';
 import { specializationHeraldry } from '../sprites/specializationHeraldry';
@@ -7,6 +9,7 @@ import { NEW_SOUNDSCAPES } from '../engine/soundscapeTracks';
 import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type PointerEvent, type TouchEvent } from 'react';
 import {
   Award,
+  BookOpen,
   BarChart3,
   CalendarCheck2,
   ChevronRight,
@@ -139,6 +142,9 @@ interface RealmViewsProps {
   onUnlockSkillNode: (nodeId: string) => void;
   onTravelRegion: (regionId: string) => void;
   onAcknowledgeMap: (mapId: WorldMapId) => void;
+  onChooseCommission: (mapId: WorldMapId, route: 0 | 1, todoId?: string) => void;
+  onPlaceCamp: (item: { banner: WorldMapId | null } | { statue: CampStatue | null }) => void;
+  onSaveMemory: (id: WorldMapId, note: string) => void;
   onExploreRegion: (regionId: string, mode?: 'scout' | 'trial') => RegionEncounterResult | undefined;
   onUpgradeHomeRoom: (roomId: HomeRoomId) => void;
   onBuyHomeFurniture: (id: string) => void;
@@ -186,6 +192,7 @@ export function RealmViews(props: RealmViewsProps) {
 
     const worldGroup: { name: RealmSection; icon: typeof Sparkles; badge?: string }[] = [
       { name: 'World Map', icon: MapIcon },
+      { name: 'Travel Album', icon: BookOpen },
       { name: 'My Home', icon: Home },
       { name: 'Boss', icon: Flame },
       { name: 'Challenges', icon: Crown },
@@ -407,12 +414,16 @@ export function RealmViews(props: RealmViewsProps) {
           save={save}
           onTravel={props.onTravelRegion}
           onAcknowledgeMap={props.onAcknowledgeMap}
+          onChooseCommission={props.onChooseCommission}
+          onPlaceCamp={props.onPlaceCamp}
+          onAlbum={() => props.onOpenSection('Travel Album')}
           onViewBoss={() => props.onOpenSection('Boss')}
           onExplore={props.onExploreRegion}
           onSelectStoryArc={props.onSelectStoryArc}
           onOpenStoryCutscene={props.onOpenStoryCutscene}
         />
       )}
+      {section === 'Travel Album' && <TravelAlbum save={save} onSave={props.onSaveMemory} />}
       {section === 'My Home' && (
         <HomeSection
           save={save}

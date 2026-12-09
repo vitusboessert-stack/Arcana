@@ -387,6 +387,7 @@ export function getRealmSectionTitle(section: RealmSection, lang?: AppLanguage):
     Skills: 'Klassenfähigkeiten',
     'Skill Tree': 'Talentbaum',
     'World Map': 'Weltkarte',
+    'Travel Album': 'Reisealbum',
     'My Home': 'Mein Zuhause',
     Analytics: 'Statistiken',
     'Weekly Review': 'Wochenrückblick',

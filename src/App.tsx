@@ -1,3 +1,5 @@
+import { AdventureChains } from './components/AdventureViews';
+import { CAMP_QUESTS, campProgress, completedChapters, writeAdventure } from './engine/adventure';
 import { RaidBossCard } from './components/RaidBossCard';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -43,6 +45,9 @@ import {
 import {
   activateCosmetic,
   addHabit,
+  addAdventureChain,
+  restoreAdventureStep,
+  isMapUnlocked,
   addLog,
   ascendHome,
   buyCosmetic,
@@ -493,10 +498,15 @@ export default function App() {
     );
   }
 
-  const completeHabitWithUndo = (habitId: string) => {
+  const completeHabitWithUndo = (habitId: string, mode?: 'full' | 'minimal') => {
+    const habit = save.habits.find(({ id }) => id === habitId);
+    if (!mode && habit?.minimalGoal) {
+      setModal({ type: 'habit-complete', habit });
+      return;
+    }
     const snapshot = cloneSave(save);
     const out = mutate((d) => {
-      const res = completeHabit(d, habitId);
+      const res = completeHabit(d, habitId, mode);
       if (!res.ok) return null;
       const h = d.habits.find((x) => x.id === habitId);
       const speech = generateMerlinSpeech(d, 'good-habit', {
@@ -531,7 +541,7 @@ export default function App() {
         .filter(Boolean)
         .join(' · ');
       notify(
-        `${res.leveledUp ? 'Level Up! ' : ''}+${res.xp} XP · +${res.gold} Gold${extras ? ` (${extras})` : ''}`,
+        `${res.leveledUp ? 'Level Up! ' : ''}+${res.xp} XP · +${res.gold} Gold${extras ? ` (${extras})` : ''}${mode === 'minimal' ? (lang === 'de' ? ' · Minimalziel' : ' · Minimum goal') : ''}`,
         snapshot, { key: `habit:${habitId}`, xp: res.xp, gold: res.gold }
       );
     }
@@ -1413,6 +1423,9 @@ export default function App() {
                                       >
                                         {h.title}
                                       </p>
+                                      {h.minimalDates?.includes(today()) && (
+                                        <p className="mt-1 text-[11px] text-[#cba9e8]">{lang === 'de' ? 'Minimalziel erreicht' : 'Minimum goal reached'}</p>
+                                      )}
 
                                       <div className="mt-1.5 flex items-center gap-1.5">
                                         <DomainBadgeIcon domain={domain} label={getDomainLabel(domain, lang)} />
@@ -1542,6 +1555,10 @@ export default function App() {
                   </button>
                 </div>
               </div>
+
+              <AdventureChains save={save}
+                onCreate={(title, steps) => mutate((draft) => addAdventureChain(draft, title, steps))}
+                onRestore={(id) => mutate((draft) => restoreAdventureStep(draft, id))} />
 
               {/* Daily To-Do Reset Info & Mode Switcher */}
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-[#18181b] px-4 py-3">
@@ -2090,6 +2107,40 @@ export default function App() {
                 }
                 if (res?.msg) notify(res.msg);
               }}
+              onChooseCommission={(mapId, route, todoId) => {
+                const started = mutate((draft) => {
+                  if (!isMapUnlocked(draft, mapId)) return false;
+                  const commissions = writeAdventure(draft).commissions;
+                  if (commissions[mapId]?.completedOn) return false;
+                  if (route === 0) {
+                    if (draft.focus.active) return false;
+                    const title = CAMP_QUESTS[mapId].routes[0].title[lang === 'de' ? 0 : 1];
+                    startFocusSession(draft, 25, 'free', `camp:${mapId}`, title, 'Mindfulness');
+                  } else if (!draft.todos.some((todo) => todo.id === todoId && !todo.done)) {
+                    return false;
+                  }
+                  commissions[mapId] = { route, todoId };
+                  return true;
+                });
+                if (started && route === 0) {
+                  setFocusNowMs(Date.now());
+                  handleTabSwitch('focus');
+                }
+              }}
+              onPlaceCamp={(item) => mutate((draft) => {
+                const camp = writeAdventure(draft).camps[draft.world.currentRegionId] ??= campProgress(draft);
+                if ('banner' in item && (!item.banner || completedChapters(draft).some(({ id }) => id === item.banner))) {
+                  camp.banner = item.banner ?? undefined;
+                }
+                if ('statue' in item && (!item.statue || (item.statue === 'warden' ? camp.activeDays.length >= 7 : camp.focusSessions >= 10))) {
+                  camp.statue = item.statue ?? undefined;
+                }
+              })}
+              onSaveMemory={(id, note) => mutate((draft) => {
+                if (completedChapters(draft).some((chapter) => chapter.id === id)) {
+                  writeAdventure(draft).memories[id] = note.trim().slice(0, 360);
+                }
+              })}
               onAcknowledgeMap={(mapId) => mutate((draft) => {
                 const seen = draft.world.acknowledgedMaps ??= [];
                 if (!seen.includes(mapId)) seen.push(mapId);
@@ -2335,15 +2386,19 @@ export default function App() {
         modal={modal}
         save={save}
         onClose={() => setModal(null)}
-        onCreateHabit={(title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay) => {
-          mutate((d) => addHabit(d, title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay));
+        onCreateHabit={(title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal) => {
+          mutate((d) => addHabit(d, title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal));
           setModal(null);
           notify(lang === 'de' ? 'Gewohnheit hinzugefügt' : 'Habit added');
         }}
-        onUpdateHabit={(id, title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay) => {
-          mutate((d) => updateHabit(d, id, title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay));
+        onUpdateHabit={(id, title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal) => {
+          mutate((d) => updateHabit(d, id, title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal));
           setModal(null);
           notify(lang === 'de' ? 'Gewohnheit aktualisiert' : 'Habit updated');
+        }}
+        onCompleteHabit={(id, mode) => {
+          setModal(null);
+          completeHabitWithUndo(id, mode);
         }}
         onDeleteHabit={(id) => {
           mutate((d) => {

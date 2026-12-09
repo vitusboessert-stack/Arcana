@@ -972,3 +972,11 @@ html.map-sheet-scroll-lock body {
   .map-banner-reveal { transform-box: fill-box; transform-origin: top; animation: map-banner-reveal 320ms steps(5, end) both; }
 }
 @keyframes map-banner-reveal { from { opacity: .35; transform: scaleY(.18); } to { opacity: 1; transform: scaleY(1); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .camp-banner-unroll {
+    transform-origin: top;
+    animation: camp-banner-unroll 350ms steps(6, end) both;
+  }
+}
+@keyframes camp-banner-unroll { from { transform: scaleY(.18); } to { transform: scaleY(1); } }

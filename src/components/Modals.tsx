@@ -55,6 +55,7 @@ import { RankEmblem } from './RankBadgeArt';
 import { FormattedRewardText, RewardList, RewardValue } from './RewardIcons';
 
 export type ActiveModal =
+  | { type: 'habit-complete'; habit: HabitItem }
   | { type: 'habit-add' }
   | { type: 'habit-edit'; habit: HabitItem }
   | { type: 'todo-add' }
@@ -83,7 +84,8 @@ interface ModalsProps {
     weekdays: number[],
     priority: TaskPriority,
     domain: LifeDomain,
-    timeOfDay: TimeOfDay
+    timeOfDay: TimeOfDay,
+    minimalGoal: string
   ) => void;
   onUpdateHabit: (
     id: string,
@@ -94,8 +96,10 @@ interface ModalsProps {
     weekdays: number[],
     priority: TaskPriority,
     domain: LifeDomain,
-    timeOfDay: TimeOfDay
+    timeOfDay: TimeOfDay,
+    minimalGoal: string
   ) => void;
+  onCompleteHabit: (id: string, mode: 'full' | 'minimal') => void;
   onDeleteHabit: (id: string) => void;
   onCreateTodo: (title: string, dueDate: string, priority: TaskPriority, domain: LifeDomain, timeOfDay: TimeOfDay) => void;
   onUpdateTodo: (id: string, title: string, dueDate: string, priority: TaskPriority, domain: LifeDomain, timeOfDay: TimeOfDay) => void;
@@ -137,14 +141,31 @@ export function Modals(props: ModalsProps) {
             : 'max-w-2xl rounded-2xl border-white/[0.1] bg-[#18181b] p-5 sm:p-6'
         }`}
       >
+        {modal.type === 'habit-complete' && (
+          <section>
+            <ModalHeader title={modal.habit.title} onClose={onClose} />
+            <div className="grid gap-2">
+              <button type="button" onClick={() => props.onCompleteHabit(modal.habit.id, 'full')}
+                className="min-h-11 rounded-xl bg-[#f5f5f7] px-4 text-sm font-bold text-[#141416]">
+                {lang === 'de' ? 'Vollständig' : 'Full goal'}
+              </button>
+              <button type="button" onClick={() => props.onCompleteHabit(modal.habit.id, 'minimal')}
+                className="min-h-11 rounded-xl border border-white/15 bg-[#2c2536] px-4 py-2 text-sm text-white">
+                <span className="block font-bold">{lang === 'de' ? 'Minimalziel' : 'Minimum goal'}</span>
+                {modal.habit.minimalGoal}
+              </button>
+            </div>
+          </section>
+        )}
+
         {modal.type === 'habit-add' && (
           <HabitFormModal
             lang={lang}
             titleText={t.newHabit}
             submitLabel={lang === 'de' ? 'Gewohnheit erstellen' : 'Create Habit'}
             onClose={onClose}
-            onSubmit={(title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay) =>
-              props.onCreateHabit(title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay)
+            onSubmit={(title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal) =>
+              props.onCreateHabit(title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal)
             }
           />
         )}
@@ -157,8 +178,8 @@ export function Modals(props: ModalsProps) {
             initialHabit={modal.habit}
             onClose={onClose}
             onDelete={() => props.onDeleteHabit(modal.habit.id)}
-            onSubmit={(title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay) =>
-              props.onUpdateHabit(modal.habit.id, title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay)
+            onSubmit={(title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal) =>
+              props.onUpdateHabit(modal.habit.id, title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal)
             }
           />
         )}
@@ -317,11 +338,13 @@ function HabitFormModal({
     weekdays: number[],
     priority: TaskPriority,
     domain: LifeDomain,
-    timeOfDay: TimeOfDay
+    timeOfDay: TimeOfDay,
+    minimalGoal: string
   ) => void;
 }) {
   const t = getT(lang);
   const [title, setTitle] = useState(initialHabit?.title || '');
+  const [minimalGoal, setMinimalGoal] = useState(initialHabit?.minimalGoal || '');
   const [kind, setKind] = useState<HabitKind>(initialHabit?.kind || 'good');
   const [rhythm, setRhythm] = useState<HabitRhythm>(initialHabit?.rhythm || 'daily');
   const [everyDays, setEveryDays] = useState(initialHabit?.everyDays || 3);
@@ -354,7 +377,8 @@ function HabitFormModal({
       weekdays,
       priority,
       domain,
-      timeOfDay
+      timeOfDay,
+      kind === 'good' ? minimalGoal.trim() : ''
     );
   };
 
@@ -384,6 +408,14 @@ function HabitFormModal({
             className="mt-1.5 min-h-[44px] w-full rounded-xl border border-white/[0.1] bg-[#111114] px-3.5 py-2 text-base text-[#f5f5f7] focus:border-white/30 focus:outline-none sm:text-sm"
           />
         </div>
+        {kind === 'good' && (
+          <label className="block text-xs font-semibold text-[#d1d1d6]">
+            {lang === 'de' ? 'Minimalziel (optional)' : 'Minimum goal (optional)'}
+            <input maxLength={70} value={minimalGoal} onChange={(event) => setMinimalGoal(event.target.value)}
+              placeholder={lang === 'de' ? 'z. B. zwei Seiten lesen' : 'e.g. read two pages'}
+              className="mt-1 min-h-11 w-full rounded-xl border border-white/10 bg-[#111116] px-3 text-base text-white" />
+          </label>
+        )}
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>

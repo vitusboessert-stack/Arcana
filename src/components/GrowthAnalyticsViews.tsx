@@ -874,6 +874,10 @@ export function WeeklyReviewSection({
 
   return (
     <div className="weekly-castle space-y-4 rounded-2xl border border-[#62496b]/50 p-2.5 sm:p-5">
+      <div className="flex flex-wrap justify-around gap-2 rounded-xl border border-white/10 bg-[#1a1523] px-3 py-2 text-xs text-[#e2d5ee]">
+        <span>{de ? 'Vollständig' : 'Full habits'} · <strong>{summary.fullHabitsDone}</strong></span>
+        <span>{de ? 'Minimalziele' : 'Minimum goals'} · <strong>{summary.minimalDone}</strong></span>
+      </div>
       <section aria-label={de ? 'Wochenbilanz' : 'Weekly Summary'}>
         <div className="weekly-heraldry">
           <img src={weeklyLaurelCrown} alt="" className="weekly-laurel-crown" />
