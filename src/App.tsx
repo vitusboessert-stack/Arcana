@@ -1205,7 +1205,8 @@ export default function App() {
                   return (
                     <MerlinDialogue
                       title={lang === 'de' ? 'Merlins Montags-Tipp' : "Merlin's Monday Insight"}
-                      text={`${insight.headline} ${insight.analysis} ${insight.actionTip}`}>
+                      text={`${insight.headline} ${insight.analysis} ${insight.actionTip}`}
+                      emphasis={insight.weakestDayName || insight.headline}>
                       <button type="button" onClick={() => mutate((draft) => dismissMerlinWeeklyTip(draft))}
                         className="mt-1 min-h-8 text-xs font-semibold text-[#d9c7e9]">
                         {lang === 'de' ? 'Tipp schließen' : 'Dismiss insight'}
@@ -1215,7 +1216,7 @@ export default function App() {
                 })()}
 
               {merlinSpeech && (
-                <MerlinDialogue title={`Merlin · ${merlinSpeech.title}`} text={merlinSpeech.text}>
+                <MerlinDialogue title={merlinSpeech.title} text={merlinSpeech.text} emphasis={merlinSpeech.emphasis}>
                   {merlinSpeech.tip && <p className="mt-1.5 text-xs text-[#b8abdb]">{merlinSpeech.tip}</p>}
                   <button type="button" className="mt-1 min-h-8 text-xs font-semibold text-[#d9c7e9]"
                     onClick={() => setMerlinSpeech(null)}>{lang === 'de' ? 'Verstanden' : 'Got it'}</button>

@@ -26,9 +26,9 @@ interface OnboardingFlowProps {
 }
 
 const DIALOGUES = [
-  'Greetings, traveler. I am Merlin, keeper of Arcana. What name shall be written in the Chronicle of your journey?',
-  'Excellent. Now shape your hero. Customize your hair, eyes, clothing, and biome backdrop in crisp pixel art.',
-  'Your final choice: a combat path. Each class unlocks unique skills at Level 10, while your personal appearance remains yours.',
+  'Greetings, traveler. I am Merlin, keeper of Arcana. What **name shall be written** in the Chronicle of your journey?',
+  'Excellent. Now **shape your hero**. Customize your hair, eyes, clothing, and biome backdrop in crisp pixel art.',
+  'Your final choice: **a combat path**. Each class unlocks unique skills at Level 10, while your personal appearance remains yours.',
 ];
 
 export function OnboardingFlow({
@@ -125,7 +125,7 @@ export function OnboardingFlow({
 
   const canProceed = dialogDone && (step !== 0 || heroName.trim().length > 0);
   const dialogue = (
-    <MerlinDialogue key={step} title="Merlin · Keeper of Arcana" text={DIALOGUES[step]} active={!dialogDone}>
+    <MerlinDialogue key={step} title="Keeper of Arcana" text={DIALOGUES[step]} active={!dialogDone}>
       {!dialogDone && (
         <button type="button" className="mt-1 min-h-8 text-xs font-semibold text-[#d6c29d] underline-offset-4 hover:underline"
           onClick={() => setDialogDone(true)}>Skip dialogue</button>

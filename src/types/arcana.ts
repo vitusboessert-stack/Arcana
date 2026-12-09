@@ -2455,9 +2455,9 @@ export const STORY_ARCS: StoryArcDef[] = [
     victoryTitleEn: 'Eldoria Valley Liberated',
     victoryTitleDe: 'Das Tal von Eldoria ist befreit',
     victoryMerlinEn:
-      'Magnificent! As Ignis falls into the Obsidian Citadel’s embers, the pine winds of Eldoria clear at last. Take this Crimson Wyrm Skull for your Trophy Alcove — and prepare your sails for Frostfang.',
+      'Magnificent! As Ignis falls into the Obsidian Citadel’s embers, the pine winds of Eldoria clear at last. Take this **Crimson Wyrm Skull** for your Trophy Alcove — and prepare your sails for Frostfang.',
     victoryMerlinDe:
-      'Großartig! Als Ignis in der Glut der Obsidian-Zitadelle fällt, klaren die Wälder von Eldoria endlich auf. Nimm diesen Purpur-Drachenschädel für deine Trophäennische — bald rufen die Stürme von Frostzahn!',
+      'Großartig! Als Ignis in der Glut der Obsidian-Zitadelle fällt, klaren die Wälder von Eldoria endlich auf. Nimm diesen **Purpur-Drachenschädel** für deine Trophäennische — bald rufen die Stürme von Frostzahn!',
     stages: [
       {
         id: 'arc1-cyclops',
@@ -2472,9 +2472,9 @@ export const STORY_ARCS: StoryArcDef[] = [
         cutsceneTitleEn: 'Chapter I · The Brute at the Gate',
         cutsceneTitleDe: 'Kapitel I · Der Koloss am Tor',
         merlinTextEn:
-          'Welcome to Eldoria’s campaign! Kragor the Ironbound wears heavy iron pauldrons that blunt casual strikes. Prioritize your most important Priority-A quests to shatter his vanguard armor for double damage!',
+          'Welcome to Eldoria’s campaign! Kragor the Ironbound wears heavy iron pauldrons that blunt casual strikes. Prioritize your most important **Priority-A quests** to shatter his vanguard armor for double damage!',
         merlinTextDe:
-          'Willkommen in der Eldoria-Kampagne! Kragor trägt schwere Eisenschultern, die leichte Treffer abfangen. Priorität-A-Quests durchbrechen seine Rüstung und verursachen doppelten Schaden!',
+          'Willkommen in der Eldoria-Kampagne! Kragor trägt schwere Eisenschultern, die leichte Treffer abfangen. **Priorität-A-Quests** durchbrechen seine Rüstung und verursachen doppelten Schaden!',
       },
       {
         id: 'arc1-plaguelich',
@@ -2489,9 +2489,9 @@ export const STORY_ARCS: StoryArcDef[] = [
         cutsceneTitleEn: 'Chapter I · The Emerald Ward',
         cutsceneTitleDe: 'Kapitel I · Der Smaragd-Bann',
         merlinTextEn:
-          'Kragor has fallen, yet emerald fires now burn atop Sunspire Keep! Malakor shields himself with a Focus Ward — complete Focus Sessions (Timer) to strike through his barrier with 2.2× arcane damage.',
+          'Kragor has fallen, yet emerald fires now burn atop Sunspire Keep! Malakor shields himself with a Focus Ward — **complete Focus Sessions (Timer)** to strike through his barrier with 2.2× arcane damage.',
         merlinTextDe:
-          'Kragor ist gefallen, doch über der Sonnenspitzen-Festung lodern grüne Flammen! Malakor hüllt sich in einen Fokus-Schild — nutze Fokus-Sitzungen, um seine Barriere mit 2,2× Schaden zu sprengen.',
+          'Kragor ist gefallen, doch über der Sonnenspitzen-Festung lodern grüne Flammen! Malakor hüllt sich in einen Fokus-Schild — **nutze Fokus-Sitzungen**, um seine Barriere mit 2,2× Schaden zu sprengen.',
       },
       {
         id: 'arc1-wyrm',
@@ -2507,9 +2507,9 @@ export const STORY_ARCS: StoryArcDef[] = [
         cutsceneTitleEn: 'Chapter I Finale · Wings Over Obsidian',
         cutsceneTitleDe: 'Kapitel-I-Finale · Schwingen über Obsidian',
         merlinTextEn:
-          'At last, the Obsidian Citadel opens before us! Ignis feeds on stagnation — channel your Strength domain quests for 2× resonant strikes, slay the wyrm, and claim Eldoria’s trophy for your cottage.',
+          'At last, the Obsidian Citadel opens before us! Ignis feeds on stagnation — channel your **Strength domain quests** for 2× resonant strikes, slay the wyrm, and claim Eldoria’s trophy for your cottage.',
         merlinTextDe:
-          'Endlich liegt die Obsidian-Zitadelle vor uns! Ignis nährt sich von Trägheit — nutze Quests aus dem Bereich Stärke für 2× Resonanzschaden und erobere die Trophäe für dein Zuhause!',
+          'Endlich liegt die Obsidian-Zitadelle vor uns! Ignis nährt sich von Trägheit — nutze **Quests aus dem Bereich Stärke** für 2× Resonanzschaden und erobere die Trophäe für dein Zuhause!',
       },
     ],
   },
@@ -2527,9 +2527,9 @@ export const STORY_ARCS: StoryArcDef[] = [
     victoryTitleEn: 'Frostfang Archipelago Pacified',
     victoryTitleDe: 'Frostzahn-Archipel bezwungen',
     victoryMerlinEn:
-      'Remarkable discipline, hero! Mordrin’s floating skull aura shatters across the northern aurora. Display the Skullcaller Crown proudly at home — only the Aetherium Rift remains.',
+      'Remarkable discipline, hero! Mordrin’s floating skull aura shatters across the northern aurora. Display the **Skullcaller Crown** proudly at home — only the Aetherium Rift remains.',
     victoryMerlinDe:
-      'Beeindruckende Disziplin! Mordrins schwebende Schädel-Aura zerbricht unter dem Nordlicht. Stelle die Schädelrufer-Krone stolz in deiner Trophäennische aus — nun wartet nur noch der Ätherium-Riss.',
+      'Beeindruckende Disziplin! Mordrins schwebende Schädel-Aura zerbricht unter dem Nordlicht. Stelle die **Schädelrufer-Krone** stolz in deiner Trophäennische aus — nun wartet nur noch der Ätherium-Riss.',
     stages: [
       {
         id: 'arc2-kraken',
@@ -2544,9 +2544,9 @@ export const STORY_ARCS: StoryArcDef[] = [
         cutsceneTitleEn: 'Chapter II · Tides of Temptation',
         cutsceneTitleDe: 'Kapitel II · Gezeiten der Versuchung',
         merlinTextEn:
-          'Welcome to Frostfang! Beneath Siren Reef lurks Vexis, drawn to impulsive slips. Every clean day where you resist bad habits unleashes a massive +14 Boss DMG purification wave upon it!',
+          'Welcome to Frostfang! Beneath Siren Reef lurks Vexis, drawn to impulsive slips. Every clean day where you **resist bad habits** unleashes a massive +14 Boss DMG purification wave upon it!',
         merlinTextDe:
-          'Willkommen im Frostzahn-Archipel! Unter dem Sirenenriff lauert Vexis. Jeder saubere Tag ohne Rückfall entfesselt bei der Auswertung eine +14 Boss-Schaden Läuterungswelle!',
+          'Willkommen im Frostzahn-Archipel! Unter dem Sirenenriff lauert Vexis. Jeder saubere **Tag ohne Rückfall** entfesselt bei der Auswertung eine +14 Boss-Schaden Läuterungswelle!',
       },
       {
         id: 'arc2-lich',
@@ -2561,9 +2561,9 @@ export const STORY_ARCS: StoryArcDef[] = [
         cutsceneTitleEn: 'Chapter II · The Frozen Hourglass',
         cutsceneTitleDe: 'Kapitel II · Das gefrorene Stundenglas',
         merlinTextEn:
-          'Atop Glacier Spire, Aurelius freezes wasted afternoons in solid ice. Chain your Morning, Day, and Evening habits into Routine Combos to deal devastating 2.2× temporal surges!',
+          'Atop Glacier Spire, Aurelius freezes wasted afternoons in solid ice. Chain your Morning, Day, and Evening habits into **Routine Combos** to deal devastating 2.2× temporal surges!',
         merlinTextDe:
-          'Auf der Gletscherspitze friert Aurelius ungenutzte Stunden ein. Schließe Morgen-, Tages- und Abend-Routinen als Kombo ab, um vernichtende 2,2× Zeitschläge zu landen!',
+          'Auf der Gletscherspitze friert Aurelius ungenutzte Stunden ein. Schließe Morgen-, Tages- und Abend-**Routinen als Kombo** ab, um vernichtende 2,2× Zeitschläge zu landen!',
       },
       {
         id: 'arc2-warlock',
@@ -2578,9 +2578,9 @@ export const STORY_ARCS: StoryArcDef[] = [
         cutsceneTitleEn: 'Chapter II Finale · The Bastion Summit',
         cutsceneTitleDe: 'Kapitel-II-Finale · Gipfel der Bastion',
         merlinTextEn:
-          'Only Mordrin stands between us and the dimensional rift! His phantom skull shields him against scattered effort — lock in deep Focus Sessions to pierce his veil and claim Frostfang’s Crown.',
+          'Only Mordrin stands between us and the dimensional rift! His phantom skull shields him against scattered effort — lock in **deep Focus Sessions** to pierce his veil and claim Frostfang’s Crown.',
         merlinTextDe:
-          'Nur Mordrin steht noch zwischen uns und dem Dimensionsriss! Sein Geisterschädel wehrt halbe Sachen ab — tiefgehende Fokus-Sitzungen durchbrechen seinen Schleier für 2,2× Schaden.',
+          'Nur Mordrin steht noch zwischen uns und dem Dimensionsriss! Sein Geisterschädel wehrt halbe Sachen ab — **tiefgehende Fokus-Sitzungen** durchbrechen seinen Schleier für 2,2× Schaden.',
       },
     ],
   },
@@ -2598,9 +2598,9 @@ export const STORY_ARCS: StoryArcDef[] = [
     victoryTitleEn: 'Master of the Aetherium Rift',
     victoryTitleDe: 'Meister des Ätherium-Risses',
     victoryMerlinEn:
-      'Legendary! The Eclipse Harbinger dissolves into starlight at Eternity Apex. Your name echoes across every realm, and the Eclipse Scythe Crest gleams forever in your sanctuary.',
+      'Legendary! The Eclipse Harbinger dissolves into starlight at Eternity Apex. Your name echoes across every realm, and the **Eclipse Scythe Crest** gleams forever in your sanctuary.',
     victoryMerlinDe:
-      'Legendär! Der Finsternis-Schnitter löst sich auf der Ewigkeitsspitze in Sternenlicht auf. Dein Name hallt durch alle Reiche, und das Finsternis-Sensenwappen schmückt für immer dein Heim.',
+      'Legendär! Der Finsternis-Schnitter löst sich auf der Ewigkeitsspitze in Sternenlicht auf. Dein Name hallt durch alle Reiche, und das **Finsternis-Sensenwappen** schmückt für immer dein Heim.',
     stages: [
       {
         id: 'arc3-shadowblade',
@@ -2615,9 +2615,9 @@ export const STORY_ARCS: StoryArcDef[] = [
         cutsceneTitleEn: 'Chapter III · Blade in the Starlight',
         cutsceneTitleDe: 'Kapitel III · Klinge im Sternenlicht',
         merlinTextEn:
-          'The Aetherium Rift warps every careless habit! Nyx strikes from the blind spots of procrastination. Only decisive Priority-A quests pin down her shadow-cloak for double damage!',
+          'The Aetherium Rift warps every careless habit! Nyx strikes from the blind spots of procrastination. Only decisive **Priority-A quests** pin down her shadow-cloak for double damage!',
         merlinTextDe:
-          'Der Ätherium-Riss bestraft Zögern! Nyx lauert im Schatten aufgeschobener Aufgaben. Nur entschlossene Priorität-A-Quests nageln ihren Umhang fest und treffen doppelt so hart!',
+          'Der Ätherium-Riss bestraft Zögern! Nyx lauert im Schatten aufgeschobener Aufgaben. Nur entschlossene **Priorität-A-Quests** nageln ihren Umhang fest und treffen doppelt so hart!',
       },
       {
         id: 'arc3-titan',
@@ -2633,9 +2633,9 @@ export const STORY_ARCS: StoryArcDef[] = [
         cutsceneTitleEn: 'Chapter III · Forge of the Eclipse',
         cutsceneTitleDe: 'Kapitel III · Schmiede der Finsternis',
         merlinTextEn:
-          'Vulkan’s furnace armor is tempered by chaos. Bring unshakeable Discipline quests to resonate with his core and melt his defenses at 2× power!',
+          'Vulkan’s furnace armor is tempered by chaos. Bring unshakeable **Discipline quests** to resonate with his core and melt his defenses at 2× power!',
         merlinTextDe:
-          'Vulkans Glutpanzer besteht aus reinem Chaos. Quests aus dem Bereich Disziplin bringen seinen Kern ins Wanken und treffen mit 2× Kraft!',
+          'Vulkans Glutpanzer besteht aus reinem Chaos. **Quests aus dem Bereich Disziplin** bringen seinen Kern ins Wanken und treffen mit 2× Kraft!',
       },
       {
         id: 'arc3-reaper',
@@ -2650,9 +2650,9 @@ export const STORY_ARCS: StoryArcDef[] = [
         cutsceneTitleEn: 'Grand Finale · The Scythe at Eternity’s Edge',
         cutsceneTitleDe: 'Großes Finale · Die Sense am Rand der Ewigkeit',
         merlinTextEn:
-          'The final trial awaits at Eternity Apex! Malvus wields the astral rune-scythe against every fractured mind. Anchor yourself in deep Focus Sessions and Priority-A mastery to end the Eclipse once and for all!',
+          'The final trial awaits at Eternity Apex! Malvus wields the astral rune-scythe against every fractured mind. Anchor yourself in **deep Focus Sessions and Priority-A mastery** to end the Eclipse once and for all!',
         merlinTextDe:
-          'Die letzte Prüfung auf der Ewigkeitsspitze! Malvus führt die arkane Runensense gegen zerstreute Geister. Ankere dich in tiefen Fokus-Sitzungen, um die Finsternis endgültig zu brechen!',
+          'Die letzte Prüfung auf der Ewigkeitsspitze! Malvus führt die arkane Runensense gegen zerstreute Geister. Ankere dich in **tiefen Fokus-Sitzungen**, um die Finsternis endgültig zu brechen!',
       },
     ],
   },
@@ -2661,29 +2661,29 @@ export const STORY_ARCS: StoryArcDef[] = [
     summaryEn: "A volcanic frontier of buried roads and living iron.", summaryDe: "Eine vulkanische Grenzmark aus begrabenen Straßen und lebendem Eisen.",
     rewardXp: 1170, rewardGold: 728, rewardEggs: 2, rewardTrophyId: "ashglass-standard",
     victoryTitleEn: "Ashen Marches Cleared", victoryTitleDe: "Aschenmark bezwungen",
-    victoryMerlinEn: "The road is open, and the Ashglass Standard is yours.",
-    victoryMerlinDe: "Der Weg ist frei. Dein Lohn: Aschenglas-Standarte.",
+    victoryMerlinEn: "The road is open, and the **Ashglass Standard** is yours.",
+    victoryMerlinDe: "Der Weg ist frei. Dein Lohn: **Aschenglas-Standarte**.",
     stages: [
       {
         id: "map-4-stage-1", regionId: "cinder-road", bossName: "Cinder Marshal",
         bossSubtitleEn: "An old trade road of black glass leads into the marches.", bossSubtitleDe: "Der alte Handelsweg aus schwarzem Glas führt in die Aschenmark.",
         hp: 840, color: "#fb9b67", art: "shadowblade", mechanic: "routine-sync",
         cutsceneTitleEn: "Chapter IV · Cinder Road", cutsceneTitleDe: "Kapitel IV · Aschenstraße",
-        merlinTextEn: "The Marshal counts on scattered routines. Bring consistency to the Cinder Road.", merlinTextDe: "Der Marschall vertraut auf unregelmäßige Routinen. Halte deine Gewohnheiten auf der Aschenstraße ein.",
+        merlinTextEn: "The Marshal counts on scattered routines. **Bring consistency** to the Cinder Road.", merlinTextDe: "Der Marschall vertraut auf unregelmäßige Routinen. **Halte deine Gewohnheiten** auf der Aschenstraße ein.",
       },
       {
         id: "map-4-stage-2", regionId: "emberglass-foundry", bossName: "Emberglass Behemoth",
         bossSubtitleEn: "A furnace built to melt stone still burns under a roof of ash.", bossSubtitleDe: "Unter einem Dach aus Asche glüht ein Ofen, der selbst Stein schmilzt.",
         hp: 1000, color: "#fb9b67", art: "titan", mechanic: "priority-a-armor",
         cutsceneTitleEn: "Chapter IV · Emberglass Foundry", cutsceneTitleDe: "Kapitel IV · Glutglas-Gießerei",
-        merlinTextEn: "Prioritize your most important quests to crack its armor.", merlinTextDe: "Erledige deine wichtigsten Quests, um den Panzer zu knacken.",
+        merlinTextEn: "Prioritize your **most important quests** to crack its armor.", merlinTextDe: "Erledige deine **wichtigsten Quests**, um den Panzer zu knacken.",
       },
       {
         id: "map-4-stage-3", regionId: "sunken-iron-throne", bossName: "Sovereign in Ash",
         bossSubtitleEn: "An iron throne overlooks the rivers of ash.", bossSubtitleDe: "Ein eiserner Thron erhebt sich über den Ascheströmen.",
         hp: 1200, color: "#fb9b67", art: "golem", mechanic: "clean-oath",
         cutsceneTitleEn: "Chapter IV · Sunken Iron Throne", cutsceneTitleDe: "Kapitel IV · Versunkener Eisenthron",
-        merlinTextEn: "Keep your bad habits in check to turn the Sovereign’s oath against him.", merlinTextDe: "Widerstehe schlechten Gewohnheiten, um den Eid des Herrschers gegen ihn zu wenden.",
+        merlinTextEn: "**Keep your bad habits in check** to turn the Sovereign’s oath against him.", merlinTextDe: "**Widerstehe schlechten Gewohnheiten**, um den Eid des Herrschers gegen ihn zu wenden.",
       },
     ],
   },
@@ -2692,29 +2692,29 @@ export const STORY_ARCS: StoryArcDef[] = [
     summaryEn: "Tidal mirrors and an observatory beyond the edge of dawn.", summaryDe: "Spiegelseen und eine Sternwarte jenseits der Morgendämmerung.",
     rewardXp: 1620, rewardGold: 1008, rewardEggs: 2, rewardTrophyId: "moonveil-compass",
     victoryTitleEn: "Moonveil Expanse Cleared", victoryTitleDe: "Mondschleier-Weite bezwungen",
-    victoryMerlinEn: "The road is open, and the Moonveil Compass is yours.",
-    victoryMerlinDe: "Der Weg ist frei. Dein Lohn: Mondschleier-Kompass.",
+    victoryMerlinEn: "The road is open, and the **Moonveil Compass** is yours.",
+    victoryMerlinDe: "Der Weg ist frei. Dein Lohn: **Mondschleier-Kompass**.",
     stages: [
       {
         id: "map-5-stage-1", regionId: "glasswater-harbor", bossName: "The Hollow Ferryman",
         bossSubtitleEn: "A silent harbor where the tide reflects unfamiliar stars.", bossSubtitleDe: "Im stillen Hafen spiegeln sich fremde Sterne.",
         hp: 1360, color: "#83dded", art: "kraken", mechanic: "focus-ward",
         cutsceneTitleEn: "Chapter V · Glasswater Harbor", cutsceneTitleDe: "Kapitel V · Glaswasser-Hafen",
-        merlinTextEn: "Build your Focus time before challenging the Ferryman.", merlinTextDe: "Sammle Fokuszeit, bevor du den Fährmann herausforderst.",
+        merlinTextEn: "**Build your Focus time** before challenging the Ferryman.", merlinTextDe: "**Sammle Fokuszeit**, bevor du den Fährmann herausforderst.",
       },
       {
         id: "map-5-stage-2", regionId: "mirrorfen-archive", bossName: "The Mirror Archivist",
         bossSubtitleEn: "A flooded library holds records written in reflected light.", bossSubtitleDe: "Eine versunkene Bibliothek bewahrt Schriften aus gespiegeltem Licht.",
         hp: 1580, color: "#83dded", art: "warlock", mechanic: "domain-resonance", mechanicDomain: 'Knowledge',
         cutsceneTitleEn: "Chapter V · Mirrorfen Archive", cutsceneTitleDe: "Kapitel V · Spiegelmoor-Archiv",
-        merlinTextEn: "Use Knowledge quests to break the Archivist’s mirror.", merlinTextDe: "Nutze Wissensquests, um den Spiegel der Archivarin zu brechen.",
+        merlinTextEn: "Use **Knowledge quests** to break the Archivist’s mirror.", merlinTextDe: "Nutze **Wissensquests**, um den Spiegel der Archivarin zu brechen.",
       },
       {
         id: "map-5-stage-3", regionId: "meridian-observatory", bossName: "Astra, the Tide Eater",
         bossSubtitleEn: "At the last meridian, a living constellation guards the dawn.", bossSubtitleDe: "Am letzten Meridian bewacht ein lebendes Sternbild die Morgenröte.",
         hp: 1820, color: "#83dded", art: "hydra", mechanic: "priority-a-armor",
         cutsceneTitleEn: "Chapter V · Meridian Observatory", cutsceneTitleDe: "Kapitel V · Meridian-Sternwarte",
-        merlinTextEn: "Priority A quests can pierce Astra’s constellation armor.", merlinTextDe: "Quests mit Priorität A durchbrechen Astras Sternenpanzer.",
+        merlinTextEn: "**Priority A quests** can pierce Astra’s constellation armor.", merlinTextDe: "**Quests mit Priorität A** durchbrechen Astras Sternenpanzer.",
       },
     ],
   },

@@ -3,57 +3,55 @@ import { MerlinAvatar } from './PixelSprite';
 
 export const MERLIN_WORD_MS = 305;
 
-function MerlinWords({ text, active }: { text: string; active: boolean }) {
-  const [word, setWord] = useState(-1);
-  const parts = text.split(/(\s+)/);
-  const count = parts.filter((part) => part.trim()).length;
+export function MerlinDialogue({ text, emphasis, title, active = true, children }: {
+  text: string; emphasis?: string | null; title?: string; active?: boolean; children?: ReactNode;
+}) {
+  const [visibleWords, setVisibleWords] = useState<number | null>(null);
+  const inlineEmphasis = emphasis === undefined ? text.split('**') : [];
+  const hasInlineEmphasis = inlineEmphasis.length === 3;
+  const phrase = emphasis || (hasInlineEmphasis ? inlineEmphasis[1] : '');
+  const plainText = hasInlineEmphasis ? inlineEmphasis.join('') : text;
+  const start = hasInlineEmphasis ? inlineEmphasis[0].length : phrase ? plainText.indexOf(phrase) : -1;
+  const parts = start < 0
+    ? [plainText]
+    : [plainText.slice(0, start), phrase, plainText.slice(start + phrase.length)];
+  const words = [...plainText.matchAll(/\S+/g)];
+  const count = words.length;
+  const visibleEnd = active && visibleWords !== null ? words[visibleWords]?.index ?? plainText.length : plainText.length;
 
   useEffect(() => {
-    if (!active || !count || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setWord(-1);
-      return;
-    }
-    let index = 0;
-    setWord(0);
+    setVisibleWords(null);
+    if (!active || count < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let visible = 1;
+    setVisibleWords(visible);
     const timer = window.setInterval(() => {
-      index += 1;
-      setWord(index < count ? index : -1);
-      if (index >= count) window.clearInterval(timer);
+      visible += 1;
+      setVisibleWords(visible);
+      if (visible >= count) window.clearInterval(timer);
     }, MERLIN_WORD_MS);
     return () => window.clearInterval(timer);
-  }, [text, active, count]);
+  }, [plainText, count, active]);
 
-  let index = -1;
+  let offset = 0;
   return (
-    <>
-      <span className="sr-only">{text}</span>
-      <span aria-hidden="true">
-        {parts.map((part, key) => {
-          if (!part.trim()) return part;
-          index += 1;
-          if (!active || word < 0 || index < word) return part;
-          return index === word
-            ? <mark key={key} className="rounded-sm bg-[#e8b84b]/20 text-[#ffe3a2]">{part}</mark>
-            : <span key={key} className="invisible">{part}</span>;
-        })}
-      </span>
-    </>
-  );
-}
-
-export function MerlinDialogue({ text, title = 'Merlin', active = true, children }: {
-  text: string; title?: string; active?: boolean; children?: ReactNode;
-}) {
-  return (
-    <div className="merlin-dialogue flex items-start gap-3 rounded-2xl border border-[#584357] bg-[#211b27] p-3.5">
-      <MerlinAvatar speaking={false} includeBackground={false} classNameWrapper="h-14 w-10 shrink-0" />
-      <div className="min-w-0 flex-1">
-        <p className="text-xs font-bold tracking-wide text-[#e8b84b]">{title}</p>
-        <p className="mt-1 text-sm leading-relaxed text-[#eee7f5]">
-          <MerlinWords key={text} text={text} active={active} />
-        </p>
-        {children}
+    <div className="merlin-dialogue">
+      <div className="merlin-nameplate">
+        <MerlinAvatar speaking={false} includeBackground={false} classNameWrapper="merlin-portrait" />
+        <span><strong>Merlin</strong> <span>The Wise</span></span>
       </div>
+      {title && <p className="merlin-context">{title}</p>}
+      <p className="merlin-copy">
+        <span className="sr-only">{plainText}</span>
+        <span aria-hidden="true">
+          {parts.map((part, index) => {
+            const split = Math.max(0, visibleEnd - offset);
+            offset += part.length;
+            const content = <>{part.slice(0, split)}<span className="invisible">{part.slice(split)}</span></>;
+            return index === 1 ? <mark key={index}>{content}</mark> : <span key={index}>{content}</span>;
+          })}
+        </span>
+      </p>
+      {children && <div className="merlin-actions">{children}</div>}
     </div>
   );
 }

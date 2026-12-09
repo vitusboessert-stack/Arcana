@@ -326,7 +326,7 @@ export function getBossMechanicInfo(
   mechanic: BossMechanicKind,
   domain: LifeDomain | undefined,
   lang: AppLanguage = 'en'
-): { title: string; shortHint: string; detail: string; accent: string } {
+): { title: string; shortHint: string; detail: string; emphasis: string; accent: string } {
   const de = lang === 'de';
   if (mechanic === 'focus-ward') {
     return {
@@ -335,6 +335,7 @@ export function getBossMechanicInfo(
       detail: de
         ? 'Fokus-Sitzungen (Timer) durchbrechen die Barriere mit 2,2× Schaden. Normale Quests verursachen 75% Schaden.'
         : 'Deep Focus Sessions shatter this barrier for 2.2× DMG. Standard quests deal 75% DMG.',
+      emphasis: de ? `Fokus-Sitzungen (Timer)` : `Deep Focus Sessions`,
       accent: '#60a5fa',
     };
   }
@@ -345,6 +346,7 @@ export function getBossMechanicInfo(
       detail: de
         ? 'Nur Priorität-A-Quests sprengen die Rüstung mit 2× Schaden. Niedrigere Prioritäten treffen zu 75%.'
         : 'Priority-A habits & to-dos pierce this heavy armor for 2× DMG. Lower priorities deal 75%.',
+      emphasis: de ? `Priorität-A-Quests` : `Priority-A habits & to-dos`,
       accent: '#fb923c',
     };
   }
@@ -364,6 +366,7 @@ export function getBossMechanicInfo(
       detail: de
         ? `Quests aus dem Bereich ${domDe} treffen die Schwachstelle mit 2× Schaden!`
         : `Quests in the ${domLabel} domain resonate with this boss’s core for 2× DMG!`,
+      emphasis: de ? `Quests aus dem Bereich ${domDe}` : `Quests in the ${domLabel} domain`,
       accent: '#f87171',
     };
   }
@@ -374,6 +377,7 @@ export function getBossMechanicInfo(
       detail: de
         ? 'Jede schlechte Gewohnheit, der du heute widerstehst, entfesselt am Tagesende +14 Bonus-Boss-Schaden.'
         : 'Every bad habit you resist unleashes +14 bonus purification DMG upon End Day.',
+      emphasis: de ? `+14 Bonus-Boss-Schaden` : `+14 bonus purification DMG`,
       accent: '#38bdf8',
     };
   }
@@ -384,6 +388,7 @@ export function getBossMechanicInfo(
       detail: de
         ? 'Schließe Morgen-, Tages- oder Abend-Routinen komplett ab, um 2,2× Kombo-Schaden zu landen!'
         : 'Complete Morning, Day, or Evening habit routines to land 2.2× temporal surge damage!',
+      emphasis: de ? `Morgen-, Tages- oder Abend-Routinen` : `Morning, Day, or Evening habit routines`,
       accent: '#c084fc',
     };
   }
@@ -393,6 +398,7 @@ export function getBossMechanicInfo(
     detail: de
       ? 'Alle Gewohnheiten, To-Dos und Fokus-Sitzungen treffen diesen Endlos-Boss mit voller Kraft.'
       : 'All habits, to-dos, and Focus Sessions deal full damage to this endless encounter.',
+    emphasis: de ? `mit voller Kraft` : `deal full damage`,
     accent: '#9c9cb0',
   };
 }
@@ -3623,32 +3629,32 @@ export function getMerlinMarketQuote(s: HeroSave, lang: AppLanguage = 'en'): str
 
   if (s.hp <= Math.floor(heroMaxHp * 0.4)) {
     return isDe
-      ? 'Du siehst angeschlagen aus, Reisender. Ein Heiltrank rettet heute deinen Streak.'
-      : "You're looking battered, traveler. A Healing Elixir might save your streak tonight.";
+      ? 'Du siehst angeschlagen aus, Reisender. **Ein Heiltrank** rettet heute deinen Streak.'
+      : "You're looking battered, traveler. **A Healing Elixir** might save your streak tonight.";
   }
   if ((s.world?.merchantDiscountPct || 0) > 0) {
     return isDe
-      ? 'Ah, ein Karawanen-Gutschein! Dein nächster Kauf ist heute 20 % günstiger.'
-      : 'Ah, a Caravan Voucher! Your next purchase in my market is 20% off.';
+      ? 'Ah, ein Karawanen-Gutschein! Dein nächster Kauf ist heute **20 % günstiger**.'
+      : 'Ah, a Caravan Voucher! Your next purchase in my market is **20% off**.';
   }
   if (s.bossHp <= 45) {
     return isDe
-      ? `${currentBoss.name} wankt bereits! Ein Kopfgeldbrief oder Angriffs-Spruch könnte den Sieg bringen.`
-      : `${currentBoss.name} is staggering! A Bounty Writ or Attack Scroll could finish it tonight.`;
+      ? `${currentBoss.name} wankt bereits! Ein **Kopfgeldbrief oder Angriffs-Spruch** könnte den Sieg bringen.`
+      : `${currentBoss.name} is staggering! A **Bounty Writ or Attack Scroll** could finish it tonight.`;
   }
   if (s.gold >= 100) {
     return isDe
-      ? 'Ein schwerer Goldbeutel! Lust auf eine Geheimtruhe oder mein Tagesangebot?'
-      : 'A heavy purse! Feeling lucky with a Mystery Chest, or eyeing today’s Daily Deal?';
+      ? 'Ein schwerer Goldbeutel! Lust auf eine Geheimtruhe oder mein **Tagesangebot**?'
+      : 'A heavy purse! Feeling lucky with a Mystery Chest, or eyeing today’s **Daily Deal**?';
   }
   if (s.level >= 8) {
     return isDe
-      ? `Meister ${s.name} — in deine Hände gehören nur noch die feinsten Relikte.`
-      : `Master ${s.name} — only the finest relics in my stall are worthy of you now.`;
+      ? `Meister ${s.name} — in deine Hände gehören nur noch die **feinsten Relikte**.`
+      : `Master ${s.name} — only the **finest relics** in my stall are worthy of you now.`;
   }
   return isDe
-    ? `Willkommen an meinem Stand, ${s.name}. Mein heutiges Tagesangebot ist um 25 % reduziert!`
-    : `Welcome to my stall, ${s.name}. Today’s pinned Daily Deal is 25% off!`;
+    ? `Willkommen an meinem Stand, ${s.name}. Mein heutiges Tagesangebot ist um **25 % reduziert**!`
+    : `Welcome to my stall, ${s.name}. Today’s pinned Daily Deal is **25% off**!`;
 }
 
 export function ensureValidClassWeapon(s: HeroSave): void {

@@ -1483,7 +1483,7 @@ function BossSection({
 
           {/* Active Boss Special Mechanic & Chapter Trophy Panel */}
           <div className="mt-5 grid grid-cols-1 gap-2.5 text-left sm:grid-cols-2">
-            {briefingOpen && <MerlinDialogue title={`Merlin · ${mech.title}`} text={mech.detail} />}
+            {briefingOpen && <MerlinDialogue title={mech.title} text={mech.detail} emphasis={mech.emphasis} />}
 
             <div className="rounded-xl border border-white/[0.06] bg-[#121216] p-3.5">
               <div className="flex items-center gap-2">

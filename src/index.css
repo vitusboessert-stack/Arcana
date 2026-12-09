@@ -1161,3 +1161,157 @@ html.map-sheet-scroll-lock body {
   color: #f5eef9;
 }
 .camp-dialog::backdrop { background: #09070dbb; }
+
+.merlin-dialogue {
+  position: relative;
+  margin-top: 1.65rem;
+  padding: 1.65rem clamp(.9rem, 3.5vw, 1.4rem) 1rem;
+  border: 1px solid #615066;
+  border-radius: 1.45rem;
+  background: radial-gradient(ellipse at 38% 0%, #362b3b, transparent 82%), #211b28;
+  color: #eee3ec;
+  text-align: left;
+}
+
+.merlin-nameplate {
+  position: absolute;
+  top: 0;
+  left: .85rem;
+  transform: translateY(-53%);
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .23rem .85rem .23rem .25rem;
+  border: 1px solid #756079;
+  border-radius: 999px;
+  background: linear-gradient(140deg, #393043, #231d2b);
+  font: 1rem Georgia, serif;
+  color: #ebdcd3;
+  box-shadow: 0 4px 12px #100c1666;
+}
+
+.merlin-nameplate strong {
+  margin-right: .18rem;
+  color: #f0c77c;
+  text-transform: uppercase;
+  letter-spacing: .13em;
+}
+
+.merlin-portrait {
+  width: 2.3rem;
+  height: 2.3rem;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid #756079;
+  background: #211a2d;
+}
+
+.merlin-context {
+  margin: .25rem 0 .4rem;
+  color: #d7bddf;
+  font-size: .73rem;
+  font-weight: 650;
+}
+
+.merlin-copy {
+  margin: .32rem 0 0;
+  font: clamp(1.02rem, 3.9vw, 1.24rem)/1.62 Georgia, serif;
+  overflow-wrap: anywhere;
+}
+
+.merlin-copy mark {
+  color: #f1c677;
+  background: transparent;
+  font-weight: bold;
+}
+
+.merlin-actions > button {
+  display: block;
+  margin: .65rem 0 0 auto;
+  min-height: 2.5rem;
+  padding: .45rem .95rem;
+  border: 1px solid #ae6558;
+  border-radius: .75rem;
+  background: #873e3e;
+  color: #fff1e0;
+}
+
+.merlin-actions > button:hover { background: #a64b46; }
+
+.camp-portals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.22rem, 1.5vw, .65rem);
+}
+
+.camp-portal {
+  --portal-stone: #584857;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  padding: 0 11% .36rem;
+  border-bottom: .35rem solid var(--portal-stone);
+  box-shadow: 0 3px #302533;
+}
+
+.camp-portal::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 45% 1% 0;
+  border-inline: max(4px, .75vw) solid #514251;
+  background: #201926;
+}
+
+.camp-portal-art {
+  display: block;
+  width: 128%;
+  max-width: none;
+  height: auto;
+  margin-left: -14%;
+  image-rendering: pixelated;
+}
+
+.camp-portal-panel {
+  margin-top: -.25rem;
+  position: relative;
+  padding: .28rem 0 0;
+  border-top: 1px solid #615163;
+  background: linear-gradient(#2b2332, #1d1823);
+  text-align: center;
+}
+
+.camp-portal-panel h2 {
+  white-space: pre-line;
+  font-size: clamp(.65rem, 3vw, .9rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: #f3ebf7;
+}
+
+.camp-portal-actions {
+  display: flex;
+  justify-content: center;
+}
+
+.camp-portal-actions button {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  max-width: 3rem;
+  min-width: 0;
+  min-height: 44px;
+  color: #d9b5ed;
+  border-radius: .4rem;
+}
+
+.camp-portal-actions button + button { border-left: 1px solid #403345; }
+.camp-portal-actions button:hover, .camp-portal-actions button:focus-visible { background: #45344f; }
+.camp-portal:last-child button:first-child { color: #c4dbe9; }
+.camp-portal:last-child button:last-child { color: #f2c371; }
+
+.merlin-portrait svg {
+  display: block;
+  width: 75%;
+  margin-inline: auto;
+}

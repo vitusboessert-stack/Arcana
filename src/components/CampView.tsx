@@ -7,6 +7,9 @@ import { LIFE_DOMAINS, WORLD_REGIONS, type CampReflection, type HeroSave, type R
 import { HeroAvatar } from './PixelSprite';
 import { MerlinDialogue } from './MerlinDialogue';
 import { sceneUrl } from './sceneArt';
+import planArt from '../assets/camp/plan.png';
+import reflectArt from '../assets/camp/reflect.png';
+import exploreArt from '../assets/camp/explore.png';
 import { displayBossName } from './RaidBossCard';
 
 const SCENES = {
@@ -22,13 +25,25 @@ const PRIMARY = 'min-h-10 rounded-full bg-[#f5f5f7] px-4 py-2 text-sm font-bold 
 const SECONDARY = 'min-h-10 rounded-full border border-white/12 bg-[#24212c] px-3 py-2 text-xs font-semibold text-[#eae3f5]';
 const FIELD = 'w-full min-w-0 rounded-xl border border-white/12 bg-[#121118] p-2.5 text-sm text-[#f3eef8]';
 
-function CampAction({ icon: Icon, label, onClick }: { icon: LucideIcon; label: string; onClick: () => void }) {
+function CampPortal({ art, title, actions }: {
+  art: string;
+  title: string;
+  actions: { icon: LucideIcon; label: string; onClick: () => void }[];
+}) {
   return (
-    <button type="button" onClick={onClick}
-      className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border border-white/10 bg-[#211d28] px-2 py-3 text-center text-sm font-semibold text-[#f4edf8] hover:bg-[#2c2535]">
-      <Icon className="h-6 w-6 text-[#cfb5ed]" strokeWidth={1.7} aria-hidden="true" />
-      {label}
-    </button>
+    <section className="camp-portal" aria-label={title.replace('\n', ' ')}>
+      <img className="camp-portal-art" src={art} alt="" draggable={false} />
+      <div className="camp-portal-panel">
+        <h2>{title}</h2>
+        <div className="camp-portal-actions">
+          {actions.map(({ icon: Icon, label, onClick }) => (
+            <button type="button" key={label} aria-label={label} title={label} onClick={onClick}>
+              <Icon size={20} strokeWidth={1.7} aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -156,6 +171,7 @@ function CampDay({ save, date, hour, onSeen, onDraft, onImport, onReflection, on
       {planning && (
         <div ref={planningCard} className="scroll-mt-24">
           <MerlinDialogue title={de ? 'Merlins Tagesbriefing' : "Merlin's Daily Briefing"}
+            emphasis={de ? "heute erreichen" : "wish to accomplish"}
             text={de ? `Ein neuer Tag wartet, ${save.name}. Was möchtest du heute erreichen?` : `A new day awaits, ${save.name}. What do you wish to accomplish today?`} />
           {quests === null ? (
             <form className="mt-4 space-y-3" onSubmit={(event) => {
@@ -233,13 +249,19 @@ function CampDay({ save, date, hour, onSeen, onDraft, onImport, onReflection, on
         {de ? 'Reise fortsetzen' : 'Continue Journey'}
       </button>
 
-      <div className="grid grid-cols-2 gap-2.5">
-        <CampAction icon={Pencil} label={de ? 'Aufgaben sammeln' : 'Quest Dump'} onClick={openPlanning} />
-        <CampAction icon={Target} label={de ? 'Fokus starten' : 'Start Focus'} onClick={onFocus} />
-        <CampAction icon={Moon} label={de ? 'Abendreflexion' : 'Evening Reflection'} onClick={() => reflectionDialog.current?.showModal()} />
-        <CampAction icon={BookOpen} label={de ? 'Lagerjournal' : 'Camp Journal'} onClick={() => journalDialog.current?.showModal()} />
-        <CampAction icon={Map} label={de ? 'Weltkarte' : 'World Map'} onClick={() => onOpenRealm('World Map')} />
-        <CampAction icon={Trophy} label={de ? 'Meilensteine' : 'Milestones'} onClick={() => onOpenRealm('Achievements')} />
+      <div className="camp-portals">
+        <CampPortal art={planArt} title={de ? 'Planen\n& Fokussieren' : 'Plan\n& Focus'} actions={[
+          { icon: Pencil, label: de ? 'Aufgaben sammeln' : 'Quest Dump', onClick: openPlanning },
+          { icon: Target, label: de ? 'Fokus starten' : 'Start Focus', onClick: onFocus },
+        ]} />
+        <CampPortal art={reflectArt} title={de ? 'Reflexion\n& Journal' : 'Reflect\n& Journal'} actions={[
+          { icon: Moon, label: de ? 'Abendreflexion' : 'Evening Reflection', onClick: () => reflectionDialog.current?.showModal() },
+          { icon: BookOpen, label: de ? 'Lagerjournal' : 'Camp Journal', onClick: () => journalDialog.current?.showModal() },
+        ]} />
+        <CampPortal art={exploreArt} title={de ? 'Entdecken\n& Fortschritt' : 'Explore\n& Progress'} actions={[
+          { icon: Map, label: de ? 'Weltkarte' : 'World Map', onClick: () => onOpenRealm('World Map') },
+          { icon: Trophy, label: de ? 'Meilensteine' : 'Milestones', onClick: () => onOpenRealm('Achievements') },
+        ]} />
       </div>
 
       {musicPlayer}

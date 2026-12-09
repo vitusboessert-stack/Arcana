@@ -7,6 +7,7 @@ export interface MerlinSpeech {
   title: string;
   text: string;
   tip: string;
+  emphasis: string;
 }
 
 interface SpeechCtx {
@@ -604,6 +605,7 @@ export function generateMerlinSpeech(
     kind,
     title: lang === 'de' ? chosen.titleDe : chosen.titleEn,
     text: lang === 'de' ? chosen.de(effectiveCtx, s) : chosen.en(effectiveCtx, s),
+    emphasis: effectiveCtx.title,
     tip: lang === 'de' ? chosen.tipDe : chosen.tipEn,
   };
 }
