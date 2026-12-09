@@ -4,9 +4,11 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSP
 import {
   BookOpen,
   Check,
+  ChevronLeft,
   ChevronRight,
   Crown,
   Eye,
+  Flame,
   Lock,
   Sparkles,
   Swords,
@@ -38,6 +40,7 @@ import {
   canScoutRegionToday,
   getActiveStoryArc,
   getBossMechanicInfo,
+  getCurrentBossMaxHp,
   getDiscountedCost,
   getHeroExplorationPower,
   getHeroMaxStreak,
@@ -794,7 +797,7 @@ const CAMPAIGN_SCENES: Record<WorldMapId, string> = {
   'map-1': 'whispering-woods',
   'map-2': 'the-last-sanctuary',
   'map-3': 'silver-citadel',
-  'map-4': 'iron-forge',
+  'map-4': 'campaign-ashen-marches',
   'map-5': 'moonlit-ruins',
 };
 
@@ -901,6 +904,19 @@ export function WorldMapSection({
     const timer = window.setTimeout(() => setJourney(undefined), 740);
     return () => window.clearTimeout(timer);
   }, [journey]);
+
+  const bossRail = useRef<HTMLDivElement>(null);
+  function scrollBossRail(direction: number) {
+    const rail = bossRail.current;
+    const first = rail?.firstElementChild;
+    const second = first?.nextElementSibling;
+    if (!rail || !first || !second) return;
+    const cardStep = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+    rail.scrollBy({
+      left: direction * cardStep,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    });
+  }
 
   const discovery = unlockedMaps.find(({ id }) => id !== 'map-1'
     && !save.storyArc?.completedArcs?.includes(id) && !save.world.acknowledgedMaps?.includes(id));
@@ -1059,8 +1075,9 @@ export function WorldMapSection({
           const target = unlockedMaps[current + (dx < 0 ? 1 : -1)];
           if (target) handleSelectMap(target.id);
         }}
-        className="section-enter relative isolate overflow-hidden rounded-2xl border border-white/[0.08] bg-[#16161b] px-4 pb-4 pt-16 sm:px-5">
-        <img src={sceneUrl(CAMPAIGN_SCENES[activeMapId])} alt="" className="campaign-map-hero pixel-svg absolute inset-x-0 top-0 -z-10 h-40 w-full object-cover" />
+        style={{ '--campaign-accent': activeMapDef.accent } as CSSProperties}
+        className="map-campaign section-enter relative isolate overflow-hidden rounded-2xl border px-3 pb-4 pt-5 sm:px-5">
+        <img src={sceneUrl(CAMPAIGN_SCENES[activeMapId])} alt="" className="campaign-map-hero pixel-svg absolute inset-x-0 top-0 -z-10 w-full object-cover" />
         <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: activeMapDef.accent }}>
           {de ? 'Story-Kampagne · Kapitel' : 'Story Campaign · Chapter'} {mapArcDef.chapterNumeral}
         </p>
@@ -1068,32 +1085,59 @@ export function WorldMapSection({
           {de ? mapArcDef.titleDe : mapArcDef.titleEn}
         </h3>
         <p className="mt-1 text-sm leading-snug text-[#c2bfca]">{de ? mapArcDef.summaryDe : mapArcDef.summaryEn}</p>
-        <div className="mt-3 flex items-center gap-2">
-          {mapArcDef.stages.map((stage, index) => {
-            const defeated = mapArcCompleted || index < mapArcStageIdx;
-            const current = !mapArcCompleted && index === mapArcStageIdx;
-            return (
-              <button key={stage.id} type="button" aria-label={stage.bossName} aria-pressed={selected.id === stage.regionId}
-                onClick={() => openRegionSheet(stage.regionId)}
-                style={{ '--boss-color': stage.color } as CSSProperties}
-                className={`raid-backdrop relative grid h-14 min-w-0 flex-1 place-items-center overflow-hidden rounded-xl border ${current ? 'border-white/30' : 'border-white/10'}`}>
-                {defeated ? (
-                  <svg viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden="true" className="map-victory-stamp h-8 w-8">
-                    <path d="M4 2h8v2h3v5h-3v2h-3v2h3v2H4v-2h3v-2H4V9H1V4h3zm0 4H3v2h1zm8 0v2h1V6z" fill="#e8b84b" fillRule="evenodd" />
-                    <path d="M5 3h6v2H5zM5 13h6v1H5z" fill="#ffe59a" />
-                  </svg>
-                ) : <BossSprite portrait art={stage.art} wins={index} className="absolute -bottom-3 h-[72px] w-[85px] max-w-full [mask-image:linear-gradient(black_58%,transparent_90%)]" />}
-              </button>
-            );
-          })}
-          {onOpenStoryCutscene && (
-            <button type="button" title={de ? 'Merlins Story' : "Merlin's Story"} aria-label={de ? 'Merlins Story' : "Merlin's Story"}
-              onClick={() => onOpenStoryCutscene(activeMapId, mapArcStage?.id, mapArcCompleted ? 'victory' : 'stage')}
-              className="grid min-h-11 w-9 shrink-0 place-items-center rounded-lg text-[#c2bfca] hover:bg-white/10">
-              <ChevronRight className="h-5 w-5" aria-hidden="true" />
-            </button>
-          )}
+        <div className="mt-4 flex items-center gap-1.5 sm:gap-2">
+          <button type="button" className="map-boss-arrow sm:hidden" onClick={() => scrollBossRail(-1)}
+            aria-label={de ? 'Vorheriger Boss' : 'Previous boss'}>
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <div ref={bossRail} className="map-boss-rail min-w-0 flex-1"
+            onTouchStart={(event) => {
+              if (window.matchMedia('(max-width: 639px)').matches) event.stopPropagation();
+            }}>
+            {mapArcDef.stages.map((stage, index) => {
+              const defeated = mapArcCompleted || index < mapArcStageIdx;
+              const current = !mapArcCompleted && index === mapArcStageIdx;
+              const activeFight = current && mapArcIsCurrent;
+              const hp = defeated ? 0 : activeFight ? Math.max(0, Math.min(1, save.bossHp / getCurrentBossMaxHp(save))) : 1;
+              const bossName = stage.bossName === stage.bossName.toUpperCase()
+                ? stage.bossName.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase())
+                : stage.bossName;
+              return (
+                <button key={stage.id} type="button" aria-pressed={selected.id === stage.regionId}
+                  aria-label={`Boss ${index + 1} · ${stage.bossName}${defeated ? (de ? ' · Besiegt' : ' · Defeated') : current ? (de ? ' · Nächster Kampf' : ' · Next encounter') : ''}`}
+                  onClick={() => openRegionSheet(stage.regionId)}
+                  style={{ '--boss-color': stage.color } as CSSProperties}
+                  className={`map-boss-card ${current ? 'map-boss-current' : ''}`}>
+                  <BossSprite portrait art={stage.art} wins={index} className="map-boss-portrait" />
+                  {(current || defeated) && (
+                    <span className="map-boss-badge" aria-hidden="true">
+                      {defeated ? <Trophy className="h-3.5 w-3.5 text-[#e8b84b]" /> : <Flame className="h-3.5 w-3.5 fill-current" />}
+                    </span>
+                  )}
+                  <span className="map-boss-copy">
+                    <span className="map-boss-number">Boss {index + 1}</span>
+                    <span className="map-boss-name">{bossName}</span>
+                    <span className="map-boss-hp" aria-hidden="true">
+                      {[0, 1, 2, 3].map((segment) => (
+                        <span key={segment}><span style={{ width: `${100 * Math.max(0, Math.min(1, hp * 4 - segment))}%` }} /></span>
+                      ))}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <button type="button" className="map-boss-arrow sm:hidden" onClick={() => scrollBossRail(1)}
+            aria-label={de ? 'Nächster Boss' : 'Next boss'}>
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          </button>
         </div>
+        {onOpenStoryCutscene && (
+          <button type="button" onClick={() => onOpenStoryCutscene(activeMapId, mapArcStage?.id, mapArcCompleted ? 'victory' : 'stage')}
+            className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-full border border-white/10 bg-[#211d28] px-3 text-xs font-semibold text-[#ddd4e8] hover:bg-[#302739]">
+            <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />{de ? 'Merlins Story' : "Merlin's Story"}
+          </button>
+        )}
         <div className="mt-4 flex justify-between gap-2 text-xs font-semibold text-[#f5f5f7]">
           <span>{de ? 'Kapitelfortschritt' : 'Chapter Progress'}</span>
           <span className="font-mono-num">{mapRegions.filter(({ id }) => save.world.exploredRegions.includes(id)).length} / {mapRegions.length}</span>
