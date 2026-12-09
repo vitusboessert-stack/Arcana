@@ -39,7 +39,6 @@ import {
   canScoutRegionToday,
   getActiveStoryArc,
   getBossMechanicInfo,
-  getCurrentBossMaxHp,
   getDiscountedCost,
   getHeroExplorationPower,
   getHeroMaxStreak,
@@ -1075,8 +1074,6 @@ export function WorldMapSection({
           {mapArcDef.stages.map((stage, index) => {
             const defeated = mapArcCompleted || index < mapArcStageIdx;
             const current = !mapArcCompleted && index === mapArcStageIdx;
-            const activeFight = current && mapArcIsCurrent;
-            const hp = defeated ? 0 : activeFight ? Math.max(0, Math.min(1, save.bossHp / getCurrentBossMaxHp(save))) : 1;
             const bossName = stage.bossName === stage.bossName.toUpperCase()
               ? stage.bossName.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase())
               : stage.bossName;
@@ -1086,7 +1083,9 @@ export function WorldMapSection({
                 onClick={() => openRegionSheet(stage.regionId)}
                 style={{ '--boss-color': stage.color } as CSSProperties}
                 className={`map-boss-card ${current ? 'map-boss-current' : ''}`}>
-                <BossSprite portrait art={stage.art} wins={index} className="map-boss-portrait" />
+                <span className="map-boss-art">
+                  <BossSprite portrait art={stage.art} wins={index} className="map-boss-portrait" />
+                </span>
                 {(current || defeated) && (
                   <span className="map-boss-badge" aria-hidden="true">
                     {defeated ? <Trophy className="h-3.5 w-3.5 text-[#e8b84b]" /> : <Flame className="h-3.5 w-3.5 fill-current" />}
@@ -1095,11 +1094,6 @@ export function WorldMapSection({
                 <span className="map-boss-copy">
                   <span className="map-boss-number">Boss {index + 1}</span>
                   <span className="map-boss-name">{bossName}</span>
-                  <span className="map-boss-hp" aria-hidden="true">
-                    {[0, 1, 2, 3].map((segment) => (
-                      <span key={segment}><span style={{ width: `${100 * Math.max(0, Math.min(1, hp * 4 - segment))}%` }} /></span>
-                    ))}
-                  </span>
                 </span>
               </button>
             );
