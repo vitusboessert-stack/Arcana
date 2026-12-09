@@ -1,6 +1,6 @@
 import { AVATAR_BACKDROPS, LEGACY_BACKDROP_COUNT } from '../types/arcana';
 import { sceneUrl } from './sceneArt';
-import { useId, useMemo } from 'react';
+import { useMemo } from 'react';
 import {
   getPetRarityStyle,
   type AvatarConfig,
@@ -191,20 +191,12 @@ export function BossSprite({
 }) {
   const sprite = useMemo(() => buildBossSprite(wins, art), [wins, art]);
   const auraHex = getBossGlowColor(art);
-  const portraitId = useId();
   if (portrait) {
     return (
-      <svg className={`pixel-svg ${className}`} viewBox="1 1 77 57" aria-hidden="true">
-        <defs>
-          <g id={portraitId} dangerouslySetInnerHTML={{ __html: sprite.rects }} />
-        </defs>
-        <g transform="translate(7 5) skewY(-8) scale(.93 1.07)">
-          {[7, 5, 3].map((depth) => (
-            <use key={depth} href={`#${portraitId}`} x={depth} y={depth / 2}
-              style={{ filter: 'brightness(.36) saturate(.58)' }} />
-          ))}
-          <use href={`#${portraitId}`} style={{ filter: 'brightness(.85) saturate(.76) contrast(1.12)' }} />
-        </g>
+      <svg className={`pixel-svg ${className}`} viewBox="0 0 80 68" shapeRendering="crispEdges" aria-hidden="true">
+        <g transform="translate(0 3) skewY(-4)"
+          style={{ filter: 'brightness(.92) saturate(.83)' }}
+          dangerouslySetInnerHTML={{ __html: sprite.rects }} />
       </svg>
     );
   }

@@ -1,3 +1,4 @@
+import { ClassSeal } from './ClassSeal';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ChevronLeft, Dices } from 'lucide-react';
 import {
@@ -5,7 +6,6 @@ import {
   AVATAR_OPTIONS,
   isAvatarBackdropAvailable,
   CLASS_COLORS,
-  CLASS_GLYPHS,
   CLASSES,
   DOMAIN_META,
   getPetRarityStyle,
@@ -1065,9 +1065,7 @@ function ClassSwitchModal({
                   : 'border-white/[0.07] bg-[#202024] hover:bg-[#27272c] disabled:opacity-45'
               }`}
             >
-              <span className="text-2xl" style={{ color: CLASS_COLORS[c] }}>
-                {CLASS_GLYPHS[c]}
-              </span>
+              <ClassSeal className={c} />
               <span className="flex-1 font-semibold text-[#f5f5f7]">{c}</span>
               <span className="text-xs font-semibold text-[#d1d1d6]">
                 {active ? 'Current' : locked ? 'Lvl 10' : 'Switch'}

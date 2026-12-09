@@ -1,9 +1,9 @@
+import { ClassSeal } from './ClassSeal';
 import { useEffect, useState } from 'react';
 import {
   AVATAR_DEFAULT,
   CLASS_COLORS,
   CLASS_DESCRIPTIONS,
-  CLASS_GLYPHS,
   CLASSES,
   type AvatarConfig,
   type ClassName,
@@ -279,7 +279,7 @@ export function OnboardingFlow({
                       borderColor: `${CLASS_COLORS[c]}66`,
                     }}
                   >
-                    {CLASS_GLYPHS[c]}
+                    <ClassSeal className={c} />
                   </span>
                   <span className="mt-2.5 text-base font-bold" style={{ color: CLASS_COLORS[c] }}>
                     {c}

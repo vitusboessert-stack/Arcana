@@ -1,8 +1,3 @@
-import knightSeal from '../assets/scenes/class-knight.png';
-import healerSeal from '../assets/scenes/class-healer.png';
-import rogueSeal from '../assets/scenes/class-rogue.png';
-import bowmanSeal from '../assets/scenes/class-bowman.png';
-import specializationGem from '../assets/scenes/specialization-gem.png';
 import { RaidBossCard } from './RaidBossCard';
 import { sceneUrl, soundscapeCoverUrl } from './sceneArt';
 import { NEW_SOUNDSCAPES } from '../engine/soundscapeTracks';
@@ -52,7 +47,6 @@ import {
 import {
   AVATAR_BACKDROPS,
   CLASS_COLORS,
-  CLASS_GLYPHS,
   CLASS_SKILLS,
   CLASS_SPECIALIZATIONS,
   COSMETICS,
@@ -607,14 +601,6 @@ const CLASS_SKILL_ROOMS = {
   Bowman: { scene: 'skill-room-bowman', relic: 'longbow' },
 } as const;
 
-const CLASS_SPECIALIZATION_MARKS = {
-  Knight: knightSeal,
-  Mage: specializationGem,
-  Healer: healerSeal,
-  Rogue: rogueSeal,
-  Bowman: bowmanSeal,
-} as const;
-
 const SPECIALIZATION_ATTRIBUTES = [
   ['str', Swords],
   ['def', Shield],
@@ -648,7 +634,7 @@ function SpecializationStats({ spec, de }: { spec: ClassSpecializationDef; de: b
   }
 
   return (
-    <dl className="specialization-buff-ledger" style={{ '--spec-color': spec.accent } as React.CSSProperties}>
+    <dl className="specialization-buff-pills" style={{ '--spec-color': spec.accent } as React.CSSProperties}>
       {values.map(({ key, label, value, Icon }) => (
         <div key={key} className="specialization-buff">
           <dt><Icon aria-hidden="true" className="h-4 w-4 shrink-0" />{label}</dt>
@@ -687,10 +673,9 @@ function SkillsSection({
   const previewActive = activeSpec?.id === preview.id;
 
   return (
-    <div className="space-y-4">
-      <section className="skills-room overflow-hidden rounded-2xl border" style={{
-        '--class-accent': CLASS_COLORS[save.className],
-      } as React.CSSProperties}>
+    <div className="skills-page specialization-panel overflow-hidden rounded-[1.4rem] border" data-class={save.className.toLowerCase()}
+      style={{ '--class-accent': CLASS_COLORS[save.className] } as React.CSSProperties}>
+      <section className="skills-room">
         <div className="skills-room-stage" aria-hidden="true">
           <img src={sceneUrl(CLASS_SKILL_ROOMS[save.className].scene)} alt="" className="skills-room-art" />
           <div className="skills-room-relic"><GearIcon sprite={CLASS_SKILL_ROOMS[save.className].relic} className="h-full w-full" /></div>
@@ -711,14 +696,14 @@ function SkillsSection({
         </div>
       </section>
 
-      <div className="space-y-2.5">
+      <div className="skills-spells space-y-2 px-3 py-3 sm:px-5">
         {CLASS_SKILLS[save.className].map(([name, cost, desc], idx) => (
           <div
             key={name}
-            className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/[0.07] bg-[#18181b] p-4"
+            className="flex items-center justify-between gap-2 rounded-xl border border-[#674976]/50 bg-[#21162a] p-2.5 sm:gap-4 sm:p-4"
           >
-            <div className="flex min-w-0 flex-1 items-center gap-3.5">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/[0.08] bg-[#111114] p-1.5">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 sm:h-14 sm:w-14 items-center justify-center rounded-2xl border border-white/[0.08] bg-[#111114] p-1.5">
                 <SkillBadgeIcon
                   skillName={name}
                   classColor={CLASS_COLORS[save.className]}
@@ -740,7 +725,7 @@ function SkillsSection({
               type="button"
               disabled={save.level < 10 || save.mp < cost}
               onClick={() => onCast(idx)}
-              className="min-h-[40px] shrink-0 rounded-full bg-[#f5f5f7] px-4 py-1.5 text-xs font-semibold text-[#111113] transition-colors hover:bg-white disabled:bg-[#27272c] disabled:text-[#636369]"
+              className="min-h-9 shrink-0 rounded-lg bg-[#edbd75] px-2.5 py-1.5 text-xs font-bold text-[#2c1a21] transition-colors hover:bg-[#ffdb98] disabled:bg-[#34263e] disabled:text-[#ae9eb8] sm:px-4"
             >
               {save.level < 10 ? (de ? 'Gesperrt' : 'Locked') : (de ? 'Wirken' : 'Cast')}
             </button>
@@ -748,10 +733,9 @@ function SkillsSection({
         ))}
       </div>
 
-      <section className="specialization-panel overflow-hidden rounded-[1.4rem] border border-white/10 p-3.5 sm:p-5" data-class={save.className.toLowerCase()}>
+      <section className="skills-specialization px-3 pb-4 pt-3 sm:px-5 sm:pb-5">
         <header className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="flex items-center gap-2 text-sm font-bold text-white sm:text-base">
-            <img src={CLASS_SPECIALIZATION_MARKS[save.className]} alt="" className="specialization-class-seal pixel-svg h-8 w-8 shrink-0" />
+          <h3 className="text-sm font-bold text-white sm:text-base">
             {de ? `${save.className}-Spezialisierung` : `${save.className} Specialization`}
           </h3>
           <button type="button" onClick={onSwitch} className="specialization-class-link flex min-h-8 items-center gap-1 px-2.5 text-xs font-semibold text-[#ede6f5]">
