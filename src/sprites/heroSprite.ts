@@ -476,6 +476,19 @@ function drawBaseTop(
   }
 }
 
+function drawBeltScabbard(g: PixelGrid, knight: boolean) {
+  const offset = knight ? 0 : -2;
+  const metal = knight ? '#f1cc79' : '#c8d3e2';
+  g.poly([[34 + offset, 44], [38 + offset, 45], [42 + offset, 56], [40 + offset, 58], [37 + offset, 57]], '#4b3030');
+  g.line(36 + offset, 46, 40 + offset, 56, '#93694f', 2);
+  g.box(39 + offset, 55, 3, 2, knight ? '#cb9e60' : '#778398');
+  g.line(35 + offset, 44, 33 + offset, 38, '#574035', 2);
+  g.box(33 + offset, 40, 2, 1, '#a48163');
+  g.box(32 + offset, 37, 3, 2, metal);
+  g.line(32 + offset, 44, 38 + offset, 42, metal);
+  g.box(35 + offset, 44, 3, 2, '#c19c73');
+}
+
 function drawWeaponSprite(g: PixelGrid, weaponId: string): void {
   if (weaponId === 'training-sword' || weaponId === 'copper-broadsword') {
     const blade = weaponId === 'copper-broadsword' ? '#d48255' : '#9fb0c4';
@@ -1074,11 +1087,14 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
       g.line(24, 12, 29, 13, '#d5b36c');
       g.line(32, 17, 33, 28, '#569779');
     } else if (opts.className === 'Rogue') {
-      // A pointed hood frames the uncovered face.
-      g.poly([[14, 30], [13, 20], [15, 15], [20, 10], [26, 8], [32, 13], [35, 20], [35, 29], [31, 33], [31, 20], [28, 17], [25, 16], [20, 20], [19, 30], [21, 33]], '#363847');
-      g.poly([[14, 21], [16, 15], [21, 11], [26, 9], [32, 14], [34, 20], [30, 18], [26, 15], [21, 18], [18, 22]], '#5a5869');
+      // Deep hood with a charcoal lining and a wine-red scarf over the lower face.
+      g.poly([[13, 30], [12, 21], [15, 14], [21, 10], [26, 8], [32, 13], [36, 20], [36, 30], [31, 33], [31, 20], [27, 16], [24, 16], [20, 20], [19, 31], [22, 34]], '#363847');
+      g.poly([[14, 21], [16, 15], [21, 11], [26, 9], [32, 14], [34, 20], [31, 19], [26, 14], [21, 17], [18, 22]], '#5a5869');
       g.line(16, 17, 22, 12, '#7b768a');
-      g.poly([[17, 32], [22, 33], [29, 33], [33, 32], [31, 35], [25, 37], [20, 35]], '#74334c');
+      g.poly([[18, 26], [22, 25], [28, 25], [32, 26], [31, 30], [28, 33], [22, 33], [19, 30]], '#713248');
+      g.line(20, 26, 28, 26, '#a25164');
+      g.poly([[17, 32], [22, 33], [29, 33], [33, 32], [31, 35], [25, 37], [20, 35]], '#542536');
+
     } else {
       // Swept Ranger cap with dipped curved brim & feather
       g.poly([[16, 16], [19, 11], [23, 8], [28, 9], [33, 16]], '#4f7045');
@@ -1278,28 +1294,28 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
   }
   if (!opts.hideWeapon) {
     if (opts.showClassPreview && opts.className === 'Knight') {
-      // Beveled pauldrons sit above the side-mounted scabbard and hilt.
-      g.poly([[14, 36], [16, 33], [20, 33], [22, 36], [21, 39], [14, 39]], '#76879a');
-      g.line(15, 36, 18, 34, '#d7e3ef');
-      g.box(15, 38, 6, 1, '#526478');
-      g.poly([[28, 35], [30, 33], [33, 33], [36, 36], [35, 39], [29, 39]], '#8495ab');
+      // Compact silver pauldrons and gauntlets frame the shield crest.
+      g.poly([[14, 37], [15, 34], [19, 33], [22, 35], [21, 38], [15, 39]], '#8a9bae');
+      g.line(16, 35, 19, 34, '#d7e3ef');
+      g.box(15, 38, 5, 1, '#526478');
+      g.poly([[28, 35], [30, 33], [34, 34], [36, 36], [35, 38], [29, 38]], '#92a0b2');
       g.line(30, 34, 33, 34, '#d7e3ef');
-      g.box(30, 38, 5, 1, '#516175');
-      g.poly([[11, 45], [16, 46], [13, 56], [10, 58], [8, 56]], '#352632');
-      g.line(12, 47, 9, 55, '#9d7663');
-      g.box(9, 55, 3, 2, '#c6a674');
-      g.box(11, 45, 4, 2, '#c6a674');
-      g.line(12, 44, 13, 39, '#34394b', 2);
-      g.box(12, 40, 2, 1, '#91a5bc');
-      g.box(12, 38, 3, 2, '#e1ecf5');
-      g.box(9, 43, 8, 2, '#d6e0ea');
-      g.box(10, 45, 6, 1, '#8599af');
-      g.set(13, 43, '#f4cc77');
-    } else if (opts.showClassPreview && opts.className !== 'Knight') {
-      const previewWeapon: Record<Exclude<ClassName, 'Knight'>, string> = {
+      g.box(15, 40, 4, 4, '#a7b6c8');
+      g.box(15, 40, 2, 1, '#d7e3ef');
+      g.box(31, 39, 3, 5, '#8698af');
+      g.box(23, 44, 4, 3, '#d5a856');
+      g.box(24, 45, 2, 1, '#5c4331');
+      drawBeltScabbard(g, true);
+    } else if (opts.showClassPreview && opts.className === 'Rogue') {
+      g.poly([[13, 37], [17, 33], [21, 34], [20, 37], [16, 39]], '#545063');
+      g.poly([[28, 35], [31, 33], [35, 35], [37, 38], [33, 39], [30, 37]], '#484555');
+      g.line(15, 36, 18, 34, '#757080');
+      g.line(31, 34, 34, 36, '#686476');
+      drawBeltScabbard(g, false);
+    } else if (opts.showClassPreview && opts.className !== 'Knight' && opts.className !== 'Rogue') {
+      const previewWeapon: Record<Exclude<ClassName, 'Knight' | 'Rogue'>, string> = {
         Mage: 'runestaff',
         Healer: 'acolyte-scepter',
-        Rogue: 'shadowdagger',
         Bowman: 'huntingbow',
       };
       drawWeaponSprite(g, previewWeapon[opts.className]);

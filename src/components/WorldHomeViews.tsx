@@ -796,6 +796,23 @@ const CAMPAIGN_SCENES: Record<WorldMapId, string> = {
   'map-5': 'moonlit-ruins',
 };
 
+const MAP_EDGE_CLOUDS = [
+  [27, 38, 1.24], [82, 22, 1.4], [151, 15, 1.25], [19, 94, .78],
+  [476, 18, .92], [526, 36, 1.2], [532, 243, 1.04],
+  [498, 302, 1.26], [426, 310, .88], [264, 314, 1.06], [56, 314, 1.22],
+] as const;
+
+function MapCloud({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
+  return (
+    <g transform={`translate(${x},${y}) scale(${scale})`}>
+      <path d="M-50 13V0h8v-8h14v-9h15v-8h25v6h18v8h13v9h9v15h-9v8h-18v6h-46v-6h-18v-8z" fill="#626982" />
+      <path d="M-43 9V0h11v-8h15v-9H0v-5h12v8h17v8h12V6H31v8H14v5h-36v-5h-13V9z" fill="#9ea7bf" />
+      <path d="M-30 3v-6h12v-8H0v-7h10v8h16v6h10v7H21v6H6v5H-8V8h-15V3z" fill="#d0d5e5" />
+      <path d="M-12-5H1v-8h9v8h11v6H9v5H-2V1h-10z" fill="#e1e4ee" />
+    </g>
+  );
+}
+
 function mapRoute(regions: WorldRegionDef[], from: string, to: string) {
   const start = regions.findIndex(({ id }) => id === from);
   const end = regions.findIndex(({ id }) => id === to);
@@ -1191,20 +1208,29 @@ export function WorldMapSection({
             );
           })}
 
-          {/* Pixel clouds dim unexplored terrain without covering its interactive pins. */}
-          {mapRegions.map((region) => {
-            const revealing = revealedRegions?.mapId === activeMapId && revealedRegions.ids.includes(region.id);
-            if (!revealing && save.world.exploredRegions.includes(region.id)) return null;
-            const x = MAP_OFFSET_X + region.mapX * 5.12;
-            const y = MAP_OFFSET_Y + region.mapY * 2.88;
-            return (
-              <g key={region.id} transform={`translate(${x},${y})`} pointerEvents="none">
-                <path className={revealing ? 'map-fog-reveal' : undefined}
-                  d="M-44 -9h12v-8h14v-8h33v7h17v9h12v19H30v8h-50v-7h-24z"
-                  fill="#777789" opacity={isRegionUnlocked(save, region) && !revealing ? .13 : .46} />
-              </g>
-            );
-          })}
+          <defs>
+            <clipPath id={`${sheetTitle}-terrain`}>
+              <rect x={16} y={16} width={512} height={288} />
+            </clipPath>
+          </defs>
+          <g clipPath={`url(#${sheetTitle}-terrain)`} pointerEvents="none" aria-hidden="true">
+            <g opacity={.78}>
+              {MAP_EDGE_CLOUDS.map(([x, y, scale]) => <MapCloud key={x} x={x} y={y} scale={scale} />)}
+            </g>
+            {mapRegions.map((region, index) => {
+              const revealing = revealedRegions?.mapId === activeMapId && revealedRegions.ids.includes(region.id);
+              if (!revealing && save.world.exploredRegions.includes(region.id)) return null;
+              const x = MAP_OFFSET_X + region.mapX * 5.12;
+              const y = MAP_OFFSET_Y + region.mapY * 2.88;
+              return (
+                <g key={region.id} className={revealing ? 'map-fog-reveal' : undefined}
+                  opacity={isRegionUnlocked(save, region) && !revealing ? .21 : .52}>
+                  <MapCloud x={x + 14} y={y - 10} scale={index % 2 ? .9 : 1.04} />
+                  <MapCloud x={x - 35} y={y + 6} scale={.65} />
+                </g>
+              );
+            })}
+          </g>
 
           {suggestedRoute && (
             <path key={suggestedRoute} d={suggestedRoute} className="map-suggested-route" fill="none"
