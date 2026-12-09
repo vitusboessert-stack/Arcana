@@ -161,15 +161,17 @@ export function OnboardingFlow({
   );
 
   return (
-    <div className="onboarding-shell mx-auto flex min-h-dvh max-w-3xl flex-col px-4 sm:px-6">
-      <header className="mb-4 flex min-w-0 items-center justify-between gap-4 border-b border-[#2e2d38] pb-3">
-        <span className="onboarding-mark h-9 w-10 shrink-0" role="img" aria-label="Arcana" />
-        <p className="min-w-0 text-right text-xs font-semibold text-[#b8b4c6]">
-          Chapter {step + 1} of 3 <span className="block text-[#9691a4] sm:inline">Character Creation</span>
-        </p>
+    <div className="onboarding-shell flex min-h-dvh flex-col">
+      <header className="mx-auto mb-4 w-full max-w-3xl px-4 sm:px-6">
+        <div className="flex items-center justify-between gap-4 border-b border-[#2e2d38] pb-3">
+          <span className="onboarding-mark h-9 w-10 shrink-0" role="img" aria-label="Arcana" />
+          <p className="min-w-0 text-right text-xs font-semibold text-[#b8b4c6]">
+            Chapter {step + 1} of 3 <span className="block text-[#9691a4] sm:inline">Character Creation</span>
+          </p>
+        </div>
       </header>
 
-      <div key={step} className="section-enter flex-1">
+      <div key={step} className="section-enter mx-auto w-full max-w-3xl flex-1 px-4 sm:px-6">
         {step === 0 && (
           <div className="mx-auto max-w-xl space-y-4">
             {dialogue}
@@ -214,20 +216,22 @@ export function OnboardingFlow({
         )}
       </div>
 
-      <footer className="onboarding-footer sticky bottom-0 z-10 mt-4 flex items-center justify-between gap-2">
-        <button type="button"
-          onClick={() => step === 0 ? onBackToStart() : goToStep(step - 1)}
-          className="min-h-11 rounded-xl px-2 text-sm font-bold text-[#b8b4c6] hover:text-white">
-          ← Back
-        </button>
-        <div className="flex items-center gap-1.5" aria-hidden="true">
-          {[0, 1, 2].map((n) => <span key={n} className={`h-1.5 w-1.5 rounded-full ${n === step ? 'bg-[#9b7bf0]' : 'bg-[#3d3c4c]'}`} />)}
+      <footer className="onboarding-footer sticky bottom-0 z-10 mt-4">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 sm:px-6">
+          <button type="button"
+            onClick={() => step === 0 ? onBackToStart() : goToStep(step - 1)}
+            className="min-h-11 rounded-xl px-2 text-sm font-bold text-[#b8b4c6] hover:text-white">
+            ← Back
+          </button>
+          <div className="flex items-center gap-1.5" aria-hidden="true">
+            {[0, 1, 2].map((n) => <span key={n} className={`h-1.5 w-1.5 rounded-full ${n === step ? 'bg-[#9b7bf0]' : 'bg-[#3d3c4c]'}`} />)}
+          </div>
+          <button type="button" disabled={!canProceed}
+            onClick={() => step < 2 ? goToStep(step + 1) : onComplete(heroName.trim() || 'Adventurer', avatar, selectedClass)}
+            className="min-h-11 rounded-xl bg-[#9b7bf0] px-3 text-sm font-bold whitespace-nowrap text-[#14111c] hover:bg-[#b094f7] disabled:opacity-40 sm:px-5">
+            {step === 2 ? 'Enter the Realm' : 'Continue'} ›
+          </button>
         </div>
-        <button type="button" disabled={!canProceed}
-          onClick={() => step < 2 ? goToStep(step + 1) : onComplete(heroName.trim() || 'Adventurer', avatar, selectedClass)}
-          className="min-h-11 rounded-xl bg-[#9b7bf0] px-3 text-sm font-bold whitespace-nowrap text-[#14111c] hover:bg-[#b094f7] disabled:opacity-40 sm:px-5">
-          {step === 2 ? 'Enter the Realm' : 'Continue'} ›
-        </button>
       </footer>
     </div>
   );

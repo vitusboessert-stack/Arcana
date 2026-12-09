@@ -892,6 +892,7 @@ body:has(.welcome-scene) {
 }
 .onboarding-mark {
   background: url('./assets/scenes/welcome-mark.png') center / contain no-repeat;
+  filter: brightness(0) invert(1);
   image-rendering: pixelated;
 }
 .onboarding-footer {
