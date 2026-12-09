@@ -23,7 +23,6 @@ export default defineConfig(() => {
       tailwindcss(),
 
       VitePWA({
-        // Let updates activate after the current app session closes.
         registerType: 'prompt',
 
         includeAssets: [
@@ -72,6 +71,9 @@ export default defineConfig(() => {
         },
 
         workbox: {
+          // Make the new release available to the next navigation even if a tab stays open.
+          skipWaiting: true,
+          clientsClaim: false,
           globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,woff2}'],
           globIgnores: ['assets/aistudio/**'],
           cleanupOutdatedCaches: true,

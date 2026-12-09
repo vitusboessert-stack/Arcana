@@ -1904,6 +1904,32 @@ function AmbientPlayerCard({
   );
 }
 
+const DAILY_CHALLENGE_EMBLEMS: Record<string, string> = {
+  'dc-habit-3': 'M9 5h2v2H9zM5 8h2v2H5zm8 0h2v2h-2zM8 9h4v1h1v3H7v-3h1zm-4 5h12v2H4z',
+  'dc-habit-5': 'M11 4v5h5v2h-2v2h-2v2h-2v2H8v-6H5V9h2V7h2V5h2z',
+  'dc-priority-a': 'M13 4h3v3h-1v2h-2v2h-2v2H9v2H7v2H5v-2h1v-1H4v-2h2v-1h2l5-5z',
+  'dc-todo-2': 'M6 4h8v2h2v8h-2v2H5v-2h1zm2 6v2h2v2h2v-2h2V9h-2v2h-2v-1z',
+  'dc-todo-4': 'M5 5h10v2h1v9H5zm2 2v2h7V7zm0 4v1h7v-1zm0 3v1h5v-1z',
+  'dc-boss-40': 'M5 6h2v2h2V6h2v2h2V6h2v4h-1v5H6v-5H5zm4 5v4h2v-4z',
+  'dc-boss-75': 'M6 4h2v3h4V5h3v2h-1v2h2v4h-4v3H7v-2H5v-4h1zm4 5v2h2V9z',
+  'dc-clean-1': 'M10 4h2v4h2v2h1v4h-2v2H7v-2H5v-4h2V8h2zm0 6v3H8v2h4v-4z',
+  'dc-focus-25': 'M6 4h8v2h-1v3h-2v2h2v3h1v2H6v-2h1v-3h2V9H7V6H6zm2 2v1h4V6zm1 7v1h2v-1z',
+  'dc-explore-1': 'M10 4h2v4h4v2h-3v2h-2v4H9v-3H5v-2h3V9h2zm0 6v2h2v-2z',
+};
+
+function DailyChallengeBadge({ id, color, name }: { id: string; color: string; name: string }) {
+  return (
+    <svg viewBox="0 0 20 20" shapeRendering="crispEdges" role="img" aria-label={name}
+      className="h-10 w-10 shrink-0" style={{ color }}>
+      <path d="M5 1h10v2h2v2h2v10h-2v2h-2v2H5v-2H3v-2H1V5h2V3h2z" fill="#14111b" />
+      <path d="M5 2h10v2h2v2h1v8h-1v2h-2v2H5v-2H3v-2H2V6h1V4h2z" fill="currentColor" opacity=".58" />
+      <path d="M6 3h8v2h2v2h1v6h-1v2h-2v2H6v-2H4v-2H3V7h1V5h2z" fill="#231c2d" />
+      <path d="M5 4h3v1H5zM4 5h1v3H4zM14 15h2v1h-2z" fill="currentColor" opacity=".45" />
+      <path d={DAILY_CHALLENGE_EMBLEMS[id]} fill="currentColor" fillRule="evenodd" />
+    </svg>
+  );
+}
+
 function ChallengesSection({
   save,
   onJoinWeekly,
@@ -1943,20 +1969,16 @@ function ChallengesSection({
             return (
               <div key={def.id} className="rounded-2xl border border-white/[0.08] bg-[#18181b] p-4 sm:p-5">
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span
-                        className="h-2.5 w-2.5 shrink-0 rounded-full"
-                        style={{ backgroundColor: def.color }}
-                        aria-hidden="true"
-                      />
+                  <div className="flex min-w-0 items-start gap-2.5">
+                    <DailyChallengeBadge id={def.id} color={def.color} name={def.badgeName} />
+                    <div className="min-w-0">
                       <h3 className="text-sm font-semibold text-[#f5f5f7]">
                         {de ? def.nameDe : def.name}
                       </h3>
+                      <p className="mt-1 text-xs text-[#8e8e93]">
+                        {de ? def.descDe : def.desc}
+                      </p>
                     </div>
-                    <p className="mt-1 text-xs text-[#8e8e93]">
-                      {de ? def.descDe : def.desc}
-                    </p>
                   </div>
                   <span className="font-mono-num text-xs font-semibold text-[#e8b84b]">
                     <RewardList

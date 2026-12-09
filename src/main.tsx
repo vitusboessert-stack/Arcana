@@ -3,6 +3,7 @@ import {registerSW} from 'virtual:pwa-register';
 import App from './App.tsx';
 import './index.css';
 
-registerSW({immediate: true});
+// A worker update must never reload an open app and replay the welcome screen.
+registerSW({immediate: true, onNeedReload: () => {}});
 
 createRoot(document.getElementById('root')!).render(<App />);
