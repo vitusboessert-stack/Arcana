@@ -1483,7 +1483,7 @@ function BossSection({
 
           {/* Active Boss Special Mechanic & Chapter Trophy Panel */}
           <div className="mt-5 grid grid-cols-1 gap-2.5 text-left sm:grid-cols-2">
-            {briefingOpen && <MerlinDialogue lang={lang} title={`Merlin · ${mech.title}`} text={mech.detail} />}
+            {briefingOpen && <MerlinDialogue title={`Merlin · ${mech.title}`} text={mech.detail} />}
 
             <div className="rounded-xl border border-white/[0.06] bg-[#121216] p-3.5">
               <div className="flex items-center gap-2">
@@ -2245,7 +2245,7 @@ function MarketSection({
           <a href="#market-categories" className="rounded-xl border border-white/10 bg-white/5 px-2 py-2.5 text-[#eee6f3]">{de ? 'Kategorien' : 'Categories'}</a>
           <a href="#market-deal" className="rounded-xl border border-white/10 bg-white/5 px-2 py-2.5 text-[#eee6f3]">{de ? 'Angebot' : 'Deal'}</a>
         </div>
-        <div className="p-3"><MerlinDialogue lang={lang} text={merlinQuote} /></div>
+        <div className="p-3"><MerlinDialogue text={merlinQuote} /></div>
 
       <div id="market-deal" className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] bg-[#18181b] px-4 py-3">
         <div className="flex min-w-0 items-center gap-3">

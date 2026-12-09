@@ -2111,7 +2111,7 @@ function MerlinCutsceneModal({
           </p>
         </div>
 
-        <MerlinDialogue lang={de ? 'de' : 'en'} text={de ? arc.victoryMerlinDe : arc.victoryMerlinEn} />
+        <MerlinDialogue text={de ? arc.victoryMerlinDe : arc.victoryMerlinEn} />
 
         {trophy && (
           <div className="rounded-2xl border border-[#eab949]/40 bg-[#1c170e] p-4 text-left">
@@ -2185,7 +2185,7 @@ function MerlinCutsceneModal({
         </p>
       </div>
 
-      <MerlinDialogue lang={de ? 'de' : 'en'} text={de ? stage.merlinTextDe : stage.merlinTextEn} />
+      <MerlinDialogue text={de ? stage.merlinTextDe : stage.merlinTextEn} />
 
       {/* Boss Special Mechanic Callout */}
       <div className="rounded-2xl border border-white/[0.08] bg-[#121218] p-3.5">

@@ -946,7 +946,7 @@ export function WeeklyReviewSection({
           </span>
           <ChevronRight className="h-4 w-4 shrink-0 text-[#d3b8f5] transition-transform group-open:rotate-90" aria-hidden="true" />
         </summary>
-        {insightOpen && <MerlinDialogue lang={de ? 'de' : 'en'} text={`${merlinInsight.analysis} ${merlinInsight.actionTip}`} />}
+        {insightOpen && <MerlinDialogue text={`${merlinInsight.analysis} ${merlinInsight.actionTip}`} />}
       </details>
 
       {weeklyReflections.length > 0 && (

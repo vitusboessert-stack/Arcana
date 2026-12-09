@@ -6,7 +6,7 @@ import type { HeroSave } from '../types/arcana';
 import { BossSprite } from './PixelSprite';
 import { RewardValue } from './RewardIcons';
 
-function displayBossName(name: string) {
+export function displayBossName(name: string) {
   if (name !== name.toUpperCase()) return name;
   return name.toLowerCase().replace(/\b[a-z]+/g, (word, index) =>
     index > 0 && ['the', 'of', 'and'].includes(word) ? word : word[0].toUpperCase() + word.slice(1));

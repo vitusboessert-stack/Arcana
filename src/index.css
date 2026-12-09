@@ -1108,5 +1108,46 @@ html.map-sheet-scroll-lock body {
   background: #282432;
 }
 .camp-progress::-webkit-progress-bar { background: #282432; }
-.camp-progress::-webkit-progress-value { background: #b393e9; }
-.camp-progress::-moz-progress-bar { background: #b393e9; }
+
+.camp-hero .camp-landscape {
+  height: clamp(190px, 53vw, 320px);
+}
+.camp-hero .camp-landscape::after {
+  background: linear-gradient(transparent 62%, #16131f);
+}
+.camp-greeting {
+  background: radial-gradient(ellipse at 50% 0, #2b203c, #16131f 80%);
+}
+.camp-region-label {
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0 50%);
+}
+.camp-region-label span {
+  color: #b58bdf;
+  font-size: .55rem;
+}
+.camp-hero .camp-landscape > img {
+  object-position: center 42%;
+}
+.camp-progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: linear-gradient(90deg, #a57cce, #c2a0eb);
+}
+.camp-progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: linear-gradient(90deg, #a57cce, #c2a0eb);
+}
+.camp-dialog {
+  position: fixed;
+  inset: auto 0 max(12px, env(safe-area-inset-bottom));
+  width: min(calc(100% - 24px), 480px);
+  max-height: min(80dvh, 680px);
+  margin: 0 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #ffffff20;
+  border-radius: 20px;
+  padding: 16px;
+  background: #1d1924;
+  color: #f5eef9;
+}
+.camp-dialog::backdrop { background: #09070dbb; }

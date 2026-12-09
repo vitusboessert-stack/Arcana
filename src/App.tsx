@@ -25,7 +25,6 @@ import {
   Plus,
   RotateCcw,
   Sun,
-  Tent,
   Settings,
   Sunrise,
   X,
@@ -599,9 +598,9 @@ export default function App() {
     p === 'A' ? 'B' : p === 'B' ? 'C' : 'A';
 
   const navItems: { id: TabId; label: string; icon: typeof ListChecks }[] = [
-    { id: 'camp', label: 'Camp', icon: Tent },
     { id: 'habits', label: t.navHabits, icon: ListChecks },
     { id: 'todos', label: t.navTodos, icon: CheckCircle2 },
+    { id: 'camp', label: 'Camp', icon: Compass },
     { id: 'focus', label: t.navFocus, icon: Compass },
     { id: 'realm', label: t.navRealm, icon: Menu },
   ];
@@ -1188,7 +1187,7 @@ export default function App() {
                 (() => {
                   const insight = getMerlinWeeklyInsight(save, lang);
                   return (
-                    <MerlinDialogue lang={lang}
+                    <MerlinDialogue
                       title={lang === 'de' ? 'Merlins Montags-Tipp' : "Merlin's Monday Insight"}
                       text={`${insight.headline} ${insight.analysis} ${insight.actionTip}`}>
                       <button type="button" onClick={() => mutate((draft) => dismissMerlinWeeklyTip(draft))}
@@ -1200,7 +1199,7 @@ export default function App() {
                 })()}
 
               {merlinSpeech && (
-                <MerlinDialogue lang={lang} title={`Merlin · ${merlinSpeech.title}`} text={merlinSpeech.text}>
+                <MerlinDialogue title={`Merlin · ${merlinSpeech.title}`} text={merlinSpeech.text}>
                   {merlinSpeech.tip && <p className="mt-1.5 text-xs text-[#b8abdb]">{merlinSpeech.tip}</p>}
                   <button type="button" className="mt-1 min-h-8 text-xs font-semibold text-[#d9c7e9]"
                     onClick={() => setMerlinSpeech(null)}>{lang === 'de' ? 'Verstanden' : 'Got it'}</button>
@@ -2318,7 +2317,12 @@ export default function App() {
                   active ? 'bg-[#27272c] text-[#f5f5f7]' : 'text-[#8e8e93] hover:text-[#f5f5f7]'
                 }`}
               >
-                <Icon className="h-[18px] w-[18px]" strokeWidth={1.6} />
+                {item.id === 'camp' ? (
+                  <svg viewBox="0 0 24 24" className="h-5 w-5" shapeRendering="crispEdges" aria-hidden="true">
+                    <path fill={active ? '#c4a4ff' : 'currentColor'} d="M10 2h2v2h1V2h2v2h-1v2h1v2h1v2h1v2h1v2h1v2h1v2h2v2H2v-2h1v-2h1v-2h1v-2h1v-2h1V8h1V6h1V4h1zm2 6h-1v2h-1v2H9v2H8v2H7v2h10v-2h-1v-2h-1v-2h-1v-2h-1V8z" />
+                    <path fill={active ? '#ffc579' : 'currentColor'} d="M12 12h1v2h1v3h-4v-2h1v-1h1zM20 5h1v2h2v1h-2v2h-1V8h-2V7h2z" />
+                  </svg>
+                ) : <Icon className="h-[18px] w-[18px]" strokeWidth={1.6} />}
                 <span className="text-[10px] font-semibold leading-none whitespace-nowrap">
                   {item.label}
                 </span>
