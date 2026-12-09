@@ -587,10 +587,15 @@ export default function App() {
     { id: 'realm', label: t.navRealm, icon: Menu },
   ];
 
+  const openRealmSection = (section: RealmSection) => {
+    setRealmSection(section);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
   const handleTabSwitch = (nextTab: TabId) => {
     setTab(nextTab);
     setRealmSection('');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   const pageTitle =
@@ -760,7 +765,7 @@ export default function App() {
         )}
 
         {/* Active Tab Workspace */}
-        <main className="min-w-0">
+        <main key={tab} className={tab === 'realm' ? 'min-w-0' : 'min-w-0 section-enter'}>
           {tab === 'habits' && (
             <section className="space-y-6">
               <div className="flex flex-col items-center gap-3 py-1 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-4">
@@ -1943,8 +1948,8 @@ export default function App() {
             <RealmViews
               save={save}
               section={realmSection}
-              onBack={() => setRealmSection('')}
-              onOpenSection={(sec) => setRealmSection(sec)}
+              onBack={() => openRealmSection('')}
+              onOpenSection={openRealmSection}
               onOpenAvatarEdit={() => setModal({ type: 'avatar-edit' })}
               onOpenClassSwitch={() => setModal({ type: 'class-switch' })}
               onSelectClassSpec={(specId) => {
@@ -2278,7 +2283,7 @@ export default function App() {
                 onClick={() => handleTabSwitch(item.id)}
                 aria-label={item.label}
                 aria-current={active ? 'page' : undefined}
-                className={`flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-full py-1 transition-colors ${
+                className={`section-trigger flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-full py-1 transition-colors ${
                   active ? 'bg-[#27272c] text-[#f5f5f7]' : 'text-[#8e8e93] hover:text-[#f5f5f7]'
                 }`}
               >

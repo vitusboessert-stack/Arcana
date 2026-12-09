@@ -240,7 +240,7 @@ export function RealmViews(props: RealmViewsProps) {
               key={row.name}
               type="button"
               onClick={() => handleRowClick(row.name)}
-              className="flex min-h-[54px] w-full items-center gap-3.5 px-4 py-3 text-left transition-colors first:rounded-t-2xl last:rounded-b-2xl hover:bg-[#202024]"
+              className="section-trigger flex min-h-[54px] w-full items-center gap-3.5 px-4 py-3 text-left transition-colors first:rounded-t-2xl last:rounded-b-2xl hover:bg-[#202024]"
             >
               <Icon className="h-[18px] w-[18px] shrink-0 text-[#8e8e93]" strokeWidth={1.75} />
               <div className="min-w-0 flex-1">
@@ -263,7 +263,7 @@ export function RealmViews(props: RealmViewsProps) {
     );
 
     return (
-      <div className="space-y-4">
+      <div key="realm-home" className="section-enter space-y-4">
         {/* Compact Top Realm Bar */}
         <div className="flex items-center justify-between gap-3 px-1 pb-1">
           <button
@@ -320,13 +320,13 @@ export function RealmViews(props: RealmViewsProps) {
   }
 
   return (
-    <div>
+    <div key={section} className="section-enter">
       {section !== 'Boss' && <div className="mb-5 flex items-center gap-3">
         <button
           type="button"
           onClick={onBack}
           aria-label={t.backToRealm}
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/[0.08] bg-[#18181b] text-xl text-[#f5f5f7] transition-colors hover:bg-[#242429]"
+          className="section-trigger grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/[0.08] bg-[#18181b] text-xl text-[#f5f5f7] transition-colors hover:bg-[#242429]"
         >
           ‹
         </button>

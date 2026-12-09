@@ -32,7 +32,7 @@ export function getBossGlowColor(art?: BossArtKind): string {
   }
 }
 
-export function bossArtFor(index: number, art?: BossArtKind): BossArtKind {
+export function buildBossSprite(index: number, art?: BossArtKind): { width: number; height: number; rects: string } {
   const kinds: BossArtKind[] = [
     'wyrm',
     'cyclops',
@@ -46,11 +46,7 @@ export function bossArtFor(index: number, art?: BossArtKind): BossArtKind {
     'titan',
     'reaper',
   ];
-  return art ?? kinds[Math.abs(index) % kinds.length];
-}
-
-export function buildBossSprite(index: number, art?: BossArtKind): { width: number; height: number; rects: string } {
-  const kind = bossArtFor(index, art);
+  const kind = art || kinds[Math.abs(index) % kinds.length];
   const g = new PixelGrid(80, 68);
 
   if (kind === 'reaper') {

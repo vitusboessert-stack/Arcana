@@ -860,3 +860,15 @@ body:has(.welcome-scene) {
   overflow-y: auto;
 }
 .raid-briefing::backdrop { background: #0009; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .section-trigger { transition-property: background-color, color, scale; }
+  .section-trigger:active { scale: .98; }
+  .section-enter {
+    animation: section-enter 165ms cubic-bezier(.2, .75, .25, 1) 35ms backwards;
+  }
+}
+@keyframes section-enter {
+  from { opacity: .48; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}

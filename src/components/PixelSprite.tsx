@@ -1,4 +1,3 @@
-import { buildBossPortrait } from '../sprites/bossPortrait';
 import { AVATAR_BACKDROPS, LEGACY_BACKDROP_COUNT } from '../types/arcana';
 import { sceneUrl } from './sceneArt';
 import { useMemo } from 'react';
@@ -190,19 +189,24 @@ export function BossSprite({
   glow?: boolean;
   portrait?: boolean;
 }) {
-  const sprite = useMemo(
-    () => portrait ? buildBossPortrait(wins, art) : buildBossSprite(wins, art),
-    [wins, art, portrait],
-  );
+  const sprite = useMemo(() => buildBossSprite(wins, art), [wins, art]);
   const auraHex = getBossGlowColor(art);
+  if (portrait) {
+    return (
+      <svg className={`pixel-svg ${className}`} viewBox="0 0 80 68" shapeRendering="crispEdges" aria-hidden="true">
+        <g transform="translate(0 3) skewY(-4)"
+          style={{ filter: 'brightness(.92) saturate(.83)' }}
+          dangerouslySetInnerHTML={{ __html: sprite.rects }} />
+      </svg>
+    );
+  }
 
   return (
     <svg
       className={`pixel-svg ${className}`}
       viewBox={`0 0 ${sprite.width} ${sprite.height}`}
-      shapeRendering="crispEdges"
       style={
-        glow && !portrait
+        glow
           ? {
               filter: `drop-shadow(0 0 10px ${auraHex}55) drop-shadow(0 4px 10px rgba(0,0,0,0.75))`,
             }
