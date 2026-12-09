@@ -105,65 +105,25 @@
   animation: checkPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes bossHitShake {
-  0%, 100% {
-    transform: translateX(0);
-    filter: brightness(1);
-  }
-  20% {
-    transform: translateX(-7px) rotate(-2deg);
-    filter: brightness(1.6) saturate(1.4);
-  }
-  45% {
-    transform: translateX(6px) rotate(2deg);
-    filter: brightness(1.3);
-  }
-  70% {
-    transform: translateX(-4px);
-    filter: brightness(1.1);
-  }
+@keyframes boss-hit-flash {
+  0%, 100% { filter: none; }
+  37% { filter: brightness(1.35) drop-shadow(0 0 2px #ffc0c5); }
 }
 
-@keyframes slashSweep {
-  0% {
-    opacity: 0;
-    transform: scale(0.6) rotate(-18deg);
-  }
-  30% {
-    opacity: 1;
-    transform: scale(1.08) rotate(0deg);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.22) rotate(8deg);
-  }
+@keyframes boss-hit-damage {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes damageFloat {
-  0% {
-    opacity: 0;
-    transform: translateY(6px) scale(0.8);
-  }
-  25% {
-    opacity: 1;
-    transform: translateY(-4px) scale(1.08);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-22px) scale(1);
-  }
+@keyframes reward-progress {
+  from { width: var(--progress-from); }
 }
 
-.animate-boss-hit {
-  animation: bossHitShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) 0.1s;
-}
-
-.animate-slash-sweep {
-  animation: slashSweep 0.55s ease-out 0.08s forwards;
-}
-
-.animate-damage-float {
-  animation: damageFloat 1.1s ease-out 0.12s forwards;
+@media (prefers-reduced-motion: no-preference) {
+  .completion-xp-fill { animation: reward-progress 260ms ease-out 90ms backwards; }
+  .boss-hit-flash { animation: boss-hit-flash 150ms ease-out; }
+  .boss-hit-damage { animation: boss-hit-damage 180ms ease-out 95ms backwards; }
+  .boss-hit-hp { animation: reward-progress 220ms cubic-bezier(.2, .75, .3, 1) 80ms backwards; }
 }
 
 @keyframes rankFloat {
@@ -406,9 +366,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .animate-check-pop,
-  .animate-boss-hit,
-  .animate-slash-sweep,
-  .animate-damage-float,
   .animate-rank-float,
   .animate-weather-rain,
   .animate-weather-rain-slow,

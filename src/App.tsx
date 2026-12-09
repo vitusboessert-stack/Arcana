@@ -165,6 +165,7 @@ export default function App() {
     }
   });
   const [toast, setToast] = useState<string>('');
+  const [completedTask, setCompletedTask] = useState<string | null>(null);
   const [undoSnapshot, setUndoSnapshot] = useState<HeroSave | null>(null);
   const [focusNowMs, setFocusNowMs] = useState(() => Date.now());
   const [lastFocusResult, setLastFocusResult] = useState<FocusClaimResult | null>(null);
@@ -176,14 +177,16 @@ export default function App() {
 
   const atmos = useAtmosphere(save?.atmosphereMode || 'auto');
 
-  const notify = (msg: string, undoTarget: HeroSave | null = null) => {
+  const notify = (msg: string, undoTarget: HeroSave | null = null, task: string | null = null) => {
     setToast(msg);
+    setCompletedTask(task);
     setUndoSnapshot(undoTarget);
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(
       () => {
         setToast('');
         setUndoSnapshot(null);
+        setCompletedTask(null);
       },
       undoTarget ? 5000 : 2800
     );
@@ -507,7 +510,7 @@ export default function App() {
         .join(' · ');
       notify(
         `${res.leveledUp ? 'Level Up! ' : ''}+${res.xp} XP · +${res.gold} Gold${extras ? ` (${extras})` : ''}`,
-        snapshot
+        snapshot, `habit:${habitId}`
       );
     }
   };
@@ -534,7 +537,7 @@ export default function App() {
         .join(' · ');
       notify(
         `${res.leveledUp ? 'Level Up! ' : ''}+${res.xp} XP · +${res.gold} Gold${extras ? ` (${extras})` : ''}`,
-        snapshot
+        snapshot, `todo:${todoId}`
       );
     }
   };
@@ -1003,7 +1006,7 @@ export default function App() {
                                   >
                                     {q.done ? (
                                       <>
-                                        <Check className="h-3 w-3 stroke-[3]" />
+                                        <Check className={`h-3 w-3 stroke-[3] ${completedTask === `${q.refType}:${q.refId}` ? 'animate-check-pop' : ''}`} />
                                         {t.dailyBoardSealed}
                                       </>
                                     ) : (
@@ -1359,11 +1362,11 @@ export default function App() {
                                         <span
                                           className={`grid h-6 w-6 place-items-center rounded-full border transition-all ${
                                             done
-                                              ? 'animate-check-pop border-white bg-white text-[#111114] shadow-[0_0_12px_rgba(255,255,255,0.22)]'
+                                              ? 'border-white bg-white text-[#111114] shadow-[0_0_12px_rgba(255,255,255,0.22)]'
                                               : 'border-white/[0.16] bg-white/[0.08] text-transparent hover:border-white/35 hover:bg-white/[0.14]'
                                           }`}
                                         >
-                                          {done && <Check className="h-3.5 w-3.5 stroke-[3]" />}
+                                          {done && <Check className={`h-3.5 w-3.5 stroke-[3] ${completedTask === `habit:${h.id}` ? 'animate-check-pop' : ''}`} />}
                                         </span>
                                       ) : (
                                         <span
@@ -1758,11 +1761,11 @@ export default function App() {
                                       <span
                                         className={`grid h-6 w-6 place-items-center rounded-full border transition-all ${
                                           todo.done
-                                            ? 'animate-check-pop border-white bg-white text-[#111114] shadow-[0_0_12px_rgba(255,255,255,0.22)]'
+                                            ? 'border-white bg-white text-[#111114] shadow-[0_0_12px_rgba(255,255,255,0.22)]'
                                             : 'border-white/[0.16] bg-white/[0.08] text-transparent hover:border-white/35 hover:bg-white/[0.14]'
                                         }`}
                                       >
-                                        {todo.done && <Check className="h-3.5 w-3.5 stroke-[3]" />}
+                                        {todo.done && <Check className={`h-3.5 w-3.5 stroke-[3] ${completedTask === `todo:${todo.id}` ? 'animate-check-pop' : ''}`} />}
                                       </span>
                                     </button>
 
@@ -2419,6 +2422,12 @@ export default function App() {
         lang={lang}
         onUndo={undoSnapshot ? handleUndo : undefined}
         undoLabel={t.undo}
+        xpProgress={completedTask && undoSnapshot ? {
+          key: completedTask,
+          before: save.level === undoSnapshot.level ? undoSnapshot.xp : 0,
+          after: save.xp,
+          max: xpNeeded(save.level),
+        } : undefined}
       />
     </div>
   );
@@ -2502,7 +2511,7 @@ function StatGauge({
       <div className="min-w-0 flex-1">
         <div className="h-2 w-full overflow-hidden rounded-full bg-[#111114]">
           <div
-            className={`h-full rounded-full transition-all duration-300 ${barClass}`}
+            className={`h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none ${barClass}`}
             style={{ width: `${pct}%` }}
           />
         </div>
@@ -2522,11 +2531,13 @@ function ToastBanner({
   lang = 'en',
   onUndo,
   undoLabel = 'Undo',
+  xpProgress,
 }: {
   message: string;
   lang?: 'en' | 'de';
   onUndo?: () => void;
   undoLabel?: string;
+  xpProgress?: { key: string; before: number; after: number; max: number };
 }) {
   if (!message) return null;
   return (
@@ -2545,6 +2556,20 @@ function ToastBanner({
           <div className="truncate text-[13px] font-bold text-[#f5f5f7]">
             <FormattedRewardText text={message} iconClassName="h-3.5 w-3.5" />
           </div>
+          {xpProgress && (
+            <div className="mt-1.5 flex items-center gap-2 text-[10px] font-semibold text-[#f0c05e]">
+              <span aria-hidden="true">XP</span>
+              <div role="meter" aria-label="XP" aria-valuemin={0} aria-valuemax={xpProgress.max}
+                aria-valuenow={Math.min(xpProgress.after, xpProgress.max)}
+                className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-[#362c20]">
+                <div key={xpProgress.key} className="completion-xp-fill h-full rounded-full bg-[#edbc58]"
+                  style={{
+                    '--progress-from': `${Math.min(100, 100 * xpProgress.before / xpProgress.max)}%`,
+                    width: `${Math.min(100, 100 * xpProgress.after / xpProgress.max)}%`,
+                  } as React.CSSProperties} />
+              </div>
+            </div>
+          )}
           {onUndo && (
             <p className="text-[11px] font-medium text-[#8e8e93]">
               {lang === 'de' ? 'Aufgabe erledigt' : 'Task Completed'}

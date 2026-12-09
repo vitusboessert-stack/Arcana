@@ -1,5 +1,5 @@
 import { ClassSeal } from './ClassSeal';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type CSSProperties, type FormEvent } from 'react';
 import { ChevronLeft, Dices } from 'lucide-react';
 import {
   AVATAR_DEFAULT,
@@ -1319,18 +1319,9 @@ function ResolutionSummaryModal({
   onOpenCutscene?: (arcId: WorldMapId, stageId?: string, mode?: 'stage' | 'victory') => void;
 }) {
   const t = getT(lang);
-  const [animatedHp, setAnimatedHp] = useState(summary.bossHpBefore);
-
-  useEffect(() => {
-    setAnimatedHp(summary.bossHpBefore);
-    const timer = window.setTimeout(() => {
-      setAnimatedHp(summary.bossHpAfter);
-    }, 140);
-    return () => window.clearTimeout(timer);
-  }, [summary]);
-
   const bossMax = Math.max(1, summary.bossMaxHpBefore);
-  const hpPct = Math.max(0, Math.min(100, (100 * animatedHp) / bossMax));
+  const hpBefore = Math.max(0, Math.min(100, 100 * summary.bossHpBefore / bossMax));
+  const hpAfter = Math.max(0, Math.min(100, 100 * summary.bossHpAfter / bossMax));
   const trophyDef = summary.storyTrophyUnlocked ? HOME_TROPHIES[summary.storyTrophyUnlocked] : null;
 
   return (
@@ -1342,28 +1333,15 @@ function ResolutionSummaryModal({
             <div className="flex flex-col items-center gap-3 sm:flex-row">
               <div className="relative grid h-24 w-28 shrink-0 place-items-center">
                 <BossSprite
+                  portrait
                   wins={summary.bossRotationBefore}
                   art={summary.bossArtBefore}
-                  className={`h-full w-full ${summary.damageDealt > 0 ? 'animate-boss-hit' : ''}`}
+                  className={`h-full w-full ${summary.damageDealt > 0 ? 'boss-hit-flash' : ''}`}
                 />
                 {summary.damageDealt > 0 && (
-                  <>
-                    <svg
-                      viewBox="0 0 64 64"
-                      className="animate-slash-sweep pointer-events-none absolute inset-0 h-full w-full"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M10 50 L54 12 L48 10 L14 42 Z"
-                        fill="#fde047"
-                        stroke="#ffffff"
-                        strokeWidth="1.5"
-                      />
-                    </svg>
-                    <span className="animate-damage-float font-mono-num pointer-events-none absolute top-0 right-0 rounded-full bg-[#ff453a] px-2 py-0.5 text-xs font-extrabold text-white shadow-lg">
-                      −{summary.damageDealt}
-                    </span>
-                  </>
+                  <span aria-hidden="true" className="boss-hit-damage font-mono-num pointer-events-none absolute top-0 right-0 rounded-full bg-[#55282e] px-2 py-0.5 text-xs font-bold text-[#ffd4d6]">
+                    −{summary.damageDealt}
+                  </span>
                 )}
               </div>
 
@@ -1375,15 +1353,15 @@ function ResolutionSummaryModal({
                   <span className="font-mono-num inline-flex items-center gap-1 text-xs font-semibold text-[#e8b84b]">
                     <RewardValue
                       kind="hp"
-                      value={`${animatedHp} / ${summary.bossMaxHpBefore}`}
+                      value={`${summary.bossHpAfter} / ${summary.bossMaxHpBefore}`}
                       iconClassName="h-3.5 w-3.5"
                     />
                   </span>
                 </div>
                 <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-[#202024]">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#ff453a] to-[#ff6961] transition-all duration-700 ease-out"
-                    style={{ width: `${hpPct}%` }}
+                    className={`h-full rounded-full bg-gradient-to-r from-[#ff453a] to-[#ff6961] ${summary.damageDealt > 0 ? 'boss-hit-hp' : ''}`}
+                    style={{ '--progress-from': `${hpBefore}%`, width: `${hpAfter}%` } as CSSProperties}
                   />
                 </div>
                 <p className="mt-2 text-xs text-[#8e8e93]">
