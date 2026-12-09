@@ -142,7 +142,7 @@ function CampDay({ save, date, hour, onSeen, onDraft, onImport, onReflection, on
           <div className="camp-avatar absolute">
             <HeroAvatar avatar={save.avatar} className={save.className} equipped={save.equipped} costume={save.costume}
               costumeMode={save.costumeMode} activeCosmetics={save.activeCosmetics} activePet={pet} includeBackground={false}
-              plainPortrait classNameWrapper="h-full w-full" />
+              plainPortrait seated classNameWrapper="h-full w-full" />
           </div>
           <button type="button" aria-label={de ? 'Einstellungen' : 'Settings'} onClick={() => onOpenRealm('Settings')}
             className="absolute right-3 top-3 hidden lg:grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-[#16131d]/90 text-white"><Settings size={17} /></button>

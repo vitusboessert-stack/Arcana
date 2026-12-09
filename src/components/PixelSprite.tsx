@@ -45,6 +45,7 @@ interface HeroAvatarProps {
   activePet?: OwnedPet | null;
   animatePet?: boolean;
   plainPortrait?: boolean;
+  seated?: boolean;
   classNameWrapper?: string;
 }
 
@@ -61,6 +62,7 @@ export function HeroAvatar({
   activePet = null,
   classNameWrapper = '',
   plainPortrait = false,
+  seated = false,
 }: HeroAvatarProps) {
   const layers = useMemo(
     () =>
@@ -75,8 +77,9 @@ export function HeroAvatar({
         showGear,
         includeBackground,
         hideHalo: plainPortrait,
+        seated,
       }),
-    [avatar, className, equipped, costume, costumeMode, activeCosmetics, showClassPreview, showGear, includeBackground, plainPortrait]
+    [avatar, className, equipped, costume, costumeMode, activeCosmetics, showClassPreview, showGear, includeBackground, plainPortrait, seated]
   );
 
   const petData = useMemo(

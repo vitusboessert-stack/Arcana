@@ -19,6 +19,7 @@ export interface HeroRenderOptions {
   includeBackground?: boolean;
   hideWeapon?: boolean;
   hideHalo?: boolean;
+  seated?: boolean;
 }
 
 export interface HeroSpriteLayers {
@@ -1353,6 +1354,21 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
     wispGrid.set(38, 20, '#c084fc');
     wispGrid.set(12, 31, '#c084fc');
     wispGrid.set(37, 30, '#38e8ff');
+  }
+
+  if (opts.seated) {
+    // Fold the legs forward over the seat while retaining the equipped leg and boot pixels.
+    const rows = [46, 47, 49, 53, 54, 56, 57];
+    const legs = rows.map((row) => Array.from({ length: 14 }, (_, column) => g.get(18 + column, row)));
+    for (let y = 46; y < 59; y++) {
+      for (let x = 18; x < 32; x++) g.set(x, y, null);
+    }
+    legs.forEach((row, y) => {
+      const kneeOffset = Math.min(y * 2, 4);
+      row.forEach((color, x) => {
+        if (color) g.set(18 + x + kneeOffset, 46 + y, color);
+      });
+    });
   }
 
   return {
