@@ -1917,16 +1917,23 @@ const DAILY_CHALLENGE_EMBLEMS: Record<string, string> = {
   'dc-explore-1': 'M10 4h2v4h4v2h-3v2h-2v4H9v-3H5v-2h3V9h2zm0 6v2h2v-2z',
 };
 
-function DailyChallengeBadge({ id, color, name }: { id: string; color: string; name: string }) {
+function DailyChallengeBadge({ id, color, name, completed }: {
+  id: string; color: string; name: string; completed: boolean;
+}) {
+  const emblem = DAILY_CHALLENGE_EMBLEMS[id];
   return (
-    <svg viewBox="0 0 20 20" shapeRendering="crispEdges" role="img" aria-label={name}
-      className="h-10 w-10 shrink-0" style={{ color }}>
-      <path d="M5 1h10v2h2v2h2v10h-2v2h-2v2H5v-2H3v-2H1V5h2V3h2z" fill="#14111b" />
-      <path d="M5 2h10v2h2v2h1v8h-1v2h-2v2H5v-2H3v-2H2V6h1V4h2z" fill="currentColor" opacity=".58" />
-      <path d="M6 3h8v2h2v2h1v6h-1v2h-2v2H6v-2H4v-2H3V7h1V5h2z" fill="#231c2d" />
-      <path d="M5 4h3v1H5zM4 5h1v3H4zM14 15h2v1h-2z" fill="currentColor" opacity=".45" />
-      <path d={DAILY_CHALLENGE_EMBLEMS[id]} fill="currentColor" fillRule="evenodd" />
-    </svg>
+    <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl border bg-[#111114] p-1.5"
+      style={{ color, borderColor: completed ? `${color}66` : 'rgba(255,255,255,0.08)' }}>
+      <svg viewBox="0 0 24 24" shapeRendering="crispEdges" role="img" aria-label={name} className="h-12 w-12">
+        <path d="M7 2h10v2h3v3h2v10h-2v3h-3v2H7v-2H4v-3H2V7h2V4h3z" fill="#17101d" />
+        <path d="M7 3h10v2h2v2h2v10h-2v2h-2v2H7v-2H5v-2H3V7h2V5h2z" fill="currentColor" opacity=".8" />
+        <path d="M8 5h8v2h2v2h1v6h-1v2h-2v2H8v-2H6v-2H5V9h1V7h2z" fill="#252036" />
+        <path d="M7 4h7v1H7zM5 6h2v1H5zM16 19h2v1h-2z" fill="#fff1d2" opacity=".66" />
+        <path d={emblem} transform="translate(2 3)" fill="#0d0a14" fillRule="evenodd" />
+        <path d={emblem} transform="translate(2 2)" fill="currentColor" fillRule="evenodd" />
+        <path d="M10 7h3v1h-3zM7 10h1v1H7zM16 14h1v1h-1z" fill="#fff1d2" opacity=".75" />
+      </svg>
+    </span>
   );
 }
 
@@ -1968,30 +1975,24 @@ function ChallengesSection({
             if (!def) return null;
             return (
               <div key={def.id} className="rounded-2xl border border-white/[0.08] bg-[#18181b] p-4 sm:p-5">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="flex min-w-0 items-start gap-2.5">
-                    <DailyChallengeBadge id={def.id} color={def.color} name={def.badgeName} />
-                    <div className="min-w-0">
-                      <h3 className="text-sm font-semibold text-[#f5f5f7]">
-                        {de ? def.nameDe : def.name}
-                      </h3>
-                      <p className="mt-1 text-xs text-[#8e8e93]">
-                        {de ? def.descDe : def.desc}
-                      </p>
+                <div className="flex items-start gap-4">
+                  <DailyChallengeBadge id={def.id} color={def.color} name={def.badgeName} completed={entry.done || entry.claimed} />
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-base font-semibold text-[#f5f5f7]">
+                      {de ? def.nameDe : def.name}
+                    </h3>
+                    <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: def.color }}>
+                      {de ? 'Siegel' : 'Badge'} · {def.badgeName}
+                    </p>
+                    <div className="font-mono-num mt-1.5 text-xs font-semibold text-[#e8b84b]">
+                      <RewardList iconClassName="h-3.5 w-3.5" items={[
+                        { kind: 'xp', value: `+${def.completionXP}` },
+                        { kind: 'gold', value: `+${def.completionGold}` },
+                        ...(def.bonusTreats ? [{ kind: 'treats' as const, value: `+${def.bonusTreats}` }] : []),
+                      ]} />
                     </div>
+                    <p className="mt-1.5 text-xs text-[#8e8e93]">{de ? def.descDe : def.desc}</p>
                   </div>
-                  <span className="font-mono-num text-xs font-semibold text-[#e8b84b]">
-                    <RewardList
-                      iconClassName="h-3.5 w-3.5"
-                      items={
-                        [
-                          { kind: 'xp', value: `+${def.completionXP}` },
-                          { kind: 'gold', value: `+${def.completionGold}` },
-                          ...(def.bonusTreats ? [{ kind: 'treats' as const, value: `+${def.bonusTreats}` }] : []),
-                        ] as RewardChipItem[]
-                      }
-                    />
-                  </span>
                 </div>
 
                 <div className="my-3">

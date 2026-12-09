@@ -791,6 +791,20 @@ function buildFrontierTerrain(mapId: 'map-4' | 'map-5') {
   return { tiles, canopy, villages };
 }
 
+const bossBackdrops = import.meta.glob<string>('../assets/boss-backdrops/*.webp', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+
+const bossBackdropColors = [
+  ['#cab276', '#72c48b', '#ef8257'],
+  ['#65c5d5', '#dfbf86', '#b592dd'],
+  ['#a594ef', '#e4a675', '#ce92dd'],
+  ['#ee727b', '#ff9c49', '#7eb8f5'],
+  ['#78d8c2', '#d2a3ed', '#a6baff'],
+] as const;
+
 const CAMPAIGN_SCENES: Record<WorldMapId, string> = {
   'map-1': 'whispering-woods',
   'map-2': 'the-last-sanctuary',
@@ -1074,6 +1088,8 @@ export function WorldMapSection({
           {mapArcDef.stages.map((stage, index) => {
             const defeated = mapArcCompleted || index < mapArcStageIdx;
             const current = !mapArcCompleted && index === mapArcStageIdx;
+            const backdrop = bossBackdrops[`../assets/boss-backdrops/${activeMapId}-stage-${index + 1}.webp`];
+            const accent = bossBackdropColors[Number(activeMapId.slice(-1)) - 1]?.[index] ?? stage.color;
             const bossName = stage.bossName === stage.bossName.toUpperCase()
               ? stage.bossName.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase())
               : stage.bossName;
@@ -1081,8 +1097,9 @@ export function WorldMapSection({
               <button key={stage.id} type="button" aria-pressed={selected.id === stage.regionId}
                 aria-label={`Boss ${index + 1} · ${stage.bossName}${defeated ? (de ? ' · Besiegt' : ' · Defeated') : current ? (de ? ' · Nächster Kampf' : ' · Next encounter') : ''}`}
                 onClick={() => openRegionSheet(stage.regionId)}
-                style={{ '--boss-color': stage.color } as CSSProperties}
+                style={{ '--boss-color': accent } as CSSProperties}
                 className={`map-boss-card ${current ? 'map-boss-current' : ''}`}>
+                {backdrop && <img className="map-boss-backdrop pixel-svg" src={backdrop} alt="" />}
                 <span className="map-boss-art">
                   <BossSprite portrait art={stage.art} wins={index} className="map-boss-portrait" />
                 </span>

@@ -941,7 +941,7 @@ body:has(.welcome-scene) {
   isolation: isolate;
   display: grid;
   grid-template-rows: 1fr auto;
-  min-height: clamp(104px, 31vw, 132px);
+  min-height: clamp(118px, 36vw, 154px);
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--boss-color) 28%, #36313f);
   border-radius: 14px;
@@ -954,18 +954,30 @@ body:has(.welcome-scene) {
   border-color: #fa7b85;
   box-shadow: inset 0 0 0 1px #fa7b8550, 0 0 8px #fa69754d;
 }
+.map-boss-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mask-image: linear-gradient(black 63%, #0008);
+}
 .map-boss-art {
   display: grid;
   min-height: 48px;
   min-width: 0;
   place-items: center;
-  padding: 5px 34px 0 5px;
+  padding: 6px 19px 0 5px;
+}
+.map-boss-card:has(.map-boss-badge) .map-boss-art {
+  padding-right: 32px;
 }
 .map-boss-portrait {
   display: block;
   width: 100%;
-  max-width: 104px;
-  mask-image: linear-gradient(black 55%, transparent 98%);
+  max-width: 116px;
+  mask-image: linear-gradient(black 72%, transparent 100%);
 }
 .map-boss-badge {
   position: absolute;
@@ -980,10 +992,41 @@ body:has(.welcome-scene) {
   color: #fa7b85;
 }
 .map-boss-copy {
-  display: block;
-  width: 100%;
+  --boss-plate: polygon(0 20%, 11% 5%, 50% 0, 89% 5%, 100% 20%, 100% 72%, 91% 100%, 9% 100%, 0 72%);
+  position: relative;
+  display: grid;
+  align-content: center;
   min-width: 0;
-  padding: clamp(5px, 1.6vw, 8px);
+  min-height: 53px;
+  margin: 0 3px 5px;
+  padding: 5px 3px 7px;
+  text-align: center;
+}
+.map-boss-copy::before,
+.map-boss-copy::after {
+  position: absolute;
+  z-index: -1;
+  content: '';
+  clip-path: var(--boss-plate);
+}
+.map-boss-copy::before {
+  inset: 0;
+  background: color-mix(in srgb, var(--boss-color) 38%, #211b29);
+}
+.map-boss-copy::after {
+  inset: 1px;
+  background: color-mix(in srgb, var(--boss-color) 12%, #151019);
+}
+.map-boss-card::after {
+  position: absolute;
+  bottom: 3px;
+  left: calc(50% - 2px);
+  width: 5px;
+  height: 5px;
+  content: '';
+  transform: rotate(45deg);
+  background: var(--boss-color);
+  box-shadow: 0 0 6px var(--boss-color);
 }
 .map-boss-number {
   display: block;
@@ -1005,7 +1048,7 @@ body:has(.welcome-scene) {
   line-height: 1.15;
 }
 @media (min-width: 640px) {
-  .map-boss-card { min-height: clamp(132px, 17vw, 168px); }
+  .map-boss-card { min-height: clamp(150px, 19vw, 186px); }
 }
 .map-suggested-route { opacity: .8; }
 .map-travel-marker { display: none; }
