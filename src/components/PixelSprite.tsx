@@ -139,18 +139,20 @@ export function HeroAvatar({
 
 export function MerlinAvatar({
   portrait = false,
+  seated = false,
   speaking = false,
   sleeping = false,
   includeBackground = true,
   classNameWrapper = '',
 }: {
   portrait?: boolean;
+  seated?: boolean;
   speaking?: boolean;
   sleeping?: boolean;
   includeBackground?: boolean;
   classNameWrapper?: string;
 }) {
-  const layers = useMemo(() => buildMerlinSpriteLayers(portrait), [portrait]);
+  const layers = useMemo(() => buildMerlinSpriteLayers(portrait, seated), [portrait, seated]);
 
   return (
     <div className={`relative select-none overflow-hidden ${classNameWrapper}`}>

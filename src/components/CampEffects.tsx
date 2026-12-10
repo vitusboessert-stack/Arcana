@@ -13,6 +13,15 @@ export function CampEffects() {
       <circle cx="185" cy="33" r="31" fill={`url(#${id}moon)`} className="camp-moon-halo" />
       {[[42, 33], [58, 26]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="15" className="camp-lantern-halo" fill={`url(#${id}fire)`} style={{ animationDelay: `-${x * 19}ms` }} />)}
       {stars.map(([x, y], i) => <path key={x} d={`M${x} ${y - 1}h1v1h1v1h-1v1h-1v-1h-1v-1h1z`} fill="#ece0ff" opacity=".21" className="camp-star" style={{ animationDelay: `-${i * 391}ms` }} />)}
+      <g shapeRendering="crispEdges">
+        <path d="M177 106h5v-6h5v-2h22v2h5v9h-5v3h-27v-2h-5z" fill="#251922" />
+        <path d="M180 104h3v-4h5v-2h20v2h-4v3h-10v2h-14z" fill="#986147" />
+        <path d="M180 105h14v-2h11v7h-24v-2h-1z" fill="#51353a" />
+        <path d="M183 105h12v1h-12zm7 3h12v1h-12zm-9-1h5v1h-5z" fill="#95604a" />
+        <path d="M205 100h6v2h2v6h-2v2h-6v-2h-2v-6h2z" fill="#ba7d55" />
+        <path d="M206 102h4v2h1v3h-2v1h-3v-2h-1v-3h1zm1 1v2h-1v1h3v-2h-1v-1z" fill="#744636" fillRule="evenodd" />
+        <path d="M182 103h8v1h-8zm10-3h9v1h-9z" fill="#c08052" />
+      </g>
       <ellipse cx="159" cy="105" rx="38" ry="25" fill={`url(#${id}fire)`} className="camp-fire-halo" />
       <g shapeRendering="crispEdges">
         <path d="M149 110h4v-2h10v2h5v2h-19z" fill="#6a3730" />

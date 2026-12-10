@@ -817,12 +817,22 @@ export default function App() {
               onDraft={(date, text) => mutate((draft) => {
                 (draft.campPlanning ??= {}).dump = { date, text };
               })}
-              onImport={(date, quests) => mutate((draft) => {
+              onImport={(date, quests, inviteMerlin) => mutate((draft) => {
                 const count = importCampQuests(draft, quests);
-                (draft.campPlanning ??= {}).briefingDate = date;
-                delete draft.campPlanning.dump;
+                const camp = (draft.campPlanning ??= {});
+                camp.briefingDate = date;
+                if (count > 0) {
+                  delete camp.dump;
+                  if (inviteMerlin) camp.merlinVisitDate = date;
+                }
                 return count;
               }) ?? 0}
+              onMerlinVisit={(date) => mutate((draft) => {
+                (draft.campPlanning ??= {}).merlinVisitDate = date;
+              })}
+              onMerlinReviewDismissed={(date) => mutate((draft) => {
+                (draft.campPlanning ??= {}).merlinReviewDismissedDate = date;
+              })}
               onReflection={(date, reflection) => mutate((draft) => {
                 const camp = (draft.campPlanning ??= {});
                 (camp.reflections ??= {})[date] = reflection;

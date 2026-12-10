@@ -77,8 +77,7 @@ import {
   type WorldState,
 } from '../types/arcana';
 
-export function today(): string {
-  const d = new Date();
+export function today(d = new Date()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
@@ -2967,9 +2966,8 @@ export interface AnalyticsReport {
   weakestHabits: { id: string; title: string; kind: HabitKind; slips: number; completions: number; rate: number }[];
 }
 
-export function computeAnalytics(s: HeroSave, period: 'week' | 'month'): AnalyticsReport {
+export function computeAnalytics(s: HeroSave, period: 'week' | 'month', end = today()): AnalyticsReport {
   const days = period === 'week' ? 7 : 30;
-  const end = today();
 
   // Build map combining dailyHistory + real habit doneDates & focus.history
   const countsByDate: Record<string, number> = {};

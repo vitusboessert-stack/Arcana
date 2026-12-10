@@ -4,9 +4,9 @@ import { getDomainLabel } from '../i18n/translations';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Check, Pencil, Play, Plus, Settings, X } from 'lucide-react';
 import { campQuestConflicts, campQuestKey, parseCampQuests, type CampQuest } from '../engine/camp';
-import { getCurrentBossDef, getCurrentBossMaxHp, isHabitDue, today } from '../engine/game';
+import { computeAnalytics, getCurrentBossDef, getCurrentBossMaxHp, isHabitDue, shiftDate, today } from '../engine/game';
 import { LIFE_DOMAINS, WORLD_REGIONS, type CampReflection, type HeroSave, type RealmSection, type TodoItem } from '../types/arcana';
-import { HeroAvatar } from './PixelSprite';
+import { HeroAvatar, MerlinAvatar } from './PixelSprite';
 import { MerlinDialogue } from './MerlinDialogue';
 import { sceneUrl } from './sceneArt';
 import planArt from '../assets/camp/plan.png';
@@ -53,7 +53,9 @@ interface CampProps {
   save: HeroSave;
   onSeen: (date: string) => void;
   onDraft: (date: string, text: string) => void;
-  onImport: (date: string, quests: CampQuest[]) => number;
+  onImport: (date: string, quests: CampQuest[], inviteMerlin: boolean) => number;
+  onMerlinVisit: (date: string) => void;
+  onMerlinReviewDismissed: (date: string) => void;
   onReflection: (date: string, reflection: CampReflection) => void;
   onOpenRealm: (section: RealmSection) => void;
   onHabits: () => void;
@@ -76,13 +78,22 @@ export function CampView(props: CampProps) {
       document.removeEventListener('visibilitychange', refresh);
     };
   }, []);
-  const date = today();
-  return <CampDay key={date} {...props} date={date} hour={now.getHours()} />;
+  const date = today(now);
+  return <CampDay key={date} {...props} date={date} hour={now.getHours()} sunday={now.getDay() === 0} />;
 }
 
-function CampDay({ save, date, hour, onSeen, onDraft, onImport, onReflection, onOpenRealm, onHabits, onFocus, onTask, onStrike, musicPlayer }: CampProps & { date: string; hour: number }) {
+function CampDay({ save, date, hour, sunday, onSeen, onDraft, onImport, onMerlinVisit, onMerlinReviewDismissed, onReflection, onOpenRealm, onHabits, onFocus, onTask, onStrike, musicPlayer }: CampProps & { date: string; hour: number; sunday: boolean }) {
   const de = save.language === 'de';
   const [planning, setPlanning] = useState(save.campPlanning?.briefingDate !== date);
+  const reviewCard = useRef<HTMLDivElement>(null);
+  const [replayReview, setReplayReview] = useState(false);
+  const merlinAtFire = sunday && save.campPlanning?.merlinVisitDate === date;
+  const showReview = merlinAtFire && (replayReview || save.campPlanning?.merlinReviewDismissedDate !== date);
+  const canInviteMerlin = sunday && hour >= 6 && hour < 12 && !merlinAtFire;
+  const scrollToReview = () => requestAnimationFrame(() => reviewCard.current?.scrollIntoView({
+    block: 'nearest',
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+  }));
   const planningCard = useRef<HTMLDivElement>(null);
   const reflectionDialog = useRef<HTMLDialogElement>(null);
   const journalDialog = useRef<HTMLDialogElement>(null);
@@ -103,6 +114,26 @@ function CampDay({ save, date, hour, onSeen, onDraft, onImport, onReflection, on
     habit.doneDates.includes(date) || (record?.resolved && habit.kind === 'bad' && !habit.slips.includes(date))
   ).length;
   const pending = save.todos.filter((task) => !task.done);
+  const plannedForToday = pending.some((task) => task.dueDate === date);
+  const weekly = showReview ? computeAnalytics(save, 'week', shiftDate(date, -1)) : null;
+  const bestHabit = weekly && save.habits
+    .filter((habit) => habit.kind === 'good')
+    .map((habit) => ({
+      title: habit.title,
+      completions: new Set(habit.doneDates.filter((day) => day >= weekly.dailyCompletions[0].date && day < date)).size,
+    }))
+    .filter((habit) => habit.completions > 0)
+    .sort((a, b) => b.completions - a.completions)[0];
+  const reviewHighlight = bestHabit
+    ? (de ? `${bestHabit.completions} von 7 Tagen` : `${bestHabit.completions} of the last 7 days`)
+    : weekly?.totalCompleted
+      ? (de ? `${weekly.totalCompleted} Abschlüsse` : `${weekly.totalCompleted} completions`)
+      : weekly?.focusMinutes ? `${weekly.focusMinutes} ${de ? 'Fokusminuten' : 'focus minutes'}` : '';
+  const reviewText = bestHabit
+    ? (de ? `„${bestHabit.title}“ hast du an ${reviewHighlight} erledigt.` : `You completed “${bestHabit.title}” on ${reviewHighlight}.`)
+    : reviewHighlight
+      ? (de ? `Du hast in den letzten sieben Tagen ${reviewHighlight} gesammelt.` : `You logged ${reviewHighlight} over the last seven days.`)
+      : (de ? 'Für die letzten sieben Tage sind keine Abschlüsse oder Fokusminuten erfasst. Was möchtest du diese Woche angehen?' : 'There are no completions or focus minutes logged for the last seven days. What would you like to tackle this week?');
   const todosDone = record?.todosCompleted ?? save.todos.filter((task) => task.done).length;
   const todosPlanned = todosDone + pending.length;
   const focusMinutes = record?.focusMinutes ?? 0;
@@ -154,6 +185,13 @@ function CampDay({ save, date, hour, onSeen, onDraft, onImport, onReflection, on
               costumeMode={save.costumeMode} activeCosmetics={save.activeCosmetics} activePet={pet} includeBackground={false}
               plainPortrait seated blink classNameWrapper="h-full w-full" />
           </div>
+          {merlinAtFire && <button type="button" className="camp-merlin-seat absolute"
+            aria-label={de ? 'Merlins Wochenrückblick öffnen' : "Open Merlin’s weekly review"} onClick={() => {
+              setReplayReview(true);
+              scrollToReview();
+            }}>
+            <MerlinAvatar seated includeBackground={false} classNameWrapper="h-full w-full" />
+          </button>}
           <button type="button" aria-label={de ? 'Einstellungen' : 'Settings'} onClick={() => onOpenRealm('Settings')}
             className="absolute right-3 top-3 hidden lg:grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-[#16131d]/90 text-white"><Settings size={17} /></button>
         </div>
@@ -170,6 +208,18 @@ function CampDay({ save, date, hour, onSeen, onDraft, onImport, onReflection, on
           <p className="camp-region-label">{region.name}</p>
         </div>
       </div>
+
+      {showReview && (
+        <div ref={reviewCard} className="scroll-mt-24">
+          <MerlinDialogue title={de ? 'Wochenrückblick am Lagerfeuer' : 'Weekly Review by the Fire'}
+            emphasis={reviewHighlight} text={reviewText}>
+            <button type="button" onClick={() => {
+              onMerlinReviewDismissed(date);
+              setReplayReview(false);
+            }}>{de ? 'Schließen' : 'Close'}</button>
+          </MerlinDialogue>
+        </div>
+      )}
 
       {planning && (
         <div ref={planningCard} className="scroll-mt-24">
@@ -192,6 +242,12 @@ function CampDay({ save, date, hour, onSeen, onDraft, onImport, onReflection, on
               </label>
               <div className="flex flex-wrap gap-2">
                 <button type="submit" className={PRIMARY}><Plus size={15} className="mr-1 inline" aria-hidden="true" />{de ? 'Aufgaben vorbereiten' : 'Prepare My Quests'}</button>
+                {canInviteMerlin && plannedForToday && !text.trim() && <button type="button" className={SECONDARY}
+                  onClick={() => {
+                    onMerlinVisit(date);
+                    setPlanning(false);
+                    scrollToReview();
+                  }}>{de ? 'Tagesplanung abschließen' : 'Finish planning'}</button>}
                 <button type="button" className={SECONDARY} onClick={() => setPlanning(false)}>{de ? 'Vorerst überspringen' : 'Skip for now'}</button>
               </div>
             </form>
@@ -217,7 +273,12 @@ function CampDay({ save, date, hour, onSeen, onDraft, onImport, onReflection, on
               ))}
               <div className="flex flex-wrap gap-2">
                 <button type="button" className={PRIMARY} disabled={!available.length} onClick={() => {
-                  const count = onImport(date, available);
+                  const count = onImport(date, available, canInviteMerlin);
+                  if (!count) {
+                    setFeedback(de ? 'Keine neuen Aufgaben hinzugefügt.' : 'No new tasks added.');
+                    return;
+                  }
+                  if (canInviteMerlin) scrollToReview();
                   setFeedback(de ? `${count} Aufgaben hinzugefügt` : `${count} quests added`);
                   setText(''); setQuests(null); setPlanning(false);
                 }}>{de ? 'In To-Dos übernehmen' : 'Import into To-Dos'} · {available.length}</button>

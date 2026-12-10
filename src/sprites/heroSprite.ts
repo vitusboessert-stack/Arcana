@@ -1382,7 +1382,7 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
   };
 }
 
-export function buildMerlinSpriteLayers(portrait = false): HeroSpriteLayers {
+export function buildMerlinSpriteLayers(portrait = false, seated = false): HeroSpriteLayers {
   const bgGrid = new PixelGrid(48, 64);
   drawBiomeBackground(bgGrid, 2); // Arcane Hall
   bgGrid.box(16, 57, 17, 2, '#1e1929');
@@ -1488,6 +1488,19 @@ export function buildMerlinSpriteLayers(portrait = false): HeroSpriteLayers {
     // Floating Arcane Tome / Rune in free right hand
     g.box(34, 38, 6, 5, '#5ce6e8');
     g.box(35, 39, 4, 3, '#ffffff');
+  }
+
+  if (seated) {
+    // Fold the robe across the lap and bring the boots to the front of the log.
+    for (let y = 44; y < 59; y++) {
+      for (let x = 11; x < 42; x++) g.set(x, y, null);
+    }
+    g.poly([[14, 43], [32, 43], [34, 47], [34, 51], [29, 51], [27, 49], [21, 49], [19, 51], [12, 51], [12, 47]], robeDark);
+    g.poly([[13, 46], [17, 44], [29, 44], [32, 46], [32, 48], [16, 49], [13, 48]], robeBase);
+    g.box(16, 46, 14, 1, robeLight);
+    g.box(19, 48, 9, 1, '#e8c468');
+    g.box(14, 50, 5, 5, '#3c2a4d');
+    g.box(27, 50, 5, 5, '#3c2a4d');
   }
 
   g.applyOutline(SPRITE_INK);

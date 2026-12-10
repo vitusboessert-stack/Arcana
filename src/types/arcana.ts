@@ -500,6 +500,8 @@ export interface CampReflection {
 
 export interface CampPlanning {
   briefingDate?: string;
+  merlinVisitDate?: string;
+  merlinReviewDismissedDate?: string;
   dump?: { date: string; text: string };
   reflections?: Record<string, CampReflection>;
 }
