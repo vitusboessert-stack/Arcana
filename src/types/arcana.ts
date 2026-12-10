@@ -398,7 +398,20 @@ export interface DailyQuestBoard {
   bonusClaimed: boolean;
 }
 
+export interface WorldCameraState {
+  x: number;
+  y: number;
+  scale: number;
+}
+
+export interface WorldAtlasState {
+  camera?: WorldCameraState;
+  discoveredSites?: string[];
+  contracts?: Record<string, { todoId: string; completedOn?: string; reportedOn?: string }>;
+}
+
 export interface WorldState {
+  atlas?: WorldAtlasState;
   acknowledgedMaps?: WorldMapId[];
   currentRegionId: string;
   exploredRegions: string[];

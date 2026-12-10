@@ -1,0 +1,270 @@
+import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { getActiveStoryArc, getCurrentBossMaxHp, getBossMechanicInfo, getRegionMastery, getRegionTrialThreshold, getHeroExplorationPower, isMapUnlocked, isRegionUnlocked, canScoutRegionToday, getHeroMaxStreak, getHeroStatSum, getMaxDomainLevel, type RegionEncounterResult } from '../engine/game';
+import { CAMP_QUESTS, readAdventure, type CampStatue } from '../engine/adventure';
+import { WORLD_MAPS, type HeroSave, type RealmSection, type WorldCameraState, type WorldMapId } from '../types/arcana';
+import { buildHeroSpriteLayers } from '../sprites/heroSprite';
+import { BossSprite } from '../components/PixelSprite';
+import { displayBossName } from '../components/RaidBossCard';
+import { CampAdventure } from '../components/AdventureViews';
+import { FormattedRewardText, RewardValue } from '../components/RewardIcons';
+import { local, PLACE_BY_ID, PLACES, SPRITES, WORLD, type Place, type Point } from './places';
+import { canSeePlace, contractStatus, stageFor, type ContractStatus } from './progress';
+import { useWorldCamera } from './useWorldCamera';
+import landmarks from '../assets/world/landmarks.png';
+import './atlas.css';
+
+type Props = {
+  save: HeroSave;
+  onBack: () => void;
+  onTravel: (regionId: string) => void;
+  onExplore: (regionId: string, mode?: 'scout' | 'trial') => RegionEncounterResult | undefined;
+  onAcknowledgeMap: (mapId: WorldMapId) => void;
+  onChooseCommission: (mapId: WorldMapId, route: 0 | 1, todoId?: string) => void;
+  onPlaceCamp: (item: { banner: WorldMapId | null } | { statue: CampStatue | null }) => void;
+  onOpenRealm: (section: RealmSection) => void;
+  onOpenCamp: () => void;
+  onSelectStoryArc?: (mapId: WorldMapId) => void;
+  onOpenStoryCutscene?: (arcId: WorldMapId, stageId?: string, mode?: 'stage' | 'victory') => void;
+  onSaveCamera: (camera: WorldCameraState) => void;
+  onDiscover: (id: string) => void;
+  onAcceptContract: (id: string) => void;
+  onReportContract: (id: string) => void;
+  onOpenTasks: () => void;
+};
+
+const kindNames: Record<Place['kind'], readonly [string, string]> = {
+  region: ['Schauplatz','Location'], camp: ['Rastplatz','Rest stop'], npc: ['Begegnung','Encounter'],
+  side: ['Nebenauftrag','Side quest'], boss: ['Bossarena','Boss arena'], landmark: ['Wegpunkt','Landmark'],
+};
+
+const controlPaths = {
+  back: 'M12 3H9v2H7v2H5v2H3v2h2v2h2v2h2v2h3v-3h-2v-2H8v-1h9V8H8V7h2V5h2z',
+  plus: 'M9 3h2v6h6v2h-6v6H9v-6H3V9h6z',
+  minus: 'M3 9h14v2H3z',
+  center: 'M9 1h2v3h3v2h2v3h3v2h-3v3h-2v2h-3v3H9v-3H6v-2H4v-3H1V9h3V6h2V4h3zm-2 5v2H6v4h1v2h6v-2h1V8h-1V6zM9 9h2v2H9z',
+  overview: 'M2 3h5v2H4v3H2zm11 0h5v5h-2V5h-3zM2 12h2v3h3v2H2zm14 0h2v5h-5v-2h3zM7 8h6v4H7z',
+  index: 'M3 4h3v2H3zm5 0h9v2H8zM3 9h3v2H3zm5 0h9v2H8zm-5 5h3v2H3zm5 0h9v2H8z',
+  close: 'M4 3h2v2h2v2h2v2h1V7h2V5h2V3h2v3h-2v2h-2v2h-2v1h2v2h2v2h2v2h-3v-2h-2v-2h-2v-2H9v2H7v2H5v2H3v-3h2v-2h2v-2h2V9H7V7H5V5H4z',
+};
+
+function Control({ icon, label, onClick }: { icon: keyof typeof controlPaths; label: string; onClick: () => void }) {
+  return <button type="button" className="atlas-control" title={label} aria-label={label} onClick={onClick}>
+    <svg viewBox="0 0 20 20" shapeRendering="crispEdges" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d={controlPaths[icon]} /></svg>
+  </button>;
+}
+
+const heroImage = (save: HeroSave) => {
+  const sprite = buildHeroSpriteLayers({ avatar: save.avatar, className: save.className, equipped: save.equipped, costume: save.costume, costumeMode: save.costumeMode, includeBackground: false, hideHalo: true });
+  return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="64" viewBox="0 0 48 64" shape-rendering="crispEdges">${sprite.charRects}</svg>`)}`;
+};
+
+export default function WorldAtlas(props: Props) {
+  const { save, onBack, onSaveCamera, onDiscover } = props;
+  const de = save.language === 'de';
+  const [selected, setSelected] = useState<string>();
+  const [encounter, setEncounter] = useState<RegionEncounterResult>();
+  const [level, setLevel] = useState<'world' | 'region' | 'explore'>('region');
+  const sheet = useRef<HTMLDialogElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const hero = useMemo(() => heroImage(save), [save.avatar, save.className, save.equipped, save.costume, save.costumeMode]);
+  const locked = useMemo(() => new Set<string>(WORLD_MAPS.filter(({ id }) => !isMapUnlocked(save,id)).map(({ id }) => id)), [save]);
+  const places = useMemo(() => PLACES.filter((place) => canSeePlace(save,place)), [save]);
+  const statuses = useMemo(() => {
+    const status = new Map<string, ContractStatus>();
+    for (const place of places) {
+      if (place.kind === 'side') status.set(place.id,contractStatus(save,place));
+      if (place.kind === 'npc' && !place.detail?.destination) {
+        const commission = readAdventure(save).commissions[place.region.mapId];
+        status.set(place.id, commission?.completedOn ? 'complete' : commission ? 'active' : 'new');
+      }
+    }
+    return status;
+  },[save,places]);
+  const home = PLACE_BY_ID.get(save.world.currentRegionId) ?? PLACES[0];
+  const discovery = WORLD_MAPS.find(({ id }) => id !== 'map-1' && !locked.has(id) && !save.world.acknowledgedMaps?.includes(id));
+  const pendingFog = WORLD_MAPS.filter(({ id }) => id !== 'map-1' && !locked.has(id) && !save.world.acknowledgedMaps?.includes(id)).map(({ id }) => id);
+
+  function open(id: string) {
+    if (id !== 'index' && !places.some((place) => place.id === id)) return;
+    if (id !== 'index') onDiscover(id);
+    setEncounter(undefined);
+    setSelected(id);
+    if (!sheet.current?.open) sheet.current?.showModal();
+  }
+  const controls = useWorldCamera(canvas, save.world.atlas?.camera, { de, hero, locked, places, heroPoint: home.point, status: statuses, selected, pendingFog }, open, onSaveCamera, setLevel);
+
+  const place = places.find(({ id }) => id === selected);
+  const title = place ? place.kind === 'boss' ? displayBossName(local(place.name,de)) : local(place.name,de) : de ? 'Entdeckbare Orte' : 'Places to explore';
+  return (
+    <section className="world-atlas" aria-label={de ? 'Interaktive Weltkarte' : 'Interactive world map'}>
+      <canvas ref={canvas} tabIndex={0} aria-label={de
+        ? 'Weltkarte. Pfeiltasten verschieben, Plus und Minus zoomen, Pos1 zentriert den Helden.'
+        : 'World map. Pan with arrows, zoom with plus and minus, center on your hero with Home.'} />
+      <header className="atlas-header">
+        <Control icon="back" label={de ? 'Zurück zu Realm' : 'Back to Realm'} onClick={onBack} />
+        <div><h1>{de ? 'Weltkarte' : 'World Map'}</h1><p>{home.region.name}</p></div>
+        <Control icon="index" label={de ? 'Ortsverzeichnis öffnen' : 'Open place index'} onClick={() => open('index')} />
+      </header>
+      {discovery && <aside className="atlas-discovery" role="status">
+        <button type="button" onClick={() => {
+          const zone = WORLD.biomes.find(({ id }) => id === discovery.id);
+          if (zone) controls.current?.focus([zone.x,zone.y]);
+          props.onAcknowledgeMap(discovery.id);
+        }}>{(de ? discovery.nameDe : discovery.name).split(' · ')[1]} {de ? 'entdeckt' : 'discovered'}</button>
+        <Control icon="close" label={de ? 'Meldung schließen' : 'Dismiss discovery'} onClick={() => props.onAcknowledgeMap(discovery.id)} />
+      </aside>}
+      <div className="atlas-controls">
+        <Control icon="plus" label={de ? 'Hineinzoomen' : 'Zoom in'} onClick={() => controls.current?.zoom(1)} />
+        <Control icon="minus" label={de ? 'Herauszoomen' : 'Zoom out'} onClick={() => controls.current?.zoom(-1)} />
+        <Control icon="center" label={de ? 'Auf Held zentrieren' : 'Center on hero'} onClick={() => controls.current?.home()} />
+        <Control icon="overview" label={de ? 'Weltübersicht' : 'World overview'} onClick={() => controls.current?.overview()} />
+      </div>
+      <p className="atlas-scale" data-detail={level}>{level === 'world'
+        ? de ? 'Welt' : 'World'
+        : level === 'region' ? de ? 'Region' : 'Region' : de ? 'Erkundung' : 'Exploration'}</p>
+
+      <dialog ref={sheet} className="atlas-sheet" aria-labelledby="atlas-place-title"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) {
+            const box = event.currentTarget.getBoundingClientRect();
+            if (event.clientY < box.top || event.clientX < box.left || event.clientX > box.right) event.currentTarget.close();
+          }
+        }} onClose={() => {
+          if (sheet.current?.open) return;
+          setSelected(undefined);
+          canvas.current?.focus({ preventScroll: true });
+        }}>
+        <div className="atlas-sheet-head">
+          {place && <span className="atlas-place-art" aria-hidden="true"
+            style={{ backgroundImage: `url(${landmarks})`, backgroundPositionX: `-${SPRITES.indexOf(place.sprite)*48}px` }} />}
+          <div className="min-w-0 flex-1">
+            {place && <p className="atlas-eyebrow">{local(kindNames[place.kind],de)}{save.world.atlas?.discoveredSites?.includes(place.id) ? (de ? ' · Entdeckt' : ' · Discovered') : ''}</p>}
+            <h2 id="atlas-place-title">{title}</h2>
+          </div>
+          <Control icon="close" label={de ? 'Schließen' : 'Close'} onClick={() => sheet.current?.close()} />
+        </div>
+        {selected === 'index' && <div className="atlas-sheet-copy">
+          {WORLD_MAPS.map((zone) => {
+            const items = places.filter(({ region }) => region.mapId === zone.id);
+            return items.length > 0 && <section key={zone.id} className="atlas-directory">
+              <h3>{de ? zone.nameDe : zone.name}</h3>
+              {items.map((item) => <button key={item.id} type="button" onClick={() => {
+                controls.current?.focus(item.point);
+                open(item.id);
+              }}><span>{item.kind === 'boss' ? displayBossName(local(item.name,de)) : local(item.name,de)}</span><small>{local(kindNames[item.kind],de)}</small></button>)}
+            </section>;
+          })}
+        </div>}
+        {place && <PlacePanel key={place.id} place={place} props={props} encounter={encounter} setEncounter={setEncounter}
+          close={() => sheet.current?.close()} focus={(point) => controls.current?.focus(point)} />}
+      </dialog>
+    </section>
+  );
+}
+
+function Action({ children, onClick, disabled, primary }: {
+  children: ReactNode; onClick: () => void; disabled?: boolean; primary?: boolean;
+}) {
+  return <button type="button" className={primary ? 'atlas-action atlas-primary' : 'atlas-action'} disabled={disabled} onClick={onClick}>{children}</button>;
+}
+
+function PlacePanel({ place, props, encounter, setEncounter, close, focus }: {
+  place: Place; props: Props; encounter?: RegionEncounterResult; setEncounter: (result?: RegionEncounterResult) => void;
+  close: () => void; focus: (point: Point) => void;
+}) {
+  const { save, onTravel, onExplore, onChooseCommission, onPlaceCamp, onOpenRealm, onOpenCamp, onSelectStoryArc, onOpenStoryCutscene, onAcceptContract, onReportContract, onOpenTasks } = props;
+  const de = save.language === 'de';
+  const { region } = place;
+  const stage = stageFor(place);
+  const destination = place.detail?.destination;
+  const story = getActiveStoryArc(save);
+  const stageDone = place.stageIndex !== undefined && ((save.storyArc?.stageByArc?.[region.mapId] ?? 0) > place.stageIndex
+    || save.storyArc?.completedArcs?.includes(region.mapId));
+  const activeStage = Boolean(stage && story.stage?.id === stage.id);
+  const mechanic = stage && getBossMechanicInfo(stage.mechanic,stage.mechanicDomain,save.language);
+  const maxHp = activeStage ? getCurrentBossMaxHp(save) : stage?.hp ?? 1;
+  const hp = stageDone ? 0 : activeStage ? save.bossHp : maxHp;
+  const isHere = save.world.currentRegionId === region.id;
+  const visitable = isRegionUnlocked(save,region);
+  const scoutable = visitable && canScoutRegionToday(save,region.id);
+  const discovered = save.world.claimedChests.includes(region.id);
+  const status = place.kind === 'side' ? contractStatus(save,place) : undefined;
+  const commission = readAdventure(save).commissions[region.mapId];
+  const showCamp = place.kind === 'camp' || place.kind === 'npc' && !place.detail?.destination
+    || place.kind === 'region' && isHere;
+  const arrival = () => { onTravel(region.id); focus(place.point); };
+  const realm = (section: RealmSection) => { close(); onOpenRealm(section); };
+  return <div className="atlas-sheet-copy">
+    {stage && <>
+      <div className="atlas-boss">
+        <BossSprite wins={save.bossWins} art={stage.art} glow={false} className="atlas-boss-sprite" />
+        <div className="min-w-0 flex-1">
+          <p className="atlas-eyebrow">{stageDone ? de ? 'Besiegt' : 'Defeated' : activeStage ? de ? 'Aktueller Boss' : 'Current boss' : de ? 'Kampagnenboss' : 'Campaign boss'}</p>
+          <p className="atlas-hp-label">{hp.toLocaleString()} / {maxHp.toLocaleString()} HP</p>
+          <progress className="atlas-hp" aria-label={de ? 'Boss-Lebenspunkte' : 'Boss HP'} max={maxHp} value={hp} />
+        </div>
+      </div>
+      <p>{local(place.text,de)}</p>
+      {mechanic && <p className="atlas-detail">{mechanic.title} · {mechanic.shortHint}</p>}
+      <div className="atlas-actions">
+        {activeStage && <Action primary onClick={() => realm('Boss')}>{de ? 'Bossbegegnung öffnen' : 'Open boss encounter'}</Action>}
+        {!activeStage && !stageDone && onSelectStoryArc && <Action primary onClick={() => { close(); onSelectStoryArc(region.mapId); }}>{de ? 'Kapitel aktivieren' : 'Activate chapter'}</Action>}
+        {onOpenStoryCutscene && <Action onClick={() => { close(); onOpenStoryCutscene(region.mapId,stage.id,'stage'); }}>{de ? 'Merlins Geschichte' : 'Merlin’s story'}</Action>}
+        {stageDone && onOpenStoryCutscene && save.storyArc?.completedArcs?.includes(region.mapId) && <Action onClick={() => { close(); onOpenStoryCutscene(region.mapId,undefined,'victory'); }}>{de ? 'Kapitelabschluss' : 'Chapter ending'}</Action>}
+      </div>
+    </>}
+    {!stage && <>
+      {place.kind === 'npc' ? <blockquote className="atlas-npc">{local(place.text,de)}</blockquote> : <p>{local(place.text,de)}</p>}
+      {place.kind === 'region' && <>
+        <p className="atlas-detail">{region.lore}</p>
+        <p className="atlas-eyebrow">{de ? 'Wachposten' : 'Guardian'} · {de ? region.guardianNameDe : region.guardianName}</p>
+        <p className="atlas-detail">{de ? 'Meisterschaft' : 'Mastery'} {getRegionMastery(save,region.id)} · {de ? 'Prüfung' : 'Trial'} {getHeroExplorationPower(save)} / {getRegionTrialThreshold(region)}</p>
+        {!visitable && <Requirements save={save} region={region} />}
+      </>}
+      {encounter && <div className="atlas-outcome" role="status">
+        <strong>{de ? encounter.titleDe : encounter.titleEn}</strong>
+        <p>{de ? encounter.descDe : encounter.descEn}</p>
+        <FormattedRewardText text={encounter.rewardSummary} />
+      </div>}
+      {status && <p className="atlas-eyebrow">{status === 'complete' ? de ? 'Abgeschlossen' : 'Complete' : status === 'ready' ? de ? 'Abgabebereit' : 'Ready to report' : status === 'active' ? de ? 'Aktiv' : 'Active' : de ? 'Verfügbar' : 'Available'}</p>}
+      <div className="atlas-actions">
+        {place.kind === 'region' && <>
+          <Action onClick={arrival} disabled={isHere || !visitable}>{isHere ? de ? 'Du bist hier' : 'You are here' : de ? 'Hierhin reisen' : 'Travel here'}</Action>
+          <Action primary disabled={!scoutable} onClick={() => setEncounter(onExplore(region.id,'scout'))}
+            >{!scoutable ? de ? 'Heute bereits erkundet' : 'Explored today' : discovered ? de ? 'Auf Erkundung gehen' : 'Scout the area' : de ? 'Entdeckertruhe bergen' : 'Find discovery chest'}</Action>
+          {discovered && <Action disabled={!scoutable} onClick={() => setEncounter(onExplore(region.id,'trial'))}>{de ? 'Prüfung antreten' : 'Attempt trial'}</Action>}
+          {!discovered && <span className="atlas-reward"><RewardValue kind="xp" value={region.rewardXp} /><RewardValue kind="gold" value={region.rewardGold} /></span>}
+        </>}
+        {place.kind === 'camp' && <>
+          <Action primary disabled={!isHere && !visitable} onClick={() => {
+            if (!isHere) onTravel(region.id);
+            close();
+            onOpenCamp();
+          }}>{isHere ? de ? 'Camp öffnen' : 'Open Camp' : de ? 'Anreisen & rasten' : 'Travel and rest'}</Action>
+        </>}
+        {destination && <Action primary onClick={() => realm(destination)}>{de ? 'Öffnen' : 'Open'} · {de ? ({ Market: 'Markt', 'Skill Tree': 'Talentbaum', 'Travel Album': 'Reisealbum' } as Record<string,string>)[destination] ?? destination : destination}</Action>}
+        {status === 'new' && <Action primary onClick={() => onAcceptContract(place.id)}>{de ? 'Als To-Do annehmen' : 'Accept as a to-do'}</Action>}
+        {status === 'ready' && <Action primary onClick={() => onReportContract(place.id)}>{de ? 'Erfolg melden' : 'Report back'}</Action>}
+        {status === 'active' && <Action primary onClick={() => { close(); onOpenTasks(); }}>{de ? 'Zu den To-Dos' : 'Open to-dos'}</Action>}
+      </div>
+      {showCamp && <details className="atlas-camp-details" open={place.kind === 'npc'}>
+        <summary>{local(CAMP_QUESTS[region.mapId].title,de)}{commission?.completedOn ? ' ✓' : ''}</summary>
+        <CampAdventure save={save} mapId={region.mapId} onChoose={onChooseCommission} onPlace={onPlaceCamp} showCamp={isHere} onAlbum={() => realm('Travel Album')} />
+      </details>}
+    </>}
+  </div>;
+}
+
+function Requirements({ save, region }: { save: HeroSave; region: Place['region'] }) {
+  const de = save.language === 'de';
+  const missing = [
+    save.level < region.reqLevel && `Lv. ${region.reqLevel}`,
+    save.habitChecks + save.todoChecks < region.reqChecks && `${region.reqChecks} ${de ? 'Abschlüsse' : 'check-offs'}`,
+    save.focus.totalMinutes < region.reqFocusMin && `${region.reqFocusMin} ${de ? 'Fokusminuten' : 'focus minutes'}`,
+    save.bossWins < region.reqBossWins && `${region.reqBossWins} ${de ? 'Boss-Siege' : 'boss wins'}`,
+    region.reqStreak && getHeroMaxStreak(save) < region.reqStreak && `${region.reqStreak} ${de ? 'Tage Serie' : 'day streak'}`,
+    region.reqStatSum && getHeroStatSum(save) < region.reqStatSum && `${region.reqStatSum} ${de ? 'Attributpunkte' : 'stat points'}`,
+    region.reqDomainLv && getMaxDomainLevel(save) < region.reqDomainLv && `${de ? 'Talentstufe' : 'Skill level'} ${region.reqDomainLv}`,
+  ].filter(Boolean);
+  return <p className="atlas-detail">{de ? 'Voraussetzungen' : 'Requirements'} · {missing.join(' · ')}</p>;
+}

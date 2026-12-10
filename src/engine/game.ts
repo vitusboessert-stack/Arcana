@@ -1,3 +1,4 @@
+import { hydrateWorldAtlas } from '../world/save';
 import { finishCommission, hydrateAdventure, readAdventure, recordCampActivity, writeAdventure, type AdventureChain } from './adventure';
 import { AMBIENT_SOUNDSCAPES } from './sound';
 import {
@@ -871,6 +872,7 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
     world: {
       ...base.world,
       ...(raw.world || {}),
+      atlas: hydrateWorldAtlas(raw.world?.atlas),
       exploredRegions: Array.isArray(raw.world?.exploredRegions)
         ? raw.world.exploredRegions
         : base.world.exploredRegions,
@@ -2338,6 +2340,9 @@ export function completeTodo(
     : dailyRecord.todosCompleted + 1;
   recordCampActivity(s, date);
   finishCommission(s, date, id, 1);
+  for (const contract of Object.values(s.world.atlas?.contracts ?? {})) {
+    if (contract.todoId === id && !contract.completedOn) contract.completedOn = date;
+  }
   const chain = readAdventure(s).chains.find((item) => item.todoId === id);
   if (chain && chain.next < chain.steps.length) {
     chain.next++;

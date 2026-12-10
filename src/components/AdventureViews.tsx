@@ -7,12 +7,13 @@ import { sceneUrl } from './sceneArt';
 const ACTION = 'min-h-10 rounded-xl border border-white/10 bg-[#2b2435] px-3 text-xs font-semibold text-[#f4edf9] hover:bg-[#3b2e49] disabled:opacity-45';
 const PANEL = 'rounded-2xl border border-white/10 bg-[#19171f] p-4';
 
-export function CampAdventure({ save, mapId, onChoose, onPlace, onAlbum }: {
+export function CampAdventure({ save, mapId, onChoose, onPlace, onAlbum, showCamp = true }: {
   save: HeroSave;
   mapId: WorldMapId;
   onChoose: (mapId: WorldMapId, route: 0 | 1, todoId?: string) => void;
   onPlace: (item: { banner: WorldMapId | null } | { statue: CampStatue | null }) => void;
   onAlbum: () => void;
+  showCamp?: boolean;
 }) {
   const de = save.language === 'de';
   const lang = de ? 0 : 1;
@@ -71,7 +72,7 @@ export function CampAdventure({ save, mapId, onChoose, onPlace, onAlbum }: {
         )}
       </section>
 
-      <section className={PANEL}>
+      {showCamp && (<section className={PANEL}>
         <h3 className="flex items-center gap-2 text-base font-bold text-white">
           <Flag aria-hidden="true" className="h-4 w-4 text-[#eab949]" />{de ? 'Dein Lager' : 'Your Camp'} · {campRegion?.name}
         </h3>
@@ -108,7 +109,7 @@ export function CampAdventure({ save, mapId, onChoose, onPlace, onAlbum }: {
         <button type="button" className={`${ACTION} mt-3 inline-flex items-center gap-2`} onClick={onAlbum}>
           <BookOpen className="h-4 w-4" aria-hidden="true" />{de ? 'Reisealbum' : 'Travel Album'}
         </button>
-      </section>
+      </section>)}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { acceptAtlasContract, discoverAtlasPlace, reportAtlasContract } from './world/progress';
 import { ArcanaIcon } from './components/ArcanaIcon';
 import { CampView } from './components/CampView';
 import { merlinRevealDuration, MerlinDialogue } from './components/MerlinDialogue';
@@ -2088,6 +2089,28 @@ export default function App() {
                 const seen = draft.world.acknowledgedMaps ??= [];
                 if (!seen.includes(mapId)) seen.push(mapId);
               })}
+              onSaveWorldCamera={(camera) => setSave((current) => {
+                if (!current) return current;
+                const previous = current.world.atlas?.camera;
+                if (previous?.x === camera.x && previous.y === camera.y && previous.scale === camera.scale) return current;
+                const next = { ...current, world: { ...current.world, atlas: { ...current.world.atlas, camera } } };
+                persistSave(next);
+                return next;
+              })}
+              onDiscoverWorldSite={(id) => mutate((draft) => discoverAtlasPlace(draft, id))}
+              onAcceptWorldContract={(id) => {
+                if (mutate((draft) => acceptAtlasContract(draft, id))) {
+                  notify(lang === 'de' ? 'Auftrag zu deinen To-Dos hinzugefügt' : 'Quest added to your to-dos');
+                }
+              }}
+              onReportWorldContract={(id) => {
+                if (mutate((draft) => reportAtlasContract(draft, id))) notify(lang === 'de' ? 'Auftrag als abgeschlossen gemeldet' : 'Quest reported');
+              }}
+              onOpenCamp={() => handleTabSwitch('camp')}
+              onOpenTasks={() => {
+                setTodoTimeFilter('all');
+                handleTabSwitch('todos');
+              }}
               onTravelRegion={(regionId) => {
                 const res = mutate((d) => travelToRegion(d, regionId));
                 if (res?.msg) notify(res.msg);

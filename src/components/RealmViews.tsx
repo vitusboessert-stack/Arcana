@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { MerlinDialogue } from './MerlinDialogue';
 import type { CampStatue } from '../engine/adventure';
 import { TravelAlbum } from './AdventureViews';
@@ -113,10 +114,13 @@ import {
 } from './PixelSprite';
 import { RankEmblem } from './RankBadgeArt';
 import { AnalyticsPeriodSwitch, AnalyticsSection, SkillTreeSection, WeeklyReviewSection } from './GrowthAnalyticsViews';
-import { HomeSection, WorldMapSection } from './WorldHomeViews';
+import { HomeSection } from './WorldHomeViews';
+import type { WorldCameraState } from '../types/arcana';
 import { PWAInstallButton } from './PwaControls';
 import { RewardList, RewardValue, type RewardChipItem } from './RewardIcons';
 import type { AchievementBadgeId } from '../sprites/worldSprites';
+
+const WorldAtlas = lazy(() => import('../world/WorldAtlas'));
 
 interface RealmViewsProps {
   save: HeroSave;
@@ -142,6 +146,12 @@ interface RealmViewsProps {
   onClaimDailyChallenge: (id: string) => void;
   onUnlockSkillNode: (nodeId: string) => void;
   onTravelRegion: (regionId: string) => void;
+  onSaveWorldCamera: (camera: WorldCameraState) => void;
+  onDiscoverWorldSite: (id: string) => void;
+  onAcceptWorldContract: (id: string) => void;
+  onReportWorldContract: (id: string) => void;
+  onOpenCamp: () => void;
+  onOpenTasks: () => void;
   onAcknowledgeMap: (mapId: WorldMapId) => void;
   onChooseCommission: (mapId: WorldMapId, route: 0 | 1, todoId?: string) => void;
   onPlaceCamp: (item: { banner: WorldMapId | null } | { statue: CampStatue | null }) => void;
@@ -314,6 +324,18 @@ export function RealmViews(props: RealmViewsProps) {
     );
   }
 
+  if (section === 'World Map') {
+    return <Suspense fallback={<div className="min-h-24 py-5 text-sm text-[#b8adc5]" role="status">
+      {lang === 'de' ? 'Weltkarte wird geladen …' : 'Loading world map…'}
+    </div>}>
+      <WorldAtlas save={save} onBack={onBack} onTravel={props.onTravelRegion} onExplore={props.onExploreRegion}
+        onAcknowledgeMap={props.onAcknowledgeMap} onChooseCommission={props.onChooseCommission} onPlaceCamp={props.onPlaceCamp}
+        onOpenRealm={props.onOpenSection} onOpenCamp={props.onOpenCamp} onOpenTasks={props.onOpenTasks}
+        onSelectStoryArc={props.onSelectStoryArc} onOpenStoryCutscene={props.onOpenStoryCutscene}
+        onSaveCamera={props.onSaveWorldCamera} onDiscover={props.onDiscoverWorldSite} onAcceptContract={props.onAcceptWorldContract} onReportContract={props.onReportWorldContract} />
+    </Suspense>;
+  }
+
   return (
     <div key={section} className="section-enter">
       {section !== 'Boss' && <div className="mb-5 flex items-center gap-3">
@@ -395,20 +417,6 @@ export function RealmViews(props: RealmViewsProps) {
 
       {section === 'Skill Tree' && (
         <SkillTreeSection save={save} onUnlockNode={props.onUnlockSkillNode} />
-      )}
-      {section === 'World Map' && (
-        <WorldMapSection
-          save={save}
-          onTravel={props.onTravelRegion}
-          onAcknowledgeMap={props.onAcknowledgeMap}
-          onChooseCommission={props.onChooseCommission}
-          onPlaceCamp={props.onPlaceCamp}
-          onAlbum={() => props.onOpenSection('Travel Album')}
-          onViewBoss={() => props.onOpenSection('Boss')}
-          onExplore={props.onExploreRegion}
-          onSelectStoryArc={props.onSelectStoryArc}
-          onOpenStoryCutscene={props.onOpenStoryCutscene}
-        />
       )}
       {section === 'Travel Album' && <TravelAlbum save={save} onSave={props.onSaveMemory} />}
       {section === 'My Home' && (
