@@ -801,6 +801,7 @@ const GRID_ATTRIBUTES: { key: keyof AvatarConfig; label: string; isSwatch?: bool
   { key: 'skin', label: 'Skin' },
   { key: 'hairColor', label: 'Hair Color', isSwatch: true },
   { key: 'hair', label: 'Hair Style' },
+  { key: 'beard', label: 'Beard' },
   { key: 'eyes', label: 'Eye Style' },
   { key: 'eyeColor', label: 'Eye Color', isSwatch: true },
   { key: 'pants', label: 'Pants' },

@@ -7,6 +7,38 @@ import {
 } from '../types/arcana';
 import { PixelGrid, SPRITE_INK, mixHex, shadeHex } from './PixelGrid';
 
+function drawBeard(g: PixelGrid, style: number, base: string) {
+  const edge = shadeHex(base,.58);
+  const mid = shadeHex(base,.84);
+  const light = mixHex(base,'#ffffff',.19);
+  switch (style) {
+    case 1:
+      for (const [x,y] of [[18,27],[19,29],[21,30],[23,31],[26,31],[29,30],[31,28]]) {
+        const skin = g.get(x,y);
+        if (skin) g.set(x,y,mixHex(skin,base,.43));
+      }
+      break;
+    case 2:
+      g.poly([[17,25],[20,26],[21,29],[25,30],[28,29],[31,26],[32,29],[30,32],[27,34],[22,33],[18,30]],edge);
+      g.poly([[19,27],[21,30],[24,31],[29,30],[28,32],[23,33],[19,30]],mid);
+      g.line(21,31,26,32,light);
+      break;
+    case 3:
+      g.box(23,28,2,1,mid);
+      g.box(27,28,2,1,mid);
+      g.poly([[23,31],[29,31],[28,34],[25,35],[23,33]],edge);
+      g.line(24,32,27,34,mid);
+      break;
+    case 4:
+      g.poly([[17,25],[20,25],[22,28],[25,27],[29,27],[31,25],[32,29],[31,33],[28,37],[24,39],[21,37],[19,34]],edge);
+      g.poly([[19,26],[21,29],[24,29],[27,28],[30,27],[30,32],[27,36],[23,37],[21,34]],base);
+      g.line(21,30,24,36,light);
+      g.line(27,31,26,35,mid);
+      g.box(24,30,4,1,edge);
+      break;
+  }
+}
+
 export interface CharacterOutfitLayers {
   back?: (grid: PixelGrid) => void;
   clothing?: (grid: PixelGrid) => void;
@@ -1036,6 +1068,8 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
     g.box(28, ey + 1, 2, 1, eyeIris);
   }
 
+  if (!enclosedClassHead) drawBeard(g,d.beard,hairBase);
+
   // 8. Front Hair + Forehead Cast Shadow
   const hidesHair =
     headId === 'silkhood' ||
@@ -1588,6 +1622,11 @@ export function buildAvatarAttributePreview(
     g.box(29, 22, 1, 3, '#1c1926');
     g.applyOutline(SPRITE_INK);
     return { viewBox: '13 12 23 25', rects: g.toSvgRects() };
+  }
+
+  if (key === 'beard') {
+    const { charRects } = buildHeroSpriteLayers({ avatar:d,className:'Mage',includeBackground:false,showGear:false });
+    return { viewBox:'14 18 23 25',rects:charRects };
   }
 
   if (key === 'hair' || key === 'hairColor') {

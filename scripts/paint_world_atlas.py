@@ -58,7 +58,8 @@ if '--sprites-only' not in sys.argv:
 
     rivers = river_mask(world,(W,H))
     land = ImageChops.subtract(land, rivers)
-    coast = land.filter(ImageFilter.MaxFilter(15))
+    coast = land.filter(ImageFilter.MaxFilter(29))
+    surf = land.filter(ImageFilter.MaxFilter(13)).load()
     inner = land.filter(ImageFilter.MinFilter(13))
     lp, cp, ip = land.load(), coast.load(), inner.load()
 
@@ -69,7 +70,7 @@ if '--sprites-only' not in sys.argv:
     slope_y,slope_x = np.gradient(np.asarray(surface,dtype='float32'))
     exposure = -slope_y*.84-slope_x*.57
     rock_faces = np.select([exposure > .91,exposure > .30,exposure < -.94,exposure < -.29],
-                           [20,10,-32,-17],default=-2)
+                           [29,13,-46,-22],default=-2)
     wall = np.hypot(slope_y,slope_x)
     wet_bank = rivers.filter(ImageFilter.MaxFilter(11)).load()
 
@@ -96,7 +97,7 @@ if '--sprites-only' not in sys.argv:
                 if n == 1 or weights[1][1] == 1 and blend > .23:
                     snow = z + blend*35 + patch*8
                     if n == 1 and snow > 13 or snow > 46:
-                        meadow = (202,216,230) if patch > -.5 else (178,195,211)
+                        meadow = (203,217,243) if patch > -.5 else (173,192,218)
                 elif patch > 1.15:
                     meadow = shade(meadow,10)
                 elif patch < -1.05:
@@ -104,7 +105,7 @@ if '--sprites-only' not in sys.argv:
                 exposure = rock_faces[y,x]
                 stone = shade(colors[n][2],exposure)
                 if n == 1 and z > 82 and (exposure >= 0 or patch > .9):
-                    stone = shade((222,232,240),exposure//2)
+                    stone = shade((226,235,252),exposure//2)
                 base = stone if z > 52+8*patch or z > 35 and wall[y,x] > 1.76 else meadow
                 if not ip[X,Y]:
                     if not wet_bank[X,Y] and z > 17 and not lp[X,min(H-1,Y+6)]:
@@ -119,7 +120,13 @@ if '--sprites-only' not in sys.argv:
                 if rivers.getpixel((X,Y)) and cp[X,Y]:
                     gp[x,y] = (69,125,151) if sin(Y*.72+sin(X*.23))>.81 else (57,106,135)
                 else:
-                    gp[x,y] = mix(water,(61,113,144),.73 if sin(X/29+Y/37)>0 else .52) if cp[X,Y] else water
+                    ripple = sin(X/19+sin(Y/53))+sin(Y/26-X/81)*.53
+                    if surf[X,Y] and ripple > -.65:
+                        gp[x,y] = (85,144,191) if ripple > .7 else (70,126,177)
+                    elif cp[X,Y] and ripple > -.83:
+                        gp[x,y] = (51,91,121)
+                    else:
+                        gp[x,y] = water
 
     ground = ground.resize((W,H), Image.Resampling.NEAREST)
     d = ImageDraw.Draw(ground)
@@ -144,13 +151,13 @@ if '--sprites-only' not in sys.argv:
             radius = (4 if i < len(world['roads']) else 3) + int(sin(j*.24)>.4)
             if lp[x,y]:
                 biome = dp[x//2,y//2]
-                shoulder = '#a49e95' if biome == 1 else '#997650' if biome == 0 else '#93816c'
+                shoulder = '#a49e95' if biome == 1 else '#89613f' if biome == 0 else '#93816c'
                 d.ellipse((x-radius,y-radius,x+radius,y+radius),fill=shoulder)
         for j,(x,y) in enumerate(points):
             radius = (2 if i < len(world['roads']) else 1) + int(sin(j*.21)>.3)
             if lp[x,y]:
                 biome = dp[x//2,y//2]
-                dirt = '#beb4a5' if biome == 1 else '#bc9866' if biome == 0 else '#ad967c'
+                dirt = '#beb4a5' if biome == 1 else '#a6784d' if biome == 0 else '#ad967c'
                 d.ellipse((x-radius,y-radius,x+radius,y+radius),fill=dirt)
     # Build decks on the actual road/channel intersections. The dilation
     # carries decks into the banks before the dirt approach takes over.
@@ -231,7 +238,11 @@ if '--sprites-only' not in sys.argv:
     # Orchard at the west gate, windbreak above Frosthaven, and garden
     # beds between the Oakhaven paths. Keep the footprints off the roads.
     for x,y,kind in (
+        (382,625,'broadleaf'),(395,626,'broadleaf'),(406,613,'broadleaf'),
+        (407,639,'broadleaf'),(419,641,'broadleaf'),(430,629,'broadleaf'),
         (412,660,'broadleaf'),(424,663,'broadleaf'),(433,648,'broadleaf'),
+        (462,636,'broadleaf'),(470,622,'broadleaf'),(492,631,'broadleaf'),
+        (382,704,'broadleaf'),(394,708,'broadleaf'),(407,716,'broadleaf'),
         (520,717,'broadleaf'),(532,728,'broadleaf'),(543,716,'pine'),
         (620,343,'snow-pine'),(628,333,'snow-pine'),(606,330,'snow-pine'),
         (655,360,'snow-pine'),(668,351,'snow-pine'),(692,353,'snow-pine'),
@@ -240,6 +251,18 @@ if '--sprites-only' not in sys.argv:
         if ip[x,y] and not road_mask.getpixel((x,y)):
             art=trees[kind,22]
             ground.paste(art,(x-art.width//2,y-art.height+2),art)
+    # Old oak overlooking the Eldoria–Frostfang road. Individual crowns
+    # read as one silhouette while still using the same leaf pixel clusters.
+    ox,oy=521,616
+    if ip[ox,oy]:
+        d.ellipse((ox-16,oy-4,ox+22,oy+4), fill='#697847')
+        d.polygon([(ox-6,oy),(ox-2,oy-16),(ox-15,oy-25),(ox-12,oy-30),
+                   (ox,oy-20),(ox+10,oy-31),(ox+13,oy-27),(ox+4,oy-16),
+                   (ox+5,oy),(ox+11,oy+2),(ox-11,oy+2)],fill='#624330')
+        d.line((ox-4,oy,ox,oy-17,ox+7,oy-24),fill='#b28352',width=3)
+        for dx,dy,height in ((-14,-21,23),(-3,-34,27),(10,-24,24),(-1,-18,21)):
+            crown=tree('broadleaf').crop((0,0,18,17)).resize((height,height),Image.Resampling.NEAREST)
+            ground.paste(crown,(ox+dx-crown.width//2,oy+dy-crown.height//2),crown)
     for x,y in ((459,718),(524,696)):
         for dy in (0,4,8):
             for dx in range(0,16,2):
@@ -296,6 +319,7 @@ if '--sprites-only' not in sys.argv:
     coastal_fog = coast.resize((W//4,H//4), Image.Resampling.NEAREST).filter(ImageFilter.MaxFilter(13))
     shore_fog = coastal_fog.filter(ImageFilter.MaxFilter(19))
     fog_bounds = {}
+    fog_fallback = {}
     for n in range(1,len(biomes)):
         clouds = Image.new('RGBA',(W//4,H//4))
         cover = district.resize(clouds.size,Image.Resampling.NEAREST).point(lambda v: 255 if v==n else 0)
@@ -313,6 +337,21 @@ if '--sprites-only' not in sys.argv:
         bounds = clouds.getbbox()
         fog_bounds[biomes[n]['id']] = [v*4 for v in bounds]
         clouds.crop(bounds).save(out/f'fog-{n+1}.png', optimize=True)
+        # Conservative 12-world-pixel silhouettes for frames where the
+        # display texture is still loading. Include any covered source pixel.
+        rows = []
+        x0,y0,x1,y1 = bounds
+        for y in range(y0,y1,3):
+            run_start = None
+            for x in range(x0,x1+3,3):
+                covered = x < x1 and clouds.crop((x,y,min(x+3,x1),min(y+3,y1))).getbbox()
+                if covered and run_start is None:
+                    run_start = x
+                if not covered and run_start is not None:
+                    rows.append([run_start*4,y*4,(x-run_start)*4])
+                    run_start = None
+        fog_fallback[biomes[n]['id']] = rows
+    (root/'src/world/fogFallback.json').write_text(json.dumps(fog_fallback,separators=(',',':'))+'\n')
     (root/'src/world/fogBounds.json').write_text(json.dumps(fog_bounds,indent=2)+'\n')
 
 # Sprite strip. All landmarks use a 48 px cell and one consistent oblique shadow.

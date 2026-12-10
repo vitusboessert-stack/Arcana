@@ -56,8 +56,6 @@ function outfit(role: Role, cloth: string, id: string): CharacterOutfitLayers {
         g.poly([[14,19],[18,16],[22,7],[28,9],[31,16],[35,19]],SPRITE_INK);
         g.poly([[17,18],[21,15],[23,9],[27,11],[29,17],[32,18]],dark);
         g.line(20,16,30,17,brass);
-        g.poly([[22,25],[31,25],[30,31],[27,35],[24,32]],'#c5bdc6');
-        g.line(24,28,27,32,'#eee0d5');
       } else if (role === 'coastal' || role === 'merchant') {
         g.box(18,13,13,4,SPRITE_INK);
         g.box(19,13,11,3,cloth);

@@ -55,6 +55,7 @@ export function useWorldCamera(
     const pointers = new Map<number, Point>();
     let tap: Point | null = null;
     let previousMove = 0;
+    let lastZoom = -Infinity;
 
     function frame(time: number) {
       scheduledFrame = 0;
@@ -96,9 +97,10 @@ export function useWorldCamera(
       }
       const next = mapDetail(camera.scale, viewport);
       if (next !== level) { level = next; snapshot.current.onLevel(next); }
-      if (context) paintWorld(context, viewport, camera, data, textures, reduced.matches ? 0 : time, fades, heroPoint);
+      const deferTiles = Boolean(motion) || pointers.size > 1 || time-lastZoom < 90;
+      if (context) paintWorld(context, viewport, camera, data, textures, reduced.matches ? 0 : time, fades, heroPoint,!deferTiles);
       if (motion || stride || reveal.size || (!pointers.size && Math.hypot(...velocity) > .015)) render();
-      else if (!reduced.matches && (data.locked.size > 0 || next !== 'world')) idle = window.setTimeout(render, 92);
+      else if (deferTiles || !reduced.matches && (data.locked.size > 0 || next !== 'world')) idle = window.setTimeout(render, 92);
     }
 
     function render() {
@@ -200,6 +202,7 @@ export function useWorldCamera(
       render();
     }
     function wheel(event: WheelEvent) {
+      lastZoom = performance.now();
       event.preventDefault();
       const p = point(event);
       const pixels = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.height : 1);

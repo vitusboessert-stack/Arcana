@@ -1,4 +1,5 @@
 import fogBounds from './fogBounds.json';
+import fogFallback from './fogFallback.json';
 import { WORLD_MAPS } from '../types/arcana';
 import type { ContractStatus } from './progress';
 import { displayBossName } from '../components/RaidBossCard';
@@ -23,42 +24,59 @@ export type MapModel = {
   pendingFog: string[];
 };
 type TextureCache = {
-  get: (file: string) => HTMLImageElement | undefined;
+  get: (file: string, allowLoad?: boolean) => HTMLImageElement | undefined;
   dispose: () => void;
 };
 export function createTextures(redraw: () => void): TextureCache {
   const images = new Map<string, HTMLImageElement>();
+  const chunks = new Map<string, HTMLImageElement>();
   let disposed = false;
   return {
-    get(file) {
-      let image = images.get(file);
+    get(file, allowLoad = true) {
+      const isChunk = file.startsWith('land-');
+      const cache = isChunk ? chunks : images;
+      let image = cache.get(file);
       if (!image) {
         const url = file.startsWith('data:') ? file : asset(file);
-        if (!url || disposed) return;
+        if (!allowLoad || !url || disposed) return;
         image = new Image();
         image.decoding = 'async';
         image.onload = redraw;
         image.src = url;
-        images.set(file, image);
-        if (images.size > 46) {
-          const stale = [...images.keys()].find((key) => key.startsWith('land-') && key !== file);
+        cache.set(file,image);
+        if (isChunk && chunks.size > 34) {
+          const stale = chunks.keys().next().value;
           if (stale) {
-            images.get(stale)!.onload = null;
-            images.delete(stale);
+            chunks.get(stale)!.onload = null;
+            chunks.delete(stale);
           }
         }
-      } else if (file.startsWith('land-')) {
-        images.delete(file);
-        images.set(file,image);
+      } else if (isChunk) {
+        chunks.delete(file);
+        chunks.set(file,image);
       }
       return image.complete && image.naturalWidth ? image : undefined;
     },
     dispose() {
       disposed = true;
       for (const image of images.values()) image.onload = null;
+      for (const image of chunks.values()) image.onload = null;
       images.clear();
+      chunks.clear();
     },
   };
+}
+
+const coverPaths = new Map<string, Path2D>();
+function fallbackCover(id: string) {
+  const cached = coverPaths.get(id);
+  if (cached) return cached;
+  const path = new Path2D();
+  for (const [x,y,width] of (fogFallback as Record<string,number[][]>)[id] ?? []) {
+    path.rect(x,y,width,12);
+  }
+  coverPaths.set(id,path);
+  return path;
 }
 
 function sprite(ctx: CanvasRenderingContext2D, atlas: HTMLImageElement, id: Sprite, x: number, y: number, size: number, cell = 48) {
@@ -80,13 +98,12 @@ function label(ctx: CanvasRenderingContext2D, text: string, x: number, y: number
 
 const waterGlints: Point[] = [[148,483],[167,467],[193,452],[551,481],[586,568],[623,656],[608,802],[673,895],[749,957],[1064,916],[1121,920],[1152,949],[1111,579],[1119,627],[1168,845],[1425,327],[1469,348],[411,247],[448,263],[804,395],[1766,1072],[1895,998],[1591,1079]];
 
-export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera: Camera, model: MapModel, textures: TextureCache, now: number, fog: Map<string, number>, heroPoint: Point) {
+export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera: Camera, model: MapModel, textures: TextureCache, now: number, fog: Map<string, number>, heroPoint: Point, loadTiles = true) {
   const { width, height } = view;
   const zoom = camera.scale;
   ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = '#172736';
   ctx.fillRect(0, 0, width, height);
-  // Wait for the cover before revealing terrain in that direction.
   const [left, top] = toWorld(camera, view, [0,0]);
   const [right, bottom] = toWorld(camera, view, [width,height]);
   const [ox, oy] = toScreen(camera, view, [0,0]);
@@ -100,8 +117,6 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
   }
   const boxes = fogBounds as Record<string,number[]>;
   const inViewport = ([x0,y0,x1,y1]: number[]) => x0<right && x1>left && y0<bottom && y1>top;
-  if (WORLD.biomes.some((biome,index) => model.locked.has(biome.id) &&
-    boxes[biome.id] && inViewport(boxes[biome.id]) && !textures.get(`fog-${index+1}.png`))) return;
   function drawWorldLayer(image: HTMLImageElement, bounds = [0,0,WORLD.width,WORLD.height], drift = 0) {
     const [west,north,east,south] = bounds;
     const x0 = Math.max(west,left-drift), y0 = Math.max(north,top);
@@ -122,7 +137,7 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
   if (!overview || mapDetail(zoom,view) !== 'world' && chunkCount <= 28) {
     for (let row = firstRow; row <= lastRow; row++) {
       for (let col = firstCol; col <= lastCol; col++) {
-        const texture = textures.get(`land-${col}-${row}.webp`);
+        const texture = textures.get(`land-${col}-${row}.webp`,loadTiles || !overview);
         if (!texture) continue;
         const x = Math.round(ox + col*chunk*zoom);
         const y = Math.round(oy + row*chunk*zoom);
@@ -232,19 +247,15 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
       const sx = Math.round(x);
       const sy = Math.round(y-size*.77-4);
       const trim = status === 'ready' ? '#9acbb2' : status === 'new' ? '#dbb17a' : '#ae96cf';
-      ctx.fillStyle = '#241a2d';
-      ctx.fillRect(sx-5,sy+2,11,9);
-      ctx.fillRect(sx-3,sy,7,13);
+      ctx.fillStyle = '#292638';
+      ctx.fillRect(sx-5,sy,10,9);
+      ctx.fillRect(sx-3,sy-1,6,11);
       ctx.fillStyle = trim;
-      ctx.fillRect(sx-3,sy,7,1);
-      ctx.fillRect(sx-3,sy+12,7,1);
-      ctx.fillRect(sx-5,sy+2,1,9);
-      ctx.fillRect(sx+5,sy+2,1,9);
-      const glyph = status === 'ready' ? ['111','001','011','010','000','010']
-        : status === 'new' ? ['010','010','010','010','000','010']
-          : ['000','010','111','111','010','000'];
-      for (const [row, line] of glyph.entries()) for (let column=0;column<3;column++) {
-        if (line[column] === '1') ctx.fillRect(sx-1+column,sy+3+row,1,1);
+      const glyph = status === 'ready' ? ['00001','00010','10100','01000']
+        : status === 'new' ? ['00100','00100','00100','00000','00100']
+          : ['00100','01110','11111','01110','00100'];
+      for (const [row, line] of glyph.entries()) for (let column=0;column<5;column++) {
+        if (line[column] === '1') ctx.fillRect(sx-2+column,sy+2+row,1,1);
       }
     }
   }
@@ -260,6 +271,13 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
       // Drift a sparse highlight layer without moving the opaque cover off the boundary.
       ctx.globalAlpha = opacity*.22;
       drawWorldLayer(cloud,boxes[biome.id],Math.sin(now/2100)*5);
+    } else {
+      ctx.save();
+      ctx.translate(ox,oy);
+      ctx.scale(zoom,zoom);
+      ctx.fillStyle = '#8995a8';
+      ctx.fill(fallbackCover(biome.id));
+      ctx.restore();
     }
     ctx.globalAlpha = 1;
   }

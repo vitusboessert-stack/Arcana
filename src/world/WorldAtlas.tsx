@@ -1,3 +1,4 @@
+import { ArrowLeft, Crosshair, List, Maximize, Minus, Plus, X } from 'lucide-react';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { getActiveStoryArc, getCurrentBossMaxHp, getBossMechanicInfo, getRegionMastery, getRegionTrialThreshold, getHeroExplorationPower, isMapUnlocked, isRegionUnlocked, canScoutRegionToday, getHeroMaxStreak, getHeroStatSum, getMaxDomainLevel, type RegionEncounterResult } from '../engine/game';
 import { CAMP_QUESTS, readAdventure, type CampStatue } from '../engine/adventure';
@@ -41,19 +42,14 @@ const kindNames: Record<Place['kind'], readonly [string, string]> = {
   side: ['Nebenauftrag','Side quest'], boss: ['Bossarena','Boss arena'], landmark: ['Wegpunkt','Landmark'],
 };
 
-const controlPaths = {
-  back: 'M12 3H9v2H7v2H5v2H3v2h2v2h2v2h2v2h3v-3h-2v-2H8v-1h9V8H8V7h2V5h2z',
-  plus: 'M9 3h2v6h6v2h-6v6H9v-6H3V9h6z',
-  minus: 'M3 9h14v2H3z',
-  center: 'M9 1h2v3h3v2h2v3h3v2h-3v3h-2v2h-3v3H9v-3H6v-2H4v-3H1V9h3V6h2V4h3zm-2 5v2H6v4h1v2h6v-2h1V8h-1V6zM9 9h2v2H9z',
-  overview: 'M2 3h5v2H4v3H2zm11 0h5v5h-2V5h-3zM2 12h2v3h3v2H2zm14 0h2v5h-5v-2h3zM7 8h6v4H7z',
-  index: 'M3 4h3v2H3zm5 0h9v2H8zM3 9h3v2H3zm5 0h9v2H8zm-5 5h3v2H3zm5 0h9v2H8z',
-  close: 'M4 3h2v2h2v2h2v2h1V7h2V5h2V3h2v3h-2v2h-2v2h-2v1h2v2h2v2h2v2h-3v-2h-2v-2h-2v-2H9v2H7v2H5v2H3v-3h2v-2h2v-2h2V9H7V7H5V5H4z',
+const controlIcons = {
+  back: ArrowLeft, plus: Plus, minus: Minus, center: Crosshair, overview: Maximize, index: List, close: X,
 };
 
-function Control({ icon, label, onClick }: { icon: keyof typeof controlPaths; label: string; onClick: () => void }) {
+function Control({ icon, label, onClick }: { icon: keyof typeof controlIcons; label: string; onClick: () => void }) {
+  const Icon = controlIcons[icon];
   return <button type="button" className="atlas-control" title={label} aria-label={label} onClick={onClick}>
-    <svg viewBox="0 0 20 20" shapeRendering="crispEdges" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d={controlPaths[icon]} /></svg>
+    <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
   </button>;
 }
 

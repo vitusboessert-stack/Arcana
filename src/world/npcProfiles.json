@@ -22,7 +22,8 @@
       "eyes": 1,
       "eyeColor": 3,
       "top": 9,
-      "pants": 0
+      "pants": 0,
+      "beard": 2
     }
   },
   "harbor-halda": {
@@ -48,7 +49,8 @@
       "eyes": 0,
       "eyeColor": 0,
       "top": 6,
-      "pants": 5
+      "pants": 5,
+      "beard": 1
     }
   },
   "magister-vey": {
@@ -61,7 +63,8 @@
       "eyes": 2,
       "eyeColor": 4,
       "top": 3,
-      "pants": 5
+      "pants": 5,
+      "beard": 4
     }
   },
   "stellarch": {
@@ -165,7 +168,8 @@
       "eyes": 0,
       "eyeColor": 0,
       "top": 5,
-      "pants": 2
+      "pants": 2,
+      "beard": 3
     }
   },
   "nacre-scribe-linn": {
@@ -217,7 +221,8 @@
       "eyes": 1,
       "eyeColor": 0,
       "top": 10,
-      "pants": 4
+      "pants": 4,
+      "beard": 2
     }
   },
   "quiet-mara": {

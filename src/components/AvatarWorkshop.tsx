@@ -61,6 +61,7 @@ const CATEGORIES: {
     attrs: [
       { key: 'hair', label: 'Style' },
       { key: 'hairColor', label: 'Color', isSwatch: true },
+      { key: 'beard', label: 'Beard' },
     ],
   },
   {

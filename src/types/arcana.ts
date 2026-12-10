@@ -69,6 +69,7 @@ export interface AvatarConfig {
   skin: number;
   hair: number;
   hairColor: number;
+  beard: number;
   eyes: number;
   eyeColor: number;
   glasses: number;
@@ -1039,6 +1040,7 @@ export const AVATAR_DEFAULT: AvatarConfig = {
   skin: 0,
   hair: 0,
   hairColor: 0,
+  beard: 0,
   eyes: 0,
   eyeColor: 0,
   glasses: 0,
@@ -1067,6 +1069,7 @@ export const AVATAR_OPTIONS: Record<keyof AvatarConfig, string[]> = {
     'Undercut',
   ],
   hairColor: ['Raven', 'Chestnut', 'Honey', 'Silver', 'Rose', 'Violet', 'Cobalt', 'Blossom', 'Crimson', 'Moss'],
+  beard: ['Clean-shaven', 'Stubble', 'Short beard', 'Goatee', 'Full beard'],
   eyes: ['Heroic', 'Sharp', 'Bright', 'Calm', 'Sleepy'],
   eyeColor: ['Obsidian', 'Sapphire', 'Emerald', 'Amber', 'Amethyst', 'Ruby'],
   glasses: ['None', 'Round', 'Gold Rimmed', 'Shades', 'Cyber Shades', 'Amber Tint'],
