@@ -8,7 +8,7 @@ export type Point = readonly [number, number];
 export type LocalText = readonly [string, string];
 export const local = (value: LocalText, de: boolean) => value[de ? 0 : 1];
 
-export const SPRITES = ['camp', 'village', 'crypt', 'keep', 'observatory', 'citadel', 'warden', 'merchant', 'mage', 'smith', 'fisher', 'quest', 'bridge', 'shrine', 'wreck', 'portal', 'arena', 'beacon', 'peddler', 'harbormaster', 'ice-merchant', 'stargazer', 'mender', 'archivist', 'reef-harbor', 'coral-temple', 'reef-arena', 'bell-tower', 'cloister', 'cathedral', 'oasis-bazaar', 'sand-vault', 'sun-temple', 'tree-market', 'terrace', 'root-sanctum', 'sky-dock', 'orrery', 'zenith', 'sloop', 'junk', 'caravan', 'herbalist', 'templar', 'pirate', 'astronomer'] as const;
+export const SPRITES = ['camp', 'village', 'crypt', 'keep', 'observatory', 'citadel', 'warden', 'merchant', 'mage', 'smith', 'fisher', 'quest', 'bridge', 'shrine', 'wreck', 'portal', 'arena', 'beacon', 'peddler', 'harbormaster', 'ice-merchant', 'stargazer', 'mender', 'archivist', 'reef-harbor', 'coral-temple', 'reef-arena', 'bell-tower', 'cloister', 'cathedral', 'oasis-bazaar', 'sand-vault', 'sun-temple', 'tree-market', 'terrace', 'root-sanctum', 'sky-dock', 'orrery', 'zenith', 'sloop', 'junk', 'caravan', 'herbalist', 'templar', 'pirate', 'astronomer', 'valley-cottage', 'winter-lodge', 'winter-harbor', 'forge-hall'] as const;
 export type Sprite = typeof SPRITES[number];
 export type Detail = { name: LocalText; text: LocalText; sprite: Sprite; unlockAt?: string; role?: LocalText; followUp?: LocalText; destination?: RealmSection; task?: { title: LocalText; domain: LifeDomain } };
 export type Place = {
@@ -99,7 +99,13 @@ const fieldSites: Record<WorldMapId, FieldSites> = {
   },
 };
 
+const regionArchitecture: Partial<Record<string, Sprite>> = {
+  'oakhaven-village':'valley-cottage', 'frosthaven-port':'winter-harbor',
+  'emberglass-foundry':'forge-hall',
+};
 function regionSprite(region: WorldRegionDef): Sprite {
+  const localArchitecture = regionArchitecture[region.id];
+  if (localArchitecture) return localArchitecture;
   return FRONTIER_LANDMARKS[region.id] ?? (region.id === 'tempest-lighthouse' ? 'beacon'
     : region.id === 'shattered-gate' ? 'portal' : regionSprites[region.biome]);
 }

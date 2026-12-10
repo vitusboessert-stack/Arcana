@@ -1,7 +1,7 @@
 [
   {
-    "map":"map-3",
-    "paths":[
+    "map": "map-3",
+    "paths": [
       [
         [
           1079,
@@ -71,7 +71,7 @@
         ]
       ]
     ],
-    "stairs":[
+    "stairs": [
       [
         1139,
         370,
@@ -79,40 +79,40 @@
         351
       ]
     ],
-    "sites":[
+    "sites": [
       {
-        "x":1098,
-        "y":340,
-        "sprite":"observatory",
-        "width":55,
-        "close":false
+        "x": 1098,
+        "y": 340,
+        "sprite": "observatory",
+        "width": 55,
+        "close": false
       },
       {
-        "x":1124,
-        "y":402,
-        "sprite":"village",
-        "width":34,
-        "close":false
+        "x": 1124,
+        "y": 402,
+        "sprite": "village",
+        "width": 34,
+        "close": false
       },
       {
-        "x":1156,
-        "y":348,
-        "sprite":"keep",
-        "width":43,
-        "close":false
+        "x": 1156,
+        "y": 348,
+        "sprite": "keep",
+        "width": 43,
+        "close": false
       },
       {
-        "x":980,
-        "y":413,
-        "sprite":"camp",
-        "width":26,
-        "close":true
+        "x": 980,
+        "y": 413,
+        "sprite": "camp",
+        "width": 26,
+        "close": true
       }
     ]
   },
   {
-    "map":"map-1",
-    "paths":[
+    "map": "map-1",
+    "paths": [
       [
         [
           477,
@@ -146,34 +146,41 @@
         ]
       ]
     ],
-    "stairs":[],
-    "sites":[
+    "stairs": [],
+    "sites": [
       {
-        "x":491,
-        "y":710,
-        "sprite":"village",
-        "width":42,
-        "close":false
+        "x": 491,
+        "y": 710,
+        "sprite": "valley-cottage",
+        "width": 42,
+        "close": false
       },
       {
-        "x":449,
-        "y":699,
-        "sprite":"village",
-        "width":31,
-        "close":false
+        "x": 449,
+        "y": 699,
+        "sprite": "village",
+        "width": 31,
+        "close": false
       },
       {
-        "x":511,
-        "y":706,
-        "sprite":"camp",
-        "width":23,
-        "close":true
+        "x": 511,
+        "y": 706,
+        "sprite": "camp",
+        "width": 23,
+        "close": true
+      },
+      {
+        "x": 496,
+        "y": 696,
+        "sprite": "valley-cottage",
+        "width": 29,
+        "close": false
       }
     ]
   },
   {
-    "map":"map-2",
-    "paths":[
+    "map": "map-2",
+    "paths": [
       [
         [
           632,
@@ -207,28 +214,28 @@
         ]
       ]
     ],
-    "stairs":[],
-    "sites":[
+    "stairs": [],
+    "sites": [
       {
-        "x":672,
-        "y":405,
-        "sprite":"village",
-        "width":32,
-        "close":false
+        "x": 672,
+        "y": 405,
+        "sprite": "winter-lodge",
+        "width": 32,
+        "close": false
       },
       {
-        "x":640,
-        "y":360,
-        "sprite":"keep",
-        "width":38,
-        "close":false
+        "x": 640,
+        "y": 360,
+        "sprite": "winter-lodge",
+        "width": 38,
+        "close": false
       },
       {
-        "x":660,
-        "y":443,
-        "sprite":"camp",
-        "width":24,
-        "close":true
+        "x": 660,
+        "y": 443,
+        "sprite": "camp",
+        "width": 24,
+        "close": true
       }
     ]
   }

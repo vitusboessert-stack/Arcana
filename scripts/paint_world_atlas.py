@@ -6,7 +6,8 @@ from random import Random
 from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFilter
 
 from shattered_gate_art import gate
-from world_relief import FALLS, relief, river_mask
+from world_relief import FALLS, curve, relief, river_mask
+from overworld_style import PALETTES, tree
 import numpy as np
 
 import sys
@@ -29,7 +30,7 @@ if '--sprites-only' not in sys.argv:
             op[x,y]=(22+current+crest,38+current+crest,54+current+crest)
     ocean.resize((OCEAN_SIZE,OCEAN_SIZE),Image.Resampling.NEAREST).save(out/'ocean.webp', lossless=True,method=4)
     biomes = world['biomes']
-    colors = [[ImageColor.getrgb(c) for c in zone['palette']] for zone in biomes]
+    colors = [[ImageColor.getrgb(c) for c in palette] for palette in PALETTES]
 
     def shade(rgb, level):
         return tuple(max(0, min(255, v + int(level))) for v in rgb)
@@ -63,16 +64,13 @@ if '--sprites-only' not in sys.argv:
 
     elevation, terrace = relief(world,land,rivers,settlements)
     Image.fromarray(elevation.astype('uint8')).save(root/'src/world/elevation.png',optimize=True)
-    band = np.floor(elevation/23)
-    slope_y,slope_x = np.gradient(elevation)
-    # A south-facing ledge exposes its wall over the next five ground pixels.
-    # Gentle slopes keep continuous shading with no contour stripe.
-    wall = np.zeros_like(elevation)
-    for reach in range(1,5):
-        higher = np.roll(band,reach,axis=0)
-        wall = np.maximum(wall,(higher-band)*(1-reach*.12))
-    wall *= np.clip((-slope_y-.42)*1.45,0,1.2)
-    relief_light = np.clip(-2.6*slope_y-2.0*slope_x,-20,22)
+    # Broad sunlit and shadowed facets. No elevation bands are drawn.
+    surface = Image.fromarray(elevation.astype('uint8')).filter(ImageFilter.GaussianBlur(2.4))
+    slope_y,slope_x = np.gradient(np.asarray(surface,dtype='float32'))
+    exposure = -slope_y*.84-slope_x*.57
+    rock_faces = np.select([exposure > .91,exposure > .30,exposure < -.94,exposure < -.29],
+                           [20,10,-32,-17],default=-2)
+    wall = np.hypot(slope_y,slope_x)
     wet_bank = rivers.filter(ImageFilter.MaxFilter(11)).load()
 
     # Soft biome transitions and small pixel clusters break up broad areas of ground.
@@ -88,61 +86,49 @@ if '--sprites-only' not in sys.argv:
             weights = sorted((((warp_x-zone['x'])**2+(warp_y-zone['y'])**2, n) for n, zone in enumerate(biomes)))
             n = weights[0][1]
             dp[x,y] = n
-            local = sin(X/55+sin(Y/41))*1.8 + sin(Y/72-X/145)*2.1 + sin((X+Y)/16)*.8
-            detail = rng.choice((-2,0,0,0,1,2))
             if lp[X,Y]:
-                transition = max(0, .45-(weights[1][0]-weights[0][0])/82000)
-                base = mix(colors[n][0], colors[weights[1][1]][0], transition)
+                distance = weights[1][0]-weights[0][0]
                 z = elevation[y,x]
-                rock = min(.91,max(0,(z-25)/57))
-                if n == 1 and z > 65:
-                    stone = mix(colors[n][2],(205,214,208),min(.68,(z-65)/92))
-                else:
-                    stone = mix(colors[n][0],colors[n][2],.93)
-                base = mix(base,stone,rock)
-                edge = wall[y,x]
-                if z > 22 and edge > .29 and lp[X,min(H-1,Y+4)]:
-                    seam = -8 if (Y + int(4*sin(X/18)))%8 < 2 else 2
-                    seam += round(sin(X/7+sin(X/23)*2)*5)
-                    face = mix(stone,colors[n][1],.71)
-                    base = shade(mix(base,face,min(.94,edge*.86)),seam-15)
-                elif z > 35 and band[y,x] > band[min(y+1,H//2-1),x] and slope_y[y,x] < -.75:
-                    base = shade(base,11)
+                # Plant and snow patches follow broad patches of exposure.
+                patch = sin(X/45+sin(Y/47)) + sin(Y/27-X/122) + sin((X+Y)/15)*.27
+                blend = min(.5,max(0,.5-distance/180000))
+                meadow = mix(colors[n][0],colors[weights[1][1]][0],blend)
+                if n == 1 or weights[1][1] == 1 and blend > .23:
+                    snow = z + blend*35 + patch*8
+                    if n == 1 and snow > 13 or snow > 46:
+                        meadow = (202,216,230) if patch > -.5 else (178,195,211)
+                elif patch > 1.15:
+                    meadow = shade(meadow,10)
+                elif patch < -1.05:
+                    meadow = shade(meadow,-10)
+                exposure = rock_faces[y,x]
+                stone = shade(colors[n][2],exposure)
+                if n == 1 and z > 82 and (exposure >= 0 or patch > .9):
+                    stone = shade((222,232,240),exposure//2)
+                base = stone if z > 52+8*patch or z > 35 and wall[y,x] > 1.76 else meadow
                 if not ip[X,Y]:
                     if not wet_bank[X,Y] and z > 17 and not lp[X,min(H-1,Y+6)]:
-                        base = shade(mix(base,colors[n][1],.58),-8 + round(sin(X/4)*4))
+                        base = shade(colors[n][2],-28 if exposure<0 else -13)
                     elif wet_bank[X,Y]:
-                        base = mix(base,(127,116,85),.19 if z < 40 else .07)
+                        base = mix(base,colors[n][3],.48 if z < 40 else .19)
                     elif z < 16:
-                        base = mix(base,colors[n][3],.24 + .11*sin(X/23+Y/39))
-                grain = 3 if sin(X/5+sin(Y/8))*sin(Y/6-X/16)>.42 else 0
-                gp[x,y] = shade(base,round(local)+detail+grain+relief_light[y,x])
+                        base = colors[n][3] if patch > -.2 else mix(base,colors[n][3],.40)
+                gp[x,y] = base
             else:
                 water = op[x % ocean.width,y % ocean.height]
                 if rivers.getpixel((X,Y)) and cp[X,Y]:
-                    ripple = 7 if sin(Y*.72+sin(X*.23))>.81 else 0
-                    gp[x,y] = shade(mix(water,(57,103,115),.61),ripple)
+                    gp[x,y] = (69,125,151) if sin(Y*.72+sin(X*.23))>.81 else (57,106,135)
                 else:
-                    gp[x,y] = mix(water,(43,75,82),.46+.10*sin(X/29+Y/37)) if cp[X,Y] else water
+                    gp[x,y] = mix(water,(61,113,144),.73 if sin(X/29+Y/37)>0 else .52) if cp[X,Y] else water
 
     ground = ground.resize((W,H), Image.Resampling.NEAREST)
     d = ImageDraw.Draw(ground)
-    for _ in range(25000):
+    # Shore foam is a sparse shallow-water accent. Leave inland clearing
+    # surfaces quiet, especially on the overview.
+    for _ in range(4600):
         x,y = rng.randrange(W-12),rng.randrange(H)
-        biome = dp[x//2,y//2]
-        base = ground.getpixel((x,y))
-        if not lp[x,y]:
-            if cp[x,y] and rng.random() < .46:
-                size = rng.randint(2, 13)
-                d.line((x,y,x+size,y),fill=shade(base,rng.choice([5,8,11])))
-                if size > 7: d.line((x+3,y+1,x+size-2,y+1),fill=shade(base,3))
-        elif ip[x,y]:
-            size = rng.randrange(2,7)
-            fleck = shade(base, rng.choice((-7,-4,4,5,7)))
-            d.line((x,y,x+size,y),fill=fleck)
-            if biome in (0,4) and rng.random() < .45:
-                d.line((x+1,y-2,x+1,y),fill=shade(colors[biome][2],4))
-                d.point((x+4,y-1),fill=shade(colors[biome][2],-5))
+        if not lp[x,y] and cp[x,y] and not rivers.getpixel((x,y)):
+            d.line((x,y,x+rng.randint(2,7),y),fill='#5187a0')
 
     # Paint a lava cut and the worn road network, then lay timber over every ford.
     lava = [tuple(p) for p in world['lava']]
@@ -151,20 +137,41 @@ if '--sprites-only' not in sys.argv:
     road_mask = Image.new('L',(W,H))
     md = ImageDraw.Draw(road_mask)
     routes = world['roads'] + [path for group in settlements for path in group['paths']]
-    for road in routes:
-        points = [tuple(p) for p in road]
-        d.line(points, width=12, fill='#423d37', joint='curve')
-        d.line(points, width=7, fill='#84795e', joint='curve')
-        d.line([(x,y-1) for x,y in points], width=2, fill='#a19775', joint='curve')
-        md.line(points,width=25,fill=255,joint='curve')
+    route_points = [[(x,y) for x,y,_ in curve(road)] for road in routes]
+    for i,points in enumerate(route_points):
+        md.line(points,width=23,fill=255,joint='curve')
+        for j,(x,y) in enumerate(points):
+            radius = (4 if i < len(world['roads']) else 3) + int(sin(j*.24)>.4)
+            if lp[x,y]:
+                biome = dp[x//2,y//2]
+                shoulder = '#a49e95' if biome == 1 else '#997650' if biome == 0 else '#93816c'
+                d.ellipse((x-radius,y-radius,x+radius,y+radius),fill=shoulder)
+        for j,(x,y) in enumerate(points):
+            radius = (2 if i < len(world['roads']) else 1) + int(sin(j*.21)>.3)
+            if lp[x,y]:
+                biome = dp[x//2,y//2]
+                dirt = '#beb4a5' if biome == 1 else '#bc9866' if biome == 0 else '#ad967c'
+                d.ellipse((x-radius,y-radius,x+radius,y+radius),fill=dirt)
     # Build decks on the actual road/channel intersections. The dilation
     # carries decks into the banks before the dirt approach takes over.
     crossing = rivers.filter(ImageFilter.MaxFilter(9))
+    causeways = ImageDraw.Draw(crossing)
+    for points in route_points:
+        entry = None
+        for i,(x,y) in enumerate(points):
+            if not lp[x,y]:
+                if entry is None and i>0:
+                    entry = i
+            elif entry is not None:
+                # Small straits get a timber crossing. Wide open sea remains a sea lane.
+                if i-entry <= 14:
+                    causeways.line(points[max(0,entry-1):i+2], fill=255, width=17, joint='curve')
+                entry = None
     def bridge_layer(width, color):
         layer = Image.new('L',(W,H))
         pen = ImageDraw.Draw(layer)
-        for route in routes:
-            pen.line([tuple(p) for p in route],fill=255,width=width,joint='curve')
+        for route in route_points:
+            pen.line(route,fill=255,width=width,joint='curve')
         ground.paste(color,mask=ImageChops.multiply(layer,crossing))
     bridge_layer(14,'#322b37')
     bridge_layer(10,'#97816c')
@@ -184,55 +191,61 @@ if '--sprites-only' not in sys.argv:
                 nx,ny = (y-ey)*4/length,(ex-x)*4/length
                 d.line((round(px-nx),round(py-ny),round(px+nx),round(py+ny)),fill='#4e4453',width=2)
 
-    def pine(draw,x,y,h,palette):
-        dark,leaf,light = palette
-        draw.ellipse((x-10,y-3,x+12,y+4),fill=dark)
-        draw.rectangle((x-1,y-6,x+1,y+1),fill='#5c4941')
-        for j in (0,1,2):
-            top = y-h+j*h//5
-            w = (j+2)*h//7
-            low = top+h//2
-            draw.polygon([(x,top),(x-2,top+4),(x-w,low),(x-3,low+1),(x+1,low-1),(x+w,low),(x+3,top+4)],fill=dark)
-            draw.polygon([(x,top+2),(x-w+2,low-1),(x-1,low-2),(x+1,low-4)],fill=leaf)
-            draw.line((x-1,top+4,x-w//2,low-4),fill=light,width=2)
-
-    def crag(draw,x,y,h,palette):
-        dark,mid,light = palette
-        w = h * 2 // 3
-        draw.polygon([(x-w,y),(x-w+7,y-10),(x-10,y-h+11),(x,y-h),(x+7,y-h+5),(x+w-7,y-10),(x+w,y),(x+10,y+4)],fill=dark)
-        draw.polygon([(x,y-h),(x-8,y-h+11),(x-13,y-h+15),(x-17,y-13),(x-w+6,y-3),(x+8,y-7),(x-1,y-19),(x+6,y-27)],fill=mid)
-        draw.polygon([(x,y-h+2),(x-7,y-h+13),(x-10,y-h+16),(x-3,y-h+13),(x+3,y-h+20),(x+8,y-h+15)],fill=light)
-        draw.line((x-19,y-9,x-26,y-3),fill=light,width=2)
-        draw.line((x+8,y-18,x+15,y-11),fill=mid,width=2)
-
+    trees = {}
+    for kind in ('broadleaf','pine','snow-pine'):
+        for height in (18,22,26):
+            trees[kind,height] = tree(kind).resize((height*6//7,height),Image.Resampling.NEAREST)
     anchors = list(world['anchors'].values())
     feature_points = []
-    for _ in range(42000):
+    for _ in range(31500):
         x,y = rng.randrange(55,W-55),rng.randrange(65,H-30)
         if not ip[x,y] or road_mask.getpixel((x,y)) or any((x-a)**2+(y-b)**2 < 43**2 for a,b in anchors):
             continue
         n = dp[x//2,y//2]
         density = sin(x/68+sin(y/91)) + sin(y/72-x/124) + sin((x+y)/57)*.5
-        if density > rng.uniform(-.45,2.25):
+        if density > rng.uniform(.25,2.34):
             feature_points.append((y,x,n,density))
     # Leave room for the authored atlas scenes on the old geometry. Keep
     # consuming the same random values so scenery outside these clearings stays put.
+    occupied = set()
     for y,x,n,density in sorted(feature_points):
         escape = ((1080,379,137),(475,690,96),(643,402,102))
         staged = any((x-a)**2+(y-b)**2 < r*r for a,b,r in escape)
         z = elevation[y//2,x//2]
-        if staged or z > 71 or wall[y//2,x//2] > .45 or terrace[y//2,x//2] > .2:
+        cell = (x//15,y//13)
+        if staged or cell in occupied or z > 79 or wall[y//2,x//2] > 1.55 or terrace[y//2,x//2] > .24:
             continue
-        if n in (0,1,4,8) and density > .2:
-            palette = {0:('#273a31','#405c46','#688267'),1:('#354652','#527077','#849691'),
-                       4:('#253046','#435873','#697b86'),8:('#244136','#42664a','#71935f')}[n]
-            pine(d,x,y,rng.randint(10,21),palette)
-        elif n in (2,3,6,7,9) and z > 38 and rng.random() < .24:
+        if n in (0,1,4,5,8,9) and density > .45:
+            occupied.add(cell)
+            snow = n == 1 and (z > 20 or y < 350)
+            kind = 'snow-pine' if snow else 'pine' if n in (1,4,9) or rng.random() < .31 else 'broadleaf'
+            art = trees[kind,rng.choice((18,22,26))]
+            ground.paste(art,(x-art.width//2,y-art.height+2),art)
+        elif z > 38 and rng.random() < .18:
             c = colors[n][2]
-            d.polygon([(x-4,y),(x-2,y-3),(x+3,y-3),(x+5,y),(x+1,y+2)],fill=shade(c,-12))
+            d.polygon([(x-4,y),(x-2,y-3),(x+3,y-3),(x+5,y),(x+1,y+2)],fill=shade(c,-26))
             d.line((x-2,y-2,x+2,y-2),fill=shade(c,8))
-        elif rng.random() < .3:
-            d.line((x-2,y,x+2,y-1),fill=shade(colors[n][2],-5))
+        elif n in (0,5,8) and rng.random() < .18:
+            d.line((x-2,y,x+2,y-1),fill=shade(colors[n][0],-16))
+
+    # Orchard at the west gate, windbreak above Frosthaven, and garden
+    # beds between the Oakhaven paths. Keep the footprints off the roads.
+    for x,y,kind in (
+        (412,660,'broadleaf'),(424,663,'broadleaf'),(433,648,'broadleaf'),
+        (520,717,'broadleaf'),(532,728,'broadleaf'),(543,716,'pine'),
+        (620,343,'snow-pine'),(628,333,'snow-pine'),(606,330,'snow-pine'),
+        (655,360,'snow-pine'),(668,351,'snow-pine'),(692,353,'snow-pine'),
+        (693,421,'pine'),(706,430,'pine'),
+    ):
+        if ip[x,y] and not road_mask.getpixel((x,y)):
+            art=trees[kind,22]
+            ground.paste(art,(x-art.width//2,y-art.height+2),art)
+    for x,y in ((459,718),(524,696)):
+        for dy in (0,4,8):
+            for dx in range(0,16,2):
+                px,py=x+dx,y+dy
+                if ip[px,py] and not road_mask.getpixel((px,py)):
+                    d.rectangle((px,py,px+1,py+1),fill='#8b744b' if dx%4 else '#b3a060')
 
     # Slate terraces and eroded masonry on the paths around Shattered Gate.
     court = Random(1079366)
@@ -296,14 +309,14 @@ if '--sprites-only' not in sys.argv:
                 thickness = (cover.getpixel((x,y)) > 0) or wave > .64
                 if thickness and (coastal_fog.getpixel((x,y)) or wave > .65):
                     value = round(wave*1.1)*7
-                    pixels[x,y] = (*shade((104,108,131),value),255 if coastal_fog.getpixel((x,y)) and cover.getpixel((x,y)) else 190)
+                    pixels[x,y] = (*shade((130,143,161),value),255 if coastal_fog.getpixel((x,y)) and cover.getpixel((x,y)) else 190)
         bounds = clouds.getbbox()
         fog_bounds[biomes[n]['id']] = [v*4 for v in bounds]
         clouds.crop(bounds).save(out/f'fog-{n+1}.png', optimize=True)
     (root/'src/world/fogBounds.json').write_text(json.dumps(fog_bounds,indent=2)+'\n')
 
 # Sprite strip. All landmarks use a 48 px cell and one consistent oblique shadow.
-sprites = ('camp','village','crypt','keep','observatory','citadel','warden','merchant','mage','smith','fisher','quest','bridge','shrine','wreck','portal','arena','beacon','peddler','harbormaster','ice-merchant','stargazer','mender','archivist','reef-harbor','coral-temple','reef-arena','bell-tower','cloister','cathedral','oasis-bazaar','sand-vault','sun-temple','tree-market','terrace','root-sanctum','sky-dock','orrery','zenith','sloop','junk','caravan','herbalist','templar','pirate','astronomer')
+sprites = ('camp','village','crypt','keep','observatory','citadel','warden','merchant','mage','smith','fisher','quest','bridge','shrine','wreck','portal','arena','beacon','peddler','harbormaster','ice-merchant','stargazer','mender','archivist','reef-harbor','coral-temple','reef-arena','bell-tower','cloister','cathedral','oasis-bazaar','sand-vault','sun-temple','tree-market','terrace','root-sanctum','sky-dock','orrery','zenith','sloop','junk','caravan','herbalist','templar','pirate','astronomer','valley-cottage','winter-lodge','winter-harbor','forge-hall')
 atlas = Image.new('RGBA',(48*len(sprites),48))
 for index,kind in enumerate(sprites):
     art = Image.new('RGBA',(48,48))
@@ -311,13 +324,16 @@ for index,kind in enumerate(sprites):
     def rect(x,y,w,h,c): a.rectangle((x,y,x+w-1,y+h-1),fill=c)
     def poly(points,c): a.polygon(points,fill=c)
     def house(x,y,w,h,roof,wall):
-        rect(x,y,w,h,'#252432')
-        rect(x+1,y+2,w-3,h-3,wall)
-        poly([(x-3,y+1),(x+w//2,y-9),(x+w+3,y+1),(x+w-1,y+4),(x-1,y+4)],'#302331')
+        rect(x,y,w,h,'#32303a')
+        rect(x+1,y+2,w-2,h-3,wall)
+        rect(x+w-4,y+2,3,h-3,'#705249')
+        rect(x+2,y+5,1,h-6,'#675047')
+        poly([(x-3,y+1),(x+w//2,y-9),(x+w+3,y+1),(x+w-1,y+4),(x-1,y+4)],'#302d3f')
         poly([(x-1,y),(x+w//2,y-8),(x+w,y),(x+w-2,y+2),(x+1,y+2)],roof)
-        for t in range(3): a.line((x+3+t*2,y-t,x+w-4-t*2,y-t),fill='#ab7561')
-        rect(x+w//2-2,y+h-6,4,6,'#332832')
-        rect(x+3,y+6,3,3,'#e1b172')
+        poly([(x-1,y),(x+w//2,y-8),(x+w//2,y+2),(x+1,y+2)],'#54566f')
+        a.line((x+1,y+2,x+w-2,y+2),fill='#7c6870')
+        rect(x+w//2-2,y+h-6,4,6,'#483941')
+        rect(x+4,y+6,3,3,'#edc07c')
     a.ellipse((4,36,44,45),fill='#141923a2')
     if kind in ('sloop','junk'):
         poly([(3,34),(12,26),(40,25),(45,32),(39,39),(12,40)],'#382d3a')
@@ -400,6 +416,33 @@ for index,kind in enumerate(sprites):
         rect(33,38,10,3,'#77504b')
         poly([(35,38),(33,34),(37,30),(38,24),(41,32),(43,35),(40,38)],'#e08c54')
         rect(37,34,3,4,'#ffe0a2')
+    elif kind == 'valley-cottage':
+        house(9,24,26,17,'#414e6c','#bb895c')
+        rect(26,14,4,10,'#655356')
+        rect(26,14,4,2,'#9b8980')
+        rect(12,33,5,3,'#ecbe7e')
+        rect(28,32,5,3,'#d7a96a')
+        a.line((10,39,34,39),fill='#775346')
+    elif kind in ('winter-lodge','winter-harbor'):
+        if kind == 'winter-harbor':
+            rect(6,33,36,6,'#5b4b42')
+            for x in range(7,42,5):
+                rect(x,33,2,7,'#ad936f')
+                rect(x,37,2,5,'#4e4b46')
+        house(10,23,27,15,'#59677c','#ab7f58')
+        poly([(8,22),(22,15),(35,22),(31,25),(27,23),(24,25),(20,23),(14,24)],'#e0e9ed')
+        rect(28,15,4,7,'#73646c')
+        rect(28,15,4,2,'#b3b0ae')
+        rect(14,32,4,2,'#e5af62')
+        rect(32,34,3,3,'#7c5544')
+    elif kind == 'forge-hall':
+        house(10,24,27,17,'#693e3b','#99715e')
+        rect(28,10,8,18,'#483f48')
+        rect(29,12,6,14,'#78616a')
+        for y in range(14,24,4):
+            rect(29,y,6,1,'#584952')
+        rect(22,34,7,5,'#48303a')
+        rect(23,36,5,2,'#e3a15d')
     elif kind=='village':
         house(7,25,17,14,'#88524e','#957b68')
         house(23,18,17,16,'#675b73','#ac9175')
@@ -436,7 +479,7 @@ for index,kind in enumerate(sprites):
         rect(25,4,2,8,'#8e8997')
         rect(24,5,5,2,'#dfba89')
         if kind=='beacon': rect(15,16,19,5,'#dca571')
-    elif kind in ('warden','merchant','mage','smith','fisher','peddler','harbormaster','ice-merchant','stargazer','mender','archivist','reef-harbor','coral-temple','reef-arena','bell-tower','cloister','cathedral','oasis-bazaar','sand-vault','sun-temple','tree-market','terrace','root-sanctum','sky-dock','orrery','zenith','sloop','junk','caravan','herbalist','templar','pirate','astronomer'):
+    elif kind in ('warden','merchant','mage','smith','fisher','peddler','harbormaster','ice-merchant','stargazer','mender','archivist','reef-harbor','coral-temple','reef-arena','bell-tower','cloister','cathedral','oasis-bazaar','sand-vault','sun-temple','tree-market','terrace','root-sanctum','sky-dock','orrery','zenith','sloop','junk','caravan','herbalist','templar','pirate','astronomer','valley-cottage','winter-lodge','winter-harbor','forge-hall'):
         cloaks = {'warden':'#668263','merchant':'#99704f','mage':'#736397','smith':'#a26454','fisher':'#5f7c92',
                   'peddler':'#9a7354','harbormaster':'#788492','ice-merchant':'#899677',
                   'stargazer':'#6567a3','mender':'#876a70','archivist':'#7f618b','caravan':'#9f785c','herbalist':'#65845a','templar':'#85788c','pirate':'#94677a','astronomer':'#647ba2'}
@@ -510,7 +553,7 @@ close_atlas = Image.new('RGBA',(96*len(sprites),96))
 for i,name in enumerate(sprites):
     glyph = atlas.crop((48*i,0,48*(i+1),48)).resize((96,96),Image.Resampling.NEAREST)
     detail = ImageDraw.Draw(glyph)
-    if name in ('village','reef-harbor','tree-market','oasis-bazaar','sky-dock','keep','citadel','cathedral','terrace','sun-temple'):
+    if name in ('valley-cottage','winter-lodge','winter-harbor','forge-hall','village','reef-harbor','tree-market','oasis-bazaar','sky-dock','keep','citadel','cathedral','terrace','sun-temple'):
         for x,y in ((15,62),(61,56),(70,53),(51,63)):
             if glyph.getpixel((x,y))[3] == 255:
                 detail.rectangle((x,y,x+3,y+3),fill='#57414f')
