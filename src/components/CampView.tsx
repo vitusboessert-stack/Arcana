@@ -159,7 +159,15 @@ function CampDay({ save, date, hour, onSeen, onDraft, onImport, onReflection, on
         </div>
         <div className="camp-greeting relative px-4 pb-4 pt-2 text-center">
           <h1 className="break-words text-xl font-semibold text-white sm:text-2xl">{de ? `Willkommen, ${save.name}` : `Welcome, ${save.name}`}</h1>
-          <p className="camp-region-label mt-2 inline-flex max-w-full items-center gap-2 border border-[#765b91]/60 bg-[#2b2138] px-5 py-1 text-xs font-semibold text-[#efe5f7]"><span aria-hidden="true">◆</span>{region.name}<span aria-hidden="true">◆</span></p>
+          <div className="camp-region-divider" aria-hidden="true">
+            <svg viewBox="0 0 16 16" shapeRendering="crispEdges">
+              <path d="M7 0h2v2h2v2h2v2h2v4h-2v2h-2v2H9v2H7v-2H5v-2H3v-2H1V6h2V4h2V2h2z" fill="#806391" />
+              <path d="M7 3h2v2h2v2h2v2h-2v2H9v2H7v-2H5V9H3V7h2V5h2z" fill="#241b31" />
+              <path d="M7 5h2v2h2v2H9v2H7V9H5V7h2z" fill="#b68ed1" />
+              <path d="M7 5h2v2H7z" fill="#e1c4ef" />
+            </svg>
+          </div>
+          <p className="camp-region-label">{region.name}</p>
         </div>
       </div>
 
@@ -248,7 +256,9 @@ function CampDay({ save, date, hour, onSeen, onDraft, onImport, onReflection, on
             <strong>{displayBossName(boss.name)}</strong>
             <span>{de ? 'Aktueller Boss' : 'Current Boss'}</span>
             <span className="camp-boss-hp">{bossHpPercent}% HP</span>
-            <progress aria-label={de ? 'Boss-Lebenspunkte' : 'Boss HP'} max={100} value={bossHpPercent} />
+            <span className="camp-boss-hp-frame">
+              <progress aria-label={de ? 'Boss-Lebenspunkte' : 'Boss HP'} max={100} value={bossHpPercent} />
+            </span>
           </span>
         </button>
         <button type="button" onClick={continueJourney} className="camp-continue">
