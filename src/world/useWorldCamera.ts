@@ -21,6 +21,7 @@ export function useWorldCamera(
   onPick: (id: string) => void,
   onSave: (camera: Camera) => void,
   onLevel: (level: ReturnType<typeof mapDetail>) => void,
+  journey = false,
 ) {
   const snapshot = useRef({ model, onPick, onSave, onLevel });
   const start = useRef(initial);
@@ -37,6 +38,9 @@ export function useWorldCamera(
     if (!context) return;
     let viewport: Viewport = { width: 1, height: 1 };
     let camera = validCamera(start.current) ? { ...start.current } : atlasHome(snapshot.current.model.heroPoint);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let journeyPending = journey && !reduced.matches;
+    if (journeyPending) camera.scale *= .76;
     let scheduledFrame = 0;
     let disposed = false;
     let idle = 0;
@@ -51,7 +55,6 @@ export function useWorldCamera(
     let pgLocks = new Set([...snapshot.current.model.locked, ...snapshot.current.model.pendingFog]);
     const fades = new Map<string, number>();
     const reveal = new Map<string, number>();
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const pointers = new Map<number, Point>();
     let tap: Point | null = null;
     let previousMove = 0;
@@ -95,6 +98,10 @@ export function useWorldCamera(
         velocity = [(camera.x === before.x ? 0 : velocity[0]*damp), (camera.y === before.y ? 0 : velocity[1]*damp)];
         saveLater();
       }
+      if (journeyPending && (reduced.matches || textures.get('overview.webp'))) {
+        journeyPending = false;
+        aim(centered(data.heroPoint));
+      }
       const next = mapDetail(camera.scale, viewport);
       if (next !== level) { level = next; snapshot.current.onLevel(next); }
       const deferTiles = Boolean(motion) || pointers.size > 1 || time-lastZoom < 90;
@@ -127,6 +134,7 @@ export function useWorldCamera(
       render();
     }
     function aim(target: Camera) {
+      journeyPending = false;
       if (reduced.matches) {
         camera = constrain(target,viewport);
         saveLater();
@@ -157,6 +165,7 @@ export function useWorldCamera(
       event.preventDefault();
       element!.focus({ preventScroll: true });
       element!.setPointerCapture(event.pointerId);
+      journeyPending = false;
       motion = null;
       velocity = [0,0];
       const p = point(event);
@@ -206,6 +215,7 @@ export function useWorldCamera(
       event.preventDefault();
       const p = point(event);
       const pixels = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.height : 1);
+      journeyPending = false;
       motion = null;
       velocity = [0,0];
       camera = anchorZoom(camera,viewport,p,p,Math.exp(Math.max(-.45,Math.min(.45,-pixels*.0028))));

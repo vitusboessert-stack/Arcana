@@ -1,5 +1,5 @@
 import { ArrowLeft, Crosshair, List, Maximize, Minus, Plus, X } from 'lucide-react';
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { getActiveStoryArc, getCurrentBossMaxHp, getBossMechanicInfo, getRegionMastery, getRegionTrialThreshold, getHeroExplorationPower, isMapUnlocked, isRegionUnlocked, canScoutRegionToday, getHeroMaxStreak, getHeroStatSum, getMaxDomainLevel, type RegionEncounterResult } from '../engine/game';
 import { CAMP_QUESTS, readAdventure, type CampStatue } from '../engine/adventure';
 import { WORLD_MAPS, type HeroSave, type RealmSection, type WorldCameraState, type WorldMapId } from '../types/arcana';
@@ -55,6 +55,26 @@ function Control({ icon, label, onClick }: { icon: keyof typeof controlIcons; la
 
 export default function WorldAtlas(props: Props) {
   const { save, onBack, onSaveCamera, onDiscover } = props;
+  const atlasElement = useRef<HTMLElement>(null);
+  const exitAnimation = useRef<Animation | null>(null);
+  useEffect(() => () => exitAnimation.current?.cancel(), []);
+
+  function leaveMap() {
+    if (exitAnimation.current) return;
+    const element = atlasElement.current;
+    if (!element?.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onBack();
+      return;
+    }
+    element.inert = true;
+    const animation = element.animate(
+      [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.98)' }],
+      { duration: 180, easing: 'ease-in', fill: 'forwards' },
+    );
+    exitAnimation.current = animation;
+    void animation.finished.then(onBack, () => {});
+  }
+
   const de = save.language === 'de';
   const [selected, setSelected] = useState<string>();
   const [encounter, setEncounter] = useState<RegionEncounterResult>();
@@ -91,17 +111,17 @@ export default function WorldAtlas(props: Props) {
       controls.current?.focus(target.point);
     } else if (!sheet.current?.open) sheet.current?.showModal();
   }
-  const controls = useWorldCamera(canvas, props.centerOnHero ? atlasHome(home.point) : save.world.atlas?.camera, { de, hero, locked, places: placeIndex, heroPoint: home.point, status: statuses, selected, pendingFog }, open, onSaveCamera, setLevel);
+  const controls = useWorldCamera(canvas, props.centerOnHero ? atlasHome(home.point) : save.world.atlas?.camera, { de, hero, locked, places: placeIndex, heroPoint: home.point, status: statuses, selected, pendingFog }, open, onSaveCamera, setLevel, props.centerOnHero);
 
   const place = places.find(({ id }) => id === selected);
   const title = place ? place.kind === 'boss' ? displayBossName(local(place.name,de)) : local(place.name,de) : de ? 'Entdeckbare Orte' : 'Places to explore';
   return (
-    <section className="world-atlas" aria-label={de ? 'Interaktive Weltkarte' : 'Interactive world map'}>
+    <section ref={atlasElement} className="world-atlas" aria-label={de ? 'Interaktive Weltkarte' : 'Interactive world map'}>
       <canvas ref={canvas} tabIndex={0} aria-label={de
         ? 'Weltkarte. Pfeiltasten verschieben, Plus und Minus zoomen, Pos1 zentriert den Helden.'
         : 'World map. Pan with arrows, zoom with plus and minus, center on your hero with Home.'} />
       <header className="atlas-header">
-        <Control icon="back" label={de ? 'Zurück zu Realm' : 'Back to Realm'} onClick={onBack} />
+        <Control icon="back" label={de ? 'Zurück zu Realm' : 'Back to Realm'} onClick={leaveMap} />
         <div><h1>{de ? 'Weltkarte' : 'World Map'}</h1><p>{home.region.name}</p></div>
         <Control icon="index" label={de ? 'Ortsverzeichnis öffnen' : 'Open place index'} onClick={() => open('index')} />
       </header>
