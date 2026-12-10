@@ -1,3 +1,4 @@
+import { refinedLandmark, refinementSheet } from './artRefinement';
 import { artCell, artSheet, rebuildFeatures, rebuildLandmark, type RebuildSprite } from './artRebuild';
 import { getPreparedWorldTexture } from './entry';
 import fogBounds from './fogBounds.json';
@@ -192,6 +193,7 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
     if (hero) ctx.drawImage(hero,Math.round(hx-size*.375),Math.round(hy-size*.86),Math.round(size*.75),Math.round(size));
   }
   const rebuilt = textures.get(artSheet);
+  const refined = textures.get(refinementSheet);
   const sceneDetail = mapDetail(zoom,view);
   function paintRebuilt(id: RebuildSprite,x: number,y: number,size: number) {
     if (!rebuilt) return;
@@ -233,13 +235,18 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
     paintBefore(y);
     const url = place.kind === 'npc' ? npcImages(place.id)?.world : undefined;
     const person = url ? textures.get(url) : undefined;
+    const detail = refined && refinedLandmark(place);
     if (person) {
       ctx.drawImage(person,Math.round(x-size*.375),Math.round(y-size*.86),Math.round(size*.75),Math.round(size));
     } else if (!url) {
       const replacement = rebuilt && rebuildLandmark(place);
-      if (replacement) paintRebuilt(replacement,x,y,size*1.35);
+      if (refined && detail) {
+        const extent = size * detail.scale;
+        ctx.drawImage(refined,detail.index%4*96,Math.floor(detail.index/4)*96,96,96,
+          Math.round(x-extent/2),Math.round(y-extent*.82),Math.round(extent),Math.round(extent));
+      } else if (replacement) paintRebuilt(replacement,x,y,size*1.35);
       else sprite(ctx,atlas,place.sprite,x,y,size);
-      if (closeAtlas && !replacement) {
+      if (closeAtlas && !replacement && !detail) {
         ctx.globalAlpha = closeMix;
         sprite(ctx,closeAtlas,place.sprite,x,y,size,96);
         ctx.globalAlpha = 1;
@@ -266,7 +273,7 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
     const status = model.status.get(place.id);
     if (status && status !== 'complete') {
       const sx = Math.round(x);
-      const sy = Math.round(y-size*.77-4);
+      const sy = Math.round(y-size*(detail?.scale ?? 1)*.77-4);
       const trim = status === 'ready' ? '#9acbb2' : status === 'new' ? '#dbb17a' : '#ae96cf';
       ctx.fillStyle = '#292638';
       ctx.fillRect(sx-5,sy,10,9);

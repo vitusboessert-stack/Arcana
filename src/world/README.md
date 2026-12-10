@@ -47,3 +47,11 @@ The previous terrain bake sampled smoothed height and slope for visible color ac
 The ocean repeat uses a flat blue base with sparse crests. An opaque coverage mask protects locked regions while broad pixel cloud puffs extend into nearby water. Reveal combines motion and fading. On Continue Journey, Camp remains mounted until the map module and opening textures are ready. The prepared images are reused by the canvas and the first frame is painted before the camera transition.
 
 The full art replacement is pending. Other districts retain their previous terrain shading, many sites still use the legacy atlas, and this pass does not introduce new animal or camp animations. The reference scene uses existing roads and watercourses. The build precaches the new content-hashed atlas and processed textures. Physical iOS validation remains open.
+
+## World Map 9.0 terrain and targeted art
+
+`terrain_tiles.py` defines 16px material tiles with hand-authored pixel runs and blank variants. The bake picks discrete material tiles across all ten districts. Heights limit vegetation placement and continue to feed the geography model. They no longer shade ground pixels. River masks select bank materials and reed locations. The two terrain composition files place vegetation, ridge chains and crags into the baked terrain at authored anchors. Existing coordinates, watercourses and travel paths still drive the world.
+
+`artRefinement.ts` selects the targeted 12-cell atlas for the map and its place sheet. It maps quest signs to objects, camps to tent variants, and the specified areas to revised art. The existing castle atlas is reused untouched. The stone and iron citadels and ordinary/winter tents deliberately share variants. Glasswater adds a quay at the existing lake with the waterfront buildings in its own art. The scene atlas and opening textures are prepared during Camp, and the first visible Continue Journey frame holds for 180 ms before the camera zoom.
+
+The two original ImageGen-assisted sheets were packed by `scripts/pack_overworld_art.py`. The current pass uses existing river and lake geometry. It does not author a separate terrain feature for every path segment. Mobile Chromium checks exercise existing gameplay interactions. Physical iOS validation remains open.

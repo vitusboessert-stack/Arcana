@@ -1,8 +1,9 @@
+import refinedUrl from '../assets/world/rebuild/refined.webp';
 import overviewUrl from '../assets/world/overview.webp';
 import oceanUrl from '../assets/world/ocean.webp';
 import overworldUrl from '../assets/world/rebuild/overworld.webp';
 
-const entryAssets = { 'overview.webp': overviewUrl, 'ocean.webp': oceanUrl, 'rebuild/overworld.webp': overworldUrl };
+const entryAssets = { 'overview.webp': overviewUrl, 'ocean.webp': oceanUrl, 'rebuild/overworld.webp': overworldUrl, 'rebuild/refined.webp': refinedUrl };
 const prepared = new Map<string, HTMLImageElement>();
 let preparation: Promise<void> | undefined;
 let loadedAtlas: typeof import('./WorldAtlas').default | undefined;

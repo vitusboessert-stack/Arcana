@@ -8,6 +8,7 @@ from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFilter
 from shattered_gate_art import gate
 from world_relief import FALLS, curve, relief, river_mask
 from overworld_style import PALETTES, tree
+from terrain_tiles import MATERIALS, make_tiles, tile_sample
 import numpy as np
 
 import sys
@@ -64,15 +65,11 @@ if '--sprites-only' not in sys.argv:
 
     elevation, terrace = relief(world,land,rivers,settlements)
     Image.fromarray(elevation.astype('uint8')).save(root/'src/world/elevation.png',optimize=True)
-    # Broad sunlit and shadowed facets. No elevation bands are drawn.
-    surface = Image.fromarray(elevation.astype('uint8')).filter(ImageFilter.GaussianBlur(2.4))
-    slope_y,slope_x = np.gradient(np.asarray(surface,dtype='float32'))
-    exposure = -slope_y*.84-slope_x*.57
-    rock_faces = np.select([exposure > .91,exposure > .30,exposure < -.94,exposure < -.29],
-                           [29,13,-46,-22],default=-2)
-    wall = np.hypot(slope_y,slope_x)
+    tiles = [[tile.load() for tile in variants] for variants in make_tiles()]
     wet_bank = rivers.filter(ImageFilter.MaxFilter(11)).load()
-
+    river_edge = rivers.filter(ImageFilter.MaxFilter(5)).load()
+    bank_colors = [ImageColor.getrgb(material[3]) for material in MATERIALS]
+    # The height field remains a placement input. Its slopes do not color tiles.
     # Soft biome transitions and small pixel clusters break up broad areas of ground.
     district = Image.new('L', (W//2,H//2))
     dp = district.load()
@@ -87,41 +84,15 @@ if '--sprites-only' not in sys.argv:
             n = weights[0][1]
             dp[x,y] = n
             if lp[X,Y]:
-                distance = weights[1][0]-weights[0][0]
-                z = elevation[y,x]
-                # Plant and snow patches follow broad patches of exposure.
-                patch = sin(X/45+sin(Y/47)) + sin(Y/27-X/122) + sin((X+Y)/15)*.27
-                blend = min(.5,max(0,.5-distance/180000))
-                meadow = mix(colors[n][0],colors[weights[1][1]][0],blend)
-                if n == 1 or weights[1][1] == 1 and blend > .23:
-                    snow = z + blend*35 + patch*8
-                    if n == 1 and snow > 13 or snow > 46:
-                        meadow = (203,217,243) if patch > -.5 else (173,192,218)
-                elif patch > 1.15:
-                    meadow = shade(meadow,10)
-                elif patch < -1.05:
-                    meadow = shade(meadow,-10)
-                exposure = rock_faces[y,x]
-                stone = shade(colors[n][2],exposure)
-                if n == 1 and z > 82 and (exposure >= 0 or patch > .9):
-                    stone = shade((226,235,252),exposure//2)
-                base = stone if z > 52+8*patch or z > 35 and wall[y,x] > 1.76 else meadow
-                # The Eldoria/Frostfang pilot is an illustrated surface:
-                # only discrete grass and snow tiles show through the placed art.
+                material = n
                 if n in (0,1) and X < 850 and Y < 795:
-                    incision = 475 + 27*sin(X/71) + 10*sin(X/19)
-                    snowy = Y < incision
-                    if snowy:
-                        base = (209,222,244) if patch > -.45 else (184,203,231)
-                    else:
-                        base = (141,156,78) if patch > -.77 else (124,142,69)
-                if not ip[X,Y]:
-                    if not wet_bank[X,Y] and z > 17 and not lp[X,min(H-1,Y+6)]:
-                        base = shade(colors[n][2],-28 if exposure<0 else -13)
-                    elif wet_bank[X,Y]:
-                        base = mix(base,colors[n][3],.48 if z < 40 else .19)
-                    elif z < 16:
-                        base = colors[n][3] if patch > -.2 else mix(base,colors[n][3],.40)
+                    snow_edge = 476 + 25*sin(X/71) + 10*sin(X/19)
+                    material = int(Y < snow_edge)
+                base = tile_sample(tiles,material,x,y)
+                if river_edge[X,Y] and (X//14 + Y//9)%5 < 3:
+                    base = bank_colors[material]
+                elif not ip[X,Y] and not wet_bank[X,Y] and (X//12 + Y//13)%5 < 2:
+                    base = bank_colors[material]
                 gp[x,y] = base
             else:
                 water = op[x % ocean.width,y % ocean.height]
@@ -228,7 +199,7 @@ if '--sprites-only' not in sys.argv:
         staged = any((x-a)**2+(y-b)**2 < r*r for a,b,r in escape)
         z = elevation[y//2,x//2]
         cell = (x//15,y//13)
-        if staged or cell in occupied or z > 79 or wall[y//2,x//2] > 1.55 or terrace[y//2,x//2] > .24:
+        if staged or cell in occupied or z > 79 or terrace[y//2,x//2] > .24:
             continue
         if n in (0,1,4,5,8,9) and density > .45:
             occupied.add(cell)
@@ -259,6 +230,14 @@ if '--sprites-only' not in sys.argv:
         if ip[x,y] and not road_mask.getpixel((x,y)):
             art=trees[kind,22]
             ground.paste(art,(x-art.width//2,y-art.height+2),art)
+    for y in range(7,H-7,13):
+        for x in range(8,W-8,17):
+            if not lp[x,y] or not wet_bank[x,y] or river_edge[x,y] or road_mask.getpixel((x,y)):
+                continue
+            if dp[x//2,y//2] in (0,4,5,8) and (x*37+y*13)%7 < 2:
+                d.line((x,y,x-2,y-3),fill='#667448',width=1)
+                d.line((x+1,y,x+2,y-5),fill='#8f975e',width=1)
+                d.point((x+2,y-5),fill='#978355')
     # Old oak overlooking the Eldoria–Frostfang road. Individual crowns
     # read as one silhouette while still using the same leaf pixel clusters.
     ox,oy=521,616
@@ -315,6 +294,20 @@ if '--sprites-only' not in sys.argv:
         d.polygon([(x-4,lip_y-4),(x+4,lip_y-5),(x+2,lip_y+5),(x-4,lip_y+11),(x-7,lip_y+9)],fill='#6fa7ad')
         d.line((x,lip_y-3,x-3,lip_y+10),fill='#b5d1d1',width=2)
         d.line((x-8,lip_y+11,x+4,lip_y+11),fill='#b5d1d1')
+
+    # Illustrate the authored geographic formations, using their ground
+    # contact as the anchor. Placement uses coast masks rather than paint.
+    formations = []
+    for texture,points in (('overworld.webp','classicTerrainComposition.json'),
+                           ('relief.webp','terrainComposition.json')):
+        sheet = Image.open(out/'rebuild'/texture).convert('RGBA')
+        formations.extend((sheet,*feature) for feature in json.loads((root/'src/world'/points).read_text()))
+    for sheet,cell,x,y,width in sorted(formations,key=lambda item:item[3]):
+        if not ip[x,y]:
+            continue
+        sx,sy = cell%4*96,cell//4*96
+        feature = sheet.crop((sx,sy,sx+96,sy+96)).resize((width,width),Image.Resampling.NEAREST)
+        ground.paste(feature,(x-width//2,y-round(width*79/96)),feature)
 
     for y in range(0,H,CHUNK):
         for x in range(0,W,CHUNK):

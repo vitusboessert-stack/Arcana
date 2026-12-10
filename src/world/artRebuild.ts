@@ -27,24 +27,10 @@ export function rebuildLandmark(place: Place) {
 
 type Feature = { art: RebuildSprite; point: Point; width: number; biome: string; detail?: boolean };
 
-// Mountains and trees form continuous silhouettes while the authored passes,
-// bridges and building entrances stay on the original interaction coordinates.
+// Built features follow the existing crossings and waterfronts.
 export const rebuildFeatures: Feature[] = [
-  {art:'snowRidge',point:[359,216],width:163,biome:'map-2'},
-  {art:'snowRidge',point:[487,220],width:122,biome:'map-2'},
-  {art:'snowRidge',point:[744,305],width:133,biome:'map-2'},
-  {art:'snowPines',point:[344,272],width:50,biome:'map-2'},
-  {art:'snowPines',point:[373,285],width:39,biome:'map-2'},
-  {art:'snowPines',point:[520,333],width:48,biome:'map-2'},
-  {art:'snowPines',point:[654,340],width:42,biome:'map-2'},
-  {art:'snowPines',point:[674,346],width:38,biome:'map-2',detail:true},
-  {art:'foothills',point:[394,584],width:115,biome:'map-1'},
-  {art:'foothills',point:[490,551],width:139,biome:'map-1'},
-  {art:'grove',point:[379,672],width:57,biome:'map-1'},
-  {art:'grove',point:[406,671],width:44,biome:'map-1'},
-  {art:'grove',point:[425,693],width:47,biome:'map-1'},
-  {art:'grove',point:[502,634],width:43,biome:'map-1'},
-  {art:'grove',point:[514,672],width:29,biome:'map-1',detail:true},
-  {art:'grove',point:[474,759],width:47,biome:'map-1'},
   {art:'bridge',point:[622,655],width:29,biome:'map-1'},
+  {art:'bridge',point:[989,913],width:41,biome:'map-5'},
+  {art:'harbor',point:[975,900],width:48,biome:'map-5'},
+
 ];

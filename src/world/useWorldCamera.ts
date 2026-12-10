@@ -40,6 +40,7 @@ export function useWorldCamera(
     let camera = validCamera(start.current) ? { ...start.current } : atlasHome(snapshot.current.model.heroPoint);
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let journeyPending = journey && !reduced.matches;
+    const journeyReadyAt = performance.now() + 180;
     if (journeyPending) camera.scale *= .76;
     let scheduledFrame = 0;
     let disposed = false;
@@ -98,7 +99,7 @@ export function useWorldCamera(
         velocity = [(camera.x === before.x ? 0 : velocity[0]*damp), (camera.y === before.y ? 0 : velocity[1]*damp)];
         saveLater();
       }
-      if (journeyPending && (reduced.matches || textures.get('overview.webp'))) {
+      if (journeyPending && (reduced.matches || time >= journeyReadyAt && textures.get('overview.webp'))) {
         journeyPending = false;
         aim(centered(data.heroPoint));
       }
@@ -106,7 +107,7 @@ export function useWorldCamera(
       if (next !== level) { level = next; snapshot.current.onLevel(next); }
       const deferTiles = Boolean(motion) || pointers.size > 1 || time-lastZoom < 90;
       if (context) paintWorld(context, viewport, camera, data, textures, reduced.matches ? 0 : time, fades, heroPoint,!deferTiles);
-      if (motion || stride || reveal.size || (!pointers.size && Math.hypot(...velocity) > .015)) render();
+      if (journeyPending || motion || stride || reveal.size || (!pointers.size && Math.hypot(...velocity) > .015)) render();
       else if (deferTiles || !reduced.matches && (data.locked.size > 0 || next !== 'world')) idle = window.setTimeout(render, 92);
     }
 

@@ -1,3 +1,5 @@
+import { refinedLandmark } from './artRefinement';
+import refinedAtlas from '../assets/world/rebuild/refined.webp';
 import { artCell, rebuildLandmark } from './artRebuild';
 import rebuiltAtlas from '../assets/world/rebuild/overworld.webp';
 import { ArrowLeft, Crosshair, List, Maximize, Minus, Plus, X } from 'lucide-react';
@@ -117,7 +119,10 @@ export default function WorldAtlas(props: Props) {
 
   const place = places.find(({ id }) => id === selected);
   const rebuiltPlace = place && rebuildLandmark(place);
-  const placeCell = rebuiltPlace ? artCell(rebuiltPlace) : undefined;
+  const detail = place && refinedLandmark(place);
+  const placeCell = detail
+    ? { x:detail.index%4*96, y:Math.floor(detail.index/4)*96 }
+    : rebuiltPlace ? artCell(rebuiltPlace) : undefined;
   const title = place ? place.kind === 'boss' ? displayBossName(local(place.name,de)) : local(place.name,de) : de ? 'Entdeckbare Orte' : 'Places to explore';
   return (
     <section ref={atlasElement} className="world-atlas" aria-label={de ? 'Interaktive Weltkarte' : 'Interactive world map'}>
@@ -161,7 +166,7 @@ export default function WorldAtlas(props: Props) {
         <div className="atlas-sheet-head">
           {place && <span className="atlas-place-art" aria-hidden="true"
             style={placeCell ? {
-              backgroundImage: `url(${rebuiltAtlas})`,
+              backgroundImage: `url(${detail ? refinedAtlas : rebuiltAtlas})`,
               backgroundPosition: `-${placeCell.x/2}px -${placeCell.y/2}px`,
               backgroundSize: '192px 144px',
             } : { backgroundImage: `url(${landmarks})`, backgroundPositionX: `-${SPRITES.indexOf(place.sprite)*48}px` }} />}
