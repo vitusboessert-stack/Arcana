@@ -5,7 +5,7 @@ import { displayBossName } from '../components/RaidBossCard';
 import { mapDetail, toScreen, toWorld, type Camera, type Viewport } from './camera';
 import { WORLD, SPRITES, NPC_PROFILES, local, type Place, type Point, type Sprite } from './places';
 
-import { layoutPlaces, placeLabels, type PlaceIndex } from './layout';
+import { layoutPlaces, overlaps, placeLabels, type PlaceIndex } from './layout';
 
 const assetUrls = import.meta.glob('../assets/world/*', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const asset = (file: string) => assetUrls[`../assets/world/${file}`];
@@ -249,14 +249,26 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
     }
   }
 
-  if (mapDetail(zoom, view) === 'world') for (const [i, biome] of WORLD.biomes.entries()) {
-    const [x,y] = toScreen(camera, view, [biome.label[0],biome.label[1]]);
-    if (!visible(x,y,view,0)) continue;
-    const zone = WORLD_MAPS[i];
-    const title = (model.de ? zone.nameDe : zone.name).split(' · ')[1];
-    if (!model.locked.has(biome.id)) label(ctx,title,x,y,true);
-  }
-  if (mapDetail(zoom,view) !== 'world') {
+  if (mapDetail(zoom, view) === 'world') {
+    ctx.font = '600 14px "Pixelify Sans", monospace';
+    const occupied = layout.map(({ box }) => box);
+    for (const [i, biome] of WORLD.biomes.entries()) {
+      if (model.locked.has(biome.id)) continue;
+      const [x,y] = toScreen(camera, view, [biome.label[0],biome.label[1]]);
+      if (!visible(x,y,view,16)) continue;
+      const zone = WORLD_MAPS[i];
+      const title = (model.de ? zone.nameDe : zone.name).split(' · ')[1];
+      const half = ctx.measureText(title).width / 2 + 5;
+      const center = Math.max(half + 6, Math.min(width - half - 6, x));
+      for (const baseline of [y, y - 17, y + 17, y - 34, y + 34]) {
+        const box = {left:center-half,right:center+half,top:baseline-13,bottom:baseline+4};
+        if (box.top < 65 || box.bottom > height - 33 || occupied.some(area => overlaps(area,box))) continue;
+        occupied.push(box);
+        label(ctx,title,center,baseline,true);
+        break;
+      }
+    }
+  } else {
     ctx.font = '600 11px Inter, sans-serif';
     const eligible = layout.filter(({ place, priority }) => zoom >= 1.45 || priority >= 4
       || place.kind === 'region' && zoom >= .72);
