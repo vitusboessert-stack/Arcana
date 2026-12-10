@@ -25,9 +25,8 @@ if '--sprites-only' not in sys.argv:
     for y in range(ocean.height):
         for x in range(ocean.width):
             ax,ay = x*tau/ocean.width,y*tau/ocean.height
-            current = round(2.4*sin(3*ax+sin(2*ay))+1.9*sin(6*ay-ax)+2.1*sin(3*ay+4*ax))
-            crest = 4 if sin(17*ay+sin(5*ax)*.6)>.87 and sin(19*ax+5*ay)>.29 else 0
-            op[x,y]=(22+current+crest,38+current+crest,54+current+crest)
+            crest = sin(17*ay+sin(5*ax)*.6)>.987 and sin(19*ax+5*ay)>.89
+            op[x,y] = (39,68,93) if crest else (29,54,76)
     ocean.resize((OCEAN_SIZE,OCEAN_SIZE),Image.Resampling.NEAREST).save(out/'ocean.webp', lossless=True,method=4)
     biomes = world['biomes']
     colors = [[ImageColor.getrgb(c) for c in palette] for palette in PALETTES]
@@ -107,6 +106,15 @@ if '--sprites-only' not in sys.argv:
                 if n == 1 and z > 82 and (exposure >= 0 or patch > .9):
                     stone = shade((226,235,252),exposure//2)
                 base = stone if z > 52+8*patch or z > 35 and wall[y,x] > 1.76 else meadow
+                # The Eldoria/Frostfang pilot is an illustrated surface:
+                # only discrete grass and snow tiles show through the placed art.
+                if n in (0,1) and X < 850 and Y < 795:
+                    incision = 475 + 27*sin(X/71) + 10*sin(X/19)
+                    snowy = Y < incision
+                    if snowy:
+                        base = (209,222,244) if patch > -.45 else (184,203,231)
+                    else:
+                        base = (141,156,78) if patch > -.77 else (124,142,69)
                 if not ip[X,Y]:
                     if not wet_bank[X,Y] and z > 17 and not lp[X,min(H-1,Y+6)]:
                         base = shade(colors[n][2],-28 if exposure<0 else -13)
@@ -316,24 +324,37 @@ if '--sprites-only' not in sys.argv:
 
     # Each cover is an opaque pixel cloud bank over its district, with ragged fringe.
     # At runtime the renderer cross-fades the cover using persisted discovery.
-    coastal_fog = coast.resize((W//4,H//4), Image.Resampling.NEAREST).filter(ImageFilter.MaxFilter(13))
-    shore_fog = coastal_fog.filter(ImageFilter.MaxFilter(19))
+    smaller = (W//4,H//4)
+    land_fog = land.resize(smaller,Image.Resampling.NEAREST).filter(ImageFilter.MaxFilter(13))
+    cloud_cell = Image.open(out/'rebuild/overworld.webp').convert('RGBA').crop((288,192,384,288))
+    cloud_cell = cloud_cell.crop(cloud_cell.getbbox())
+    cloud_rng = Random(829)
     fog_bounds = {}
     fog_fallback = {}
     for n in range(1,len(biomes)):
-        clouds = Image.new('RGBA',(W//4,H//4))
-        cover = district.resize(clouds.size,Image.Resampling.NEAREST).point(lambda v: 255 if v==n else 0)
-        edge = cover.filter(ImageFilter.MaxFilter(9))
-        pixels = clouds.load()
-        ep = edge.load()
-        for y in range(clouds.height):
-            for x in range(clouds.width):
-                if not ep[x,y] or not shore_fog.getpixel((x,y)): continue
-                wave = sin(x/6+sin(y/11)*1.9) + sin(y/4.5-x/25) + sin((x+y)/11)
-                thickness = (cover.getpixel((x,y)) > 0) or wave > .64
-                if thickness and (coastal_fog.getpixel((x,y)) or wave > .65):
-                    value = round(wave*1.1)*7
-                    pixels[x,y] = (*shade((130,143,161),value),255 if coastal_fog.getpixel((x,y)) and cover.getpixel((x,y)) else 190)
+        clouds = Image.new('RGBA',smaller)
+        district_mask = district.resize(smaller,Image.Resampling.NEAREST).point(lambda v: 255 if v==n else 0)
+        cover = ImageChops.multiply(district_mask,land_fog)
+        cloud_draw = ImageDraw.Draw(clouds)
+        for y in range(0,smaller[1],14):
+            for x in range(0,smaller[0],19):
+                if not cover.getpixel((x,y)):
+                    continue
+                dx,dy=cloud_rng.randint(-6,6),cloud_rng.randint(-5,5)
+                radius=cloud_rng.randint(19,31)
+                cloud_draw.ellipse((x+dx-radius,y+dy-radius//2,x+dx+radius,y+dy+radius//2),
+                                   fill='#a4b9d1')
+        # This backing guarantees opacity exactly over protected land, even
+        # where loosely arranged puffs have gaps between them.
+        core=Image.new('RGBA',smaller,'#a4b9d1')
+        clouds.paste(core,mask=cover)
+        for y in range(3,smaller[1],15):
+            for x in range(3,smaller[0],21):
+                if not cover.getpixel((x,y)):
+                    continue
+                width=cloud_rng.randint(30,53)
+                puff=cloud_cell.resize((width,max(1,width*cloud_cell.height//cloud_cell.width)),Image.Resampling.NEAREST)
+                clouds.alpha_composite(puff,(x-width//2+cloud_rng.randint(-5,5),y-puff.height//2))
         bounds = clouds.getbbox()
         fog_bounds[biomes[n]['id']] = [v*4 for v in bounds]
         clouds.crop(bounds).save(out/f'fog-{n+1}.png', optimize=True)

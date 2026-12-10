@@ -1,3 +1,4 @@
+import { prepareWorldEntry } from './world/entry';
 import { acceptAtlasContract, discoverAtlasPlace, reportAtlasContract } from './world/progress';
 import { ArcanaIcon } from './components/ArcanaIcon';
 import { CampView } from './components/CampView';
@@ -181,6 +182,11 @@ export default function App() {
   }, [levelUp]);
 
   const [tab, setTab] = useState<TabId>('camp');
+  const journeyRequest = useRef<symbol | undefined>(undefined);
+  useEffect(() => {
+    if (screen === 'game' && tab === 'camp') void prepareWorldEntry().catch(() => {});
+    return () => { journeyRequest.current = undefined; };
+  },[screen,tab]);
   const [realmSection, setRealmSection] = useState<RealmSection>('');
   const [centerWorldOnHero, setCenterWorldOnHero] = useState(false);
   const [timeFilter, setTimeFilter] = useState<'all' | TimeOfDay>('all');
@@ -614,6 +620,7 @@ export default function App() {
   };
 
   const handleTabSwitch = (nextTab: TabId) => {
+    journeyRequest.current = undefined;
     setTab(nextTab);
     setRealmSection('');
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -842,8 +849,18 @@ export default function App() {
               })}
               onOpenRealm={openCampDestination}
               onContinueJourney={() => {
-                openCampDestination('World Map');
-                setCenterWorldOnHero(true);
+                if (journeyRequest.current) return;
+                const request = Symbol();
+                journeyRequest.current = request;
+                void prepareWorldEntry().then(() => {
+                  if (journeyRequest.current !== request) return;
+                  openCampDestination('World Map');
+                  setCenterWorldOnHero(true);
+                }).catch(() => {
+                  if (journeyRequest.current !== request) return;
+                  journeyRequest.current = undefined;
+                  notify(lang === 'de' ? 'Weltkarte konnte nicht geladen werden.' : 'The world map could not load.');
+                });
               }}
               onFocus={() => handleTabSwitch('focus')}
               onStrike={() => setModal({ type: 'resolve-preview' })}

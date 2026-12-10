@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 import { anchorZoom, atlasHome, constrain, mapDetail, overviewZoom, validCamera, type Camera, type Viewport } from './camera';
 import { hitPlace, layoutPlaces } from './layout';
 import { WORLD, type Point } from './places';
@@ -31,7 +31,7 @@ export function useWorldCamera(
     controls.current?.invalidate();
   }, [model, onPick, onSave, onLevel]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = canvas.current;
     if (!element) return;
     const context = element.getContext('2d', { alpha: false });
@@ -253,6 +253,10 @@ export function useWorldCamera(
     reduced.addEventListener('change',render);
     void document.fonts?.load('600 14px "Pixelify Sans"').then(render);
     resize();
+    if (journey) {
+      cancelAnimationFrame(scheduledFrame);
+      frame(performance.now());
+    }
     return () => {
       disposed = true;
       controls.current = null;

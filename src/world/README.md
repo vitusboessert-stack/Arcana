@@ -39,3 +39,11 @@ The settlement pass concentrates on Oakhaven and Frosthaven. It adds native atla
 The western Eldoria shore and western Frostfang approaches use revised land outlines. A separate surf mask produces shallows and broken foam, while the offshore ocean retains its repeat. Eldoria has a denser oak edge and a large roadside oak. Region and progression IDs remain stable. Halda and Jorren use adjusted dry-ground anchors after the coastline bake.
 
 `fogFallback.json` is generated from the same masks as the display clouds. The renderer draws the terrain and uses the conservative silhouette when a cloud image is missing. This also handles a failed image request without blanking the map or exposing locked land. During zoom transitions, the overview and cached terrain cover the viewport. The renderer defers requests for missing detail tiles until the gesture settles. The tile cache is separate from icons, characters and cloud textures.
+
+## World Map 8.0 reference corridor
+
+The previous terrain bake sampled smoothed height and slope for visible color across entire surfaces. Many sites also shared the same small landmark cell regardless of their identity. The 8.0 reference corridor keeps the layout and height data but uses discrete grass and snow materials under separately composed ridges and tree groups. The original, ImageGen-assisted 12-cell artwork is packed from the source with `scripts/pack_overworld_art.py`. `artRebuild.ts` maps artwork to scenery and existing place IDs. Both map markers and their place panels select the new art where a mapping exists.
+
+The ocean repeat uses a flat blue base with sparse crests. An opaque coverage mask protects locked regions while broad pixel cloud puffs extend into nearby water. Reveal combines motion and fading. On Continue Journey, Camp remains mounted until the map module and opening textures are ready. The prepared images are reused by the canvas and the first frame is painted before the camera transition.
+
+The full art replacement is pending. Other districts retain their previous terrain shading, many sites still use the legacy atlas, and this pass does not introduce new animal or camp animations. The reference scene uses existing roads and watercourses. The build precaches the new content-hashed atlas and processed textures. Physical iOS validation remains open.

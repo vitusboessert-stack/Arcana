@@ -1,3 +1,5 @@
+import { artCell, rebuildLandmark } from './artRebuild';
+import rebuiltAtlas from '../assets/world/rebuild/overworld.webp';
 import { ArrowLeft, Crosshair, List, Maximize, Minus, Plus, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { getActiveStoryArc, getCurrentBossMaxHp, getBossMechanicInfo, getRegionMastery, getRegionTrialThreshold, getHeroExplorationPower, isMapUnlocked, isRegionUnlocked, canScoutRegionToday, getHeroMaxStreak, getHeroStatSum, getMaxDomainLevel, type RegionEncounterResult } from '../engine/game';
@@ -114,6 +116,8 @@ export default function WorldAtlas(props: Props) {
   const controls = useWorldCamera(canvas, props.centerOnHero ? atlasHome(home.point) : save.world.atlas?.camera, { de, hero, locked, places: placeIndex, heroPoint: home.point, status: statuses, selected, pendingFog }, open, onSaveCamera, setLevel, props.centerOnHero);
 
   const place = places.find(({ id }) => id === selected);
+  const rebuiltPlace = place && rebuildLandmark(place);
+  const placeCell = rebuiltPlace ? artCell(rebuiltPlace) : undefined;
   const title = place ? place.kind === 'boss' ? displayBossName(local(place.name,de)) : local(place.name,de) : de ? 'Entdeckbare Orte' : 'Places to explore';
   return (
     <section ref={atlasElement} className="world-atlas" aria-label={de ? 'Interaktive Weltkarte' : 'Interactive world map'}>
@@ -156,7 +160,11 @@ export default function WorldAtlas(props: Props) {
         }}>
         <div className="atlas-sheet-head">
           {place && <span className="atlas-place-art" aria-hidden="true"
-            style={{ backgroundImage: `url(${landmarks})`, backgroundPositionX: `-${SPRITES.indexOf(place.sprite)*48}px` }} />}
+            style={placeCell ? {
+              backgroundImage: `url(${rebuiltAtlas})`,
+              backgroundPosition: `-${placeCell.x/2}px -${placeCell.y/2}px`,
+              backgroundSize: '192px 144px',
+            } : { backgroundImage: `url(${landmarks})`, backgroundPositionX: `-${SPRITES.indexOf(place.sprite)*48}px` }} />}
           <div className="min-w-0 flex-1">
             {place && <p className="atlas-eyebrow">{local(kindNames[place.kind],de)}{save.world.atlas?.discoveredSites?.includes(place.id) ? (de ? ' · Entdeckt' : ' · Discovered') : ''}</p>}
             <h2 id="atlas-place-title">{title}</h2>

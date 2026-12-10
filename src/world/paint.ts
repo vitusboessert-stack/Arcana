@@ -1,3 +1,5 @@
+import { artCell, artSheet, rebuildFeatures, rebuildLandmark, type RebuildSprite } from './artRebuild';
+import { getPreparedWorldTexture } from './entry';
 import fogBounds from './fogBounds.json';
 import fogFallback from './fogFallback.json';
 import { WORLD_MAPS } from '../types/arcana';
@@ -33,6 +35,8 @@ export function createTextures(redraw: () => void): TextureCache {
   let disposed = false;
   return {
     get(file, allowLoad = true) {
+      const prepared = getPreparedWorldTexture(file);
+      if (prepared) return prepared;
       const isChunk = file.startsWith('land-');
       const cache = isChunk ? chunks : images;
       let image = cache.get(file);
@@ -187,10 +191,25 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
     ctx.fillRect(Math.round(hx-3),Math.round(hy+3),6,2);
     if (hero) ctx.drawImage(hero,Math.round(hx-size*.375),Math.round(hy-size*.86),Math.round(size*.75),Math.round(size));
   }
+  const rebuilt = textures.get(artSheet);
+  const sceneDetail = mapDetail(zoom,view);
+  function paintRebuilt(id: RebuildSprite,x: number,y: number,size: number) {
+    if (!rebuilt) return;
+    const source = artCell(id);
+    ctx.drawImage(rebuilt,source.x,source.y,96,96,
+      Math.round(x-size/2),Math.round(y-size*.82),Math.round(size),Math.round(size));
+  }
+  if (rebuilt) for (const feature of rebuildFeatures) {
+    if (model.locked.has(feature.biome) || (feature.detail && sceneDetail !== 'explore')) continue;
+    const [x,y] = toScreen(camera,view,feature.point);
+    const size = feature.width*zoom;
+    if (visible(x,y,view,size)) paintRebuilt(feature.art,x,y,size);
+  }
   const props: { asset: Sprite; x: number; y: number; size: number; alpha: number }[] = [];
   if (atlas && zoom >= .55) for (const settlement of settlements) {
     if (model.locked.has(settlement.map)) continue;
     for (const site of settlement.sites) {
+      if (rebuilt && (site.sprite === 'valley-cottage' || site.sprite === 'winter-lodge')) continue;
       const [x,y] = toScreen(camera,view,[site.x,site.y]);
       const size = site.width*zoom;
       const alpha = site.close ? closeMix : Math.min(1,(zoom-.55)/.2);
@@ -217,8 +236,10 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
     if (person) {
       ctx.drawImage(person,Math.round(x-size*.375),Math.round(y-size*.86),Math.round(size*.75),Math.round(size));
     } else if (!url) {
-      sprite(ctx,atlas,place.sprite,x,y,size);
-      if (closeAtlas) {
+      const replacement = rebuilt && rebuildLandmark(place);
+      if (replacement) paintRebuilt(replacement,x,y,size*1.35);
+      else sprite(ctx,atlas,place.sprite,x,y,size);
+      if (closeAtlas && !replacement) {
         ctx.globalAlpha = closeMix;
         sprite(ctx,closeAtlas,place.sprite,x,y,size,96);
         ctx.globalAlpha = 1;
@@ -267,7 +288,7 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
     const cloud = textures.get(`fog-${index+1}.png`);
     ctx.globalAlpha = opacity;
     if (cloud) {
-      drawWorldLayer(cloud,boxes[biome.id]);
+      drawWorldLayer(cloud,boxes[biome.id],model.locked.has(biome.id) ? 0 : (1-opacity)*74);
       // Drift a sparse highlight layer without moving the opaque cover off the boundary.
       ctx.globalAlpha = opacity*.22;
       drawWorldLayer(cloud,boxes[biome.id],Math.sin(now/2100)*5);
