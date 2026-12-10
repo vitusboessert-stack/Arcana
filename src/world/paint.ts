@@ -254,7 +254,8 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
     }
 
     // Low-frequency, localised sprite effects.
-    if (zoom >= .65 && (place.sprite === 'camp' || place.sprite === 'portal' || place.sprite === 'beacon' || place.sprite === 'keep' || place.sprite === 'citadel')) {
+    const quietFortress = detail?.index === 12 || detail?.index === 13;
+    if (!quietFortress && zoom >= .65 && (place.sprite === 'camp' || place.sprite === 'portal' || place.sprite === 'beacon' || place.sprite === 'keep' || place.sprite === 'citadel')) {
       const t = Math.floor(now/150) % 5;
       if (place.sprite === 'keep' || place.sprite === 'citadel') {
         ctx.fillStyle = '#bf7b74';

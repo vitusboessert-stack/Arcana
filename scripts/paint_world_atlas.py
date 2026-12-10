@@ -9,6 +9,7 @@ from shattered_gate_art import gate
 from world_relief import FALLS, curve, relief, river_mask
 from overworld_style import PALETTES, tree
 from terrain_tiles import MATERIALS, make_tiles, tile_sample
+from natural_pixel_art import landscape_art, write_landmarks
 import numpy as np
 
 import sys
@@ -89,9 +90,14 @@ if '--sprites-only' not in sys.argv:
                     snow_edge = 476 + 25*sin(X/71) + 10*sin(X/19)
                     material = int(Y < snow_edge)
                 base = tile_sample(tiles,material,x,y)
-                if river_edge[X,Y] and (X//14 + Y//9)%5 < 3:
+                if {n,weights[1][1]} == {2,3} and weights[1][0]-weights[0][0] < 13000:
+                    ridge_edge = sin(X/9+Y/14) + sin(Y/11-X/31)
+                    if ridge_edge > .44:
+                        base = tile_sample(tiles,6,x,y)
+                bank_bend = sin(X/14+sin(Y/19)) + sin(Y/31-X/42)
+                if river_edge[X,Y] and bank_bend > -.60:
                     base = bank_colors[material]
-                elif not ip[X,Y] and not wet_bank[X,Y] and (X//12 + Y//13)%5 < 2:
+                elif not ip[X,Y] and not wet_bank[X,Y] and bank_bend > .32:
                     base = bank_colors[material]
                 gp[x,y] = base
             else:
@@ -118,8 +124,13 @@ if '--sprites-only' not in sys.argv:
 
     # Paint a lava cut and the worn road network, then lay timber over every ford.
     lava = [tuple(p) for p in world['lava']]
-    for width,color in ((35,'#382b33'),(22,'#74463e'),(12,'#9b533e'),(5,'#c27850')):
-        d.line(lava, width=width, fill=color, joint='curve')
+    lava_run = [(x,y) for x,y,_ in curve(lava)]
+    d.line(lava_run,width=17,fill='#493d3a',joint='curve')
+    d.line(lava_run,width=8,fill='#644841',joint='curve')
+    d.line(lava_run,width=3,fill='#925945',joint='curve')
+    for i,(x,y) in enumerate(lava_run):
+        if i%19 in (3,4,5):
+            d.point((x,y),fill='#b17b56')
     road_mask = Image.new('L',(W,H))
     md = ImageDraw.Draw(road_mask)
     routes = world['roads'] + [path for group in settlements for path in group['paths']]
@@ -132,6 +143,9 @@ if '--sprites-only' not in sys.argv:
                 biome = dp[x//2,y//2]
                 shoulder = '#a49e95' if biome == 1 else '#89613f' if biome == 0 else '#93816c'
                 d.ellipse((x-radius,y-radius,x+radius,y+radius),fill=shoulder)
+                if j%7==3 and ip[x,y]:
+                    d.point((x-radius,y+1),fill=colors[biome][0])
+                    d.point((x+radius,y-1),fill=colors[biome][0])
         for j,(x,y) in enumerate(points):
             radius = (2 if i < len(world['roads']) else 1) + int(sin(j*.21)>.3)
             if lp[x,y]:
@@ -201,18 +215,26 @@ if '--sprites-only' not in sys.argv:
         cell = (x//15,y//13)
         if staged or cell in occupied or z > 79 or terrace[y//2,x//2] > .24:
             continue
-        if n in (0,1,4,5,8,9) and density > .45:
+        if n in (0,1,2,4,5,7,8,9) and density > (.92 if n in (2,7) else .45):
             occupied.add(cell)
             snow = n == 1 and (z > 20 or y < 350)
             kind = 'snow-pine' if snow else 'pine' if n in (1,4,9) or rng.random() < .31 else 'broadleaf'
             art = trees[kind,rng.choice((18,22,26))]
             ground.paste(art,(x-art.width//2,y-art.height+2),art)
-        elif z > 38 and rng.random() < .18:
+        elif n == 3 and density > 1.18 and (x*29+y*17)%9 < 2:
+            occupied.add(cell)
+            d.line((x,y,x+2,y-8),fill='#4c443c',width=2)
+            d.line((x+1,y-4,x-2,y-6),fill='#62554a')
+            d.line((x+2,y-6,x+4,y-8),fill='#62554a')
+        elif z > 28 and rng.random() < .24:
             c = colors[n][2]
             d.polygon([(x-4,y),(x-2,y-3),(x+3,y-3),(x+5,y),(x+1,y+2)],fill=shade(c,-26))
             d.line((x-2,y-2,x+2,y-2),fill=shade(c,8))
-        elif n in (0,5,8) and rng.random() < .18:
-            d.line((x-2,y,x+2,y-1),fill=shade(colors[n][0],-16))
+        elif n in (0,2,4,5,8,9) and rng.random() < .24:
+            leaf=shade(colors[n][0],-19)
+            d.line((x-3,y-1,x-1,y,x+3,y-2),fill=leaf,width=2)
+            d.point((x+1,y-2),fill=('#b2a581' if n != 2 else '#a59aab'))
+
 
     # Orchard at the west gate, windbreak above Frosthaven, and garden
     # beds between the Oakhaven paths. Keep the footprints off the roads.
@@ -250,12 +272,19 @@ if '--sprites-only' not in sys.argv:
         for dx,dy,height in ((-14,-21,23),(-3,-34,27),(10,-24,24),(-1,-18,21)):
             crown=tree('broadleaf').crop((0,0,18,17)).resize((height,height),Image.Resampling.NEAREST)
             ground.paste(crown,(ox+dx-crown.width//2,oy+dy-crown.height//2),crown)
-    for x,y in ((459,718),(524,696)):
-        for dy in (0,4,8):
-            for dx in range(0,16,2):
+    # Small irregular gardens along settlement approaches. Their furrows,
+    # broken edges and vegetation stay on dry terrain outside the road mask.
+    gardens=((453,718),(519,698),(952,879),(974,904),(2189,496),(2341,542),
+             (2618,1435),(2676,1466),(1916,1500),(1984,1513))
+    for x,y in gardens:
+        for dy in range(0,12,2):
+            for dx in range(0,21,2):
                 px,py=x+dx,y+dy
-                if ip[px,py] and not road_mask.getpixel((px,py)):
-                    d.rectangle((px,py,px+1,py+1),fill='#8b744b' if dx%4 else '#b3a060')
+                if (dy in (0,10) and dx in (0,2,18,20)) or not ip[px,py] or road_mask.getpixel((px,py)):
+                    continue
+                d.rectangle((px,py,px+1,py+1),fill=('#886e51' if dy%4 else '#a59265'))
+                if dy%4==0 and dx%4==2:
+                    d.point((px,py),fill='#696f43')
 
     # Slate terraces and eroded masonry on the paths around Shattered Gate.
     court = Random(1079366)
@@ -297,17 +326,23 @@ if '--sprites-only' not in sys.argv:
 
     # Illustrate the authored geographic formations, using their ground
     # contact as the anchor. Placement uses coast masks rather than paint.
+    classic = Image.open(out/'rebuild/overworld.webp').convert('RGBA')
     formations = []
-    for texture,points in (('overworld.webp','classicTerrainComposition.json'),
-                           ('relief.webp','terrainComposition.json')):
-        sheet = Image.open(out/'rebuild'/texture).convert('RGBA')
-        formations.extend((sheet,*feature) for feature in json.loads((root/'src/world'/points).read_text()))
-    for sheet,cell,x,y,width in sorted(formations,key=lambda item:item[3]):
-        if not ip[x,y]:
-            continue
+    for cell,x,y,width in json.loads((root/'src/world/classicTerrainComposition.json').read_text()):
         sx,sy = cell%4*96,cell//4*96
-        feature = sheet.crop((sx,sy,sx+96,sy+96)).resize((width,width),Image.Resampling.NEAREST)
-        ground.paste(feature,(x-width//2,y-round(width*79/96)),feature)
+        formations.append((x,y,width,.82,classic.crop((sx,sy,sx+96,sy+96))))
+    natural = [landscape_art(variant) for variant in range(3)]
+    for cell,x,y,width in json.loads((root/'src/world/terrainComposition.json').read_text()):
+        formations.append((x,y,width,.93,natural[(x//13+y//11)%3][cell]))
+    for x,y,width,anchor,source in sorted(formations,key=lambda item:item[1]):
+        if not ip[x,y] or road_mask.getpixel((x,y)):
+            continue
+        height = round(width*source.height/source.width)
+        feature = source.resize((width,height),Image.Resampling.NEAREST)
+        left,top = x-width//2,y-round(height*anchor)
+        bounds = (left,top,left+width,top+height)
+        # Keep dry features on land and let the existing paths show through.
+        ground.paste(feature,(left,top),ImageChops.multiply(feature.getchannel('A'),land.crop(bounds)))
 
     for y in range(0,H,CHUNK):
         for x in range(0,W,CHUNK):
@@ -367,6 +402,8 @@ if '--sprites-only' not in sys.argv:
         fog_fallback[biomes[n]['id']] = rows
     (root/'src/world/fogFallback.json').write_text(json.dumps(fog_fallback,separators=(',',':'))+'\n')
     (root/'src/world/fogBounds.json').write_text(json.dumps(fog_bounds,indent=2)+'\n')
+
+write_landmarks(out/'rebuild/refined.webp')
 
 # Sprite strip. All landmarks use a 48 px cell and one consistent oblique shadow.
 sprites = ('camp','village','crypt','keep','observatory','citadel','warden','merchant','mage','smith','fisher','quest','bridge','shrine','wreck','portal','arena','beacon','peddler','harbormaster','ice-merchant','stargazer','mender','archivist','reef-harbor','coral-temple','reef-arena','bell-tower','cloister','cathedral','oasis-bazaar','sand-vault','sun-temple','tree-market','terrace','root-sanctum','sky-dock','orrery','zenith','sloop','junk','caravan','herbalist','templar','pirate','astronomer','valley-cottage','winter-lodge','winter-harbor','forge-hall')

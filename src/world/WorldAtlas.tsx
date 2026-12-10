@@ -168,7 +168,7 @@ export default function WorldAtlas(props: Props) {
             style={placeCell ? {
               backgroundImage: `url(${detail ? refinedAtlas : rebuiltAtlas})`,
               backgroundPosition: `-${placeCell.x/2}px -${placeCell.y/2}px`,
-              backgroundSize: '192px 144px',
+              backgroundSize: detail ? '192px 192px' : '192px 144px',
             } : { backgroundImage: `url(${landmarks})`, backgroundPositionX: `-${SPRITES.indexOf(place.sprite)*48}px` }} />}
           <div className="min-w-0 flex-1">
             {place && <p className="atlas-eyebrow">{local(kindNames[place.kind],de)}{save.world.atlas?.discoveredSites?.includes(place.id) ? (de ? ' · Entdeckt' : ' · Discovered') : ''}</p>}

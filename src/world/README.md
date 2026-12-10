@@ -55,3 +55,9 @@ The full art replacement is pending. Other districts retain their previous terra
 `artRefinement.ts` selects the targeted 12-cell atlas for the map and its place sheet. It maps quest signs to objects, camps to tent variants, and the specified areas to revised art. The existing castle atlas is reused untouched. The stone and iron citadels and ordinary/winter tents deliberately share variants. Glasswater adds a quay at the existing lake with the waterfront buildings in its own art. The scene atlas and opening textures are prepared during Camp, and the first visible Continue Journey frame holds for 180 ms before the camera zoom.
 
 The two original ImageGen-assisted sheets were packed by `scripts/pack_overworld_art.py`. The current pass uses existing river and lake geometry. It does not author a separate terrain feature for every path segment. Mobile Chromium checks exercise existing gameplay interactions. Physical iOS validation remains open.
+
+## Natural pixel correction
+
+`natural_pixel_art.py` draws native-resolution skyline, grove and masonry silhouettes with small material ramps. The terrain bake uses that art in place of the previous generated region sprites, clips decoration to dry land, and preserves clearance around mapped paths. Lava has a narrow ash channel and occasional ember pixels. River edges select short bank segments from the existing water mask, with additional dry-bank reeds, scrub and small cultivated plots along settlement approaches. Existing geography and progression coordinates remain the source of truth.
+
+Eclipse Throne uses a dark stone gatehouse, Eternity Apex uses an old lookout tower, and Moss Catacombs uses a compact mossy entrance. They are packed into the existing detail atlas. The other cells and castle atlas are retained.
