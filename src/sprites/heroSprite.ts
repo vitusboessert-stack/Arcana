@@ -7,6 +7,13 @@ import {
 } from '../types/arcana';
 import { PixelGrid, SPRITE_INK, mixHex, shadeHex } from './PixelGrid';
 
+export interface CharacterOutfitLayers {
+  back?: (grid: PixelGrid) => void;
+  clothing?: (grid: PixelGrid) => void;
+  head?: (grid: PixelGrid) => void;
+  held?: (grid: PixelGrid) => void;
+}
+
 export interface HeroRenderOptions {
   avatar: Partial<AvatarConfig>;
   className: ClassName;
@@ -21,6 +28,7 @@ export interface HeroRenderOptions {
   hideHalo?: boolean;
   seated?: boolean;
   eyesClosed?: boolean;
+  outfitLayers?: CharacterOutfitLayers;
 }
 
 export interface HeroSpriteLayers {
@@ -774,6 +782,8 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
 
   const enclosedClassHead = opts.showClassPreview && (opts.className === 'Knight' || opts.className === 'Rogue');
 
+  opts.outfitLayers?.back?.(g);
+
   // 2. Back hair layer
   if (headId !== 'silkhood' && !enclosedClassHead) {
     drawBackHair(g, d.hair, hairBase, hairDark, hairLight);
@@ -968,6 +978,8 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
     g.set(21, 36, '#fda4af');
     g.box(21, 38, 2, 2, '#22c55e');
   }
+
+  opts.outfitLayers?.clothing?.(g);
 
   // 6. Neck & Sculpted Terraria Head
   g.box(22, 32, 6, 2, skinShadow);
@@ -1200,6 +1212,8 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
     g.box(20, 5, 9, 1, '#fef9c3');
   }
 
+  opts.outfitLayers?.head?.(g);
+
   // 10. Eyewear
   if (opts.showClassPreview && opts.className === 'Knight') {
     // The closed visor conceals eyewear.
@@ -1359,6 +1373,8 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
     wispGrid.set(12, 31, '#c084fc');
     wispGrid.set(37, 30, '#38e8ff');
   }
+
+  opts.outfitLayers?.held?.(g);
 
   if (opts.seated) {
     // Fold the legs forward over the seat while retaining the equipped leg and boot pixels.

@@ -23,7 +23,7 @@ export const FRONTIER_SITES = {
     npc('pilot-runa',[2220,455],'harbormaster','Runa',['Riffpilotin','Reef pilot'],
       ['Ich fahre nach Gehör. Wenn die Brandung schweigt, ist die Rinne frei.','I sail by ear. When the breakers fall quiet, the channel is clear.'],
       [['Den nächsten Schritt eines Vorhabens festlegen','Decide the next step of a project'],'Discipline']),
-    npc('captain-tess',[2117,545],'pirate','Tess',['Freibeuterin','Privateer'],
+    npc('captain-tess',[2119,545],'pirate','Tess',['Freibeuterin','Privateer'],
       ['Einen Namen hat mein Schiff erst wieder, wenn die Mannschaft zurück ist.','My ship will have a name again when its crew returns.'],
       [['Bei einer Person nachfragen, von der du länger nichts gehört hast','Check in on someone you have not heard from lately'],'Mindfulness']),
     npc('tidekeeper-imo',[2317,483],'fisher','Imo',['Gezeitenhüter','Tide keeper'],

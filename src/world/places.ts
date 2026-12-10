@@ -1,11 +1,9 @@
 import { CAMP_QUESTS } from '../engine/adventure';
 import { WORLD_MAPS, WORLD_REGIONS, STORY_ARCS, type WorldMapId, type WorldRegionDef, type LifeDomain, type RealmSection } from '../types/arcana';
 import { FRONTIER_SITES, FRONTIER_LANDMARKS } from './frontierSites';
-import profiles from './npcProfiles.json';
 import geography from './geography.json';
 
 export const WORLD = geography;
-export const NPC_PROFILES = Object.keys(profiles);
 export type Point = readonly [number, number];
 export type LocalText = readonly [string, string];
 export const local = (value: LocalText, de: boolean) => value[de ? 0 : 1];
@@ -54,8 +52,8 @@ const fieldSites: Record<WorldMapId, FieldSites> = {
   'map-2': {
     base: 'frosthaven-port', entries: [
       ['saltwatch', [648, 459], 'camp', { name: ['Salzwacht', 'Saltwatch Camp'], text: ['Ein zäher Wind bläst gegen das Zelt am Anleger.', 'A stiff wind pulls at the tent by the landing.'], sprite: 'camp' }],
-      ['harbor-halda', [697, 381], 'npc', { name: ['Hafenmeisterin Halda', 'Harbormaster Halda'], text: ['Das Leuchtfeuer ist aus. Unser letztes Schiff hätte längst zurück sein müssen.', 'The beacon is out. Our last ship should have come home hours ago.'], sprite: 'harbormaster' }],
-      ['icecart-jorren', [582, 393], 'npc', { name: ['Jorren vom Eiskarren', 'Jorren of the Ice Cart'], text: ['Nimm trockene Vorräte mit, wenn du über den Eispass gehst.', 'Take dry supplies if you are heading over the ice pass.'], sprite: 'ice-merchant', destination: 'Market' }],
+      ['harbor-halda', [697, 369], 'npc', { name: ['Hafenmeisterin Halda', 'Harbormaster Halda'], text: ['Das Leuchtfeuer ist aus. Unser letztes Schiff hätte längst zurück sein müssen.', 'The beacon is out. Our last ship should have come home hours ago.'], sprite: 'harbormaster' }],
+      ['icecart-jorren', [582, 405], 'npc', { name: ['Jorren vom Eiskarren', 'Jorren of the Ice Cart'], text: ['Nimm trockene Vorräte mit, wenn du über den Eispass gehst.', 'Take dry supplies if you are heading over the ice pass.'], sprite: 'ice-merchant', destination: 'Market' }],
       ['salt-chart', [672, 322], 'side', { name: ['Karten aus Salz', 'Saltwater Charts'], text: ['Zeichne deinen nächsten Arbeitsschritt so genau auf wie einen sicheren Kurs.', 'Write your next step as clearly as a safe heading through the ice.'], sprite: 'quest', task: { title: ['Die nächsten drei Schritte eines Projekts notieren', 'Write down the next three steps of a project'], domain: 'Knowledge' } }],
       ['white-signal', [733, 454], 'side', { name: ['Das weiße Signal', 'The White Signal'], text: ['Halda zählt auf einen einzelnen, verlässlichen Handgriff.', 'Halda is counting on one small, reliable action.'], sprite: 'quest', task: { title: ['Einen Arbeitsplatz für morgen vorbereiten', 'Prepare a workspace for tomorrow'], domain: 'Discipline' } }],
       ['icebound-keel', [817, 359], 'landmark', { name: ['Eisgekieltes Wrack', 'Icebound Wreck'], text: ['Ein hölzerner Kiel ragt aus der zugefrorenen Bucht.', 'A timber keel breaks through the frozen inlet.'], sprite: 'wreck' }],

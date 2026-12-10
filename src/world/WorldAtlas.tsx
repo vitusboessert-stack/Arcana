@@ -2,7 +2,7 @@ import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { getActiveStoryArc, getCurrentBossMaxHp, getBossMechanicInfo, getRegionMastery, getRegionTrialThreshold, getHeroExplorationPower, isMapUnlocked, isRegionUnlocked, canScoutRegionToday, getHeroMaxStreak, getHeroStatSum, getMaxDomainLevel, type RegionEncounterResult } from '../engine/game';
 import { CAMP_QUESTS, readAdventure, type CampStatue } from '../engine/adventure';
 import { WORLD_MAPS, type HeroSave, type RealmSection, type WorldCameraState, type WorldMapId } from '../types/arcana';
-import { buildHeroSpriteLayers } from '../sprites/heroSprite';
+import { mapHeroImage } from './characters';
 import { BossSprite } from '../components/PixelSprite';
 import { displayBossName } from '../components/RaidBossCard';
 import { CampAdventure } from '../components/AdventureViews';
@@ -57,11 +57,6 @@ function Control({ icon, label, onClick }: { icon: keyof typeof controlPaths; la
   </button>;
 }
 
-const heroImage = (save: HeroSave) => {
-  const sprite = buildHeroSpriteLayers({ avatar: save.avatar, className: save.className, equipped: save.equipped, costume: save.costume, costumeMode: save.costumeMode, includeBackground: false, hideHalo: true });
-  return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="64" viewBox="0 0 48 64" shape-rendering="crispEdges">${sprite.charRects}</svg>`)}`;
-};
-
 export default function WorldAtlas(props: Props) {
   const { save, onBack, onSaveCamera, onDiscover } = props;
   const de = save.language === 'de';
@@ -70,7 +65,7 @@ export default function WorldAtlas(props: Props) {
   const [level, setLevel] = useState<'world' | 'region' | 'explore'>('region');
   const sheet = useRef<HTMLDialogElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const hero = useMemo(() => heroImage(save), [save.avatar, save.className, save.equipped, save.costume, save.costumeMode]);
+  const hero = useMemo(() => mapHeroImage(save), [save.avatar, save.className, save.equipped, save.costume, save.costumeMode]);
   const locked = useMemo(() => new Set<string>(WORLD_MAPS.filter(({ id }) => !isMapUnlocked(save,id)).map(({ id }) => id)), [save]);
   const places = useMemo(() => PLACES.filter((place) => canSeePlace(save,place)), [save]);
   const placeIndex = useMemo(() => indexPlaces(places),[places]);

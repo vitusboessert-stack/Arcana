@@ -1,182 +1,392 @@
 {
   "warden-lysa": {
-    "base": "warden",
-    "cut": "mantle",
+    "role": "guard",
     "color": "#93785d",
-    "token": 0
+    "avatar": {
+      "skin": 4,
+      "hair": 3,
+      "hairColor": 0,
+      "eyes": 0,
+      "eyeColor": 2,
+      "top": 4,
+      "pants": 3
+    }
   },
   "fenwick": {
-    "base": "peddler",
-    "cut": "cap",
+    "role": "merchant",
     "color": "#93675f",
-    "token": 1
+    "avatar": {
+      "skin": 1,
+      "hair": 2,
+      "hairColor": 2,
+      "eyes": 1,
+      "eyeColor": 3,
+      "top": 9,
+      "pants": 0
+    }
   },
   "harbor-halda": {
-    "base": "harbormaster",
-    "cut": "hood",
+    "role": "coastal",
     "color": "#9a737d",
-    "token": 2
+    "avatar": {
+      "skin": 1,
+      "hair": 7,
+      "hairColor": 3,
+      "eyes": 2,
+      "eyeColor": 1,
+      "top": 2,
+      "pants": 2
+    }
   },
   "icecart-jorren": {
-    "base": "ice-merchant",
-    "cut": "pack",
+    "role": "merchant",
     "color": "#697d6a",
-    "token": 3
+    "avatar": {
+      "skin": 0,
+      "hair": 1,
+      "hairColor": 6,
+      "eyes": 0,
+      "eyeColor": 0,
+      "top": 6,
+      "pants": 5
+    }
   },
   "magister-vey": {
-    "base": "mage",
-    "cut": "braid",
-    "color": "#687e9d",
-    "token": 4
+    "role": "mage",
+    "color": "#664c7d",
+    "avatar": {
+      "skin": 0,
+      "hair": 4,
+      "hairColor": 3,
+      "eyes": 2,
+      "eyeColor": 4,
+      "top": 3,
+      "pants": 5
+    }
   },
   "stellarch": {
-    "base": "stargazer",
-    "cut": "satchel",
-    "color": "#598784",
-    "token": 0
+    "role": "astronomer",
+    "color": "#394c72",
+    "avatar": {
+      "skin": 2,
+      "hair": 5,
+      "hairColor": 0,
+      "eyes": 1,
+      "eyeColor": 4,
+      "top": 11,
+      "pants": 2
+    }
   },
   "smith-ada": {
-    "base": "smith",
-    "cut": "collar",
+    "role": "smith",
     "color": "#82698e",
-    "token": 1
+    "avatar": {
+      "skin": 2,
+      "hair": 6,
+      "hairColor": 8,
+      "eyes": 2,
+      "eyeColor": 3,
+      "top": 6,
+      "pants": 0
+    }
   },
   "slag-mender": {
-    "base": "mender",
-    "cut": "shawl",
+    "role": "smith",
     "color": "#a48b65",
-    "token": 2
+    "avatar": {
+      "skin": 1,
+      "hair": 4,
+      "hairColor": 5,
+      "eyes": 2,
+      "eyeColor": 0,
+      "top": 11,
+      "pants": 3
+    }
   },
   "fisher-mira": {
-    "base": "fisher",
-    "cut": "mantle",
+    "role": "coastal",
     "color": "#697d6a",
-    "token": 3
+    "avatar": {
+      "skin": 3,
+      "hair": 1,
+      "hairColor": 4,
+      "eyes": 1,
+      "eyeColor": 1,
+      "top": 0,
+      "pants": 3
+    }
   },
   "archive-tender": {
-    "base": "archivist",
-    "cut": "cap",
+    "role": "scribe",
     "color": "#687e9d",
-    "token": 4
+    "avatar": {
+      "skin": 7,
+      "hair": 3,
+      "hairColor": 3,
+      "eyes": 0,
+      "eyeColor": 2,
+      "top": 2,
+      "pants": 3
+    }
   },
   "pilot-runa": {
-    "base": "harbormaster",
-    "cut": "hood",
+    "role": "coastal",
     "color": "#598784",
-    "token": 0
+    "avatar": {
+      "skin": 3,
+      "hair": 2,
+      "hairColor": 4,
+      "eyes": 0,
+      "eyeColor": 1,
+      "top": 6,
+      "pants": 5
+    }
   },
   "captain-tess": {
-    "base": "pirate",
-    "cut": "pack",
+    "role": "coastal",
     "color": "#82698e",
-    "token": 1
+    "avatar": {
+      "skin": 2,
+      "hair": 1,
+      "hairColor": 6,
+      "eyes": 1,
+      "eyeColor": 0,
+      "top": 2,
+      "pants": 2
+    }
   },
   "tidekeeper-imo": {
-    "base": "fisher",
-    "cut": "braid",
+    "role": "coastal",
     "color": "#a48b65",
-    "token": 2
+    "avatar": {
+      "skin": 6,
+      "hair": 2,
+      "hairColor": 6,
+      "eyes": 0,
+      "eyeColor": 0,
+      "top": 5,
+      "pants": 2
+    }
   },
   "nacre-scribe-linn": {
-    "base": "archivist",
-    "cut": "satchel",
+    "role": "scribe",
     "color": "#93785d",
-    "token": 3
+    "avatar": {
+      "skin": 6,
+      "hair": 5,
+      "hairColor": 6,
+      "eyes": 2,
+      "eyeColor": 2,
+      "top": 2,
+      "pants": 4
+    }
   },
   "bell-keeper-sable": {
-    "base": "templar",
-    "cut": "collar",
+    "role": "guard",
     "color": "#93675f",
-    "token": 4
+    "avatar": {
+      "skin": 4,
+      "hair": 3,
+      "hairColor": 1,
+      "eyes": 2,
+      "eyeColor": 3,
+      "top": 4,
+      "pants": 2
+    }
   },
   "widow-nim": {
-    "base": "mender",
-    "cut": "shawl",
+    "role": "smith",
     "color": "#9a737d",
-    "token": 0
+    "avatar": {
+      "skin": 7,
+      "hair": 7,
+      "hairColor": 7,
+      "eyes": 2,
+      "eyeColor": 5,
+      "top": 10,
+      "pants": 2
+    }
   },
   "scribe-orlo": {
-    "base": "archivist",
-    "cut": "mantle",
+    "role": "scribe",
     "color": "#82698e",
-    "token": 1
+    "avatar": {
+      "skin": 1,
+      "hair": 0,
+      "hairColor": 3,
+      "eyes": 1,
+      "eyeColor": 0,
+      "top": 10,
+      "pants": 4
+    }
   },
   "quiet-mara": {
-    "base": "mage",
-    "cut": "cap",
+    "role": "mage",
     "color": "#a48b65",
-    "token": 2
+    "avatar": {
+      "skin": 4,
+      "hair": 3,
+      "hairColor": 3,
+      "eyes": 2,
+      "eyeColor": 5,
+      "top": 4,
+      "pants": 1
+    }
   },
   "luma-caravan": {
-    "base": "caravan",
-    "cut": "hood",
+    "role": "merchant",
     "color": "#93785d",
-    "token": 3
+    "avatar": {
+      "skin": 6,
+      "hair": 0,
+      "hairColor": 6,
+      "eyes": 2,
+      "eyeColor": 2,
+      "top": 0,
+      "pants": 4
+    }
   },
   "waterwarden-ess": {
-    "base": "herbalist",
-    "cut": "pack",
+    "role": "herbalist",
     "color": "#93675f",
-    "token": 4
+    "avatar": {
+      "skin": 4,
+      "hair": 3,
+      "hairColor": 6,
+      "eyes": 1,
+      "eyeColor": 4,
+      "top": 5,
+      "pants": 3
+    }
   },
   "tablet-keeper-dao": {
-    "base": "archivist",
-    "cut": "braid",
+    "role": "scribe",
     "color": "#9a737d",
-    "token": 0
+    "avatar": {
+      "skin": 6,
+      "hair": 7,
+      "hairColor": 9,
+      "eyes": 2,
+      "eyeColor": 5,
+      "top": 2,
+      "pants": 0
+    }
   },
   "sunward-sira": {
-    "base": "templar",
-    "cut": "satchel",
+    "role": "guard",
     "color": "#697d6a",
-    "token": 1
+    "avatar": {
+      "skin": 2,
+      "hair": 6,
+      "hairColor": 7,
+      "eyes": 0,
+      "eyeColor": 0,
+      "top": 1,
+      "pants": 0
+    }
   },
   "canopy-eira": {
-    "base": "herbalist",
-    "cut": "collar",
+    "role": "herbalist",
     "color": "#687e9d",
-    "token": 2
+    "avatar": {
+      "skin": 0,
+      "hair": 1,
+      "hairColor": 5,
+      "eyes": 2,
+      "eyeColor": 5,
+      "top": 10,
+      "pants": 1
+    }
   },
   "hunter-oren": {
-    "base": "warden",
-    "cut": "shawl",
+    "role": "guard",
     "color": "#598784",
-    "token": 3
+    "avatar": {
+      "skin": 1,
+      "hair": 7,
+      "hairColor": 1,
+      "eyes": 0,
+      "eyeColor": 5,
+      "top": 3,
+      "pants": 4
+    }
   },
   "waterwright-pala": {
-    "base": "mender",
-    "cut": "mantle",
+    "role": "smith",
     "color": "#93675f",
-    "token": 4
+    "avatar": {
+      "skin": 7,
+      "hair": 7,
+      "hairColor": 3,
+      "eyes": 1,
+      "eyeColor": 4,
+      "top": 9,
+      "pants": 5
+    }
   },
   "root-keeper-ila": {
-    "base": "stargazer",
-    "cut": "cap",
+    "role": "herbalist",
     "color": "#9a737d",
-    "token": 0
+    "avatar": {
+      "skin": 6,
+      "hair": 0,
+      "hairColor": 6,
+      "eyes": 0,
+      "eyeColor": 4,
+      "top": 9,
+      "pants": 3
+    }
   },
   "glass-runner-eli": {
-    "base": "stargazer",
-    "cut": "hood",
+    "role": "astronomer",
     "color": "#697d6a",
-    "token": 1
+    "avatar": {
+      "skin": 6,
+      "hair": 7,
+      "hairColor": 3,
+      "eyes": 1,
+      "eyeColor": 4,
+      "top": 4,
+      "pants": 2
+    }
   },
   "sky-pilot-adae": {
-    "base": "harbormaster",
-    "cut": "pack",
+    "role": "coastal",
     "color": "#687e9d",
-    "token": 2
+    "avatar": {
+      "skin": 0,
+      "hair": 2,
+      "hairColor": 8,
+      "eyes": 2,
+      "eyeColor": 1,
+      "top": 10,
+      "pants": 1
+    }
   },
   "orrery-veyra": {
-    "base": "astronomer",
-    "cut": "braid",
+    "role": "astronomer",
     "color": "#598784",
-    "token": 3
+    "avatar": {
+      "skin": 1,
+      "hair": 2,
+      "hairColor": 4,
+      "eyes": 0,
+      "eyeColor": 3,
+      "top": 6,
+      "pants": 5
+    }
   },
   "caelum-warden": {
-    "base": "templar",
-    "cut": "satchel",
+    "role": "guard",
     "color": "#82698e",
-    "token": 4
+    "avatar": {
+      "skin": 5,
+      "hair": 1,
+      "hairColor": 0,
+      "eyes": 0,
+      "eyeColor": 1,
+      "top": 6,
+      "pants": 1
+    }
   }
 }

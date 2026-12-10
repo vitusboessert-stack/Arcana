@@ -1,10 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { ArcanaDialogue } from '../components/ArcanaDialogue';
 import type { DialogueSpan } from '../components/MerlinDialogue';
-import premiumPortraits from '../assets/world/art/portraits.webp';
-import { art, characterArt } from './artLibrary';
-import portraitAtlas from '../assets/world/npc-portraits.png';
-import { NPC_PROFILES } from './places';
+import { npcImages } from './characters';
 import { local, type LocalText, type Place } from './places';
 import type { ContractStatus } from './progress';
 
@@ -40,20 +37,10 @@ export function NPCDialogue({ place, de, status, chapterCleared, commissionRoute
   const role = place.detail?.role ?? (place.id === 'stellarch' ? ['Astronomin','Astronomer'] as const
     : place.id === 'magister-vey' ? ['Hüter der Sternenuhr','Keeper of the star clock'] as const
     : undefined);
-  const portrait = NPC_PROFILES.indexOf(place.id);
-  const premium = characterArt(place.id);
-  const portraitStyle = premium === undefined ? {
-    backgroundImage: `url(${portraitAtlas})`,
-    backgroundPositionX: `-${portrait*48}px`,
-    backgroundSize: `${NPC_PROFILES.length*48}px 48px`,
-  } : {
-    backgroundImage: `url(${premiumPortraits})`,
-    backgroundPosition: `-${(premium % art.characters.columns)*48}px -${Math.floor(premium/art.characters.columns)*48}px`,
-    backgroundSize: `${art.characters.columns*48}px 96px`,
-  };
+  const portrait = npcImages(place.id)?.portrait;
   return <ArcanaDialogue key={current + ':' + (status ?? '')} name={local(place.name,de)} role={role && local(role,de)}
     leave={de ? 'Verabschieden' : 'Farewell'} onLeave={onLeave} spans={pages[current]}
-    portrait={portrait >= 0 && <span className="atlas-npc-portrait" aria-hidden="true" style={portraitStyle} />}
+    portrait={portrait && <img className="atlas-npc-portrait" alt="" src={portrait} />}
     actions={!last
       ? <button type="button" className="arcana-speech-primary" onClick={() => setPage(current+1)}>{de ? 'Weiter' : 'Continue'} →</button>
       : children ?? <button type="button" className="arcana-speech-primary" onClick={onLeave}>{de ? 'Verstanden' : 'Got it'} →</button>}

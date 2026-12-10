@@ -3,9 +3,10 @@ import { WORLD_MAPS } from '../types/arcana';
 import type { ContractStatus } from './progress';
 import { displayBossName } from '../components/RaidBossCard';
 import { mapDetail, toScreen, toWorld, type Camera, type Viewport } from './camera';
-import { WORLD, SPRITES, NPC_PROFILES, local, type Place, type Point, type Sprite } from './places';
+import { WORLD, SPRITES, local, type Place, type Point, type Sprite } from './places';
 
-import { art, characterArt, locationArt, scenes, type EnvironmentArt } from './artLibrary';
+import { npcImages } from './characters';
+import settlements from './settlements.json';
 import { layoutPlaces, overlaps, placeLabels, type PlaceIndex } from './layout';
 
 const assetUrls = import.meta.glob('../assets/world/**/*', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
@@ -62,13 +63,6 @@ export function createTextures(redraw: () => void): TextureCache {
 
 function sprite(ctx: CanvasRenderingContext2D, atlas: HTMLImageElement, id: Sprite, x: number, y: number, size: number, cell = 48) {
   ctx.drawImage(atlas, SPRITES.indexOf(id) * cell, 0, cell, cell, Math.round(x-size/2), Math.round(y-size*.77), Math.round(size), Math.round(size));
-}
-
-function paintCell(ctx: CanvasRenderingContext2D, image: HTMLImageElement, index: number,
-  sheet: Pick<typeof art.environment,'cell' | 'columns' | 'anchor'>, x: number, y: number, size: number) {
-  const { cell, columns, anchor } = sheet;
-  ctx.drawImage(image, (index % columns) * cell, Math.floor(index / columns) * cell, cell, cell,
-    Math.round(x - size * anchor[0]), Math.round(y - size * anchor[1]), Math.round(size), Math.round(size));
 }
 
 const visible = (x: number, y: number, view: Viewport, padding: number) =>
@@ -146,10 +140,6 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
   }
 
   const atlas = textures.get('landmarks.png');
-  const people = zoom >= .45 ? textures.get('npc-world.png') : undefined;
-  const environment = zoom >= .48 ? textures.get(art.environment.file) : undefined;
-  const propsAtlas = zoom >= .48 ? textures.get(art.environment.detailFile) : undefined;
-  const characters = zoom >= .45 ? textures.get(art.characters.file) : undefined;
   const closeAtlas = zoom > 1.35 ? textures.get('landmarks-close.png') : undefined;
   const closeMix = Math.min(1,Math.max(0,(zoom-1.35)/.48));
   if (atlas && zoom >= .45) for (const [i, route] of WORLD.seaRoutes.entries()) {
@@ -160,18 +150,16 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
     const [ax,ay] = route[index], [bx,by] = route[index+1];
     const blend = step-index;
     const [x,y] = toScreen(camera,view,[ax+(bx-ax)*blend,ay+(by-ay)*blend]);
-    if (visible(x,y,view,40)) {
-      if (propsAtlas && zoom >= 1.35 && i % 2 === 0) paintEnvironment('brig',x,y,Math.max(22,43*zoom));
-      else sprite(ctx,closeAtlas ?? atlas,i%2 ? 'junk' : 'sloop',x,y,Math.max(22,39*zoom),closeAtlas ? 96 : 48);
-    }
+    if (visible(x,y,view,40)) sprite(ctx,closeAtlas ?? atlas,i%2 ? 'junk' : 'sloop',x,y,Math.max(22,39*zoom),closeAtlas ? 96 : 48);
   }
-  if (zoom >= 1.3) for (const [fx,fy] of WORLD.falls) {
-    const [x,y]=toScreen(camera,view,[fx,fy]);
-    if (!visible(x,y,view,24)) continue;
-    ctx.fillStyle='#cee1d3ab';
-    for (const dx of [-5,1,5]) {
-      const flow=((now/90+dx+16)%12)*zoom;
-      ctx.fillRect(Math.round(x+dx*zoom),Math.round(y-5*zoom+flow),Math.max(1,zoom),Math.max(2,2*zoom));
+  if (zoom >= 1.3 && !model.locked.has('map-3')) {
+    const [x,y] = toScreen(camera,view,[1127,498]);
+    if (visible(x,y,view,24)) {
+      ctx.fillStyle = '#bcded493';
+      for (let i=0;i<4;i++) {
+        const phase = ((now/210 + i*2)%7)*zoom;
+        ctx.fillRect(Math.round(x+(i*3-5)*zoom),Math.round(y+phase),Math.max(1,zoom),Math.max(1,zoom));
+      }
     }
   }
   const layout = layoutPlaces(model.places,camera,view,model.selected);
@@ -184,25 +172,14 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
     ctx.fillRect(Math.round(hx-3),Math.round(hy+3),6,2);
     if (hero) ctx.drawImage(hero,Math.round(hx-size*.375),Math.round(hy-size*.86),Math.round(size*.75),Math.round(size));
   }
-  function paintEnvironment(asset: EnvironmentArt, x: number, y: number, size: number) {
-    const index = art.environment.sprites[asset];
-    const sheet = index < 12 ? environment : propsAtlas;
-    if (sheet) paintCell(ctx,sheet,index % 12,art.environment,x,y,size);
-  }
-  function hasEnvironment(asset: EnvironmentArt) {
-    return art.environment.sprites[asset] < 12 ? environment : propsAtlas;
-  }
-  const props: { asset: EnvironmentArt; x: number; y: number; size: number; alpha: number }[] = [];
-  if (environment || propsAtlas) for (const scene of scenes) {
-    if (model.locked.has(scene.biome)) continue;
-    const [x,y] = toScreen(camera,view,scene.center);
-    if (!visible(x,y,view,scene.radius*zoom)) continue;
-    for (const [asset,px,py,width,close] of scene.props) {
-      const alpha = close ? closeMix : Math.min(1,Math.max(0,(zoom-.48)/.25));
-      if (!alpha) continue;
-      const [x,y] = toScreen(camera,view,[px,py]);
-      const size = width*zoom;
-      if (visible(x,y,view,size)) props.push({ asset,x,y,size,alpha });
+  const props: { asset: Sprite; x: number; y: number; size: number; alpha: number }[] = [];
+  if (atlas && zoom >= .55) for (const settlement of settlements) {
+    if (model.locked.has(settlement.map)) continue;
+    for (const site of settlement.sites) {
+      const [x,y] = toScreen(camera,view,[site.x,site.y]);
+      const size = site.width*zoom;
+      const alpha = site.close ? closeMix : Math.min(1,(zoom-.55)/.2);
+      if (alpha && visible(x,y,view,size)) props.push({ asset:site.sprite as Sprite,x,y,size,alpha });
     }
   }
   props.sort((a,b) => a.y-b.y);
@@ -213,23 +190,18 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
       const { asset,x,y,size,alpha } = props[propIndex++];
       if (!heroPainted && hy < y) { paintHero(); heroPainted = true; }
       ctx.globalAlpha = alpha;
-      paintEnvironment(asset,x,y,size);
+      if (atlas) sprite(ctx,closeAtlas ?? atlas,asset,x,y,size,closeAtlas ? 96 : 48);
       ctx.globalAlpha = 1;
     }
     if (!heroPainted && hy < depth) { paintHero(); heroPainted = true; }
   }
   if (atlas) for (const { place,x,y,size } of [...layout].sort((a,b)=>a.y-b.y)) {
     paintBefore(y);
-    const person = place.kind === 'npc' ? NPC_PROFILES.indexOf(place.id) : -1;
-    const character = person < 0 ? undefined : characterArt(place.id);
-    const prop = locationArt(place);
-    if (characters && character !== undefined) {
-      paintCell(ctx,characters,character,art.characters,x,y,size);
-    } else if (prop && hasEnvironment(prop)) {
-      paintEnvironment(prop,x,y,size*1.14);
-    } else if (people && person >= 0) {
-      ctx.drawImage(people,person*64,0,64,64,Math.round(x-size/2),Math.round(y-size*.77),Math.round(size),Math.round(size));
-    } else {
+    const url = place.kind === 'npc' ? npcImages(place.id)?.world : undefined;
+    const person = url ? textures.get(url) : undefined;
+    if (person) {
+      ctx.drawImage(person,Math.round(x-size*.375),Math.round(y-size*.86),Math.round(size*.75),Math.round(size));
+    } else if (!url) {
       sprite(ctx,atlas,place.sprite,x,y,size);
       if (closeAtlas) {
         ctx.globalAlpha = closeMix;

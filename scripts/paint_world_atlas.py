@@ -5,11 +5,14 @@ from math import hypot, sin, tau
 from random import Random
 from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFilter
 
-from shattered_gate_art import NPC_IDS, character, gate
+from shattered_gate_art import gate
+from world_relief import FALLS, relief, river_mask
+import numpy as np
 
 import sys
 root = Path(__file__).resolve().parents[1]
 world = json.loads((root / 'src/world/geography.json').read_text())
+settlements = json.loads((root / 'src/world/settlements.json').read_text())
 out = root / 'src/assets/world'
 out.mkdir(parents=True, exist_ok=True)
 W, H, CHUNK = (world[name] for name in ('width', 'height', 'chunk'))
@@ -52,27 +55,25 @@ if '--sprites-only' not in sys.argv:
     for lake in world['lakes']:
         ld.polygon(shore(lake, 5), fill=0)
 
-    rivers = Image.new('L', (W,H))
-    rd = ImageDraw.Draw(rivers)
-    for river in world['waterways']:
-        rd.line([tuple(p) for p in river], fill=255, width=23, joint='curve')
+    rivers = river_mask(world,(W,H))
     land = ImageChops.subtract(land, rivers)
-    coast = land.filter(ImageFilter.MaxFilter(19))
+    coast = land.filter(ImageFilter.MaxFilter(15))
     inner = land.filter(ImageFilter.MinFilter(13))
     lp, cp, ip = land.load(), coast.load(), inner.load()
 
-    texture_path = out/'art/terrain.webp'
-    terrain = Image.open(texture_path).convert('RGB').load() if texture_path.exists() else None
-    texture_cells = {0:(128,0), 1:(0,128), 2:(0,0), 3:(128,128)}
-
-    def ground_sample(x, y, biome, color, strength):
-        if terrain is None or biome not in texture_cells:
-            return color
-        col,row = texture_cells[biome]
-        tx,ty = x%256,y%256
-        # Mirrored addressing keeps both sides of each texture repeat continuous.
-        texel = terrain[col+min(tx,255-tx),row+min(ty,255-ty)]
-        return mix(color,texel,strength)
+    elevation, terrace = relief(world,land,rivers,settlements)
+    Image.fromarray(elevation.astype('uint8')).save(root/'src/world/elevation.png',optimize=True)
+    band = np.floor(elevation/23)
+    slope_y,slope_x = np.gradient(elevation)
+    # A south-facing ledge exposes its wall over the next five ground pixels.
+    # Gentle slopes keep continuous shading with no contour stripe.
+    wall = np.zeros_like(elevation)
+    for reach in range(1,5):
+        higher = np.roll(band,reach,axis=0)
+        wall = np.maximum(wall,(higher-band)*(1-reach*.12))
+    wall *= np.clip((-slope_y-.42)*1.45,0,1.2)
+    relief_light = np.clip(-2.6*slope_y-2.0*slope_x,-20,22)
+    wet_bank = rivers.filter(ImageFilter.MaxFilter(11)).load()
 
     # Soft biome transitions and small pixel clusters break up broad areas of ground.
     district = Image.new('L', (W//2,H//2))
@@ -92,15 +93,37 @@ if '--sprites-only' not in sys.argv:
             if lp[X,Y]:
                 transition = max(0, .45-(weights[1][0]-weights[0][0])/82000)
                 base = mix(colors[n][0], colors[weights[1][1]][0], transition)
+                z = elevation[y,x]
+                rock = min(.91,max(0,(z-25)/57))
+                if n == 1 and z > 65:
+                    stone = mix(colors[n][2],(205,214,208),min(.68,(z-65)/92))
+                else:
+                    stone = mix(colors[n][0],colors[n][2],.93)
+                base = mix(base,stone,rock)
+                edge = wall[y,x]
+                if z > 22 and edge > .29 and lp[X,min(H-1,Y+4)]:
+                    seam = -8 if (Y + int(4*sin(X/18)))%8 < 2 else 2
+                    seam += round(sin(X/7+sin(X/23)*2)*5)
+                    face = mix(stone,colors[n][1],.71)
+                    base = shade(mix(base,face,min(.94,edge*.86)),seam-15)
+                elif z > 35 and band[y,x] > band[min(y+1,H//2-1),x] and slope_y[y,x] < -.75:
+                    base = shade(base,11)
                 if not ip[X,Y]:
-                    base = mix(base, colors[n][3], .68)
-                blend = .48 if ip[X,Y] else .15
-                surface = mix(ground_sample(X,Y,n,base,blend),
-                              ground_sample(X,Y,weights[1][1],base,blend),transition)
-                gp[x,y] = shade(surface, round(local)*3+detail)
+                    if not wet_bank[X,Y] and z > 17 and not lp[X,min(H-1,Y+6)]:
+                        base = shade(mix(base,colors[n][1],.58),-8 + round(sin(X/4)*4))
+                    elif wet_bank[X,Y]:
+                        base = mix(base,(127,116,85),.19 if z < 40 else .07)
+                    elif z < 16:
+                        base = mix(base,colors[n][3],.24 + .11*sin(X/23+Y/39))
+                grain = 3 if sin(X/5+sin(Y/8))*sin(Y/6-X/16)>.42 else 0
+                gp[x,y] = shade(base,round(local)+detail+grain+relief_light[y,x])
             else:
                 water = op[x % ocean.width,y % ocean.height]
-                gp[x,y] = mix(water,(43,75,82),.58) if cp[X,Y] else water
+                if rivers.getpixel((X,Y)) and cp[X,Y]:
+                    ripple = 7 if sin(Y*.72+sin(X*.23))>.81 else 0
+                    gp[x,y] = shade(mix(water,(57,103,115),.61),ripple)
+                else:
+                    gp[x,y] = mix(water,(43,75,82),.46+.10*sin(X/29+Y/37)) if cp[X,Y] else water
 
     ground = ground.resize((W,H), Image.Resampling.NEAREST)
     d = ImageDraw.Draw(ground)
@@ -127,23 +150,39 @@ if '--sprites-only' not in sys.argv:
         d.line(lava, width=width, fill=color, joint='curve')
     road_mask = Image.new('L',(W,H))
     md = ImageDraw.Draw(road_mask)
-    for road in world['roads']:
+    routes = world['roads'] + [path for group in settlements for path in group['paths']]
+    for road in routes:
         points = [tuple(p) for p in road]
         d.line(points, width=12, fill='#423d37', joint='curve')
         d.line(points, width=7, fill='#84795e', joint='curve')
         d.line([(x,y-1) for x,y in points], width=2, fill='#a19775', joint='curve')
         md.line(points,width=25,fill=255,joint='curve')
+    # Build decks on the actual road/channel intersections. The dilation
+    # carries decks into the banks before the dirt approach takes over.
+    crossing = rivers.filter(ImageFilter.MaxFilter(9))
+    def bridge_layer(width, color):
+        layer = Image.new('L',(W,H))
+        pen = ImageDraw.Draw(layer)
+        for route in routes:
+            pen.line([tuple(p) for p in route],fill=255,width=width,joint='curve')
+        ground.paste(color,mask=ImageChops.multiply(layer,crossing))
+    bridge_layer(14,'#322b37')
+    bridge_layer(10,'#97816c')
+    bridge_layer(6,'#b39a79')
     bridge_mask = ImageChops.multiply(rivers,road_mask)
-    for x,y in world['bridges']:
-        if lp[x,y]:
-            d.rectangle((x-10,y-7,x+10,y+7),fill='#4c3933')
-            d.rectangle((x-9,y-5,x+9,y+4),fill='#98785b')
-    for y in range(0,H,2):
-        for x in range(0,W,2):
-            if bridge_mask.getpixel((x,y)) and any(road_mask.getpixel((x+dx,y)) == 0 for dx in (-12,12) if 0<=x+dx<W):
-                continue
-            if bridge_mask.getpixel((x,y)):
-                d.rectangle((x,y,x+1,y+1),fill=('#7b604d' if x%6==0 else '#ae8c66'))
+    rect = bridge_mask.getbbox()
+    if rect:
+        for y in range(rect[1],rect[3],2):
+            for x in range(rect[0],rect[2],2):
+                if bridge_mask.getpixel((x,y)) and ground.getpixel((x,y)) == (179,154,121) and (x+y)%8 == 0:
+                    d.line((x,y,x+1,y),fill='#6f5c55')
+    for group in settlements:
+        for x,y,ex,ey in group['stairs']:
+            length = max(1,hypot(ex-x,ey-y))
+            for step in range(0,round(length),3):
+                px,py = x+(ex-x)*step/length,y+(ey-y)*step/length
+                nx,ny = (y-ey)*4/length,(ex-x)*4/length
+                d.line((round(px-nx),round(py-ny),round(px+nx),round(py+ny)),fill='#4e4453',width=2)
 
     def pine(draw,x,y,h,palette):
         dark,leaf,light = palette
@@ -181,41 +220,19 @@ if '--sprites-only' not in sys.argv:
     for y,x,n,density in sorted(feature_points):
         escape = ((1080,379,137),(475,690,96),(643,402,102))
         staged = any((x-a)**2+(y-b)**2 < r*r for a,b,r in escape)
-        if n==0 and rng.random() < .68:
-            height = rng.randint(12,28)
-            if not staged:
-                pine(d,x,y,height,('#22362e','#3d5c46','#61826a'))
-        elif n==1 and density>.7:
-            height = rng.randint(18,47)
-            if not staged:
-                crag(d,x,y,height,('#3c4658','#728292','#c3cbca'))
-        elif n==2 and density>.8:
-            height = rng.randint(11,26)
-            if not staged and all((x-a)**2+(y-b)**2 >= 27**2 for a,b in ((1060,328),(1159,392),(1010,428))):
-                crag(d,x,y,height,('#322a44','#655473','#b197bc'))
-        elif n==3 and density>.9:
-            crag(d,x,y,rng.randint(15,35),('#493137','#795349','#a97860'))
-        elif n==4:
-            pine(d,x,y,rng.randint(9,20),('#222d42','#465772','#697591'))
-
-        elif n in (5,8):
-            # Layered canopies and palms break up the pine silhouettes of Eldoria.
-            trunk = rng.randint(8,21)
-            d.line((x,y,x+2,y-trunk),fill='#62554b',width=3)
-            if n==5:
-                for dx,dy in ((-9,-3),(-7,1),(6,-3),(8,1),(1,-7)):
-                    d.line((x+1,y-trunk,x+dx,y-trunk+dy),fill='#354d41',width=3)
-                    d.line((x+1,y-trunk-1,x+dx,y-trunk+dy-1),fill='#91a273',width=1)
-            else:
-                d.ellipse((x-10,y-trunk-8,x+13,y-trunk+5),fill='#2a453a')
-                d.ellipse((x-9,y-trunk-9,x+9,y-trunk+2),fill='#648559')
-                d.ellipse((x-8,y-trunk-10,x+1,y-trunk-2),fill='#879d65')
-        elif n in (6,7,9) and density > .8:
-            palettes = {6:('#3a3042','#726173','#988595'),7:('#795541','#a97c4d','#d5aa72'),9:('#313948','#65748f','#abb8d2')}
-            crag(d,x,y,rng.randint(12,38),palettes[n])
+        z = elevation[y//2,x//2]
+        if staged or z > 71 or wall[y//2,x//2] > .45 or terrace[y//2,x//2] > .2:
+            continue
+        if n in (0,1,4,8) and density > .2:
+            palette = {0:('#273a31','#405c46','#688267'),1:('#354652','#527077','#849691'),
+                       4:('#253046','#435873','#697b86'),8:('#244136','#42664a','#71935f')}[n]
+            pine(d,x,y,rng.randint(10,21),palette)
+        elif n in (2,3,6,7,9) and z > 38 and rng.random() < .24:
+            c = colors[n][2]
+            d.polygon([(x-4,y),(x-2,y-3),(x+3,y-3),(x+5,y),(x+1,y+2)],fill=shade(c,-12))
+            d.line((x-2,y-2,x+2,y-2),fill=shade(c,8))
         elif rng.random() < .3:
-            d.ellipse((x-2,y-2,x+4,y+1),fill=colors[n][1])
-            d.point((x,y-2),fill=colors[n][3])
+            d.line((x-2,y,x+2,y-1),fill=shade(colors[n][2],-5))
 
     # Slate terraces and eroded masonry on the paths around Shattered Gate.
     court = Random(1079366)
@@ -244,14 +261,16 @@ if '--sprites-only' not in sys.argv:
     d.line((1066,323,1075,319),fill='#b2948a',width=2)
     d.rectangle((1074,317,1076,320),fill='#d6c3a9')
 
-    for x,y in world.get('falls',[]):
-        d.polygon([(x-26,y+4),(x-16,y-13),(x+18,y-16),(x+28,y-7),(x+21,y+12),(x+6,y+19),(x-16,y+16)],fill='#323d4b')
-        d.polygon([(x-22,y+3),(x-17,y-11),(x+18,y-14),(x+25,y-7),(x+8,y-2),(x-3,y-3)],fill='#62716f')
-        d.polygon([(x-14,y-10),(x+12,y-11),(x+14,y-6),(x+6,y-2),(x+5,y+7),(x+12,y+13),(x-12,y+15),(x-16,y+9),(x-8,y+5),(x-7,y-3)],fill='#668b98')
-        for dx in (-7,-3,1,5,8):
-            d.line((x+dx,y-7,x+dx-2,y+7),fill='#a2c2bf',width=2)
-        d.line((x-11,y+9,x-8,y+10,x+6,y+10,x+13,y+12),fill='#d1dfcc',width=2)
-        d.line((x-14,y+13,x-5,y+14,x+11,y+13),fill='#8caaa9')
+    # The tributary falls from the eastern shelf onto the lower river bend.
+    # The source, lip and plunge pool share the same channel mask.
+    for course, lip_y in FALLS:
+        x = course[2][0]
+        d.polygon([(x-15,lip_y-3),(x+15,lip_y-4),(x+13,lip_y+8),(x-12,lip_y+11)],fill='#3a3548')
+        d.line((x-13,lip_y-2,x+14,lip_y-3),fill='#8f819b',width=2)
+        d.ellipse((x-10,lip_y+7,x+7,lip_y+16),fill='#4d7e87')
+        d.polygon([(x-4,lip_y-4),(x+4,lip_y-5),(x+2,lip_y+5),(x-4,lip_y+11),(x-7,lip_y+9)],fill='#6fa7ad')
+        d.line((x,lip_y-3,x-3,lip_y+10),fill='#b5d1d1',width=2)
+        d.line((x-8,lip_y+11,x+4,lip_y+11),fill='#b5d1d1')
 
     for y in range(0,H,CHUNK):
         for x in range(0,W,CHUNK):
@@ -508,49 +527,3 @@ for i,name in enumerate(sprites):
         detail.rectangle((74,72,78,75),fill='#ffe6a9')
     close_atlas.alpha_composite(gate() if name == 'portal' else glyph,(i*96,0))
 close_atlas.save(out/'landmarks-close.png',optimize=True)
-
-# Individually fitted accessories and garment silhouettes, assembled from the sprite poses.
-profiles = json.loads((root/'src/world/npcProfiles.json').read_text())
-portraits = Image.new('RGBA',(64*len(profiles),64))
-world_people = Image.new('RGBA',(64*len(profiles),64))
-for i,(name,profile) in enumerate(profiles.items()):
-    n = sprites.index(profile['base'])
-    person = atlas.crop((48*n,0,48*(n+1),48)).resize((64,64),Image.Resampling.NEAREST)
-    brush = ImageDraw.Draw(person)
-    c = profile['color']
-    cut = profile['cut']
-    if cut == 'mantle':
-        brush.polygon([(19,40),(22,38),(32,42),(40,37),(46,42),(46,48),(39,45),(34,48),(28,44),(18,45)],fill=c)
-    elif cut == 'cap':
-        brush.polygon([(21,24),(21,20),(26,16),(40,19),(45,24),(43,27),(20,26)],fill=c)
-        brush.line((24,23,41,23),fill='#e8ca9d',width=2)
-    elif cut == 'hood':
-        brush.polygon([(16,36),(17,26),(24,17),(39,18),(43,28),(42,39),(38,36),(37,26),(24,26),(22,38)],fill=c)
-    elif cut == 'pack':
-        brush.polygon([(10,49),(11,37),(14,32),(23,34),(25,49),(22,54),(13,54)],fill='#4c3844')
-        brush.rectangle((14,38,21,49),fill=c)
-        brush.line((15,38,20,38),fill='#d5bc8e',width=2)
-    elif cut == 'braid':
-        brush.polygon([(36,28),(42,27),(43,39),(40,45),(38,45),(38,37),(36,34)],fill=c)
-        for y in (30,34,38): brush.line((39,y,41,y),fill='#b5a190')
-    elif cut == 'satchel':
-        brush.line((23,38,39,48),fill='#dfba89',width=2)
-        brush.rectangle((36,43,45,51),fill='#513c3e')
-        brush.rectangle((38,44,43,47),fill=c)
-    elif cut == 'collar':
-        brush.polygon([(19,40),(20,36),(27,38),(31,42),(37,38),(44,35),(45,41),(35,46),(26,45)],fill=c)
-        brush.rectangle((30,41,33,44),fill='#e2bc84')
-    else:
-        brush.polygon([(18,39),(21,33),(28,35),(36,40),(44,38),(44,43),(35,45),(27,41),(20,44)],fill=c)
-    # A different clasp or tool within each silhouette family.
-    token = profile['token']
-    if token == 0: brush.rectangle((23,43,25,46),fill='#e2bd82')
-    elif token == 1: brush.line((43,37,48,33),fill='#b8adab',width=2)
-    elif token == 2: brush.rectangle((40,27,42,30),fill='#c0b9a1')
-    elif token == 3: brush.rectangle((14,46,16,48),fill='#dac4a6')
-    else: brush.line((24,47,30,47),fill='#c4967f',width=2)
-    world_people.alpha_composite(character(name) if name in NPC_IDS else person,(i*64,0))
-    portrait = character(name, portrait=True) if name in NPC_IDS else person.crop((12,12,52,52)).resize((64,64),Image.Resampling.NEAREST)
-    portraits.alpha_composite(portrait,(i*64,0))
-portraits.save(out/'npc-portraits.png',optimize=True)
-world_people.save(out/'npc-world.png',optimize=True)
