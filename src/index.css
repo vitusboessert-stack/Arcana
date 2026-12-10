@@ -1349,3 +1349,54 @@ body:has(.welcome-scene) {
     to { opacity: 1; transform: translateX(0); }
   }
 }
+
+.arcana-speech {
+  --merlin-copy-size: .99rem;
+  position: absolute;
+  z-index: 3;
+  inset-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+  bottom: max(1.05rem, env(safe-area-inset-bottom));
+  width: auto;
+  max-width: 32rem;
+  margin-inline: auto;
+  box-sizing: border-box;
+  padding: 2rem 1rem .45rem;
+  border: 1px solid #6e5974;
+  border-radius: 1.15rem;
+  color: #eee2db;
+  background: #241e2a;
+  box-shadow: 0 8px 26px #0e0a1590;
+}
+.arcana-speech:focus { outline: none; }
+.arcana-speech-nameplate {
+  position: absolute;
+  inset: auto auto calc(100% - 1.28rem) .75rem;
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  max-width: calc(100% - 1.5rem);
+  border: 1px solid #6e5974;
+  border-radius: 2rem;
+  background: #2d2434;
+  padding: .18rem .85rem .18rem .18rem;
+}
+.arcana-speech-nameplate h2 { color: #f0c687; font-size: .94rem; font-weight: 720; line-height: 1.2; }
+.arcana-speech-nameplate small { display: block; margin-top: .13rem; color: #c9b8cb; font-size: .7rem; font-weight: 500; }
+.arcana-speech .merlin-copy {
+  margin: .3rem 0 .45rem;
+  max-height: 28dvh;
+  overflow: auto;
+  font-family: inherit;
+  color: #eee2db;
+  line-height: 1.55;
+}
+.arcana-speech-actions, .arcana-speech-choices, .arcana-speech-task { display: flex; align-items: center; gap: .42rem; }
+.arcana-speech-actions { justify-content: space-between; }
+.arcana-speech-choices { justify-content: flex-end; flex-wrap: wrap; min-width: 0; }
+.arcana-speech-task { justify-content: flex-end; max-width: 100%; }
+.arcana-speech-task select { min-width: 0; max-width: min(28vw, 10rem); color: inherit; background: #312638; border: 1px solid #63516d; border-radius: .4rem; padding: .2rem; font-size: .73rem; }
+.arcana-speech-leave, .arcana-speech-primary { min-height: 44px; font-size: .76rem; font-weight: 650; }
+.arcana-speech-leave { color: #c6b4c6; }
+.arcana-speech-primary { color: #f4daac; background: #463350; border-radius: .55rem; padding-inline: .65rem; }
+.arcana-speech-primary:hover:not(:disabled) { background: #574163; }
+.arcana-speech-primary:disabled { opacity: .5; }

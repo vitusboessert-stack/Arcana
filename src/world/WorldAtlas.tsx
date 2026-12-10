@@ -90,11 +90,15 @@ export default function WorldAtlas(props: Props) {
   const pendingFog = WORLD_MAPS.filter(({ id }) => id !== 'map-1' && !locked.has(id) && !save.world.acknowledgedMaps?.includes(id)).map(({ id }) => id);
 
   function open(id: string) {
-    if (id !== 'index' && !places.some((place) => place.id === id)) return;
-    if (id !== 'index') onDiscover(id);
+    const target = places.find((item) => item.id === id);
+    if (id !== 'index' && !target) return;
+    if (target) onDiscover(id);
     setEncounter(undefined);
     setSelected(id);
-    if (!sheet.current?.open) sheet.current?.showModal();
+    if (target?.kind === 'npc') {
+      sheet.current?.close();
+      controls.current?.focus(target.point);
+    } else if (!sheet.current?.open) sheet.current?.showModal();
   }
   const controls = useWorldCamera(canvas, props.centerOnHero ? atlasHome(home.point) : save.world.atlas?.camera, { de, hero, locked, places: placeIndex, heroPoint: home.point, status: statuses, selected, pendingFog }, open, onSaveCamera, setLevel);
 
@@ -136,8 +140,8 @@ export default function WorldAtlas(props: Props) {
           }
         }} onClose={() => {
           if (sheet.current?.open) return;
-          setSelected(undefined);
-          canvas.current?.focus({ preventScroll: true });
+          setSelected((id) => places.some((item) => item.id === id && item.kind === 'npc') ? id : undefined);
+          if (place?.kind !== 'npc') canvas.current?.focus({ preventScroll: true });
         }}>
         <div className="atlas-sheet-head">
           {place && <span className="atlas-place-art" aria-hidden="true"
@@ -154,17 +158,65 @@ export default function WorldAtlas(props: Props) {
             return items.length > 0 && <section key={zone.id} className="atlas-directory">
               <h3>{de ? zone.nameDe : zone.name}</h3>
               {items.map((item) => <button key={item.id} type="button" onClick={() => {
-                controls.current?.focus(item.point);
+                if (item.kind !== 'npc') controls.current?.focus(item.point);
                 open(item.id);
               }}><span>{item.kind === 'boss' ? displayBossName(local(item.name,de)) : local(item.name,de)}</span><small>{local(kindNames[item.kind],de)}</small></button>)}
             </section>;
           })}
         </div>}
-        {place && <PlacePanel key={place.id} place={place} props={props} encounter={encounter} setEncounter={setEncounter}
+        {place && place.kind !== 'npc' && <PlacePanel key={place.id} place={place} props={props} encounter={encounter} setEncounter={setEncounter}
           close={() => sheet.current?.close()} showRegion={() => open(place.region.id)} showBoss={(id) => open(id)} focus={(point) => controls.current?.focus(point)} />}
       </dialog>
+      {place?.kind === 'npc' && <NPCEncounter key={place.id} place={place} props={props} close={() => {
+        setSelected(undefined);
+        canvas.current?.focus({ preventScroll: true });
+      }} />}
     </section>
   );
+}
+
+function NPCEncounter({ place, props, close }: { place: Place; props: Props; close: () => void }) {
+  const { save } = props;
+  const de = save.language === 'de';
+  const mapId = place.region.mapId;
+  const destination = place.detail?.destination;
+  const task = place.detail?.task;
+  const quest = !destination && !task ? CAMP_QUESTS[mapId] : undefined;
+  const commission = quest ? readAdventure(save).commissions[mapId] : undefined;
+  const status = task ? contractStatus(save,place) : commission?.completedOn ? 'complete' : commission ? 'active' : undefined;
+  const [todoId, setTodoId] = useState(commission?.todoId ?? '');
+  const openTodos = save.todos.filter((todo) => !todo.done);
+  const route = commission && quest?.routes[commission.route];
+  const commissionText = quest && (commission?.completedOn && route
+    ? [{ text: local(route.place,de), highlighted: true }, { text: '. ' + local(route.result,de) }]
+    : [{ text: local(quest.title,de), highlighted: true }, { text: '. ' + local(quest.pitch,de) }]);
+  const action = (label: string, onClick: () => void, disabled = false) =>
+    <button type="button" className="arcana-speech-primary" onClick={onClick} disabled={disabled}>{label} →</button>;
+  let actions: ReactNode;
+  if (destination) {
+    const label = de ? ({ Market: 'Markt', 'Skill Tree': 'Talentbaum', 'Travel Album': 'Reisealbum' } as Record<string,string>)[destination] ?? destination : destination;
+    actions = action(de ? `${label} öffnen` : `Open ${label}`, () => { close(); props.onOpenRealm(destination); });
+  } else if (status === 'new') {
+    actions = action(de ? 'Auftrag annehmen' : 'Accept quest', () => props.onAcceptContract(place.id));
+  } else if (status === 'ready') {
+    actions = action(de ? 'Erfolg melden' : 'Report back', () => props.onReportContract(place.id));
+  } else if (task && status === 'active') {
+    actions = action(de ? 'Zu den To-Dos' : 'Open to-dos', () => { close(); props.onOpenTasks(); });
+  } else if (quest && !commission?.completedOn) {
+    const todoLabel = de ? 'Offenes To-Do wählen' : 'Choose an open to-do';
+    actions = <>
+      {action(de ? '25 Min. Fokus' : '25 min focus', () => props.onChooseCommission(mapId,0), Boolean(save.focus.active))}
+      {openTodos.length > 0 && <div className="arcana-speech-task">
+        <select aria-label={todoLabel} value={openTodos.some(({ id }) => id === todoId) ? todoId : ''} onChange={(event) => setTodoId(event.target.value)}>
+          <option value="">{todoLabel}</option>
+          {openTodos.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
+        </select>
+        {action(de ? 'Verknüpfen' : 'Link', () => props.onChooseCommission(mapId,1,todoId), !openTodos.some(({ id }) => id === todoId))}
+      </div>}
+    </>;
+  }
+  return <NPCDialogue place={place} de={de} status={status} commissionRoute={commission?.route}
+    chapterCleared={Boolean(save.storyArc?.completedArcs?.includes(mapId))} onLeave={close} extraPage={commissionText}>{actions}</NPCDialogue>;
 }
 
 function Action({ children, onClick, disabled, primary }: {
@@ -195,8 +247,7 @@ function PlacePanel({ place, props, encounter, setEncounter, close, showRegion, 
   const scoutable = visitable && canScoutRegionToday(save,region.id);
   const discovered = save.world.claimedChests.includes(region.id);
   const status = place.detail?.task ? contractStatus(save,place) : undefined;
-  const commission = readAdventure(save).commissions[region.mapId];
-  const showCamp = place.kind === 'camp' || place.kind === 'npc' && !place.detail?.destination && !place.detail?.task
+  const showCamp = place.kind === 'camp'
     || place.kind === 'region' && isHere;
   const arrival = () => { onTravel(region.id); focus(place.point); };
   const realm = (section: RealmSection) => { close(); onOpenRealm(section); };
@@ -221,10 +272,7 @@ function PlacePanel({ place, props, encounter, setEncounter, close, showRegion, 
       </div>
     </>}
     {!stage && <>
-      {place.kind === 'npc'
-        ? <NPCDialogue place={place} de={de} status={status ?? (commission && !place.detail?.destination
-          ? commission.completedOn ? 'complete' : 'active' : undefined)} commissionRoute={commission?.route} chapterCleared={Boolean(save.storyArc?.completedArcs?.includes(region.mapId))} />
-        : <p>{local(place.text,de)}</p>}
+      <p>{local(place.text,de)}</p>
       {place.kind === 'region' && <>
         <p className="atlas-detail">{region.lore}</p>
         <p className="atlas-eyebrow">{de ? 'Wachposten' : 'Guardian'} · {de ? region.guardianNameDe : region.guardianName}</p>
@@ -258,8 +306,8 @@ function PlacePanel({ place, props, encounter, setEncounter, close, showRegion, 
         {status === 'ready' && <Action primary onClick={() => onReportContract(place.id)}>{de ? 'Erfolg melden' : 'Report back'}</Action>}
         {status === 'active' && <Action primary onClick={() => { close(); onOpenTasks(); }}>{de ? 'Zu den To-Dos' : 'Open to-dos'}</Action>}
       </div>
-      {showCamp && <details className="atlas-camp-details" open={place.kind === 'npc'}>
-        <summary>{local(CAMP_QUESTS[region.mapId].title,de)}{commission?.completedOn ? ' ✓' : ''}</summary>
+      {showCamp && <details className="atlas-camp-details">
+        <summary>{local(CAMP_QUESTS[region.mapId].title,de)}</summary>
         <CampAdventure save={save} mapId={region.mapId} onChoose={onChooseCommission} onPlace={onPlaceCamp} showCamp={isHere} onAlbum={() => realm('Travel Album')} />
       </details>}
     </>}

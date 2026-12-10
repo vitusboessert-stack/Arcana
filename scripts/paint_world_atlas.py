@@ -5,6 +5,8 @@ from math import hypot, sin, tau
 from random import Random
 from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFilter
 
+from shattered_gate_art import NPC_IDS, character, gate
+
 import sys
 root = Path(__file__).resolve().parents[1]
 world = json.loads((root / 'src/world/geography.json').read_text())
@@ -164,7 +166,9 @@ if '--sprites-only' not in sys.argv:
         elif n==1 and density>.7:
             crag(d,x,y,rng.randint(18,47),('#3c4658','#728292','#c3cbca'))
         elif n==2 and density>.8:
-            crag(d,x,y,rng.randint(11,26),('#322a44','#655473','#b197bc'))
+            height = rng.randint(11,26)
+            if all((x-a)**2+(y-b)**2 >= 27**2 for a,b in ((1060,328),(1159,392),(1010,428))):
+                crag(d,x,y,height,('#322a44','#655473','#b197bc'))
         elif n==3 and density>.9:
             crag(d,x,y,rng.randint(15,35),('#493137','#795349','#a97860'))
         elif n==4:
@@ -189,11 +193,41 @@ if '--sprites-only' not in sys.argv:
             d.ellipse((x-2,y-2,x+4,y+1),fill=colors[n][1])
             d.point((x,y-2),fill=colors[n][3])
 
+    # Slate terraces and eroded masonry on the paths around Shattered Gate.
+    court = Random(1079366)
+    for x,y,rx,ry in ((1079,366,56,28),(1060,328,21,12),(1159,392,28,18),(1010,428,32,14)):
+        for dy in range(-ry,ry,2):
+            for dx in range(-rx,rx,2):
+                distance = (dx/rx)**2+(dy/ry)**2
+                if distance > .8 + court.random()*.23 or not ip[x+dx,y+dy]:
+                    continue
+                if dy%6 == 0 or (dx+(dy//6)*6)%14 == 0:
+                    color = '#5c4d69'
+                else:
+                    color = court.choice(('#71617f','#746582','#786786','#695a77'))
+                d.rectangle((x+dx,y+dy,x+dx+1,y+dy+1),fill=color)
+    for x,y in ((996,310),(1043,323),(1022,418),(1134,381),(1178,401),(1115,368),(1051,386),(1107,350)):
+        if not ip[x,y]:
+            continue
+        d.polygon([(x-9,y),(x-7,y-5),(x-1,y-9),(x+6,y-7),(x+8,y),(x+3,y+3)],fill='#3a3149')
+        d.polygon([(x-7,y-3),(x-2,y-8),(x+5,y-7),(x+2,y-3)],fill='#927e96')
+        d.line((x-8,y+1,x-3,y+1),fill='#5d7269',width=2)
+
+    # Ione's telescope overlooks the water from the southern stone shelf.
+    d.line((1071,324,1068,332),fill='#3d3245',width=2)
+    d.line((1071,324,1076,331),fill='#3d3245',width=2)
+    d.line((1065,324,1075,319),fill='#382c43',width=5)
+    d.line((1066,323,1075,319),fill='#b2948a',width=2)
+    d.rectangle((1074,317,1076,320),fill='#d6c3a9')
+
     for x,y in world.get('falls',[]):
-        d.polygon([(x-15,y-6),(x+18,y-6),(x+14,y+11),(x-12,y+15)],fill='#3c4d54')
-        d.line((x-8,y-7,x+7,y-7,x+10,y+9,x-7,y+9),fill='#83a5ab',width=3)
-        for dx in (-6,-1,4,8):
-            d.line((x+dx,y-5,x+dx+2,y+7),fill='#b0c7bf',width=2)
+        d.polygon([(x-26,y+4),(x-16,y-13),(x+18,y-16),(x+28,y-7),(x+21,y+12),(x+6,y+19),(x-16,y+16)],fill='#323d4b')
+        d.polygon([(x-22,y+3),(x-17,y-11),(x+18,y-14),(x+25,y-7),(x+8,y-2),(x-3,y-3)],fill='#62716f')
+        d.polygon([(x-14,y-10),(x+12,y-11),(x+14,y-6),(x+6,y-2),(x+5,y+7),(x+12,y+13),(x-12,y+15),(x-16,y+9),(x-8,y+5),(x-7,y-3)],fill='#668b98')
+        for dx in (-7,-3,1,5,8):
+            d.line((x+dx,y-7,x+dx-2,y+7),fill='#a2c2bf',width=2)
+        d.line((x-11,y+9,x-8,y+10,x+6,y+10,x+13,y+12),fill='#d1dfcc',width=2)
+        d.line((x-14,y+13,x-5,y+14,x+11,y+13),fill='#8caaa9')
 
     for y in range(0,H,CHUNK):
         for x in range(0,W,CHUNK):
@@ -425,6 +459,7 @@ for index,kind in enumerate(sprites):
         rect(22,16,5,2,'#baa5b8')
         rect(22,23,5,6,'#c7ab98')
     atlas.alpha_composite(art,(index*48,0))
+atlas.paste(gate().resize((48,48),Image.Resampling.NEAREST),(sprites.index('portal')*48,0))
 atlas.save(out/'landmarks.png',optimize=True)
 
 # Close-range artwork occupies the same footprint and adds trim, foliage and hardware.
@@ -447,13 +482,14 @@ for i,name in enumerate(sprites):
     elif name=='camp':
         detail.line((17,67,30,46),fill='#d3a46b')
         detail.rectangle((74,72,78,75),fill='#ffe6a9')
-    close_atlas.alpha_composite(glyph,(i*96,0))
+    close_atlas.alpha_composite(gate() if name == 'portal' else glyph,(i*96,0))
 close_atlas.save(out/'landmarks-close.png',optimize=True)
 
 # Individually fitted accessories and garment silhouettes, assembled from the sprite poses.
 profiles = json.loads((root/'src/world/npcProfiles.json').read_text())
 portraits = Image.new('RGBA',(64*len(profiles),64))
-for i,profile in enumerate(profiles.values()):
+world_people = Image.new('RGBA',(64*len(profiles),64))
+for i,(name,profile) in enumerate(profiles.items()):
     n = sprites.index(profile['base'])
     person = atlas.crop((48*n,0,48*(n+1),48)).resize((64,64),Image.Resampling.NEAREST)
     brush = ImageDraw.Draw(person)
@@ -489,5 +525,8 @@ for i,profile in enumerate(profiles.values()):
     elif token == 2: brush.rectangle((40,27,42,30),fill='#c0b9a1')
     elif token == 3: brush.rectangle((14,46,16,48),fill='#dac4a6')
     else: brush.line((24,47,30,47),fill='#c4967f',width=2)
-    portraits.alpha_composite(person,(i*64,0))
+    world_people.alpha_composite(character(name) if name in NPC_IDS else person,(i*64,0))
+    portrait = character(name, portrait=True) if name in NPC_IDS else person.crop((12,12,52,52)).resize((64,64),Image.Resampling.NEAREST)
+    portraits.alpha_composite(portrait,(i*64,0))
 portraits.save(out/'npc-portraits.png',optimize=True)
+world_people.save(out/'npc-world.png',optimize=True)

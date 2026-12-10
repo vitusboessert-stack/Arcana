@@ -173,19 +173,17 @@
 }
 .atlas-directory button small { color: #bba8c4; }
 
-.atlas-npc-dialogue { margin-top: .2rem; }
-.atlas-npc-dialogue header { display: flex; align-items: center; gap: .6rem; }
-.atlas-npc-dialogue h3 { color: #f0d7b3; font-size: .99rem; }
+
 .atlas-npc-portrait {
   display: block;
-  width: 64px;
-  height: 64px;
+  width: 48px;
+  height: 48px;
   flex: none;
-  border: 1px solid #735f78;
-  border-radius: .6rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #68556d;
   background-color: #211a2d;
   background-repeat: no-repeat;
   image-rendering: pixelated;
 }
-.atlas-npc-words { min-height: 3.65rem; }
-.atlas-npc-words .merlin-copy { margin: .55rem 0 .75rem; }
+.world-atlas:has(.arcana-speech) .atlas-controls { bottom: auto; top: max(8rem, calc(env(safe-area-inset-top) + 6.5rem)); }
+.world-atlas:has(.arcana-speech) .atlas-scale { display: none; }

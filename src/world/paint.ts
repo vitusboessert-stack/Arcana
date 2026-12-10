@@ -138,7 +138,7 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
   }
 
   const atlas = textures.get('landmarks.png');
-  const people = zoom >= .45 ? textures.get('npc-portraits.png') : undefined;
+  const people = zoom >= .45 ? textures.get('npc-world.png') : undefined;
   const closeAtlas = zoom > 1.35 ? textures.get('landmarks-close.png') : undefined;
   const closeMix = Math.min(1,Math.max(0,(zoom-1.35)/.48));
   if (atlas && zoom >= .45) for (const [i, route] of WORLD.seaRoutes.entries()) {
@@ -149,7 +149,7 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
     const [ax,ay] = route[index], [bx,by] = route[index+1];
     const blend = step-index;
     const [x,y] = toScreen(camera,view,[ax+(bx-ax)*blend,ay+(by-ay)*blend]);
-    if (visible(x,y,view,32)) sprite(ctx,atlas,i%2 ? 'junk' : 'sloop',x,y,Math.max(22,39*zoom));
+    if (visible(x,y,view,40)) sprite(ctx,closeAtlas ?? atlas,i%2 ? 'junk' : 'sloop',x,y,Math.max(22,39*zoom),closeAtlas ? 96 : 48);
   }
   if (zoom >= 1.3) for (const [fx,fy] of WORLD.falls) {
     const [x,y]=toScreen(camera,view,[fx,fy]);
@@ -207,20 +207,22 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
     }
     const status = model.status.get(place.id);
     if (status && status !== 'complete') {
-      ctx.fillStyle = '#201926';
-      ctx.fillRect(Math.round(x-5),Math.round(y-size*.76-4),10,13);
-      ctx.fillStyle = status === 'ready' ? '#b9dec7' : status === 'new' ? '#edc485' : '#bda3df';
       const sx = Math.round(x);
-      const sy = Math.round(y-size*.76-2);
-      if (status === 'ready') {
-        ctx.fillRect(sx-3,sy,6,2);
-        ctx.fillRect(sx+1,sy+2,2,2);
-        ctx.fillRect(sx-1,sy+4,3,1);
-        ctx.fillRect(sx-1,sy+7,2,2);
-      } else {
-        ctx.fillRect(sx-1,sy,2,status === 'new' ? 5 : 6);
-        if (status === 'new') ctx.fillRect(sx-1,sy+7,2,2);
-        else ctx.fillRect(sx-3,sy+2,6,2);
+      const sy = Math.round(y-size*.77-4);
+      const trim = status === 'ready' ? '#9acbb2' : status === 'new' ? '#dbb17a' : '#ae96cf';
+      ctx.fillStyle = '#241a2d';
+      ctx.fillRect(sx-5,sy+2,11,9);
+      ctx.fillRect(sx-3,sy,7,13);
+      ctx.fillStyle = trim;
+      ctx.fillRect(sx-3,sy,7,1);
+      ctx.fillRect(sx-3,sy+12,7,1);
+      ctx.fillRect(sx-5,sy+2,1,9);
+      ctx.fillRect(sx+5,sy+2,1,9);
+      const glyph = status === 'ready' ? ['111','001','011','010','000','010']
+        : status === 'new' ? ['010','010','010','010','000','010']
+          : ['000','010','111','111','010','000'];
+      for (const [row, line] of glyph.entries()) for (let column=0;column<3;column++) {
+        if (line[column] === '1') ctx.fillRect(sx-1+column,sy+3+row,1,1);
       }
     }
   }

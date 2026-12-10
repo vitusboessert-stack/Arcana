@@ -7,6 +7,7 @@ const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(unde
 const letters = (text: string) => segmenter
   ? Array.from(segmenter.segment(text), ({ segment }) => segment)
   : Array.from(text);
+export type DialogueSpan = { text: string; highlighted?: boolean };
 const pauseAfter = (letter: string) => /[.!?]/.test(letter) ? 92 : /[,;:]/.test(letter) ? 46 : 0;
 
 export function merlinRevealDuration(text: string) {
@@ -31,7 +32,7 @@ export function MerlinDialogue({ text, emphasis, title, active = true, children 
   );
 }
 
-export function DialogueCopy({ text, emphasis, active = true }: { text: string; emphasis?: string | null; active?: boolean }) {
+export function DialogueCopy({ text = '', emphasis, active = true, spans }: { text?: string; emphasis?: string | null; active?: boolean; spans?: DialogueSpan[] }) {
   const inlineEmphasis = emphasis === undefined ? text.split('**') : [];
   const hasInlineEmphasis = inlineEmphasis.length === 3;
   const phrase = emphasis || (hasInlineEmphasis ? inlineEmphasis[1] : '');
@@ -40,12 +41,17 @@ export function DialogueCopy({ text, emphasis, active = true }: { text: string; 
   const parts = start < 0
     ? [plainText]
     : [plainText.slice(0, start), phrase, plainText.slice(start + phrase.length)];
+  return <DialogueText spans={spans ?? parts.map((text, index) => ({ text, highlighted: index === 1 }))} active={active} />;
+}
+
+function DialogueText({ spans, active }: { spans: DialogueSpan[]; active: boolean }) {
+  const plainText = spans.map(({ text }) => text).join('');
   let delay = 0;
   return (
     <p className="merlin-copy">
         <span className="sr-only">{plainText}</span>
         <span key={plainText} aria-hidden="true" className={active ? 'merlin-reveal' : undefined}>
-          {parts.map((part, index) => {
+          {spans.map(({ text: part, highlighted }, index) => {
             const content = part.split(/(\s+)/).map((token, tokenIndex) => {
               if (!token.trim()) {
                 if (token) delay += LETTER_MS;
@@ -57,7 +63,7 @@ export function DialogueCopy({ text, emphasis, active = true }: { text: string; 
                 return <span className="merlin-letter" key={character} style={{ animationDelay: `${at}ms` }}>{segment}</span>;
               })}</Fragment>;
             });
-            return index === 1 ? <mark key={index}>{content}</mark> : <Fragment key={index}>{content}</Fragment>;
+            return highlighted ? <mark key={index}>{content}</mark> : <Fragment key={index}>{content}</Fragment>;
           })}
         </span>
       </p>

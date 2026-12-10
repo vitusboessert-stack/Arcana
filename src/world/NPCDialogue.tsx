@@ -1,14 +1,19 @@
 import { useState, type ReactNode } from 'react';
-import { DialogueCopy } from '../components/MerlinDialogue';
+import { ArcanaDialogue } from '../components/ArcanaDialogue';
+import type { DialogueSpan } from '../components/MerlinDialogue';
 import portraitAtlas from '../assets/world/npc-portraits.png';
 import { NPC_PROFILES } from './places';
 import { local, type LocalText, type Place } from './places';
 import type { ContractStatus } from './progress';
 
-export function NPCDialogue({ place, de, status, chapterCleared, commissionRoute, children }: {
-  place: Place; de: boolean; status?: ContractStatus; chapterCleared: boolean; commissionRoute?: 0 | 1; children?: ReactNode;
+export function NPCDialogue({ place, de, status, chapterCleared, commissionRoute, extraPage, onLeave, children }: {
+  place: Place; de: boolean; status?: ContractStatus; chapterCleared: boolean; commissionRoute?: 0 | 1; extraPage?: DialogueSpan[]; onLeave: () => void; children?: ReactNode;
 }) {
-  const opening = local(place.text,de);
+  const opening: DialogueSpan[] = place.id === 'stellarch'
+    ? de
+      ? [{ text: 'Jede deiner ' }, { text: 'Fähigkeiten', highlighted: true }, { text: ' findet irgendwann ihren Platz im ' }, { text: 'Sternbild', highlighted: true }, { text: '.' }]
+      : [{ text: 'Every ' }, { text: 'skill', highlighted: true }, { text: ' finds its place in the ' }, { text: 'constellation', highlighted: true }, { text: ' eventually.' }]
+    : [{ text: local(place.text,de) }];
   const reaction: LocalText | undefined = status === 'ready'
     ? ['Du bist zurück. Erzähl mir, wie es gelaufen ist.', 'You are back. Tell me how it went.']
     : status === 'active'
@@ -20,34 +25,29 @@ export function NPCDialogue({ place, de, status, chapterCleared, commissionRoute
         : place.detail?.task
           ? ['Wenn du Zeit hast, hätte ich eine kleine Aufgabe für dich.', 'If you have time, I have a small task for you.']
           : place.detail?.followUp;
-  const pages = [opening];
-  if (reaction) pages.push(local(reaction,de));
-  if (chapterCleared) pages.push(de
+  const pages: DialogueSpan[][] = [opening];
+  if (reaction) pages.push([{ text: local(reaction,de) }]);
+  if (chapterCleared) pages.push([{ text: de
     ? 'Die Nachricht von deinem Sieg ist bis hierher gekommen. Seitdem sind die Wege wieder belebt.'
-    : 'Word of your victory reached us. The roads have been busy again since.');
+    : 'Word of your victory reached us. The roads have been busy again since.' }]);
+  if (place.detail?.task) pages.push([{ text: local(place.detail.task.title,de), highlighted: true }]);
+  if (extraPage) pages.push(extraPage);
   const [page,setPage] = useState(0);
-  const [instant,setInstant] = useState(false);
   const current = Math.min(page,pages.length-1);
   const last = current === pages.length-1;
-  const role = place.detail?.role ?? (['Bewohner der Region','Local resident'] as const);
-  return <section className="atlas-npc-dialogue merlin-dialogue" aria-label={de ? 'NPC-Dialog' : 'NPC dialogue'}>
-    <header>
-      <span className="atlas-npc-portrait" aria-hidden="true" style={{
-        backgroundImage: `url(${portraitAtlas})`,
-        backgroundPositionX: `-${NPC_PROFILES.indexOf(place.id)*64}px`,
-        backgroundSize: `${NPC_PROFILES.length*64}px 64px`,
-      }} />
-      <div><h3>{local(place.name,de)}</h3><p className="atlas-eyebrow">{local(role,de)}</p></div>
-    </header>
-    <div className="atlas-npc-words" onClick={() => setInstant(true)}>
-      <DialogueCopy key={current} text={pages[current]} active={!instant} />
-    </div>
-    <div className="atlas-actions">
-      {!instant && <button type="button" className="atlas-action" onClick={() => setInstant(true)}>{de ? 'Text überspringen' : 'Skip text animation'}</button>}
-      {!last && <button type="button" className="atlas-action atlas-primary" onClick={() => { setPage(current+1); setInstant(false); }}>
-        {de ? 'Weiter' : 'Continue'} · {current+1}/{pages.length}
-      </button>}
-    </div>
-    {children}
-  </section>;
+  const role = place.detail?.role ?? (place.id === 'stellarch' ? ['Astronomin','Astronomer'] as const
+    : place.id === 'magister-vey' ? ['Hüter der Sternenuhr','Keeper of the star clock'] as const
+    : undefined);
+  const portrait = NPC_PROFILES.indexOf(place.id);
+  return <ArcanaDialogue key={current + ':' + (status ?? '')} name={local(place.name,de)} role={role && local(role,de)}
+    leave={de ? 'Verabschieden' : 'Farewell'} onLeave={onLeave} spans={pages[current]}
+    portrait={portrait >= 0 && <span className="atlas-npc-portrait" aria-hidden="true" style={{
+      backgroundImage: `url(${portraitAtlas})`,
+      backgroundPositionX: `-${portrait*48}px`,
+      backgroundSize: `${NPC_PROFILES.length*48}px 48px`,
+    }} />}
+    actions={!last
+      ? <button type="button" className="arcana-speech-primary" onClick={() => setPage(current+1)}>{de ? 'Weiter' : 'Continue'} →</button>
+      : children ?? <button type="button" className="arcana-speech-primary" onClick={onLeave}>{de ? 'Verstanden' : 'Got it'} →</button>}
+  />;
 }
