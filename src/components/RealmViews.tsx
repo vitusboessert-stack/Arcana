@@ -1,3 +1,4 @@
+import { ArcanaIcon } from './ArcanaIcon';
 import { MerlinDialogue } from './MerlinDialogue';
 import type { CampStatue } from '../engine/adventure';
 import { TravelAlbum } from './AdventureViews';
@@ -167,10 +168,6 @@ interface RealmViewsProps {
   onOpenResetConfirm: () => void;
   onSelectStoryArc?: (mapId: WorldMapId) => void;
   onOpenStoryCutscene?: (arcId: WorldMapId, stageId?: string, mode?: 'stage' | 'victory') => void;
-  onToggleAmbient: (enabled: boolean) => void;
-  onSelectAmbientTrack: (trackId: AmbientSoundscapeId) => void;
-  onChangeAmbientVolume: (volume: number) => void;
-  onToggleAmbientAutoWeather?: (enabled: boolean) => void;
   onChangeAtmosphere?: (mode: AtmosphereOverride) => void;
 }
 
@@ -230,7 +227,7 @@ export function RealmViews(props: RealmViewsProps) {
       }
     };
 
-    const handleTag = save.name.toLowerCase().replace(/[^a-z0-9_]+/g, '') || 'hero';
+    const { rank } = getRankProgress(save);
 
     const renderGroup = (
       rows: { name: RealmSection | 'Avatar Customization'; icon: typeof Sparkles; badge?: string }[]
@@ -251,7 +248,9 @@ export function RealmViews(props: RealmViewsProps) {
               onClick={() => handleRowClick(row.name)}
               className="section-trigger flex min-h-[54px] w-full items-center gap-3.5 px-4 py-3 text-left transition-colors first:rounded-t-2xl last:rounded-b-2xl hover:bg-[#202024]"
             >
-              <Icon className="h-[18px] w-[18px] shrink-0 text-[#8e8e93]" strokeWidth={1.75} />
+              {row.name === 'Skill Tree'
+                ? <ArcanaIcon name="skill" className="h-[18px] w-[18px] shrink-0 text-[#bba3dd]" />
+                : <Icon className="h-[18px] w-[18px] shrink-0 text-[#8e8e93]" strokeWidth={1.75} />}
               <div className="min-w-0 flex-1">
                 <p className="text-[15px] font-semibold tracking-[-0.01em] text-[#f5f5f7]">
                   {displayTitle}
@@ -293,7 +292,7 @@ export function RealmViews(props: RealmViewsProps) {
             />
             <div className="min-w-0">
               <p className="truncate text-[15px] font-semibold leading-tight text-[#f5f5f7]">{save.name}</p>
-              <p className="truncate text-xs text-[#8e8e93]">@{handleTag}</p>
+              <p className="truncate text-xs text-[#8e8e93]">{lang === 'de' ? rank.nameDe : rank.nameEn} · Lv. {save.level}</p>
             </div>
           </button>
 
@@ -309,16 +308,6 @@ export function RealmViews(props: RealmViewsProps) {
             </button>
           </div>
         </div>
-
-        <AmbientPlayerCard
-          lang={lang}
-          enabled={Boolean(save.ambientEnabled)}
-          trackId={save.ambientTrack || 'guild-hall'}
-          volume={typeof save.ambientVolume === 'number' ? save.ambientVolume : 0.45}
-          onToggle={props.onToggleAmbient}
-          onSelectTrack={props.onSelectAmbientTrack}
-          onChangeVolume={props.onChangeAmbientVolume}
-        />
 
         {renderGroup(growthGroup)}
         {renderGroup(worldGroup)}

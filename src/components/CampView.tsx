@@ -1,10 +1,12 @@
+import { ArcanaIcon } from './ArcanaIcon';
+import { CampEffects } from './CampEffects';
 import { getDomainLabel } from '../i18n/translations';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { BookOpen, Check, ChevronRight, Map, Moon, Pencil, Play, Plus, Settings, Swords, Target, Trophy, X, type LucideIcon } from 'lucide-react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Check, Pencil, Play, Plus, Settings, Swords, X } from 'lucide-react';
 import { campQuestConflicts, campQuestKey, parseCampQuests, type CampQuest } from '../engine/camp';
 import { getCurrentBossDef, getCurrentBossMaxHp, isHabitDue, today } from '../engine/game';
 import { LIFE_DOMAINS, WORLD_REGIONS, type CampReflection, type HeroSave, type RealmSection, type TodoItem } from '../types/arcana';
-import { HeroAvatar } from './PixelSprite';
+import { BossSprite, HeroAvatar } from './PixelSprite';
 import { MerlinDialogue } from './MerlinDialogue';
 import { sceneUrl } from './sceneArt';
 import planArt from '../assets/camp/plan.png';
@@ -28,7 +30,7 @@ const FIELD = 'w-full min-w-0 rounded-xl border border-white/12 bg-[#121118] p-2
 function CampPortal({ art, title, actions }: {
   art: string;
   title: string;
-  actions: { icon: LucideIcon; label: string; onClick: () => void }[];
+  actions: { icon: 'quill' | 'focus' | 'moon' | 'journal' | 'map' | 'trophy'; label: string; onClick: () => void }[];
 }) {
   return (
     <section className="camp-portal" aria-label={title.replace('\n', ' ')}>
@@ -36,9 +38,9 @@ function CampPortal({ art, title, actions }: {
       <div className="camp-portal-panel">
         <h2>{title}</h2>
         <div className="camp-portal-actions">
-          {actions.map(({ icon: Icon, label, onClick }) => (
+          {actions.map(({ icon, label, onClick }) => (
             <button type="button" key={label} aria-label={label} title={label} onClick={onClick}>
-              <Icon size={20} strokeWidth={1.7} aria-hidden="true" />
+              <ArcanaIcon name={icon} className="h-6 w-6" />
             </button>
           ))}
         </div>
@@ -146,18 +148,11 @@ function CampDay({ save, date, hour, onSeen, onDraft, onImport, onReflection, on
       <div className="camp-hero">
         <div className={`camp-landscape camp-${dayPhase}`}>
           <img src={sceneUrl(SCENES[region.mapId])} alt="" className="pixel-svg block h-full w-full" />
-          <svg viewBox="0 0 240 144" className="camp-flames absolute inset-0 h-full w-full" shapeRendering="crispEdges" aria-hidden="true">
-            <g className="camp-fire">
-              <path d="M157 109h-5v-2h-3v-6h2v-5h3v3h2v-7h2v-5h2v8h2v-3h2v7h2v-2h2v8h-2v3h-5v2h-4z" fill="#c95b45" />
-              <path d="M155 108v-2h-3v-5h3v-3h3v-4h2v6h3v-1h2v5h-2v4z" fill="#ff9b54" />
-              <path d="M157 108v-4h2v-4h2v4h2v4z" fill="#ffe2a0" />
-              <path d="M151 92h1v2h-1zm13-6h1v2h-1zm-7-6h1v2h-1z" fill="#ed9364" />
-            </g>
-          </svg>
+          <CampEffects de={de} />
           <div className="camp-avatar absolute">
             <HeroAvatar avatar={save.avatar} className={save.className} equipped={save.equipped} costume={save.costume}
               costumeMode={save.costumeMode} activeCosmetics={save.activeCosmetics} activePet={pet} includeBackground={false}
-              plainPortrait seated classNameWrapper="h-full w-full" />
+              plainPortrait seated blink classNameWrapper="h-full w-full" />
           </div>
           <button type="button" aria-label={de ? 'Einstellungen' : 'Settings'} onClick={() => onOpenRealm('Settings')}
             className="absolute right-3 top-3 hidden lg:grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-[#16131d]/90 text-white"><Settings size={17} /></button>
@@ -235,32 +230,36 @@ function CampDay({ save, date, hour, onSeen, onDraft, onImport, onReflection, on
         <progress aria-label={de ? 'Tagesfortschritt' : 'Daily progress'} className="camp-progress mt-2.5 block h-2 w-full" max={tasksTotal || 1} value={tasksDone} />
       </div>
 
-      <button type="button" onClick={() => onOpenRealm('Boss')} className={`${PANEL} flex min-h-[72px] w-full items-center gap-3.5 text-left hover:bg-[#231e2b]`}>
-        <Swords size={24} className="shrink-0 text-[#f29287]" strokeWidth={1.7} aria-hidden="true" />
-        <span className="min-w-0 flex-1">
-          <span className="block break-words text-sm font-bold text-white">{displayBossName(boss.name)}</span>
-          <span className="mt-0.5 block text-xs text-[#bdb0c9]">{de ? 'Aktueller Boss' : 'Current Boss'} · {bossHpPercent}% HP</span>
-        </span>
-        <ChevronRight size={17} className="shrink-0 text-[#cbbad9]" aria-hidden="true" />
-      </button>
-
-      <button type="button" onClick={continueJourney} className={`${PRIMARY} min-h-11 w-full`}>
-        <Play size={16} className="mr-2 inline fill-current" aria-hidden="true" />
-        {de ? 'Reise fortsetzen' : 'Continue Journey'}
-      </button>
+      <div className="camp-encounter" data-region={region.mapId} style={{ '--camp-boss-color': boss.color } as CSSProperties}>
+        <button type="button" onClick={() => onOpenRealm('Boss')} className="camp-boss-scroll">
+          <span className="camp-scroll-scene" style={{ backgroundImage: `url(${sceneUrl(SCENES[region.mapId])})` }} aria-hidden="true" />
+          <span className="camp-boss-banner"><Swords size={19} aria-hidden="true" /></span>
+          <span className="camp-boss-details">
+            <strong>{displayBossName(boss.name)}</strong>
+            <span>{de ? 'Aktueller Boss' : 'Current Boss'}</span>
+            <span className="camp-boss-hp">{bossHpPercent}% HP</span>
+            <progress aria-label={de ? 'Boss-Lebenspunkte' : 'Boss HP'} max={100} value={bossHpPercent} />
+          </span>
+          <BossSprite portrait wins={save.bossRotationIndex ?? save.bossWins} art={boss.art} className="camp-scroll-boss" />
+        </button>
+        <button type="button" onClick={continueJourney} className="camp-continue">
+          <Play size={16} className="fill-current" aria-hidden="true" />
+          {de ? 'Reise fortsetzen' : 'Continue Journey'}
+        </button>
+      </div>
 
       <div className="camp-portals">
         <CampPortal art={planArt} title={de ? 'Planen\n& Fokussieren' : 'Plan\n& Focus'} actions={[
-          { icon: Pencil, label: de ? 'Aufgaben sammeln' : 'Quest Dump', onClick: openPlanning },
-          { icon: Target, label: de ? 'Fokus starten' : 'Start Focus', onClick: onFocus },
+          { icon: 'quill', label: de ? 'Aufgaben sammeln' : 'Quest Dump', onClick: openPlanning },
+          { icon: 'focus', label: de ? 'Fokus starten' : 'Start Focus', onClick: onFocus },
         ]} />
         <CampPortal art={reflectArt} title={de ? 'Reflexion\n& Journal' : 'Reflect\n& Journal'} actions={[
-          { icon: Moon, label: de ? 'Abendreflexion' : 'Evening Reflection', onClick: () => reflectionDialog.current?.showModal() },
-          { icon: BookOpen, label: de ? 'Lagerjournal' : 'Camp Journal', onClick: () => journalDialog.current?.showModal() },
+          { icon: 'moon', label: de ? 'Abendreflexion' : 'Evening Reflection', onClick: () => reflectionDialog.current?.showModal() },
+          { icon: 'journal', label: de ? 'Lagerjournal' : 'Camp Journal', onClick: () => journalDialog.current?.showModal() },
         ]} />
         <CampPortal art={exploreArt} title={de ? 'Entdecken\n& Fortschritt' : 'Explore\n& Progress'} actions={[
-          { icon: Map, label: de ? 'Weltkarte' : 'World Map', onClick: () => onOpenRealm('World Map') },
-          { icon: Trophy, label: de ? 'Meilensteine' : 'Milestones', onClick: () => onOpenRealm('Achievements') },
+          { icon: 'map', label: de ? 'Weltkarte' : 'World Map', onClick: () => onOpenRealm('World Map') },
+          { icon: 'trophy', label: de ? 'Meilensteine' : 'Milestones', onClick: () => onOpenRealm('Achievements') },
         ]} />
       </div>
 

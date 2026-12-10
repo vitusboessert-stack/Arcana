@@ -20,6 +20,7 @@ export interface HeroRenderOptions {
   hideWeapon?: boolean;
   hideHalo?: boolean;
   seated?: boolean;
+  eyesClosed?: boolean;
 }
 
 export interface HeroSpriteLayers {
@@ -987,7 +988,10 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
   const ey = d.eyes === 4 ? 23 : 22;
   g.box(22, ey - 2, 2, 1, hairDark);
   g.box(28, ey - 2, 2, 1, hairDark);
-  if (d.eyes === 0) {
+  if (opts.eyesClosed) {
+    g.box(22, ey + 1, 2, 1, hairDark);
+    g.box(28, ey + 1, 2, 1, hairDark);
+  } else if (d.eyes === 0) {
     g.box(22, ey, 1, 3, '#f5f8ff');
     g.box(23, ey, 1, 3, eyeIris);
     g.set(23, ey, '#ffffff');

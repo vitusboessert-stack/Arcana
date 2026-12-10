@@ -45,6 +45,7 @@ interface HeroAvatarProps {
   animatePet?: boolean;
   plainPortrait?: boolean;
   seated?: boolean;
+  blink?: boolean;
   classNameWrapper?: string;
 }
 
@@ -62,10 +63,10 @@ export function HeroAvatar({
   classNameWrapper = '',
   plainPortrait = false,
   seated = false,
+  blink = false,
 }: HeroAvatarProps) {
-  const layers = useMemo(
-    () =>
-      buildHeroSpriteLayers({
+  const layers = useMemo(() => {
+      const options = {
         avatar,
         className,
         equipped,
@@ -77,8 +78,10 @@ export function HeroAvatar({
         includeBackground,
         hideHalo: plainPortrait,
         seated,
-      }),
-    [avatar, className, equipped, costume, costumeMode, activeCosmetics, showClassPreview, showGear, includeBackground, plainPortrait, seated]
+      };
+      return { ...buildHeroSpriteLayers(options), closed: blink ? buildHeroSpriteLayers({ ...options, eyesClosed: true }).charRects : null };
+    },
+    [avatar, className, equipped, costume, costumeMode, activeCosmetics, showClassPreview, showGear, includeBackground, plainPortrait, seated, blink]
   );
 
   const petData = useMemo(
@@ -114,7 +117,10 @@ export function HeroAvatar({
         {backdrop ? (
           <image href={sceneUrl(backdrop.scene)} width="48" height="64" preserveAspectRatio="xMidYMid slice" />
         ) : layers.bgRects && <g dangerouslySetInnerHTML={{ __html: layers.bgRects }} />}
-        <g className="pixel-character-pop" dangerouslySetInnerHTML={{ __html: layers.charRects }} />
+        <g className="pixel-character-pop">
+          <g className={layers.closed ? 'camp-eyes-open' : undefined} dangerouslySetInnerHTML={{ __html: layers.charRects }} />
+          {layers.closed && <g className="camp-eyes-closed" dangerouslySetInnerHTML={{ __html: layers.closed }} />}
+        </g>
         {layers.wispRects && <g dangerouslySetInnerHTML={{ __html: layers.wispRects }} />}
         {petData && activePet && (
           <g

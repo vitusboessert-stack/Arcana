@@ -1,12 +1,23 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { MerlinAvatar } from './PixelSprite';
 
-export const MERLIN_WORD_MS = 305;
+const LETTER_MS = 29;
+const FADE_MS = 110;
+const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
+const letters = (text: string) => segmenter
+  ? Array.from(segmenter.segment(text), ({ segment }) => segment)
+  : Array.from(text);
+const pauseAfter = (letter: string) => /[.!?]/.test(letter) ? 92 : /[,;:]/.test(letter) ? 46 : 0;
+
+export function merlinRevealDuration(text: string) {
+  return letters(text.replace(/\*\*/g, '')).reduce(
+    (total, segment) => total + LETTER_MS + pauseAfter(segment), FADE_MS,
+  );
+}
 
 export function MerlinDialogue({ text, emphasis, title, active = true, children }: {
   text: string; emphasis?: string | null; title?: string; active?: boolean; children?: ReactNode;
 }) {
-  const [visibleWords, setVisibleWords] = useState<number | null>(null);
   const inlineEmphasis = emphasis === undefined ? text.split('**') : [];
   const hasInlineEmphasis = inlineEmphasis.length === 3;
   const phrase = emphasis || (hasInlineEmphasis ? inlineEmphasis[1] : '');
@@ -15,24 +26,7 @@ export function MerlinDialogue({ text, emphasis, title, active = true, children 
   const parts = start < 0
     ? [plainText]
     : [plainText.slice(0, start), phrase, plainText.slice(start + phrase.length)];
-  const words = [...plainText.matchAll(/\S+/g)];
-  const count = words.length;
-  const visibleEnd = active && visibleWords !== null ? words[visibleWords]?.index ?? plainText.length : plainText.length;
-
-  useEffect(() => {
-    setVisibleWords(null);
-    if (!active || count < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let visible = 1;
-    setVisibleWords(visible);
-    const timer = window.setInterval(() => {
-      visible += 1;
-      setVisibleWords(visible);
-      if (visible >= count) window.clearInterval(timer);
-    }, MERLIN_WORD_MS);
-    return () => window.clearInterval(timer);
-  }, [plainText, count, active]);
-
-  let offset = 0;
+  let delay = 0;
   return (
     <div className="merlin-dialogue">
       <div className="merlin-nameplate">
@@ -42,12 +36,20 @@ export function MerlinDialogue({ text, emphasis, title, active = true, children 
       {title && <p className="merlin-context">{title}</p>}
       <p className="merlin-copy">
         <span className="sr-only">{plainText}</span>
-        <span aria-hidden="true">
+        <span key={plainText} aria-hidden="true" className={active ? 'merlin-reveal' : undefined}>
           {parts.map((part, index) => {
-            const split = Math.max(0, visibleEnd - offset);
-            offset += part.length;
-            const content = <>{part.slice(0, split)}<span className="invisible">{part.slice(split)}</span></>;
-            return index === 1 ? <mark key={index}>{content}</mark> : <span key={index}>{content}</span>;
+            const content = part.split(/(\s+)/).map((token, tokenIndex) => {
+              if (!token.trim()) {
+                if (token) delay += LETTER_MS;
+                return token;
+              }
+              return <Fragment key={tokenIndex}>{letters(token).map((segment, character) => {
+                const at = delay;
+                delay += LETTER_MS + pauseAfter(segment);
+                return <span className="merlin-letter" key={character} style={{ animationDelay: `${at}ms` }}>{segment}</span>;
+              })}</Fragment>;
+            });
+            return index === 1 ? <mark key={index}>{content}</mark> : <Fragment key={index}>{content}</Fragment>;
           })}
         </span>
       </p>

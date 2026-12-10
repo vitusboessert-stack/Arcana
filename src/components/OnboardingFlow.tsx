@@ -1,4 +1,4 @@
-import { MERLIN_WORD_MS, MerlinDialogue } from './MerlinDialogue';
+import { merlinRevealDuration, MerlinDialogue } from './MerlinDialogue';
 import { ClassSeal } from './ClassSeal';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Check, ChevronRight } from 'lucide-react';
@@ -60,7 +60,7 @@ export function OnboardingFlow({
   useEffect(() => {
     if (mode !== 'onboarding' || dialogDone) return;
     const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0
-      : DIALOGUES[step].split(/\s+/).length * MERLIN_WORD_MS;
+      : merlinRevealDuration(DIALOGUES[step]);
     const timer = window.setTimeout(() => setDialogDone(true), duration);
     return () => window.clearTimeout(timer);
   }, [mode, step, dialogDone]);

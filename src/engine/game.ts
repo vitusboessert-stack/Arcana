@@ -2950,6 +2950,8 @@ export function completeFocusSession(s: HeroSave): {
 // ============================================================
 export interface AnalyticsReport {
   rangeDays: number;
+  dailyCompletions: { date: string; count: number }[];
+  previousActiveDays: number;
   totalCompleted: number;
   successRate: number;
   goodDone: number;
@@ -2976,15 +2978,8 @@ export function computeAnalytics(s: HeroSave, period: 'week' | 'month'): Analyti
     countsByDate[dt] = Math.max(countsByDate[dt] || 0, rec.completedTasks || 0);
     focusByDate[dt] = Math.max(focusByDate[dt] || 0, rec.focusMinutes || 0);
   }
-  for (const h of s.habits) {
-    if (h.kind === 'good') {
-      for (const dt of h.doneDates) {
-        countsByDate[dt] = Math.max(countsByDate[dt] || 0, 0) + 0; // ensure date exists
-      }
-    }
-  }
-  // If dailyHistory was empty for older dates, compute directly from habit doneDates
-  for (let i = 0; i < 42; i++) {
+  // Reconstruct older records from habit check-offs when daily totals are unavailable.
+  for (let i = 0; i < Math.max(35, days * 2); i++) {
     const dt = shiftDate(end, -i);
     if (!s.dailyHistory?.[dt]) {
       const doneOnDay = s.habits.filter((h) => h.kind === 'good' && h.doneDates.includes(dt)).length;
@@ -3095,8 +3090,17 @@ export function computeAnalytics(s: HeroSave, period: 'week' | 'month'): Analyti
     .sort((a, b) => a.rate - b.rate || b.slips - a.slips)
     .slice(0, 4);
 
+  const dailyCompletions = Array.from({ length: days }, (_, index) => {
+    const date = shiftDate(end, index - days + 1);
+    return { date, count: countsByDate[date] || 0 };
+  });
+  const previousActiveDays = Array.from({ length: days }, (_, index) => shiftDate(end, -days - index))
+    .filter((date) => countsByDate[date] > 0).length;
+
   return {
     rangeDays: days,
+    dailyCompletions,
+    previousActiveDays,
     totalCompleted,
     successRate,
     goodDone,

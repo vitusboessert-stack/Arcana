@@ -1,5 +1,6 @@
+import { ArcanaIcon } from './components/ArcanaIcon';
 import { CampView } from './components/CampView';
-import { MERLIN_WORD_MS, MerlinDialogue } from './components/MerlinDialogue';
+import { merlinRevealDuration, MerlinDialogue } from './components/MerlinDialogue';
 import { addTodo, importCampQuests } from './engine/camp';
 import { AdventureChains } from './components/AdventureViews';
 import { CAMP_QUESTS, campProgress, completedChapters, writeAdventure } from './engine/adventure';
@@ -237,7 +238,7 @@ export default function App() {
 
   useEffect(() => {
     if (!merlinSpeech || tab !== 'habits') return;
-    const duration = Math.max(10000, merlinSpeech.text.split(/\s+/).length * MERLIN_WORD_MS + 4500);
+    const duration = Math.max(10000, merlinRevealDuration(merlinSpeech.text) + 4500);
     const timer = window.setTimeout(() => setMerlinSpeech(null), duration);
     return () => window.clearTimeout(timer);
   }, [tab, merlinSpeech]);
@@ -2234,25 +2235,6 @@ export default function App() {
                 }
                 setModal({ type: 'story-cutscene', arcId, stageId, mode });
               }}
-              onToggleAmbient={toggleAmbient}
-              onSelectAmbientTrack={selectAmbientTrack}
-              onChangeAmbientVolume={changeAmbientVolume}
-              onToggleAmbientAutoWeather={(enabled) => {
-                const nextTrack = enabled
-                  ? atmos.recommendedTrack
-                  : save.ambientTrack || 'guild-hall';
-                const vol = typeof save.ambientVolume === 'number' ? save.ambientVolume : 0.45;
-                if (save.ambientEnabled || enabled) {
-                  syncAmbientAudio(true, nextTrack, vol);
-                }
-                mutate((d) => {
-                  d.ambientAutoWeather = enabled;
-                  if (enabled) {
-                    d.ambientTrack = nextTrack;
-                    d.ambientEnabled = true;
-                  }
-                });
-              }}
               onChangeAtmosphere={(mode) => {
                 mutate((d) => {
                   d.atmosphereMode = mode;
@@ -2280,12 +2262,9 @@ export default function App() {
                   active ? 'bg-[#27272c] text-[#f5f5f7]' : 'text-[#8e8e93] hover:text-[#f5f5f7]'
                 }`}
               >
-                {item.id === 'camp' ? (
-                  <svg viewBox="0 0 24 24" className="h-5 w-5" shapeRendering="crispEdges" aria-hidden="true">
-                    <path fill={active ? '#c4a4ff' : 'currentColor'} d="M10 2h2v2h1V2h2v2h-1v2h1v2h1v2h1v2h1v2h1v2h1v2h2v2H2v-2h1v-2h1v-2h1v-2h1v-2h1V8h1V6h1V4h1zm2 6h-1v2h-1v2H9v2H8v2H7v2h10v-2h-1v-2h-1v-2h-1v-2h-1V8z" />
-                    <path fill={active ? '#ffc579' : 'currentColor'} d="M12 12h1v2h1v3h-4v-2h1v-1h1zM20 5h1v2h2v1h-2v2h-1V8h-2V7h2z" />
-                  </svg>
-                ) : <Icon className="h-[18px] w-[18px]" strokeWidth={1.6} />}
+                {item.id === 'camp' || item.id === 'realm'
+                  ? <ArcanaIcon name={item.id} className={`h-5 w-5 ${active ? 'text-[#c4a4ff]' : ''}`} />
+                  : <Icon className="h-[18px] w-[18px]" strokeWidth={1.6} />}
                 <span className="text-[10px] font-semibold leading-none whitespace-nowrap">
                   {item.label}
                 </span>

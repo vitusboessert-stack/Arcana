@@ -1687,52 +1687,29 @@ export function FocusDungeonView({
 
               return (
                 <g key={roomIdx}>
-                  {/* Stone Arch Pillar Separator with Capital & Base Plinth */}
-                  {slotIdx > 0 && (
-                    <g>
-                      <rect x={rx - 3} y="22" width="6" height={FLOOR_Y - 22} fill={dungeonBiome.pillarBase} />
-                      <rect x={rx - 1} y="22" width="2" height={FLOOR_Y - 22} fill={dungeonBiome.pillarHighlight} />
-                      <rect x={rx - 5} y="22" width="10" height="4" fill={dungeonBiome.pillarHighlight} />
-                      <rect x={rx - 5} y={FLOOR_Y - 4} width="10" height="4" fill={dungeonBiome.pillarBase} />
-                      {/* Hanging Chamber Banner / Sconce Accent */}
-                      <rect x={rx - 2} y="31" width="4" height="7" fill={dungeonBiome.accent} opacity="0.55" />
-                      <rect x={rx - 1} y="38" width="2" height="2" fill={dungeonBiome.accent} opacity="0.4" />
-                    </g>
-                  )}
-
-                  {/* Recessed Stone Archway Alcove in Chamber Background */}
-                  <rect
-                    x={cx - 18}
-                    y="40"
-                    width="36"
-                    height={FLOOR_Y - 40}
-                    fill="#09080f"
-                    opacity="0.28"
-                  />
-                  <rect
-                    x={cx - 14}
-                    y="34"
-                    width="28"
-                    height="6"
-                    fill="#09080f"
-                    opacity="0.28"
-                  />
-                  <rect
-                    x={cx - 18}
-                    y="40"
-                    width="2"
-                    height={FLOOR_Y - 40}
-                    fill={dungeonBiome.pillarBase}
-                    opacity="0.35"
-                  />
-                  <rect
-                    x={cx + 16}
-                    y="40"
-                    width="2"
-                    height={FLOOR_Y - 40}
-                    fill={dungeonBiome.pillarBase}
-                    opacity="0.35"
-                  />
+                  {/* Stepped masonry keeps the center of each chamber clear. */}
+                  <g aria-hidden="true">
+                    <path d={`M${rx} 45V31h7v-5h7v-5h${chamberWidth - 28}v5h7v5h7v14h-5V34h-6v-4h-7v-4h-${chamberWidth - 36}v4h-7v4h-6v11z`}
+                      fill={dungeonBiome.pillarBase} />
+                    <path d={`M${rx} 31h7v-5h7v-5h${chamberWidth - 28}v5h7v5h7`}
+                      stroke={dungeonBiome.pillarHighlight} strokeWidth="2" fill="none" />
+                    {[4, chamberWidth - 4].map((edge) => (
+                      <g key={edge} transform={`translate(${rx + edge} 0)`}>
+                        <rect x="-2" y="38" width="4" height={FLOOR_Y - 38} fill={dungeonBiome.pillarBase} />
+                        <rect x="-2" y="44" width="1" height={FLOOR_Y - 50} fill={dungeonBiome.pillarHighlight} />
+                        <path d={`M-4 36h8v4h-1v3h-6v-3h-1zM-4 ${FLOOR_Y - 3}h8v3h-8z`} fill={dungeonBiome.ceilingTrim} />
+                      </g>
+                    ))}
+                    {[0, 1, 2, 3].map((row) => {
+                      const y = 44 + row * 17;
+                      const x = rx + 11 + (row % 2) * 5;
+                      return <g key={row} opacity=".55">
+                        <path d={`M${x} ${y}h${chamberWidth - 27}v1h-${chamberWidth - 27}z`} fill={dungeonBiome.pillarHighlight} opacity=".28" />
+                        <path d={`M${Math.round(cx + (row % 2 ? 9 : -12))} ${y}v6h-1v-6z`} fill={dungeonBiome.pillarBase} />
+                      </g>;
+                    })}
+                    {slotIdx % 3 === 1 && <path d={`M${rx + 15} 26h8v3h-3v4h-2v5h-2v-8h-1z`} fill={dungeonBiome.id === 'frost-caverns' ? '#739fbe' : '#68723d'} opacity=".65" />}
+                  </g>
 
                   {/* Subtle Floor Props per Chamber */}
                   <g opacity="0.55">
