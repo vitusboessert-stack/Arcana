@@ -1,4 +1,3 @@
-import { ArcanaIcon } from './ArcanaIcon';
 import { MerlinDialogue } from './MerlinDialogue';
 import type { CampStatue } from '../engine/adventure';
 import { TravelAlbum } from './AdventureViews';
@@ -19,7 +18,7 @@ import {
   Crown,
   Dumbbell,
   Flame,
-  GitBranch,
+  Network,
   Globe,
   Home,
   Lock,
@@ -182,7 +181,7 @@ export function RealmViews(props: RealmViewsProps) {
     const activeSeason = getActiveSeason();
 
     const growthGroup: { name: RealmSection; icon: typeof Sparkles; badge?: string }[] = [
-      { name: 'Skill Tree', icon: GitBranch },
+      { name: 'Skill Tree', icon: Network },
       { name: 'Stats', icon: Dumbbell },
       { name: 'Skills', icon: Sparkles },
       { name: 'Achievements', icon: Award },
@@ -248,9 +247,7 @@ export function RealmViews(props: RealmViewsProps) {
               onClick={() => handleRowClick(row.name)}
               className="section-trigger flex min-h-[54px] w-full items-center gap-3.5 px-4 py-3 text-left transition-colors first:rounded-t-2xl last:rounded-b-2xl hover:bg-[#202024]"
             >
-              {row.name === 'Skill Tree'
-                ? <ArcanaIcon name="skill" className="h-[18px] w-[18px] shrink-0 text-[#8e8e93]" />
-                : <Icon className="h-[18px] w-[18px] shrink-0 text-[#8e8e93]" strokeWidth={1.75} />}
+              <Icon className="h-[18px] w-[18px] shrink-0 text-[#8e8e93]" strokeWidth={1.75} />
               <div className="min-w-0 flex-1">
                 <p className="text-[15px] font-semibold tracking-[-0.01em] text-[#f5f5f7]">
                   {displayTitle}

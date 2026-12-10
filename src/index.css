@@ -1117,7 +1117,6 @@ html.map-sheet-scroll-lock body {
   background: var(--camp-canvas);
 }
 .camp-greeting h1 {
-  font-family: Georgia, ui-serif, serif;
   font-weight: 600;
   text-shadow: 0 2px 9px #0e0a17;
 }
@@ -1359,24 +1358,22 @@ html.map-sheet-scroll-lock body {
   top: 0;
   left: 8%;
   width: clamp(2.2rem, 11%, 4rem);
-  min-height: clamp(4.5rem, 19vw, 6.5rem);
+  height: clamp(4.5rem, 19vw, 6.5rem);
+}
+.camp-boss-details {
   display: grid;
-  place-items: start center;
-  color: #f9d29d;
-  padding-top: 1.15rem;
-  background: linear-gradient(90deg, #26141a 5%, var(--pennant-trim) 9% 13%, var(--pennant) 16% 84%, var(--pennant-trim) 87% 91%, #26141a 95%);
-  clip-path: polygon(0 0, 100% 0, 100% 99%, 91% 99%, 50% 77%, 9% 99%, 0 99%);
+  justify-items: center;
+  gap: .15rem;
+  min-width: 0;
+  font: 600 .8rem/1.2 var(--font-sans);
 }
-.camp-boss-banner::before {
-  content: '';
-  position: absolute;
-  inset: .25rem 12% auto;
-  height: 2px;
-  background: var(--pennant-trim);
-  opacity: .8;
+.camp-boss-details strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.02rem, 4.65vw, 1.65rem);
+  line-height: 1.13;
+  letter-spacing: -.015em;
+  overflow-wrap: anywhere;
 }
-.camp-boss-details { display: grid; justify-items: center; gap: .15rem; min-width: 0; font: 600 .8rem/1.2 Georgia, serif; }
-.camp-boss-details strong { font-size: clamp(1.02rem, 4.65vw, 1.65rem); line-height: 1.13; overflow-wrap: anywhere; }
 .camp-boss-hp { display: flex; width: min(100%, 16rem); gap: .55rem; align-items: center; white-space: nowrap; margin-top: .33rem; font-weight: 750; }
 .camp-boss-hp::before, .camp-boss-hp::after { content: ''; flex: 1; height: 1px; background: #aa734b; opacity: .62; }
 .camp-boss-details progress {
@@ -1405,7 +1402,7 @@ html.map-sheet-scroll-lock body {
   clip-path: var(--ornate-corners);
   background: var(--pennant-trim);
   color: #fff0dc;
-  font: 700 clamp(.94rem, 4vw, 1.17rem)/1.2 Georgia, serif;
+  font: 700 clamp(.94rem, 4vw, 1.17rem)/1.2 var(--font-sans);
   text-shadow: 0 2px #0006;
 }
 .camp-continue::before, .camp-continue::after {

@@ -2,7 +2,7 @@ import { ArcanaIcon } from './ArcanaIcon';
 import { CampEffects } from './CampEffects';
 import { getDomainLabel } from '../i18n/translations';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Check, Pencil, Play, Plus, Settings, Swords, X } from 'lucide-react';
+import { Check, Pencil, Play, Plus, Settings, X } from 'lucide-react';
 import { campQuestConflicts, campQuestKey, parseCampQuests, type CampQuest } from '../engine/camp';
 import { getCurrentBossDef, getCurrentBossMaxHp, isHabitDue, today } from '../engine/game';
 import { LIFE_DOMAINS, WORLD_REGIONS, type CampReflection, type HeroSave, type RealmSection, type TodoItem } from '../types/arcana';
@@ -232,7 +232,18 @@ function CampDay({ save, date, hour, onSeen, onDraft, onImport, onReflection, on
 
       <div className="camp-encounter" data-region={region.mapId}>
         <button type="button" onClick={() => onOpenRealm('Boss')} className="camp-boss-scroll">
-          <span className="camp-boss-banner"><Swords size={19} aria-hidden="true" /></span>
+          <svg className="camp-boss-banner" viewBox="0 0 32 64" preserveAspectRatio="none" shapeRendering="crispEdges" aria-hidden="true">
+            <path fill="#26151f" d="M3 0h26v2h2v60h-6v-4h-4v-4h-4v-3h-2v3h-4v4H7v4H1V2h2z" />
+            <path fill="var(--pennant-trim)" d="M4 2h24v2h1v55h-3v-4h-4v-4h-4v-3h-4v3h-4v4H6v4H3V4h1z" />
+            <path fill="var(--pennant)" d="M6 4h20v48h-2v-3h-4v-3h-8v3H8v3H6z" />
+            <path fill="#150e21" opacity=".27" d="M6 4h20v5h-3v2h-4V9h-5V8H9v2H6zM6 13h2v29H6zM24 13h2v29h-2z" />
+            <path fill="var(--pennant-trim)" opacity=".74" d="M6 4h20v2h-3v1h-4V6H9v1H6zM4 8h1v4H4zM27 8h1v4h-1zM4 48h1v4H4zM27 48h1v4h-1z" />
+            <g fill="#f9d29d">
+              <path d="M7 16h4v2h2v2h2v2h2v2h2v2h2v-2h2v4h-2v2h2v2h2v2h-3v-2h-2v-2h-2v2h-4v-2h2v-2h-2v-2h-2v-2h-2v-2H8v-2H7z" />
+              <path d="M25 16h-4v2h-2v2h-2v2h-2v2h-2v2h-2v-2H9v4h2v2H9v2H7v2h3v-2h2v-2h2v2h4v-2h-2v-2h2v-2h2v-2h2v-2h2v-2h1z" />
+            </g>
+            <path fill="#fff2cb" d="M8 17h2v2H8zM22 17h2v2h-2zM13 22h2v2h-2zM17 22h2v2h-2z" />
+          </svg>
           <span className="camp-boss-details">
             <strong>{displayBossName(boss.name)}</strong>
             <span>{de ? 'Aktueller Boss' : 'Current Boss'}</span>
