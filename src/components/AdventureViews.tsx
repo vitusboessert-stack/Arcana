@@ -201,7 +201,7 @@ export function AdventureChains({ save, onRestore }: {
   );
 }
 
-const ALBUM_ART: Record<WorldMapId, string> = {
+const ALBUM_ART: Partial<Record<WorldMapId, string>> = {
   'map-1': 'whispering-woods', 'map-2': 'the-last-sanctuary', 'map-3': 'silver-citadel',
   'map-4': 'iron-forge', 'map-5': 'moonlit-ruins',
 };
@@ -218,7 +218,7 @@ export function TravelAlbum({ save, onSave }: { save: HeroSave; onSave: (id: Wor
     <section className="overflow-hidden rounded-2xl border border-[#755945] bg-[#201a20]">
       {page ? (
         <div key={page.id} className="section-enter">
-          <img alt="" className="pixel-svg aspect-[3/1] w-full object-cover" src={sceneUrl(ALBUM_ART[page.id])} />
+          <img alt="" className="pixel-svg aspect-[3/1] w-full object-cover" src={sceneUrl(ALBUM_ART[page.id] ?? 'silver-citadel')} />
           <div className="p-4">
             <p className="text-xs font-bold tracking-wider text-[#e3bf81]">{de ? 'Kapitel' : 'Chapter'} {page.chapterNumeral}</p>
             <h2 className="mt-1 text-lg font-bold text-white">{de ? page.titleDe : page.titleEn}</h2>

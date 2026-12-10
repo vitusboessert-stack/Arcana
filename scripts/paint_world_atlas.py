@@ -1,7 +1,7 @@
 """Rebuild Arcana's world textures. Run with Python 3 and Pillow from the repo root."""
 import json
 from pathlib import Path
-from math import hypot, sin
+from math import hypot, sin, tau
 from random import Random
 from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFilter
 
@@ -12,7 +12,17 @@ out = root / 'src/assets/world'
 out.mkdir(parents=True, exist_ok=True)
 W, H, CHUNK = (world[name] for name in ('width', 'height', 'chunk'))
 rng = Random(749302)
+OCEAN_SIZE = 768
 if '--sprites-only' not in sys.argv:
+    ocean = Image.new('RGB',(OCEAN_SIZE//2,OCEAN_SIZE//2))
+    op = ocean.load()
+    for y in range(ocean.height):
+        for x in range(ocean.width):
+            ax,ay = x*tau/ocean.width,y*tau/ocean.height
+            current = round(2.4*sin(3*ax+sin(2*ay))+1.9*sin(6*ay-ax)+2.1*sin(3*ay+4*ax))
+            crest = 4 if sin(17*ay+sin(5*ax)*.6)>.87 and sin(19*ax+5*ay)>.29 else 0
+            op[x,y]=(22+current+crest,38+current+crest,54+current+crest)
+    ocean.resize((OCEAN_SIZE,OCEAN_SIZE),Image.Resampling.NEAREST).save(out/'ocean.webp', lossless=True,method=4)
     biomes = world['biomes']
     colors = [[ImageColor.getrgb(c) for c in zone['palette']] for zone in biomes]
 
@@ -71,17 +81,17 @@ if '--sprites-only' not in sys.argv:
                     base = mix(base, colors[n][3], .68)
                 gp[x,y] = shade(base, round(local)*3+detail)
             else:
-                ocean = (23,39,54) if not cp[X,Y] else (40,64,74)
-                gp[x,y] = shade(ocean, round(local)*1.5+detail)
+                water = op[x % ocean.width,y % ocean.height]
+                gp[x,y] = mix(water,(43,75,82),.58) if cp[X,Y] else water
 
     ground = ground.resize((W,H), Image.Resampling.NEAREST)
     d = ImageDraw.Draw(ground)
-    for _ in range(6500):
+    for _ in range(25000):
         x,y = rng.randrange(W-12),rng.randrange(H)
         biome = dp[x//2,y//2]
         base = ground.getpixel((x,y))
         if not lp[x,y]:
-            if rng.random() < .46:
+            if cp[x,y] and rng.random() < .46:
                 size = rng.randint(2, 13)
                 d.line((x,y,x+size,y),fill=shade(base,rng.choice([5,8,11])))
                 if size > 7: d.line((x+3,y+1,x+size-2,y+1),fill=shade(base,3))
@@ -140,7 +150,7 @@ if '--sprites-only' not in sys.argv:
 
     anchors = list(world['anchors'].values())
     feature_points = []
-    for _ in range(11500):
+    for _ in range(42000):
         x,y = rng.randrange(55,W-55),rng.randrange(65,H-30)
         if not ip[x,y] or road_mask.getpixel((x,y)) or any((x-a)**2+(y-b)**2 < 43**2 for a,b in anchors):
             continue
@@ -149,7 +159,7 @@ if '--sprites-only' not in sys.argv:
         if density > rng.uniform(-.45,2.25):
             feature_points.append((y,x,n,density))
     for y,x,n,density in sorted(feature_points):
-        if n==0:
+        if n==0 and rng.random() < .68:
             pine(d,x,y,rng.randint(12,28),('#22362e','#3d5c46','#61826a'))
         elif n==1 and density>.7:
             crag(d,x,y,rng.randint(18,47),('#3c4658','#728292','#c3cbca'))
@@ -160,16 +170,42 @@ if '--sprites-only' not in sys.argv:
         elif n==4:
             pine(d,x,y,rng.randint(9,20),('#222d42','#465772','#697591'))
 
+        elif n in (5,8):
+            # Layered canopies and palms break up the pine silhouettes of Eldoria.
+            trunk = rng.randint(8,21)
+            d.line((x,y,x+2,y-trunk),fill='#62554b',width=3)
+            if n==5:
+                for dx,dy in ((-9,-3),(-7,1),(6,-3),(8,1),(1,-7)):
+                    d.line((x+1,y-trunk,x+dx,y-trunk+dy),fill='#354d41',width=3)
+                    d.line((x+1,y-trunk-1,x+dx,y-trunk+dy-1),fill='#91a273',width=1)
+            else:
+                d.ellipse((x-10,y-trunk-8,x+13,y-trunk+5),fill='#2a453a')
+                d.ellipse((x-9,y-trunk-9,x+9,y-trunk+2),fill='#648559')
+                d.ellipse((x-8,y-trunk-10,x+1,y-trunk-2),fill='#879d65')
+        elif n in (6,7,9) and density > .8:
+            palettes = {6:('#3a3042','#726173','#988595'),7:('#795541','#a97c4d','#d5aa72'),9:('#313948','#65748f','#abb8d2')}
+            crag(d,x,y,rng.randint(12,38),palettes[n])
+        elif rng.random() < .3:
+            d.ellipse((x-2,y-2,x+4,y+1),fill=colors[n][1])
+            d.point((x,y-2),fill=colors[n][3])
+
+    for x,y in world.get('falls',[]):
+        d.polygon([(x-15,y-6),(x+18,y-6),(x+14,y+11),(x-12,y+15)],fill='#3c4d54')
+        d.line((x-8,y-7,x+7,y-7,x+10,y+9,x-7,y+9),fill='#83a5ab',width=3)
+        for dx in (-6,-1,4,8):
+            d.line((x+dx,y-5,x+dx+2,y+7),fill='#b0c7bf',width=2)
+
     for y in range(0,H,CHUNK):
         for x in range(0,W,CHUNK):
-            ground.crop((x,y,x+CHUNK,y+CHUNK)).save(out/f'land-{x//CHUNK}-{y//CHUNK}.webp', quality=89, method=5)
+            ground.crop((x,y,x+CHUNK,y+CHUNK)).save(out/f'land-{x//CHUNK}-{y//CHUNK}.webp', quality=89, method=3)
 
-    ground.resize((1024,640), Image.Resampling.NEAREST).save(out/'overview.webp', quality=89, method=5)
+    ground.resize((W//2,H//2), Image.Resampling.NEAREST).save(out/'overview.webp', quality=89, method=3)
 
     # Each cover is an opaque pixel cloud bank over its district, with ragged fringe.
     # At runtime the renderer cross-fades the cover using persisted discovery.
     coastal_fog = coast.resize((W//4,H//4), Image.Resampling.NEAREST).filter(ImageFilter.MaxFilter(13))
     shore_fog = coastal_fog.filter(ImageFilter.MaxFilter(19))
+    fog_bounds = {}
     for n in range(1,len(biomes)):
         clouds = Image.new('RGBA',(W//4,H//4))
         cover = district.resize(clouds.size,Image.Resampling.NEAREST).point(lambda v: 255 if v==n else 0)
@@ -184,10 +220,13 @@ if '--sprites-only' not in sys.argv:
                 if thickness and (coastal_fog.getpixel((x,y)) or wave > .65):
                     value = round(wave*1.1)*7
                     pixels[x,y] = (*shade((104,108,131),value),255 if coastal_fog.getpixel((x,y)) and cover.getpixel((x,y)) else 190)
-        clouds.save(out/f'fog-{n+1}.png', optimize=True)
+        bounds = clouds.getbbox()
+        fog_bounds[biomes[n]['id']] = [v*4 for v in bounds]
+        clouds.crop(bounds).save(out/f'fog-{n+1}.png', optimize=True)
+    (root/'src/world/fogBounds.json').write_text(json.dumps(fog_bounds,indent=2)+'\n')
 
 # Sprite strip. All landmarks use a 48 px cell and one consistent oblique shadow.
-sprites = ('camp','village','crypt','keep','observatory','citadel','warden','merchant','mage','smith','fisher','quest','bridge','shrine','wreck','portal','arena','beacon','peddler','harbormaster','ice-merchant','stargazer','mender','archivist')
+sprites = ('camp','village','crypt','keep','observatory','citadel','warden','merchant','mage','smith','fisher','quest','bridge','shrine','wreck','portal','arena','beacon','peddler','harbormaster','ice-merchant','stargazer','mender','archivist','reef-harbor','coral-temple','reef-arena','bell-tower','cloister','cathedral','oasis-bazaar','sand-vault','sun-temple','tree-market','terrace','root-sanctum','sky-dock','orrery','zenith','sloop','junk','caravan','herbalist','templar','pirate','astronomer')
 atlas = Image.new('RGBA',(48*len(sprites),48))
 for index,kind in enumerate(sprites):
     art = Image.new('RGBA',(48,48))
@@ -203,7 +242,80 @@ for index,kind in enumerate(sprites):
         rect(x+w//2-2,y+h-6,4,6,'#332832')
         rect(x+3,y+6,3,3,'#e1b172')
     a.ellipse((4,36,44,45),fill='#141923a2')
-    if kind=='camp':
+    if kind in ('sloop','junk'):
+        poly([(3,34),(12,26),(40,25),(45,32),(39,39),(12,40)],'#382d3a')
+        poly([(5,31),(40,29),(43,32),(37,36),(11,37)],'#845e4e')
+        poly([(9,28),(39,27),(42,30),(10,32)],'#caa379')
+        for x in range(13,38,5): rect(x,29,1,3,'#856553')
+        rect(23,9,2,22,'#60483e')
+        if kind=='sloop':
+            poly([(24,10),(24,25),(38,24),(30,17)],'#e2d3ab')
+            poly([(25,15),(25,23),(34,22)],'#b9a98e')
+            rect(24,7,8,2,'#aa726d')
+        else:
+            rect(34,14,2,17,'#614643')
+            poly([(13,12),(25,14),(28,22),(12,24),(9,20)],'#a87866')
+            poly([(29,17),(39,18),(41,24),(29,26)],'#c08b71')
+            for y in (16,20,23): rect(13,y,11,1,'#e1ac87')
+        rect(11,41,20,1,'#799caa')
+        rect(22,39,19,1,'#a4b9b8')
+    elif kind in ('reef-harbor','tree-market','oasis-bazaar','sky-dock'):
+        tint = {'reef-harbor':'#5d7d79','tree-market':'#557652','oasis-bazaar':'#a98356','sky-dock':'#6d6483'}[kind]
+        if kind=='tree-market':
+            rect(21,12,7,28,'#665843')
+            a.ellipse((4,5,39,27),fill='#587854')
+            a.ellipse((7,6,34,20),fill='#8a9865')
+        house(5,26,17,13,tint,'#987e69')
+        house(24,21,17,15,tint,'#b49a7b')
+        for x in (13,24,36):
+            rect(x,35,3,7,'#6c5347')
+        rect(8,34,34,3,'#ad8b71')
+        if kind=='oasis-bazaar':
+            poly([(7,25),(10,20),(28,20),(31,25)],'#bc8965')
+            for x in (11,16,21,26): rect(x,21,2,4,'#ecd0a0')
+        if kind=='sky-dock':
+            rect(26,12,2,10,'#b6b6c1')
+            poly([(28,12),(36,14),(32,16),(28,16)],'#a89ac1')
+    elif kind in ('reef-arena','coral-temple','sun-temple','sand-vault','root-sanctum','zenith','cloister','cathedral','terrace','bell-tower','orrery'):
+        palettes = {
+          'reef-arena':('#4b706d','#8aa48a'),'coral-temple':('#776880','#b5969c'),
+          'sun-temple':('#9c7049','#d1a26d'),'sand-vault':('#89684e','#c3a484'),
+          'root-sanctum':('#475e45','#829476'),'zenith':('#5c6288','#a1b3cd'),
+          'cloister':('#60566f','#998591'),'cathedral':('#75617b','#b2a1ae'),
+          'terrace':('#5b7668','#91a08e'),'bell-tower':('#685874','#a98d9e'),
+          'orrery':('#636a89','#afa3c0')}
+        tint,light = palettes[kind]
+        if kind in ('cathedral','bell-tower','cloister'):
+            towers = [(5,20,8),(19,7,12),(35,18,8)] if kind!='bell-tower' else [(15,10,19)]
+            for x,y,w in towers:
+                rect(x,y,w,38-y,'#3b3046')
+                rect(x+1,y+1,w-3,36-y,tint)
+                poly([(x-2,y),(x+w//2,y-7),(x+w+2,y)],light)
+                rect(x+w//2-1,y+6,3,6,'#dbc18d')
+            rect(16,30,18,10,tint)
+        elif kind in ('root-sanctum','reef-arena','terrace'):
+            for x,y in ((6,25),(14,18),(20,13),(30,16),(37,25)):
+                rect(x,y,5,37-y,tint)
+                rect(x,y,3,2,light)
+            for x in (4,13,35): rect(x,36,9,3,light)
+            if kind=='root-sanctum':
+                poly([(20,37),(18,26),(15,21),(11,17),(20,18),(25,8),(27,22),(34,18),(31,28),(30,37)],'#78635a')
+                a.ellipse((11,9,35,20),fill='#88a478')
+        elif kind in ('orrery','zenith'):
+            rect(13,26,24,13,tint)
+            for radius in (13,10):
+                a.ellipse((24-radius,18-radius//2,24+radius,18+radius//2),outline=light,width=2)
+            rect(23,8,3,19,'#9b93b4')
+            a.ellipse((19,13,28,21),fill='#b7d0cf')
+            rect(20,33,7,6,'#322c43')
+        else:
+            for x,y,w in [(4,34,40),(7,28,34),(11,22,26),(15,16,18)]:
+                rect(x,y,w,7,tint); rect(x,y,w,2,light)
+            rect(18,23,11,14,'#483642')
+            for x in (12,31): rect(x,24,3,12,light)
+        for x in range(7,44,6): rect(x,39,4,1,light)
+        rect(10,41,29,2,tint)
+    elif kind=='camp':
         poly([(4,37),(16,15),(35,37)],'#352936')
         poly([(6,36),(17,17),(25,36)],'#ac8358')
         poly([(17,17),(34,36),(26,36)],'#70534b')
@@ -247,10 +359,10 @@ for index,kind in enumerate(sprites):
         rect(25,4,2,8,'#8e8997')
         rect(24,5,5,2,'#dfba89')
         if kind=='beacon': rect(15,16,19,5,'#dca571')
-    elif kind in ('warden','merchant','mage','smith','fisher','peddler','harbormaster','ice-merchant','stargazer','mender','archivist'):
+    elif kind in ('warden','merchant','mage','smith','fisher','peddler','harbormaster','ice-merchant','stargazer','mender','archivist','reef-harbor','coral-temple','reef-arena','bell-tower','cloister','cathedral','oasis-bazaar','sand-vault','sun-temple','tree-market','terrace','root-sanctum','sky-dock','orrery','zenith','sloop','junk','caravan','herbalist','templar','pirate','astronomer'):
         cloaks = {'warden':'#668263','merchant':'#99704f','mage':'#736397','smith':'#a26454','fisher':'#5f7c92',
                   'peddler':'#9a7354','harbormaster':'#788492','ice-merchant':'#899677',
-                  'stargazer':'#6567a3','mender':'#876a70','archivist':'#7f618b'}
+                  'stargazer':'#6567a3','mender':'#876a70','archivist':'#7f618b','caravan':'#9f785c','herbalist':'#65845a','templar':'#85788c','pirate':'#94677a','astronomer':'#647ba2'}
         tint = cloaks[kind]
         rect(17,18,15,12,'#332a37')
         rect(19,19,11,9,'#dab18c')
@@ -276,6 +388,23 @@ for index,kind in enumerate(sprites):
         elif kind=='mender':
             rect(31,22,8,3,'#99919c')
             rect(35,21,2,6,'#a9a0a9')
+        elif kind=='pirate':
+            poly([(13,18),(18,13),(29,13),(35,18)],'#574252')
+            rect(21,22,9,2,'#49343b')
+            rect(26,23,3,3,'#49343b')
+        elif kind=='templar':
+            rect(17,15,14,7,'#a3a0a9')
+            rect(20,20,10,2,'#3f374a')
+            rect(13,29,6,8,'#b89c7f')
+        elif kind=='herbalist':
+            rect(14,32,8,5,'#9c7d60')
+            for dx in (0,3,5): rect(15+dx,29-dx%3,2,4,'#afba78')
+        elif kind=='caravan':
+            rect(17,15,15,5,'#c5a27e')
+            rect(22,26,9,4,'#bd946e')
+        elif kind=='astronomer':
+            rect(31,20,8,3,'#ad9c84')
+            rect(34,23,2,12,'#9d876f')
     elif kind=='quest':
         rect(21,15,4,24,'#553c36')
         rect(13,16,24,12,'#594038')
@@ -297,3 +426,68 @@ for index,kind in enumerate(sprites):
         rect(22,23,5,6,'#c7ab98')
     atlas.alpha_composite(art,(index*48,0))
 atlas.save(out/'landmarks.png',optimize=True)
+
+# Close-range artwork occupies the same footprint and adds trim, foliage and hardware.
+close_atlas = Image.new('RGBA',(96*len(sprites),96))
+for i,name in enumerate(sprites):
+    glyph = atlas.crop((48*i,0,48*(i+1),48)).resize((96,96),Image.Resampling.NEAREST)
+    detail = ImageDraw.Draw(glyph)
+    if name in ('village','reef-harbor','tree-market','oasis-bazaar','sky-dock','keep','citadel','cathedral','terrace','sun-temple'):
+        for x,y in ((15,62),(61,56),(70,53),(51,63)):
+            if glyph.getpixel((x,y))[3] == 255:
+                detail.rectangle((x,y,x+3,y+3),fill='#57414f')
+                detail.rectangle((x+1,y,x+2,y+1),fill='#d5ad78')
+        for x,y in ((12,67),(40,74),(57,69),(75,64),(35,60)):
+            if glyph.getpixel((x,y))[3] == 255:
+                detail.line((x,y,x+4,y),fill='#b29782')
+    elif name in ('sloop','junk'):
+        for x in range(22,75,9):
+            detail.line((x,62,x+3,64),fill='#6b5149')
+        detail.line((49,28,68,51),fill='#b9ad91')
+    elif name=='camp':
+        detail.line((17,67,30,46),fill='#d3a46b')
+        detail.rectangle((74,72,78,75),fill='#ffe6a9')
+    close_atlas.alpha_composite(glyph,(i*96,0))
+close_atlas.save(out/'landmarks-close.png',optimize=True)
+
+# Individually fitted accessories and garment silhouettes, assembled from the sprite poses.
+profiles = json.loads((root/'src/world/npcProfiles.json').read_text())
+portraits = Image.new('RGBA',(64*len(profiles),64))
+for i,profile in enumerate(profiles.values()):
+    n = sprites.index(profile['base'])
+    person = atlas.crop((48*n,0,48*(n+1),48)).resize((64,64),Image.Resampling.NEAREST)
+    brush = ImageDraw.Draw(person)
+    c = profile['color']
+    cut = profile['cut']
+    if cut == 'mantle':
+        brush.polygon([(19,40),(22,38),(32,42),(40,37),(46,42),(46,48),(39,45),(34,48),(28,44),(18,45)],fill=c)
+    elif cut == 'cap':
+        brush.polygon([(21,24),(21,20),(26,16),(40,19),(45,24),(43,27),(20,26)],fill=c)
+        brush.line((24,23,41,23),fill='#e8ca9d',width=2)
+    elif cut == 'hood':
+        brush.polygon([(16,36),(17,26),(24,17),(39,18),(43,28),(42,39),(38,36),(37,26),(24,26),(22,38)],fill=c)
+    elif cut == 'pack':
+        brush.polygon([(10,49),(11,37),(14,32),(23,34),(25,49),(22,54),(13,54)],fill='#4c3844')
+        brush.rectangle((14,38,21,49),fill=c)
+        brush.line((15,38,20,38),fill='#d5bc8e',width=2)
+    elif cut == 'braid':
+        brush.polygon([(36,28),(42,27),(43,39),(40,45),(38,45),(38,37),(36,34)],fill=c)
+        for y in (30,34,38): brush.line((39,y,41,y),fill='#b5a190')
+    elif cut == 'satchel':
+        brush.line((23,38,39,48),fill='#dfba89',width=2)
+        brush.rectangle((36,43,45,51),fill='#513c3e')
+        brush.rectangle((38,44,43,47),fill=c)
+    elif cut == 'collar':
+        brush.polygon([(19,40),(20,36),(27,38),(31,42),(37,38),(44,35),(45,41),(35,46),(26,45)],fill=c)
+        brush.rectangle((30,41,33,44),fill='#e2bc84')
+    else:
+        brush.polygon([(18,39),(21,33),(28,35),(36,40),(44,38),(44,43),(35,45),(27,41),(20,44)],fill=c)
+    # A different clasp or tool within each silhouette family.
+    token = profile['token']
+    if token == 0: brush.rectangle((23,43,25,46),fill='#e2bd82')
+    elif token == 1: brush.line((43,37,48,33),fill='#b8adab',width=2)
+    elif token == 2: brush.rectangle((40,27,42,30),fill='#c0b9a1')
+    elif token == 3: brush.rectangle((14,46,16,48),fill='#dac4a6')
+    else: brush.line((24,47,30,47),fill='#c4967f',width=2)
+    portraits.alpha_composite(person,(i*64,0))
+portraits.save(out/'npc-portraits.png',optimize=True)

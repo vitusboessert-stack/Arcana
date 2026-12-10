@@ -1,3 +1,4 @@
+import { FRONTIER_MAPS, FRONTIER_REGIONS, FRONTIER_ARCS, FRONTIER_TROPHIES } from '../world/frontiers';
 import type { AdventureState } from '../engine/adventure';
 import type { NEW_SOUNDSCAPES } from '../engine/soundscapeTracks';
 
@@ -616,7 +617,8 @@ export type BossArtKind =
   | 'warlock'
   | 'plaguelich'
   | 'cyclops'
-  | 'shadowblade';
+  | 'shadowblade'
+  | 'reef-serpent' | 'bell-knight' | 'sun-sphinx' | 'root-colossus' | 'astral-manta';
 
 export type BossMechanicKind =
   | 'none'
@@ -1752,7 +1754,7 @@ export const DOMAIN_META: Record<
   },
 };
 
-export type WorldMapId = 'map-1' | 'map-2' | 'map-3' | 'map-4' | 'map-5';
+export type WorldMapId = 'map-1' | 'map-2' | 'map-3' | 'map-4' | 'map-5' | 'map-6' | 'map-7' | 'map-8' | 'map-9' | 'map-10';
 
 export interface WorldMapDef {
   id: WorldMapId;
@@ -1811,6 +1813,7 @@ export const WORLD_MAPS: WorldMapDef[] = [
     levelRange: 'Lv. 36–52', unlockReqLevel: 36,
     unlockPrevRegionId: "sunken-iron-throne", accent: "#83dded",
   },
+  ...FRONTIER_MAPS,
 ];
 
 export interface WorldRegionDef {
@@ -2326,6 +2329,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     rewardXp: 1152, rewardGold: 720, rewardEgg: true,
     mapX: 83, mapY: 60, color: "#83dded",
   },
+  ...FRONTIER_REGIONS,
 ];
 
 export interface SkillNodeDef {
@@ -2389,6 +2393,7 @@ export const HOME_FURNITURE: {
 ];
 
 export const HOME_TROPHIES: Record<string, { name: string; nameDe?: string; desc: string; descDe?: string; color: string }> = {
+  ...FRONTIER_TROPHIES,
   "ashglass-standard": {
     name: "Ashglass Standard", nameDe: "Aschenglas-Standarte", desc: "Completed Chapter IV.",
     descDe: "Kapitel IV abgeschlossen.", color: "#fb9b67",
@@ -2733,6 +2738,7 @@ export const STORY_ARCS: StoryArcDef[] = [
       },
     ],
   },
+  ...FRONTIER_ARCS,
 ];
 
 export interface HomeMasterworkDef {

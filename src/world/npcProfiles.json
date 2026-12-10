@@ -1,0 +1,182 @@
+{
+  "warden-lysa": {
+    "base": "warden",
+    "cut": "mantle",
+    "color": "#93785d",
+    "token": 0
+  },
+  "fenwick": {
+    "base": "peddler",
+    "cut": "cap",
+    "color": "#93675f",
+    "token": 1
+  },
+  "harbor-halda": {
+    "base": "harbormaster",
+    "cut": "hood",
+    "color": "#9a737d",
+    "token": 2
+  },
+  "icecart-jorren": {
+    "base": "ice-merchant",
+    "cut": "pack",
+    "color": "#697d6a",
+    "token": 3
+  },
+  "magister-vey": {
+    "base": "mage",
+    "cut": "braid",
+    "color": "#687e9d",
+    "token": 4
+  },
+  "stellarch": {
+    "base": "stargazer",
+    "cut": "satchel",
+    "color": "#598784",
+    "token": 0
+  },
+  "smith-ada": {
+    "base": "smith",
+    "cut": "collar",
+    "color": "#82698e",
+    "token": 1
+  },
+  "slag-mender": {
+    "base": "mender",
+    "cut": "shawl",
+    "color": "#a48b65",
+    "token": 2
+  },
+  "fisher-mira": {
+    "base": "fisher",
+    "cut": "mantle",
+    "color": "#697d6a",
+    "token": 3
+  },
+  "archive-tender": {
+    "base": "archivist",
+    "cut": "cap",
+    "color": "#687e9d",
+    "token": 4
+  },
+  "pilot-runa": {
+    "base": "harbormaster",
+    "cut": "hood",
+    "color": "#598784",
+    "token": 0
+  },
+  "captain-tess": {
+    "base": "pirate",
+    "cut": "pack",
+    "color": "#82698e",
+    "token": 1
+  },
+  "tidekeeper-imo": {
+    "base": "fisher",
+    "cut": "braid",
+    "color": "#a48b65",
+    "token": 2
+  },
+  "nacre-scribe-linn": {
+    "base": "archivist",
+    "cut": "satchel",
+    "color": "#93785d",
+    "token": 3
+  },
+  "bell-keeper-sable": {
+    "base": "templar",
+    "cut": "collar",
+    "color": "#93675f",
+    "token": 4
+  },
+  "widow-nim": {
+    "base": "mender",
+    "cut": "shawl",
+    "color": "#9a737d",
+    "token": 0
+  },
+  "scribe-orlo": {
+    "base": "archivist",
+    "cut": "mantle",
+    "color": "#82698e",
+    "token": 1
+  },
+  "quiet-mara": {
+    "base": "mage",
+    "cut": "cap",
+    "color": "#a48b65",
+    "token": 2
+  },
+  "luma-caravan": {
+    "base": "caravan",
+    "cut": "hood",
+    "color": "#93785d",
+    "token": 3
+  },
+  "waterwarden-ess": {
+    "base": "herbalist",
+    "cut": "pack",
+    "color": "#93675f",
+    "token": 4
+  },
+  "tablet-keeper-dao": {
+    "base": "archivist",
+    "cut": "braid",
+    "color": "#9a737d",
+    "token": 0
+  },
+  "sunward-sira": {
+    "base": "templar",
+    "cut": "satchel",
+    "color": "#697d6a",
+    "token": 1
+  },
+  "canopy-eira": {
+    "base": "herbalist",
+    "cut": "collar",
+    "color": "#687e9d",
+    "token": 2
+  },
+  "hunter-oren": {
+    "base": "warden",
+    "cut": "shawl",
+    "color": "#598784",
+    "token": 3
+  },
+  "waterwright-pala": {
+    "base": "mender",
+    "cut": "mantle",
+    "color": "#93675f",
+    "token": 4
+  },
+  "root-keeper-ila": {
+    "base": "stargazer",
+    "cut": "cap",
+    "color": "#9a737d",
+    "token": 0
+  },
+  "glass-runner-eli": {
+    "base": "stargazer",
+    "cut": "hood",
+    "color": "#697d6a",
+    "token": 1
+  },
+  "sky-pilot-adae": {
+    "base": "harbormaster",
+    "cut": "pack",
+    "color": "#687e9d",
+    "token": 2
+  },
+  "orrery-veyra": {
+    "base": "astronomer",
+    "cut": "braid",
+    "color": "#598784",
+    "token": 3
+  },
+  "caelum-warden": {
+    "base": "templar",
+    "cut": "satchel",
+    "color": "#82698e",
+    "token": 4
+  }
+}

@@ -1,15 +1,18 @@
 import { CAMP_QUESTS } from '../engine/adventure';
 import { WORLD_MAPS, WORLD_REGIONS, STORY_ARCS, type WorldMapId, type WorldRegionDef, type LifeDomain, type RealmSection } from '../types/arcana';
+import { FRONTIER_SITES, FRONTIER_LANDMARKS } from './frontierSites';
+import profiles from './npcProfiles.json';
 import geography from './geography.json';
 
 export const WORLD = geography;
+export const NPC_PROFILES = Object.keys(profiles);
 export type Point = readonly [number, number];
 export type LocalText = readonly [string, string];
 export const local = (value: LocalText, de: boolean) => value[de ? 0 : 1];
 
-export const SPRITES = ['camp', 'village', 'crypt', 'keep', 'observatory', 'citadel', 'warden', 'merchant', 'mage', 'smith', 'fisher', 'quest', 'bridge', 'shrine', 'wreck', 'portal', 'arena', 'beacon', 'peddler', 'harbormaster', 'ice-merchant', 'stargazer', 'mender', 'archivist'] as const;
+export const SPRITES = ['camp', 'village', 'crypt', 'keep', 'observatory', 'citadel', 'warden', 'merchant', 'mage', 'smith', 'fisher', 'quest', 'bridge', 'shrine', 'wreck', 'portal', 'arena', 'beacon', 'peddler', 'harbormaster', 'ice-merchant', 'stargazer', 'mender', 'archivist', 'reef-harbor', 'coral-temple', 'reef-arena', 'bell-tower', 'cloister', 'cathedral', 'oasis-bazaar', 'sand-vault', 'sun-temple', 'tree-market', 'terrace', 'root-sanctum', 'sky-dock', 'orrery', 'zenith', 'sloop', 'junk', 'caravan', 'herbalist', 'templar', 'pirate', 'astronomer'] as const;
 export type Sprite = typeof SPRITES[number];
-type Detail = { name: LocalText; text: LocalText; sprite: Sprite; unlockAt?: string; destination?: RealmSection; task?: { title: LocalText; domain: LifeDomain } };
+export type Detail = { name: LocalText; text: LocalText; sprite: Sprite; unlockAt?: string; role?: LocalText; followUp?: LocalText; destination?: RealmSection; task?: { title: LocalText; domain: LifeDomain } };
 export type Place = {
   id: string;
   region: WorldRegionDef;
@@ -31,7 +34,9 @@ function regionById(id: string) {
   return region;
 }
 
-const fieldSites: Record<WorldMapId, { base: string; entries: readonly (readonly [string, Point, Place['kind'], Detail])[] }> = {
+export type FieldSites = { base: string; entries: readonly (readonly [string, Point, Place['kind'], Detail])[] };
+const fieldSites: Record<WorldMapId, FieldSites> = {
+  ...FRONTIER_SITES,
   'map-1': {
     base: 'whispering-woods', entries: [
       ['pineward-fire', [227, 743], 'camp', { name: ['Kiefernwacht', 'Pineward Camp'], text: ['Im Schutz der Kiefern wartet ein gedeckter Rastplatz.', 'A sheltered rest stop beneath the pines.'], sprite: 'camp' }],
@@ -96,10 +101,15 @@ const fieldSites: Record<WorldMapId, { base: string; entries: readonly (readonly
   },
 };
 
+function regionSprite(region: WorldRegionDef): Sprite {
+  return FRONTIER_LANDMARKS[region.id] ?? (region.id === 'tempest-lighthouse' ? 'beacon'
+    : region.id === 'shattered-gate' ? 'portal' : regionSprites[region.biome]);
+}
+
 export const PLACES: Place[] = [
   ...WORLD_REGIONS.map((region): Place => {
     const [x, y] = anchors[region.id];
-    const sprite = region.id === 'tempest-lighthouse' ? 'beacon' : region.id === 'shattered-gate' ? 'portal' : regionSprites[region.biome];
+    const sprite = regionSprite(region);
     return { id: region.id, region, point: [x, y], kind: 'region', sprite, name: [region.name, region.name], text: [region.desc, region.desc] };
   }),
   ...WORLD_MAPS.flatMap(({ id }) => {
@@ -111,7 +121,7 @@ export const PLACES: Place[] = [
     const region = regionById(stage.regionId);
     const [x, y] = anchors[region.id];
     return {
-      id: stage.id, region, stageIndex, point: [x + 25, y - 28], kind: 'boss', sprite: stageIndex === 2 ? 'citadel' : 'arena',
+      id: stage.id, region, stageIndex, point: [x, y], kind: 'boss', sprite: regionSprite(region),
       name: [stage.bossName, stage.bossName], text: [stage.bossSubtitleDe, stage.bossSubtitleEn],
     };
   })),

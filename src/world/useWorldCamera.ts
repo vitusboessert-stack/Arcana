@@ -1,7 +1,8 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { anchorZoom, atlasHome, constrain, mapDetail, overviewZoom, validCamera, type Camera, type Viewport } from './camera';
+import { hitPlace, layoutPlaces } from './layout';
 import { WORLD, type Point } from './places';
-import { createTextures, paintWorld, pickPlace, type MapModel } from './paint';
+import { createTextures, paintWorld, type MapModel } from './paint';
 
 type Controls = {
   zoom: (direction: number) => void;
@@ -190,7 +191,7 @@ export function useWorldCamera(
       pointers.delete(event.pointerId);
       const end = point(event);
       if (event.type === 'pointerup' && tap && !pointers.size && distance(tap,end) <= 7) {
-        const place = pickPlace(snapshot.current.model.places,camera,viewport,end);
+        const place = hitPlace(layoutPlaces(snapshot.current.model.places,camera,viewport,snapshot.current.model.selected),end);
         if (place) snapshot.current.onPick(place.id);
       }
       tap = null;

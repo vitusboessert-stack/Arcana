@@ -146,6 +146,7 @@ interface RealmViewsProps {
   onClaimDailyChallenge: (id: string) => void;
   onUnlockSkillNode: (nodeId: string) => void;
   onTravelRegion: (regionId: string) => void;
+  centerWorldOnHero?: boolean;
   onSaveWorldCamera: (camera: WorldCameraState) => void;
   onDiscoverWorldSite: (id: string) => void;
   onAcceptWorldContract: (id: string) => void;
@@ -328,7 +329,7 @@ export function RealmViews(props: RealmViewsProps) {
     return <Suspense fallback={<div className="min-h-24 py-5 text-sm text-[#b8adc5]" role="status">
       {lang === 'de' ? 'Weltkarte wird geladen …' : 'Loading world map…'}
     </div>}>
-      <WorldAtlas save={save} onBack={onBack} onTravel={props.onTravelRegion} onExplore={props.onExploreRegion}
+      <WorldAtlas save={save} centerOnHero={props.centerWorldOnHero} onBack={onBack} onTravel={props.onTravelRegion} onExplore={props.onExploreRegion}
         onAcknowledgeMap={props.onAcknowledgeMap} onChooseCommission={props.onChooseCommission} onPlaceCamp={props.onPlaceCamp}
         onOpenRealm={props.onOpenSection} onOpenCamp={props.onOpenCamp} onOpenTasks={props.onOpenTasks}
         onSelectStoryArc={props.onSelectStoryArc} onOpenStoryCutscene={props.onOpenStoryCutscene}

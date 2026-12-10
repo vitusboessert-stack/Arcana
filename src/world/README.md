@@ -1,16 +1,23 @@
 # Arcana world atlas
 
-The Realm route mounts one full-viewport Canvas 2D world. React owns the controls, the accessible place directory, and the place sheet. The camera, textures, pixel effects, and hit testing stay in the canvas loop. The atlas is loaded separately from the other Realm sections.
+Realm mounts one Canvas 2D world in a 3584 × 2304 coordinate space. React owns the controls, accessible place directory, location sheets and NPC dialogues. Camera, hit testing, projection and effects stay in the renderer. Camp's **Continue Journey** centers the hero when opening the map. Opening it from Realm restores the last saved view.
 
-## Add a place or change the terrain
+## World content
 
-- Geography, district palettes, rivers, shores, roads, and established region anchors are in `geography.json`. All positions are in the same 2048 × 1280 world space.
-- Extend `places.ts` with a stable ID, translated copy, a sprite, and an anchor. An optional later region gate lets a side quest appear once its host region is reachable. Campaign stages and commission outcomes are derived from Arcana’s existing data.
-- Regenerate art from the repository root with `python scripts/paint_world_atlas.py` and Pillow. Use `--sprites-only` for atlas-only work. The command renders the coast and terrain, 256 px landscape chunks, the overview, four cloud masks, and the 48 px landmark strip. Update the sprite-name order in both the generator and `places.ts` if you add an atlas cell.
-- The PWA precaches the generated art. The renderer requests only the overview, intersecting full-detail chunks, fog, and the landmark strip as needed. It caches decoded textures until the map closes, caps the canvas at 2× DPR, and suspends the frame loop in hidden tabs. Reduced motion disables drift, inertia, and travel transitions.
+Aetherium, Eldoria, Frostfang, Moonveil and Ashen Marches retain their region IDs and progression rules. The eastern continent, southern islands and maritime crossings add Sunken Isles, Hollowreach, Golden Expanse, Emerald Wilds and Astral Highlands. The expansion adds 20 named NPCs, 15 camps, 25 side quests, five branching commissions and 15 campaign encounters. Its chapter finales have original combat sprites. Regional trials continue to use Arcana's existing scouting and guardian mechanics.
 
-## Progression and compatibility
+Combat HP, damage, XP, ranks, quest rewards and task completion come from Arcana's existing systems. Atlas contracts persist their link to ordinary to-dos. Reporting a completed contract changes its map status without awarding the to-do rewards again. Fog and interaction use the same unlock state. Existing saves load without an atlas migration.
 
-Existing region IDs, region requirements, scout and guardian trials, travel, chapter stages, boss health and mechanics, camp commissions, and camp decoration remain authoritative. The existing save stores the latest camera, inspected sites, and the association between each side quest and a normal to-do. Finishing the to-do uses the normal rewards. Reporting back changes only the quest’s map status. Completed commission branches also place their outcomes back on the map when their destination is reachable. Older saves can enter the atlas without migration data.
+## Rendering and assets
 
-The generated landscape and landmark art are used in the app. Examples of possible art extensions are region-specific ruin façades, additional NPC poses and a dedicated sprite for each chapter arena. These can be introduced through the same atlas without changing camera or progression code.
+- `geography.json` holds the coastlines, district palettes, rivers, routes, sea lanes and established map anchors. Progression and narrative content for chapters VI–X are in `frontiers.ts` and `frontierSites.ts`.
+- `places.ts` declares interactive anchors, sprites, visibility and translated text. Keep IDs stable. A stage inside a fortress uses the fortress anchor and art. `layout.ts` uses spatial buckets, priority, sprite footprints and alternate label placements. Drawing and hit testing use the same visible locations.
+- `NPCDialogue.tsx` uses Merlin's typewriter renderer. The dialog chooses lines based on the location, quest, commission and chapter state. `npcProfiles.json` assigns each NPC a costume and silhouette configuration.
+- Run `python scripts/paint_world_atlas.py` from the repository root with Pillow to regenerate the original Arcana artwork. `--sprites-only` regenerates the sprite atlases. Match the generator's sprite order when adding assets. The art includes a seamless 768 px ocean texture, 126 terrain chunks at 256 px, overview, nine cropped cloud layers, 48 px landmarks, 96 px close landmarks and a portrait atlas. The ocean continues behind the map with the same world alignment as the baked water. Near views add details at the same anchors. Ships follow authored sea routes.
+- Vite keeps the map separately loaded from other Realm views. The PWA caches the art. The renderer requests visible chunks and evicts old decoded chunks, limits canvas density to 2× and suspends the frame loop when the tab is hidden. Reduced motion disables movement and animated transitions.
+
+## Remaining art and device coverage
+
+The first two campaign encounters per new chapter reuse combat sprite families. Individual art for those ten encounters can use the existing 80 × 68 pixel combat frame and the perspective of the chapter finales. The new regions reuse existing Camp and Travel Album landscapes. Individual landscapes can use 240 × 144 pixel frames with the established side-view composition. Some original landmarks still use shared façades. New close landmarks should use a 96 × 96 frame with a ground-level center anchor, the existing top-down three-quarter view and lighting from the upper left.
+
+Verification covers TypeScript, the production build and Chromium checks for desktop and mobile viewport sizes. Testing on a physical iPhone or installed iOS PWA is still pending.

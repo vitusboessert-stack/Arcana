@@ -9,12 +9,16 @@ import { CampAdventure } from '../components/AdventureViews';
 import { FormattedRewardText, RewardValue } from '../components/RewardIcons';
 import { local, PLACE_BY_ID, PLACES, SPRITES, WORLD, type Place, type Point } from './places';
 import { canSeePlace, contractStatus, stageFor, type ContractStatus } from './progress';
+import { indexPlaces } from './layout';
+import { atlasHome } from './camera';
 import { useWorldCamera } from './useWorldCamera';
+import { NPCDialogue } from './NPCDialogue';
 import landmarks from '../assets/world/landmarks.png';
 import './atlas.css';
 
 type Props = {
   save: HeroSave;
+  centerOnHero?: boolean;
   onBack: () => void;
   onTravel: (regionId: string) => void;
   onExplore: (regionId: string, mode?: 'scout' | 'trial') => RegionEncounterResult | undefined;
@@ -69,11 +73,12 @@ export default function WorldAtlas(props: Props) {
   const hero = useMemo(() => heroImage(save), [save.avatar, save.className, save.equipped, save.costume, save.costumeMode]);
   const locked = useMemo(() => new Set<string>(WORLD_MAPS.filter(({ id }) => !isMapUnlocked(save,id)).map(({ id }) => id)), [save]);
   const places = useMemo(() => PLACES.filter((place) => canSeePlace(save,place)), [save]);
+  const placeIndex = useMemo(() => indexPlaces(places),[places]);
   const statuses = useMemo(() => {
     const status = new Map<string, ContractStatus>();
     for (const place of places) {
-      if (place.kind === 'side') status.set(place.id,contractStatus(save,place));
-      if (place.kind === 'npc' && !place.detail?.destination) {
+      if (place.detail?.task) status.set(place.id,contractStatus(save,place));
+      if (place.kind === 'npc' && !place.detail?.destination && !place.detail?.task) {
         const commission = readAdventure(save).commissions[place.region.mapId];
         status.set(place.id, commission?.completedOn ? 'complete' : commission ? 'active' : 'new');
       }
@@ -91,7 +96,7 @@ export default function WorldAtlas(props: Props) {
     setSelected(id);
     if (!sheet.current?.open) sheet.current?.showModal();
   }
-  const controls = useWorldCamera(canvas, save.world.atlas?.camera, { de, hero, locked, places, heroPoint: home.point, status: statuses, selected, pendingFog }, open, onSaveCamera, setLevel);
+  const controls = useWorldCamera(canvas, props.centerOnHero ? atlasHome(home.point) : save.world.atlas?.camera, { de, hero, locked, places: placeIndex, heroPoint: home.point, status: statuses, selected, pendingFog }, open, onSaveCamera, setLevel);
 
   const place = places.find(({ id }) => id === selected);
   const title = place ? place.kind === 'boss' ? displayBossName(local(place.name,de)) : local(place.name,de) : de ? 'Entdeckbare Orte' : 'Places to explore';
@@ -156,7 +161,7 @@ export default function WorldAtlas(props: Props) {
           })}
         </div>}
         {place && <PlacePanel key={place.id} place={place} props={props} encounter={encounter} setEncounter={setEncounter}
-          close={() => sheet.current?.close()} focus={(point) => controls.current?.focus(point)} />}
+          close={() => sheet.current?.close()} showRegion={() => open(place.region.id)} showBoss={(id) => open(id)} focus={(point) => controls.current?.focus(point)} />}
       </dialog>
     </section>
   );
@@ -168,14 +173,15 @@ function Action({ children, onClick, disabled, primary }: {
   return <button type="button" className={primary ? 'atlas-action atlas-primary' : 'atlas-action'} disabled={disabled} onClick={onClick}>{children}</button>;
 }
 
-function PlacePanel({ place, props, encounter, setEncounter, close, focus }: {
+function PlacePanel({ place, props, encounter, setEncounter, close, showRegion, showBoss, focus }: {
   place: Place; props: Props; encounter?: RegionEncounterResult; setEncounter: (result?: RegionEncounterResult) => void;
-  close: () => void; focus: (point: Point) => void;
+  close: () => void; showRegion: () => void; showBoss: (id: string) => void; focus: (point: Point) => void;
 }) {
   const { save, onTravel, onExplore, onChooseCommission, onPlaceCamp, onOpenRealm, onOpenCamp, onSelectStoryArc, onOpenStoryCutscene, onAcceptContract, onReportContract, onOpenTasks } = props;
   const de = save.language === 'de';
   const { region } = place;
   const stage = stageFor(place);
+  const regionBoss = PLACES.find((site) => site.kind === 'boss' && site.region.id === place.region.id && canSeePlace(save,site));
   const destination = place.detail?.destination;
   const story = getActiveStoryArc(save);
   const stageDone = place.stageIndex !== undefined && ((save.storyArc?.stageByArc?.[region.mapId] ?? 0) > place.stageIndex
@@ -188,9 +194,9 @@ function PlacePanel({ place, props, encounter, setEncounter, close, focus }: {
   const visitable = isRegionUnlocked(save,region);
   const scoutable = visitable && canScoutRegionToday(save,region.id);
   const discovered = save.world.claimedChests.includes(region.id);
-  const status = place.kind === 'side' ? contractStatus(save,place) : undefined;
+  const status = place.detail?.task ? contractStatus(save,place) : undefined;
   const commission = readAdventure(save).commissions[region.mapId];
-  const showCamp = place.kind === 'camp' || place.kind === 'npc' && !place.detail?.destination
+  const showCamp = place.kind === 'camp' || place.kind === 'npc' && !place.detail?.destination && !place.detail?.task
     || place.kind === 'region' && isHere;
   const arrival = () => { onTravel(region.id); focus(place.point); };
   const realm = (section: RealmSection) => { close(); onOpenRealm(section); };
@@ -207,6 +213,7 @@ function PlacePanel({ place, props, encounter, setEncounter, close, focus }: {
       <p>{local(place.text,de)}</p>
       {mechanic && <p className="atlas-detail">{mechanic.title} · {mechanic.shortHint}</p>}
       <div className="atlas-actions">
+        {visitable && <Action onClick={showRegion}>{de ? 'Schauplatz erkunden' : 'Explore the location'}</Action>}
         {activeStage && <Action primary onClick={() => realm('Boss')}>{de ? 'Bossbegegnung öffnen' : 'Open boss encounter'}</Action>}
         {!activeStage && !stageDone && onSelectStoryArc && <Action primary onClick={() => { close(); onSelectStoryArc(region.mapId); }}>{de ? 'Kapitel aktivieren' : 'Activate chapter'}</Action>}
         {onOpenStoryCutscene && <Action onClick={() => { close(); onOpenStoryCutscene(region.mapId,stage.id,'stage'); }}>{de ? 'Merlins Geschichte' : 'Merlin’s story'}</Action>}
@@ -214,7 +221,10 @@ function PlacePanel({ place, props, encounter, setEncounter, close, focus }: {
       </div>
     </>}
     {!stage && <>
-      {place.kind === 'npc' ? <blockquote className="atlas-npc">{local(place.text,de)}</blockquote> : <p>{local(place.text,de)}</p>}
+      {place.kind === 'npc'
+        ? <NPCDialogue place={place} de={de} status={status ?? (commission && !place.detail?.destination
+          ? commission.completedOn ? 'complete' : 'active' : undefined)} commissionRoute={commission?.route} chapterCleared={Boolean(save.storyArc?.completedArcs?.includes(region.mapId))} />
+        : <p>{local(place.text,de)}</p>}
       {place.kind === 'region' && <>
         <p className="atlas-detail">{region.lore}</p>
         <p className="atlas-eyebrow">{de ? 'Wachposten' : 'Guardian'} · {de ? region.guardianNameDe : region.guardianName}</p>
@@ -229,6 +239,7 @@ function PlacePanel({ place, props, encounter, setEncounter, close, focus }: {
       {status && <p className="atlas-eyebrow">{status === 'complete' ? de ? 'Abgeschlossen' : 'Complete' : status === 'ready' ? de ? 'Abgabebereit' : 'Ready to report' : status === 'active' ? de ? 'Aktiv' : 'Active' : de ? 'Verfügbar' : 'Available'}</p>}
       <div className="atlas-actions">
         {place.kind === 'region' && <>
+          {regionBoss && <Action onClick={() => showBoss(regionBoss.id)}>{de ? 'Boss ansehen' : 'View boss'}</Action>}
           <Action onClick={arrival} disabled={isHere || !visitable}>{isHere ? de ? 'Du bist hier' : 'You are here' : de ? 'Hierhin reisen' : 'Travel here'}</Action>
           <Action primary disabled={!scoutable} onClick={() => setEncounter(onExplore(region.id,'scout'))}
             >{!scoutable ? de ? 'Heute bereits erkundet' : 'Explored today' : discovered ? de ? 'Auf Erkundung gehen' : 'Scout the area' : de ? 'Entdeckertruhe bergen' : 'Find discovery chest'}</Action>

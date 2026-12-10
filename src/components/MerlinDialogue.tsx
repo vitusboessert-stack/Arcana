@@ -18,6 +18,20 @@ export function merlinRevealDuration(text: string) {
 export function MerlinDialogue({ text, emphasis, title, active = true, children }: {
   text: string; emphasis?: string | null; title?: string; active?: boolean; children?: ReactNode;
 }) {
+  return (
+    <div className="merlin-dialogue">
+      <div className="merlin-nameplate">
+        <MerlinAvatar portrait includeBackground={false} classNameWrapper="merlin-portrait" />
+        <span><strong>Merlin</strong> <span>The Wise</span></span>
+      </div>
+      {title && <p className="merlin-context">{title}</p>}
+      <DialogueCopy text={text} emphasis={emphasis} active={active} />
+      {children && <div className="merlin-actions">{children}</div>}
+    </div>
+  );
+}
+
+export function DialogueCopy({ text, emphasis, active = true }: { text: string; emphasis?: string | null; active?: boolean }) {
   const inlineEmphasis = emphasis === undefined ? text.split('**') : [];
   const hasInlineEmphasis = inlineEmphasis.length === 3;
   const phrase = emphasis || (hasInlineEmphasis ? inlineEmphasis[1] : '');
@@ -28,13 +42,7 @@ export function MerlinDialogue({ text, emphasis, title, active = true, children 
     : [plainText.slice(0, start), phrase, plainText.slice(start + phrase.length)];
   let delay = 0;
   return (
-    <div className="merlin-dialogue">
-      <div className="merlin-nameplate">
-        <MerlinAvatar portrait includeBackground={false} classNameWrapper="merlin-portrait" />
-        <span><strong>Merlin</strong> <span>The Wise</span></span>
-      </div>
-      {title && <p className="merlin-context">{title}</p>}
-      <p className="merlin-copy">
+    <p className="merlin-copy">
         <span className="sr-only">{plainText}</span>
         <span key={plainText} aria-hidden="true" className={active ? 'merlin-reveal' : undefined}>
           {parts.map((part, index) => {
@@ -53,7 +61,5 @@ export function MerlinDialogue({ text, emphasis, title, active = true, children 
           })}
         </span>
       </p>
-      {children && <div className="merlin-actions">{children}</div>}
-    </div>
   );
 }

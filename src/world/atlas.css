@@ -35,7 +35,7 @@
 .atlas-header > div {
   justify-self: start;
   min-width: 0;
-  padding: .36rem .7rem .44rem;
+  padding: .32rem .62rem .37rem;
   border: 1px solid #62536a;
   border-radius: .55rem;
   background: #1d1924;
@@ -46,8 +46,8 @@
 .atlas-control {
   display: grid;
   place-items: center;
-  width: 2.65rem;
-  height: 2.65rem;
+  width: 2.75rem;
+  height: 2.75rem;
   flex: none;
   border: 1px solid #6f5c76;
   border-radius: .55rem;
@@ -63,8 +63,9 @@
   right: max(.85rem, env(safe-area-inset-right));
   bottom: max(1.05rem, calc(env(safe-area-inset-bottom) + .4rem));
   display: grid;
-  gap: .35rem;
+  gap: .2rem;
 }
+.atlas-controls .atlas-control { border-radius: .42rem; }
 .atlas-scale {
   position: absolute;
   left: max(.85rem, env(safe-area-inset-left));
@@ -171,3 +172,20 @@
   text-align: left;
 }
 .atlas-directory button small { color: #bba8c4; }
+
+.atlas-npc-dialogue { margin-top: .2rem; }
+.atlas-npc-dialogue header { display: flex; align-items: center; gap: .6rem; }
+.atlas-npc-dialogue h3 { color: #f0d7b3; font-size: .99rem; }
+.atlas-npc-portrait {
+  display: block;
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border: 1px solid #735f78;
+  border-radius: .6rem;
+  background-color: #211a2d;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.atlas-npc-words { min-height: 3.65rem; }
+.atlas-npc-words .merlin-copy { margin: .55rem 0 .75rem; }

@@ -1,9 +1,12 @@
+import { FRONTIERS } from '../world/frontiers';
 import { STORY_ARCS, WORLD_REGIONS, type HeroSave, type WorldMapId } from '../types/arcana';
 
 type Text = readonly [de: string, en: string];
 type Route = { title: Text; place: Text; result: Text; target: string };
 
-export const CAMP_QUESTS: Record<WorldMapId, { title: Text; pitch: Text; routes: [Route, Route] }> = {
+type CampQuestLine = { title: Text; pitch: Text; routes: [Route, Route] };
+
+const OLD_CAMP_QUESTS = {
   'map-1': {
     title: ['Der vermisste Händler', 'The Missing Merchant'],
     pitch: ['Ein Waldhüter bittet dich am Feuer, einen verschwundenen Händler zu finden.', 'A warden at the fire asks you to find a missing merchant.'],
@@ -54,6 +57,26 @@ export const CAMP_QUESTS: Record<WorldMapId, { title: Text; pitch: Text; routes:
         result: ['Unter dem Wasser entdeckst du die versunkene Bibliothek und ihre versiegelten Bücher.', 'Beneath the water you discover a sunken library and its sealed books.'] },
     ],
   },
+} satisfies Record<string, CampQuestLine>;
+
+const frontierCommissions: Record<string, { title: Text; pitch: Text; first: Text; second: Text }> = {
+  'map-6': { title: ['Die vergessene Lotsenfahrt','The Forgotten Pilot'], pitch: ['Der Hafen braucht eine ruhige Hand, bevor die Rinnen wieder befahrbar sind.','The harbor needs a steady hand before the channels can reopen.'], first: ['Das Riff ausloten','Sound the reef'], second: ['Die Lotsenkarte ergänzen','Complete the pilot chart'] },
+  'map-7': { title: ['Die Nachtglocke','The Night Bell'], pitch: ['Die Glocke läutet zweimal, obwohl der Strick längst gerissen ist.','The bell rings twice, though its rope broke years ago.'], first: ['Auf den zweiten Schlag warten','Listen for the second toll'], second: ['Den Glockenstrick flicken','Mend the bell rope'] },
+  'map-8': { title: ['Wasser für den letzten Zug','Water for the Last Caravan'], pitch: ['Ein Brunnen auf der alten Route ist unter Sand verschwunden.','A well on the old caravan route has vanished beneath the sand.'], first: ['Die Dünen lesen','Read the dunes'], second: ['Die Tränke freilegen','Clear the watering trough'] },
+  'map-9': { title: ['Die Wurzelbrücke','The Rootbridge'], pitch: ['Eine lebende Brücke hat sich im Hochwasser geschlossen.','A living bridge folded in on itself during the flood.'], first: ['Die Strömung beobachten','Watch the current'], second: ['Die Stege entlasten','Clear the walkways'] },
+  'map-10': { title: ['Die fehlende Umlaufbahn','The Missing Orbit'], pitch: ['Das Orrery bildet einen Stern seit drei Nächten falsch ab.','For three nights the Orrery has charted one star incorrectly.'], first: ['Den Stern beobachten','Observe the star'], second: ['Das Zahnrad ausrichten','Align the gear'] },
+};
+type FrontierMapId = Exclude<WorldMapId, keyof typeof OLD_CAMP_QUESTS>;
+export const CAMP_QUESTS: Record<WorldMapId, CampQuestLine> = {
+  ...OLD_CAMP_QUESTS,
+  ...Object.fromEntries(FRONTIERS.map(({ id, sites, title }) => {
+    const quest = frontierCommissions[id];
+    const routes: [Route, Route] = [quest.first, quest.second].map((route, i) => ({
+      title: route, place: [sites[i+1].name, sites[i+1].name] as Text, target: sites[i+1].id,
+      result: [`Deine Hilfe hat in ${title[0]} einen Weg geöffnet.`, `Your work opened a route through ${title[1]}.`] as Text,
+    })) as [Route, Route];
+    return [id, { title: quest.title, pitch: quest.pitch, routes }];
+  })) as Record<FrontierMapId, CampQuestLine>,
 };
 
 export type CampCommission = { route: 0 | 1; todoId?: string; completedOn?: string };

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Check, Pencil, Play, Plus, Settings, X } from 'lucide-react';
 import { campQuestConflicts, campQuestKey, parseCampQuests, type CampQuest } from '../engine/camp';
 import { computeAnalytics, getCurrentBossDef, getCurrentBossMaxHp, isHabitDue, shiftDate, today } from '../engine/game';
-import { LIFE_DOMAINS, WORLD_REGIONS, type CampReflection, type HeroSave, type RealmSection, type TodoItem } from '../types/arcana';
+import { LIFE_DOMAINS, WORLD_REGIONS, type CampReflection, type HeroSave, type RealmSection } from '../types/arcana';
 import { HeroAvatar, MerlinAvatar } from './PixelSprite';
 import { MerlinDialogue } from './MerlinDialogue';
 import { sceneUrl } from './sceneArt';
@@ -20,6 +20,11 @@ const SCENES = {
   'map-3': 'camp-aetherium',
   'map-4': 'camp-ashen',
   'map-5': 'camp-moonveil',
+  'map-6': 'camp-moonveil',
+  'map-7': 'camp-aetherium',
+  'map-8': 'camp-ashen',
+  'map-9': 'camp-eldoria',
+  'map-10': 'camp-frostfang',
 } as const;
 
 const PANEL = 'rounded-2xl border border-white/10 bg-[#18171e] p-4';
@@ -58,9 +63,8 @@ interface CampProps {
   onMerlinReviewDismissed: (date: string) => void;
   onReflection: (date: string, reflection: CampReflection) => void;
   onOpenRealm: (section: RealmSection) => void;
-  onHabits: () => void;
+  onContinueJourney: () => void;
   onFocus: () => void;
-  onTask: (task: TodoItem) => void;
   onStrike: () => void;
   musicPlayer: ReactNode;
 }
@@ -82,7 +86,7 @@ export function CampView(props: CampProps) {
   return <CampDay key={date} {...props} date={date} hour={now.getHours()} sunday={now.getDay() === 0} />;
 }
 
-function CampDay({ save, date, hour, sunday, onSeen, onDraft, onImport, onMerlinVisit, onMerlinReviewDismissed, onReflection, onOpenRealm, onHabits, onFocus, onTask, onStrike, musicPlayer }: CampProps & { date: string; hour: number; sunday: boolean }) {
+function CampDay({ save, date, hour, sunday, onSeen, onDraft, onImport, onMerlinVisit, onMerlinReviewDismissed, onReflection, onOpenRealm, onContinueJourney, onFocus, onStrike, musicPlayer }: CampProps & { date: string; hour: number; sunday: boolean }) {
   const de = save.language === 'de';
   const [planning, setPlanning] = useState(save.campPlanning?.briefingDate !== date);
   const reviewCard = useRef<HTMLDivElement>(null);
@@ -137,11 +141,6 @@ function CampDay({ save, date, hour, sunday, onSeen, onDraft, onImport, onMerlin
   const todosDone = record?.todosCompleted ?? save.todos.filter((task) => task.done).length;
   const todosPlanned = todosDone + pending.length;
   const focusMinutes = record?.focusMinutes ?? 0;
-  const next = [...pending].sort((a, b) => {
-    const overdue = (task: TodoItem) => Number(Boolean(task.dueDate && task.dueDate < date));
-    return overdue(b) - overdue(a) || (a.priority ?? 'B').localeCompare(b.priority ?? 'B')
-      || (a.dueDate || '9999').localeCompare(b.dueDate || '9999');
-  })[0];
   const dayPhase = hour < 6 || hour >= 21 ? 'night' : hour < 11 ? 'morning' : hour < 17 ? 'day' : 'evening';
   const conflicts = campQuestConflicts(save);
   const available = (quests ?? []).filter(({ title }) => {
@@ -167,11 +166,6 @@ function CampDay({ save, date, hour, sunday, onSeen, onDraft, onImport, onMerlin
     setQuests(null);
     setFeedback('');
     requestAnimationFrame(() => planningCard.current?.scrollIntoView({ block: 'nearest' }));
-  };
-  const continueJourney = () => {
-    if (next) onTask(next);
-    else if (checkedHabits < habits.length) onHabits();
-    else onOpenRealm('World Map');
   };
 
   return (
@@ -322,7 +316,7 @@ function CampDay({ save, date, hour, sunday, onSeen, onDraft, onImport, onMerlin
             </span>
           </span>
         </button>
-        <button type="button" onClick={continueJourney} className="camp-continue">
+        <button type="button" onClick={onContinueJourney} className="camp-continue">
           <Play size={16} className="fill-current" aria-hidden="true" />
           {de ? 'Reise fortsetzen' : 'Continue Journey'}
         </button>

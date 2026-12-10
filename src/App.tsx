@@ -182,6 +182,7 @@ export default function App() {
 
   const [tab, setTab] = useState<TabId>('camp');
   const [realmSection, setRealmSection] = useState<RealmSection>('');
+  const [centerWorldOnHero, setCenterWorldOnHero] = useState(false);
   const [timeFilter, setTimeFilter] = useState<'all' | TimeOfDay>('all');
   const [todoTimeFilter, setTodoTimeFilter] = useState<'all' | TimeOfDay>('all');
   const [modal, setModal] = useState<ActiveModal>(null);
@@ -607,6 +608,7 @@ export default function App() {
   ];
 
   const openRealmSection = (section: RealmSection) => {
+    setCenterWorldOnHero(false);
     setRealmSection(section);
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
@@ -839,13 +841,11 @@ export default function App() {
                 (camp.reflections ??= {})[date] = reflection;
               })}
               onOpenRealm={openCampDestination}
-              onHabits={() => handleTabSwitch('habits')}
-              onFocus={() => handleTabSwitch('focus')}
-              onTask={(todo) => {
-                setTodoTimeFilter('all');
-                handleTabSwitch('todos');
-                setModal({ type: 'todo-edit', todo });
+              onContinueJourney={() => {
+                openCampDestination('World Map');
+                setCenterWorldOnHero(true);
               }}
+              onFocus={() => handleTabSwitch('focus')}
               onStrike={() => setModal({ type: 'resolve-preview' })}
               musicPlayer={<AmbientPlayerCard lang={lang} enabled={Boolean(save.ambientEnabled)}
                 trackId={ambientTrackId} volume={ambientVolume} onToggle={toggleAmbient}
@@ -1932,6 +1932,7 @@ export default function App() {
 
           {tab === 'realm' && (
             <RealmViews
+              centerWorldOnHero={centerWorldOnHero}
               save={save}
               section={realmSection}
               onBack={() => openRealmSection('')}
