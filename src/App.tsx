@@ -2263,7 +2263,7 @@ export default function App() {
                 }`}
               >
                 {item.id === 'camp' || item.id === 'realm'
-                  ? <ArcanaIcon name={item.id} className={`h-5 w-5 ${active ? 'text-[#c4a4ff]' : ''}`} />
+                  ? <ArcanaIcon name={item.id} className={`h-5 w-5 ${item.id === 'realm' ? 'text-[#8e8e93]' : active ? 'text-[#c4a4ff]' : ''}`} />
                   : <Icon className="h-[18px] w-[18px]" strokeWidth={1.6} />}
                 <span className="text-[10px] font-semibold leading-none whitespace-nowrap">
                   {item.label}

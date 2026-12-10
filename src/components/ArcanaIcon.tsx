@@ -17,7 +17,7 @@ const colors: Partial<Record<keyof typeof paths, readonly [string, string, strin
 };
 
 export function ArcanaIcon({ name, className }: { name: keyof typeof paths; className?: string }) {
-  const palette = colors[name] || ['currentColor', '#18151e', '#e6b983'];
+  const palette = colors[name] || ['currentColor', '#18151e', name === 'camp' ? '#e6b983' : 'currentColor'];
   return <svg viewBox="0 0 24 24" className={className} shapeRendering="crispEdges" aria-hidden="true">
     {paths[name].map((path, i) => path && <path key={i} d={path} fill={palette[i]} fillRule="evenodd" />)}
   </svg>;

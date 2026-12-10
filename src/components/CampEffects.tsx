@@ -1,19 +1,10 @@
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
-import { Volume2, VolumeX } from 'lucide-react';
-import fireCrackle from '../assets/camp/fire-crackle.mp3';
+import { useId, type CSSProperties } from 'react';
 
 const stars = [[30, 50], [53, 46], [63, 31], [78, 20], [92, 48], [103, 27], [117, 41], [132, 31], [148, 17], [156, 45], [168, 24], [199, 25], [208, 43], [222, 29]];
 
-export function CampEffects({ de }: { de: boolean }) {
+export function CampEffects() {
   const id = useId();
-  const audio = useRef<HTMLAudioElement>(null);
-  const [playing, setPlaying] = useState(false);
-  useEffect(() => {
-    const fire = audio.current;
-    return () => fire?.pause();
-  }, []);
-  return <>
-    <audio ref={audio} src={fireCrackle} preload="none" loop onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
+  return (
     <svg viewBox="0 0 240 144" className="camp-flames pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
       <defs>
         <radialGradient id={id + 'fire'}><stop stopColor="#ffad54" stopOpacity=".6" /><stop offset="1" stopColor="#ed6f39" stopOpacity="0" /></radialGradient>
@@ -35,15 +26,5 @@ export function CampEffects({ de }: { de: boolean }) {
         {Array.from({ length: 10 }, (_, i) => <rect key={i} x={151 + ((i * 7) % 17)} y={102 - i % 5} width={i % 3 === 0 ? 2 : 1} height="1" opacity="0" fill={i % 2 ? '#ffdb8d' : '#f6864a'} className="camp-ember" style={{ animationDuration: `${1100 + i * 143}ms`, animationDelay: `-${i * 293}ms`, '--ember-drift': `${(i % 5 - 2) * 3}px` } as CSSProperties} />)}
       </g>
     </svg>
-    <button type="button" className="camp-fire-audio" aria-pressed={playing}
-      aria-label={de ? 'Lagerfeuer-Knistern' : 'Campfire crackle'} onClick={() => {
-        const fire = audio.current;
-        if (!fire) return;
-        if (!fire.paused) { fire.pause(); return; }
-        fire.volume = .45;
-        void fire.play().catch(() => setPlaying(false));
-      }}>
-      {playing ? <Volume2 size={15} aria-hidden="true" /> : <VolumeX size={15} aria-hidden="true" />}
-    </button>
-  </>;
+  );
 }

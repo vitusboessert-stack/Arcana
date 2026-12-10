@@ -1,12 +1,12 @@
 import { ArcanaIcon } from './ArcanaIcon';
 import { CampEffects } from './CampEffects';
 import { getDomainLabel } from '../i18n/translations';
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Check, Pencil, Play, Plus, Settings, Swords, X } from 'lucide-react';
 import { campQuestConflicts, campQuestKey, parseCampQuests, type CampQuest } from '../engine/camp';
 import { getCurrentBossDef, getCurrentBossMaxHp, isHabitDue, today } from '../engine/game';
 import { LIFE_DOMAINS, WORLD_REGIONS, type CampReflection, type HeroSave, type RealmSection, type TodoItem } from '../types/arcana';
-import { BossSprite, HeroAvatar } from './PixelSprite';
+import { HeroAvatar } from './PixelSprite';
 import { MerlinDialogue } from './MerlinDialogue';
 import { sceneUrl } from './sceneArt';
 import planArt from '../assets/camp/plan.png';
@@ -148,7 +148,7 @@ function CampDay({ save, date, hour, onSeen, onDraft, onImport, onReflection, on
       <div className="camp-hero">
         <div className={`camp-landscape camp-${dayPhase}`}>
           <img src={sceneUrl(SCENES[region.mapId])} alt="" className="pixel-svg block h-full w-full" />
-          <CampEffects de={de} />
+          <CampEffects />
           <div className="camp-avatar absolute">
             <HeroAvatar avatar={save.avatar} className={save.className} equipped={save.equipped} costume={save.costume}
               costumeMode={save.costumeMode} activeCosmetics={save.activeCosmetics} activePet={pet} includeBackground={false}
@@ -230,9 +230,8 @@ function CampDay({ save, date, hour, onSeen, onDraft, onImport, onReflection, on
         <progress aria-label={de ? 'Tagesfortschritt' : 'Daily progress'} className="camp-progress mt-2.5 block h-2 w-full" max={tasksTotal || 1} value={tasksDone} />
       </div>
 
-      <div className="camp-encounter" data-region={region.mapId} style={{ '--camp-boss-color': boss.color } as CSSProperties}>
+      <div className="camp-encounter" data-region={region.mapId}>
         <button type="button" onClick={() => onOpenRealm('Boss')} className="camp-boss-scroll">
-          <span className="camp-scroll-scene" style={{ backgroundImage: `url(${sceneUrl(SCENES[region.mapId])})` }} aria-hidden="true" />
           <span className="camp-boss-banner"><Swords size={19} aria-hidden="true" /></span>
           <span className="camp-boss-details">
             <strong>{displayBossName(boss.name)}</strong>
@@ -240,7 +239,6 @@ function CampDay({ save, date, hour, onSeen, onDraft, onImport, onReflection, on
             <span className="camp-boss-hp">{bossHpPercent}% HP</span>
             <progress aria-label={de ? 'Boss-Lebenspunkte' : 'Boss HP'} max={100} value={bossHpPercent} />
           </span>
-          <BossSprite portrait wins={save.bossRotationIndex ?? save.bossWins} art={boss.art} className="camp-scroll-boss" />
         </button>
         <button type="button" onClick={continueJourney} className="camp-continue">
           <Play size={16} className="fill-current" aria-hidden="true" />

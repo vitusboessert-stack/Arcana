@@ -249,7 +249,7 @@ export function RealmViews(props: RealmViewsProps) {
               className="section-trigger flex min-h-[54px] w-full items-center gap-3.5 px-4 py-3 text-left transition-colors first:rounded-t-2xl last:rounded-b-2xl hover:bg-[#202024]"
             >
               {row.name === 'Skill Tree'
-                ? <ArcanaIcon name="skill" className="h-[18px] w-[18px] shrink-0 text-[#bba3dd]" />
+                ? <ArcanaIcon name="skill" className="h-[18px] w-[18px] shrink-0 text-[#8e8e93]" />
                 : <Icon className="h-[18px] w-[18px] shrink-0 text-[#8e8e93]" strokeWidth={1.75} />}
               <div className="min-w-0 flex-1">
                 <p className="text-[15px] font-semibold tracking-[-0.01em] text-[#f5f5f7]">
