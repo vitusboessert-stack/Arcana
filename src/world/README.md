@@ -32,3 +32,24 @@ The previous atlas used the same 64 px cell for the entire character on the map 
 - Future art passes still need individually drawn map poses and bust portraits for the other NPCs, unique native-resolution façades for other districts, maritime sprite redraws and an audit of every NPC position against the terrain. Outside the atlas, Merlin retains its own presentation and shares the text renderer.
 
 Checked in headless Chromium at 320, 390 and 430 px mobile widths and 1280 px desktop. Coverage includes camera and unlock regression, world/region/exploration screenshots, natural and skipped text reveal, reduced motion, map visibility in dialogue, individual portrait/nameplate, quest persistence and boss routing. Physical iPhone and installed PWA verification are pending.
+
+## World Map 4.0 raster art
+
+The earlier map used geometry-built scenery, families of shared small building sprites, and close-up sprites derived from enlarged source cells. This pass introduces original ImageGen raster artwork for authored scenes. The [manifest](../assets/world/art/manifest.json) records the atlas cell order and sizes, anchors, assignments and provenance. The attached CraftPix preview informed proportions, characteristic poses and tools, material shading and role-specific silhouettes. No CraftPix art has been incorporated. The reference sprites face sideways. Arcana's artwork uses three-quarter overworld poses to suit the map.
+
+- `characters.webp` and `portraits.webp` contain six separate 96 × 96 world/portrait pairs for Ione, Vey, Lysa, Ada, Halda and Fenwick. The existing dialogue reads new portraits using the same single-portrait slot.
+- `environment.webp` and `props.webp` contain 24 96 × 96 cells for architecture, camps, landscape clusters, waterfronts, an alternate ship and meaningful quest objects. The world renderer composites authored scenes in all ten biomes, depth-sorts them with markers and the hero, culls by the viewport and delays fine props until Exploration View. The largest compositions are Shattered Gate, Oakhaven Village and Frosthaven Port.
+- `terrain.webp` is a four-material sheet. The terrain painter bakes its slate, meadow, icy shale and volcanic soil into existing land pixels in their respective districts. The coast mask preserves shoreline contrast. Roads, water coordinates, the ocean texture and region anchors use the existing geographic data.
+- `pack_world_art.py` imports the source artwork. `paint_world_atlas.py` bakes the terrain sheets. Canvas fetches art atlases by URL at the needed zoom. It adds no decorative DOM nodes. Generated art is static and existing ambience continues to honor reduced motion.
+
+### Remaining art requirements
+
+| Filename or naming convention | Resolution | Requested artwork and placement |
+| --- | --- | --- |
+| `npc-<existing-place-id>-world.webp`, `npc-<existing-place-id>-portrait.webp` | 96 × 96 per frame | Remaining character pairs in `npcProfiles.json`. Use the place's role and biome for clothing, silhouette and occupational props. Match Vey and Halda for lighting and readable materials. Four idle frames for characters with meaningful actions, such as a tool movement or shifting lantern. |
+| `landmark-<existing-region-id>.webp` | 128 × 128 | Per-region inns, ruins, citadels and arena exteriors for sites still using legacy atlas cells. Three-quarter view with readable masonry, roof shapes and individual entryways. Amber windows in inhabited settlements, colder tones at ruins. Static silhouettes with optional window or flag overlays. |
+| `terrain-<biome>.webp` | 128 × 128 per ground material, 96 × 96 per prop | Native terrain art for the remaining districts. Layered ridges, marsh banks, cliffs and connected shore tiles in each biome's palette. Match the top-down material samples and use three-quarter relief for tall features. Include three-frame foam and falls overlays where needed. |
+| `camp-<biome>.webp`, `quest-<existing-place-id>.webp` | 96 × 96 | Distinct remaining camp layouts and task-specific objects grounded on their current anchors. Match Splitstone Camp and the journal prop. Include camp fire frames where appropriate. |
+| `ship-<rig>-<direction>.webp` | 96 × 96 per frame | Directional sloops and other vessels for the sea lanes. Match the brig's brown timber, canvas and sea-green wakes. Four frames for wake and sail motion. |
+
+The full terrain geometry, all remaining NPC/landmark replacements, every placement audit, and physical iPhone/PWA verification remain open.

@@ -61,6 +61,19 @@ if '--sprites-only' not in sys.argv:
     inner = land.filter(ImageFilter.MinFilter(13))
     lp, cp, ip = land.load(), coast.load(), inner.load()
 
+    texture_path = out/'art/terrain.webp'
+    terrain = Image.open(texture_path).convert('RGB').load() if texture_path.exists() else None
+    texture_cells = {0:(128,0), 1:(0,128), 2:(0,0), 3:(128,128)}
+
+    def ground_sample(x, y, biome, color, strength):
+        if terrain is None or biome not in texture_cells:
+            return color
+        col,row = texture_cells[biome]
+        tx,ty = x%256,y%256
+        # Mirrored addressing keeps both sides of each texture repeat continuous.
+        texel = terrain[col+min(tx,255-tx),row+min(ty,255-ty)]
+        return mix(color,texel,strength)
+
     # Soft biome transitions and small pixel clusters break up broad areas of ground.
     district = Image.new('L', (W//2,H//2))
     dp = district.load()
@@ -81,7 +94,10 @@ if '--sprites-only' not in sys.argv:
                 base = mix(colors[n][0], colors[weights[1][1]][0], transition)
                 if not ip[X,Y]:
                     base = mix(base, colors[n][3], .68)
-                gp[x,y] = shade(base, round(local)*3+detail)
+                blend = .48 if ip[X,Y] else .15
+                surface = mix(ground_sample(X,Y,n,base,blend),
+                              ground_sample(X,Y,weights[1][1],base,blend),transition)
+                gp[x,y] = shade(surface, round(local)*3+detail)
             else:
                 water = op[x % ocean.width,y % ocean.height]
                 gp[x,y] = mix(water,(43,75,82),.58) if cp[X,Y] else water
@@ -160,14 +176,22 @@ if '--sprites-only' not in sys.argv:
         density = sin(x/68+sin(y/91)) + sin(y/72-x/124) + sin((x+y)/57)*.5
         if density > rng.uniform(-.45,2.25):
             feature_points.append((y,x,n,density))
+    # Leave room for the authored atlas scenes on the old geometry. Keep
+    # consuming the same random values so scenery outside these clearings stays put.
     for y,x,n,density in sorted(feature_points):
+        escape = ((1080,379,137),(475,690,96),(643,402,102))
+        staged = any((x-a)**2+(y-b)**2 < r*r for a,b,r in escape)
         if n==0 and rng.random() < .68:
-            pine(d,x,y,rng.randint(12,28),('#22362e','#3d5c46','#61826a'))
+            height = rng.randint(12,28)
+            if not staged:
+                pine(d,x,y,height,('#22362e','#3d5c46','#61826a'))
         elif n==1 and density>.7:
-            crag(d,x,y,rng.randint(18,47),('#3c4658','#728292','#c3cbca'))
+            height = rng.randint(18,47)
+            if not staged:
+                crag(d,x,y,height,('#3c4658','#728292','#c3cbca'))
         elif n==2 and density>.8:
             height = rng.randint(11,26)
-            if all((x-a)**2+(y-b)**2 >= 27**2 for a,b in ((1060,328),(1159,392),(1010,428))):
+            if not staged and all((x-a)**2+(y-b)**2 >= 27**2 for a,b in ((1060,328),(1159,392),(1010,428))):
                 crag(d,x,y,height,('#322a44','#655473','#b197bc'))
         elif n==3 and density>.9:
             crag(d,x,y,rng.randint(15,35),('#493137','#795349','#a97860'))
