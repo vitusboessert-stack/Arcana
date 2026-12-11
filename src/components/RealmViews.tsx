@@ -287,41 +287,43 @@ export function RealmViews(props: RealmViewsProps) {
 
     return (
       <div key="realm-home" className="section-enter space-y-[var(--ui-section-gap)]">
-        <header className="task-workspace-header">
-          <h1>{t.realmTitle}</h1>
-          <div className="task-header-actions">
-            <button type="button" onClick={() => props.onOpenSection('Settings')} aria-label={t.settings}>
-              <Settings size={17} />
-            </button>
-          </div>
-        </header>
-        <section className="realm-profile-overview" aria-label={lang === 'de' ? 'Profilübersicht' : 'Profile overview'}>
-          <HeroAvatar
-            avatar={save.avatar}
-            className={save.className}
-            equipped={save.equipped}
-            costume={save.costume}
-            costumeMode={save.costumeMode}
-            activeCosmetics={save.activeCosmetics}
-            activePet={null}
-            plainPortrait
-            classNameWrapper="realm-profile-avatar"
-          />
-          <div className="realm-profile-identity">
-            <h2>{save.name}</h2>
-            <p>Level {save.level}</p>
-          </div>
-          <div className="realm-profile-actions">
-            <button type="button" onClick={() => props.onOpenSection('Profile')}>
-              <Eye size={16} aria-hidden="true" />
-              {lang === 'de' ? 'Profil ansehen' : 'View Profile'}
-            </button>
-            <button type="button" onClick={props.onOpenAvatarEdit}>
-              <Pencil size={16} aria-hidden="true" />
-              {lang === 'de' ? 'Profil bearbeiten' : 'Edit Profile'}
-            </button>
-          </div>
-        </section>
+        <div className="realm-profile-stack">
+          <header className="task-workspace-header realm-profile-header">
+            <h1>{t.realmTitle}</h1>
+            <HeroAvatar
+              avatar={save.avatar}
+              className={save.className}
+              equipped={save.equipped}
+              costume={save.costume}
+              costumeMode={save.costumeMode}
+              activeCosmetics={save.activeCosmetics}
+              activePet={null}
+              plainPortrait
+              classNameWrapper="realm-profile-avatar"
+            />
+            <div className="task-header-actions">
+              <button type="button" onClick={() => props.onOpenSection('Settings')} aria-label={t.settings}>
+                <Settings size={17} />
+              </button>
+            </div>
+          </header>
+          <section className="realm-profile-overview" aria-label={lang === 'de' ? 'Profilübersicht' : 'Profile overview'}>
+            <div className="realm-profile-identity">
+              <h2>{save.name}</h2>
+              <p>Level {save.level}</p>
+            </div>
+            <div className="realm-profile-actions">
+              <button type="button" onClick={() => props.onOpenSection('Profile')}>
+                <Eye size={16} aria-hidden="true" />
+                {lang === 'de' ? 'Profil ansehen' : 'View Profile'}
+              </button>
+              <button type="button" onClick={props.onOpenAvatarEdit}>
+                <Pencil size={16} aria-hidden="true" />
+                {lang === 'de' ? 'Profil bearbeiten' : 'Edit Profile'}
+              </button>
+            </div>
+          </section>
+        </div>
 
         {renderGroup(growthGroup)}
         {renderGroup(worldGroup)}

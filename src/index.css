@@ -2102,10 +2102,17 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
 }
 .todo-empty-merlin button:hover { background: #392e46; }
 
+.task-workspace-header.realm-profile-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+}
+.realm-profile-header h1,.realm-profile-header .realm-profile-avatar { margin-top: .28rem; }
+.realm-profile-stack { display: grid; gap: .7rem; }
 .realm-profile-overview {
   display: grid;
   justify-items: center;
-  gap: .55rem;
+  gap: .75rem;
   text-align: center;
 }
 .realm-profile-avatar {
@@ -2121,7 +2128,7 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   font: 700 1.15rem/1.2 'Averia Serif Libre', Georgia, serif;
 }
 .realm-profile-identity p {
-  margin-top: .2rem;
+  margin-top: .32rem;
   color: #a39ba9;
   font-size: var(--ui-secondary-text);
 }
