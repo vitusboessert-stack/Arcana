@@ -1,3 +1,4 @@
+import { MerlinAvatar } from './PixelSprite';
 import { TaskChecklist } from './TaskFormFields';
 import { useState, type ReactNode } from 'react';
 import { CalendarDays, Check, Layers, Plus, Search, Weight } from 'lucide-react';
@@ -70,6 +71,19 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
       </button>
       </div>
       {todo.steps && todo.steps.length > 0 && <TaskChecklist steps={todo.steps} de={de} onToggle={index=>onToggleStep(todo.id,index)} />}
-    </li>)}</ul> : <p className="todo-workspace-empty">{de?'Keine Aufgaben in dieser Ansicht.':'No tasks in this view.'}</p>}
+    </li>)}</ul> : save.todos.length === 0 ? (
+      <div className="todo-empty-merlin">
+        <div className="todo-empty-scene" aria-hidden="true">
+          <span className="todo-empty-stars" />
+          <span className="todo-empty-ground" />
+          <MerlinAvatar includeBackground={false} classNameWrapper="todo-empty-sprite" />
+        </div>
+        <h2>{de ? 'Alles erledigt' : 'All clear'}</h2>
+        <button type="button" onClick={onAdd}>
+          <Plus size={16} aria-hidden="true" />
+          {de ? 'Aufgabe erstellen' : 'Create task'}
+        </button>
+      </div>
+    ) : <p className="todo-workspace-empty">{de?'Keine Aufgaben in dieser Ansicht.':'No tasks in this view.'}</p>}
   </section>;
 }
