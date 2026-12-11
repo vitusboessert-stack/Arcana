@@ -19,6 +19,7 @@ import {
   Check,
   Crown,
   Dumbbell,
+  Eye,
   Flame,
   Network,
   Globe,
@@ -245,8 +246,6 @@ export function RealmViews(props: RealmViewsProps) {
       }
     };
 
-    const { rank } = getRankProgress(save);
-
     const renderGroup = (
       rows: { name: RealmSection | 'Avatar Customization'; icon: typeof Sparkles; badge?: string }[]
     ) => (
@@ -296,31 +295,33 @@ export function RealmViews(props: RealmViewsProps) {
             </button>
           </div>
         </header>
-        <div className="flex items-center justify-between gap-3 pb-1">
-          <button
-            type="button"
-            onClick={() => props.onOpenSection('Profile')}
-            className="flex min-w-0 items-center gap-3 text-left"
-          >
-            <HeroAvatar
-              avatar={save.avatar}
-              className={save.className}
-              equipped={save.equipped}
-              costume={save.costume}
-              costumeMode={save.costumeMode}
-              activeCosmetics={save.activeCosmetics}
-              activePet={null}
-              plainPortrait
-              classNameWrapper="h-11 w-11 shrink-0 rounded-xl border border-white/[0.1]"
-            />
-            <div className="min-w-0">
-              <p className="truncate text-[15px] font-semibold leading-tight text-[#f5f5f7]">{save.name}</p>
-              <p className="truncate text-xs text-[#8e8e93]">{lang === 'de' ? rank.nameDe : rank.nameEn} · Lv. {save.level}</p>
-            </div>
-          </button>
-
-          <PWAInstallButton lang={lang} variant="compact" />
-        </div>
+        <section className="realm-profile-overview" aria-label={lang === 'de' ? 'Profilübersicht' : 'Profile overview'}>
+          <HeroAvatar
+            avatar={save.avatar}
+            className={save.className}
+            equipped={save.equipped}
+            costume={save.costume}
+            costumeMode={save.costumeMode}
+            activeCosmetics={save.activeCosmetics}
+            activePet={null}
+            plainPortrait
+            classNameWrapper="realm-profile-avatar"
+          />
+          <div className="realm-profile-identity">
+            <h2>{save.name}</h2>
+            <p>Level {save.level}</p>
+          </div>
+          <div className="realm-profile-actions">
+            <button type="button" onClick={() => props.onOpenSection('Profile')}>
+              <Eye size={16} aria-hidden="true" />
+              {lang === 'de' ? 'Profil ansehen' : 'View Profile'}
+            </button>
+            <button type="button" onClick={props.onOpenAvatarEdit}>
+              <Pencil size={16} aria-hidden="true" />
+              {lang === 'de' ? 'Profil bearbeiten' : 'Edit Profile'}
+            </button>
+          </div>
+        </section>
 
         {renderGroup(growthGroup)}
         {renderGroup(worldGroup)}

@@ -2101,3 +2101,54 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   font-weight: var(--ui-semibold);
 }
 .todo-empty-merlin button:hover { background: #392e46; }
+
+.realm-profile-overview {
+  display: grid;
+  justify-items: center;
+  gap: .55rem;
+  text-align: center;
+}
+.realm-profile-avatar {
+  width: 4.2rem;
+  aspect-ratio: 1;
+  border: 1px solid #ffffff20;
+  border-radius: .95rem;
+  background: var(--arcana-lavender-surface);
+}
+.realm-profile-identity { min-width: 0; max-width: 100%; }
+.arcana-ui .realm-profile-identity h2 {
+  overflow-wrap: anywhere;
+  font: 700 1.15rem/1.2 'Averia Serif Libre', Georgia, serif;
+}
+.realm-profile-identity p {
+  margin-top: .2rem;
+  color: #a39ba9;
+  font-size: var(--ui-secondary-text);
+}
+.realm-profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .45rem;
+}
+.realm-profile-actions button {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: var(--ui-touch);
+  padding-inline: .65rem;
+  color: #d3bfe9;
+  font-size: var(--ui-filter-text);
+  font-weight: var(--ui-medium);
+}
+.realm-profile-actions button::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: .23rem 0;
+  border-radius: .7rem;
+  background: var(--arcana-lavender-surface);
+}
+.realm-profile-actions button:hover::before { background: #392e46; }
