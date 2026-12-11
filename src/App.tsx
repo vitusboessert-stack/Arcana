@@ -640,7 +640,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-dvh w-full max-w-full overflow-x-clip pb-[calc(env(safe-area-inset-bottom)+4.25rem)] lg:pb-14">
+    <div className={`min-h-dvh w-full max-w-full overflow-x-clip pb-[calc(env(safe-area-inset-bottom)+4.25rem)] ${tab === 'camp' ? 'lg:pb-4' : 'lg:pb-14'}`}>
       <OfflineIndicator lang={lang} />
 
       {/* Desktop Top Navigation — Apple Dark Glass */}
@@ -692,7 +692,7 @@ export default function App() {
         }`}
       >
         {(tab === 'camp' || tab === 'focus') && (
-          <header className="task-workspace-header">
+          <header className={`task-workspace-header ${tab === 'camp' ? 'camp-overlay-header' : ''}`}>
             <h1>{pageTitle}</h1>
             <div className="task-header-actions">
               <button type="button" aria-label={lang === 'de' ? 'Weltkarte' : 'World Map'} onClick={openJourneyMap}>
@@ -709,7 +709,7 @@ export default function App() {
         )}
 
         {/* Active Tab Workspace */}
-        <main key={tab} className={tab === 'realm' ? 'min-w-0' : 'min-w-0 section-enter'}>
+        <main key={tab} className={tab === 'realm' ? 'min-w-0' : tab === 'camp' ? 'relative z-[1] min-w-0' : 'min-w-0 section-enter'}>
           {tab === 'camp' && (
             <CampView save={save}
               onSeen={(date) => mutate((draft) => {

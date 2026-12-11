@@ -1,6 +1,6 @@
 import { CampExpedition } from './CampExpedition';
 import type { AtmosphereOverride, ExpeditionState } from '../types/arcana';
-import { CampEffects, type CampDayPhase } from './CampEffects';
+import { CampEffects, CampMoon, CampSkyExtension, CampUpperCanopy, type CampDayPhase } from './CampEffects';
 import { getDomainLabel } from '../i18n/translations';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Check, ChevronRight, Pencil, Plus, X } from 'lucide-react';
@@ -113,18 +113,12 @@ function CampDay({
   const [quests, setQuests] = useState<CampQuest[] | null>(null);
   const [feedback, setFeedback] = useState('');
   const [reflection, setReflection] = useState<CampReflection>(save.campPlanning?.reflections?.[date] ?? { wentWell: '', improve: '', tomorrow: '' });
-  const [activityIdx, setActivityIdx] = useState(0);
 
   useEffect(() => {
     if (save.campPlanning?.briefingDate !== date) onSeen(date);
   }, [date, save.campPlanning?.briefingDate, onSeen]);
 
   const pet = save.pets.find((item) => item.id === save.activePetId) ?? null;
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setActivityIdx((prev) => prev + 1), 12000);
-    return () => window.clearInterval(timer);
-  }, []);
 
   const atmos = useAtmosphere(save.atmosphereMode || 'auto');
   const dayPhase = PHASE_MAP[atmos.timePhase];
@@ -190,23 +184,29 @@ function CampDay({
     setQuests((items) => items?.map((item) => item.id === id ? { ...item, ...patch } : item) ?? null);
 
   const activeGear = save.costumeMode ? save.costume : save.equipped;
-  const idleActivities = pet ? (['read', 'drink', 'pet'] as const) : (['read', 'drink'] as const);
-  const campActivity = tasksAllDone ? 'fire' : idleActivities[activityIdx % idleActivities.length];
+  const campActivity = tasksAllDone ? 'fire' : 'read';
+  const fitViewport = !planning && !showReview;
+  const sceneId = SCENES[region.mapId];
 
   return (
-    <section className="space-y-4 pb-4" aria-label="Camp">
+    <section className={fitViewport ? 'camp-view-fit' : 'space-y-4 pb-4'} aria-label="Camp">
       <div className="camp-hero">
-        <div className={`camp-landscape camp-${dayPhase}`}>
-          <img src={sceneUrl(SCENES[region.mapId])} alt="" className="pixel-svg block h-full w-full" />
-          <CampEffects
-            dayPhase={dayPhase}
-            weather={atmos.weather}
-            isWinter={isWinter}
-            className={save.className}
-            equippedWeapon={activeGear?.Weapon}
-            isOnExpedition={isOnExpedition}
-            tasksAllDone={tasksAllDone}
-          />
+        <div className={`camp-stage camp-stage-${dayPhase}`}>
+          <div className="camp-scene-frame">
+            <CampSkyExtension dayPhase={dayPhase} sceneId={sceneId} weather={atmos.weather} isWinter={isWinter} />
+            <CampMoon dayPhase={dayPhase} sceneId={sceneId} weather={atmos.weather} />
+            <div className={`camp-landscape camp-${dayPhase}`}>
+              <img src={sceneUrl(sceneId)} alt="" className="pixel-svg block h-full w-full" />
+              <CampEffects
+                dayPhase={dayPhase}
+                sceneId={sceneId}
+                weather={atmos.weather}
+                isWinter={isWinter}
+                className={save.className}
+                equippedWeapon={activeGear?.Weapon}
+                isOnExpedition={isOnExpedition}
+                tasksAllDone={tasksAllDone}
+              />
 
           {/* 1. Laterne -> Musik und Atmosphäre */}
           <button
@@ -283,8 +283,11 @@ function CampDay({
             }}>
             <MerlinAvatar seated includeBackground={false} classNameWrapper="h-full w-full" />
           </button>}
+            </div>
+            <CampUpperCanopy dayPhase={dayPhase} sceneId={sceneId} isWinter={isWinter} />
+          </div>
         </div>
-        <div className="camp-greeting relative px-4 pb-3 pt-2 text-center">
+        <div className="camp-greeting relative px-4 pb-1 pt-1 text-center">
           <div className="camp-region-divider" aria-hidden="true">
             <svg viewBox="0 0 16 16" shapeRendering="crispEdges">
               <path d="M7 0h2v2h2v2h2v2h2v4h-2v2h-2v2H9v2H7v-2H5v-2H3v-2H1V6h2V4h2V2h2z" fill="#806391" />
@@ -295,7 +298,7 @@ function CampDay({
           </div>
           <p className="camp-region-label">{region.name}</p>
           {isOnExpedition && expeditionDestination && (
-            <p className="mt-1 text-xs text-[#cbb8dc]">
+            <p className="mt-0.5 text-xs text-[#cbb8dc]">
               {de ? `Auf Expedition nach ${expeditionDestination.name}` : `On expedition to ${expeditionDestination.name}`}
             </p>
           )}
@@ -399,36 +402,31 @@ function CampDay({
         </div>
       </section>
 
-      <div className="camp-encounter">
-        <button type="button" onClick={() => onOpenRealm('Boss')} className="camp-boss-scroll">
-          <svg className="camp-boss-banner" viewBox="0 0 32 64" preserveAspectRatio="none" shapeRendering="crispEdges" aria-hidden="true">
-            <path fill="#26151f" d="M3 0h26v2h2v60h-6v-4h-4v-4h-4v-3h-2v3h-4v4H7v4H1V2h2z" />
-            <path fill="var(--pennant-trim)" d="M4 2h24v2h1v55h-3v-4h-4v-4h-4v-3h-4v3h-4v4H6v4H3V4h1z" />
-            <path fill="var(--pennant)" d="M6 4h20v48h-2v-3h-4v-3h-8v3H8v3H6z" />
-            <path fill="#150e21" opacity=".27" d="M6 4h20v5h-3v2h-4V9h-5V8H9v2H6zM6 13h2v29H6zM24 13h2v29h-2z" />
-            <path fill="var(--pennant-trim)" opacity=".74" d="M6 4h20v2h-3v1h-4V6H9v1H6zM4 8h1v4H4zM27 8h1v4h-1zM4 48h1v4H4zM27 48h1v4h-1z" />
-            <g fill="#f9d29d">
-              <path d="M7 16h4v2h2v2h2v2h2v2h2v2h2v-2h2v4h-2v2h2v2h2v2h-3v-2h-2v-2h-2v2h-4v-2h2v-2h-2v-2h-2v-2h-2v-2H8v-2H7z" />
-              <path d="M25 16h-4v2h-2v2h-2v2h-2v2h-2v2h-2v-2H9v4h2v2H9v2H7v2h3v-2h2v-2h2v2h4v-2h-2v-2h2v-2h2v-2h2v-2h2v-2h1z" />
-            </g>
-            <path fill="#fff2cb" d="M8 17h2v2H8zM22 17h2v2h-2zM13 22h2v2h-2zM17 22h2v2h-2z" />
-          </svg>
-          <span className="camp-boss-details">
-            <span className="camp-boss-label">{de ? 'Aktueller Boss' : 'Current Boss'}</span>
+      <button type="button" onClick={() => onOpenRealm('Boss')} className="camp-boss-card">
+        <svg className="camp-boss-banner" viewBox="0 0 32 64" preserveAspectRatio="none" shapeRendering="crispEdges" aria-hidden="true">
+          <path fill="#26151f" d="M3 0h26v2h2v60h-6v-4h-4v-4h-4v-3h-2v3h-4v4H7v4H1V2h2z" />
+          <path fill="var(--pennant-trim)" d="M4 2h24v2h1v55h-3v-4h-4v-4h-4v-3h-4v3h-4v4H6v4H3V4h1z" />
+          <path fill="var(--pennant)" d="M6 4h20v48h-2v-3h-4v-3h-8v3H8v3H6z" />
+          <path fill="#150e21" opacity=".27" d="M6 4h20v5h-3v2h-4V9h-5V8H9v2H6zM6 13h2v29H6zM24 13h2v29h-2z" />
+          <path fill="var(--pennant-trim)" opacity=".74" d="M6 4h20v2h-3v1h-4V6H9v1H6zM4 8h1v4H4zM27 8h1v4h-1zM4 48h1v4H4zM27 48h1v4h-1z" />
+          <g fill="#f9d29d">
+            <path d="M7 16h4v2h2v2h2v2h2v2h2v2h2v-2h2v4h-2v2h2v2h2v2h-3v-2h-2v-2h-2v2h-4v-2h2v-2h-2v-2h-2v-2h-2v-2H8v-2H7z" />
+            <path d="M25 16h-4v2h-2v2h-2v2h-2v2h-2v2h-2v-2H9v4h2v2H9v2H7v2h3v-2h2v-2h2v2h4v-2h-2v-2h2v-2h2v-2h2v-2h2v-2h1z" />
+          </g>
+          <path fill="#fff2cb" d="M8 17h2v2H8zM22 17h2v2h-2zM13 22h2v2h-2zM17 22h2v2h-2z" />
+        </svg>
+        <span className="camp-boss-meta">
+          <span className="camp-boss-tag">Boss</span>
+          <span className="camp-boss-row">
             <strong>{displayBossName(boss.name)}</strong>
-            <span className="camp-boss-hp">
-              <span>{de ? 'Boss-Lebenspunkte' : 'Boss health'}</span><span>{bossHpPercent}% HP</span>
-            </span>
-            <span className="camp-boss-hp-frame">
-              <progress aria-label={de ? 'Boss-Lebenspunkte' : 'Boss HP'} max={100} value={bossHpPercent} />
-            </span>
+            <span className="camp-boss-pct font-mono-num">{bossHpPercent}%</span>
           </span>
-        </button>
-        <button type="button" onClick={onContinueJourney} className="camp-continue">
-          {de ? 'Reise fortsetzen' : 'Continue Journey'}
-          <ChevronRight size={19} aria-hidden="true" />
-        </button>
-      </div>
+          <span className="camp-boss-track" role="progressbar" aria-label={de ? 'Boss-Lebenspunkte' : 'Boss HP'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={bossHpPercent}>
+            <span className="camp-boss-fill" style={{ width: `${bossHpPercent}%` }} />
+          </span>
+        </span>
+        <ChevronRight size={16} className="camp-boss-chevron" aria-hidden="true" />
+      </button>
 
       {/* Laterne -> Musik & Atmosphäre */}
       <dialog

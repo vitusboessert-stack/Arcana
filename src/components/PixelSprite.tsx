@@ -47,7 +47,7 @@ interface HeroAvatarProps {
   seated?: boolean;
   blink?: boolean;
   hideWeapon?: boolean;
-  campActivity?: 'read' | 'drink' | 'pet' | 'fire';
+  campActivity?: 'read' | 'fire';
   classNameWrapper?: string;
 }
 
@@ -143,38 +143,6 @@ export function HeroAvatar({
             <rect x="23" y="43" width="1" height="3" fill="#cf4a5c" />
             {/* Animated subtle page turn highlight */}
             <rect x="22" y="37" width="3" height="5" fill="#fffaf0" className="camp-book-page" />
-          </g>
-        )}
-        {campActivity === 'drink' && (
-          <g className="camp-activity-drink" shapeRendering="crispEdges">
-            {/* Water flask / canteen that lifts periodically for a sip */}
-            <g className="camp-canteen-sip">
-              <rect x="10" y="36" width="6" height="8" fill="#1c1524" />
-              <rect x="11" y="35" width="4" height="2" fill="#b5834b" />
-              <rect x="12" y="34" width="2" height="1" fill="#e3be6b" />
-              <rect x="11" y="37" width="4" height="6" fill="#46769e" />
-              <rect x="12" y="38" width="2" height="4" fill="#73b8e6" />
-              <rect x="12" y="38" width="1" height="2" fill="#c7f2ff" />
-              <rect x="11" y="40" width="4" height="1" fill="#7a4e32" />
-            </g>
-            {/* Refreshing water glint cue at sip peak */}
-            <rect x="16" y="30" width="1" height="2" fill="#9beeff" className="camp-sip-drop" />
-          </g>
-        )}
-        {campActivity === 'pet' && (
-          <g className="camp-activity-pet" shapeRendering="crispEdges">
-            {/* Gentle reaching hand toward companion + warm floating hearts */}
-            <g className="camp-pet-hand">
-              <rect x="30" y="41" width="7" height="4" fill="#1c1524" />
-              <rect x="31" y="42" width="5" height="2" fill="#eac09e" />
-              <rect x="34" y="43" width="2" height="1" fill="#d49e7c" />
-            </g>
-            <g className="camp-heart-float">
-              <path d="M36 33h1v1h1v-1h1v2h-1v1h-1v-1h-1z" fill="#ff7aa8" />
-            </g>
-            <g className="camp-heart-float camp-heart-delay">
-              <path d="M40 29h1v1h1v-1h1v2h-1v1h-1v-1h-1z" fill="#ffc2d6" />
-            </g>
           </g>
         )}
         {campActivity === 'fire' && (
