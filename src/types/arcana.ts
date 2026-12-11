@@ -406,7 +406,15 @@ export interface WorldCameraState {
   scale: number;
 }
 
+export interface ExpeditionState {
+  destinationId: string;
+  startedAt: number;
+  travelMs: number;
+  path: [number, number][];
+}
+
 export interface WorldAtlasState {
+  expedition?: ExpeditionState;
   camera?: WorldCameraState;
   discoveredSites?: string[];
   contracts?: Record<string, { todoId: string; completedOn?: string; reportedOn?: string }>;

@@ -1,3 +1,5 @@
+import { CampExpedition } from './CampExpedition';
+import type { ExpeditionState } from '../types/arcana';
 import { ArcanaIcon } from './ArcanaIcon';
 import { CampEffects } from './CampEffects';
 import { getDomainLabel } from '../i18n/translations';
@@ -64,6 +66,7 @@ interface CampProps {
   onReflection: (date: string, reflection: CampReflection) => void;
   onOpenRealm: (section: RealmSection) => void;
   onContinueJourney: () => void;
+  onBeginExpedition: (trip: ExpeditionState) => void;
   onFocus: () => void;
   onStrike: () => void;
   musicPlayer: ReactNode;
@@ -86,7 +89,7 @@ export function CampView(props: CampProps) {
   return <CampDay key={date} {...props} date={date} hour={now.getHours()} sunday={now.getDay() === 0} />;
 }
 
-function CampDay({ save, date, hour, sunday, onSeen, onDraft, onImport, onMerlinVisit, onMerlinReviewDismissed, onReflection, onOpenRealm, onContinueJourney, onFocus, onStrike, musicPlayer }: CampProps & { date: string; hour: number; sunday: boolean }) {
+function CampDay({ save, date, hour, sunday, onSeen, onDraft, onImport, onMerlinVisit, onMerlinReviewDismissed, onReflection, onOpenRealm, onContinueJourney, onBeginExpedition, onFocus, onStrike, musicPlayer }: CampProps & { date: string; hour: number; sunday: boolean }) {
   const de = save.language === 'de';
   const [planning, setPlanning] = useState(save.campPlanning?.briefingDate !== date);
   const reviewCard = useRef<HTMLDivElement>(null);
@@ -321,6 +324,8 @@ function CampDay({ save, date, hour, sunday, onSeen, onDraft, onImport, onMerlin
           {de ? 'Reise fortsetzen' : 'Continue Journey'}
         </button>
       </div>
+
+      <CampExpedition save={save} onBegin={onBeginExpedition} onMap={onContinueJourney} />
 
       <div className="camp-portals">
         <CampPortal art={planArt} title={de ? 'Planen\n& Fokussieren' : 'Plan\n& Focus'} actions={[

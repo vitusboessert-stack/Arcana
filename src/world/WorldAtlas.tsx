@@ -1,3 +1,4 @@
+import { expeditionPoint, expeditionProgress } from './expedition';
 import { refinedLandmark, refinementRows } from './artRefinement';
 import refinedAtlas from '../assets/world/rebuild/refined.webp';
 import { artCell, rebuildLandmark } from './artRebuild';
@@ -131,7 +132,9 @@ export default function WorldAtlas(props: Props) {
       sheet.current?.close();
     }
   }
-  const controls = useWorldCamera(canvas, props.centerOnHero ? atlasHome(home.point) : save.world.atlas?.camera, { de, hero, locked, places: placeIndex, heroPoint: home.point, status: statuses, selected, pendingFog }, open, onSaveCamera, setLevel, props.centerOnHero);
+  const trip = save.world.atlas?.expedition;
+  const journeyPoint = trip && expeditionProgress(trip,Date.now()).phase !== 'complete' ? expeditionPoint(trip,Date.now()) : home.point;
+  const controls = useWorldCamera(canvas, props.centerOnHero ? atlasHome(journeyPoint) : save.world.atlas?.camera, { de, hero, locked, places: placeIndex, heroPoint: home.point, expedition:trip, status: statuses, selected, pendingFog }, open, onSaveCamera, setLevel, props.centerOnHero);
 
   const place = places.find(({ id }) => id === selected);
   const rebuiltPlace = place && rebuildLandmark(place);

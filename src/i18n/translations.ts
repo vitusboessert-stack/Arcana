@@ -149,7 +149,7 @@ const EN: TranslationStrings = {
 
   timeAll: 'All',
   timeMorning: 'Morning',
-  timeDay: 'Afternoon',
+  timeDay: 'Day',
   timeEvening: 'Evening',
   timeAny: 'Flexible',
   dragReorderHint: 'Hold & drag to reorder or move between times of day',

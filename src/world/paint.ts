@@ -3,7 +3,7 @@ import { artCell, artSheet, rebuildFeatures, rebuildLandmark, type RebuildSprite
 import { getPreparedWorldTexture } from './entry';
 import fogBounds from './fogBounds.json';
 import fogFallback from './fogFallback.json';
-import { WORLD_MAPS } from '../types/arcana';
+import { WORLD_MAPS, type ExpeditionState } from '../types/arcana';
 import type { ContractStatus } from './progress';
 import { displayBossName } from '../components/RaidBossCard';
 import { mapDetail, toScreen, toWorld, type Camera, type Viewport } from './camera';
@@ -23,6 +23,7 @@ export type MapModel = {
   locked: Set<string>;
   hero: string;
   heroPoint: Point;
+  expedition?: ExpeditionState;
   de: boolean;
   status: Map<string, ContractStatus>;
   selected?: string;
@@ -105,7 +106,7 @@ function label(ctx: CanvasRenderingContext2D, text: string, x: number, y: number
 
 const waterGlints: Point[] = [[148,483],[167,467],[193,452],[551,481],[586,568],[623,656],[608,802],[673,895],[749,957],[1064,916],[1121,920],[1152,949],[1111,579],[1119,627],[1168,845],[1425,327],[1469,348],[411,247],[448,263],[804,395],[1766,1072],[1895,998],[1591,1079]];
 
-export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera: Camera, model: MapModel, textures: TextureCache, now: number, fog: Map<string, number>, heroPoint: Point, loadTiles = true) {
+export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera: Camera, model: MapModel, textures: TextureCache, now: number, fog: Map<string, number>, heroPoint: Point, loadTiles = true, traveling = false) {
   const { width, height } = view;
   const zoom = camera.scale;
   ctx.imageSmoothingEnabled = false;
@@ -187,12 +188,32 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
   const layout = layoutPlaces(model.places,camera,view,model.selected);
   const hero = textures.get(model.hero);
   const [hx,hy] = toScreen(camera,view,heroPoint);
+  if (traveling && model.expedition) {
+    ctx.save();
+    ctx.strokeStyle = '#edd8ab';
+    ctx.lineWidth = Math.max(1.5,zoom*1.3);
+    ctx.setLineDash([Math.max(3,zoom*4),Math.max(2,zoom*3)]);
+    ctx.beginPath();
+    for (const [i,point] of model.expedition.path.entries()) {
+      const [x,y]=toScreen(camera,view,point);
+      if (i===0) ctx.moveTo(x,y);
+      else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
   function paintHero() {
     if (!visible(hx,hy,view,40)) return;
     const size = Math.max(21,40*zoom);
     ctx.fillStyle = '#e8c68a';
     ctx.fillRect(Math.round(hx-3),Math.round(hy+3),6,2);
     if (hero) ctx.drawImage(hero,Math.round(hx-size*.375),Math.round(hy-size*.86),Math.round(size*.75),Math.round(size));
+    if (traveling) {
+      const px=Math.round(hx-4), py=Math.round(hy-size*.79-8);
+      ctx.fillStyle='#322536'; ctx.fillRect(px,py+1,9,7);
+      ctx.fillStyle='#d5a068'; ctx.fillRect(px+2,py+2,5,5); ctx.fillRect(px+3,py,3,2);
+      ctx.fillStyle='#745342'; ctx.fillRect(px+2,py+4,5,1);
+    }
   }
   const rebuilt = textures.get(artSheet);
   const refined = textures.get(refinementSheet);

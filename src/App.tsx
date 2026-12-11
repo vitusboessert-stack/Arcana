@@ -1,6 +1,7 @@
+import { expeditionProgress } from './world/expedition';
 import { prepareWorldEntry } from './world/entry';
 import { acceptAtlasContract, discoverAtlasPlace, reportAtlasContract } from './world/progress';
-import { ArcanaIcon } from './components/ArcanaIcon';
+import { RankPennant, TimeCarousel, WorkGlyph } from './components/PixelWorkspace';
 import { CampView } from './components/CampView';
 import { merlinRevealDuration, MerlinDialogue } from './components/MerlinDialogue';
 import { addTodo, importCampQuests } from './engine/camp';
@@ -12,23 +13,16 @@ import {
   Calendar,
   CalendarCheck2,
   Check,
-  CheckCircle2,
   ChevronDown,
   ChevronRight,
   Clock,
-  Compass,
-  ListChecks,
-  Menu,
   Minus,
-  Moon,
   Pencil,
   Pin,
   PinOff,
   Plus,
   RotateCcw,
-  Sun,
   Settings,
-  Sunrise,
   X,
 } from 'lucide-react';
 import {
@@ -131,7 +125,6 @@ import { Modals, type ActiveModal } from './components/Modals';
 import { OnboardingFlow } from './components/OnboardingFlow';
 import { HeroAvatar, QuestBoardIcon } from './components/PixelSprite';
 import { OfflineIndicator, PWAInstallButton } from './components/PwaControls';
-import { RankEmblem } from './components/RankBadgeArt';
 import { AmbientPlayerCard, RealmViews } from './components/RealmViews';
 import {
   DomainBadgeIcon,
@@ -568,10 +561,6 @@ export default function App() {
   const heroStats = calcStats(save);
   const rankProg = getRankProgress(save);
   const rankName = lang === 'de' ? rankProg.rank.nameDe : rankProg.rank.nameEn;
-  const dueGoodCount = save.habits.filter((h) => isHabitDue(h) && h.kind === 'good').length;
-  const doneGoodCount = save.habits.filter(
-    (h) => isHabitDue(h) && h.kind === 'good' && h.doneDates.includes(today())
-  ).length;
   const dueHabits = save.habits.filter((h) => isHabitDue(h));
   const filteredDueHabits =
     timeFilter === 'all'
@@ -583,9 +572,9 @@ export default function App() {
       : save.todos.filter((td) => (td.timeOfDay || 'any') === todoTimeFilter);
 
   const renderSlotIcon = (slot: TimeOfDay) => {
-    if (slot === 'morning') return <Sunrise className="h-3.5 w-3.5 text-[#eab949]" strokeWidth={1.8} />;
-    if (slot === 'day') return <Sun className="h-3.5 w-3.5 text-[#f59e0b]" strokeWidth={1.8} />;
-    if (slot === 'evening') return <Moon className="h-3.5 w-3.5 text-[#a78bfa]" strokeWidth={1.8} />;
+    if (slot === 'morning') return <WorkGlyph kind="sun" className="h-4 w-4 text-[#eab949]" />;
+    if (slot === 'day') return <WorkGlyph kind="sun" className="h-4 w-4 text-[#ffd679]" />;
+    if (slot === 'evening') return <WorkGlyph kind="moon" className="h-4 w-4 text-[#b993ff]" />;
     return <Clock className="h-3.5 w-3.5 text-[#8e8e93]" strokeWidth={1.8} />;
   };
 
@@ -605,18 +594,33 @@ export default function App() {
   const cyclePriority = (p?: TaskPriority): TaskPriority =>
     p === 'A' ? 'B' : p === 'B' ? 'C' : 'A';
 
-  const navItems: { id: TabId; label: string; icon: typeof ListChecks }[] = [
-    { id: 'habits', label: t.navHabits, icon: ListChecks },
-    { id: 'todos', label: t.navTodos, icon: CheckCircle2 },
-    { id: 'camp', label: 'Camp', icon: Compass },
-    { id: 'focus', label: t.navFocus, icon: Compass },
-    { id: 'realm', label: t.navRealm, icon: Menu },
+  const navItems: { id: TabId; label: string }[] = [
+    { id: 'habits', label: t.navHabits },
+    { id: 'todos', label: t.navTodos },
+    { id: 'camp', label: 'Camp' },
+    { id: 'focus', label: t.navFocus },
+    { id: 'realm', label: t.navRealm },
   ];
 
   const openRealmSection = (section: RealmSection) => {
     setCenterWorldOnHero(false);
     setRealmSection(section);
     window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  const openJourneyMap = () => {
+    if (journeyRequest.current) return;
+    const request = Symbol();
+    journeyRequest.current = request;
+    void prepareWorldEntry().then(() => {
+      if (journeyRequest.current !== request) return;
+      openCampDestination('World Map');
+      setCenterWorldOnHero(true);
+    }).catch(() => {
+      if (journeyRequest.current !== request) return;
+      journeyRequest.current = undefined;
+      notify(lang === 'de' ? 'Weltkarte konnte nicht geladen werden.' : 'The world map could not load.');
+    });
   };
 
   const handleTabSwitch = (nextTab: TabId) => {
@@ -720,7 +724,7 @@ export default function App() {
             aria-label={`${lang === 'de' ? 'Rang' : 'Rank'}: ${rankName}`}
             className="inline-flex min-h-[40px] max-w-[140px] items-center gap-1.5 justify-self-start text-left transition-opacity hover:opacity-80"
           >
-            <RankEmblem rank={rankProg.rank} size="sm" />
+            <RankPennant rank={rankProg.rank} />
             <span className="truncate text-xs font-semibold text-[#f5f5f7]">{rankName}</span>
           </button>
 
@@ -730,7 +734,7 @@ export default function App() {
             type="button"
             onClick={handleQuickAdd}
             aria-label={tab === 'camp' ? (lang === 'de' ? 'Einstellungen' : 'Settings') : 'Quick Add'}
-            className="grid h-10 w-10 justify-self-end place-items-center rounded-full border border-white/[0.1] bg-[#18181b] text-[#f5f5f7] transition-colors hover:bg-[#242429]"
+            className={tab === 'camp' ? 'grid h-10 w-10 justify-self-end place-items-center rounded-full border border-white/10 bg-[#18181b]' : 'workspace-add'}
           >
             {tab === 'camp' ? <Settings className="h-4 w-4" /> : <Plus className="h-4 w-4" strokeWidth={2.2} />}
           </button>
@@ -745,7 +749,7 @@ export default function App() {
         }`}
       >
         {/* Top Profile & HP / EXP / MP Header */}
-        {tab !== 'realm' && tab !== 'camp' && (
+        {tab === 'focus' && (
           <section className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-4 shadow-sm">
             <div className="flex items-center gap-4">
               <button
@@ -848,19 +852,15 @@ export default function App() {
                 (camp.reflections ??= {})[date] = reflection;
               })}
               onOpenRealm={openCampDestination}
-              onContinueJourney={() => {
-                if (journeyRequest.current) return;
-                const request = Symbol();
-                journeyRequest.current = request;
-                void prepareWorldEntry().then(() => {
-                  if (journeyRequest.current !== request) return;
-                  openCampDestination('World Map');
-                  setCenterWorldOnHero(true);
-                }).catch(() => {
-                  if (journeyRequest.current !== request) return;
-                  journeyRequest.current = undefined;
-                  notify(lang === 'de' ? 'Weltkarte konnte nicht geladen werden.' : 'The world map could not load.');
+              onContinueJourney={openJourneyMap}
+              onBeginExpedition={(trip) => {
+                const started = mutate((draft) => {
+                  const atlas = (draft.world.atlas ??= {});
+                  if (atlas.expedition && expeditionProgress(atlas.expedition,Date.now()).phase !== 'complete') return false;
+                  atlas.expedition = trip;
+                  return true;
                 });
+                if (started) openJourneyMap();
               }}
               onFocus={() => handleTabSwitch('focus')}
               onStrike={() => setModal({ type: 'resolve-preview' })}
@@ -872,62 +872,15 @@ export default function App() {
 
           {tab === 'habits' && (
             <section className="space-y-6">
-              <div className="flex flex-col items-center gap-3 py-1 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-4">
-                <div className="hidden sm:block">
-                  <button
-                    type="button"
-                    onClick={() => setModal({ type: 'rank-detail' })}
-                    aria-label={`${lang === 'de' ? 'Rang' : 'Rank'}: ${rankName}`}
-                    className="hidden min-h-[44px] items-center gap-2 text-left transition-opacity hover:opacity-80 lg:inline-flex"
-                  >
-                    <RankEmblem rank={rankProg.rank} size="sm" />
-                    <span className="truncate text-sm font-semibold text-[#f5f5f7]">{rankName}</span>
-                  </button>
-                </div>
-                <div className="text-center">
-                  <h1 className="text-2xl font-semibold tracking-[-0.02em] text-[#f5f5f7]">{t.navHabits}</h1>
-                  <p className="font-mono-num mt-0.5 text-xs text-[#8e8e93]">
-                    {doneGoodCount}/{dueGoodCount} {t.doneToday}
-                  </p>
-                </div>
-                <div className="flex justify-center sm:justify-end">
-                  <button
-                    type="button"
-                    onClick={() => setModal({ type: 'habit-add' })}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#f5f5f7] px-5 py-2 text-xs font-semibold text-[#111113] transition-colors hover:bg-white whitespace-nowrap"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    {t.newHabit}
-                  </button>
-                </div>
+              <div className="workspace-desktop-title">
+                <button type="button" className="workspace-rank" onClick={() => setModal({ type: 'rank-detail' })}><RankPennant rank={rankProg.rank} />{rankName}</button>
+                <h1>{pageTitle}</h1>
+                <button type="button" className="workspace-add" aria-label={lang === 'de' ? 'Hinzufügen' : 'Quick Add'} onClick={handleQuickAdd}><Plus size={19} /></button>
               </div>
-
-              {/* Sunday Weekly Review Prompt */}
-              {needsSundayReview && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.1] bg-[#18181b] p-4">
-                  <div className="flex items-center gap-3">
-                    <CalendarCheck2 className="h-5 w-5 shrink-0 text-[#f5f5f7]" />
-                    <div>
-                      <p className="text-sm font-semibold text-[#f5f5f7]">{t.sundayReviewReady}</p>
-                      <p className="text-xs text-[#8e8e93]">{t.sundayReviewDesc}</p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTab('realm');
-                      setRealmSection('Weekly Review');
-                    }}
-                    className="min-h-[36px] rounded-full bg-[#f5f5f7] px-4 py-1.5 text-xs font-semibold text-[#111113] hover:bg-white"
-                  >
-                    {t.openReview}
-                  </button>
-                </div>
-              )}
 
               {/* Collapsible Tactile RPG Notice Board */}
               <div
-                className={`relative overflow-hidden rounded-2xl transition-all duration-300 ${
+                className={`workspace-board relative overflow-hidden transition-all duration-300 ${
                   dailyBoardOpen
                     ? 'border-2 border-[#6e4c2d] bg-gradient-to-b from-[#2b1e14] via-[#21170f] to-[#19120c] p-4 shadow-[0_14px_30px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,222,173,0.16)] sm:p-5'
                     : 'border border-[#5c462f]/75 bg-gradient-to-b from-[#2f2519] via-[#271e15] to-[#201810] shadow-[0_8px_20px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,222,173,0.12)] hover:border-[#7a5d3e]'
@@ -947,7 +900,7 @@ export default function App() {
                   type="button"
                   aria-expanded={dailyBoardOpen}
                   onClick={() => setDailyBoardOpen((v) => !v)}
-                  className={`flex min-h-[58px] w-full items-center justify-between gap-3 text-left transition-all duration-300 ${
+                  className={`quest-board-header pixel-parchment flex min-h-[66px] w-full items-center justify-between gap-3 text-left transition-all duration-300 ${
                     dailyBoardOpen
                       ? 'rounded-xl border border-[#735032]/75 bg-[#150f0a]/80 px-3.5 py-2.5 hover:bg-[#1b130d]'
                       : 'px-4 py-3.5'
@@ -984,7 +937,7 @@ export default function App() {
                   </div>
 
                   <div className="flex shrink-0 items-center gap-2">
-                    {!dailyBoardOpen && dailyBoard.quests.length > 0 && (
+                    {!dailyBoardOpen && (
                       <span
                         className={`font-mono-num inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
                           boardAllDone && !dailyBoard.bonusClaimed
@@ -996,7 +949,7 @@ export default function App() {
                       >
                         {boardAllDone && !dailyBoard.bonusClaimed
                           ? 'Bonus!'
-                          : `${dailyBoard.quests.filter((q) => q.done).length}/${dailyBoard.quests.length}`}
+                          : `${dailyBoard.quests.length}/3`}
                       </span>
                     )}
                     <ChevronRight
@@ -1150,37 +1103,14 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Time-of-Day Filter */}
-              {dueHabits.length > 0 && (
-                <div className="w-full">
-                  <div className="grid w-full grid-cols-5 gap-1 rounded-2xl border border-white/[0.07] bg-[#18181b] p-1 sm:inline-flex sm:w-auto">
-                    {(['all', 'morning', 'day', 'evening', 'any'] as const).map((slot) => {
-                      const active = timeFilter === slot;
-                      return (
-                        <button
-                          key={slot}
-                          type="button"
-                          onClick={() => setTimeFilter(slot)}
-                          className={`min-h-[34px] truncate rounded-xl px-1.5 py-1 text-[11px] font-semibold whitespace-nowrap transition-colors sm:px-3 ${
-                            active
-                              ? 'bg-[#f5f5f7] text-[#111113]'
-                              : 'text-[#8e8e93] hover:text-[#f5f5f7]'
-                          }`}
-                        >
-                          {slot === 'all' ? t.timeAll : getTimeOfDayLabel(slot, lang)}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
+              <TimeCarousel value={timeFilter} onChange={setTimeFilter} lang={lang} />
 
               {/* Weekly Focus Goals Card */}
               {save.weeklyReview?.nextWeekGoals?.length > 0 && (
-                <div className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-4 sm:p-5">
+                <div className="weekly-parchment pixel-parchment p-4 sm:p-5">
                   <div className="mb-3 flex items-center justify-between gap-3">
                     <h3 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-[#f5f5f7] sm:text-base">
-                      {t.weeklyFocusGoals}
+                      <RankPennant rank={rankProg.rank} />{t.weeklyFocusGoals}
                     </h3>
                     <button
                       type="button"
@@ -1207,21 +1137,41 @@ export default function App() {
                       return (
                         <div
                           key={`${g}-${i}`}
-                          className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-[#111114] px-3.5 py-3"
+                          className="weekly-parchment-row"
                         >
                           <div className="flex min-w-0 items-center gap-3">
-                            <span className="font-mono-num shrink-0 text-[11px] font-semibold text-[#8e8e93]">
-                              {i + 1}.
-                            </span>
+                            <GoalIcon className="h-5 w-5 shrink-0" strokeWidth={2} />
                             <p className="min-w-0 text-[13px] leading-snug font-medium text-[#f5f5f7]">
                               {g}
                             </p>
                           </div>
-                          <GoalIcon className="h-4 w-4 shrink-0 text-[#8e8e93]" strokeWidth={1.75} />
                         </div>
                       );
                     })}
                   </div>
+                </div>
+              )}
+
+              {/* Sunday Weekly Review Prompt */}
+              {needsSundayReview && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.1] bg-[#18181b] p-4">
+                  <div className="flex items-center gap-3">
+                    <CalendarCheck2 className="h-5 w-5 shrink-0 text-[#f5f5f7]" />
+                    <div>
+                      <p className="text-sm font-semibold text-[#f5f5f7]">{t.sundayReviewReady}</p>
+                      <p className="text-xs text-[#8e8e93]">{t.sundayReviewDesc}</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTab('realm');
+                      setRealmSection('Weekly Review');
+                    }}
+                    className="min-h-[36px] rounded-full bg-[#f5f5f7] px-4 py-1.5 text-xs font-semibold text-[#111113] hover:bg-white"
+                  >
+                    {t.openReview}
+                  </button>
                 </div>
               )}
 
@@ -1515,29 +1465,10 @@ export default function App() {
 
           {tab === 'todos' && (
             <section className="space-y-6">
-              <div className="flex flex-col items-center gap-3 py-1 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-4">
-                <div className="hidden sm:block">
-                  <button
-                    type="button"
-                    onClick={() => setModal({ type: 'rank-detail' })}
-                    aria-label={`${lang === 'de' ? 'Rang' : 'Rank'}: ${rankName}`}
-                    className="hidden min-h-[44px] items-center gap-2 text-left transition-opacity hover:opacity-80 lg:inline-flex"
-                  >
-                    <RankEmblem rank={rankProg.rank} size="sm" />
-                    <span className="truncate text-sm font-semibold text-[#f5f5f7]">{rankName}</span>
-                  </button>
-                </div>
-                <h1 className="text-center text-2xl font-semibold tracking-[-0.02em] text-[#f5f5f7]">{t.navTodos}</h1>
-                <div className="flex justify-center sm:justify-end">
-                  <button
-                    type="button"
-                    onClick={() => setModal({ type: 'todo-add' })}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#f5f5f7] px-5 py-2 text-xs font-semibold text-[#111113] hover:bg-white whitespace-nowrap"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    {t.newTodo}
-                  </button>
-                </div>
+              <div className="workspace-desktop-title">
+                <button type="button" className="workspace-rank" onClick={() => setModal({ type: 'rank-detail' })}><RankPennant rank={rankProg.rank} />{rankName}</button>
+                <h1>{pageTitle}</h1>
+                <button type="button" className="workspace-add" aria-label={lang === 'de' ? 'Hinzufügen' : 'Quick Add'} onClick={handleQuickAdd}><Plus size={19} /></button>
               </div>
 
               {/* Daily To-Do Reset Info & Mode Switcher */}
@@ -1655,30 +1586,7 @@ export default function App() {
               <AdventureChains save={save}
                 onRestore={(id) => mutate((draft) => restoreAdventureStep(draft, id))} />
 
-              {/* Time-of-Day Filter for To-Dos */}
-              {save.todos.length > 0 && (
-                <div className="w-full">
-                  <div className="grid w-full grid-cols-5 gap-1 rounded-2xl border border-white/[0.07] bg-[#18181b] p-1 sm:inline-flex sm:w-auto">
-                    {(['all', 'morning', 'day', 'evening', 'any'] as const).map((slot) => {
-                      const active = todoTimeFilter === slot;
-                      return (
-                        <button
-                          key={slot}
-                          type="button"
-                          onClick={() => setTodoTimeFilter(slot)}
-                          className={`min-h-[34px] truncate rounded-xl px-1.5 py-1 text-[11px] font-semibold whitespace-nowrap transition-colors sm:px-3 ${
-                            active
-                              ? 'bg-[#f5f5f7] text-[#111113]'
-                              : 'text-[#8e8e93] hover:text-[#f5f5f7]'
-                          }`}
-                        >
-                          {slot === 'all' ? t.timeAll : getTimeOfDayLabel(slot, lang)}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
+              <TimeCarousel value={todoTimeFilter} onChange={setTodoTimeFilter} lang={lang} />
 
               {/* Minimal To-Dos Grouped by Time of Day */}
               {save.todos.length > 0 ? (
@@ -2297,10 +2205,9 @@ export default function App() {
       </div>
 
       {/* Mobile navigation covers content until it is scrolled above the dock. */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-white/[0.1] bg-[#151419] px-3 pt-1.5 pb-[calc(env(safe-area-inset-bottom)+0.375rem)] shadow-[0_-8px_24px_#0d0d0f66] lg:hidden">
+      <nav className="pixel-dock fixed inset-x-0 bottom-0 z-30 border-t border-white/[0.1] bg-[#151419] px-3 pt-1.5 pb-[calc(env(safe-area-inset-bottom)+0.375rem)] shadow-[0_-8px_24px_#0d0d0f66] lg:hidden">
         <div className="mx-auto grid max-w-md grid-cols-5 items-center gap-1">
           {navItems.map((item) => {
-            const Icon = item.icon;
             const active = tab === item.id;
             return (
               <button
@@ -2313,9 +2220,7 @@ export default function App() {
                   active ? 'bg-[#27272c] text-[#f5f5f7]' : 'text-[#8e8e93] hover:text-[#f5f5f7]'
                 }`}
               >
-                {item.id === 'camp' || item.id === 'realm'
-                  ? <ArcanaIcon name={item.id} className={`h-5 w-5 ${item.id === 'realm' ? 'text-[#8e8e93]' : active ? 'text-[#c4a4ff]' : ''}`} />
-                  : <Icon className="h-[18px] w-[18px]" strokeWidth={1.6} />}
+                <WorkGlyph kind={item.id} className="h-6 w-6" />
                 <span className="text-[10px] font-semibold leading-none whitespace-nowrap">
                   {item.label}
                 </span>

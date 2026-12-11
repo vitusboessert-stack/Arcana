@@ -158,7 +158,7 @@ export function AdventureChains({ save, onRestore }: {
 
   return (
     <details className="group rounded-2xl border border-[#654585] bg-gradient-to-b from-[#2f2040] to-[#201729] shadow-[inset_0_1px_0_#ddbdff20,0_8px_20px_#0005]">
-      <summary className="flex min-h-[58px] cursor-pointer list-none items-center gap-3 rounded-2xl px-4 py-3 [&::-webkit-details-marker]:hidden">
+      <summary className="chain-parchment flex min-h-[58px] cursor-pointer list-none items-center gap-3 rounded-2xl px-4 py-3 [&::-webkit-details-marker]:hidden">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#7956a0] bg-[#231632]">
           <svg viewBox="0 0 24 24" className="h-7 w-7" shapeRendering="crispEdges" aria-hidden="true">
             <path fill="#8d67bb" d="M5 15h2v-2h3V9h5v2h-3v4H8v3H5z" />
@@ -171,7 +171,7 @@ export function AdventureChains({ save, onRestore }: {
           <span className="block text-[15px] font-semibold text-[#f5eefc]">{de ? 'Abenteuerketten' : 'Adventure Chains'}</span>
           <span className="mt-0.5 block text-[11px] leading-snug text-[#c5afd9]">{de ? 'Projekte und ihre nächsten Etappen' : 'Projects and their next steps'}</span>
         </span>
-        {chains.length > 0 && <span className="rounded-full border border-white/10 bg-black/25 px-2 py-0.5 text-xs text-[#e2c6fa]">{chains.filter((chain) => chain.next === chain.steps.length).length}/{chains.length}</span>}
+        <span className="rounded-full border border-white/10 bg-black/25 px-2 py-0.5 text-xs text-[#e2c6fa]">{chains.filter((chain) => chain.next === chain.steps.length).length}/{chains.length}</span>
         <ChevronRight className="h-4 w-4 shrink-0 text-[#d9baef] transition-transform group-open:rotate-90 motion-reduce:transition-none" aria-hidden="true" />
       </summary>
       <div className="space-y-2 border-t border-[#bb91e4]/20 px-4 py-3">

@@ -1,3 +1,4 @@
+import { expeditionPoint, expeditionProgress } from './expedition';
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 import { anchorZoom, atlasHome, constrain, mapDetail, overviewZoom, validCamera, type Camera, type Viewport } from './camera';
 import { hitPlace, layoutPlaces } from './layout';
@@ -75,7 +76,11 @@ export function useWorldCamera(
         if (opacity > 0) fades.set(id, opacity);
         else { reveal.delete(id); fades.delete(id); }
       }
-      if (distance(heroPoint, data.heroPoint) > 0 && (!stride || distance(stride.to, data.heroPoint) > 0)) {
+      const trip = data.expedition;
+      const journeyTime = Date.now();
+      const traveling = Boolean(trip && expeditionProgress(trip,journeyTime).phase !== 'complete');
+      if (traveling && trip) { heroPoint = expeditionPoint(trip,journeyTime); stride = null; }
+      if (!traveling && distance(heroPoint, data.heroPoint) > 0 && (!stride || distance(stride.to, data.heroPoint) > 0)) {
         const near = distance(heroPoint, data.heroPoint) <= 235;
         if (reduced.matches || !near) { heroPoint = data.heroPoint; stride = null; }
         else stride = { from: heroPoint, to: data.heroPoint, time };
@@ -101,14 +106,14 @@ export function useWorldCamera(
       }
       if (journeyPending && (reduced.matches || time >= journeyReadyAt && textures.get('overview.webp'))) {
         journeyPending = false;
-        aim(centered(data.heroPoint));
+        aim(centered(heroPoint));
       }
       const next = mapDetail(camera.scale, viewport);
       if (next !== level) { level = next; snapshot.current.onLevel(next); }
       const deferTiles = Boolean(motion) || pointers.size > 1 || time-lastZoom < 90;
-      if (context) paintWorld(context, viewport, camera, data, textures, reduced.matches ? 0 : time, fades, heroPoint,!deferTiles);
+      if (context) paintWorld(context, viewport, camera, data, textures, reduced.matches ? 0 : time, fades, heroPoint,!deferTiles,traveling);
       if (journeyPending || motion || stride || reveal.size || (!pointers.size && Math.hypot(...velocity) > .015)) render();
-      else if (deferTiles || !reduced.matches && (data.locked.size > 0 || next !== 'world')) idle = window.setTimeout(render, 92);
+      else if (traveling || deferTiles || !reduced.matches && (data.locked.size > 0 || next !== 'world')) idle = window.setTimeout(render, reduced.matches ? 500 : 92);
     }
 
     function render() {
@@ -151,7 +156,7 @@ export function useWorldCamera(
     }
     controls.current = {
       zoom: (direction) => aim(anchorZoom(motion?.to ?? camera, viewport,center(),center(),1.42**direction)),
-      home: () => aim(centered(snapshot.current.model.heroPoint)),
+      home: () => aim(centered(heroPoint)),
       overview: () => aim({ x: WORLD.width/2, y: WORLD.height/2, scale: overviewZoom(viewport) }),
       focus: (point) => aim({ ...centered(point), scale: Math.max(centered(point).scale,camera.scale) }),
       invalidate: render,

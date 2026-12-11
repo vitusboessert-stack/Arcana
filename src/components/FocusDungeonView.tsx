@@ -2163,7 +2163,7 @@ export function FocusDungeonView({
 
       {/* Pre-Run Setup OR Active Run Action Panel */}
       {!active ? (
-        <div className="space-y-4 rounded-2xl border border-white/[0.07] bg-[#18181b] p-4 sm:p-5">
+        <div className="focus-stone space-y-4 p-4 sm:p-5">
           {/* Focus Mode Toggle: Classic vs Pomodoro 25+5 */}
           <div>
             <p className="mb-2 text-xs font-semibold text-[#d1d1d6]">
@@ -2315,7 +2315,7 @@ export function FocusDungeonView({
           <button
             type="button"
             onClick={handleBegin}
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#f5f5f7] px-6 py-3 text-sm font-semibold text-[#111113] transition-colors hover:bg-white"
+            className="expedition-button flex items-center justify-center gap-2"
           >
             <Play className="h-4 w-4 fill-current" />
             {pomodoroSetup
@@ -2328,7 +2328,7 @@ export function FocusDungeonView({
           </button>
         </div>
       ) : (
-        <div className="space-y-3 rounded-2xl border border-white/[0.07] bg-[#18181b] p-4 sm:p-5">
+        <div className="focus-stone space-y-3 p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="text-[#a1a1aa]">
               {de ? 'Ziel:' : 'Target:'}{' '}
