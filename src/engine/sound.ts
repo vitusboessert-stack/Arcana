@@ -120,15 +120,22 @@ let lastUiSound = -Infinity;
 export function playUiFeedback(kind: UiSound, enabled: boolean) {
   if (!enabled) return;
   const now=performance.now();
-  if (now-lastUiSound<85) return;
+  if (now-lastUiSound<55) return;
   lastUiSound=now;
   try {
-    if (kind==='back') {
-      playTone(441, .085, 'sine', .032);
-      playTone(294, .105, 'triangle', .016, .018);
+    // A soft low transient gives each action weight. The upper notes
+    // distinguish opening, changing tabs, and dismissing a surface.
+    playTone(kind === 'back' ? 196 : 246.94,.04,'sine',.018);
+    if (kind === 'select') {
+      playTone(659.25,.085,'sine',.033);
+      playTone(987.77,.115,'sine',.015,.026);
+    } else if (kind === 'tab') {
+      playTone(440,.105,'triangle',.023,.008);
+      playTone(659.25,.13,'sine',.019,.03);
+      playTone(880,.11,'sine',.008,.07);
     } else {
-      playTone(kind==='tab' ? 493.88 : 587.33, .07, 'triangle', .035);
-      playTone(kind==='tab' ? 739.99 : 880, .09, 'sine', .019, .025);
+      playTone(587.33,.08,'sine',.024);
+      playTone(392,.12,'sine',.018,.032);
     }
   } catch {
     // Web Audio is optional when the browser has no available output device.

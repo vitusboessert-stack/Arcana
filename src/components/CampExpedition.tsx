@@ -57,7 +57,7 @@ export function CampExpedition({save,onBegin,onMap}: {
         <path fill="#f4d39b" d="M7 17h3v-2h2v-2h2v-2h2v2h2v2h2v2h4v2h-5v-2h-2v-2h-2v-2h-1v2h-2v2h-2v2H7z"/>
       </svg>
     </button>
-    <dialog ref={sheet} className="atlas-sheet expedition-sheet" aria-labelledby="expedition-sheet-title" onClose={()=>setOpen(false)}
+    <dialog ref={sheet} className="atlas-sheet expedition-sheet" data-setup={!active} aria-labelledby="expedition-sheet-title" onClose={()=>setOpen(false)}
       onClick={event=>{if(event.target===event.currentTarget && event.clientY<event.currentTarget.getBoundingClientRect().top) event.currentTarget.close();}}>
       <div className="atlas-sheet-body">
         <div className="atlas-sheet-grabber" aria-hidden="true" />

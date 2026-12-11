@@ -1,3 +1,4 @@
+import { QuestCardHeading, QuestCardIcon } from './PixelWorkspace';
 import { useState } from 'react';
 import { BookOpen, Check, ChevronLeft, ChevronRight, Flag, Flame } from 'lucide-react';
 import { WORLD_MAPS, WORLD_REGIONS, type HeroSave, type WorldMapId } from '../types/arcana';
@@ -158,16 +159,10 @@ export function AdventureChains({ save, onRestore }: {
 
   return (
     <details className="group adventure-chains-surface">
-      <summary className="adventure-chains-header">
-        <svg viewBox="0 0 24 24" className="h-7 w-7" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M10 13.5a4 4 0 0 0 5.7 0l3.8-3.8a4 4 0 0 0-5.7-5.7l-2 2M14 10.5a4 4 0 0 0-5.7 0l-3.8 3.8a4 4 0 1 0 5.7 5.7l2-2"/>
-        </svg>
-        <span className="min-w-0 flex-1">
-          <strong>{de ? 'Abenteuerketten' : 'Adventure Chains'}</strong>
-          <small>{de ? 'Projekte und ihre nächsten Etappen' : 'Projects and their next steps'}</small>
-        </span>
-        <span className="adventure-chains-count">{chains.filter(chain => chain.next === chain.steps.length).length}/{chains.length}</span>
-        <ChevronRight className="h-4 w-4 shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none" aria-hidden="true" />
+      <summary className="quest-board-header pixel-parchment">
+        <QuestCardHeading title={de ? 'Abenteuerketten' : 'Adventure Chains'}
+          description={de ? 'Projekte und ihre nächsten Etappen' : 'Projects and their next steps'}
+          count={`${chains.filter(chain => chain.next === chain.steps.length).length}/${chains.length}`} icon={<QuestCardIcon chain />} />
       </summary>
       <div className="space-y-2 border-t border-[#bb91e4]/20 px-4 py-3">
         {chains.length === 0 && <p className="text-xs text-[#c5afd9]">{de ? 'Erstelle deine erste Kette über „Neues To-Do“.' : 'Create your first chain from “New To-Do”.'}</p>}

@@ -2,7 +2,7 @@ import { useInteractionSound } from './components/useInteractionSound';
 import { expeditionProgress } from './world/expedition';
 import { prepareWorldEntry } from './world/entry';
 import { acceptAtlasContract, discoverAtlasPlace, reportAtlasContract } from './world/progress';
-import { RankPennant, TimeCarousel, WorkGlyph } from './components/PixelWorkspace';
+import { QuestCardHeading, QuestCardIcon, RankPennant, TimeCarousel, WorkGlyph } from './components/PixelWorkspace';
 import { CampView } from './components/CampView';
 import { merlinRevealDuration, MerlinDialogue } from './components/MerlinDialogue';
 import { addTodo, importCampQuests } from './engine/camp';
@@ -886,30 +886,15 @@ export default function App() {
               </div>
 
               {/* Collapsible Tactile RPG Notice Board */}
-              <div
-                className={`workspace-board relative overflow-hidden transition-all duration-300 ${
-                  dailyBoardOpen
-                    ? 'border-2 border-[#6e4c2d] bg-gradient-to-b from-[#2b1e14] via-[#21170f] to-[#19120c] p-4 shadow-[0_14px_30px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,222,173,0.16)] sm:p-5'
-                    : 'border border-[#5c462f]/75 bg-gradient-to-b from-[#2f2519] via-[#271e15] to-[#201810] shadow-[0_8px_20px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,222,173,0.12)] hover:border-[#7a5d3e]'
-                }`}
-              >
+              <div className="workspace-board" data-open={dailyBoardOpen}>
                 <button type="button" aria-expanded={dailyBoardOpen} onClick={() => setDailyBoardOpen(value => !value)}
                   className="quest-board-header pixel-parchment">
-                  <svg className="quest-board-scroll" viewBox="0 0 32 32" shapeRendering="crispEdges" aria-hidden="true">
-                    <path fill="#38251f" d="M12 5h4V2h6v2h5v2h3v7h-3v5h-3v5h-3v5h-3v2H8v-2H3v-3H1v-5h3v-4h3v-4h3V8h2z"/>
-                    <path fill="#b77b49" d="M12 8h5V5h7v2h3v5h-2v5h-3v5h-3v4h-3v2H8v-2H4v-5h3v-5h3v-4h2z"/>
-                    <path fill="#e9b879" d="M13 9h6V7h5v3h1v3h-3v5h-3v4h-3v2H6v-3h3v-4h3v-4h1z"/>
-                    <path fill="#98623f" d="M13 12h8v2h-8zm-2 4h8v1h-8zm-2 3h7v2H9zm-4 5h9v2H5z"/>
-                    <path fill="#542d35" d="M17 3h2V1h4v2h2v5h-2v2h-5V8h-2V4h1z"/>
-                    <path fill="#bd6558" d="M19 3h4v4h-4z"/>
-                  </svg>
-                  <span className="quest-board-copy"><strong>{t.dailyBoardTitle}</strong><small>{t.dailyBoardSubtitle}</small></span>
-                  <span className="quest-board-count">{dailyBoard.quests.length}/3</span>
-                  <ChevronRight className={dailyBoardOpen ? 'rotate-90' : ''} size={19} aria-hidden="true" />
+                  <QuestCardHeading title={t.dailyBoardTitle} description={t.dailyBoardSubtitle}
+                    count={`${dailyBoard.quests.length}/3`} icon={<QuestCardIcon />} />
                 </button>
 
                 <div
-                  className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                  className={`quest-board-expand grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
                     dailyBoardOpen ? 'grid-rows-[1fr] opacity-100' : 'pointer-events-none grid-rows-[0fr] opacity-0'
                   }`}
                 >
