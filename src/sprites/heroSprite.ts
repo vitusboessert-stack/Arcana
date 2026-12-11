@@ -57,6 +57,7 @@ export interface HeroRenderOptions {
   showGear?: boolean;
   includeBackground?: boolean;
   hideWeapon?: boolean;
+  hideOffhand?: boolean;
   hideHalo?: boolean;
   seated?: boolean;
   eyesClosed?: boolean;
@@ -1342,7 +1343,7 @@ export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers
   g.box(15, 41, 3, 3, skinBase);
 
   // 12. Off-hand & Weapon
-  if (offhandId) {
+  if (offhandId && !opts.hideOffhand) {
     drawOffhandSprite(g, offhandId);
   }
   if (!opts.hideWeapon) {

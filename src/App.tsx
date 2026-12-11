@@ -6,7 +6,7 @@ import { useInteractionSound } from './components/useInteractionSound';
 import { expeditionProgress } from './world/expedition';
 import { prepareWorldEntry } from './world/entry';
 import { acceptAtlasContract, discoverAtlasPlace, reportAtlasContract } from './world/progress';
-import { TaskPriorityBadge, WorkGlyph, WorkspaceRankIcon } from './components/PixelWorkspace';
+import { TaskPriorityBadge, WorkGlyph, WorkspaceChestIcon, WorkspaceMapIcon } from './components/PixelWorkspace';
 import { CampView } from './components/CampView';
 import { merlinRevealDuration, MerlinDialogue } from './components/MerlinDialogue';
 import { addTodo, importCampQuests } from './engine/camp';
@@ -72,7 +72,6 @@ import {
   getIsoWeekKey,
   getMerlinWeeklyInsight,
   getOnboardingTasks,
-  getRankProgress,
   hatchEgg,
   hydrate,
   inferDomain,
@@ -115,7 +114,6 @@ import { FocusDungeonView, type FocusClaimResult } from './components/FocusDunge
 import { Modals, type ActiveModal } from './components/Modals';
 import { OnboardingFlow } from './components/OnboardingFlow';
 import { OfflineIndicator, PWAInstallButton } from './components/PwaControls';
-import { AmbientMiniPlayer } from './components/AmbientMiniPlayer';
 import { AmbientPlayerCard, RealmViews } from './components/RealmViews';
 import {
   DomainBadgeIcon,
@@ -548,8 +546,6 @@ export default function App() {
     }
   };
 
-  const rankProg = getRankProgress(save);
-  const rankName = lang === 'de' ? rankProg.rank.nameDe : rankProg.rank.nameEn;
   const dueHabits = save.habits.filter((h) => isHabitDue(h));
   const viewedHabits = save.habits.filter(habit => isHabitDue(habit,habitDate));
 
@@ -699,8 +695,11 @@ export default function App() {
           <header className="task-workspace-header">
             <h1>{pageTitle}</h1>
             <div className="task-header-actions">
-              <button type="button" aria-label={`${lang === 'de' ? 'Rang' : 'Rank'}: ${rankName}`} onClick={() => setModal({ type: 'rank-detail' })}>
-                <WorkspaceRankIcon />
+              <button type="button" aria-label={lang === 'de' ? 'Weltkarte' : 'World Map'} onClick={openJourneyMap}>
+                <WorkspaceMapIcon />
+              </button>
+              <button type="button" aria-label={lang === 'de' ? 'Inventar' : 'Inventory'} onClick={() => setModal({ type: 'inventory' })}>
+                <WorkspaceChestIcon />
               </button>
               <button type="button" aria-label={lang === 'de' ? 'Einstellungen' : 'Settings'} onClick={handleQuickAdd}>
                 <Settings size={17} />
@@ -750,10 +749,16 @@ export default function App() {
                 });
                 if (started) openJourneyMap();
               }}
-              onFocus={() => handleTabSwitch('focus')}
+              onOpenInventory={() => setModal({ type: 'inventory' })}
+              onChangeAtmosphere={(mode) => {
+                mutate((draft) => {
+                  draft.atmosphereMode = mode;
+                });
+              }}
               onStrike={() => setModal({ type: 'resolve-preview' })}
-              musicPlayer={<AmbientMiniPlayer lang={lang} enabled={Boolean(save.ambientEnabled)}
-                trackId={ambientTrackId} onToggle={toggleAmbient} onSelectTrack={selectAmbientTrack} />}
+              atmosphereAudioCard={<AmbientPlayerCard lang={lang} enabled={Boolean(save.ambientEnabled)}
+                trackId={ambientTrackId} volume={ambientVolume} onToggle={toggleAmbient}
+                onSelectTrack={selectAmbientTrack} onChangeVolume={changeAmbientVolume} />}
             />
           )}
 
@@ -1699,6 +1704,22 @@ export default function App() {
           setTab('realm');
           setRealmSection('Market');
         }}
+        onToggleInventoryItem={(itemId, currentlyEquipped, slot) => {
+          if (currentlyEquipped) {
+            mutate((d) => unequipSlot(d, slot, d.costumeMode));
+            notify(lang === 'de' ? `${slot} abgelegt` : `${slot} unequipped`);
+          } else {
+            mutate((d) => equipGear(d, itemId, d.costumeMode));
+            playSfx('equip', save.soundEnabled);
+            notify(lang === 'de' ? 'Ausrüstung angelegt' : 'Gear equipped');
+          }
+        }}
+        onActivateCosmetic={(id) => {
+          mutate((d) => activateCosmetic(d, id));
+          playSfx('equip', save.soundEnabled);
+          notify(lang === 'de' ? 'Kosmetik aktualisiert' : 'Cosmetic updated');
+        }}
+        onOpenPets={() => openCampDestination('Pets')}
         onSwitchClass={(cls) => {
           if (save.level < 10 && save.className !== cls) return;
           mutate((d) => switchHeroClass(d, cls));

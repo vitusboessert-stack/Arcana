@@ -13,6 +13,7 @@ import {
   isAvatarBackdropAvailable,
   CLASS_COLORS,
   CLASSES,
+  COSMETICS,
   getPetRarityStyle,
   HOME_TROPHIES,
   ITEMS,
@@ -55,7 +56,7 @@ import {
   type DayResolutionSummary,
 } from '../engine/game';
 import { getDomainLabel, getT, getTimeOfDayLabel } from '../i18n/translations';
-import { AvatarAttributeIcon, BossSprite, GearIcon, HeroAvatar, MerlinAvatar, PetSprite } from './PixelSprite';
+import { AvatarAttributeIcon, BossSprite, GearIcon, HeroAvatar, MarketSupplyIcon, MerlinAvatar, PetEggIcon, PetSprite } from './PixelSprite';
 import { RankEmblem } from './RankBadgeArt';
 import { FormattedRewardText, RewardList, RewardValue } from './RewardIcons';
 
@@ -74,6 +75,7 @@ export type ActiveModal =
   | { type: 'rank-detail' }
   | { type: 'rank-up'; rankIndex: number }
   | { type: 'story-cutscene'; arcId: WorldMapId; stageId?: string; mode: 'stage' | 'victory' }
+  | { type: 'inventory' }
   | { type: 'confirm-reset' }
   | null;
 
@@ -119,6 +121,9 @@ interface ModalsProps {
   onConfirmResetGame: () => void;
   onOpenRankDetail?: () => void;
   onOpenCutscene?: (arcId: WorldMapId, stageId?: string, mode?: 'stage' | 'victory') => void;
+  onToggleInventoryItem?: (itemId: string, currentlyEquipped: boolean, slot: EquipSlot) => void;
+  onActivateCosmetic?: (id: string) => void;
+  onOpenPets?: () => void;
 }
 
 const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -299,6 +304,25 @@ function ModalContent(props: ModalsProps) {
             stageId={modal.stageId}
             mode={modal.mode}
             onClose={onClose}
+          />
+        )}
+
+        {modal.type === 'inventory' && (
+          <InventoryModal
+            save={save}
+            onClose={onClose}
+            onToggleItem={(itemId, currentlyEquipped, slot) => {
+              if (props.onToggleInventoryItem) {
+                props.onToggleInventoryItem(itemId, currentlyEquipped, slot);
+              } else if (currentlyEquipped) {
+                props.onUnequipSlot(slot);
+              } else {
+                props.onEquipItem(itemId);
+              }
+            }}
+            onActivateCosmetic={props.onActivateCosmetic}
+            onOpenPets={props.onOpenPets}
+            onGoMarket={props.onGoMarket}
           />
         )}
 
@@ -1981,6 +2005,198 @@ function MerlinCutsceneModal({
       >
         {de ? 'In die Schlacht ziehen' : 'Enter Campaign Battle'}
       </button>
+    </div>
+  );
+}
+
+function InventoryModal({
+  save,
+  onClose,
+  onToggleItem,
+  onActivateCosmetic,
+  onOpenPets,
+  onGoMarket,
+}: {
+  save: HeroSave;
+  onClose: () => void;
+  onToggleItem: (itemId: string, currentlyEquipped: boolean, slot: EquipSlot) => void;
+  onActivateCosmetic?: (id: string) => void;
+  onOpenPets?: () => void;
+  onGoMarket: () => void;
+}) {
+  const de = save.language === 'de';
+  const activeGear = save.costumeMode ? save.costume : save.equipped;
+  const ownedGear = save.owned
+    .map((id) => ITEMS.find((item) => item.id === id))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item));
+  const ownedCosmetics = save.ownedCosmetics
+    .map((id) => COSMETICS.find((item) => item.id === id))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+  return (
+    <div className="space-y-5">
+      <ModalHeader title={de ? 'Inventar & Schatztruhe' : 'Inventory & Treasure Chest'} onClose={onClose} />
+
+      {/* Compact Resource Overview */}
+      <div className="grid grid-cols-3 gap-2">
+        <div className="rounded-xl border border-white/[0.07] bg-[#131317] p-3">
+          <span className="text-[11px] font-medium text-[#8e8e93]">{de ? 'Gold' : 'Gold'}</span>
+          <p className="font-mono-num mt-1 text-sm font-bold text-[#eab949]">
+            <RewardValue kind="gold" value={save.gold} iconClassName="h-4 w-4" />
+          </p>
+        </div>
+        <div className="rounded-xl border border-white/[0.07] bg-[#131317] p-3">
+          <span className="text-[11px] font-medium text-[#8e8e93]">{de ? 'Eier' : 'Eggs'}</span>
+          <p className="font-mono-num mt-1 flex items-center gap-1.5 text-sm font-bold text-[#f5f5f7]">
+            <PetEggIcon className="h-4 w-4 shrink-0" />
+            <span>{save.eggs}</span>
+          </p>
+        </div>
+        <div className="rounded-xl border border-white/[0.07] bg-[#131317] p-3">
+          <span className="text-[11px] font-medium text-[#8e8e93]">{de ? 'Leckerli' : 'Treats'}</span>
+          <p className="font-mono-num mt-1 flex items-center gap-1.5 text-sm font-bold text-[#f5f5f7]">
+            <MarketSupplyIcon id="pet-treats" className="h-4 w-4 shrink-0" />
+            <span>{save.petFood}</span>
+          </p>
+        </div>
+      </div>
+
+      {/* Owned Equipment */}
+      <section className="space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#a1a1aa]">
+            {save.costumeMode
+              ? de ? 'Ausrüstung (Kosmetik-Modus)' : 'Gear (Vanity Mode)'
+              : de ? 'Ausrüstung' : 'Equipment'}
+          </h3>
+          <span className="font-mono-num text-xs text-[#8e8e93]">{ownedGear.length}</span>
+        </div>
+
+        {ownedGear.length > 0 ? (
+          <div className="arcana-scroll max-h-[34dvh] space-y-2 overflow-y-auto pr-1">
+            {ownedGear.map((item) => {
+              const isEquipped = activeGear[item.slot] === item.id;
+              const allowed = isGearAllowedForClass(item, save.className);
+              const statsSummary = Object.entries(item.stats)
+                .filter(([, val]) => Boolean(val))
+                .map(([stat, val]) => `+${val} ${stat.toUpperCase()}`)
+                .join(' · ');
+
+              return (
+                <div
+                  key={item.id}
+                  className={`flex items-center gap-3 rounded-xl border p-2.5 transition-colors ${
+                    isEquipped
+                      ? 'border-[#b996ff]/45 bg-[#262033]'
+                      : 'border-white/[0.07] bg-[#1f1f24]'
+                  }`}
+                >
+                  <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-white/[0.08] bg-[#111115] p-1">
+                    <GearIcon sprite={item.sprite} className="h-full w-full" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-[#f5f5f7]">{item.name}</p>
+                    <p className="font-mono-num truncate text-[11px] text-[#9b9ba4]">
+                      {item.slot}{statsSummary ? ` · ${statsSummary}` : ''}
+                    </p>
+                  </div>
+                  {allowed ? (
+                    <button
+                      type="button"
+                      onClick={() => onToggleItem(item.id, isEquipped, item.slot)}
+                      className={`min-h-[34px] shrink-0 rounded-full px-3 text-xs font-semibold transition-colors ${
+                        isEquipped
+                          ? 'border border-white/15 bg-[#352d47] text-[#f5f5f7] hover:bg-[#433959]'
+                          : 'bg-[#f5f5f7] text-[#111113] hover:bg-white'
+                      }`}
+                    >
+                      {isEquipped ? (de ? 'Ablegen' : 'Unequip') : (de ? 'Ausrüsten' : 'Equip')}
+                    </button>
+                  ) : (
+                    <span className="shrink-0 text-[11px] font-medium text-[#8e8e93]">
+                      {item.allowedClasses?.join('/')}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="rounded-xl border border-dashed border-white/[0.1] p-4 text-center text-xs text-[#8e8e93]">
+            {de
+              ? 'Noch keine Ausrüstung in deiner Truhe. Besuche den Markt!'
+              : 'No gear in your chest yet. Visit the Market to unlock items.'}
+          </p>
+        )}
+      </section>
+
+      {/* Owned Cosmetics */}
+      {ownedCosmetics.length > 0 && (
+        <section className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#a1a1aa]">
+              {de ? 'Kosmetik & Akzente' : 'Cosmetics'}
+            </h3>
+            <span className="font-mono-num text-xs text-[#8e8e93]">{ownedCosmetics.length}</span>
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {ownedCosmetics.map((cos) => {
+              const active = save.activeCosmetics[cos.type] === cos.id;
+              return (
+                <div
+                  key={cos.id}
+                  className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 ${
+                    active ? 'border-[#b996ff]/45 bg-[#262033]' : 'border-white/[0.07] bg-[#1f1f24]'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-semibold text-[#f5f5f7]">
+                      {cos.icon} {cos.name}
+                    </p>
+                    <p className="text-[10px] text-[#8e8e93]">{cos.type}</p>
+                  </div>
+                  {onActivateCosmetic && (
+                    <button
+                      type="button"
+                      onClick={() => onActivateCosmetic(cos.id)}
+                      className={`min-h-[30px] shrink-0 rounded-full px-2.5 text-[11px] font-semibold ${
+                        active
+                          ? 'border border-white/15 bg-[#352d47] text-[#f5f5f7]'
+                          : 'bg-[#2a2a31] text-[#e4e4ec] hover:bg-[#35353e]'
+                      }`}
+                    >
+                      {active ? (de ? 'Aktiv' : 'Active') : (de ? 'Wählen' : 'Use')}
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Quick Actions */}
+      <div className="flex flex-wrap gap-2.5 border-t border-white/[0.07] pt-3">
+        {onOpenPets && (
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onOpenPets();
+            }}
+            className="min-h-[42px] flex-1 rounded-full border border-white/[0.1] bg-[#202025] px-4 py-2 text-xs font-semibold text-[#f5f5f7] hover:bg-[#2a2a31]"
+          >
+            {de ? 'Gefährten & Eier' : 'Companions & Eggs'}
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onGoMarket}
+          className="min-h-[42px] flex-1 rounded-full bg-[#f5f5f7] px-4 py-2 text-xs font-semibold text-[#111113] hover:bg-white"
+        >
+          {de ? 'Zum Markt' : 'Visit Market'}
+        </button>
+      </div>
     </div>
   );
 }

@@ -46,6 +46,8 @@ interface HeroAvatarProps {
   plainPortrait?: boolean;
   seated?: boolean;
   blink?: boolean;
+  hideWeapon?: boolean;
+  campActivity?: 'read' | 'drink' | 'pet' | 'fire';
   classNameWrapper?: string;
 }
 
@@ -64,6 +66,8 @@ export function HeroAvatar({
   plainPortrait = false,
   seated = false,
   blink = false,
+  hideWeapon = false,
+  campActivity,
 }: HeroAvatarProps) {
   const layers = useMemo(() => {
       const options = {
@@ -76,12 +80,14 @@ export function HeroAvatar({
         showClassPreview,
         showGear,
         includeBackground,
+        hideWeapon,
+        hideOffhand: hideWeapon,
         hideHalo: plainPortrait,
         seated,
       };
       return { ...buildHeroSpriteLayers(options), closed: blink ? buildHeroSpriteLayers({ ...options, eyesClosed: true }).charRects : null };
     },
-    [avatar, className, equipped, costume, costumeMode, activeCosmetics, showClassPreview, showGear, includeBackground, plainPortrait, seated, blink]
+    [avatar, className, equipped, costume, costumeMode, activeCosmetics, showClassPreview, showGear, includeBackground, hideWeapon, plainPortrait, seated, blink]
   );
 
   const petData = useMemo(
@@ -122,6 +128,67 @@ export function HeroAvatar({
           {layers.closed && <g className="camp-eyes-closed" dangerouslySetInnerHTML={{ __html: layers.closed }} />}
         </g>
         {layers.wispRects && <g dangerouslySetInnerHTML={{ __html: layers.wispRects }} />}
+        {campActivity === 'read' && (
+          <g className="camp-activity-read" shapeRendering="crispEdges">
+            {/* Open leather-bound tome held in hands */}
+            <rect x="13" y="37" width="15" height="9" fill="#1c1524" />
+            <rect x="14" y="38" width="13" height="7" fill="#70432d" />
+            <rect x="15" y="37" width="5" height="6" fill="#f3ead3" />
+            <rect x="21" y="37" width="5" height="6" fill="#e5d7b8" />
+            <rect x="20" y="38" width="1" height="5" fill="#9a7d56" />
+            <rect x="16" y="39" width="3" height="1" fill="#b49a74" />
+            <rect x="16" y="41" width="3" height="1" fill="#b49a74" />
+            <rect x="22" y="39" width="3" height="1" fill="#a28865" />
+            <rect x="22" y="41" width="3" height="1" fill="#a28865" />
+            <rect x="23" y="43" width="1" height="3" fill="#cf4a5c" />
+            {/* Animated subtle page turn highlight */}
+            <rect x="22" y="37" width="3" height="5" fill="#fffaf0" className="camp-book-page" />
+          </g>
+        )}
+        {campActivity === 'drink' && (
+          <g className="camp-activity-drink" shapeRendering="crispEdges">
+            {/* Water flask / canteen that lifts periodically for a sip */}
+            <g className="camp-canteen-sip">
+              <rect x="10" y="36" width="6" height="8" fill="#1c1524" />
+              <rect x="11" y="35" width="4" height="2" fill="#b5834b" />
+              <rect x="12" y="34" width="2" height="1" fill="#e3be6b" />
+              <rect x="11" y="37" width="4" height="6" fill="#46769e" />
+              <rect x="12" y="38" width="2" height="4" fill="#73b8e6" />
+              <rect x="12" y="38" width="1" height="2" fill="#c7f2ff" />
+              <rect x="11" y="40" width="4" height="1" fill="#7a4e32" />
+            </g>
+            {/* Refreshing water glint cue at sip peak */}
+            <rect x="16" y="30" width="1" height="2" fill="#9beeff" className="camp-sip-drop" />
+          </g>
+        )}
+        {campActivity === 'pet' && (
+          <g className="camp-activity-pet" shapeRendering="crispEdges">
+            {/* Gentle reaching hand toward companion + warm floating hearts */}
+            <g className="camp-pet-hand">
+              <rect x="30" y="41" width="7" height="4" fill="#1c1524" />
+              <rect x="31" y="42" width="5" height="2" fill="#eac09e" />
+              <rect x="34" y="43" width="2" height="1" fill="#d49e7c" />
+            </g>
+            <g className="camp-heart-float">
+              <path d="M36 33h1v1h1v-1h1v2h-1v1h-1v-1h-1z" fill="#ff7aa8" />
+            </g>
+            <g className="camp-heart-float camp-heart-delay">
+              <path d="M40 29h1v1h1v-1h1v2h-1v1h-1v-1h-1z" fill="#ffc2d6" />
+            </g>
+          </g>
+        )}
+        {campActivity === 'fire' && (
+          <g className="camp-activity-fire" shapeRendering="crispEdges">
+            {/* Cozy steaming campfire mug & warm amber firelight glow */}
+            <rect x="29" y="38" width="7" height="7" fill="#1c1524" />
+            <rect x="30" y="39" width="4" height="5" fill="#8b4d3b" />
+            <rect x="31" y="40" width="2" height="3" fill="#ba6b4e" />
+            <rect x="34" y="40" width="1" height="3" fill="#8b4d3b" />
+            <rect x="31" y="39" width="2" height="1" fill="#f7dec0" />
+            <rect x="31" y="35" width="1" height="2" fill="#fde9cc" className="camp-steam-1" />
+            <rect x="33" y="34" width="1" height="2" fill="#fde9cc" className="camp-steam-2" />
+          </g>
+        )}
         {petData && activePet && (
           <g
             transform="translate(1, 38)"
@@ -235,12 +302,14 @@ export function PetSprite({
   pet,
   rarity,
   silhouette = false,
+  sleeping = false,
   className = '',
 }: {
   pet: Pick<OwnedPet, 'sprite' | 'color'> & { rarity?: string; level?: number };
   rarity?: string;
   animate?: boolean;
   silhouette?: boolean;
+  sleeping?: boolean;
   className?: string;
 }) {
   const sprite = useMemo(
@@ -253,10 +322,12 @@ export function PetSprite({
   return (
     <svg
       className={`pixel-svg ${className}`}
-      viewBox={`0 0 ${sprite.width} ${sprite.height}`}
+      viewBox={sleeping ? '-2 -13 28 37' : `0 0 ${sprite.width} ${sprite.height}`}
+      shapeRendering="crispEdges"
       aria-hidden="true"
     >
       <g
+        className={sleeping ? 'camp-pet-breathe' : undefined}
         style={
           silhouette
             ? { filter: 'brightness(0) invert(0.85) opacity(0.18)' }
@@ -268,7 +339,16 @@ export function PetSprite({
         }
       >
         <g dangerouslySetInnerHTML={{ __html: sprite.rects }} />
+        {sleeping && sprite.blinkRects && <g dangerouslySetInnerHTML={{ __html: sprite.blinkRects }} />}
       </g>
+      {sleeping && (
+        <g shapeRendering="crispEdges">
+          {/* Three animated floating pixel Zs above sleeping pet */}
+          <path d="M13 -2h3v1h-1v1h-1v1h2v1h-3v-1h1v-1h1v-1h-2z" fill="#f3ecff" className="camp-zzz-1" />
+          <path d="M17 -7h4v1h-1v1h-1v1h2v1h-4v-1h1v-1h1v-1h-2z" fill="#e2d4fa" className="camp-zzz-2" />
+          <path d="M20 -12h4v1h-1v1h-1v1h2v1h-4v-1h1v-1h1v-1h-2z" fill="#c7b5ed" className="camp-zzz-3" />
+        </g>
+      )}
     </svg>
   );
 }

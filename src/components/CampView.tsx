@@ -1,19 +1,17 @@
 import { CampExpedition } from './CampExpedition';
-import type { ExpeditionState } from '../types/arcana';
-import { ArcanaIcon } from './ArcanaIcon';
-import { CampEffects } from './CampEffects';
+import type { AtmosphereOverride, ExpeditionState } from '../types/arcana';
+import { CampEffects, type CampDayPhase } from './CampEffects';
 import { getDomainLabel } from '../i18n/translations';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Check, ChevronRight, Pencil, Plus, X } from 'lucide-react';
 import { campQuestConflicts, campQuestKey, parseCampQuests, type CampQuest } from '../engine/camp';
 import { computeAnalytics, getCurrentBossDef, getCurrentBossMaxHp, isHabitDue, shiftDate, today } from '../engine/game';
+import { ATMOSPHERE_PRESETS, useAtmosphere, type TimePhase } from '../engine/atmosphere';
+import { expeditionProgress } from '../world/expedition';
 import { LIFE_DOMAINS, WORLD_REGIONS, type CampReflection, type HeroSave, type RealmSection } from '../types/arcana';
-import { HeroAvatar, MerlinAvatar } from './PixelSprite';
+import { HeroAvatar, MerlinAvatar, PetSprite } from './PixelSprite';
 import { MerlinDialogue } from './MerlinDialogue';
 import { sceneUrl } from './sceneArt';
-import planArt from '../assets/camp/plan.png';
-import reflectArt from '../assets/camp/reflect.png';
-import exploreArt from '../assets/camp/explore.png';
 import { displayBossName } from './RaidBossCard';
 
 const SCENES = {
@@ -29,31 +27,16 @@ const SCENES = {
   'map-10': 'camp-frostfang',
 } as const;
 
+const PHASE_MAP: Record<TimePhase, CampDayPhase> = {
+  dawn: 'morning',
+  day: 'day',
+  dusk: 'evening',
+  night: 'night',
+};
+
 const PRIMARY = 'min-h-10 rounded-full bg-[#f5f5f7] px-4 py-2 text-sm font-bold text-[#15131a] disabled:opacity-40';
 const SECONDARY = 'min-h-10 rounded-full border border-white/12 bg-[#24212c] px-3 py-2 text-xs font-semibold text-[#eae3f5]';
 const FIELD = 'w-full min-w-0 rounded-xl border border-white/12 bg-[#121118] p-2.5 text-sm text-[#f3eef8]';
-
-function CampPortal({ art, title, actions }: {
-  art: string;
-  title: string;
-  actions: { icon: 'quill' | 'focus' | 'moon' | 'journal' | 'map' | 'trophy'; label: string; onClick: () => void }[];
-}) {
-  return (
-    <section className="camp-portal" aria-label={title.replace('\n', ' ')}>
-      <img className="camp-portal-art" src={art} alt="" draggable={false} />
-      <div className="camp-portal-panel">
-        <h2>{title}</h2>
-        <div className="camp-portal-actions">
-          {actions.map(({ icon, label, onClick }) => (
-            <button type="button" key={label} aria-label={label} title={label} onClick={onClick}>
-              <ArcanaIcon name={icon} className="h-6 w-6" />
-            </button>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
 
 interface CampProps {
   save: HeroSave;
@@ -66,16 +49,19 @@ interface CampProps {
   onOpenRealm: (section: RealmSection) => void;
   onContinueJourney: () => void;
   onBeginExpedition: (trip: ExpeditionState) => void;
-  onFocus: () => void;
+  onOpenInventory: () => void;
+  onChangeAtmosphere: (mode: AtmosphereOverride) => void;
   onStrike: () => void;
-  musicPlayer: ReactNode;
+  atmosphereAudioCard: ReactNode;
 }
 
 export function CampView(props: CampProps) {
   const [now, setNow] = useState(() => new Date());
+  const trip = props.save.world.atlas?.expedition;
+  const hasActiveTrip = Boolean(trip && expeditionProgress(trip, now.getTime()).phase !== 'complete');
   useEffect(() => {
     const refresh = () => setNow(new Date());
-    const timer = window.setInterval(refresh, 15000);
+    const timer = window.setInterval(refresh, hasActiveTrip ? 1000 : 15000);
     window.addEventListener('focus', refresh);
     document.addEventListener('visibilitychange', refresh);
     return () => {
@@ -83,12 +69,31 @@ export function CampView(props: CampProps) {
       window.removeEventListener('focus', refresh);
       document.removeEventListener('visibilitychange', refresh);
     };
-  }, []);
+  }, [hasActiveTrip]);
   const date = today(now);
-  return <CampDay key={date} {...props} date={date} hour={now.getHours()} sunday={now.getDay() === 0} />;
+  return <CampDay key={date} {...props} now={now} date={date} hour={now.getHours()} sunday={now.getDay() === 0} />;
 }
 
-function CampDay({ save, date, hour, sunday, onSeen, onDraft, onImport, onMerlinVisit, onMerlinReviewDismissed, onReflection, onOpenRealm, onContinueJourney, onBeginExpedition, onFocus, onStrike, musicPlayer }: CampProps & { date: string; hour: number; sunday: boolean }) {
+function CampDay({
+  save,
+  now,
+  date,
+  hour,
+  sunday,
+  onSeen,
+  onDraft,
+  onImport,
+  onMerlinVisit,
+  onMerlinReviewDismissed,
+  onReflection,
+  onOpenRealm,
+  onContinueJourney,
+  onBeginExpedition,
+  onOpenInventory,
+  onChangeAtmosphere,
+  onStrike,
+  atmosphereAudioCard,
+}: CampProps & { now: Date; date: string; hour: number; sunday: boolean }) {
   const de = save.language === 'de';
   const [planning, setPlanning] = useState(save.campPlanning?.briefingDate !== date);
   const reviewCard = useRef<HTMLDivElement>(null);
@@ -102,18 +107,36 @@ function CampDay({ save, date, hour, sunday, onSeen, onDraft, onImport, onMerlin
   }));
   const planningCard = useRef<HTMLDivElement>(null);
   const reflectionDialog = useRef<HTMLDialogElement>(null);
+  const atmosphereDialog = useRef<HTMLDialogElement>(null);
   const journalDialog = useRef<HTMLDialogElement>(null);
   const [text, setText] = useState(save.campPlanning?.dump?.date === date ? save.campPlanning.dump.text : '');
   const [quests, setQuests] = useState<CampQuest[] | null>(null);
   const [feedback, setFeedback] = useState('');
   const [reflection, setReflection] = useState<CampReflection>(save.campPlanning?.reflections?.[date] ?? { wentWell: '', improve: '', tomorrow: '' });
+  const [activityIdx, setActivityIdx] = useState(0);
+
   useEffect(() => {
     if (save.campPlanning?.briefingDate !== date) onSeen(date);
   }, [date, save.campPlanning?.briefingDate, onSeen]);
 
+  const pet = save.pets.find((item) => item.id === save.activePetId) ?? null;
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setActivityIdx((prev) => prev + 1), 12000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const atmos = useAtmosphere(save.atmosphereMode || 'auto');
+  const dayPhase = PHASE_MAP[atmos.timePhase];
+  const isWinter = atmos.season === 'christmas' || atmos.weather === 'snow';
+
+  const trip = save.world.atlas?.expedition;
+  const tripProgress = trip && expeditionProgress(trip, now.getTime());
+  const isOnExpedition = Boolean(tripProgress && tripProgress.phase !== 'complete');
+  const expeditionDestination = trip ? WORLD_REGIONS.find((r) => r.id === trip.destinationId) : null;
+
   const region = WORLD_REGIONS.find((item) => item.id === save.world.currentRegionId) ?? WORLD_REGIONS[0];
   const boss = getCurrentBossDef(save);
-  const pet = save.pets.find((item) => item.id === save.activePetId) ?? null;
   const habits = save.habits.filter((habit) => isHabitDue(habit, date));
   const record = save.dailyHistory?.[date];
   const checkedHabits = habits.filter((habit) =>
@@ -143,7 +166,6 @@ function CampDay({ save, date, hour, sunday, onSeen, onDraft, onImport, onMerlin
   const todosDone = record?.todosCompleted ?? save.todos.filter((task) => task.done).length;
   const todosPlanned = todosDone + pending.length;
   const focusMinutes = record?.focusMinutes ?? 0;
-  const dayPhase = hour < 6 || hour >= 21 ? 'night' : hour < 11 ? 'morning' : hour < 17 ? 'day' : 'evening';
   const conflicts = campQuestConflicts(save);
   const available = (quests ?? []).filter(({ title }) => {
     const key = campQuestKey(title);
@@ -154,6 +176,7 @@ function CampDay({ save, date, hour, sunday, onSeen, onDraft, onImport, onMerlin
   const availableIds = new Set(available.map(({ id }) => id));
   const tasksTotal = habits.length + todosPlanned;
   const tasksDone = checkedHabits + todosDone;
+  const tasksAllDone = tasksTotal > 0 && tasksDone >= tasksTotal;
   const segmentCount = Math.max(1, Math.min(24, tasksTotal));
   const filledSegments = tasksTotal ? tasksDone * segmentCount / tasksTotal : 0;
   const bossHpPercent = Math.min(100, Math.max(0, Math.round(save.bossHp / Math.max(1, getCurrentBossMaxHp(save)) * 100)));
@@ -165,25 +188,94 @@ function CampDay({ save, date, hour, sunday, onSeen, onDraft, onImport, onMerlin
   const journal = Object.entries(save.campPlanning?.reflections ?? {}).sort(([a], [b]) => b.localeCompare(a));
   const updateQuest = (id: number, patch: Partial<CampQuest>) =>
     setQuests((items) => items?.map((item) => item.id === id ? { ...item, ...patch } : item) ?? null);
-  const openPlanning = () => {
-    setPlanning(true);
-    setQuests(null);
-    setFeedback('');
-    requestAnimationFrame(() => planningCard.current?.scrollIntoView({ block: 'nearest' }));
-  };
+
+  const activeGear = save.costumeMode ? save.costume : save.equipped;
+  const idleActivities = pet ? (['read', 'drink', 'pet'] as const) : (['read', 'drink'] as const);
+  const campActivity = tasksAllDone ? 'fire' : idleActivities[activityIdx % idleActivities.length];
 
   return (
     <section className="space-y-4 pb-4" aria-label="Camp">
       <div className="camp-hero">
         <div className={`camp-landscape camp-${dayPhase}`}>
           <img src={sceneUrl(SCENES[region.mapId])} alt="" className="pixel-svg block h-full w-full" />
-          <CampEffects />
+          <CampEffects
+            dayPhase={dayPhase}
+            weather={atmos.weather}
+            isWinter={isWinter}
+            className={save.className}
+            equippedWeapon={activeGear?.Weapon}
+            isOnExpedition={isOnExpedition}
+            tasksAllDone={tasksAllDone}
+          />
+
+          {/* 1. Laterne -> Musik und Atmosphäre */}
+          <button
+            type="button"
+            className="camp-lantern-seat"
+            aria-haspopup="dialog"
+            aria-label={de ? 'Musik und Atmosphäre öffnen' : 'Open music and atmosphere'}
+            onClick={() => atmosphereDialog.current?.showModal()}
+          />
+
+          {/* 2. Zelt -> Expeditionen verwalten */}
           <CampExpedition save={save} onBegin={onBeginExpedition} onMap={onContinueJourney} />
-          <div className="camp-avatar absolute">
-            <HeroAvatar avatar={save.avatar} className={save.className} equipped={save.equipped} costume={save.costume}
-              costumeMode={save.costumeMode} activeCosmetics={save.activeCosmetics} activePet={pet} includeBackground={false}
-              plainPortrait seated blink classNameWrapper="h-full w-full" />
-          </div>
+
+          {/* 3. Charakter -> Ausrüstung ansehen (unterwegs während aktiver Expedition) */}
+          {!isOnExpedition && (
+            <button
+              type="button"
+              className="camp-avatar absolute"
+              aria-label={de ? 'Ausrüstung ansehen' : 'View equipment'}
+              onClick={() => onOpenRealm('Equipment')}
+            >
+              <HeroAvatar
+                avatar={save.avatar}
+                className={save.className}
+                equipped={save.equipped}
+                costume={save.costume}
+                costumeMode={save.costumeMode}
+                activeCosmetics={save.activeCosmetics}
+                activePet={null}
+                includeBackground={false}
+                hideWeapon
+                campActivity={campActivity}
+                plainPortrait
+                seated
+                blink
+                classNameWrapper="h-full w-full"
+              />
+            </button>
+          )}
+
+          {/* 4. Pet -> Companion verwalten (schlafend mit drei Zs neben Charakter & Feuer) */}
+          {pet && (
+            <button
+              type="button"
+              className="camp-pet-seat absolute"
+              aria-label={de ? `${pet.name} – Companion verwalten` : `${pet.name} – Manage companion`}
+              onClick={() => onOpenRealm('Pets')}
+            >
+              <PetSprite pet={pet} sleeping className="h-full w-full" />
+            </button>
+          )}
+
+          {/* 5. Lagerfeuer -> Daily Reflection */}
+          <button
+            type="button"
+            className="camp-fire-seat absolute"
+            aria-haspopup="dialog"
+            aria-label={de ? 'Tagesreflexion öffnen' : 'Open daily reflection'}
+            onClick={() => reflectionDialog.current?.showModal()}
+          />
+
+          {/* 6. Schatztruhe -> Inventar */}
+          <button
+            type="button"
+            className="camp-chest-seat absolute"
+            aria-label={de ? 'Inventar öffnen' : 'Open inventory'}
+            onClick={onOpenInventory}
+          />
+
           {merlinAtFire && <button type="button" className="camp-merlin-seat absolute"
             aria-label={de ? 'Merlins Wochenrückblick öffnen' : "Open Merlin’s weekly review"} onClick={() => {
               setReplayReview(true);
@@ -192,8 +284,7 @@ function CampDay({ save, date, hour, sunday, onSeen, onDraft, onImport, onMerlin
             <MerlinAvatar seated includeBackground={false} classNameWrapper="h-full w-full" />
           </button>}
         </div>
-        <div className="camp-greeting relative px-4 pb-4 pt-2 text-center">
-          <p className="camp-welcome break-words text-xl font-semibold text-white sm:text-2xl">{de ? `Willkommen, ${save.name}` : `Welcome, ${save.name}`}</p>
+        <div className="camp-greeting relative px-4 pb-3 pt-2 text-center">
           <div className="camp-region-divider" aria-hidden="true">
             <svg viewBox="0 0 16 16" shapeRendering="crispEdges">
               <path d="M7 0h2v2h2v2h2v2h2v4h-2v2h-2v2H9v2H7v-2H5v-2H3v-2H1V6h2V4h2V2h2z" fill="#806391" />
@@ -203,6 +294,11 @@ function CampDay({ save, date, hour, sunday, onSeen, onDraft, onImport, onMerlin
             </svg>
           </div>
           <p className="camp-region-label">{region.name}</p>
+          {isOnExpedition && expeditionDestination && (
+            <p className="mt-1 text-xs text-[#cbb8dc]">
+              {de ? `Auf Expedition nach ${expeditionDestination.name}` : `On expedition to ${expeditionDestination.name}`}
+            </p>
+          )}
         </div>
       </div>
 
@@ -334,27 +430,79 @@ function CampDay({ save, date, hour, sunday, onSeen, onDraft, onImport, onMerlin
         </button>
       </div>
 
-      <div className="camp-portals">
-        <CampPortal art={planArt} title={de ? 'Planen\n& Fokussieren' : 'Plan\n& Focus'} actions={[
-          { icon: 'quill', label: de ? 'Aufgaben sammeln' : 'Quest Dump', onClick: openPlanning },
-          { icon: 'focus', label: de ? 'Fokus starten' : 'Start Focus', onClick: onFocus },
-        ]} />
-        <CampPortal art={reflectArt} title={de ? 'Reflexion\n& Journal' : 'Reflect\n& Journal'} actions={[
-          { icon: 'moon', label: de ? 'Abendreflexion' : 'Evening Reflection', onClick: () => reflectionDialog.current?.showModal() },
-          { icon: 'journal', label: de ? 'Lagerjournal' : 'Camp Journal', onClick: () => journalDialog.current?.showModal() },
-        ]} />
-        <CampPortal art={exploreArt} title={de ? 'Entdecken\n& Fortschritt' : 'Explore\n& Progress'} actions={[
-          { icon: 'map', label: de ? 'Weltkarte' : 'World Map', onClick: () => onOpenRealm('World Map') },
-          { icon: 'trophy', label: de ? 'Meilensteine' : 'Milestones', onClick: () => onOpenRealm('Achievements') },
-        ]} />
-      </div>
-
-      {musicPlayer}
-
-      <dialog ref={reflectionDialog} aria-labelledby="camp-reflection-heading" className="camp-dialog">
+      {/* Laterne -> Musik & Atmosphäre */}
+      <dialog
+        ref={atmosphereDialog}
+        aria-labelledby="camp-atmosphere-heading"
+        className="camp-dialog"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+      >
         <header className="flex items-center justify-between gap-3">
-          <h2 id="camp-reflection-heading" className="font-semibold text-white">{de ? 'Abendreflexion' : 'Evening Reflection'}</h2>
-          <form method="dialog"><button type="submit" aria-label={de ? 'Schließen' : 'Close'} className={SECONDARY}><X size={16} aria-hidden="true" /></button></form>
+          <h2 id="camp-atmosphere-heading" className="font-semibold text-white">
+            {de ? 'Musik & Atmosphäre' : 'Music & Atmosphere'}
+          </h2>
+          <form method="dialog">
+            <button type="submit" aria-label={de ? 'Schließen' : 'Close'} className={SECONDARY}>
+              <X size={16} aria-hidden="true" />
+            </button>
+          </form>
+        </header>
+        <div className="mt-4 space-y-4">
+          {atmosphereAudioCard}
+          <section className="space-y-2">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#b6a6c7]">
+              {de ? 'Tageszeit & Wetter' : 'Time of Day & Weather'}
+            </h3>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {ATMOSPHERE_PRESETS.map((preset) => {
+                const active = (save.atmosphereMode || 'auto') === preset.id;
+                const label = preset.id === 'auto' ? 'Auto' : de ? preset.labelDe : preset.labelEn;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => onChangeAtmosphere(preset.id)}
+                    className={`min-h-10 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+                      active
+                        ? 'border-white/30 bg-[#3a2e4d] text-white'
+                        : 'border-white/10 bg-[#25202e] text-[#cfc2df] hover:bg-[#31293d]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        </div>
+      </dialog>
+
+      {/* Lagerfeuer -> Daily Reflection */}
+      <dialog
+        ref={reflectionDialog}
+        aria-labelledby="camp-reflection-heading"
+        className="camp-dialog"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+      >
+        <header className="flex items-center justify-between gap-3">
+          <h2 id="camp-reflection-heading" className="font-semibold text-white">{de ? 'Daily Reflection' : 'Daily Reflection'}</h2>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              className={SECONDARY}
+              onClick={() => {
+                reflectionDialog.current?.close();
+                journalDialog.current?.showModal();
+              }}
+            >
+              {de ? 'Journal' : 'Journal'}
+            </button>
+            <form method="dialog"><button type="submit" aria-label={de ? 'Schließen' : 'Close'} className={SECONDARY}><X size={16} aria-hidden="true" /></button></form>
+          </div>
         </header>
         <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-[#ddd1e9]">
           {[...journey, ['XP', record?.xpEarned ?? 0], [de ? 'Gold verdient' : 'Gold earned', record?.goldEarned ?? 0], [de ? 'Boss-Schaden bereit' : 'Queued Boss Damage', save.damageQueued]].map(([label, value]) =>
@@ -377,7 +525,14 @@ function CampDay({ save, date, hour, sunday, onSeen, onDraft, onImport, onMerlin
         </div>
       </dialog>
 
-      <dialog ref={journalDialog} aria-labelledby="camp-journal-heading" className="camp-dialog">
+      <dialog
+        ref={journalDialog}
+        aria-labelledby="camp-journal-heading"
+        className="camp-dialog"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+      >
         <header className="flex items-center justify-between gap-3">
           <h2 id="camp-journal-heading" className="font-semibold text-white">{de ? 'Lagerjournal' : 'Camp Journal'}</h2>
           <form method="dialog"><button type="submit" aria-label={de ? 'Schließen' : 'Close'} className={SECONDARY}><X size={16} aria-hidden="true" /></button></form>

@@ -59,6 +59,25 @@ export function WorkspaceRankIcon() {
   );
 }
 
+export function WorkspaceMapIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" shapeRendering="crispEdges">
+      <path fillRule="evenodd" d="M2 5h6V3h8v2h6v15h-6v2H8v-2H2zm2 2v11h4V7zm6-2v13h4V5zm6 2v11h4V7z" />
+      <path d="M5 10h2v2H5zm6-1h2v2h-2zm6 3h2v2h-2zm-1-4h1v1h-1zm2 0h1v1h-1zm-1 1h1v1h-1zm-1 1h1v1h-1zm2 0h1v1h-1z" />
+    </svg>
+  );
+}
+
+export function WorkspaceChestIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" shapeRendering="crispEdges">
+      <path fill="currentColor" fillRule="evenodd" d="M4 6h16v2h2v11H2V8h2zm0 2v3h16V8zm0 5v4h16v-4zm3-5h2v3H7zm8 0h2v3h-2z" />
+      <rect x="10" y="10" width="4" height="4" fill="#eab949" />
+      <rect x="11" y="11" width="2" height="2" fill="#231c29" />
+    </svg>
+  );
+}
+
 
 export function TaskPriorityBadge({ priority, label }: { priority: TaskPriority; label: string }) {
   const { color, bg } = PRIORITY_CONFIG[priority];
