@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 from PIL import Image, ImageColor, ImageDraw
+from workshop_sprites import workshop_sprite
 
 INK = '#24232d'
 SLATE = '#4d535f'
@@ -109,14 +110,20 @@ def scene(name):
         r((24,20,25,22),fill='#b1a6bf')
         r((23,29,26,35),fill=INK)
         l((13,37,32,37),fill=EDGE)
-    elif name=='labyrinth':
-        masonry(7,21,33,17)
-        p([(8,20),(14,14),(37,14),(41,20),(37,31),(10,31)],fill='#34343c')
-        for line in (((10,23),(17,23),(17,17),(25,17)),((22,34),(22,25),(30,25),(30,18),(36,18)),
-                     ((27,34),(34,34),(34,28),(39,28))):
-            l(line,fill=FACE,width=3)
-            l(line,fill=EDGE)
-        r((20,35,25,38),fill=INK)
+    elif name=='archive':
+        masonry(9,24,30,12)
+        masonry(14,14,20,19)
+        p([(11,15),(16,11),(20,11),(22,7),(27,7),(31,11),(35,11),(38,15)],fill=INK)
+        l((14,14,21,13,24,9,29,13,35,14),fill=EDGE,width=2)
+        r((20,16,29,24),fill=INK)
+        r((21,16,28,23),fill='#b9925c')
+        r((24,17,25,21),fill=WOOD)
+        r((25,20,27,21),fill=WOOD)
+        r((21,28,28,35),fill=INK)
+        r((22,29,27,34),fill=WOOD)
+        r((17,36,32,37),fill=FACE)
+        r((15,38,34,39),fill=SLATE)
+        r((34,20,36,23),fill='#9d805e')
     elif name=='arch':
         p([(8,36),(14,32),(33,32),(39,36),(34,39),(10,39)],fill='#655f67')
         p([(12,35),(12,25),(16,17),(22,13),(24,18),(20,21),(17,27),(17,35)],fill=INK)
@@ -144,7 +151,7 @@ def scene(name):
     return art
 
 
-def camp(style, cloth, kit):
+def camp(style, cloth, kit, index):
     art=Image.new('RGBA',(48,48))
     d=ImageDraw.Draw(art)
     r,p,l=d.rectangle,d.polygon,d.line
@@ -168,6 +175,11 @@ def camp(style, cloth, kit):
         outline=[(6,34),(7,22),(14,16),(29,16),(37,23),(36,35)]
         roof=[(9,22),(15,17),(28,17),(35,23),(26,25)]
         side=[(8,25),(26,26),(26,34),(8,34)]
+    lean = (index-28)%5-2
+    lift = (index-28)//5%3
+    def pitch(points):
+        return [(x+lean if y<29 else x, y-lift if y<26 else y) for x,y in points]
+    outline, roof, side = map(pitch, (outline, roof, side))
     p(outline,fill=INK);p(roof,fill=cloth);p(side,fill=dark)
     l(roof[:3],fill=light,width=2)
     if style!=3:
@@ -176,6 +188,15 @@ def camp(style, cloth, kit):
         r((12,26,22,33),fill=INK)
         r((8,28,9,35),fill=WOOD)
         r((26,27,27,35),fill=WOOD)
+    # Seams, open flaps and offset guy lines make the canvas read as pitched cloth.
+    for seam in range((index-28)%3+1):
+        x = 25+seam*3+lean
+        l((x,25,x+3,31),fill=dark,width=2)
+    if style!=3:
+        l((14,35,18+lean,25,23,35),fill=light,width=2)
+        r((17,35,22,36),fill=WOOD)
+    l((roof[0][0],roof[0][1]+4,4,36),fill='#aa9479')
+    r((3,36,5,37),fill=WOOD)
     if kit==0:
         l((5,37,13,37),fill='#a48762',width=2)
         r((6,38,9,39),fill=WOOD)
@@ -198,11 +219,13 @@ def camp(style, cloth, kit):
 def write_bit_cells(atlas):
     manifest=Path(__file__).resolve().parents[1]/'src/world/bitLandmarks.json'
     data=json.loads(manifest.read_text())
-    board=Image.new('RGBA',(384,96*(max(row[0] for row in data['camps'].values())//4+1)))
+    board=Image.new('RGBA',(384,96*(max(row[0] for group in ('camps','workshop') for row in data[group].values())//4+1)))
     board.paste(atlas,(0,0))
-    names=('scroll','coal','ledger','astrolabe','beacon','ferryman','cinder','apex','labyrinth','arch','obsidian','eclipse')
+    names=('scroll','coal','ledger','astrolabe','beacon','ferryman','cinder','apex','archive','arch','obsidian','eclipse')
     art=[(index,scene(name)) for index,name in zip(range(16,28),names)]
-    art.extend((index,camp(style,color,kit)) for index,style,color,kit in data['camps'].values())
+    art.extend((index,camp(style,color,kit,index)) for index,style,color,kit in data['camps'].values())
+    art.extend((index,workshop_sprite(family,variant)) for index,family,variant,_ in data['workshop'].values())
+    art.extend([(8,workshop_sprite('scroll',0)), (11,workshop_sprite('chest',0))])
     for index,sprite in art:
         board.paste(sprite.resize((96,96),Image.Resampling.NEAREST),(index%4*96,index//4*96))
     return board

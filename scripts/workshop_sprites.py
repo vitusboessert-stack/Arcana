@@ -1,0 +1,140 @@
+"""Native pixel clusters for the landmark families shared by the world atlas."""
+from PIL import Image, ImageDraw
+
+INK = '#24232c'
+METAL = ('#46505b', '#697783', '#a8b1ab')
+PAPER = ('#8e653e', '#c29758', '#e7ca85', '#f4dfa0')
+
+
+def workshop_sprite(family, variant):
+    art = Image.new('RGBA', (48, 48))
+    d = ImageDraw.Draw(art)
+    r, p, l = d.rectangle, d.polygon, d.line
+    r((8, 36, 39, 38), fill='#25263166')
+    if family == 'scroll':
+        if variant % 3 == 0:
+            p([(9,17),(14,12),(21,12),(39,29),(39,34),(34,39),(28,38),(9,22)], fill=INK)
+            p([(11,18),(15,14),(20,14),(37,30),(37,33),(33,37),(29,36),(11,21)], fill=PAPER[2])
+            l((14,21,30,36), fill=PAPER[1], width=3)
+            r((13,16,19,21), fill=PAPER[0])
+            r((14,17,17,19), fill=PAPER[3])
+            l((23,29,30,22), fill=('#9c4044','#575c91','#688551')[variant//3], width=4)
+            l((25,29,27+variant//3,34), fill='#b4504b', width=2)
+            if variant == 3:
+                r((24,26,28,30), fill='#403557')
+                r((25,27,27,28), fill='#c2abc6')
+            elif variant == 6:
+                l((22,28,29,21), fill='#bdab75', width=2)
+                r((33,33,36,35), fill=PAPER[0])
+        elif variant % 3 == 1:
+            p([(9,16),(13,12),(32,13),(37,16),(33,30),(37,34),(34,38),(13,37),(8,32),(13,20)], fill=INK)
+            p([(12,17),(32,15),(35,17),(30,31),(34,35),(13,35),(10,32),(15,20)], fill=PAPER[2])
+            r((14,15,32,17), fill=PAPER[3])
+            l((17,23,28,23), fill=PAPER[0], width=2)
+            l((16,27,24,27), fill=PAPER[1], width=2)
+            if variant == 1:
+                r((26,28,31,34), fill='#9a4146')
+                r((27,29,29,30), fill='#d77065')
+            elif variant == 4:
+                p([(29,17),(25,23),(28,25),(24,30),(26,25),(23,23)], fill='#63534b')
+            else:
+                r((24,26,28,35), fill='#416c7a')
+                r((25,27,27,28), fill='#8eafad')
+        else:
+            p([(12,13),(28,11),(36,17),(36,34),(31,38),(12,36),(9,31)], fill=INK)
+            p([(14,15),(28,13),(34,18),(34,32),(29,36),(13,34),(11,30)], fill=PAPER[1])
+            p([(15,16),(27,14),(31,20),(30,31),(14,31)], fill=PAPER[2])
+            r((12,31,29,33), fill=PAPER[3])
+            mark = ('#4a696e','#765287','#934c47')[variant//3]
+            l(((19,20),(24,17),(28,22),(23,26),(19,20)), fill=mark, width=2)
+            r((22,21,24,23), fill=mark)
+    elif family == 'chest':
+        left, right, top, seam = [(8,38,19,27),(10,39,18,26),(8,40,17,26),
+                                  (9,39,16,27),(7,39,20,27),(10,37,15,25)][variant]
+        rim, light = [('#857465','#b69a76'),('#667582','#b2b9bc'),('#a8773b','#edc46f'),
+                      ('#534b61','#8b8096'),('#737c58','#c2ad78'),('#9b6a43','#e2b87b')][variant]
+        p([(left,top+4),(left+4,top),(right-5,top),(right,top+5),
+           (right,35),(right-3,39),(left,39)], fill=INK)
+        r((left+2,seam+2,right-3,36), fill='#654539' if variant != 3 else '#453947')
+        p([(left+2,top+5),(left+5,top+2),(right-6,top+2),(right-3,top+6),
+           (right-3,seam-1),(left+2,seam-1)], fill='#a6754e' if variant != 3 else '#635063')
+        r((left+5,top+2,right-7,top+3), fill=light)
+        for x in range(left+8,right-4,5):
+            r((x,seam+3,x,35), fill='#42313a')
+        for x in (left+3,right-7):
+            r((x,top+4,x+2,36), fill=rim)
+            r((x,top+5,x+1,seam-1), fill=light)
+        if variant in (1,2,5):
+            r((left+2,35,right-3,37), fill=rim)
+        x = (left+right)//2
+        r((x-3,seam-2,x+3,seam+5), fill=INK)
+        r((x-2,seam-1,x+2,seam+3), fill=light)
+        r((x,seam+1,x+1,seam+2), fill=INK)
+        if variant in (2,4,5):
+            r((left-2,seam+1,left,seam+5), fill=rim)
+            r((right,seam+1,right+2,seam+5), fill=rim)
+    elif family == 'rune':
+        color = ['#a8b986','#83b6bd','#8f9ab9','#bfaa84'][variant % 4]
+        if variant % 4 == 0:
+            stone = [(11,35),(12,22),(19,12),(27,12),(33,17),(36,35)]
+        elif variant % 4 == 1:
+            stone = [(8,35),(11,27),(17,26),(19,17),(26,14),(30,20),(30,28),(38,29),(40,35)]
+        elif variant % 4 == 2:
+            stone = [(9,35),(10,27),(16,20),(31,20),(38,26),(39,35)]
+        else:
+            stone = [(13,35),(16,13),(21,9),(31,12),(33,35)]
+        p(stone,fill=INK)
+        p([(x+1 if x<24 else x-1,y+1 if y<30 else y-1) for x,y in stone], fill=METAL[1])
+        l(stone[1:-1],fill=METAL[2],width=2)
+        r((16,33,32,35),fill=METAL[0])
+        glyphs=[[(20,28),(20,21),(24,18),(28,21),(28,28)],[(19,26),(25,21),(29,26),(25,29),(19,26)],
+                [(19,27),(26,23),(31,27),(26,31),(19,27)],[(21,17),(28,17),(24,23),(28,26),(21,26)]]
+        l(glyphs[variant%4],fill=color,width=2)
+        r((22,25,24,27),fill=color)
+        if variant >= 4:
+            r((6,32,11,36),fill=METAL[0])
+            r((34,30,39,35),fill=METAL[0])
+            r((36,30,38,31),fill=color)
+    else:
+        fort = variant not in (0,2,4,9)
+        wall = ['#777e83','#535662','#879ba6','#646e73','#756c67',
+                '#544f61','#727c91','#4f676a','#707587','#777364'][variant]
+        left, right = (5,34) if fort else (10,30)
+        base = 37
+        def tower(x, y, w):
+            r((x,y+3,x+w,base),fill=INK)
+            r((x+1,y+4,x+w-1,base-1),fill=wall)
+            r((x+w-3,y+5,x+w-1,base-1),fill=METAL[0])
+            r((x-1,y+2,x+w+1,y+5),fill=INK)
+            r((x,y+3,x+w,y+5),fill=wall)
+            for bx in range(x-1,x+w,4):
+                r((bx,y,bx+2,y+3),fill=INK)
+                r((bx+1,y+1,bx+2,y+3),fill=wall)
+            r((x+w//2-1,y+9,x+w//2,y+13),fill=INK)
+            r((x+1,y+6,x+2,y+7),fill=METAL[2])
+        tower(18,9+(variant*3)%8,12)
+        r((left+3,24,right+5,37),fill=INK)
+        r((left+4,26,right+4,35),fill=wall)
+        for x in range(left+8,right+2,5):
+            r((x,22,x+2,25),fill=wall)
+        if fort:
+            tower(left,15+variant%4,9)
+            tower(right,13+(variant*2)%7,8)
+        else:
+            tower(left,20,9)
+            r((32,28,38,36),fill=wall)
+        p([(20,37),(20,31),(23,28),(27,28),(30,31),(30,37)],fill=INK)
+        r((23,31,27,36),fill='#695549')
+        r((25,31,25,36),fill=INK)
+        if variant in (0,3,7):
+            r((25,5,25,12),fill=METAL[0])
+            r((26,5,32,8),fill=('#a0784b' if variant == 0 else '#657d78'))
+        elif variant in (2,4,9):
+            r((31,31,38,33),fill=METAL[2])
+            r((33,33,36,36),fill=INK)
+        elif variant in (5,6,8):
+            r((12,23,14,30),fill='#756178')
+            r((34,23,36,30),fill='#756178')
+        r((19,38,31,39),fill=METAL[0])
+        r((21,38,29,38),fill=METAL[1])
+    return art

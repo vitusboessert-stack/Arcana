@@ -1,4 +1,4 @@
-import { campCell, refinedLandmark, refinementSheet } from './artRefinement';
+import { campCell, refinedLandmark, refinementSheet, workshopCell } from './artRefinement';
 import { artCell, artSheet, rebuildFeatures, rebuildLandmark, type RebuildSprite } from './artRebuild';
 import { getPreparedWorldTexture } from './entry';
 import fogBounds from './fogBounds.json';
@@ -9,6 +9,7 @@ import { displayBossName } from '../components/RaidBossCard';
 import { mapDetail, toScreen, toWorld, type Camera, type Viewport } from './camera';
 import { WORLD, SPRITES, local, type Place, type Point, type Sprite } from './places';
 
+import { paintNpcActivity } from './npcActivities';
 import { npcImages } from './characters';
 import settlements from './settlements.json';
 import { layoutPlaces, overlaps, placeLabels, type PlaceIndex } from './layout';
@@ -212,7 +213,7 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
     const size = feature.width*zoom;
     if (visible(x,y,view,size)) paintRebuilt(feature.art,x,y,size);
   }
-  const props: { asset: Sprite; x: number; y: number; size: number; alpha: number; camp?: number }[] = [];
+  const props: { asset: Sprite; x: number; y: number; size: number; alpha: number; cell?: number }[] = [];
   if (atlas && zoom >= .55) for (const settlement of settlements) {
     if (model.locked.has(settlement.map)) continue;
     for (const site of settlement.sites) {
@@ -221,7 +222,7 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
       const size = site.width*zoom;
       const alpha = site.close ? closeMix : Math.min(1,(zoom-.55)/.2);
       if (alpha && visible(x,y,view,size)) props.push({ asset:site.sprite as Sprite,x,y,size,alpha,
-        camp:site.sprite === 'camp' ? campCell(`camp-${site.x}-${site.y}`) : undefined });
+        cell:site.sprite === 'camp' ? campCell(`camp-${site.x}-${site.y}`) : site.sprite === 'keep' ? workshopCell('settlement-keep')?.index : undefined });
     }
   }
   props.sort((a,b) => a.y-b.y);
@@ -229,10 +230,10 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
   let heroPainted = false;
   function paintBefore(depth: number) {
     while (propIndex < props.length && props[propIndex].y < depth) {
-      const { asset,x,y,size,alpha,camp } = props[propIndex++];
+      const { asset,x,y,size,alpha,cell } = props[propIndex++];
       if (!heroPainted && hy < y) { paintHero(); heroPainted = true; }
       ctx.globalAlpha = alpha;
-      if (camp !== undefined) paintRefined(camp,x,y,size);
+      if (cell !== undefined) paintRefined(cell,x,y,size);
       else if (atlas) sprite(ctx,closeAtlas ?? atlas,asset,x,y,size,closeAtlas ? 96 : 48);
       ctx.globalAlpha = 1;
     }
@@ -244,7 +245,8 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
     const person = url ? textures.get(url) : undefined;
     const detail = refinedLandmark(place);
     if (person) {
-      ctx.drawImage(person,Math.round(x-size*.375),Math.round(y-size*.86),Math.round(size*.75),Math.round(size));
+      const shift = sceneDetail !== 'world' ? paintNpcActivity(ctx,place.id,x,y,size,now) : 0;
+      ctx.drawImage(person,Math.round(x-size*.375),Math.round(y-size*.86)+shift,Math.round(size*.75),Math.round(size));
     } else if (!url) {
       const replacement = rebuilt && rebuildLandmark(place);
       if (detail) paintRefined(detail.index,x,y,size*detail.scale);

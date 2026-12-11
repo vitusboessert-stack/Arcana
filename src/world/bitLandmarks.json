@@ -1,42 +1,398 @@
 {
   "sites": {
-    "white-signal": [16, 0.83],
-    "last-coal": [17, 0.83],
-    "pineway-ledger": [18, 0.83],
-    "old-astrolabe": [19, 0.83],
-    "tempest-lighthouse": [20, 1.20],
-    "map-5-stage-1": [21, 1.42],
-    "cinder-road": [22, 1.36],
-    "eternity-apex": [23, 1.11],
-    "chrono-labyrinth": [24, 1.29],
-    "portal-debris": [25, 1.04],
-    "obsidian-citadel": [26, 1.32],
-    "eclipse-throne": [27, 1.23]
+    "white-signal": [
+      16,
+      0.83
+    ],
+    "last-coal": [
+      17,
+      0.83
+    ],
+    "pineway-ledger": [
+      18,
+      0.83
+    ],
+    "old-astrolabe": [
+      19,
+      0.83
+    ],
+    "tempest-lighthouse": [
+      20,
+      1.2
+    ],
+    "map-5-stage-1": [
+      21,
+      1.42
+    ],
+    "cinder-road": [
+      22,
+      1.36
+    ],
+    "eternity-apex": [
+      23,
+      1.11
+    ],
+    "chrono-labyrinth": [
+      24,
+      1.29
+    ],
+    "portal-debris": [
+      25,
+      1.04
+    ],
+    "obsidian-citadel": [
+      26,
+      1.32
+    ],
+    "eclipse-throne": [
+      27,
+      1.23
+    ]
   },
   "camps": {
-    "whispering-woods": [28, 0, "#7b8751", 0],
-    "pineward-fire": [29, 1, "#91845b", 1],
-    "saltwatch": [30, 2, "#c1c3ba", 2],
-    "splitstone-fire": [31, 0, "#81738c", 2],
-    "watch-of-coals": [32, 1, "#9d7657", 0],
-    "stillwater-rest": [33, 2, "#72847a", 1],
-    "brine-camp": [34, 3, "#a38e65", 1],
-    "coral-rest": [35, 1, "#9e806e", 2],
-    "pearl-camp": [36, 0, "#aca490", 3],
-    "ravine-camp": [37, 2, "#807d6d", 3],
-    "cloister-camp": [38, 3, "#8c7c75", 2],
-    "vesper-rest": [39, 0, "#726d81", 1],
-    "saffron-camp": [40, 3, "#bd9662", 0],
-    "mesa-camp": [41, 2, "#a47d55", 1],
-    "sunwall-camp": [42, 1, "#c6a579", 3],
-    "fernmarket-camp": [43, 3, "#7e8d61", 3],
-    "fall-camp": [44, 1, "#718d79", 2],
-    "root-camp": [45, 0, "#806d54", 0],
-    "silvermoor-camp": [46, 2, "#8d9097", 0],
-    "orrery-camp": [47, 1, "#827a91", 1],
-    "zenith-camp": [48, 3, "#9392ac", 0],
-    "camp-511-706": [49, 3, "#a58b60", 1],
-    "camp-660-443": [50, 0, "#adb9bb", 2],
-    "camp-980-413": [51, 2, "#7b6981", 3]
+    "whispering-woods": [
+      28,
+      0,
+      "#7b8751",
+      0
+    ],
+    "pineward-fire": [
+      29,
+      1,
+      "#91845b",
+      1
+    ],
+    "saltwatch": [
+      30,
+      2,
+      "#c1c3ba",
+      2
+    ],
+    "splitstone-fire": [
+      31,
+      0,
+      "#81738c",
+      2
+    ],
+    "watch-of-coals": [
+      32,
+      1,
+      "#9d7657",
+      0
+    ],
+    "stillwater-rest": [
+      33,
+      2,
+      "#72847a",
+      1
+    ],
+    "brine-camp": [
+      34,
+      3,
+      "#a38e65",
+      1
+    ],
+    "coral-rest": [
+      35,
+      1,
+      "#9e806e",
+      2
+    ],
+    "pearl-camp": [
+      36,
+      0,
+      "#aca490",
+      3
+    ],
+    "ravine-camp": [
+      37,
+      2,
+      "#807d6d",
+      3
+    ],
+    "cloister-camp": [
+      38,
+      3,
+      "#8c7c75",
+      2
+    ],
+    "vesper-rest": [
+      39,
+      0,
+      "#726d81",
+      1
+    ],
+    "saffron-camp": [
+      40,
+      3,
+      "#bd9662",
+      0
+    ],
+    "mesa-camp": [
+      41,
+      2,
+      "#a47d55",
+      1
+    ],
+    "sunwall-camp": [
+      42,
+      1,
+      "#c6a579",
+      3
+    ],
+    "fernmarket-camp": [
+      43,
+      3,
+      "#7e8d61",
+      3
+    ],
+    "fall-camp": [
+      44,
+      1,
+      "#718d79",
+      2
+    ],
+    "root-camp": [
+      45,
+      0,
+      "#806d54",
+      0
+    ],
+    "silvermoor-camp": [
+      46,
+      2,
+      "#8d9097",
+      0
+    ],
+    "orrery-camp": [
+      47,
+      1,
+      "#827a91",
+      1
+    ],
+    "zenith-camp": [
+      48,
+      3,
+      "#9392ac",
+      0
+    ],
+    "camp-511-706": [
+      49,
+      3,
+      "#a58b60",
+      1
+    ],
+    "camp-660-443": [
+      50,
+      0,
+      "#adb9bb",
+      2
+    ],
+    "camp-980-413": [
+      51,
+      2,
+      "#7b6981",
+      3
+    ]
+  },
+  "workshop": {
+    "white-signal": [
+      52,
+      "scroll",
+      0,
+      0.83
+    ],
+    "wayfarer-post": [
+      53,
+      "scroll",
+      1,
+      0.83
+    ],
+    "salt-chart": [
+      54,
+      "scroll",
+      2,
+      0.83
+    ],
+    "rift-notes": [
+      55,
+      "scroll",
+      3,
+      0.83
+    ],
+    "mirror-page": [
+      56,
+      "scroll",
+      4,
+      0.83
+    ],
+    "archive-copy": [
+      57,
+      "scroll",
+      5,
+      0.83
+    ],
+    "citadel-watch": [
+      58,
+      "scroll",
+      6,
+      0.83
+    ],
+    "forge-order": [
+      59,
+      "scroll",
+      7,
+      0.83
+    ],
+    "meridian-signal": [
+      60,
+      "scroll",
+      8,
+      0.83
+    ],
+    "last-coal": [
+      61,
+      "chest",
+      0,
+      0.88
+    ],
+    "iceward-pack": [
+      62,
+      "chest",
+      1,
+      0.88
+    ],
+    "quiet-orbit": [
+      63,
+      "chest",
+      2,
+      0.88
+    ],
+    "long-shadow": [
+      64,
+      "chest",
+      3,
+      0.88
+    ],
+    "bell-seed": [
+      65,
+      "chest",
+      4,
+      0.88
+    ],
+    "burnished-copper": [
+      66,
+      "chest",
+      5,
+      0.88
+    ],
+    "mossstone-ring": [
+      67,
+      "rune",
+      0,
+      0.94
+    ],
+    "tide-stones": [
+      68,
+      "rune",
+      1,
+      0.94
+    ],
+    "map-5-commission-1": [
+      69,
+      "rune",
+      2,
+      0.94
+    ],
+    "map-6-commission-1": [
+      70,
+      "rune",
+      3,
+      0.94
+    ],
+    "map-7-commission-1": [
+      71,
+      "rune",
+      4,
+      0.94
+    ],
+    "map-8-commission-1": [
+      72,
+      "rune",
+      5,
+      0.94
+    ],
+    "map-9-commission-1": [
+      73,
+      "rune",
+      6,
+      0.94
+    ],
+    "map-10-commission-1": [
+      74,
+      "rune",
+      7,
+      0.94
+    ],
+    "sunspire-keep": [
+      75,
+      "stronghold",
+      0,
+      1.32
+    ],
+    "obsidian-citadel": [
+      76,
+      "stronghold",
+      1,
+      1.32
+    ],
+    "glacier-spire": [
+      77,
+      "stronghold",
+      2,
+      1.32
+    ],
+    "valkyrie-bastion": [
+      78,
+      "stronghold",
+      3,
+      1.32
+    ],
+    "starforge-crucible": [
+      79,
+      "stronghold",
+      4,
+      1.32
+    ],
+    "eclipse-throne": [
+      80,
+      "stronghold",
+      5,
+      1.32
+    ],
+    "eternity-apex": [
+      81,
+      "stronghold",
+      6,
+      1.32
+    ],
+    "sunken-iron-throne": [
+      82,
+      "stronghold",
+      7,
+      1.32
+    ],
+    "meridian-observatory": [
+      83,
+      "stronghold",
+      8,
+      1.32
+    ],
+    "settlement-keep": [
+      84,
+      "stronghold",
+      9,
+      1.32
+    ]
   }
 }
