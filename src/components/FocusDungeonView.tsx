@@ -2,11 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Flame,
   PackageOpen,
-  Pause,
   Play,
   ShieldAlert,
-  SkipBack,
-  SkipForward,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -30,42 +27,11 @@ import {
   isHabitDue,
   today,
 } from '../engine/game';
-import { AMBIENT_SOUNDSCAPES, unlockAudio } from '../engine/sound';
 import { getDomainLabel } from '../i18n/translations';
 import { RewardList, RewardValue, type RewardChipItem } from './RewardIcons';
 import { buildHeroSpriteLayers } from '../sprites/heroSprite';
 import { buildPetSprite } from '../sprites/worldSprites';
-import { SoundscapeCoverArt } from './RealmViews';
-
-function PixelChestBadgeIcon() {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      className="pixel-svg h-4.5 w-4.5 shrink-0"
-      shapeRendering="crispEdges"
-      aria-hidden="true"
-    >
-      {/* Dark outline */}
-      <rect x="1" y="3" width="14" height="11" fill="#18121b" />
-      {/* Lid (warm brown wood) */}
-      <rect x="2" y="4" width="12" height="4" fill="#9e6232" />
-      <rect x="2" y="4" width="12" height="1" fill="#bd7b42" />
-      {/* Body (rich walnut brown) */}
-      <rect x="2" y="9" width="12" height="4" fill="#70401b" />
-      <rect x="2" y="12" width="12" height="1" fill="#4f2b10" />
-      {/* Gold vertical trim straps & lid rim */}
-      <rect x="2" y="8" width="12" height="1" fill="#eab949" />
-      <rect x="3" y="4" width="2" height="9" fill="#d9a134" />
-      <rect x="11" y="4" width="2" height="9" fill="#d9a134" />
-      <rect x="3" y="4" width="2" height="2" fill="#fde047" />
-      <rect x="11" y="4" width="2" height="2" fill="#fde047" />
-      {/* Center golden clasp & gleam */}
-      <rect x="6" y="7" width="4" height="4" fill="#eab949" />
-      <rect x="7" y="7" width="2" height="2" fill="#fef08a" />
-      <rect x="7" y="9" width="2" height="1" fill="#854d0e" />
-    </svg>
-  );
-}
+import { AmbientMiniPlayer } from './AmbientMiniPlayer';
 
 export interface FocusClaimResult {
   xp: number;
@@ -956,18 +922,6 @@ export function FocusDungeonView({
 }: FocusDungeonViewProps) {
   const lang = save.language || 'en';
   const de = lang === 'de';
-  const ambientIdx = Math.max(
-    0,
-    AMBIENT_SOUNDSCAPES.findIndex((t) => t.id === ambientTrackId)
-  );
-  const ambientTrack = AMBIENT_SOUNDSCAPES[ambientIdx] || AMBIENT_SOUNDSCAPES[0];
-  const stepAmbientTrack = (delta: number) => {
-    unlockAudio();
-    const nextIdx =
-      (ambientIdx + delta + AMBIENT_SOUNDSCAPES.length) % AMBIENT_SOUNDSCAPES.length;
-    onSelectAmbientTrack(AMBIENT_SOUNDSCAPES[nextIdx].id);
-  };
-
   const [selectedDuration, setSelectedDuration] = useState<number>(25);
   const [pomodoroSetup, setPomodoroSetup] = useState<boolean>(false);
   const [selectedQuestKey, setSelectedQuestKey] = useState<string>('free');
@@ -1405,7 +1359,7 @@ export function FocusDungeonView({
       )}
 
       {/* Pixel-Art Interactive Mini-Dungeon Stage */}
-      <div className="overflow-hidden ui-card-radius border border-white/[0.08] bg-[#141418] ui-card-padding">
+      <div className="min-w-0">
         <div className="mb-3 flex items-baseline justify-between gap-3">
           <h2 className="ui-card-title tracking-tight text-[#f5f5f7]">
             Dungeon
@@ -2040,75 +1994,18 @@ export function FocusDungeonView({
         </div>
       </div>
 
-      {/* Compact Ambient Music Mini-Player */}
-      <div className="flex items-center justify-between gap-3 ui-card-radius border border-white/[0.07] bg-[#18181b] px-3.5 py-2.5">
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <div className="h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-white/[0.1] bg-[#111114]">
-            <SoundscapeCoverArt trackId={ambientTrack.id} />
-          </div>
-          <div className="min-w-0">
-            <p className="truncate text-xs font-semibold text-[#f5f5f7]">
-              {de ? ambientTrack.nameDe : ambientTrack.name}
-            </p>
-            <p className="font-mono-num truncate text-[11px] text-[#8e8e93]">
-              {ambientIdx + 1}/{AMBIENT_SOUNDSCAPES.length} ·{' '}
-              {de ? ambientTrack.subtitleDe : ambientTrack.subtitle}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-1">
-          <button
-            type="button"
-            onClick={() => stepAmbientTrack(-1)}
-            aria-label={de ? 'Vorheriger Track' : 'Previous track'}
-            className="grid h-9 w-9 place-items-center rounded-full text-[#8e8e93] transition-colors hover:bg-white/[0.06] hover:text-[#f5f5f7]"
-          >
-            <SkipBack className="h-4 w-4 fill-current" />
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              unlockAudio();
-              onToggleAmbient(!ambientEnabled);
-            }}
-            aria-label={
-              ambientEnabled
-                ? de
-                  ? 'Musik pausieren'
-                  : 'Pause music'
-                : de
-                  ? 'Musik abspielen'
-                  : 'Play music'
-            }
-            className="grid h-9 w-9 place-items-center rounded-full bg-[#f5f5f7] text-[#111113] transition-transform hover:scale-105 hover:bg-white active:scale-95"
-          >
-            {ambientEnabled ? (
-              <Pause className="h-4 w-4 fill-current" />
-            ) : (
-              <Play className="ml-0.5 h-4 w-4 fill-current" />
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={() => stepAmbientTrack(1)}
-            aria-label={de ? 'Nächster Track' : 'Next track'}
-            className="grid h-9 w-9 place-items-center rounded-full text-[#8e8e93] transition-colors hover:bg-white/[0.06] hover:text-[#f5f5f7]"
-          >
-            <SkipForward className="h-4 w-4 fill-current" />
-          </button>
-        </div>
-      </div>
+      <AmbientMiniPlayer lang={lang} enabled={ambientEnabled} trackId={ambientTrackId}
+        onToggle={onToggleAmbient} onSelectTrack={onSelectAmbientTrack} />
 
       {/* Pre-Run Setup OR Active Run Action Panel */}
       {!active ? (
-        <div className="focus-settings space-y-[var(--ui-section-gap)]">
+        <div className="focus-settings focus-setup">
           {/* Focus Mode Toggle: Classic vs Pomodoro 25+5 */}
           <div>
-            <p className="ui-section-label mb-2 uppercase text-[#d1d1d6]">
+            <p className="focus-setup-label">
               {de ? 'Fokus-Rhythmus' : 'Focus Rhythm'}
             </p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="focus-mode-options">
               <button
                 type="button"
                 onClick={() => {
@@ -2118,13 +2015,9 @@ export function FocusDungeonView({
                   }
                 }}
                 aria-pressed={!pomodoroSetup}
-                className={`ui-touch rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  !pomodoroSetup
-                    ? 'bg-[#2b2733] text-[#f5f5f7] ring-1 ring-inset ring-[#75668a]'
-                    : 'bg-[#19191c] text-[#a6a5ad] hover:text-[#f5f5f7]'
-                }`}
+                className="focus-mode-option"
               >
-                {de ? 'Klassisch · Durchgehend' : 'Classic · Continuous'}
+                {de ? 'Klassisch' : 'Classic'}
               </button>
               <button
                 type="button"
@@ -2135,79 +2028,42 @@ export function FocusDungeonView({
                   }
                 }}
                 aria-pressed={pomodoroSetup}
-                className={`ui-touch rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  pomodoroSetup
-                    ? 'bg-[#2b2733] text-[#f5f5f7] ring-1 ring-inset ring-[#75668a]'
-                    : 'bg-[#19191c] text-[#a6a5ad] hover:text-[#f5f5f7]'
-                }`}
+                className="focus-mode-option"
               >
-                {de ? 'Pomodoro · 25m + 5m Rast' : 'Pomodoro · 25m + 5m Rest'}
+                Pomodoro
               </button>
             </div>
+            <p className="focus-mode-detail">
+              {pomodoroSetup ? (de ? '25 Min Fokus · 5 Min Pause' : '25m focus · 5m rest')
+                : (de ? 'Durchgehender Fokus' : 'Continuous focus')}
+            </p>
           </div>
 
           <div>
-            <p className="ui-section-label mb-2 uppercase text-[#d1d1d6]">
-              {pomodoroSetup
-                ? de
-                  ? 'Intervalle wählen (25 Min Fokus + 5 Min Lagerfeuer-Rast)'
-                  : 'Select Intervals (25m Focus + 5m Campfire Rest)'
-                : de
-                  ? 'Dungeon-Länge wählen (1 Kammer / 5 Min)'
-                  : 'Select Dungeon Length (1 room per 5 min)'}
-            </p>
-            <div
-              className={`grid gap-2 ${
-                pomodoroSetup ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3 sm:grid-cols-6'
-              }`}
-            >
-              {(pomodoroSetup ? POMODORO_OPTIONS : DURATION_OPTIONS).map((min) => {
-                const rooms = pomodoroSetup ? Math.round((min / 30) * 5) : Math.floor(min / 5);
-                const cycles = Math.round(min / 30);
-                const selected = selectedDuration === min;
-                return (
-                  <button
-                    key={min}
-                    type="button"
-                    onClick={() => setSelectedDuration(min)}
-                    aria-pressed={selected}
-                    className={`flex min-h-[52px] flex-col items-center justify-center rounded-xl border px-2 py-2 transition-colors ${
-                      selected
-                        ? 'border-[#75668a] bg-[#2b2733] text-[#f5f5f7]'
-                        : 'border-white/[0.08] bg-[#121216] text-[#f5f5f7] hover:bg-[#202026]'
-                    }`}
-                  >
-                    <span className="font-mono-num text-sm font-bold">{min}m</span>
-                    <span
-                      className={`font-mono-num text-[10px] font-semibold ${
-                        selected ? 'text-[#c4bacf]' : 'text-[#8e8e93]'
-                      }`}
-                    >
-                      {pomodoroSetup
-                        ? `${cycles}×25+5m · ${rooms}R`
-                        : `${rooms} ${de ? 'Kammern' : 'Rooms'}`}
-                    </span>
-                  </button>
-                );
-              })}
+            <div className="focus-duration-heading">
+              <p>{de ? 'Dauer' : 'Duration'}</p>
+              <p>{totalRooms} {de ? 'Kammern' : 'rooms'}</p>
+            </div>
+            <div className="focus-duration-options" role="group" aria-label={de ? 'Dauer' : 'Duration'}>
+              {(pomodoroSetup ? POMODORO_OPTIONS : DURATION_OPTIONS).map((min) => (
+                <button key={min} type="button" onClick={() => setSelectedDuration(min)}
+                  aria-pressed={selectedDuration === min} className="focus-duration-option font-mono-num">
+                  {min}m
+                </button>
+              ))}
             </div>
           </div>
 
-          <div>
-            <label
-              htmlFor="focus-quest-select"
-              className="ui-section-label mb-1.5 block uppercase text-[#d1d1d6]"
-            >
-              {de ? 'Quest verknüpfen (optional)' : 'Link a Quest (optional)'}
-            </label>
+          <div className="focus-quest-row">
+            <label htmlFor="focus-quest-select">{de ? 'Verknüpfte Quest' : 'Linked quest'}</label>
             <select
               id="focus-quest-select"
               value={selectedQuestKey}
               onChange={(e) => setSelectedQuestKey(e.target.value)}
-              className="min-h-[44px] w-full rounded-xl border border-white/[0.09] bg-[#121216] px-3 py-2 text-xs font-medium text-[#f5f5f7] outline-none focus:border-[#a78bfa]"
+              className="focus-quest-select"
             >
               <option value="free">
-                {de ? 'Freier Dungeon-Run' : 'Free Dungeon Delve'}
+                {de ? 'Keine' : 'None'}
               </option>
               {openHabits.length > 0 && (
                 <optgroup label={de ? 'Offene Gewohnheiten' : 'Due Habits'}>
@@ -2230,11 +2086,10 @@ export function FocusDungeonView({
             </select>
           </div>
 
-          <div className="border-t border-white/10 py-3 text-xs">
+          <div className="focus-reward-row">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="flex items-center gap-1.5 text-[#a1a1aa]">
-                <PixelChestBadgeIcon />
-                {de ? 'Truhen-Belohnung:' : 'Chest Reward:'}
+                {de ? 'Belohnungen' : 'Rewards'}
               </span>
               <span className="font-mono-num font-semibold text-[#f5f5f7]">
                 <RewardList

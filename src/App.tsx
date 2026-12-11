@@ -114,6 +114,7 @@ import { FocusDungeonView, type FocusClaimResult } from './components/FocusDunge
 import { Modals, type ActiveModal } from './components/Modals';
 import { OnboardingFlow } from './components/OnboardingFlow';
 import { OfflineIndicator, PWAInstallButton } from './components/PwaControls';
+import { AmbientMiniPlayer } from './components/AmbientMiniPlayer';
 import { AmbientPlayerCard, RealmViews } from './components/RealmViews';
 import {
   DomainBadgeIcon,
@@ -750,9 +751,8 @@ export default function App() {
               }}
               onFocus={() => handleTabSwitch('focus')}
               onStrike={() => setModal({ type: 'resolve-preview' })}
-              musicPlayer={<AmbientPlayerCard lang={lang} enabled={Boolean(save.ambientEnabled)}
-                trackId={ambientTrackId} volume={ambientVolume} onToggle={toggleAmbient}
-                onSelectTrack={selectAmbientTrack} onChangeVolume={changeAmbientVolume} />}
+              musicPlayer={<AmbientMiniPlayer lang={lang} enabled={Boolean(save.ambientEnabled)}
+                trackId={ambientTrackId} onToggle={toggleAmbient} onSelectTrack={selectAmbientTrack} />}
             />
           )}
 
@@ -1200,6 +1200,9 @@ export default function App() {
               centerWorldOnHero={centerWorldOnHero}
               save={save}
               section={realmSection}
+              ambientSettings={realmSection === 'Settings' ? <AmbientPlayerCard lang={lang} enabled={Boolean(save.ambientEnabled)}
+                trackId={ambientTrackId} volume={ambientVolume} onToggle={toggleAmbient}
+                onSelectTrack={selectAmbientTrack} onChangeVolume={changeAmbientVolume} /> : undefined}
               onBack={() => openRealmSection('')}
               onOpenSection={openRealmSection}
               onOpenAvatarEdit={() => setModal({ type: 'avatar-edit' })}

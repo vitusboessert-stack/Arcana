@@ -177,6 +177,7 @@ interface RealmViewsProps {
   onBuyCosmetic: (id: string) => void;
   onActivateCosmetic: (id: string) => void;
   onToggleSound: (enabled: boolean) => void;
+  ambientSettings?: React.ReactNode;
   onChangeLanguage: (lang: AppLanguage) => void;
   onReplayOnboarding: () => void;
   onExportSave: () => void;
@@ -499,16 +500,19 @@ export function RealmViews(props: RealmViewsProps) {
       )}
       {section === 'Achievements' && <AchievementsSection save={save} />}
       {section === 'Settings' && (
-        <SettingsSection
-          save={save}
-          onToggleSound={props.onToggleSound}
-          onChangeLanguage={props.onChangeLanguage}
-          onReplay={props.onReplayOnboarding}
-          onExport={props.onExportSave}
-          onImport={props.onImportSave}
-          onGoStart={props.onGoStart}
-          onReset={props.onOpenResetConfirm}
-        />
+        <div className="grid gap-[var(--ui-section-gap)]">
+          <SettingsSection
+            save={save}
+            onToggleSound={props.onToggleSound}
+            onChangeLanguage={props.onChangeLanguage}
+            onReplay={props.onReplayOnboarding}
+            onExport={props.onExportSave}
+            onImport={props.onImportSave}
+            onGoStart={props.onGoStart}
+            onReset={props.onOpenResetConfirm}
+          />
+          {props.ambientSettings}
+        </div>
       )}
     </div>
   );

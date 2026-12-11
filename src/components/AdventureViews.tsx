@@ -164,12 +164,12 @@ export function AdventureChains({ save, onRestore }: {
           description={de ? 'Projekte und ihre nächsten Etappen' : 'Projects and their next steps'}
           count={`${chains.filter(chain => chain.next === chain.steps.length).length}/${chains.length}`} icon={<ChainIcon />} />
       </summary>
-      <div className="space-y-2 border-t border-white/10 px-4 py-3">
+      <div className="space-y-2 border-t border-white/10 px-3 py-2">
         {chains.length === 0 && <p className="text-xs text-[#aaa9af]">{de ? 'Erstelle deine erste Kette über „Neues To-Do“.' : 'Create your first chain from “New To-Do”.'}</p>}
         {chains.map((chain) => (
-          <div key={chain.id} className="rounded-xl border border-white/10 bg-[#151517] p-3">
+          <div key={chain.id} className="rounded-xl border border-white/10 bg-[#151517] px-3 py-2">
             <div className="flex justify-between gap-2">
-              <h3 className="break-words text-sm font-bold text-white">{chain.title}</h3>
+              <h3 className="break-words compact-task-title text-white">{chain.title}</h3>
               <span className="shrink-0 text-xs text-[#eab949]">{chain.next}/{chain.steps.length}</span>
             </div>
             <ol className="mt-2 space-y-1">
