@@ -297,6 +297,10 @@ function PlacePanel({ place, props, encounter, setEncounter, close, showRegion, 
     </>}
     {!stage && <>
       <p>{local(place.text,de)}</p>
+      {place.detail?.history && <details className="atlas-camp-details">
+        <summary>{de ? 'Spuren der Vergangenheit' : 'Traces of the past'}</summary>
+        <p>{local(place.detail.history,de)}</p>
+      </details>}
       {place.kind === 'region' && <>
         <p className="atlas-detail">{region.lore}</p>
         <p className="atlas-eyebrow">{de ? 'Wachposten' : 'Guardian'} · {de ? region.guardianNameDe : region.guardianName}</p>

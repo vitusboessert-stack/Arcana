@@ -9,6 +9,7 @@ import { displayBossName } from '../components/RaidBossCard';
 import { mapDetail, toScreen, toWorld, type Camera, type Viewport } from './camera';
 import { WORLD, SPRITES, local, type Place, type Point, type Sprite } from './places';
 
+import { paintCastleBanner } from './castleBanners';
 import { paintNpcActivity } from './npcActivities';
 import { npcImages } from './characters';
 import settlements from './settlements.json';
@@ -213,15 +214,15 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
     const size = feature.width*zoom;
     if (visible(x,y,view,size)) paintRebuilt(feature.art,x,y,size);
   }
-  const props: { asset: Sprite; x: number; y: number; size: number; alpha: number; cell?: number }[] = [];
+  const props: { asset: Sprite; x: number; y: number; size: number; alpha: number; cell?: number; district: typeof WORLD_MAPS[number]['id'] }[] = [];
   if (atlas && zoom >= .55) for (const settlement of settlements) {
     if (model.locked.has(settlement.map)) continue;
     for (const site of settlement.sites) {
-      if (rebuilt && (site.sprite === 'valley-cottage' || site.sprite === 'winter-lodge')) continue;
+      if (rebuilt && settlement.useRebuiltCottages && (site.sprite === 'valley-cottage' || site.sprite === 'winter-lodge')) continue;
       const [x,y] = toScreen(camera,view,[site.x,site.y]);
       const size = site.width*zoom;
       const alpha = site.close ? closeMix : Math.min(1,(zoom-.55)/.2);
-      if (alpha && visible(x,y,view,size)) props.push({ asset:site.sprite as Sprite,x,y,size,alpha,
+      if (alpha && visible(x,y,view,size)) props.push({ asset:site.sprite as Sprite,x,y,size,alpha,district:settlement.map as typeof WORLD_MAPS[number]['id'],
         cell:site.sprite === 'camp' ? campCell(`camp-${site.x}-${site.y}`) : site.sprite === 'keep' ? workshopCell('settlement-keep')?.index : undefined });
     }
   }
@@ -230,11 +231,12 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
   let heroPainted = false;
   function paintBefore(depth: number) {
     while (propIndex < props.length && props[propIndex].y < depth) {
-      const { asset,x,y,size,alpha,cell } = props[propIndex++];
+      const { asset,x,y,size,alpha,cell,district } = props[propIndex++];
       if (!heroPainted && hy < y) { paintHero(); heroPainted = true; }
       ctx.globalAlpha = alpha;
       if (cell !== undefined) paintRefined(cell,x,y,size);
       else if (atlas) sprite(ctx,closeAtlas ?? atlas,asset,x,y,size,closeAtlas ? 96 : 48);
+      if (asset === 'keep') paintCastleBanner(ctx,district,x,y,size,now);
       ctx.globalAlpha = 1;
     }
     if (!heroPainted && hy < depth) { paintHero(); heroPainted = true; }
@@ -260,25 +262,24 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
       }
     }
 
+    const extent = size*(detail?.scale ?? 1);
+    if (place.sprite === 'keep' || place.sprite === 'citadel' || (place.kind === 'boss' || place.kind === 'region') && place.region.biome === 'Citadel') {
+      paintCastleBanner(ctx,place.region.mapId,x,y,detail ? extent : size*1.35,now);
+    }
+
     // Low-frequency, localised sprite effects.
     const wantsEffect = detail ? place.sprite === 'camp' || detail.index === 20
-      : ['camp','portal','beacon','keep','citadel'].includes(place.sprite);
+      : ['camp','portal','beacon'].includes(place.sprite);
     if (zoom >= .65 && wantsEffect) {
       const t = Math.floor(now/150) % 5;
-      if (place.sprite === 'keep' || place.sprite === 'citadel') {
-        ctx.fillStyle = '#bf7b74';
-        ctx.fillRect(Math.round(x+zoom), Math.round(y-size*.65), Math.round(zoom*(3+t%3)), Math.max(1,2*zoom));
-      } else {
-        const extent = size*(detail?.scale ?? 1);
-        const campfire = place.sprite === 'camp';
-        const fx = x + (campfire ? extent*.31 : detail?.index === 20 ? extent*.08 : 0);
-        const fy = y - extent*(campfire ? .10 : place.sprite === 'beacon' ? .63 : .14);
-        ctx.fillStyle = place.sprite === 'portal' ? '#dcb6e2' : '#ffcc80';
-        ctx.fillRect(Math.round(fx),Math.round(fy-t*zoom),Math.max(1,zoom),Math.max(1,zoom));
-        if (campfire) {
-          ctx.fillStyle = '#cebcaa77';
-          ctx.fillRect(Math.round(fx+t*zoom),Math.round(fy-(5+t)*zoom),Math.max(1,zoom),Math.max(1,zoom));
-        }
+      const campfire = place.sprite === 'camp';
+      const fx = x + (campfire ? extent*.31 : detail?.index === 20 ? extent*.08 : 0);
+      const fy = y - extent*(campfire ? .10 : place.sprite === 'beacon' ? .63 : .14);
+      ctx.fillStyle = place.sprite === 'portal' ? '#dcb6e2' : '#ffcc80';
+      ctx.fillRect(Math.round(fx),Math.round(fy-t*zoom),Math.max(1,zoom),Math.max(1,zoom));
+      if (campfire) {
+        ctx.fillStyle = '#cebcaa77';
+        ctx.fillRect(Math.round(fx+t*zoom),Math.round(fy-(5+t)*zoom),Math.max(1,zoom),Math.max(1,zoom));
       }
     }
     const status = model.status.get(place.id);
@@ -351,7 +352,7 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
     }
   } else {
     ctx.font = '600 11px Inter, sans-serif';
-    const eligible = layout.filter(({ place, priority }) => zoom >= 1.45 || priority >= 4
+    const eligible = layout.filter(({ place, priority }) => (zoom >= 1.45 && (place.kind !== 'landmark' || zoom >= 2.0 || place.id === 'river-span')) || priority >= 4
       || place.kind === 'region' && zoom >= .72);
     for (const item of placeLabels(eligible,view,text=>ctx.measureText(text).width,
       place=>place.kind==='boss' ? place.region.name : local(place.name,model.de),layout)) {

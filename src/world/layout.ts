@@ -31,11 +31,11 @@ export function layoutPlaces(index: PlaceIndex, camera: Camera, view: Viewport, 
   for (let cy=Math.floor(top/CELL);cy<=Math.floor(bottom/CELL);cy++) {
     for (let cx=Math.floor(left/CELL);cx<=Math.floor(right/CELL);cx++) {
       for (const place of index.get(`${cx},${cy}`) ?? []) {
-        const major = place.kind === 'boss' || place.kind === 'region' && ['Citadel','Castle','Village'].includes(place.region.biome);
+        const major = place.detail?.district || place.kind === 'boss' || place.kind === 'region' && ['Citadel','Castle','Village'].includes(place.region.biome);
         if (detail === 'world' && !major) continue;
-        if (detail === 'region' && place.kind === 'landmark' && camera.scale < .8) continue;
+        if (detail === 'region' && place.kind === 'landmark' && !major && camera.scale < .8) continue;
         const [x,y] = toScreen(camera,view,place.point);
-        const size = Math.max(19,(major ? 58 : place.kind === 'region' ? 45 : 35)*camera.scale);
+        const size = Math.max(19,(place.detail?.district ? 46 : major ? 58 : place.kind === 'region' ? 45 : 35)*camera.scale);
         const box = {left:x-size*.33, right:x+size*.33, top:y-size*.64, bottom:y+size*.17};
         if (box.left>view.width || box.right<0 || box.top>view.height || box.bottom<0) continue;
         candidates.push({place,x,y,size,box,priority:place.id===selected ? 5 : major ? 4 : place.kind==='region' || place.kind==='camp' ? 3 : 2});

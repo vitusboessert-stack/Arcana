@@ -10,7 +10,7 @@ export const local = (value: LocalText, de: boolean) => value[de ? 0 : 1];
 
 export const SPRITES = ['camp', 'village', 'crypt', 'keep', 'observatory', 'citadel', 'warden', 'merchant', 'mage', 'smith', 'fisher', 'quest', 'bridge', 'shrine', 'wreck', 'portal', 'arena', 'beacon', 'peddler', 'harbormaster', 'ice-merchant', 'stargazer', 'mender', 'archivist', 'reef-harbor', 'coral-temple', 'reef-arena', 'bell-tower', 'cloister', 'cathedral', 'oasis-bazaar', 'sand-vault', 'sun-temple', 'tree-market', 'terrace', 'root-sanctum', 'sky-dock', 'orrery', 'zenith', 'sloop', 'junk', 'caravan', 'herbalist', 'templar', 'pirate', 'astronomer', 'valley-cottage', 'winter-lodge', 'winter-harbor', 'forge-hall'] as const;
 export type Sprite = typeof SPRITES[number];
-export type Detail = { name: LocalText; text: LocalText; sprite: Sprite; unlockAt?: string; role?: LocalText; followUp?: LocalText; destination?: RealmSection; task?: { title: LocalText; domain: LifeDomain } };
+export type Detail = { district?: boolean; history?: LocalText; name: LocalText; text: LocalText; sprite: Sprite; unlockAt?: string; role?: LocalText; followUp?: LocalText; destination?: RealmSection; task?: { title: LocalText; domain: LifeDomain } };
 export type Place = {
   id: string;
   region: WorldRegionDef;
@@ -110,6 +110,49 @@ function regionSprite(region: WorldRegionDef): Sprite {
     : region.id === 'shattered-gate' ? 'portal' : regionSprites[region.biome]);
 }
 
+const localSites: [string, Point, string, Detail][] = [
+  ['glacierstead', [394,296], 'glacier-spire', {
+    district:true, sprite:'winter-lodge',
+    name:['Frostweid','Glacierstead'],
+    text:['Unterhalb der Burg stehen Schieferhütten um einen geschützten Dorfplatz.','Slate-roofed cottages huddle around a sheltered square below the castle.'],
+  }],
+  ['fenwicks-market', [191,833], 'whispering-woods', {
+    district:true, sprite:'village', destination:'Market',
+    name:['Fenwicks Marktweiler','Fenwick’s Market Hamlet'],
+    text:['Fenwick lädt seinen Wagen am Marktbrunnen ab. Zwischen den Häusern stehen die Stände der Töpfer und Kräuterhändler.','Fenwick unloads his wagon at the market well. Potters and herb sellers keep stalls between the cottages.'],
+  }],
+  ['southtide', [1904,2080], 'firstroot-sanctum', {
+    district:true, sprite:'reef-harbor',
+    name:['Südsteg','Southtide'],
+    text:['Am südlichen Ufer ziehen Fischer ihre Netze ein. Ein Holzsteg verbindet die Werft mit den Häusern.','Fishers draw in their nets along the southern shore. A timber pier links the boatyard to the village.'],
+  }],
+  ['old-west-road', [168,764], 'whispering-woods', {
+    sprite:'crypt', name:['Ruinen der Weststraße','Old West Road Ruins'],
+    text:['Zwei Pfeiler und eingefallene Mauern säumen das Kopfsteinpflaster.','Two pillars and collapsed walls flank a strip of cobblestone.'],
+    history:['Hier stand Eldorias altes Zollhaus. Als sich der Flusslauf änderte, rückten die Händler nach Westen. Aus ihrer Rast entstand Fenwicks Marktweiler.','Eldoria’s old tollhouse stood here. When the river changed course, traders moved west. Their overnight stop became Fenwick’s Market Hamlet.'],
+  }],
+  ['abandoned-snow-post', [500,298], 'frosthaven-port', {
+    sprite:'crypt', name:['Verlassene Schneewacht','Abandoned Snow Watch'],
+    text:['Unter dem Schnee liegen der Stumpf eines Signalmasts und ein Ring aus Stein.','The stump of a signal mast and a ring of stone lie beneath the snow.'],
+    history:['Von hier warnten die Bergwachen Glacier Spire vor Stürmen. Die letzte Tafel verzeichnet drei Feuer. Beim dritten sollten alle die Häuser am Hang verlassen.','From here, mountain watchkeepers warned Glacier Spire of storms. The final tablet records three fires. At the third, everyone was to leave the houses on the slope.'],
+  }],
+  ['broken-survey', [1215,376], 'shattered-gate', {
+    sprite:'crypt', name:['Ruinen des Sternenhofs','Star Court Ruins'],
+    text:['Im rissigen Hof sind Kerben für Messgeräte erhalten.','Notches for survey instruments survive in the cracked courtyard.'],
+    history:['Vor dem Riss verglichen die Sternkundigen hier ihre Aufzeichnungen. Bronzeabschriften der letzten Karten wurden in das Messingarchiv gebracht.','Before the Rift, stargazers compared their records here. Bronze copies of the final charts were taken to the Brass Archive.'],
+  }],
+  ['buried-kilns', [1389,705], 'cinder-road', {
+    sprite:'crypt', name:['Verschüttete Brennöfen','Buried Kilns'],
+    text:['Niedrige Bögen und Scherben ragen aus der Asche.','Low arches and broken pottery protrude from the ash.'],
+    history:['Die Brennöfen lieferten Ziegel für Cinder Road. Die Häuser am Hügel tragen noch die dunklen Ziegel der letzten Charge.','These kilns supplied roof tiles for Cinder Road. The houses on the hill still wear the dark tiles of the last firing.'],
+  }],
+  ['drowned-towpath', [907,1010], 'glasswater-harbor', {
+    sprite:'crypt', name:['Versunkener Treidelpfad','Drowned Towpath'],
+    text:['An alten Steinen sitzen noch eiserne Ringe.','Iron rings are still fixed to the old stones.'],
+    history:['Bevor die Flut das Ufer verschob, zogen Hafenleute hier beladene Kähne den Kanal hinauf. Bei Niedrigwasser lässt sich die alte Strecke noch verfolgen.','Before the flood shifted the shore, harbor workers hauled loaded barges up the canal here. At low tide the old route can still be traced.'],
+  }],
+];
+
 export const PLACES: Place[] = [
   ...WORLD_REGIONS.map((region): Place => {
     const [x, y] = anchors[region.id];
@@ -121,6 +164,9 @@ export const PLACES: Place[] = [
     const region = regionById(group.base);
     return group.entries.map(([id, point, kind, detail]): Place => ({ id, point, kind, detail, region: detail.unlockAt ? regionById(detail.unlockAt) : region, ...detail }));
   }),
+  ...localSites.map(([id,point,regionId,detail]): Place => ({
+    id, point, region:regionById(regionId), kind:'landmark', detail, ...detail,
+  })),
   ...STORY_ARCS.flatMap(({ stages }) => stages.map((stage, stageIndex): Place => {
     const region = regionById(stage.regionId);
     const [x, y] = anchors[region.id];

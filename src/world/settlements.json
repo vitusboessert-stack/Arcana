@@ -1,5 +1,6 @@
 [
   {
+    "useRebuiltCottages": true,
     "map": "map-3",
     "paths": [
       [
@@ -104,6 +105,7 @@
     ]
   },
   {
+    "useRebuiltCottages": true,
     "map": "map-1",
     "paths": [
       [
@@ -172,6 +174,7 @@
     ]
   },
   {
+    "useRebuiltCottages": true,
     "map": "map-2",
     "paths": [
       [
@@ -231,5 +234,8 @@
         "close": true
       }
     ]
-  }
+  },
+  {"useRebuiltCottages": false, "map": "map-2", "paths": [[[366, 233], [382, 259], [394, 291], [411, 309], [432, 318]], [[394, 291], [377, 280], [363, 280]], [[394, 291], [414, 279]]], "stairs": [], "sites": [{"x": 368, "y": 282, "sprite": "winter-lodge", "width": 37, "close": false}, {"x": 421, "y": 283, "sprite": "winter-lodge", "width": 42, "close": false}, {"x": 410, "y": 317, "sprite": "winter-lodge", "width": 31, "close": false}, {"x": 376, "y": 309, "sprite": "winter-lodge", "width": 33, "close": true}]},
+  {"useRebuiltCottages": false, "map": "map-1", "paths": [[[294, 787], [255, 799], [217, 815], [191, 833], [170, 851]], [[191, 833], [169, 818], [151, 812]], [[191, 833], [210, 850]]], "stairs": [], "sites": [{"x": 153, "y": 811, "sprite": "valley-cottage", "width": 39, "close": false}, {"x": 164, "y": 849, "sprite": "valley-cottage", "width": 38, "close": false}, {"x": 208, "y": 851, "sprite": "valley-cottage", "width": 35, "close": false}, {"x": 179, "y": 812, "sprite": "valley-cottage", "width": 30, "close": true}, {"x": 213, "y": 807, "sprite": "village", "width": 28, "close": true}]},
+  {"useRebuiltCottages": false, "map": "map-9", "paths": [[[1738, 1952], [1774, 1994], [1849, 2032], [1904, 2062], [1903, 2092]], [[1904, 2062], [1880, 2067], [1866, 2076]], [[1904, 2062], [1934, 2069]]], "stairs": [], "sites": [{"x": 1863, "y": 2065, "sprite": "valley-cottage", "width": 34, "close": false}, {"x": 1931, "y": 2066, "sprite": "valley-cottage", "width": 37, "close": false}, {"x": 1879, "y": 2084, "sprite": "valley-cottage", "width": 33, "close": true}, {"x": 1927, "y": 2091, "sprite": "valley-cottage", "width": 37, "close": true}, {"x": 1896, "y": 2120, "sprite": "sloop", "width": 40, "close": false}]}
 ]

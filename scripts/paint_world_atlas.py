@@ -373,6 +373,18 @@ if '--sprites-only' not in sys.argv:
     # Small, non-interactive regional scenes. Offset only to nearby dry
     # ground when the authored patch meets a river or the trail shoulder.
     clearings = list(world['anchors'].values())
+    clearings.extend((site['x'],site['y']) for group in settlements if not group['useRebuiltCottages'] for site in group['sites'])
+    # Shared squares and the jetty read as infrastructure instead of markers.
+    d.polygon([(174,828),(183,819),(202,822),(213,836),(196,848),(179,842)],fill='#a6926d')
+    d.polygon([(380,296),(392,288),(407,295),(408,305),(390,309)],fill='#baafb0')
+    d.line([(1904,2089),(1900,2101),(1898,2115)],fill='#39313a',width=11)
+    d.line([(1904,2089),(1900,2101),(1898,2115)],fill='#a08163',width=7)
+    for y in range(2092,2115,3):
+        x=round(1904-(y-2089)*6/26)
+        d.line((x-3,y,x+3,y+1),fill='#c0a184')
+    for x,y in ((1908,2090),(1904,2105),(1902,2114)):
+        d.rectangle((x,y-3,x+1,y+2),fill='#523e39')
+
     for composition in json.loads((root/'src/world/bitScenery.json').read_text()):
         biome = int(composition['map'].split('-')[1])-1
         for kind,x,y in composition['points']:

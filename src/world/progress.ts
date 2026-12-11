@@ -7,6 +7,7 @@ import { local, PLACE_BY_ID, type Place } from './places';
 export function canSeePlace(save: HeroSave, place: Place) {
   const { region, stageIndex } = place;
   if (!isMapUnlocked(save, region.mapId)) return false;
+  if (place.detail?.district) return true;
   if (place.commissionRoute !== undefined) {
     const commission = readAdventure(save).commissions[region.mapId];
     if (!commission?.completedOn || commission.route !== place.commissionRoute) return false;

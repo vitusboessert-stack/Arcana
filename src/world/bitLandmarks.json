@@ -347,6 +347,13 @@
     "eternity-apex": [95, "castle", 5, 1.35],
     "sunken-iron-throne": [96, "castle", 3, 1.35],
     "meridian-observatory": [97, "castle", 5, 1.35],
-    "settlement-keep": [98, "castle", 2, 1.35]
+    "settlement-keep": [98, "castle", 2, 1.35],
+    "fenwicks-market": [99, "market", 0, 1.3],
+    "southtide": [100, "market", 1, 1.3],
+    "old-west-road": [101, "remains", 0, 1.12],
+    "abandoned-snow-post": [102, "remains", 1, 1.08],
+    "broken-survey": [103, "remains", 2, 1.16],
+    "buried-kilns": [104, "remains", 3, 1.12],
+    "drowned-towpath": [105, "remains", 4, 1.12]
   }
 }

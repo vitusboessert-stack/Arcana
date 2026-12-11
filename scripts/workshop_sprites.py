@@ -95,6 +95,55 @@ def workshop_sprite(family, variant):
             r((6,32,11,36),fill=METAL[0])
             r((34,30,39,35),fill=METAL[0])
             r((36,30,38,31),fill=color)
+    elif family == 'market':
+        p([(3,34),(12,26),(40,25),(46,35),(36,41),(10,40)],fill='#8b785d')
+        if variant==0:
+            # Market square, two awnings, a well and produce crates.
+            for x,y,cloth in ((7,19,'#9b6158'),(30,21,'#718663')):
+                r((x,y+3,x+10,y+13),fill='#5a4839')
+                p([(x-2,y+5),(x+1,y),(x+9,y),(x+12,y+5)],fill=cloth)
+                r((x+3,y,x+4,y+5),fill='#d1b58c')
+                r((x+8,y,x+9,y+5),fill='#d1b58c')
+                r((x+2,y+8,x+9,y+9),fill='#b68b5c')
+            r((17,30,27,36),fill=METAL[0])
+            r((18,30,26,32),fill=METAL[2])
+            r((20,31,24,33),fill='#466878')
+            r((32,32,36,35),fill='#be9460')
+        else:
+            # Painted boathouse above a jointed timber landing.
+            p([(3,34),(16,31),(42,34),(45,38),(33,42),(7,40)],fill='#507780')
+            r((17,30,32,40),fill=INK)
+            r((19,30,30,40),fill='#9d7c58')
+            for y in range(31,40,2):
+                r((19,y,30,y),fill='#75583f')
+            r((15,18,32,30),fill='#917258')
+            p([(12,21),(20,13),(30,14),(36,21)],fill='#7c504b')
+            l((14,20,20,15,28,15),fill='#b07661',width=2)
+            r((21,22,25,29),fill=INK)
+            r((16,24,18,26),fill='#cdb782')
+            r((34,33,38,34),fill='#a8bbb3')
+        r((12,36,15,38),fill='#74604a')
+    elif family == 'remains':
+        face=('#847e6b','#97acb9','#837589','#756960','#75887d')[variant]
+        p([(4,35),(12,25),(30,20),(43,32),(39,39),(11,40)],fill='#35333a')
+        for x,y,w,h in (
+            ((7,33,7,9),(29,30,7,11),(18,35,12,4)),
+            ((8,33,8,4),(24,30,5,16),(32,34,8,4)),
+            ((7,34,6,9),(20,25,7,10),(33,32,7,12)),
+            ((7,33,12,9),(25,32,13,10),(20,36,6,4)),
+            ((8,34,5,8),(20,32,6,8),(31,31,5,8)),
+        )[variant]:
+            r((x,y-h,x+w,y),fill=INK)
+            r((x+1,y-h+1,x+w-1,y-1),fill=face)
+            l((x+1,y-h+1,x+w-1,y-h+1),fill=METAL[2])
+            r((x+w-2,y-2,x+w,y),fill=METAL[0])
+        if variant==3:
+            r((10,29,14,32),fill=INK)
+            r((29,27,33,31),fill=INK)
+        elif variant==4:
+            l((7,38,40,34),fill='#557779',width=2)
+        else:
+            l((11,37,35,35),fill=face)
     elif family == 'bridge':
         p([(3,29),(11,24),(36,24),(44,28),(44,33),(34,39),(7,39),(3,35)],fill=INK)
         p([(5,29),(12,26),(35,26),(41,28),(34,32),(7,32)],fill='#aab0a0')
