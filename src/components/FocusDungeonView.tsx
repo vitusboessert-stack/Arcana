@@ -37,41 +37,6 @@ import { buildHeroSpriteLayers } from '../sprites/heroSprite';
 import { buildPetSprite } from '../sprites/worldSprites';
 import { SoundscapeCoverArt } from './RealmViews';
 
-/** Unique Arcane Scrying Orb / Dungeon Compass Relic icon for Preview & Active Stage header. */
-function PixelDungeonPreviewIcon({ accent }: { accent: string }) {
-  return (
-    <svg
-      viewBox="0 0 18 18"
-      className="pixel-svg h-5 w-5 shrink-0"
-      shapeRendering="crispEdges"
-      aria-hidden="true"
-    >
-      {/* Ornate Obsidian & Brass Relic Frame */}
-      <rect x="6" y="1" width="6" height="2" fill="#eab949" />
-      <rect x="6" y="15" width="6" height="2" fill="#eab949" />
-      <rect x="1" y="6" width="2" height="6" fill="#eab949" />
-      <rect x="15" y="6" width="2" height="6" fill="#eab949" />
-      <rect x="3" y="3" width="12" height="12" fill="#181524" />
-      <rect x="4" y="2" width="10" height="1" fill="#47425c" />
-      <rect x="4" y="15" width="10" height="1" fill="#2e2a40" />
-      <rect x="2" y="4" width="1" height="10" fill="#47425c" />
-      <rect x="15" y="4" width="1" height="10" fill="#2e2a40" />
-      {/* Dark Void Lens */}
-      <rect x="4" y="4" width="10" height="10" fill="#0b0912" />
-      {/* Faceted Scrying Crystal Core */}
-      <rect x="5" y="5" width="8" height="8" fill={accent} opacity="0.28" />
-      <rect x="6" y="6" width="6" height="6" fill={accent} opacity="0.72" />
-      <rect x="7" y="5" width="4" height="8" fill={accent} />
-      <rect x="5" y="7" width="8" height="4" fill={accent} />
-      <rect x="7" y="7" width="4" height="4" fill="#e0f2fe" />
-      <rect x="6" y="6" width="2" height="2" fill="#ffffff" />
-      {/* Compass Sparks */}
-      <rect x="8" y="0" width="2" height="1" fill="#fef08a" />
-      <rect x="8" y="17" width="2" height="1" fill="#fef08a" />
-    </svg>
-  );
-}
-
 function PixelChestBadgeIcon() {
   return (
     <svg
@@ -1345,13 +1310,6 @@ export function FocusDungeonView({
 
   return (
     <section className="space-y-5">
-      {/* Section Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-[-0.02em] text-[#f5f5f7]">
-          {de ? 'Fokus-Dungeon' : 'Focus Dungeon'}
-        </h1>
-      </div>
-
       {/* Boss Focus-Ward Synergy Notice */}
       {hasFocusWeakness && (
         <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#60a5fa]/35 bg-[#131c2b] px-4 py-3">
@@ -1448,30 +1406,11 @@ export function FocusDungeonView({
 
       {/* Pixel-Art Interactive Mini-Dungeon Stage */}
       <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#141418] p-4 sm:p-5">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <PixelDungeonPreviewIcon accent={dungeonBiome.accent} />
-            <span className="font-semibold text-[#f5f5f7]">
-              {active ? active.questTitle : de ? 'Vorschau' : 'Preview'}
-            </span>
-            <span
-              className="rounded-full border px-2 py-0.5 text-[10px] font-semibold"
-              style={{
-                borderColor: `${dungeonBiome.accent}40`,
-                backgroundColor: `${dungeonBiome.accent}14`,
-                color: dungeonBiome.accent,
-              }}
-            >
-              {dungeonBiome.name} · {dungeonBiome.regionName}
-            </span>
-          </div>
-          <span className="font-mono-num text-xs font-semibold text-[#d4d4d8]">
-            {active
-              ? `${roomsCleared} / ${totalRooms} ${de ? 'geräumt' : 'cleared'}`
-              : isPomodoro
-                ? `${selectedDuration} min · ${Math.round(selectedDuration / 30)}× (25+5m)`
-                : `${selectedDuration} min · ${totalRooms}×5m`}
-          </span>
+        <div className="mb-3 flex items-baseline justify-between gap-3">
+          <h2 className="text-xl font-bold tracking-tight text-[#f5f5f7]">
+            {de ? 'Fokus-Dungeon' : 'Focus Dungeon'}
+          </h2>
+          <span className="text-right text-sm text-[#aaa9af]">{dungeonBiome.regionName}</span>
         </div>
 
         {/* Crisp Pixel Dungeon Corridor SVG */}
@@ -2163,13 +2102,13 @@ export function FocusDungeonView({
 
       {/* Pre-Run Setup OR Active Run Action Panel */}
       {!active ? (
-        <div className="focus-stone space-y-4 p-4 sm:p-5">
+        <div className="focus-settings space-y-5">
           {/* Focus Mode Toggle: Classic vs Pomodoro 25+5 */}
           <div>
             <p className="mb-2 text-xs font-semibold text-[#d1d1d6]">
               {de ? 'Fokus-Rhythmus' : 'Focus Rhythm'}
             </p>
-            <div className="grid grid-cols-2 gap-1 rounded-xl border border-white/[0.08] bg-[#111114] p-1">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => {
@@ -2178,10 +2117,11 @@ export function FocusDungeonView({
                     setSelectedDuration(25);
                   }
                 }}
+                aria-pressed={!pomodoroSetup}
                 className={`min-h-[40px] rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                   !pomodoroSetup
-                    ? 'bg-[#f5f5f7] text-[#111113]'
-                    : 'text-[#8e8e93] hover:text-[#f5f5f7]'
+                    ? 'bg-[#2b2733] text-[#f5f5f7] ring-1 ring-inset ring-[#75668a]'
+                    : 'bg-[#19191c] text-[#a6a5ad] hover:text-[#f5f5f7]'
                 }`}
               >
                 {de ? 'Klassisch · Durchgehend' : 'Classic · Continuous'}
@@ -2194,10 +2134,11 @@ export function FocusDungeonView({
                     setSelectedDuration(30);
                   }
                 }}
+                aria-pressed={pomodoroSetup}
                 className={`min-h-[40px] rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                   pomodoroSetup
-                    ? 'bg-[#f5f5f7] text-[#111113]'
-                    : 'text-[#8e8e93] hover:text-[#f5f5f7]'
+                    ? 'bg-[#2b2733] text-[#f5f5f7] ring-1 ring-inset ring-[#75668a]'
+                    : 'bg-[#19191c] text-[#a6a5ad] hover:text-[#f5f5f7]'
                 }`}
               >
                 {de ? 'Pomodoro · 25m + 5m Rast' : 'Pomodoro · 25m + 5m Rest'}
@@ -2229,16 +2170,17 @@ export function FocusDungeonView({
                     key={min}
                     type="button"
                     onClick={() => setSelectedDuration(min)}
+                    aria-pressed={selected}
                     className={`flex min-h-[52px] flex-col items-center justify-center rounded-xl border px-2 py-2 transition-colors ${
                       selected
-                        ? 'border-[#f5f5f7] bg-[#f5f5f7] text-[#111113]'
+                        ? 'border-[#75668a] bg-[#2b2733] text-[#f5f5f7]'
                         : 'border-white/[0.08] bg-[#121216] text-[#f5f5f7] hover:bg-[#202026]'
                     }`}
                   >
                     <span className="font-mono-num text-sm font-bold">{min}m</span>
                     <span
                       className={`font-mono-num text-[10px] font-semibold ${
-                        selected ? 'text-[#3f3f46]' : 'text-[#8e8e93]'
+                        selected ? 'text-[#c4bacf]' : 'text-[#8e8e93]'
                       }`}
                     >
                       {pomodoroSetup
@@ -2288,7 +2230,7 @@ export function FocusDungeonView({
             </select>
           </div>
 
-          <div className="space-y-1.5 rounded-xl border border-white/[0.06] bg-[#121216] px-3.5 py-2.5 text-xs">
+          <div className="border-t border-white/10 py-3 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="flex items-center gap-1.5 text-[#a1a1aa]">
                 <PixelChestBadgeIcon />
@@ -2315,7 +2257,7 @@ export function FocusDungeonView({
           <button
             type="button"
             onClick={handleBegin}
-            className="expedition-button flex items-center justify-center gap-2"
+            className="focus-enter flex w-full items-center justify-center gap-2"
           >
             <Play className="h-4 w-4 fill-current" />
             {pomodoroSetup
@@ -2328,7 +2270,7 @@ export function FocusDungeonView({
           </button>
         </div>
       ) : (
-        <div className="focus-stone space-y-3 p-4 sm:p-5">
+        <div className="focus-settings space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="text-[#a1a1aa]">
               {de ? 'Ziel:' : 'Target:'}{' '}

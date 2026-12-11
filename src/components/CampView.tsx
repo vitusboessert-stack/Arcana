@@ -4,7 +4,7 @@ import { ArcanaIcon } from './ArcanaIcon';
 import { CampEffects } from './CampEffects';
 import { getDomainLabel } from '../i18n/translations';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Check, Pencil, Play, Plus, X } from 'lucide-react';
+import { Check, ChevronRight, Pencil, Plus, X } from 'lucide-react';
 import { campQuestConflicts, campQuestKey, parseCampQuests, type CampQuest } from '../engine/camp';
 import { computeAnalytics, getCurrentBossDef, getCurrentBossMaxHp, isHabitDue, shiftDate, today } from '../engine/game';
 import { LIFE_DOMAINS, WORLD_REGIONS, type CampReflection, type HeroSave, type RealmSection } from '../types/arcana';
@@ -295,7 +295,7 @@ function CampDay({ save, date, hour, sunday, onSeen, onDraft, onImport, onMerlin
         <progress aria-label={de ? 'Tagesfortschritt' : 'Daily progress'} className="camp-progress mt-2.5 block h-2 w-full" max={tasksTotal || 1} value={tasksDone} />
       </div>
 
-      <div className="camp-encounter" data-region={region.mapId}>
+      <div className="camp-encounter">
         <button type="button" onClick={() => onOpenRealm('Boss')} className="camp-boss-scroll">
           <svg className="camp-boss-banner" viewBox="0 0 32 64" preserveAspectRatio="none" shapeRendering="crispEdges" aria-hidden="true">
             <path fill="#26151f" d="M3 0h26v2h2v60h-6v-4h-4v-4h-4v-3h-2v3h-4v4H7v4H1V2h2z" />
@@ -310,17 +310,19 @@ function CampDay({ save, date, hour, sunday, onSeen, onDraft, onImport, onMerlin
             <path fill="#fff2cb" d="M8 17h2v2H8zM22 17h2v2h-2zM13 22h2v2h-2zM17 22h2v2h-2z" />
           </svg>
           <span className="camp-boss-details">
+            <span className="camp-boss-label">{de ? 'Aktueller Boss' : 'Current Boss'}</span>
             <strong>{displayBossName(boss.name)}</strong>
-            <span>{de ? 'Aktueller Boss' : 'Current Boss'}</span>
-            <span className="camp-boss-hp">{bossHpPercent}% HP</span>
+            <span className="camp-boss-hp">
+              <span>{de ? 'Boss-Lebenspunkte' : 'Boss health'}</span><span>{bossHpPercent}% HP</span>
+            </span>
             <span className="camp-boss-hp-frame">
               <progress aria-label={de ? 'Boss-Lebenspunkte' : 'Boss HP'} max={100} value={bossHpPercent} />
             </span>
           </span>
         </button>
         <button type="button" onClick={onContinueJourney} className="camp-continue">
-          <Play size={16} className="fill-current" aria-hidden="true" />
           {de ? 'Reise fortsetzen' : 'Continue Journey'}
+          <ChevronRight size={19} aria-hidden="true" />
         </button>
       </div>
 

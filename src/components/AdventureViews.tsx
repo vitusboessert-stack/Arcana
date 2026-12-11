@@ -158,16 +158,16 @@ export function AdventureChains({ save, onRestore }: {
   const chains = readAdventure(save).chains;
 
   return (
-    <details className="group adventure-chains-surface">
-      <summary className="quest-board-header pixel-parchment">
+    <details className="group workspace-summary-card adventure-chains-surface">
+      <summary className="quest-board-header">
         <QuestCardHeading title={de ? 'Abenteuerketten' : 'Adventure Chains'}
           description={de ? 'Projekte und ihre nächsten Etappen' : 'Projects and their next steps'}
           count={`${chains.filter(chain => chain.next === chain.steps.length).length}/${chains.length}`} icon={<QuestCardIcon chain />} />
       </summary>
-      <div className="space-y-2 border-t border-[#bb91e4]/20 px-4 py-3">
-        {chains.length === 0 && <p className="text-xs text-[#c5afd9]">{de ? 'Erstelle deine erste Kette über „Neues To-Do“.' : 'Create your first chain from “New To-Do”.'}</p>}
+      <div className="space-y-2 border-t border-white/10 px-4 py-3">
+        {chains.length === 0 && <p className="text-xs text-[#aaa9af]">{de ? 'Erstelle deine erste Kette über „Neues To-Do“.' : 'Create your first chain from “New To-Do”.'}</p>}
         {chains.map((chain) => (
-          <div key={chain.id} className="rounded-xl border border-[#7956a0]/50 bg-[#1a1223] p-3">
+          <div key={chain.id} className="rounded-xl border border-white/10 bg-[#151517] p-3">
             <div className="flex justify-between gap-2">
               <h3 className="break-words text-sm font-bold text-white">{chain.title}</h3>
               <span className="shrink-0 text-xs text-[#eab949]">{chain.next}/{chain.steps.length}</span>

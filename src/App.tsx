@@ -6,7 +6,7 @@ import { useInteractionSound } from './components/useInteractionSound';
 import { expeditionProgress } from './world/expedition';
 import { prepareWorldEntry } from './world/entry';
 import { acceptAtlasContract, discoverAtlasPlace, reportAtlasContract } from './world/progress';
-import { QuestCardHeading, QuestCardIcon, WorkGlyph, WorkspaceRankIcon } from './components/PixelWorkspace';
+import { QuestCardIcon, WorkGlyph, WorkspaceRankIcon } from './components/PixelWorkspace';
 import { CampView } from './components/CampView';
 import { merlinRevealDuration, MerlinDialogue } from './components/MerlinDialogue';
 import { addTodo, importCampQuests } from './engine/camp';
@@ -14,15 +14,12 @@ import { AdventureChains } from './components/AdventureViews';
 import { CAMP_QUESTS, campProgress, completedChapters, writeAdventure } from './engine/adventure';
 import { useEffect, useRef, useState } from 'react';
 import {
-  BookOpen,
-  Calendar,
   CalendarCheck2,
   Check,
   ChevronDown,
   ChevronRight,
   Clock,
   Minus,
-  Pencil,
   Pin,
   PinOff,
   RotateCcw,
@@ -885,15 +882,43 @@ export default function App() {
                   }) : <p>{lang==='de'?'Für diesen Tag sind keine Habits geplant.':'No habits scheduled for this date.'}</p>}
                 </div>
               ) : <>
-              {/* Collapsible Tactile RPG Notice Board */}
-              <div className="workspace-board" data-open={dailyBoardOpen}>
-                <button type="button" aria-expanded={dailyBoardOpen} onClick={() => setDailyBoardOpen(value => !value)}
-                  className="quest-board-header pixel-parchment">
-                  <QuestCardHeading title={t.dailyBoardTitle} description={t.dailyBoardSubtitle}
-                    count={`${dailyBoard.quests.length}/3`} icon={<QuestCardIcon />} />
+              <div className="workspace-board workspace-summary-card">
+                <button type="button" aria-expanded={dailyBoardOpen} aria-controls="daily-quest-details"
+                  onClick={() => setDailyBoardOpen(value => !value)} className="quest-board-header workspace-board-title">
+                  <QuestCardIcon />
+                  <span className="quest-board-copy"><strong>{lang === 'de' ? 'Quest-Tafel' : 'Quest Board'}</strong></span>
+                  <ChevronRight className="quest-card-chevron" aria-hidden="true" />
                 </button>
+                <div className="workspace-summary-rows">
+                  <div className="workspace-summary-row">
+                    <span>{lang === 'de' ? 'Tagesquests' : 'Daily Quests'}</span>
+                    <span className="workspace-summary-count">
+                      <span className="workspace-quest-pips" aria-hidden="true">
+                        {[0, 1, 2].map(index => <i key={index} data-filled={index < dailyBoard.quests.length} />)}
+                      </span>
+                      {dailyBoard.quests.length}/3
+                    </span>
+                  </div>
+                  <details className="workspace-weekly">
+                    <summary className="workspace-summary-row">
+                      <span>{lang === 'de' ? 'Wochenfokus' : 'Weekly Focus'}</span>
+                      <span className="workspace-summary-count">
+                        {save.weeklyReview.nextWeekGoals.length} {lang === 'de' ? 'Ziele' : save.weeklyReview.nextWeekGoals.length === 1 ? 'goal' : 'goals'}
+                        <ChevronRight className="quest-card-chevron" aria-hidden="true" />
+                      </span>
+                    </summary>
+                    <div className="workspace-weekly-content">
+                      {save.weeklyReview.nextWeekGoals.length > 0 && (
+                        <ul>{save.weeklyReview.nextWeekGoals.map((goal, index) => <li key={index}>{goal}</li>)}</ul>
+                      )}
+                      <button type="button" onClick={() => { setTab('realm'); setRealmSection('Weekly Review'); }}>
+                        {lang === 'de' ? 'Wochenrückblick' : 'Weekly Review'}
+                      </button>
+                    </div>
+                  </details>
+                </div>
 
-                <div
+                <div id="daily-quest-details" inert={!dailyBoardOpen}
                   className={`quest-board-expand grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
                     dailyBoardOpen ? 'grid-rows-[1fr] opacity-100' : 'pointer-events-none grid-rows-[0fr] opacity-0'
                   }`}
@@ -1034,53 +1059,6 @@ export default function App() {
                   </div>
                 </div>
               </div>
-
-              {/* Weekly Focus Goals Card */}
-              {save.weeklyReview?.nextWeekGoals?.length > 0 && (
-                <div className="weekly-focus-list rounded-2xl border border-white/[0.07] bg-[#18181b] p-4 sm:p-5">
-                  <div className="mb-3 flex items-center justify-between gap-3">
-                    <h3 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-[#f5f5f7] sm:text-base">
-                      {t.weeklyFocusGoals}
-                    </h3>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setTab('realm');
-                        setRealmSection('Weekly Review');
-                      }}
-                      className="min-h-[32px] shrink-0 rounded-full border border-white/[0.08] bg-[#202024] px-3.5 py-1 text-xs font-semibold text-[#f5f5f7] transition-colors hover:bg-[#2a2a30]"
-                    >
-                      {isSunday() ? (lang === 'de' ? 'Bearbeiten' : 'Edit') : t.view}
-                    </button>
-                  </div>
-
-                  <div className="space-y-2">
-                    {save.weeklyReview.nextWeekGoals.map((g, i) => {
-                      const GoalIcon =
-                        /kalender|calendar|termin|plan|woche|donnerstag|montag|freitag|schedule/i.test(g)
-                          ? Calendar
-                          : /lern|mathe|buch|lesen|study|read|learn|üben/i.test(g)
-                            ? BookOpen
-                            : /journal|schreib|tagebuch|write|notiz/i.test(g)
-                              ? Pencil
-                              : [Calendar, BookOpen, Pencil][i % 3];
-                      return (
-                        <div
-                          key={`${g}-${i}`}
-                          className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-[#111114] px-3.5 py-3"
-                        >
-                          <div className="flex min-w-0 items-center gap-3">
-                            <GoalIcon className="h-4 w-4 shrink-0 text-[#9b98a1]" strokeWidth={1.8} />
-                            <p className="min-w-0 text-[13px] leading-snug font-medium text-[#f5f5f7]">
-                              {g}
-                            </p>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
 
               {/* Sunday Weekly Review Prompt */}
               {needsSundayReview && (
