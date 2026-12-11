@@ -1996,6 +1996,26 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   text-align: end;
   text-overflow: ellipsis;
 }
+.task-form .task-option-row > span:nth-child(2) { text-align: end; }
+.task-form .task-option-row:has(> select:not([multiple])) { position: relative; }
+.task-form .task-option-row > select:not([multiple]) {
+  appearance: none;
+  padding-inline-end: 1.15rem;
+  text-align-last: end;
+}
+.task-form .task-option-row:has(> select:not([multiple]))::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: .2rem;
+  top: 50%;
+  width: .43rem;
+  height: .43rem;
+  border: solid #bab1c1;
+  border-width: 1.5px 1.5px 0 0;
+  transform: translateY(-50%) rotate(45deg);
+  pointer-events: none;
+}
+.task-form .task-option-row:has(> select:disabled)::after { opacity: .45; }
 .task-form select option { background: #211b27; color: #eee8f5; }
 .task-form .task-form-description,.task-step-field input { width: 100%; background: transparent; padding: 0 .25rem; }
 .task-form .task-form-description { color: #ddd4e4; }
