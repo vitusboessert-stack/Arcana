@@ -57,7 +57,6 @@ import {
   buyItem,
   buyPetTreats,
   buyQuestItemWithDetail,
-  calcStats,
   cancelFocusSession,
   claimDailyBoardBonus,
   claimDailyChallenge,
@@ -89,8 +88,6 @@ import {
   joinWeeklyChallenge,
   loadSave,
   markCutsceneSeen,
-  maxHp,
-  maxMp,
   migrateV1,
   persistSave,
   recordSlip,
@@ -124,13 +121,11 @@ import { getDomainLabel, getT, getTimeOfDayLabel } from './i18n/translations';
 import { FocusDungeonView, type FocusClaimResult } from './components/FocusDungeonView';
 import { Modals, type ActiveModal } from './components/Modals';
 import { OnboardingFlow } from './components/OnboardingFlow';
-import { HeroAvatar } from './components/PixelSprite';
 import { OfflineIndicator, PWAInstallButton } from './components/PwaControls';
 import { AmbientPlayerCard, RealmViews } from './components/RealmViews';
 import {
   DomainBadgeIcon,
   FormattedRewardText,
-  RewardIcon,
   RewardList,
   RewardValue,
 } from './components/RewardIcons';
@@ -514,10 +509,10 @@ export default function App() {
         bossHpAfter: d.bossHp,
         bossName: getCurrentBossDef(d).name,
       });
-      return { res, speech, event: awardCompletionEvent(d, `habit:${habitId}`) };
+      return { res, speech, streak: h?.streak, event: awardCompletionEvent(d, `habit:${habitId}`) };
     });
     if (out) {
-      const { res, speech, event } = out;
+      const { res, speech, streak, event } = out;
       setMerlinSpeech(speech);
       playSfx(res.leveledUp ? 'level' : 'quest', save.soundEnabled);
       const extras = [
@@ -537,7 +532,7 @@ export default function App() {
         .filter(Boolean)
         .join(' · ');
       showCompletion({
-        key: `habit:${habitId}`, title: habit?.title ?? '', xp: res.xp, gold: res.gold, event,
+        key: `habit:${habitId}`, title: habit?.title ?? '', xp: res.xp, gold: res.gold, event, streak, domainReward: res.domainReward,
         details: [res.leveledUp && 'Level Up!', extras, mode === 'minimal' && (lang === 'de' ? 'Minimalziel' : 'Minimum goal')].filter(Boolean).join(' · '),
       }, snapshot);
     }
@@ -569,13 +564,11 @@ export default function App() {
         .join(' · ');
       showCompletion({
         key: `todo:${todoId}`, title: save.todos.find(({ id }) => id === todoId)?.title ?? '',
-        xp: res.xp, gold: res.gold, event, details: [res.leveledUp && 'Level Up!', extras].filter(Boolean).join(' · '),
+        xp: res.xp, gold: res.gold, event, domainReward: res.domainReward, details: [res.leveledUp && 'Level Up!', extras].filter(Boolean).join(' · '),
       }, snapshot);
     }
   };
 
-  const activePet = save.pets.find((p) => p.id === save.activePetId) || null;
-  const heroStats = calcStats(save);
   const rankProg = getRankProgress(save);
   const rankName = lang === 'de' ? rankProg.rank.nameDe : rankProg.rank.nameEn;
   const dueHabits = save.habits.filter((h) => isHabitDue(h));
@@ -727,7 +720,7 @@ export default function App() {
 
       <div
         className={`mx-auto max-w-4xl space-y-7 px-4 sm:px-6 lg:pt-8 ${
-          tab === 'realm'
+          tab === 'realm' && realmSection
             ? 'pt-[calc(env(safe-area-inset-top)+1.25rem)]'
             : 'pt-[max(1.25rem,env(safe-area-inset-top))]'
         }`}
@@ -744,79 +737,6 @@ export default function App() {
               </button>
             </div>
           </header>
-        )}
-
-        {/* Top Profile & HP / EXP / MP Header */}
-        {tab === 'focus' && (
-          <section className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-4 shadow-sm">
-            <div className="flex items-center gap-4">
-              <button
-                type="button"
-                onClick={() => setModal({ type: 'avatar-edit' })}
-                title="Customize Hero Appearance"
-                className="shrink-0 overflow-hidden rounded-2xl border border-white/[0.1] bg-[#111114]"
-              >
-                <HeroAvatar
-                  avatar={save.avatar}
-                  className={save.className}
-                  equipped={save.equipped}
-                  costume={save.costume}
-                  costumeMode={save.costumeMode}
-                  activeCosmetics={save.activeCosmetics}
-                  activePet={activePet}
-                  classNameWrapper="h-28 w-[84px] sm:h-32 sm:w-24"
-                />
-              </button>
-
-              <div className="min-w-0 flex-1 space-y-2.5">
-                <StatGauge
-                  icon={<HpCrystalIcon />}
-                  label="HP"
-                  value={save.hp}
-                  max={maxHp(save.level)}
-                  valueColor="text-[#ff6961]"
-                  barClass="bg-gradient-to-r from-[#ff453a] to-[#ff6961]"
-                />
-                <StatGauge
-                  icon={<ExpStarIcon />}
-                  label="EXP"
-                  value={save.xp}
-                  max={xpNeeded(save.level)}
-                  valueColor="text-[#f0c05e]"
-                  barClass="bg-gradient-to-r from-[#d49b2a] to-[#f5c249]"
-                />
-                <StatGauge
-                  icon={<MpDiamondIcon />}
-                  label="MP"
-                  value={save.level < 10 ? 0 : save.mp}
-                  max={maxMp(save.level)}
-                  subtitle={save.level < 10 ? t.unlocksLv10 : undefined}
-                  valueColor="text-[#64d2ff]"
-                  barClass="bg-gradient-to-r from-[#0a84ff] to-[#64d2ff]"
-                />
-              </div>
-            </div>
-
-            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3 text-xs">
-              <div className="flex items-center gap-2.5">
-                <span className="rounded-full border border-white/[0.08] bg-[#202024] px-2.5 py-0.5 font-semibold tracking-wide text-[#f5f5f7]">
-                  LVL {save.level}
-                </span>
-                <span className="font-semibold text-[#f5f5f7]">{save.name}</span>
-                <span className="text-[#8e8e93]">· {save.className}</span>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <span className="font-mono-num hidden text-[#8e8e93] sm:inline">
-                  STR {heroStats.str} · DEF {heroStats.def} · INT {heroStats.int} · AGI {heroStats.agi}
-                </span>
-                <span className="font-mono-num inline-flex items-center gap-1 rounded-full border border-[#eab949]/25 bg-[#202024] px-3 py-0.5 font-semibold text-[#eab949]">
-                  <RewardIcon kind="gold" className="h-3.5 w-3.5" />
-                  <span>{save.gold}</span>
-                </span>
-              </div>
-            </div>
-          </section>
         )}
 
         {/* Active Tab Workspace */}
@@ -1370,7 +1290,7 @@ export default function App() {
           )}
 
           {tab === 'todos' && (
-            <section className="space-y-5">
+            <section className="space-y-6">
               <TodoWorkspace save={save} onAdd={handleQuickAdd}
                 onEdit={(todo) => setModal({type:'todo-edit',todo})} onComplete={completeTodoWithUndo}
                 onPin={(id) => {
@@ -2097,99 +2017,6 @@ function LevelUpBurst({ level, color, lang }: { level: number; color: string; la
           } as React.CSSProperties}
         />
       ))}
-    </div>
-  );
-}
-
-function HpCrystalIcon() {
-  return (
-    <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="arcana-hp" x1="4" y1="4" x2="20" y2="21" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#ff8b7b" />
-          <stop offset="55%" stopColor="#eb4d63" />
-          <stop offset="100%" stopColor="#a8263f" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M12 20.6L4.2 12.8C2.4 10.9 2.4 7.7 4.4 5.8C6.3 4 9.3 4.1 11.1 6L12 7L12.9 6C14.7 4.1 17.7 4 19.6 5.8C21.6 7.7 21.6 10.9 19.8 12.8L12 20.6Z"
-        fill="url(#arcana-hp)"
-      />
-      <path d="M12 7L12 18.8L5.3 12C4.2 10.8 4.2 8.8 5.4 7.6C6.6 6.4 8.5 6.4 9.8 7.6L12 7Z" fill="white" fillOpacity="0.18" />
-    </svg>
-  );
-}
-
-function ExpStarIcon() {
-  return (
-    <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="arcana-exp" x1="4" y1="3" x2="20" y2="21" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#ffe587" />
-          <stop offset="55%" stopColor="#f0b23a" />
-          <stop offset="100%" stopColor="#b87314" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M12 2.5L14.8 9.2L21.5 12L14.8 14.8L12 21.5L9.2 14.8L2.5 12L9.2 9.2L12 2.5Z"
-        fill="url(#arcana-exp)"
-      />
-      <path d="M12 2.5L12 12L2.5 12L9.2 9.2L12 2.5Z" fill="white" fillOpacity="0.22" />
-    </svg>
-  );
-}
-
-function MpDiamondIcon() {
-  return (
-    <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="arcana-mp" x1="5" y1="3" x2="19" y2="21" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#8ce0ff" />
-          <stop offset="55%" stopColor="#4c8be0" />
-          <stop offset="100%" stopColor="#264b8c" />
-        </linearGradient>
-      </defs>
-      <path d="M12 2.4L19.2 12L12 21.6L4.8 12L12 2.4Z" fill="url(#arcana-mp)" />
-      <path d="M12 2.4L12 21.6L4.8 12L12 2.4Z" fill="white" fillOpacity="0.2" />
-    </svg>
-  );
-}
-
-function StatGauge({
-  icon,
-  label,
-  value,
-  max,
-  barClass,
-  valueColor,
-  subtitle,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: number;
-  max: number;
-  barClass: string;
-  valueColor: string;
-  subtitle?: string;
-}) {
-  const pct = Math.max(0, Math.min(100, (100 * value) / Math.max(1, max)));
-  return (
-    <div className="flex items-center gap-2.5">
-      <div className="grid h-5 w-5 shrink-0 place-items-center">{icon}</div>
-      <div className="min-w-0 flex-1">
-        <div className="h-2 w-full overflow-hidden rounded-full bg-[#111114]">
-          <div
-            className={`h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none ${barClass}`}
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-        <div className="mt-1 flex items-center justify-between text-[11px] leading-none">
-          <span className={`font-semibold ${valueColor}`}>{label}</span>
-          <span className={`font-mono-num font-semibold ${subtitle ? 'text-[#636369]' : valueColor}`}>
-            {subtitle ? subtitle : `${value} / ${max}`}
-          </span>
-        </div>
-      </div>
     </div>
   );
 }

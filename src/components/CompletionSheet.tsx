@@ -1,5 +1,8 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
-import { Check, Coins, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, Coins, Flame, Sparkles, Undo2, X } from 'lucide-react';
+import { getDomainLabel } from '../i18n/translations';
+import type { LifeDomain } from '../types/arcana';
+import { DomainBadgeIcon } from './RewardIcons';
 import type { CompletionEvent } from '../engine/completionEvents';
 
 export type CompletedTask = {
@@ -9,6 +12,8 @@ export type CompletedTask = {
   gold: number;
   details: string;
   event: CompletionEvent | null;
+  streak?: number;
+  domainReward?: { domain: LifeDomain; xp: number };
 };
 
 export function CompletionSheet({ task, lang, undoLabel, progress, onUndo, onClose }: {
@@ -22,6 +27,7 @@ export function CompletionSheet({ task, lang, undoLabel, progress, onUndo, onClo
   const ref = useRef<HTMLDialogElement>(null);
   const continueButton = useRef<HTMLButtonElement>(null);
   const de = lang === 'de';
+  const domainLabel = task.domainReward ? getDomainLabel(task.domainReward.domain, lang) : '';
 
   useEffect(() => {
     const dialog = ref.current;
@@ -35,16 +41,28 @@ export function CompletionSheet({ task, lang, undoLabel, progress, onUndo, onClo
       onCancel={(event) => { event.preventDefault(); onClose(); }}
       onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <div className="completion-sheet-content">
-        <div className="completion-handle" aria-hidden="true" />
-        <div className="completion-emblem" aria-hidden="true"><Check size={26} strokeWidth={2.5} /></div>
-        <h2 id="completion-title">{task.key.startsWith('habit:')
-          ? (de ? 'Gewohnheit erledigt' : 'Habit completed')
-          : (de ? 'Aufgabe erledigt' : 'To-do completed')}</h2>
-        <p className="completion-task-name">{task.title}</p>
-        <div className="completion-rewards">
-          <span><Sparkles size={16} aria-hidden="true" /> +{task.xp} XP</span>
-          <span><Coins size={16} aria-hidden="true" /> +{task.gold} Gold</span>
+        <div className="completion-toolbar">
+          <button type="button" onClick={onUndo}><Undo2 size={16} aria-hidden="true" />{undoLabel}</button>
+          <div className="completion-emblem" aria-hidden="true"><Check size={33} strokeWidth={2.25} /></div>
+          <button type="button" onClick={onClose} aria-label={de ? 'Schließen' : 'Close'}><X size={19} aria-hidden="true" /></button>
         </div>
+        <p className="completion-divider">{task.key.startsWith('habit:')
+          ? (de ? 'Gewohnheit erledigt' : 'Habit completed')
+          : (de ? 'Aufgabe erledigt' : 'To-do completed')}</p>
+        <h2 id="completion-title" className="completion-task-name">{task.title}</h2>
+        {!!task.streak && <p className="completion-streak">
+          <Flame size={16} aria-hidden="true" />
+          {de ? `${task.streak} ${task.streak === 1 ? 'Tag' : 'Tage'} in Folge` : `${task.streak} day streak`}
+        </p>}
+        <p className="completion-divider">{de ? 'Belohnungen' : 'Rewards'}</p>
+        <dl className="completion-rewards">
+          <div><dt><Sparkles size={18} aria-hidden="true" />{de ? 'Erfahrung' : 'Experience'}</dt><dd>+{task.xp} XP</dd></div>
+          <div><dt><Coins size={18} aria-hidden="true" />Gold</dt><dd>+{task.gold} Gold</dd></div>
+          {task.domainReward && <div>
+            <dt><span aria-hidden="true"><DomainBadgeIcon domain={task.domainReward.domain} label={domainLabel} /></span>{domainLabel}</dt>
+            <dd>+{task.domainReward.xp} XP</dd>
+          </div>}
+        </dl>
         <div className="completion-meter" role="meter" aria-label="XP"
           aria-valuemin={0} aria-valuemax={progress.max} aria-valuenow={Math.min(progress.after, progress.max)}>
           <div className="completion-xp-fill" style={{
@@ -60,10 +78,9 @@ export function CompletionSheet({ task, lang, undoLabel, progress, onUndo, onClo
             <p>{task.event.description[lang]} · +{task.event.gold} Gold</p>
           </div>
         </div>}
-        <div className="completion-actions">
-          <button type="button" onClick={onUndo}>{undoLabel}</button>
-          <button type="button" ref={continueButton} onClick={onClose}>{de ? 'Weiter' : 'Continue'}</button>
-        </div>
+        <button type="button" ref={continueButton} className="completion-continue" onClick={onClose}>
+          {de ? 'Weiter' : 'Continue'} <ArrowRight size={19} aria-hidden="true" />
+        </button>
       </div>
     </dialog>
   );

@@ -1882,6 +1882,7 @@ export function completeHabit(
   gold: number;
   specialStrike: boolean;
   domainLeveled: boolean;
+  domainReward?: { domain: LifeDomain; xp: number };
   affinityHit: boolean;
   routineCombo: 'morning' | 'day' | 'evening' | null;
   mechanicImpact: 'weakness' | 'resisted' | 'normal';
@@ -1963,7 +1964,8 @@ export function completeHabit(
   ensureDailyRecord(s, d).completedTasks += 1;
 
   strikeWeeklyBoss(s, dmgGain, isSpecial || mechRes.impact === 'weakness', h.title);
-  const domainLeveled = grantDomainXp(s, domain, priority === 'A' ? 15 : priority === 'B' ? 10 : 7);
+  const domainXp = priority === 'A' ? 15 : priority === 'B' ? 10 : 7;
+  const domainLeveled = grantDomainXp(s, domain, domainXp);
 
   if (s.guild.name) s.guild.xp += 3;
   const leveledUp = earnRewards(
@@ -1985,6 +1987,7 @@ export function completeHabit(
     gold: goldGain,
     specialStrike: isSpecial,
     domainLeveled,
+    domainReward: { domain, xp: domainXp },
     affinityHit,
     routineCombo,
     mechanicImpact: mechRes.impact,
@@ -2288,6 +2291,7 @@ export function completeTodo(
   gold: number;
   specialStrike: boolean;
   domainLeveled: boolean;
+  domainReward?: { domain: LifeDomain; xp: number };
   affinityHit: boolean;
   mechanicImpact: 'weakness' | 'resisted' | 'normal';
 } {
@@ -2358,7 +2362,8 @@ export function completeTodo(
   ensureDailyRecord(s).completedTasks += 1;
 
   strikeWeeklyBoss(s, dmgGain, isSpecial || mechRes.impact === 'weakness', t.title);
-  const domainLeveled = grantDomainXp(s, domain, priority === 'A' ? 18 : priority === 'B' ? 12 : 8);
+  const domainXp = priority === 'A' ? 18 : priority === 'B' ? 12 : 8;
+  const domainLeveled = grantDomainXp(s, domain, domainXp);
 
   if (s.guild.name) s.guild.xp += 5;
   const leveledUp = earnRewards(
@@ -2380,6 +2385,7 @@ export function completeTodo(
     gold: goldGain,
     specialStrike: isSpecial,
     domainLeveled,
+    domainReward: { domain, xp: domainXp },
     affinityHit,
     mechanicImpact: mechRes.impact,
   };

@@ -37,8 +37,11 @@ export function QuestCardIcon({chain=false}: {chain?:boolean}) {
   return chain ? <svg viewBox="0 0 32 32" className="quest-card-icon quest-chain-icon" aria-hidden="true" shapeRendering="crispEdges">
     <path fill="currentColor" fillRule="evenodd" d="M18 3h8v3h3v9h-3v3h-6v-4h5V7h-7v5h-4V6h4zm-6 11v4H7v7h7v-5h4v6h-3v3H6v-3H3v-9h3v-3z"/>
     <path fill="currentColor" d="M18 10h4v4h-3v3h-3v3h-3v2H9v-4h3v-3h3v-3h3z"/>
-  </svg> : <svg viewBox="0 0 24 24" className="quest-card-icon quest-scroll-icon" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M6 4h12a2 2 0 0 1 2 2v12H9a2 2 0 1 0 0 4h12a2 2 0 0 0 0-4h-1M7 20V6a2 2 0 1 0-2 2h2m4 0h5m-5 4h5"/>
+  </svg> : <svg viewBox="0 0 24 24" className="quest-card-icon quest-scroll-icon" aria-hidden="true" shapeRendering="crispEdges">
+    <path fill="#423323" d="M3 3h16v2h2v13h2v4h-2v1H7v-2H5V9H2V7H1V5h2z"/>
+    <path fill="#bc965f" d="M3 4h15v2h2v12H9v2H7V7H5v1H3V7H2V5h1zM10 19h11v1h1v1h-2v1H9v-1h1z"/>
+    <path fill="#e2c795" d="M7 5h10v2h2v10H9v2H8V7H7zm4 14h10v1H11z"/>
+    <path fill="#94734b" d="M10 8h7v2h-7zm0 4h5v2h-5z"/>
   </svg>;
 }
 

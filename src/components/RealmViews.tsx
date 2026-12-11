@@ -287,8 +287,15 @@ export function RealmViews(props: RealmViewsProps) {
 
     return (
       <div key="realm-home" className="section-enter space-y-4">
-        {/* Compact Top Realm Bar */}
-        <div className="flex items-center justify-between gap-3 px-1 pb-1">
+        <header className="task-workspace-header">
+          <h1>{t.realmTitle}</h1>
+          <div className="task-header-actions">
+            <button type="button" onClick={() => props.onOpenSection('Settings')} aria-label={t.settings}>
+              <Settings size={17} />
+            </button>
+          </div>
+        </header>
+        <div className="flex items-center justify-between gap-3 pb-1">
           <button
             type="button"
             onClick={() => props.onOpenSection('Profile')}
@@ -311,17 +318,7 @@ export function RealmViews(props: RealmViewsProps) {
             </div>
           </button>
 
-          <div className="flex items-center gap-2">
-            <PWAInstallButton lang={lang} variant="compact" />
-            <button
-              type="button"
-              onClick={() => props.onOpenSection('Settings')}
-              aria-label={t.settings}
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/[0.07] bg-[#18181b] text-[#8e8e93] transition-colors hover:bg-[#242429] hover:text-[#f5f5f7]"
-            >
-              <Settings className="h-4 w-4" strokeWidth={1.75} />
-            </button>
-          </div>
+          <PWAInstallButton lang={lang} variant="compact" />
         </div>
 
         {renderGroup(growthGroup)}

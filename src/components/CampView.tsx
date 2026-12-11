@@ -29,7 +29,6 @@ const SCENES = {
   'map-10': 'camp-frostfang',
 } as const;
 
-const PANEL = 'rounded-2xl border border-white/10 bg-[#18171e] p-4';
 const PRIMARY = 'min-h-10 rounded-full bg-[#f5f5f7] px-4 py-2 text-sm font-bold text-[#15131a] disabled:opacity-40';
 const SECONDARY = 'min-h-10 rounded-full border border-white/12 bg-[#24212c] px-3 py-2 text-xs font-semibold text-[#eae3f5]';
 const FIELD = 'w-full min-w-0 rounded-xl border border-white/12 bg-[#121118] p-2.5 text-sm text-[#f3eef8]';
@@ -155,6 +154,8 @@ function CampDay({ save, date, hour, sunday, onSeen, onDraft, onImport, onMerlin
   const availableIds = new Set(available.map(({ id }) => id));
   const tasksTotal = habits.length + todosPlanned;
   const tasksDone = checkedHabits + todosDone;
+  const segmentCount = Math.max(1, Math.min(24, tasksTotal));
+  const filledSegments = tasksTotal ? tasksDone * segmentCount / tasksTotal : 0;
   const bossHpPercent = Math.min(100, Math.max(0, Math.round(save.bossHp / Math.max(1, getCurrentBossMaxHp(save)) * 100)));
   const journey = [
     [de ? 'Gewohnheiten' : 'Habits', `${checkedHabits}/${habits.length}`],
@@ -287,13 +288,20 @@ function CampDay({ save, date, hour, sunday, onSeen, onDraft, onImport, onMerlin
       )}
       {feedback && <p role="status" className="text-sm text-[#e5ca9f]">{feedback}</p>}
 
-      <div className={PANEL}>
+      <section className="camp-today" aria-labelledby="camp-today-title">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold text-white">{de ? 'Heute' : 'Today'}</h2>
-          <span className="font-mono-num text-sm font-semibold text-[#e5d8ee]">{tasksDone} / {tasksTotal}</span>
+          <h2 id="camp-today-title">{de ? 'Heute' : 'Today'}</h2>
+          <span className="font-mono-num camp-today-count">{tasksDone} / {tasksTotal}</span>
         </div>
-        <progress aria-label={de ? 'Tagesfortschritt' : 'Daily progress'} className="camp-progress mt-2.5 block h-2 w-full" max={tasksTotal || 1} value={tasksDone} />
-      </div>
+        <div role="progressbar" aria-labelledby="camp-today-title" aria-valuemin={0} aria-valuemax={tasksTotal || 1}
+          aria-valuenow={tasksDone} aria-valuetext={`${tasksDone} / ${tasksTotal}`} className="camp-progress">
+          {Array.from({ length: segmentCount }, (_, index) => (
+            <span key={index} aria-hidden="true">
+              <i style={{ width: `${100 * Math.max(0, Math.min(1, filledSegments - index))}%` }} />
+            </span>
+          ))}
+        </div>
+      </section>
 
       <div className="camp-encounter">
         <button type="button" onClick={() => onOpenRealm('Boss')} className="camp-boss-scroll">
