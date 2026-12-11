@@ -81,13 +81,6 @@
     ],
     "sites": [
       {
-        "x": 1098,
-        "y": 340,
-        "sprite": "observatory",
-        "width": 55,
-        "close": false
-      },
-      {
         "x": 1124,
         "y": 402,
         "sprite": "village",

@@ -1,4 +1,4 @@
-import { campCell, refinedLandmark, refinementSheet } from './artRefinement';
+import { campCell, refinedLandmark, refinementSheet, workshopCell } from './artRefinement';
 import { artCell, artSheet, rebuildFeatures, rebuildLandmark, type RebuildSprite } from './artRebuild';
 import { getPreparedWorldTexture } from './entry';
 import fogBounds from './fogBounds.json';
@@ -222,7 +222,7 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
       const size = site.width*zoom;
       const alpha = site.close ? closeMix : Math.min(1,(zoom-.55)/.2);
       if (alpha && visible(x,y,view,size)) props.push({ asset:site.sprite as Sprite,x,y,size,alpha,
-        cell:site.sprite === 'camp' ? campCell(`camp-${site.x}-${site.y}`) : undefined });
+        cell:site.sprite === 'camp' ? campCell(`camp-${site.x}-${site.y}`) : site.sprite === 'keep' ? workshopCell('settlement-keep')?.index : undefined });
     }
   }
   props.sort((a,b) => a.y-b.y);
@@ -271,8 +271,8 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
       } else {
         const extent = size*(detail?.scale ?? 1);
         const campfire = place.sprite === 'camp';
-        const fx = x + (campfire ? extent*.31 : 0);
-        const fy = y - extent*(campfire ? .10 : place.sprite === 'beacon' ? .58 : .14);
+        const fx = x + (campfire ? extent*.31 : detail?.index === 20 ? extent*.08 : 0);
+        const fy = y - extent*(campfire ? .10 : place.sprite === 'beacon' ? .63 : .14);
         ctx.fillStyle = place.sprite === 'portal' ? '#dcb6e2' : '#ffcc80';
         ctx.fillRect(Math.round(fx),Math.round(fy-t*zoom),Math.max(1,zoom),Math.max(1,zoom));
         if (campfire) {

@@ -16,7 +16,7 @@ export function artCell(id: RebuildSprite) {
 
 const landmarks: Record<string,RebuildSprite> = {
   'oakhaven-village':'village', 'frosthaven-port':'harbor', 'moss-catacombs':'crypt',
-  'valkyrie-bastion':'snowKeep', 'glacier-spire':'snowKeep', 'astral-observatory':'tower',
+  'glacier-spire':'snowKeep', 'astral-observatory':'tower',
   'void-observatory':'tower', 'meridian-observatory':'tower', 'emberglass-foundry':'foundry',
   'brinehook-harbor':'harbor',
 };

@@ -179,3 +179,26 @@ def workshop_sprite(family, variant):
         r((19,38,31,39),fill=METAL[0])
         r((21,38,29,38),fill=METAL[1])
     return art
+
+
+def glacier_castle(source, material):
+    """Reuse the Glacier Spire geometry and swap its cold stone and roof ramps."""
+    if material == 0:
+        return source
+    palettes = [
+        (),
+        ('#26282d','#3c4246','#535a59','#707471','#8d9081','#ada998'),
+        ('#252631','#393b47','#514e5a','#6d6770','#8c8184','#a89b9c'),
+        ('#22242b','#333641','#444853','#565c65','#6e747a','#878b8a'),
+        ('#24232e','#353242','#494456','#62596b','#797182','#9690a1'),
+        ('#252834','#383d4d','#4d5567','#666e7f','#80899c','#a0a9ba'),
+    ]
+    ramp = tuple(tuple(bytes.fromhex(code[1:])) for code in palettes[material])
+    result = source.copy()
+    for y in range(source.height):
+        for x in range(source.width):
+            r,g,b,a = source.getpixel((x,y))
+            if a and not (r > g+11 and r > b+22):
+                value = (3*r+6*g+b)//10
+                result.putpixel((x,y),(*ramp[min(5,value//43)],a))
+    return result

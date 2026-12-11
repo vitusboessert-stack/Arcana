@@ -334,46 +334,19 @@
       7,
       0.94
     ],
-    "obsidian-citadel": [
-      76,
-      "stronghold",
-      1,
-      1.32
-    ],
-    "valkyrie-bastion": [
-      78,
-      "stronghold",
-      3,
-      1.32
-    ],
-    "eclipse-throne": [
-      80,
-      "stronghold",
-      5,
-      1.32
-    ],
-    "eternity-apex": [
-      81,
-      "stronghold",
-      6,
-      1.32
-    ],
-    "sunken-iron-throne": [
-      82,
-      "stronghold",
-      7,
-      1.32
-    ],
-    "meridian-observatory": [
-      83,
-      "stronghold",
-      8,
-      1.32
-    ],
     "river-span": [89, "bridge", 0, 1.0],
     "siren-strait": [85, "reef", 0, 1.42],
     "wyrmbone-atoll": [86, "reef", 1, 1.42],
     "drowned-steps": [87, "reef", 2, 1.42],
-    "pearl-trench": [88, "reef", 3, 1.42]
+    "pearl-trench": [88, "reef", 3, 1.42],
+    "valkyrie-bastion": [90, "castle", 0, 1.35],
+    "sunspire-keep": [91, "castle", 1, 1.35],
+    "starforge-crucible": [92, "castle", 2, 1.35],
+    "obsidian-citadel": [93, "castle", 3, 1.35],
+    "eclipse-throne": [94, "castle", 4, 1.35],
+    "eternity-apex": [95, "castle", 5, 1.35],
+    "sunken-iron-throne": [96, "castle", 3, 1.35],
+    "meridian-observatory": [97, "castle", 5, 1.35],
+    "settlement-keep": [98, "castle", 2, 1.35]
   }
 }

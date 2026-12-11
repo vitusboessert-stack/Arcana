@@ -2190,7 +2190,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     difficulty: 'Mythic',
     guardianName: 'Timeless Brass Warden',
     guardianNameDe: 'Zeitloser Messingwächter',
-    desc: 'A ruined chronomancer’s archive with a stalled brass clock over its sealed door.',
+    desc: 'A stepped vault cut into the rock. Bronze tablets mark the entrance to the sealed records.',
     lore: 'The archivists once recorded hours that never happened. One clock still marks their absence.',
     reqLevel: 22,
     reqChecks: 210,

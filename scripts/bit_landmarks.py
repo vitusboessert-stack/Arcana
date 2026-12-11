@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 from PIL import Image, ImageColor, ImageDraw
-from workshop_sprites import workshop_sprite
+from workshop_sprites import glacier_castle, workshop_sprite
 
 INK = '#24232d'
 SLATE = '#4d535f'
@@ -71,15 +71,24 @@ def scene(name):
         r((24,33,27,37),fill=WOOD)
         r((20,37,32,38),fill='#756658')
     elif name=='beacon':
-        masonry(10,30,28,8)
-        masonry(18,15,12,22,EDGE)
-        r((20,18,23,34),fill='#b0a594')
-        r((25,29,27,36),fill=INK)
-        p([(16,15),(16,9),(22,6),(28,6),(33,9),(33,15)],fill=INK)
-        r((19,10,30,13),fill=GOLD)
-        r((23,9,25,13),fill='#eee1b2')
-        l((15,15,34,15),fill=EDGE,width=2)
-        l((10,32,15,31),fill='#8b999f')
+        # Storm lantern on a stepped sea stack, with a low keeper's house.
+        p([(3,34),(8,27),(17,26),(24,30),(38,27),(44,35),(39,40),(12,41)],fill='#323d4d')
+        p([(4,35),(11,32),(20,34),(27,31),(42,34),(38,37),(12,39)],fill='#547385')
+        p([(12,34),(16,28),(29,25),(35,30),(34,37),(21,40)],fill=INK)
+        p([(14,34),(18,29),(30,28),(33,33),(28,36),(17,37)],fill='#65737a')
+        masonry(22,12,11,22,'#98a3a1')
+        r((24,16,27,32),fill='#a59d89')
+        r((25,22,29,25),fill='#544950')
+        p([(19,13),(20,8),(25,4),(30,4),(36,9),(36,13)],fill=INK)
+        p([(22,9),(26,5),(30,6),(34,9)],fill='#625160')
+        r((23,10,32,14),fill='#d3a773')
+        r((26,10,29,14),fill='#f4ddac')
+        r((21,15,34,16),fill='#676975')
+        r((8,28,18,34),fill='#867462')
+        p([(6,28),(12,23),(17,24),(20,28)],fill='#4e4b59')
+        r((11,30,13,32),fill='#cbb27f')
+        l((5,36,9,36),fill='#9db9bc')
+        l((36,36,41,36),fill='#9db9bc')
     elif name=='ferryman':
         p([(6,34),(11,26),(36,26),(42,33),(38,39),(10,40)],fill='#354651')
         p([(7,31),(11,28),(36,28),(39,31),(35,34),(9,35)],fill='#584c46')
@@ -111,24 +120,28 @@ def scene(name):
         r((23,29,26,35),fill=INK)
         l((13,37,32,37),fill=EDGE)
     elif name=='archive':
-        # Long records hall, a copper gable, and recessed shelves behind the entrance.
-        masonry(5,25,38,12)
-        masonry(11,17,28,18)
-        p([(7,20),(11,12),(18,12),(23,8),(29,8),(39,12),(44,19),(37,23),(14,23)],fill=INK)
-        p([(10,18),(14,14),(20,14),(24,10),(28,10),(37,14),(40,18),(36,20),(15,21)],fill='#577578')
-        p([(23,12),(28,11),(37,14),(40,18),(35,18),(28,16)],fill='#394e59')
-        l((11,18,15,15,20,15,24,11),fill='#8da092',width=2)
-        for x in (11,31):
-            r((x,25,x+6,30),fill=INK)
-            r((x+1,26,x+5,28),fill='#bc9d67')
-            r((x+3,26,x+3,29),fill=WOOD)
-        p([(19,35),(19,27),(22,24),(27,24),(30,28),(30,36)],fill=INK)
-        r((22,28,27,34),fill=WOOD)
-        r((23,28,23,33),fill=GOLD)
-        r((26,28,27,29),fill='#8a7961')
-        r((16,36,32,37),fill=FACE)
-        r((13,38,35,39),fill=SLATE)
-        r((23,20,27,21),fill=GOLD)
+        # A stepped excavation exposes a sealed records vault and bronze tablets.
+        p([(3,39),(6,30),(10,22),(13,22),(13,17),(17,17),(18,12),(30,12),
+           (32,15),(36,16),(36,22),(40,23),(45,39),(34,42),(11,42)],fill='#302b39')
+        p([(6,36),(11,26),(17,25),(20,18),(28,17),(34,20),(37,27),(41,36),
+           (32,40),(11,40)],fill='#6b6370')
+        p([(7,34),(11,27),(17,25),(17,32),(12,36)],fill='#979194')
+        p([(34,23),(38,27),(41,35),(35,35),(32,30)],fill='#514a5c')
+        r((15,21,34,23),fill='#a69889')
+        r((17,18,32,20),fill='#827478')
+        r((19,15,30,17),fill='#ac9d8b')
+        p([(17,36),(17,26),(21,22),(29,22),(33,26),(33,36)],fill=INK)
+        p([(20,35),(20,27),(23,24),(27,24),(30,27),(30,35)],fill='#80644a')
+        r((23,26,27,33),fill='#ae8457')
+        l((24,27,24,32),fill='#d5b17b')
+        r((25,29,27,29),fill='#5b4946')
+        r((10,26,14,32),fill='#aa8160')
+        r((11,27,13,29),fill='#d9b685')
+        r((34,26,37,29),fill='#a98658')
+        for x,y,w in ((18,35,15),(15,37,21),(11,39,28)):
+            r((x,y,x+w,y+1),fill='#a89a90')
+            l((x,y+1,x+w,y+1),fill='#605564')
+        r((37,35,40,36),fill='#aa8160')
     elif name=='arch':
         p([(8,36),(14,32),(33,32),(39,36),(34,39),(10,39)],fill='#655f67')
         p([(12,35),(12,25),(16,17),(22,13),(24,18),(20,21),(17,27),(17,35)],fill=INK)
@@ -229,7 +242,12 @@ def write_bit_cells(atlas):
     names=('scroll','coal','ledger','astrolabe','beacon','ferryman','cinder','apex','archive','arch','obsidian','eclipse')
     art=[(index,scene(name)) for index,name in zip(range(16,28),names)]
     art.extend((index,camp(style,color,kit,index)) for index,style,color,kit in data['camps'].values())
-    art.extend((index,workshop_sprite(family,variant)) for index,family,variant,_ in data['workshop'].values())
+    art.extend((index,workshop_sprite(family,variant)) for index,family,variant,_ in data['workshop'].values() if family != 'castle')
+    source=Image.open(manifest.parents[1]/'assets/world/rebuild/overworld.webp').convert('RGBA')
+    glacier=source.crop((96,96,192,192))
+    for index,family,variant,_ in data['workshop'].values():
+        if family == 'castle':
+            art.append((index,glacier_castle(glacier,variant)))
     art.extend([(8,workshop_sprite('scroll',0)), (11,workshop_sprite('chest',0))])
     for index,sprite in art:
         board.paste(sprite.resize((96,96),Image.Resampling.NEAREST),(index%4*96,index//4*96))
@@ -297,6 +315,23 @@ def scenery(name, biome):
             l((x,y,x-1,y-5),fill='#68774d')
             l((x,y,x+2,y-6),fill=base)
             r((x+1,y-7,x+2,y-6),fill='#a3905e')
+    elif name=='crack':
+        trace=((2,16),(7,16),(9,14),(14,14),(16,17),(21,17),(22,15),(26,15))
+        l(trace,fill='#453f4b')
+        l([(x,y+1) for x,y in trace[1:]],fill=base)
+        l((14,14,15,12,19,11,20,9),fill='#453f4b')
+        if biome in (3,6):
+            l((10,14,14,14,16,16),fill='#ab705a' if biome==3 else '#746078')
+    elif name=='roots':
+        l((4,19,12,17,14,13,16,18,24,20),fill='#655145',width=2)
+        r((12,10,17,15),fill='#6f5b48')
+        r((12,10,17,11),fill='#a88e6c')
+        r((7,16,9,17),fill=base)
+        r((22,17,24,18),fill=base)
+    elif name=='drift':
+        p([(3,20),(9,16),(15,15),(20,17),(27,18),(22,21),(10,22)],fill='#93a9be')
+        l((7,19,12,17,16,17,20,19),fill='#dce6e9',width=2)
+        d.point((24,17),fill='#cbdce8')
     elif name=='garden':
         p([(4,17),(11,13),(24,15),(26,20),(19,23),(5,22)],fill='#8b7854')
         for x,y in ((8,17),(13,16),(19,17),(10,20),(16,21),(21,20)):

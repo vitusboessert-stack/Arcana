@@ -386,6 +386,56 @@ if '--sprites-only' not in sys.argv:
                 ground.paste(art,box[:2],ImageChops.multiply(art.getchannel('A'),land.crop(box)))
                 break
 
+    # Populate every district with scattered patches. Use a separate
+    # seeded stream so adding scenery never moves the existing scenery.
+    regional = (
+        ('wood','wood','bush','bush','stones','garden','roots'),
+        ('winter','winter','drift','drift','stones','crack'),
+        ('stones','crystal','crack','totem','ruin','stump'),
+        ('stones','crack','crack','ruin','stump','stones'),
+        ('wood','reed','bush','wood','roots','stones'),
+        ('reed','bush','wood','stones','ruin','reed'),
+        ('crack','ruin','stones','stump','totem','crack'),
+        ('stones','crack','ruin','bush','totem','stones'),
+        ('wood','wood','bush','roots','reed','wood'),
+        ('stones','crystal','drift','crack','totem','ruin'),
+    )
+    detail_rng = Random(51453)
+    reserved = occupied.copy()
+    shrine_cells = set()
+    new_patches = []
+    counts = [[0,0] for _ in regional]
+    for gy in range(32,H-42,31):
+        for gx in range(32,W-42,31):
+            x,y = gx+detail_rng.randrange(23),gy+detail_rng.randrange(23)
+            biome = dp[x//2,y//2]
+            if ((x//15,y//13) in reserved or not ip[x,y] or road_mask.getpixel((x,y))
+                    or any((x-ax)**2+(y-ay)**2 < 27**2 for ax,ay in clearings)
+                    or terrace[y//2,x//2] > .25):
+                continue
+            shrine_sector = (biome,x//170,y//170)
+            shrine = shrine_sector not in shrine_cells and detail_rng.random() < .19
+            if shrine:
+                shrine_cells.add(shrine_sector)
+            elif detail_rng.random() < .17:
+                continue
+            kind = 'shrine' if shrine else detail_rng.choice(regional[biome])
+            if kind == 'reed' and not wet_bank[x,y] and ip[x-6,y] and ip[x+6,y]:
+                kind = 'bush'
+            if kind in ('wood','winter') and (elevation[y//2,x//2] > 53 or
+                    sum((u,v) in reserved for u,v in ((x//15-1,y//13),(x//15+1,y//13),(x//15,y//13+1))) > 1):
+                kind = 'stones'
+            reserved.add((x//15,y//13))
+            counts[biome][int(shrine)] += 1
+            new_patches.append((y,x,kind,biome))
+    material_cache = {(kind,biome):scenery(kind,biome) for kind,biome in {(k,b) for _,_,k,b in new_patches}}
+    for y,x,kind,biome in sorted(new_patches):
+        feature = material_cache[kind,biome]
+        bounds = (x-15,y-21,x+15,y+3)
+        mask = ImageChops.multiply(feature.getchannel('A'),land.crop(bounds))
+        ground.paste(feature,bounds[:2],ImageChops.subtract(mask,road_mask.crop(bounds)))
+    print('Regional terrain patches and rune shrines (maps 1–10):',counts,flush=True)
+
     for y in range(0,H,CHUNK):
         for x in range(0,W,CHUNK):
             ground.crop((x,y,x+CHUNK,y+CHUNK)).save(out/f'land-{x//CHUNK}-{y//CHUNK}.webp', quality=89, method=3)
