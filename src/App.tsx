@@ -1,3 +1,5 @@
+import { CompletionSheet, type CompletedTask } from './components/CompletionSheet';
+import { awardCompletionEvent } from './engine/completionEvents';
 import { HabitCalendar } from './components/HabitCalendar';
 import { TodoWorkspace } from './components/TodoWorkspace';
 import { useInteractionSound } from './components/useInteractionSound';
@@ -196,7 +198,7 @@ export default function App() {
     }
   });
   const [toast, setToast] = useState<string>('');
-  const [completedTask, setCompletedTask] = useState<{ key: string; xp: number; gold: number } | null>(null);
+  const [completedTask, setCompletedTask] = useState<CompletedTask | null>(null);
   const [undoSnapshot, setUndoSnapshot] = useState<HeroSave | null>(null);
   const [focusNowMs, setFocusNowMs] = useState(() => Date.now());
   const [lastFocusResult, setLastFocusResult] = useState<FocusClaimResult | null>(null);
@@ -208,19 +210,24 @@ export default function App() {
 
   const atmos = useAtmosphere(save?.atmosphereMode || 'auto');
 
-  const notify = (msg: string, undoTarget: HeroSave | null = null, task: typeof completedTask = null) => {
+  const notify = (msg: string) => {
     setToast(msg);
-    setCompletedTask(task);
-    setUndoSnapshot(undoTarget);
+    setCompletedTask(null);
+    setUndoSnapshot(null);
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(
-      () => {
-        setToast('');
-        setUndoSnapshot(null);
-        setCompletedTask(null);
-      },
-      undoTarget ? 5000 : 2800
-    );
+    toastTimer.current = window.setTimeout(() => setToast(''), 2800);
+  };
+
+  const showCompletion = (task: CompletedTask, snapshot: HeroSave) => {
+    if (toastTimer.current) window.clearTimeout(toastTimer.current);
+    setToast('');
+    setUndoSnapshot(snapshot);
+    setCompletedTask(task);
+  };
+
+  const dismissCompletion = () => {
+    setCompletedTask(null);
+    setUndoSnapshot(null);
   };
 
   useEffect(() => {
@@ -426,6 +433,8 @@ export default function App() {
     setSave(restored);
     setUndoSnapshot(null);
     setMerlinSpeech(null);
+    setModal((current) => current?.type === 'rank-up' ? null : current);
+    setLevelUp(null);
     notify(t.undone);
   };
 
@@ -483,7 +492,7 @@ export default function App() {
             notify(lang === 'de' ? 'Dein Abenteuer beginnt!' : 'Your adventure begins!');
           }}
         />
-        <ToastBanner message={toast} lang={lang} />
+        <ToastBanner message={toast} />
       </>
     );
   }
@@ -508,10 +517,10 @@ export default function App() {
         bossHpAfter: d.bossHp,
         bossName: getCurrentBossDef(d).name,
       });
-      return { res, speech };
+      return { res, speech, event: awardCompletionEvent(d, `habit:${habitId}`) };
     });
     if (out) {
-      const { res, speech } = out;
+      const { res, speech, event } = out;
       setMerlinSpeech(speech);
       playSfx(res.leveledUp ? 'level' : 'quest', save.soundEnabled);
       const extras = [
@@ -530,17 +539,21 @@ export default function App() {
       ]
         .filter(Boolean)
         .join(' · ');
-      notify(
-        `${res.leveledUp ? 'Level Up! ' : ''}+${res.xp} XP · +${res.gold} Gold${extras ? ` (${extras})` : ''}${mode === 'minimal' ? (lang === 'de' ? ' · Minimalziel' : ' · Minimum goal') : ''}`,
-        snapshot, { key: `habit:${habitId}`, xp: res.xp, gold: res.gold }
-      );
+      showCompletion({
+        key: `habit:${habitId}`, title: habit?.title ?? '', xp: res.xp, gold: res.gold, event,
+        details: [res.leveledUp && 'Level Up!', extras, mode === 'minimal' && (lang === 'de' ? 'Minimalziel' : 'Minimum goal')].filter(Boolean).join(' · '),
+      }, snapshot);
     }
   };
 
   const completeTodoWithUndo = (todoId: string) => {
     const snapshot = cloneSave(save);
-    const res = mutate((d) => completeTodo(d, todoId));
-    if (res?.ok) {
+    const out = mutate((d) => {
+      const res = completeTodo(d, todoId);
+      return res.ok ? { res, event: awardCompletionEvent(d, `todo:${todoId}`) } : null;
+    });
+    if (out) {
+      const { res, event } = out;
       playSfx(res.leveledUp ? 'level' : 'quest', save.soundEnabled);
       const extras = [
         res.specialStrike ? (lang === 'de' ? 'Spezialangriff!' : 'Special Attack!') : '',
@@ -557,10 +570,10 @@ export default function App() {
       ]
         .filter(Boolean)
         .join(' · ');
-      notify(
-        `${res.leveledUp ? 'Level Up! ' : ''}+${res.xp} XP · +${res.gold} Gold${extras ? ` (${extras})` : ''}`,
-        snapshot, { key: `todo:${todoId}`, xp: res.xp, gold: res.gold }
-      );
+      showCompletion({
+        key: `todo:${todoId}`, title: save.todos.find(({ id }) => id === todoId)?.title ?? '',
+        xp: res.xp, gold: res.gold, event, details: [res.leveledUp && 'Level Up!', extras].filter(Boolean).join(' · '),
+      }, snapshot);
     }
   };
 
@@ -2071,18 +2084,10 @@ export default function App() {
 
       {levelUp && <LevelUpBurst key={levelUp.level} {...levelUp} lang={lang} />}
 
-      <ToastBanner
-        message={toast}
-        lang={lang}
-        onUndo={undoSnapshot ? handleUndo : undefined}
-        undoLabel={t.undo}
-        xpProgress={completedTask && undoSnapshot ? {
-          ...completedTask,
-          before: save.level === undoSnapshot.level ? undoSnapshot.xp : 0,
-          after: save.xp,
-          max: xpNeeded(save.level),
-        } : undefined}
-      />
+      <ToastBanner message={toast} />
+      {completedTask && undoSnapshot && <CompletionSheet task={completedTask} lang={lang} undoLabel={t.undo}
+        progress={{ before: save.level === undoSnapshot.level ? undoSnapshot.xp : 0, after: save.xp, max: xpNeeded(save.level) }}
+        onUndo={handleUndo} onClose={dismissCompletion} />}
     </div>
   );
 }
@@ -2211,75 +2216,20 @@ function StatGauge({
   );
 }
 
-function ToastBanner({
-  message,
-  lang = 'en',
-  onUndo,
-  undoLabel = 'Undo',
-  xpProgress,
-}: {
-  message: string;
-  lang?: 'en' | 'de';
-  onUndo?: () => void;
-  undoLabel?: string;
-  xpProgress?: { key: string; before: number; after: number; max: number; xp: number; gold: number };
-}) {
+function ToastBanner({ message }: { message: string }) {
   if (!message) return null;
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+0.75rem)] z-[70] flex justify-center px-3"
-    >
-      <div className={`flex w-full max-w-md items-center gap-3 rounded-2xl border px-3.5 py-2.5 shadow-2xl backdrop-blur-xl ${xpProgress ? 'border-white/15 bg-[#151517]/95' : 'border-white/10 bg-[#18181b]/95'}`}>
-        <div className={`grid shrink-0 place-items-center rounded-xl bg-[#183322] ${xpProgress ? 'h-11 w-11 sm:h-12 sm:w-12' : 'h-9 w-9 border border-[#30d158]/30'}`}>
-          <span className={`grid place-items-center rounded-full bg-white text-[#153620] ${xpProgress ? 'h-6 w-6' : 'h-5 w-5'}`}>
+    <div role="status" aria-live="polite"
+      className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+0.75rem)] z-[70] flex justify-center px-3">
+      <div className="flex w-full max-w-md items-center gap-3 rounded-2xl border border-white/10 bg-[#18181b]/95 px-3.5 py-2.5 shadow-2xl backdrop-blur-xl">
+        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#30d158]/30 bg-[#183322]">
+          <span className="grid h-5 w-5 place-items-center rounded-full bg-white text-[#153620]">
             <Check className="h-3 w-3 stroke-[3]" />
           </span>
         </div>
-        {xpProgress && <span aria-hidden="true" className="h-9 w-px shrink-0 bg-white/10" />}
-        <div className="min-w-0 flex-1">
-          <div className={xpProgress ? 'sr-only' : 'truncate text-[13px] font-bold text-[#f5f5f7]'}>
-            <FormattedRewardText text={message} iconClassName="h-3.5 w-3.5" />
-          </div>
-          {xpProgress && (
-            <div aria-hidden="true" className="font-mono-num flex items-center gap-1.5 whitespace-nowrap text-sm font-bold text-[#f5f5f7] sm:text-base">
-              <RewardValue kind="xp" value={`+${xpProgress.xp}`} />
-              <span className="text-white/70">·</span>
-              <RewardValue kind="gold" value={`+${xpProgress.gold}`} />
-            </div>
-          )}
-          {xpProgress && (
-            <div className="mt-1.5 flex items-center gap-2 text-[10px] font-semibold text-[#f0c05e]">
-              <span aria-hidden="true">XP</span>
-              <div role="meter" aria-label="XP" aria-valuemin={0} aria-valuemax={xpProgress.max}
-                aria-valuenow={Math.min(xpProgress.after, xpProgress.max)}
-                className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-[#3e332a]">
-                <div key={xpProgress.key} className="completion-xp-fill h-full rounded-full bg-[#ffd065]"
-                  style={{
-                    '--progress-from': `${Math.min(100, 100 * xpProgress.before / xpProgress.max)}%`,
-                    width: `${Math.min(100, 100 * xpProgress.after / xpProgress.max)}%`,
-                  } as React.CSSProperties} />
-              </div>
-            </div>
-          )}
-          {onUndo && (
-            <p className="text-[11px] font-medium text-[#8e8e93]">
-              {lang === 'de' ? 'Aufgabe erledigt' : 'Task Completed'}
-            </p>
-          )}
+        <div className="min-w-0 flex-1 truncate text-[13px] font-bold text-[#f5f5f7]">
+          <FormattedRewardText text={message} iconClassName="h-3.5 w-3.5" />
         </div>
-        {onUndo && (
-          <button
-            type="button"
-            onClick={onUndo}
-            aria-label={undoLabel}
-            className={`pointer-events-auto inline-flex shrink-0 items-center justify-center gap-1 rounded-full bg-[#242429] text-[#f5f5f7] transition-colors hover:bg-[#303036] ${xpProgress ? 'h-11 w-12 sm:w-14' : 'min-h-8 border border-white/10 px-3 py-1 text-[11px] font-semibold'}`}
-          >
-            <RotateCcw aria-hidden="true" className={xpProgress ? "h-5 w-5" : "h-3 w-3"} />
-            {!xpProgress && undoLabel}
-          </button>
-        )}
       </div>
     </div>
   );
