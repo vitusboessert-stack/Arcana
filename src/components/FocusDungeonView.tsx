@@ -1951,9 +1951,9 @@ export function FocusDungeonView({
           </svg>
         </div>
 
-        {/* Left-Aligned Live Countdown, Subtitle & Clean Progress Bar */}
-        <div className="mt-4 flex flex-col items-start gap-3 text-left">
-          <div className="w-full">
+        {/* Live countdown and run progress */}
+        <div className="mt-4 flex flex-col gap-3">
+          <div className="w-full text-center">
             <p className="font-mono-num text-4xl font-bold tracking-tight text-[#f5f5f7]">
               {formatClock(remainingSec)}
             </p>
