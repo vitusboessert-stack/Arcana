@@ -20,6 +20,8 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
   const [searchOpen,setSearchOpen]=useState(false);
   const [query,setQuery]=useState('');
   const [stack,setStack]=useState(false);
+  const allClear = status === 'unfinished' && range === 'all' && effort === 'all' &&
+    !query.trim() && save.todos.every(todo => todo.done);
   const date=today();
   const todos=save.todos.filter(todo => {
     if (status!=='all' && todo.done!==(status==='done')) return false;
@@ -71,7 +73,7 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
       </button>
       </div>
       {todo.steps && todo.steps.length > 0 && <TaskChecklist steps={todo.steps} de={de} onToggle={index=>onToggleStep(todo.id,index)} />}
-    </li>)}</ul> : save.todos.length === 0 ? (
+    </li>)}</ul> : allClear ? (
       <div className="todo-empty-merlin">
         <div className="todo-empty-scene" aria-hidden="true">
           <span className="todo-empty-stars" />
