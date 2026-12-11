@@ -1,3 +1,4 @@
+import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'motion/react';
 import { TaskOption, TaskStepFields, StakeFields, useTaskFormExtras } from './TaskFormFields';
 import type { TaskFormExtras } from '../types/arcana';
 import type { TodoEffort } from '../types/arcana';
@@ -123,21 +124,43 @@ interface ModalsProps {
 const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export function Modals(props: ModalsProps) {
+  const { modal } = props;
+  const key = modal?.type === 'habit-add' || modal?.type === 'todo-add' ? modal.type : 'other';
+  return (
+    <AnimatePresence>
+      {modal && <ModalContent key={key} {...props} />}
+    </AnimatePresence>
+  );
+}
+
+function ModalContent(props: ModalsProps) {
   const { modal, save, onClose } = props;
+  const isPresent = useIsPresent();
+  const reduceMotion = useReducedMotion();
   if (!modal) return null;
+  const animateSheet = !reduceMotion && (modal.type === 'habit-add' || modal.type === 'todo-add');
   const lang = save.language || 'en';
   const t = getT(lang);
   const isTaskCreate = modal.type === 'habit-add' || modal.type === 'todo-add' || modal.type === 'habit-edit' || modal.type === 'todo-edit';
   const isRankView = modal.type === 'rank-detail' || modal.type === 'rank-up' || modal.type === 'story-cutscene';
 
   return (
-    <div
+    <motion.div
+      inert={!isPresent}
+      initial={animateSheet ? { opacity: 0 } : false}
+      animate={animateSheet ? { opacity: 1 } : undefined}
+      exit={animateSheet ? { opacity: 0, transition: { duration: .19 } } : undefined}
+      transition={animateSheet ? { duration: .24 } : undefined}
       className={`fixed inset-0 z-50 grid bg-black/80 backdrop-blur-md ${isTaskCreate ? 'task-create-overlay' : 'place-items-center p-3 sm:p-4'}`}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div
+      <motion.div
+        initial={animateSheet ? { y: '100%' } : false}
+        animate={animateSheet ? { y: 0 } : undefined}
+        exit={animateSheet ? { y: '100%', transition: { duration: .2, ease: [.4, 0, 1, 1] } } : undefined}
+        transition={animateSheet ? { duration: .3, ease: [.22, .82, .32, 1] } : undefined}
         role="dialog"
         aria-modal="true"
         className={`arcana-modal arcana-scroll max-h-[92dvh] w-full overflow-y-auto ui-card-radius border shadow-2xl ${
@@ -305,8 +328,8 @@ export function Modals(props: ModalsProps) {
             </div>
           </div>
         )}
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
 
