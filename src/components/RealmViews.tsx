@@ -263,11 +263,11 @@ export function RealmViews(props: RealmViewsProps) {
               key={row.name}
               type="button"
               onClick={() => handleRowClick(row.name)}
-              className="section-trigger flex min-h-[54px] w-full items-center gap-3.5 px-4 py-3 text-left transition-colors first:rounded-t-2xl last:rounded-b-2xl hover:bg-[#202024]"
+              className="section-trigger flex min-h-[var(--ui-habit-height)] w-full items-center gap-3 px-[var(--ui-card-padding)] py-2 text-left transition-colors first:rounded-t-2xl last:rounded-b-2xl hover:bg-[#202024]"
             >
-              <Icon className="h-[18px] w-[18px] shrink-0 text-[#8e8e93]" strokeWidth={1.75} />
+              <Icon className="h-3.5 w-3.5 shrink-0 text-[#8e8e93]" strokeWidth={1.75} />
               <div className="min-w-0 flex-1">
-                <p className="ui-task-title tracking-[-0.01em] text-[#f5f5f7]">
+                <p className="compact-task-title tracking-[-0.01em] text-[#f5f5f7]">
                   {displayTitle}
                 </p>
               </div>
