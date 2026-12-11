@@ -1,6 +1,6 @@
 import { WorkspaceRankIcon } from './PixelWorkspace';
 import { useState } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight, Pin, Plus } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { shiftDate } from '../engine/game';
 import type { HeroSave } from '../types/arcana';
 
@@ -27,7 +27,7 @@ export function HabitCalendar({date,today,lang,onDate,onRank,onAdd}: {
     data-future={key>today} onClick={()=>{onDate(key); if(expanded)setExpanded(false);}}>
     {weekly && <span>{weekday(key).slice(0,1)}</span>}
     <strong>{toDate(key).getDate()}</strong>
-    {key === today && <Pin aria-hidden="true" className="habit-today-pin" size={10} strokeWidth={2} />}
+    {key === today && <span aria-hidden="true" className="habit-today-dot" />}
   </button>;
 
   return <section className="habit-calendar" data-expanded={expanded}>

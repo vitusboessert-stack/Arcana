@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ChevronRight,
   Flame,
+  Link2,
+  Timer,
   PackageOpen,
   Play,
   ShieldAlert,
@@ -1994,96 +1997,96 @@ export function FocusDungeonView({
         </div>
       </div>
 
+      {!active && (
+        <div className="focus-mode-options" role="group" aria-label={de ? 'Fokus-Rhythmus' : 'Focus rhythm'}>
+          <button
+            type="button"
+            onClick={() => {
+              setPomodoroSetup(false);
+              if (!DURATION_OPTIONS.includes(selectedDuration as (typeof DURATION_OPTIONS)[number])) {
+                setSelectedDuration(25);
+              }
+            }}
+            aria-pressed={!pomodoroSetup}
+            className="focus-mode-option"
+          >
+            {de ? 'Klassisch' : 'Classic'}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setPomodoroSetup(true);
+              if (!POMODORO_OPTIONS.includes(selectedDuration as (typeof POMODORO_OPTIONS)[number])) {
+                setSelectedDuration(30);
+              }
+            }}
+            aria-pressed={pomodoroSetup}
+            className="focus-mode-option"
+          >
+            Pomodoro
+          </button>
+        </div>
+      )}
+
       <AmbientMiniPlayer lang={lang} enabled={ambientEnabled} trackId={ambientTrackId}
         onToggle={onToggleAmbient} onSelectTrack={onSelectAmbientTrack} />
 
       {/* Pre-Run Setup OR Active Run Action Panel */}
       {!active ? (
         <div className="focus-settings focus-setup">
-          {/* Focus Mode Toggle: Classic vs Pomodoro 25+5 */}
-          <div>
-            <p className="focus-setup-label">
-              {de ? 'Fokus-Rhythmus' : 'Focus Rhythm'}
-            </p>
-            <div className="focus-mode-options">
-              <button
-                type="button"
-                onClick={() => {
-                  setPomodoroSetup(false);
-                  if (!DURATION_OPTIONS.includes(selectedDuration as (typeof DURATION_OPTIONS)[number])) {
-                    setSelectedDuration(25);
-                  }
-                }}
-                aria-pressed={!pomodoroSetup}
-                className="focus-mode-option"
+          <div className="focus-options-card">
+            <details className="focus-duration">
+              <summary className="focus-option-row">
+                <Timer size={16} aria-hidden="true" />
+                <span>{de ? 'Dauer' : 'Duration'}</span>
+                <span className="focus-option-value">{selectedDuration} min</span>
+                <ChevronRight className="focus-duration-chevron" size={15} aria-hidden="true" />
+              </summary>
+              <div className="focus-duration-detail">
+                <span>{totalRooms} {de ? 'Kammern' : 'rooms'}</span>
+                {pomodoroSetup && <span>{de ? '25 Min Fokus · 5 Min Pause' : '25m focus · 5m rest'}</span>}
+              </div>
+              <div className="focus-duration-options" role="group" aria-label={de ? 'Dauer' : 'Duration'}>
+                {(pomodoroSetup ? POMODORO_OPTIONS : DURATION_OPTIONS).map((min) => (
+                  <button key={min} type="button" onClick={() => setSelectedDuration(min)}
+                    aria-pressed={selectedDuration === min} className="focus-duration-option font-mono-num">
+                    {min}m
+                  </button>
+                ))}
+              </div>
+            </details>
+            <div className="focus-option-row focus-quest-row">
+              <Link2 size={16} aria-hidden="true" />
+              <label htmlFor="focus-quest-select">{de ? 'Verknüpfte Quest' : 'Linked quest'}</label>
+              <select
+                id="focus-quest-select"
+                value={selectedQuestKey}
+                onChange={(e) => setSelectedQuestKey(e.target.value)}
+                className="focus-quest-select"
               >
-                {de ? 'Klassisch' : 'Classic'}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setPomodoroSetup(true);
-                  if (!POMODORO_OPTIONS.includes(selectedDuration as (typeof POMODORO_OPTIONS)[number])) {
-                    setSelectedDuration(30);
-                  }
-                }}
-                aria-pressed={pomodoroSetup}
-                className="focus-mode-option"
-              >
-                Pomodoro
-              </button>
+                <option value="free">
+                  {de ? 'Keine' : 'None'}
+                </option>
+                {openHabits.length > 0 && (
+                  <optgroup label={de ? 'Offene Gewohnheiten' : 'Due Habits'}>
+                    {openHabits.map((h) => (
+                      <option key={h.id} value={`habit:${h.id}`}>
+                        {h.title} · {getDomainLabel(h.domain || 'Discipline', lang)}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                {openTodos.length > 0 && (
+                  <optgroup label={de ? 'Offene Aufgaben' : 'Open To-Dos'}>
+                    {openTodos.map((td) => (
+                      <option key={td.id} value={`todo:${td.id}`}>
+                        {td.title} · {getDomainLabel(td.domain || 'Discipline', lang)}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+              </select>
             </div>
-            <p className="focus-mode-detail">
-              {pomodoroSetup ? (de ? '25 Min Fokus · 5 Min Pause' : '25m focus · 5m rest')
-                : (de ? 'Durchgehender Fokus' : 'Continuous focus')}
-            </p>
-          </div>
-
-          <div>
-            <div className="focus-duration-heading">
-              <p>{de ? 'Dauer' : 'Duration'}</p>
-              <p>{totalRooms} {de ? 'Kammern' : 'rooms'}</p>
-            </div>
-            <div className="focus-duration-options" role="group" aria-label={de ? 'Dauer' : 'Duration'}>
-              {(pomodoroSetup ? POMODORO_OPTIONS : DURATION_OPTIONS).map((min) => (
-                <button key={min} type="button" onClick={() => setSelectedDuration(min)}
-                  aria-pressed={selectedDuration === min} className="focus-duration-option font-mono-num">
-                  {min}m
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="focus-quest-row">
-            <label htmlFor="focus-quest-select">{de ? 'Verknüpfte Quest' : 'Linked quest'}</label>
-            <select
-              id="focus-quest-select"
-              value={selectedQuestKey}
-              onChange={(e) => setSelectedQuestKey(e.target.value)}
-              className="focus-quest-select"
-            >
-              <option value="free">
-                {de ? 'Keine' : 'None'}
-              </option>
-              {openHabits.length > 0 && (
-                <optgroup label={de ? 'Offene Gewohnheiten' : 'Due Habits'}>
-                  {openHabits.map((h) => (
-                    <option key={h.id} value={`habit:${h.id}`}>
-                      {h.title} · {getDomainLabel(h.domain || 'Discipline', lang)}
-                    </option>
-                  ))}
-                </optgroup>
-              )}
-              {openTodos.length > 0 && (
-                <optgroup label={de ? 'Offene Aufgaben' : 'Open To-Dos'}>
-                  {openTodos.map((td) => (
-                    <option key={td.id} value={`todo:${td.id}`}>
-                      {td.title} · {getDomainLabel(td.domain || 'Discipline', lang)}
-                    </option>
-                  ))}
-                </optgroup>
-              )}
-            </select>
           </div>
 
           <div className="focus-reward-row">

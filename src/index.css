@@ -1412,8 +1412,17 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
 .pixel-dock button[aria-current=page] { background:#222129; }
 
 .focus-setup { display: grid; gap: .78rem; }
-.focus-setup-label,.focus-duration-heading { margin-bottom: .35rem; color: #a6a6ab; font-size: .75rem; }
-.focus-mode-options { display: grid; grid-template-columns: 1fr 1fr; gap: .18rem; border-radius: .65rem; background: #1b1b1d; padding: .15rem; }
+.focus-mode-options {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .15rem;
+  border: 1px solid #ffffff12;
+  border-radius: var(--ui-card-radius);
+  background: #18181b;
+  padding: .2rem;
+}
+.focus-mode-option { min-height: var(--ui-touch); }
 .focus-mode-option,.focus-duration-option {
   border-radius: .55rem;
   color: #aaaab0;
@@ -1422,14 +1431,31 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
   transition: background-color .15s, color .15s;
 }
 .focus-mode-option:is(:hover,[aria-pressed=true]),.focus-duration-option:hover { background: #343437; color: #fff; }
-.focus-mode-detail { margin-top: .35rem; color: #9e9ea4; font-size: .71rem; }
-.focus-duration-heading { display: flex; justify-content: space-between; gap: .5rem; }
 .focus-duration-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--ui-touch), 1fr)); gap: .25rem; }
 .focus-duration-option { background: #1b1b1d; }
 .focus-duration-option[aria-pressed=true] { background: #ececee; color: #151518; }
-.focus-quest-row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding-block: .1rem; border-block: 1px solid #ffffff18; font-size: .75rem; }
-.focus-quest-row label { flex: none; }
-.focus-quest-select { width: min(57%, 18rem); color: #aaaab0; background: transparent; padding-inline: .35rem; text-align: end; text-overflow: ellipsis; }
+.focus-options-card {
+  background: #18181b;
+  border: 1px solid #ffffff12;
+  border-radius: var(--ui-card-radius);
+  padding-inline: var(--ui-card-padding);
+}
+.focus-option-row {
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 1fr) auto 1rem;
+  align-items: center;
+  gap: .5rem;
+  min-height: var(--ui-touch);
+  font-size: .75rem;
+}
+.focus-option-row svg,.focus-option-value { color: #b6b6be; }
+.focus-duration summary { cursor: pointer; list-style: none; }
+.focus-duration summary::-webkit-details-marker { display: none; }
+.focus-duration[open] .focus-duration-chevron { transform: rotate(90deg); }
+.focus-duration-detail { display: flex; justify-content: space-between; gap: .5rem; color: #aaaab0; font-size: .71rem; padding-bottom: .35rem; }
+.focus-duration .focus-duration-options { padding-bottom: .6rem; }
+.focus-quest-row { border-top: 1px solid #ffffff18; grid-template-columns: 1rem minmax(0, 1fr) minmax(0, 53%); }
+.focus-quest-select { width: 100%; color: #aaaab0; background: transparent; padding-inline: .35rem; text-align: end; text-overflow: ellipsis; }
 .focus-quest-select:hover,.focus-quest-select:focus-visible { color: #fff; }
 .focus-quest-select option,.focus-quest-select optgroup { background: #1b1b1d; color: #ececee; }
 .focus-reward-row { font-size: .75rem; }
@@ -1539,12 +1565,15 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
 }
 .habit-day span { font-size:.65rem; color:#c8c7c9; }
 .habit-day strong { font-size:.94rem; font-variant-numeric:tabular-nums; font-weight:500; }
-.habit-today-pin {
+.habit-today-dot {
   position: absolute;
-  top: .22rem;
-  right: .23rem;
-  color: #b7b3c0;
-  transform: rotate(30deg);
+  bottom: .17rem;
+  left: 50%;
+  width: .3rem;
+  height: .3rem;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: #A58BC8;
   pointer-events: none;
 }
 .habit-day[data-future=true] strong { color:#8d8a85; }
