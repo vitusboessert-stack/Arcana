@@ -3,7 +3,7 @@ import { effortLabels } from './TodoWorkspace';
 import { MerlinDialogue } from './MerlinDialogue';
 import { ClassSeal } from './ClassSeal';
 import { useState, type CSSProperties, type FormEvent } from 'react';
-import { ChevronLeft, Dices } from 'lucide-react';
+import { Check, ChevronLeft, Dices, Plus, X } from 'lucide-react';
 import {
   AVATAR_DEFAULT,
   AVATAR_OPTIONS,
@@ -127,11 +127,12 @@ export function Modals(props: ModalsProps) {
   if (!modal) return null;
   const lang = save.language || 'en';
   const t = getT(lang);
+  const isTaskCreate = modal.type === 'habit-add' || modal.type === 'todo-add';
   const isRankView = modal.type === 'rank-detail' || modal.type === 'rank-up' || modal.type === 'story-cutscene';
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-3 backdrop-blur-md sm:p-4"
+      className={`fixed inset-0 z-50 grid bg-black/80 backdrop-blur-md ${isTaskCreate ? 'task-create-overlay' : 'place-items-center p-3 sm:p-4'}`}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -140,7 +141,9 @@ export function Modals(props: ModalsProps) {
         role="dialog"
         aria-modal="true"
         className={`arcana-modal arcana-scroll max-h-[92dvh] w-full overflow-y-auto ui-card-radius border shadow-2xl ${
-          isRankView
+          isTaskCreate
+            ? 'task-create-sheet'
+            : isRankView
             ? 'max-w-lg border-white/[0.08] bg-[#09090c] ui-card-padding'
             : 'max-w-2xl border-white/[0.1] bg-[#18181b] ui-card-padding'
         }`}
@@ -320,6 +323,18 @@ function ModalHeader({ title, onClose }: { title: string; onClose: () => void })
   );
 }
 
+function TaskCreateHeader({ title, onClose }: { title: string; onClose: () => void }) {
+  return (
+    <header className="task-create-header">
+      <span className="task-create-grabber" aria-hidden="true" />
+      <button type="button" className="task-create-close" aria-label="Close modal" onClick={onClose}>
+        <X size={20} aria-hidden="true" />
+      </button>
+      <h2>{title}</h2>
+    </header>
+  );
+}
+
 function HabitFormModal({
   lang,
   titleText,
@@ -393,14 +408,16 @@ function HabitFormModal({
 
   return (
     <div>
-      <ModalHeader title={titleText} onClose={onClose} />
+      {initialHabit ? <ModalHeader title={titleText} onClose={onClose} /> : <TaskCreateHeader title={titleText} onClose={onClose} />}
       <form onSubmit={handleSubmit} className="space-y-4">
+        <div className={initialHabit ? 'space-y-4' : 'task-create-intro'}>
         <div>
-          <label className="block text-xs font-semibold text-[#d1d1d6]">
+          <label htmlFor="habit-title" className="block text-xs font-semibold text-[#d1d1d6]">
             {lang === 'de' ? 'Name der Gewohnheit' : 'Habit Name'}
           </label>
           <input
             type="text"
+            id="habit-title"
             maxLength={70}
             value={title}
             onChange={(e) => {
@@ -422,6 +439,8 @@ function HabitFormModal({
           </label>
         )}
 
+        </div>
+        <div className="task-create-options space-y-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="block text-xs font-semibold text-[#d1d1d6]">
@@ -466,6 +485,7 @@ function HabitFormModal({
                   key={slot}
                   type="button"
                   onClick={() => setTimeOfDay(slot)}
+                  aria-pressed={active}
                   className={`min-h-[40px] rounded-xl border text-xs font-semibold transition-colors ${
                     active
                       ? 'border-white/40 bg-[#f5f5f7] text-[#111113]'
@@ -493,6 +513,7 @@ function HabitFormModal({
                     key={p}
                     type="button"
                     onClick={() => setPriority(p)}
+                    aria-pressed={active}
                     style={{
                       borderColor: active ? cfg.color : 'rgba(255,255,255,0.08)',
                       backgroundColor: active ? cfg.bg : '#202024',
@@ -558,6 +579,7 @@ function HabitFormModal({
                     key={day}
                     type="button"
                     onClick={() => toggleDay(idx)}
+                    aria-pressed={active}
                     className={`min-h-[40px] rounded-lg border text-xs font-semibold transition-colors ${
                       active
                         ? 'border-white/40 bg-[#f5f5f7] text-[#111113]'
@@ -572,6 +594,7 @@ function HabitFormModal({
           </div>
         )}
 
+        </div>
         {error && <p className="text-xs text-[#ff6961]">{error}</p>}
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
@@ -591,6 +614,7 @@ function HabitFormModal({
             type="submit"
             className="min-h-[42px] rounded-full bg-[#f5f5f7] px-6 py-2 text-xs font-semibold text-[#111113] hover:bg-white"
           >
+            {!initialHabit && <Check size={17} aria-hidden="true" />}
             {submitLabel}
           </button>
         </div>
@@ -636,7 +660,7 @@ function TodoFormModal({
 
   return (
     <div>
-      <ModalHeader title={titleText} onClose={onClose} />
+      {initialTodo ? <ModalHeader title={titleText} onClose={onClose} /> : <TaskCreateHeader title={titleText} onClose={onClose} />}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -649,18 +673,7 @@ function TodoFormModal({
         }}
         className="space-y-4"
       >
-        {onCreateChain && (
-          <fieldset className="grid grid-cols-2 gap-2">
-            <legend className="mb-1.5 text-xs font-semibold text-[#d1d1d6]">{de ? 'Art' : 'Type'}</legend>
-            {[false, true].map((chain) => (
-              <button key={String(chain)} type="button" aria-pressed={isChain === chain} onClick={() => setIsChain(chain)}
-                className={`min-h-11 rounded-xl border px-2 text-xs font-semibold ${isChain === chain ? 'border-[#a87cda] bg-[#39254e] text-[#efe0ff]' : 'border-white/10 bg-[#202024] text-[#bbb8c1]'}`}>
-                {chain ? (de ? 'Abenteuerkette' : 'Adventure Chain') : (de ? 'Einzelaufgabe' : 'Single To-Do')}
-              </button>
-            ))}
-          </fieldset>
-        )}
-        <div>
+        <div className="task-create-intro">
           <label htmlFor="todo-title" className="block text-xs font-semibold text-[#d1d1d6]">
             {isChain ? (de ? 'Projektname' : 'Project name') : (de ? 'Aufgabentitel' : 'Quest Name')}
           </label>
@@ -678,6 +691,12 @@ function TodoFormModal({
             placeholder={lang === 'de' ? 'Ein Ziel, das du abschließen möchtest' : 'One objective you want to finish'}
             className="mt-1.5 min-h-[44px] w-full rounded-xl border border-white/[0.1] bg-[#111114] px-3.5 py-2 text-base text-[#f5f5f7] focus:border-white/30 focus:outline-none sm:text-sm"
           />
+          {onCreateChain && (
+            <button type="button" className="task-create-step" aria-expanded={isChain} onClick={() => setIsChain(!isChain)}>
+              <Plus size={17} aria-hidden="true" />
+              {isChain ? (de ? 'Zur Einzelaufgabe' : 'Switch to single task') : (de ? 'Etappen hinzufügen' : 'Add steps')}
+            </button>
+          )}
         </div>
         {isChain ? (
           <label className="block text-xs font-semibold text-[#d1d1d6]">
@@ -687,7 +706,7 @@ function TodoFormModal({
               className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#111114] p-3 text-base text-[#f5f5f7]" />
           </label>
         ) : (
-          <>
+          <div className="task-create-options space-y-4">
             <div>
               <label className="block text-xs font-semibold text-[#d1d1d6]">
                 {lang === 'de' ? 'Tageszeit' : 'Time of Day'}
@@ -700,6 +719,7 @@ function TodoFormModal({
                       key={slot}
                       type="button"
                       onClick={() => setTimeOfDay(slot)}
+                  aria-pressed={active}
                       className={`min-h-[40px] rounded-xl border text-xs font-semibold transition-colors ${
                         active
                           ? 'border-white/40 bg-[#f5f5f7] text-[#111113]'
@@ -726,6 +746,7 @@ function TodoFormModal({
                         key={p}
                         type="button"
                         onClick={() => setPriority(p)}
+                    aria-pressed={active}
                         style={{
                           borderColor: active ? cfg.color : 'rgba(255,255,255,0.08)',
                           backgroundColor: active ? cfg.bg : '#202024',
@@ -777,7 +798,7 @@ function TodoFormModal({
                 className="mt-1.5 min-h-[44px] w-full rounded-xl border border-white/[0.1] bg-[#111114] px-3.5 py-2 text-base text-[#f5f5f7] focus:border-white/30 focus:outline-none sm:text-sm"
               />
             </div>
-          </>
+          </div>
         )}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
           {onDelete ? (
@@ -797,6 +818,7 @@ function TodoFormModal({
             disabled={isChain && (!title.trim() || title.trim().length > 70 || !validSteps)}
             className="min-h-[42px] rounded-full bg-[#f5f5f7] px-6 py-2 text-xs font-semibold text-[#111113] hover:bg-white disabled:opacity-45"
           >
+            {!initialTodo && <Check size={17} aria-hidden="true" />}
             {isChain ? (de ? 'Kette starten' : 'Start chain') : submitLabel}
           </button>
         </div>
