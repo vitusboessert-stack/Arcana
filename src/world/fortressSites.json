@@ -1,0 +1,17 @@
+[
+  ["sunspire-keep", "slate", -12, -9, 69],
+  ["glacier-spire", "frost", 5, -12, 72],
+  ["starforge-crucible", "slate", -12, -7, 67],
+  ["obsidian-citadel", "basalt", 13, -7, 74],
+  ["valkyrie-bastion", "frost", -11, -9, 70],
+  ["eclipse-throne", "hollow", -12, -8, 76],
+  ["eternity-apex", "slate", 12, -11, 72],
+  ["sunken-iron-throne", "basalt", -10, -7, 80],
+  ["meridian-observatory", "hollow", 10, -9, 68],
+  ["pearl-trench", "hollow", 12, -10, 62],
+  ["hollow-cathedral", "hollow", -9, -8, 74],
+  ["sunwell-temple", "sand", -12, -9, 73],
+  ["firstroot-sanctum", "slate", 11, -8, 69],
+  ["zenith-vault", "frost", -9, -8, 64],
+  [[1156, 348], "slate", 8, -5, 48]
+]

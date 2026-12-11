@@ -9,8 +9,6 @@ const siteArt: Record<string,RefinedCell> = {
   'moss-catacombs': { index: 2, scale: .80 },
   'wildwood-trial': { index: 3, scale: 1.35 },
   'glasswater-harbor': { index: 6, scale: 1.63 },
-  'siren-strait': { index: 7, scale: .97 },
-  'wyrmbone-atoll': { index: 7, scale: 1.05 },
 };
 
 const questObjects: Record<string, number> = {

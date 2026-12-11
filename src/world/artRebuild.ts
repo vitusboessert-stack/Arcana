@@ -18,7 +18,7 @@ const landmarks: Record<string,RebuildSprite> = {
   'oakhaven-village':'village', 'frosthaven-port':'harbor', 'moss-catacombs':'crypt',
   'valkyrie-bastion':'snowKeep', 'glacier-spire':'snowKeep', 'astral-observatory':'tower',
   'void-observatory':'tower', 'meridian-observatory':'tower', 'emberglass-foundry':'foundry',
-  'siren-strait':'crypt', 'brinehook-harbor':'harbor',
+  'brinehook-harbor':'harbor',
 };
 
 export function rebuildLandmark(place: Place) {
@@ -29,8 +29,6 @@ type Feature = { art: RebuildSprite; point: Point; width: number; biome: string;
 
 // Built features follow the existing crossings and waterfronts.
 export const rebuildFeatures: Feature[] = [
-  {art:'bridge',point:[622,655],width:29,biome:'map-1'},
-  {art:'bridge',point:[989,913],width:41,biome:'map-5'},
   {art:'harbor',point:[975,900],width:48,biome:'map-5'},
 
 ];

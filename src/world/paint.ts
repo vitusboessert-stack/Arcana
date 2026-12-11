@@ -1,4 +1,4 @@
-import { campCell, refinedLandmark, refinementSheet, workshopCell } from './artRefinement';
+import { campCell, refinedLandmark, refinementSheet } from './artRefinement';
 import { artCell, artSheet, rebuildFeatures, rebuildLandmark, type RebuildSprite } from './artRebuild';
 import { getPreparedWorldTexture } from './entry';
 import fogBounds from './fogBounds.json';
@@ -222,7 +222,7 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
       const size = site.width*zoom;
       const alpha = site.close ? closeMix : Math.min(1,(zoom-.55)/.2);
       if (alpha && visible(x,y,view,size)) props.push({ asset:site.sprite as Sprite,x,y,size,alpha,
-        cell:site.sprite === 'camp' ? campCell(`camp-${site.x}-${site.y}`) : site.sprite === 'keep' ? workshopCell('settlement-keep')?.index : undefined });
+        cell:site.sprite === 'camp' ? campCell(`camp-${site.x}-${site.y}`) : undefined });
     }
   }
   props.sort((a,b) => a.y-b.y);
@@ -243,11 +243,12 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
     paintBefore(y);
     const url = place.kind === 'npc' ? npcImages(place.id)?.world : undefined;
     const person = url ? textures.get(url) : undefined;
+    // Oakwater's deck is baked into the terrain. Its place supplies the label and hit area.
     const detail = refinedLandmark(place);
     if (person) {
       const shift = sceneDetail !== 'world' ? paintNpcActivity(ctx,place.id,x,y,size,now) : 0;
       ctx.drawImage(person,Math.round(x-size*.375),Math.round(y-size*.86)+shift,Math.round(size*.75),Math.round(size));
-    } else if (!url) {
+    } else if (!url && place.id !== 'river-span') {
       const replacement = rebuilt && rebuildLandmark(place);
       if (detail) paintRefined(detail.index,x,y,size*detail.scale);
       else if (replacement) paintRebuilt(replacement,x,y,size*1.35);

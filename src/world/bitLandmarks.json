@@ -334,34 +334,16 @@
       7,
       0.94
     ],
-    "sunspire-keep": [
-      75,
-      "stronghold",
-      0,
-      1.32
-    ],
     "obsidian-citadel": [
       76,
       "stronghold",
       1,
       1.32
     ],
-    "glacier-spire": [
-      77,
-      "stronghold",
-      2,
-      1.32
-    ],
     "valkyrie-bastion": [
       78,
       "stronghold",
       3,
-      1.32
-    ],
-    "starforge-crucible": [
-      79,
-      "stronghold",
-      4,
       1.32
     ],
     "eclipse-throne": [
@@ -388,11 +370,10 @@
       8,
       1.32
     ],
-    "settlement-keep": [
-      84,
-      "stronghold",
-      9,
-      1.32
-    ]
+    "river-span": [89, "bridge", 0, 1.0],
+    "siren-strait": [85, "reef", 0, 1.42],
+    "wyrmbone-atoll": [86, "reef", 1, 1.42],
+    "drowned-steps": [87, "reef", 2, 1.42],
+    "pearl-trench": [88, "reef", 3, 1.42]
   }
 }

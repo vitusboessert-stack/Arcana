@@ -10,7 +10,7 @@ from world_relief import FALLS, curve, relief, river_mask
 from overworld_style import PALETTES, tree
 from terrain_tiles import MATERIALS, make_tiles, tile_sample
 from bit_landmarks import scenery
-from natural_pixel_art import landscape_art, write_landmarks
+from natural_pixel_art import landscape_art, ridge, write_landmarks
 import numpy as np
 
 import sys
@@ -135,6 +135,7 @@ if '--sprites-only' not in sys.argv:
     road_mask = Image.new('L',(W,H))
     md = ImageDraw.Draw(road_mask)
     routes = world['roads'] + [path for group in settlements for path in group['paths']]
+    routes.append([(477,344),(468,353),(459,359),tuple(world['anchors']['siren-strait'])])
     route_points = [[(x,y) for x,y,_ in curve(road)] for road in routes]
     for i,points in enumerate(route_points):
         md.line(points,width=23,fill=255,joint='curve')
@@ -168,15 +169,20 @@ if '--sprites-only' not in sys.argv:
                 if i-entry <= 14:
                     causeways.line(points[max(0,entry-1):i+2], fill=255, width=17, joint='curve')
                 entry = None
-    def bridge_layer(width, color):
+    # Oakwater uses the road's actual intersection with the river. Give
+    # that span a stone parapet while the other crossings retain timber.
+    oakwater = Image.new('L',(W,H))
+    ImageDraw.Draw(oakwater).rectangle((594,638,650,676),fill=255)
+    stone_crossing = ImageChops.multiply(crossing,oakwater)
+    for width,palette,mask in (
+        (14,'#322b37',crossing),(10,'#97816c',crossing),(6,'#b39a79',crossing),
+        (16,'#41444a',stone_crossing),(12,'#717a78',stone_crossing),(7,'#aab0a0',stone_crossing)
+    ):
         layer = Image.new('L',(W,H))
         pen = ImageDraw.Draw(layer)
         for route in route_points:
             pen.line(route,fill=255,width=width,joint='curve')
-        ground.paste(color,mask=ImageChops.multiply(layer,crossing))
-    bridge_layer(14,'#322b37')
-    bridge_layer(10,'#97816c')
-    bridge_layer(6,'#b39a79')
+        ground.paste(palette,mask=ImageChops.multiply(layer,mask))
     bridge_mask = ImageChops.multiply(rivers,road_mask)
     rect = bridge_mask.getbbox()
     if rect:
@@ -184,6 +190,10 @@ if '--sprites-only' not in sys.argv:
             for x in range(rect[0],rect[2],2):
                 if bridge_mask.getpixel((x,y)) and ground.getpixel((x,y)) == (179,154,121) and (x+y)%8 == 0:
                     d.line((x,y,x+1,y),fill='#6f5c55')
+    for x in range(600,650,4):
+        for y in range(639,676):
+            if ground.getpixel((x,y)) == (170,176,160):
+                d.point((x,y),fill='#848d85' if y%3==0 else '#bbc0ac')
     for group in settlements:
         for x,y,ex,ey in group['stairs']:
             length = max(1,hypot(ex-x,ey-y))
@@ -344,6 +354,21 @@ if '--sprites-only' not in sys.argv:
         bounds = (left,top,left+width,top+height)
         # Keep dry features on land and let the existing paths show through.
         ground.paste(feature,(left,top),ImageChops.multiply(feature.getchannel('A'),land.crop(bounds)))
+
+    # Fortresses share their existing world anchor with the shoulder
+    # immediately behind them. Clip rock to land and preserve the approach.
+    for index,(site,material,dx,dy,width) in enumerate(json.loads((root/'src/world/fortressSites.json').read_text())):
+        x,y = world['anchors'][site] if isinstance(site,str) else site
+        height = width//2
+        feature = ridge(material,index%3).resize((width,height),Image.Resampling.NEAREST)
+        left,top = x+dx-width//2,y+dy-height
+        bounds = (left,top,left+width,top+height)
+        access = Image.new('L',(width,height))
+        local_x,local_y = x-left,y-top
+        ImageDraw.Draw(access).rectangle((local_x-5,local_y-14,local_x+6,height),fill=255)
+        mask = ImageChops.subtract(ImageChops.multiply(feature.getchannel('A'),land.crop(bounds)),
+                                   ImageChops.multiply(access,road_mask.crop(bounds)))
+        ground.paste(feature,(left,top),mask)
 
     # Small, non-interactive regional scenes. Offset only to nearby dry
     # ground when the authored patch meets a river or the trail shoulder.

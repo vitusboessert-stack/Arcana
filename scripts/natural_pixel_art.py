@@ -8,6 +8,7 @@ def ridge(kind, variant=0, length=72):
     art = Image.new('RGBA',(length,36))
     d = ImageDraw.Draw(art)
     palettes = {
+        'frost':('#455466','#65758a','#a4b7ca','#dbe4e9'),
         'slate':('#38383f','#54515b','#6c6570','#8b828a'),
         'basalt':('#292b30','#3d4044','#555657','#73716b'),
         'sand':('#635440','#856f54','#a38b67','#b9a17c'),
