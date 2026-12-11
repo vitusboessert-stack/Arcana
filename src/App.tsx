@@ -4,7 +4,7 @@ import { useInteractionSound } from './components/useInteractionSound';
 import { expeditionProgress } from './world/expedition';
 import { prepareWorldEntry } from './world/entry';
 import { acceptAtlasContract, discoverAtlasPlace, reportAtlasContract } from './world/progress';
-import { QuestCardHeading, QuestCardIcon, RankPennant, WorkGlyph } from './components/PixelWorkspace';
+import { QuestCardHeading, QuestCardIcon, WorkGlyph, WorkspaceRankIcon } from './components/PixelWorkspace';
 import { CampView } from './components/CampView';
 import { merlinRevealDuration, MerlinDialogue } from './components/MerlinDialogue';
 import { addTodo, importCampQuests } from './engine/camp';
@@ -23,7 +23,6 @@ import {
   Pencil,
   Pin,
   PinOff,
-  Plus,
   RotateCcw,
   Settings,
   X,
@@ -705,7 +704,6 @@ export default function App() {
 
           <div className="flex items-center gap-2">
             <PWAInstallButton lang={lang} variant="compact" />
-            {tab === 'focus' && <button type="button" className="workspace-add" aria-label={lang === 'de' ? 'Einstellungen' : 'Settings'} onClick={handleQuickAdd}><Settings size={17} /></button>}
             <button
               type="button"
               onClick={() => setModal({ type: 'resolve-preview' })}
@@ -717,39 +715,27 @@ export default function App() {
         </div>
       </header>
 
-      {/* Mobile Top Header (safe-area aware for notched/Dynamic Island devices) */}
-      {tab !== 'realm' && tab !== 'habits' && tab !== 'todos' && (
-        <header className={`sticky top-0 z-20 grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-3.5 lg:hidden ${tab === 'camp' ? 'bg-[#0d0d0f]' : 'border-b border-white/[0.06] bg-[#0d0d0f]/92 backdrop-blur-xl'}`}>
-          <button
-            type="button"
-            onClick={() => setModal({ type: 'rank-detail' })}
-            aria-label={`${lang === 'de' ? 'Rang' : 'Rank'}: ${rankName}`}
-            className="inline-flex min-h-[40px] max-w-[140px] items-center gap-1.5 justify-self-start text-left transition-opacity hover:opacity-80"
-          >
-            <RankPennant rank={rankProg.rank} />
-            <span className="truncate text-xs font-semibold text-[#f5f5f7]">{rankName}</span>
-          </button>
-
-          <h1 className="text-center text-[15px] font-semibold tracking-[-0.01em] text-[#f5f5f7]">{pageTitle}</h1>
-
-          <button
-            type="button"
-            onClick={handleQuickAdd}
-            aria-label={tab === 'camp' || tab === 'focus' ? (lang === 'de' ? 'Einstellungen' : 'Settings') : 'Quick Add'}
-            className={tab === 'camp' || tab === 'focus' ? 'grid h-10 w-10 justify-self-end place-items-center rounded-full border border-white/10 bg-[#18181b]' : 'workspace-add'}
-          >
-            {tab === 'camp' || tab === 'focus' ? <Settings className="h-4 w-4" /> : <Plus className="h-4 w-4" strokeWidth={2.2} />}
-          </button>
-        </header>
-      )}
-
       <div
         className={`mx-auto max-w-4xl space-y-7 px-4 sm:px-6 lg:pt-8 ${
           tab === 'realm'
             ? 'pt-[calc(env(safe-area-inset-top)+1.25rem)]'
-            : 'pt-5'
+            : 'pt-[max(1.25rem,env(safe-area-inset-top))]'
         }`}
       >
+        {(tab === 'camp' || tab === 'focus') && (
+          <header className="task-workspace-header">
+            <h1>{pageTitle}</h1>
+            <div className="task-header-actions">
+              <button type="button" aria-label={`${lang === 'de' ? 'Rang' : 'Rank'}: ${rankName}`} onClick={() => setModal({ type: 'rank-detail' })}>
+                <WorkspaceRankIcon />
+              </button>
+              <button type="button" aria-label={lang === 'de' ? 'Einstellungen' : 'Settings'} onClick={handleQuickAdd}>
+                <Settings size={17} />
+              </button>
+            </div>
+          </header>
+        )}
+
         {/* Top Profile & HP / EXP / MP Header */}
         {tab === 'focus' && (
           <section className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-4 shadow-sm">

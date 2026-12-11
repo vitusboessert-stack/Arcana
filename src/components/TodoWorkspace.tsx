@@ -30,7 +30,7 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onPin,settings}: {
   const dateLabel=(value:string)=>new Date(`${value}T12:00:00`).toLocaleDateString(de?'de-DE':'en-US',{day:'numeric',month:'short'});
   return <section className="todo-workspace">
     <header className="task-workspace-header todo-workspace-header">
-      <h1 className="sr-only">{de?'Aufgaben':'To-Dos'}</h1>
+      <h1>Todos</h1>
       <div className="task-header-actions">
         <button type="button" aria-label={de?'To-Do hinzufügen':'Add to-do'} onClick={onAdd}><Plus size={20} strokeWidth={2.2}/></button>
         <button type="button" aria-label={de?'Aufgabenoptionen':'Task options'} aria-expanded={stack} onClick={()=>setStack(!stack)}><Layers size={19} strokeWidth={2.2}/></button>

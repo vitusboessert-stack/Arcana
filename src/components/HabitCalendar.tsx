@@ -1,3 +1,4 @@
+import { WorkspaceRankIcon } from './PixelWorkspace';
 import { useState } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { shiftDate } from '../engine/game';
@@ -32,9 +33,7 @@ export function HabitCalendar({date,today,lang,onDate,onRank,onAdd}: {
       <h1>{selectedLabel}</h1>
       <div className="task-header-actions">
         <button type="button" aria-label={de?'Rang':'Rank'} onClick={onRank}>
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" shapeRendering="crispEdges">
-            <path fillRule="evenodd" d="M2 3h20v2h-2v16h-2v-3h-3v-2H9v2H6v3H4V5H2zm4 2v11h3v-2h6v2h3V5zM10 7h4v2h2v3h-2v2h-4v-2H8V9h2zm2 2h-1v3h2V9z"/>
-          </svg>
+          <WorkspaceRankIcon />
         </button>
         <button type="button" aria-label={de?'Monatskalender':'Month calendar'} aria-expanded={expanded} aria-controls="habit-month-calendar"
           onClick={()=>{if(!expanded)setMonth(startOfMonth(date));setExpanded(!expanded);}}><CalendarDays size={19} strokeWidth={2.25}/></button>

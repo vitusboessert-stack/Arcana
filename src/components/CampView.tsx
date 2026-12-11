@@ -4,7 +4,7 @@ import { ArcanaIcon } from './ArcanaIcon';
 import { CampEffects } from './CampEffects';
 import { getDomainLabel } from '../i18n/translations';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Check, Pencil, Play, Plus, Settings, X } from 'lucide-react';
+import { Check, Pencil, Play, Plus, X } from 'lucide-react';
 import { campQuestConflicts, campQuestKey, parseCampQuests, type CampQuest } from '../engine/camp';
 import { computeAnalytics, getCurrentBossDef, getCurrentBossMaxHp, isHabitDue, shiftDate, today } from '../engine/game';
 import { LIFE_DOMAINS, WORLD_REGIONS, type CampReflection, type HeroSave, type RealmSection } from '../types/arcana';
@@ -190,11 +190,9 @@ function CampDay({ save, date, hour, sunday, onSeen, onDraft, onImport, onMerlin
             }}>
             <MerlinAvatar seated includeBackground={false} classNameWrapper="h-full w-full" />
           </button>}
-          <button type="button" aria-label={de ? 'Einstellungen' : 'Settings'} onClick={() => onOpenRealm('Settings')}
-            className="absolute right-3 top-3 hidden lg:grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-[#16131d]/90 text-white"><Settings size={17} /></button>
         </div>
         <div className="camp-greeting relative px-4 pb-4 pt-2 text-center">
-          <h1 className="break-words text-xl font-semibold text-white sm:text-2xl">{de ? `Willkommen, ${save.name}` : `Welcome, ${save.name}`}</h1>
+          <p className="camp-welcome break-words text-xl font-semibold text-white sm:text-2xl">{de ? `Willkommen, ${save.name}` : `Welcome, ${save.name}`}</p>
           <div className="camp-region-divider" aria-hidden="true">
             <svg viewBox="0 0 16 16" shapeRendering="crispEdges">
               <path d="M7 0h2v2h2v2h2v2h2v4h-2v2h-2v2H9v2H7v-2H5v-2H3v-2H1V6h2V4h2V2h2z" fill="#806391" />

@@ -57,3 +57,11 @@ export function RankPennant({rank}: {rank: RankDef}) {
     <text x="12" y="13" textAnchor="middle" fill="#36283a" fontSize="5" fontFamily="monospace">{rank.nameEn.slice(0,1)}</text>
   </svg>;
 }
+
+export function WorkspaceRankIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" shapeRendering="crispEdges">
+      <path fillRule="evenodd" d="M2 3h20v2h-2v16h-2v-3h-3v-2H9v2H6v3H4V5H2zm4 2v11h3v-2h6v2h3V5zM10 7h4v2h2v3h-2v2h-4v-2H8V9h2zm2 2h-1v3h2V9z"/>
+    </svg>
+  );
+}
