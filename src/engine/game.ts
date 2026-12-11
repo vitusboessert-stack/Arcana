@@ -817,6 +817,7 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
           id: t.id || uid(),
           title: t.title || 'Task',
           dueDate: t.dueDate || '',
+          effort: t.effort === 'light' || t.effort === 'medium' || t.effort === 'heavy' ? t.effort : 'varies',
           priority: t.priority === 'A' || t.priority === 'C' ? t.priority : 'B',
           domain: LIFE_DOMAINS.includes(t.domain as LifeDomain)
             ? (t.domain as LifeDomain)

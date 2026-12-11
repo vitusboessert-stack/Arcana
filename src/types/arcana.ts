@@ -106,7 +106,10 @@ export interface HabitItem {
   consecutiveMisses?: number;
 }
 
+export type TodoEffort = 'varies' | 'light' | 'medium' | 'heavy';
+
 export interface TodoItem {
+  effort?: TodoEffort;
   chainId?: string;
   id: string;
   title: string;

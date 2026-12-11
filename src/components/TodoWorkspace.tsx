@@ -1,0 +1,71 @@
+import { useState, type ReactNode } from 'react';
+import { CalendarDays, Check, Layers, Pin, PinOff, Plus, Search, Weight } from 'lucide-react';
+import { shiftDate, today } from '../engine/game';
+import type { HeroSave, TodoItem } from '../types/arcana';
+
+export const effortLabels = { varies:['Variiert','Varies'], light:['Leicht','Light'], medium:['Mittel','Medium'], heavy:['Hoch','Heavy'] } as const;
+
+export function TodoWorkspace({save,onAdd,onEdit,onComplete,onPin,settings}: {
+  save:HeroSave;onAdd:()=>void;onEdit:(todo:TodoItem)=>void;onComplete:(id:string)=>void;onPin:(id:string)=>void;settings:ReactNode;
+}) {
+  const de=save.language==='de';
+  const lang=de?0:1;
+  const [status,setStatus]=useState('unfinished');
+  const [sort,setSort]=useState('due');
+  const [range,setRange]=useState('all');
+  const [effort,setEffort]=useState('all');
+  const [searchOpen,setSearchOpen]=useState(false);
+  const [query,setQuery]=useState('');
+  const [stack,setStack]=useState(false);
+  const date=today();
+  const todos=save.todos.filter(todo => {
+    if (status!=='all' && todo.done!==(status==='done')) return false;
+    if (effort!=='all' && (todo.effort ?? 'varies')!==effort) return false;
+    if (range==='today' && todo.dueDate!==date || range==='week' && (!todo.dueDate || todo.dueDate<date || todo.dueDate>shiftDate(date,6))
+      || range==='undated' && todo.dueDate || range==='overdue' && (!todo.dueDate || todo.dueDate>=date)) return false;
+    return todo.title.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
+  }).sort((a,b)=>sort==='title' ? a.title.localeCompare(b.title,save.language)
+    : sort==='priority' ? (a.priority ?? 'B').localeCompare(b.priority ?? 'B')
+      : (a.dueDate || '9999').localeCompare(b.dueDate || '9999'));
+  const dateLabel=(value:string)=>new Date(`${value}T12:00:00`).toLocaleDateString(de?'de-DE':'en-US',{day:'numeric',month:'short'});
+  return <section className="todo-workspace">
+    <header className="task-workspace-header todo-workspace-header">
+      <h1 className="sr-only">{de?'Aufgaben':'To-Dos'}</h1>
+      <div className="task-header-actions">
+        <button type="button" aria-label={de?'To-Do hinzufügen':'Add to-do'} onClick={onAdd}><Plus size={20} strokeWidth={2.2}/></button>
+        <button type="button" aria-label={de?'Aufgabenoptionen':'Task options'} aria-expanded={stack} onClick={()=>setStack(!stack)}><Layers size={19} strokeWidth={2.2}/></button>
+        <button type="button" aria-label={de?'Aufgaben suchen':'Search tasks'} aria-expanded={searchOpen}
+          onClick={()=>{setSearchOpen(!searchOpen);if(searchOpen)setQuery('');}}><Search size={19} strokeWidth={2.2}/></button>
+      </div>
+    </header>
+    {searchOpen && <input className="todo-search" type="search" autoFocus aria-label={de?'Aufgaben suchen':'Search tasks'}
+      placeholder={de?'Aufgaben suchen':'Search tasks'} value={query} onChange={event=>setQuery(event.target.value)} />}
+    <div className="todo-filter-strip" role="group" aria-label={de?'Aufgabenfilter':'Task filters'}>
+      <label><span aria-hidden="true">●</span><select aria-label={de?'Status':'Status'} value={status} onChange={event=>setStatus(event.target.value)}>
+        <option value="unfinished">{de?'Offen':'Unfinished'}</option><option value="all">{de?'Alle Aufgaben':'All tasks'}</option><option value="done">{de?'Erledigt':'Completed'}</option>
+      </select></label>
+      <label><CalendarDays size={15} aria-hidden="true"/><select aria-label={de?'Sortierung':'Sort by'} value={sort} onChange={event=>setSort(event.target.value)}>
+        <option value="due">{de?'Nach Fälligkeit':'Sorted by Due date'}</option><option value="title">{de?'Nach Titel':'Sorted by title'}</option><option value="priority">{de?'Nach Priorität':'Sorted by priority'}</option>
+      </select></label>
+      <label><select aria-label={de?'Zeitraum':'Range'} value={range} onChange={event=>setRange(event.target.value)}>
+        <option value="all">{de?'Zeitraum':'Range'}</option><option value="today">{de?'Heute':'Today'}</option><option value="week">{de?'Nächste 7 Tage':'Next 7 days'}</option><option value="overdue">{de?'Überfällig':'Overdue'}</option><option value="undated">{de?'Ohne Datum':'Undated'}</option>
+      </select></label>
+      <label><select aria-label={de?'Aufwand':'Effort'} value={effort} onChange={event=>setEffort(event.target.value)}>
+        <option value="all">{de?'Aufwand':'Effort'}</option>{Object.entries(effortLabels).map(([key,label])=><option key={key} value={key}>{label[lang]}</option>)}
+      </select></label>
+    </div>
+    {stack && settings}
+    {todos.length ? <ul className="todo-flat-list">{todos.map(todo=><li key={todo.id} className="todo-flat-row" data-done={todo.done}>
+      <button type="button" className="todo-row-edit" onClick={()=>onEdit(todo)}>
+        <span className="todo-row-title">{todo.title}</span>
+        <small><Weight size={14} aria-hidden="true"/> {effortLabels[todo.effort ?? 'varies'][lang]}{todo.dueDate && <> · {dateLabel(todo.dueDate)}</>}</small>
+      </button>
+      <button type="button" className="todo-row-pin" data-pinned={Boolean(todo.pinnedToBoard)} onClick={()=>onPin(todo.id)}
+        aria-label={todo.pinnedToBoard ? (de?'Vom Quest-Brett lösen':'Unpin from Quest Board') : (de?'Am Quest-Brett anpinnen':'Pin to Quest Board')}>
+        {todo.pinnedToBoard ? <Pin size={15}/> : <PinOff size={15}/>}
+      </button>
+      <button type="button" className="todo-row-check" disabled={todo.done} aria-label={todo.done ? (de?`${todo.title} erledigt`:`${todo.title} completed`) : (de?`${todo.title} erledigen`:`Complete ${todo.title}`)}
+        onClick={()=>onComplete(todo.id)}><span>{todo.done && <Check size={16}/>}</span></button>
+    </li>)}</ul> : <p className="todo-workspace-empty">{de?'Keine Aufgaben in dieser Ansicht.':'No tasks in this view.'}</p>}
+  </section>;
+}

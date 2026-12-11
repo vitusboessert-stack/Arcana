@@ -1,3 +1,5 @@
+import type { TodoEffort } from '../types/arcana';
+import { effortLabels } from './TodoWorkspace';
 import { MerlinDialogue } from './MerlinDialogue';
 import { ClassSeal } from './ClassSeal';
 import { useState, type CSSProperties, type FormEvent } from 'react';
@@ -103,8 +105,8 @@ interface ModalsProps {
   onCompleteHabit: (id: string, mode: 'full' | 'minimal') => void;
   onDeleteHabit: (id: string) => void;
   onCreateChain: (title: string, steps: string[]) => void;
-  onCreateTodo: (title: string, dueDate: string, priority: TaskPriority, domain: LifeDomain, timeOfDay: TimeOfDay) => void;
-  onUpdateTodo: (id: string, title: string, dueDate: string, priority: TaskPriority, domain: LifeDomain, timeOfDay: TimeOfDay) => void;
+  onCreateTodo: (title: string, dueDate: string, priority: TaskPriority, domain: LifeDomain, timeOfDay: TimeOfDay, effort: TodoEffort) => void;
+  onUpdateTodo: (id: string, title: string, dueDate: string, priority: TaskPriority, domain: LifeDomain, timeOfDay: TimeOfDay, effort: TodoEffort) => void;
   onDeleteTodo: (id: string) => void;
   onSaveAvatar: (avatar: AvatarConfig) => void;
   onEquipItem: (itemId: string) => void;
@@ -205,8 +207,8 @@ export function Modals(props: ModalsProps) {
             initialTodo={modal.todo}
             onClose={onClose}
             onDelete={() => props.onDeleteTodo(modal.todo.id)}
-            onSubmit={(title, due, priority, domain, timeOfDay) =>
-              props.onUpdateTodo(modal.todo.id, title, due, priority, domain, timeOfDay)
+            onSubmit={(title, due, priority, domain, timeOfDay, effort) =>
+              props.onUpdateTodo(modal.todo.id, title, due, priority, domain, timeOfDay, effort)
             }
           />
         )}
@@ -614,9 +616,10 @@ function TodoFormModal({
   onClose: () => void;
   onDelete?: () => void;
   onCreateChain?: (title: string, steps: string[]) => void;
-  onSubmit: (title: string, dueDate: string, priority: TaskPriority, domain: LifeDomain, timeOfDay: TimeOfDay) => void;
+  onSubmit: (title: string, dueDate: string, priority: TaskPriority, domain: LifeDomain, timeOfDay: TimeOfDay, effort: TodoEffort) => void;
 }) {
   const [title, setTitle] = useState(initialTodo?.title || '');
+  const [effort, setEffort] = useState<TodoEffort>(initialTodo?.effort ?? 'varies');
   const [dueDate, setDueDate] = useState(initialTodo?.dueDate || '');
   const [priority, setPriority] = useState<TaskPriority>(initialTodo?.priority || 'B');
   const [domain, setDomain] = useState<LifeDomain>(
@@ -641,7 +644,7 @@ function TodoFormModal({
           if (isChain) {
             if (title.trim().length <= 70 && validSteps) onCreateChain?.(title.trim(), steps);
           } else {
-            onSubmit(title.trim(), dueDate, priority, domain, timeOfDay);
+            onSubmit(title.trim(), dueDate, priority, domain, timeOfDay, effort);
           }
         }}
         className="space-y-4"
@@ -756,6 +759,13 @@ function TodoFormModal({
                 </select>
               </div>
             </div>
+            <label className="block text-xs font-semibold text-[#d1d1d6]">
+              {de ? 'Aufwand' : 'Effort'}
+              <select value={effort} onChange={event=>setEffort(event.target.value as TodoEffort)}
+                className="mt-1.5 min-h-[42px] w-full rounded-xl border border-white/10 bg-[#111114] px-3 text-[#f5f5f7]">
+                {Object.entries(effortLabels).map(([key,label])=><option key={key} value={key}>{label[de?0:1]}</option>)}
+              </select>
+            </label>
             <div>
               <label className="block text-xs font-semibold text-[#d1d1d6]">
                 {lang === 'de' ? 'Fälligkeitsdatum (Optional)' : 'Due Date (Optional)'}

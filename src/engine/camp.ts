@@ -1,4 +1,4 @@
-import { LIFE_DOMAINS, type HeroSave, type LifeDomain, type TaskPriority } from '../types/arcana';
+import { LIFE_DOMAINS, type HeroSave, type LifeDomain, type TaskPriority, type TodoEffort } from '../types/arcana';
 import { inferDomain, shiftDate, syncDailyQuestBoard, today, uid } from './game';
 
 export interface CampQuest {
@@ -9,8 +9,8 @@ export interface CampQuest {
   domain: LifeDomain;
 }
 
-export function addTodo(save: HeroSave, title: string, dueDate: string, priority: TaskPriority, domain: LifeDomain, timeOfDay: HeroSave['todos'][number]['timeOfDay'] = 'any') {
-  save.todos.unshift({ id: uid(), title, dueDate, priority, domain, timeOfDay, done: false });
+export function addTodo(save: HeroSave, title: string, dueDate: string, priority: TaskPriority, domain: LifeDomain, timeOfDay: HeroSave['todos'][number]['timeOfDay'] = 'any', effort?: TodoEffort) {
+  save.todos.unshift({ id: uid(), title, dueDate, priority, domain, timeOfDay, effort, done: false });
 }
 
 export function campQuestKey(title: string) {

@@ -1,8 +1,10 @@
+import { HabitCalendar } from './components/HabitCalendar';
+import { TodoWorkspace } from './components/TodoWorkspace';
 import { useInteractionSound } from './components/useInteractionSound';
 import { expeditionProgress } from './world/expedition';
 import { prepareWorldEntry } from './world/entry';
 import { acceptAtlasContract, discoverAtlasPlace, reportAtlasContract } from './world/progress';
-import { QuestCardHeading, QuestCardIcon, RankPennant, TimeCarousel, WorkGlyph } from './components/PixelWorkspace';
+import { QuestCardHeading, QuestCardIcon, RankPennant, WorkGlyph } from './components/PixelWorkspace';
 import { CampView } from './components/CampView';
 import { merlinRevealDuration, MerlinDialogue } from './components/MerlinDialogue';
 import { addTodo, importCampQuests } from './engine/camp';
@@ -183,8 +185,8 @@ export default function App() {
   },[screen,tab]);
   const [realmSection, setRealmSection] = useState<RealmSection>('');
   const [centerWorldOnHero, setCenterWorldOnHero] = useState(false);
-  const [timeFilter, setTimeFilter] = useState<'all' | TimeOfDay>('all');
-  const [todoTimeFilter, setTodoTimeFilter] = useState<'all' | TimeOfDay>('all');
+  const [selectedHabitDate, setSelectedHabitDate] = useState<string>();
+  const habitDate = selectedHabitDate ?? today();
   const [modal, setModal] = useState<ActiveModal>(null);
   const [merlinSpeech, setMerlinSpeech] = useState<MerlinSpeech | null>(null);
   const [dailyBoardOpen, setDailyBoardOpen] = useState<boolean>(() => {
@@ -568,14 +570,7 @@ export default function App() {
   const rankProg = getRankProgress(save);
   const rankName = lang === 'de' ? rankProg.rank.nameDe : rankProg.rank.nameEn;
   const dueHabits = save.habits.filter((h) => isHabitDue(h));
-  const filteredDueHabits =
-    timeFilter === 'all'
-      ? dueHabits
-      : dueHabits.filter((h) => (h.timeOfDay || 'any') === timeFilter);
-  const filteredTodos =
-    todoTimeFilter === 'all'
-      ? save.todos
-      : save.todos.filter((td) => (td.timeOfDay || 'any') === todoTimeFilter);
+  const viewedHabits = save.habits.filter(habit => isHabitDue(habit,habitDate));
 
   const renderSlotIcon = (slot: TimeOfDay) => {
     if (slot === 'morning') return <WorkGlyph kind="sun" className="h-4 w-4 text-[#eab949]" />;
@@ -723,7 +718,7 @@ export default function App() {
       </header>
 
       {/* Mobile Top Header (safe-area aware for notched/Dynamic Island devices) */}
-      {tab !== 'realm' && (
+      {tab !== 'realm' && tab !== 'habits' && tab !== 'todos' && (
         <header className={`sticky top-0 z-20 grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-3.5 lg:hidden ${tab === 'camp' ? 'bg-[#0d0d0f]' : 'border-b border-white/[0.06] bg-[#0d0d0f]/92 backdrop-blur-xl'}`}>
           <button
             type="button"
@@ -756,7 +751,7 @@ export default function App() {
         }`}
       >
         {/* Top Profile & HP / EXP / MP Header */}
-        {(tab === 'focus' || tab === 'habits' || tab === 'todos') && (
+        {tab === 'focus' && (
           <section className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-4 shadow-sm">
             <div className="flex items-center gap-4">
               <button
@@ -878,13 +873,19 @@ export default function App() {
           )}
 
           {tab === 'habits' && (
-            <section className="space-y-6">
-              <div className="workspace-desktop-title">
-                <button type="button" className="workspace-rank" onClick={() => setModal({ type: 'rank-detail' })}><RankPennant rank={rankProg.rank} />{rankName}</button>
-                <h1>{pageTitle}</h1>
-                <button type="button" className="workspace-add" aria-label={lang === 'de' ? 'Hinzufügen' : 'Quick Add'} onClick={handleQuickAdd}><Plus size={19} /></button>
-              </div>
-
+            <section className="space-y-5 habit-workspace">
+              <HabitCalendar date={habitDate} today={today()} lang={lang} onDate={(date) => setSelectedHabitDate(date === today() ? undefined : date)}
+                onRank={() => setModal({type:'rank-detail'})} onAdd={handleQuickAdd} />
+              {habitDate !== today() ? (
+                <div className="habit-history-list">
+                  {viewedHabits.length ? viewedHabits.map(habit => {
+                    const status = habit.doneDates.includes(habitDate) ? (lang==='de'?'Erledigt':'Completed')
+                      : habit.slips.includes(habitDate) ? (lang==='de'?'Rückfall erfasst':'Slip recorded')
+                      : habitDate>today() ? (lang==='de'?'Geplant':'Scheduled') : (lang==='de'?'Kein Eintrag':'No entry');
+                    return <div key={habit.id}><strong>{habit.title}</strong><span>{status}</span></div>;
+                  }) : <p>{lang==='de'?'Für diesen Tag sind keine Habits geplant.':'No habits scheduled for this date.'}</p>}
+                </div>
+              ) : <>
               {/* Collapsible Tactile RPG Notice Board */}
               <div className="workspace-board" data-open={dailyBoardOpen}>
                 <button type="button" aria-expanded={dailyBoardOpen} onClick={() => setDailyBoardOpen(value => !value)}
@@ -1035,8 +1036,6 @@ export default function App() {
                 </div>
               </div>
 
-              <TimeCarousel value={timeFilter} onChange={setTimeFilter} lang={lang} />
-
               {/* Weekly Focus Goals Card */}
               {save.weeklyReview?.nextWeekGoals?.length > 0 && (
                 <div className="weekly-focus-list rounded-2xl border border-white/[0.07] bg-[#18181b] p-4 sm:p-5">
@@ -1137,11 +1136,8 @@ export default function App() {
               {/* Minimal Habit Cards Grouped by Time of Day */}
               {dueHabits.length > 0 ? (
                 <div className="space-y-5">
-                  {TIME_SLOT_ORDER.filter((slot) => {
-                    if (timeFilter !== 'all') return slot === timeFilter;
-                    return filteredDueHabits.some((h) => (h.timeOfDay || 'any') === slot);
-                  }).map((slot) => {
-                    const slotHabits = filteredDueHabits.filter((h) => (h.timeOfDay || 'any') === slot);
+                  {TIME_SLOT_ORDER.filter(slot => dueHabits.some(h => (h.timeOfDay || 'any') === slot)).map((slot) => {
+                    const slotHabits = dueHabits.filter((h) => (h.timeOfDay || 'any') === slot);
                     const slotGood = slotHabits.filter((h) => h.kind === 'good');
                     const slotDoneCount = slotGood.filter((h) => h.doneDates.includes(today())).length;
                     const isSlotComplete = slotGood.length > 0 && slotDoneCount === slotGood.length;
@@ -1372,7 +1368,7 @@ export default function App() {
                     );
                   })}
 
-                  {filteredDueHabits.length === 0 && (
+                  {dueHabits.length === 0 && (
                     <div className="rounded-2xl border border-dashed border-white/[0.1] bg-[#18181b] p-6 text-center text-xs text-[#8e8e93]">
                       {t.noHabitsTitle}
                     </div>
@@ -1392,17 +1388,20 @@ export default function App() {
                 </div>
               )}
 
+              </>}
             </section>
           )}
 
           {tab === 'todos' && (
-            <section className="space-y-6">
-              <div className="workspace-desktop-title">
-                <button type="button" className="workspace-rank" onClick={() => setModal({ type: 'rank-detail' })}><RankPennant rank={rankProg.rank} />{rankName}</button>
-                <h1>{pageTitle}</h1>
-                <button type="button" className="workspace-add" aria-label={lang === 'de' ? 'Hinzufügen' : 'Quick Add'} onClick={handleQuickAdd}><Plus size={19} /></button>
-              </div>
-
+            <section className="space-y-5">
+              <TodoWorkspace save={save} onAdd={handleQuickAdd}
+                onEdit={(todo) => setModal({type:'todo-edit',todo})} onComplete={completeTodoWithUndo}
+                onPin={(id) => {
+                  const result = mutate(draft => toggleQuestPin(draft,'todo',id));
+                  if (result?.limitReached) notify(lang==='de'?'Maximal 3 Quests können angepinnt werden':'Max 3 quests can be pinned to the board');
+                  else if (result?.ok) notify(result.pinned ? t.pinnedOnBoard : lang==='de'?'Vom Tagesbrett gelöst':'Unpinned from Board');
+                }}
+                settings={<div className="space-y-3">
               {/* Daily To-Do Reset Info & Mode Switcher */}
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-[#18181b] px-4 py-3">
                 <div className="flex items-center gap-2.5 text-xs text-[#8e8e93]">
@@ -1515,213 +1514,8 @@ export default function App() {
                 </div>
               )}
 
-              <AdventureChains save={save}
-                onRestore={(id) => mutate((draft) => restoreAdventureStep(draft, id))} />
-
-              <TimeCarousel value={todoTimeFilter} onChange={setTodoTimeFilter} lang={lang} />
-
-              {/* Minimal To-Dos Grouped by Time of Day */}
-              {save.todos.length > 0 ? (
-                <div className="space-y-5">
-                  {TIME_SLOT_ORDER.filter((slot) => {
-                    if (todoTimeFilter !== 'all') return slot === todoTimeFilter;
-                    return filteredTodos.some((td) => (td.timeOfDay || 'any') === slot);
-                  }).map((slot) => {
-                    const slotTodos = filteredTodos.filter((td) => (td.timeOfDay || 'any') === slot);
-                    const slotDone = slotTodos.filter((td) => td.done).length;
-                    const isSlotComplete = slotTodos.length > 0 && slotDone === slotTodos.length;
-                    const slotKey = `todo:${slot}`;
-                    const isShimmering = Boolean(shimmerSlots[slotKey]);
-                    const isCollapsed = slotKey in slotOpenOverrides ? !slotOpenOverrides[slotKey] : false;
-
-                    return (
-                      <div
-                        key={slot}
-                        className="relative overflow-hidden rounded-2xl transition-all duration-500"
-                      >
-                        {isShimmering && (
-                          <div
-                            aria-hidden="true"
-                            className="animate-section-gold-shimmer pointer-events-none absolute inset-0 z-10"
-                          />
-                        )}
-                        <div className={`flex items-center justify-between px-1 ${isCollapsed ? 'py-0.5' : 'mb-2'}`}>
-                          {isSlotComplete ? (
-                            <button
-                              type="button"
-                              aria-expanded={!isCollapsed}
-                              onClick={() =>
-                                setSlotOpenOverrides((curr) => ({
-                                  ...curr,
-                                  [slotKey]: isCollapsed,
-                                }))
-                              }
-                              className="flex w-full items-center justify-between gap-2 text-left"
-                            >
-                              <div className="flex min-w-0 items-center gap-2">
-                                {renderSlotIcon(slot)}
-                                <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#f5f5f7]">
-                                  {getTimeOfDayLabel(slot, lang)}
-                                </h3>
-                                <span className="inline-flex items-center gap-1 rounded-full border border-[#30d158]/35 bg-[#30d158]/15 px-2 py-0.5 text-[10px] font-semibold text-[#30d158]">
-                                  <Check className="h-2.5 w-2.5 stroke-[2.8]" />
-                                  {lang === 'de' ? 'Fertig für heute' : 'Done for today'}
-                                </span>
-                              </div>
-                              <span className="flex shrink-0 items-center gap-1.5 font-mono-num text-[11px] font-semibold text-[#30d158]">
-                                <span>{`${slotDone}/${slotTodos.length}`}</span>
-                                <ChevronDown
-                                  className={`h-3.5 w-3.5 transition-transform duration-300 ${
-                                    isCollapsed ? '-rotate-90' : 'rotate-0'
-                                  }`}
-                                />
-                              </span>
-                            </button>
-                          ) : (
-                            <>
-                              <div className="flex items-center gap-2">
-                                {renderSlotIcon(slot)}
-                                <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#f5f5f7]">
-                                  {getTimeOfDayLabel(slot, lang)}
-                                </h3>
-                              </div>
-                              <span className="font-mono-num text-[11px] font-semibold text-[#636369]">
-                                {slotTodos.length > 0 ? `${slotDone}/${slotTodos.length}` : '0'}
-                              </span>
-                            </>
-                          )}
-                        </div>
-
-                        <div
-                          className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
-                            isCollapsed ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100'
-                          }`}
-                        >
-                          <div className="overflow-hidden">
-                            <div className="space-y-2">
-                              {slotTodos.map((todo) => {
-                                const priority = todo.priority || 'B';
-                                const pCfg = PRIORITY_CONFIG[priority];
-                                const domain = todo.domain || inferDomain(todo.title);
-
-                                return (
-                                  <div
-                                    key={todo.id}
-                                    onClick={() => setModal({ type: 'todo-edit', todo })}
-                                    className="flex min-h-[62px] cursor-pointer items-center gap-1.5 rounded-2xl border border-white/[0.07] bg-[#18181b] pr-3.5 pl-1.5 transition-colors hover:border-white/[0.14] hover:bg-[#1d1d22]"
-                                  >
-                                    <button
-                                      type="button"
-                                      disabled={todo.done}
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        completeTodoWithUndo(todo.id);
-                                      }}
-                                      aria-label={todo.done ? `${todo.title} completed` : `Complete ${todo.title}`}
-                                      className="grid min-h-[44px] min-w-[44px] shrink-0 place-items-center"
-                                    >
-                                      <span
-                                        className={`grid h-6 w-6 place-items-center rounded-full border transition-all ${
-                                          todo.done
-                                            ? 'border-white bg-white text-[#111114] shadow-[0_0_12px_rgba(255,255,255,0.22)]'
-                                            : 'border-white/[0.16] bg-white/[0.08] text-transparent hover:border-white/35 hover:bg-white/[0.14]'
-                                        }`}
-                                      >
-                                        {todo.done && <Check className={`h-3.5 w-3.5 stroke-[3] ${completedTask?.key === `todo:${todo.id}` ? 'animate-check-pop' : ''}`} />}
-                                      </span>
-                                    </button>
-
-                                    <div className="min-w-0 flex-1 py-2.5">
-                                      <p
-                                        className={`truncate text-[15px] leading-snug ${
-                                          todo.done
-                                            ? 'font-medium text-[#8e8e93]'
-                                            : 'font-semibold text-[#f5f5f7]'
-                                        }`}
-                                      >
-                                        {todo.title}
-                                      </p>
-
-                                      <div className="mt-1.5 flex items-center gap-1.5">
-                                        <DomainBadgeIcon domain={domain} label={getDomainLabel(domain, lang)} />
-                                        <button
-                                          type="button"
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            const nextP = cyclePriority(priority);
-                                            mutate((d) => setTodoPriority(d, todo.id, nextP));
-                                            notify(`${t.priorityShort}: ${nextP}`);
-                                          }}
-                                          title="Cycle Priority A / B / C"
-                                          style={{ color: pCfg.color, backgroundColor: pCfg.bg }}
-                                          className="inline-flex h-5 shrink-0 items-center rounded-md px-1.5 text-[10px] font-extrabold transition-opacity hover:opacity-85"
-                                        >
-                                          {priority}
-                                        </button>
-                                        <button
-                                          type="button"
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            const res = mutate((d) => toggleQuestPin(d, 'todo', todo.id));
-                                            if (res?.limitReached) {
-                                              notify(
-                                                lang === 'de'
-                                                  ? 'Maximal 3 Quests können angepinnt werden'
-                                                  : 'Max 3 quests can be pinned to the board'
-                                              );
-                                            } else if (res?.ok) {
-                                              notify(
-                                                res.pinned
-                                                  ? t.pinnedOnBoard
-                                                  : lang === 'de'
-                                                    ? 'Vom Tagesbrett gelöst'
-                                                    : 'Unpinned from Board'
-                                              );
-                                            }
-                                          }}
-                                          title={todo.pinnedToBoard ? t.pinnedOnBoard : t.pinToBoard}
-                                          aria-label={todo.pinnedToBoard ? t.pinnedOnBoard : t.pinToBoard}
-                                          className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border transition-colors ${
-                                            todo.pinnedToBoard
-                                              ? 'border-[#eab949]/50 bg-[#2a2113] text-[#eab949]'
-                                              : 'border-white/[0.07] bg-[#202024] text-[#636369] hover:text-[#f5f5f7]'
-                                          }`}
-                                        >
-                                          {todo.pinnedToBoard ? (
-                                            <Pin className="h-3 w-3" />
-                                          ) : (
-                                            <PinOff className="h-3 w-3" />
-                                          )}
-                                        </button>
-                                      </div>
-                                    </div>
-
-                                    <ChevronRight
-                                      className="h-4 w-4 shrink-0 text-[#636369]"
-                                      strokeWidth={1.8}
-                                      aria-hidden="true"
-                                    />
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-
-                  {filteredTodos.length === 0 && (
-                    <div className="rounded-2xl border border-dashed border-white/[0.1] bg-[#18181b] p-6 text-center text-xs text-[#8e8e93]">
-                      {t.emptyTodos}
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="rounded-2xl border border-dashed border-white/[0.1] bg-[#18181b] p-7 text-center text-sm text-[#8e8e93]">
-                  {t.emptyTodos}
-                </div>
-              )}
+                </div>} />
+              <AdventureChains save={save} onRestore={(id) => mutate((draft) => restoreAdventureStep(draft,id))} />
             </section>
           )}
 
@@ -1966,7 +1760,6 @@ export default function App() {
               }}
               onOpenCamp={() => handleTabSwitch('camp')}
               onOpenTasks={() => {
-                setTodoTimeFilter('all');
                 handleTabSwitch('todos');
               }}
               onTravelRegion={(regionId) => {
@@ -2190,24 +1983,24 @@ export default function App() {
         }}
         onCreateChain={(title, steps) => {
           mutate((draft) => addAdventureChain(draft, title, steps));
-          setTodoTimeFilter('all');
           setModal(null);
           notify(lang === 'de' ? 'Abenteuerkette gestartet' : 'Adventure chain started');
         }}
-        onCreateTodo={(title, dueDate, priority, domain, timeOfDay) => {
+        onCreateTodo={(title, dueDate, priority, domain, timeOfDay, effort) => {
           mutate((d) => {
-            addTodo(d, title, dueDate, priority, domain, timeOfDay);
+            addTodo(d, title, dueDate, priority, domain, timeOfDay, effort);
             syncDailyQuestBoard(d);
           });
           setModal(null);
           notify(lang === 'de' ? 'Aufgabe hinzugefügt' : 'To-Do added');
         }}
-        onUpdateTodo={(id, title, dueDate, priority, domain, timeOfDay) => {
+        onUpdateTodo={(id, title, dueDate, priority, domain, timeOfDay, effort) => {
           mutate((d) => {
             const item = d.todos.find((t) => t.id === id);
             if (item) {
               item.title = title;
               item.dueDate = dueDate;
+              item.effort = effort;
               item.priority = priority;
               item.domain = domain;
               item.timeOfDay = timeOfDay;

@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { getTimeOfDayLabel } from '../i18n/translations';
-import type { HeroSave, RankDef, TimeOfDay } from '../types/arcana';
+import type { RankDef } from '../types/arcana';
 
 export function WorkGlyph({kind,className}: {kind: string; className?: string}) {
   const dock: Record<string,string> = {
@@ -35,9 +34,9 @@ export function QuestCardHeading({title,description,count,icon}: {title:string;d
 }
 
 export function QuestCardIcon({chain=false}: {chain?:boolean}) {
-  return chain ? <svg viewBox="0 0 32 32" className="quest-card-icon" aria-hidden="true" fill="none"
-    stroke="#666771" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M13 18a5.3 5.3 0 0 0 7.5 0l4.8-4.8a5.3 5.3 0 0 0-7.5-7.5l-2.5 2.5M19 14a5.3 5.3 0 0 0-7.5 0l-4.8 4.8a5.3 5.3 0 1 0 7.5 7.5l2.5-2.5" />
+  return chain ? <svg viewBox="0 0 32 32" className="quest-card-icon" aria-hidden="true" shapeRendering="crispEdges">
+    <path d="M17 3h8v2h3v3h1v7h-2v3h-3v2h-7v-2h-3v-4h3v2h6v-2h2V9h-2V7h-5v2h-2v2h-4V8h2V5h3ZM8 12h8v2h3v4h-3v-2h-6v2H8v5h2v2h5v-2h2v-2h4v3h-2v3h-3v2H8v-2H5v-3H4v-7h2v-3h2Z" fill="#45464e"/>
+    <path d="M18 4h7v2h2v3h-2V7h-2V6h-5zM8 13h8v2h-6v2H8v4H6v-3h1v-3h1zM9 25h5v2H9zM22 16h3v2h-3z" fill="#91929c"/>
   </svg> : <svg viewBox="0 0 32 32" className="quest-card-icon" aria-hidden="true" shapeRendering="crispEdges">
     <path fill="#513930" d="M6 4h16v3h4v20h-3v2H6v-2H4V7h2z"/>
     <path fill="#ae7851" d="M7 6h14v2h3v18h-2v1H7v-2H6V8h1z"/>
@@ -57,12 +56,4 @@ export function RankPennant({rank}: {rank: RankDef}) {
     <path fill={rank.coreBright} d="M10 8h4v2h2v3h-2v2h-4v-2H8v-3h2z"/>
     <text x="12" y="13" textAnchor="middle" fill="#36283a" fontSize="5" fontFamily="monospace">{rank.nameEn.slice(0,1)}</text>
   </svg>;
-}
-
-type Slot = 'all' | TimeOfDay;
-export function TimeCarousel({value,onChange,lang}: {value:Slot; onChange:(value:Slot)=>void; lang:HeroSave['language']}) {
-  return <div className="time-carousel" role="group" aria-label={lang==='de'?'Tageszeit':'Time of day'}>
-    {(['all','morning','day','evening','any'] as const).map(slot=><button type="button" key={slot} aria-pressed={slot===value}
-      onClick={()=>onChange(slot)}>{slot==='all'?(lang==='de'?'Alle':'All'):getTimeOfDayLabel(slot,lang)}</button>)}
-  </div>;
 }
