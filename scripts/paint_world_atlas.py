@@ -9,6 +9,7 @@ from shattered_gate_art import gate
 from world_relief import FALLS, curve, relief, river_mask
 from overworld_style import PALETTES, tree
 from terrain_tiles import MATERIALS, make_tiles, tile_sample
+from bit_landmarks import scenery
 from natural_pixel_art import landscape_art, write_landmarks
 import numpy as np
 
@@ -343,6 +344,22 @@ if '--sprites-only' not in sys.argv:
         bounds = (left,top,left+width,top+height)
         # Keep dry features on land and let the existing paths show through.
         ground.paste(feature,(left,top),ImageChops.multiply(feature.getchannel('A'),land.crop(bounds)))
+
+    # Small, non-interactive regional scenes. Offset only to nearby dry
+    # ground when the authored patch meets a river or the trail shoulder.
+    clearings = list(world['anchors'].values())
+    for composition in json.loads((root/'src/world/bitScenery.json').read_text()):
+        biome = int(composition['map'].split('-')[1])-1
+        for kind,x,y in composition['points']:
+            for dx,dy in ((0,0),(-11,6),(12,7),(-10,16),(16,13)):
+                px,py=x+dx,y+dy
+                if (not ip[px,py] or road_mask.getpixel((px,py))
+                        or any((px-ax)**2+(py-ay)**2 < 18**2 for ax,ay in clearings)):
+                    continue
+                art=scenery(kind,biome)
+                box=(px-15,py-21,px+15,py+3)
+                ground.paste(art,box[:2],ImageChops.multiply(art.getchannel('A'),land.crop(box)))
+                break
 
     for y in range(0,H,CHUNK):
         for x in range(0,W,CHUNK):

@@ -1,6 +1,7 @@
 """Arcana's hand-placed native-pixel silhouettes and landscape features."""
 from PIL import Image, ImageDraw
 from overworld_style import tree
+from bit_landmarks import write_bit_cells
 
 
 def ridge(kind, variant=0, length=72):
@@ -121,7 +122,7 @@ def write_landmarks(path):
         sprite=landmark(name).resize((96,96),Image.Resampling.NEAREST)
         pos=index%4*96,index//4*96
         atlas.paste(sprite,pos)
-    atlas.save(path,lossless=True)
+    write_bit_cells(atlas).save(path,lossless=True)
 
 
 def landscape_art(variant=0):

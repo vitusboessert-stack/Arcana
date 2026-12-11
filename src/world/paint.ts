@@ -1,4 +1,4 @@
-import { refinedLandmark, refinementSheet } from './artRefinement';
+import { campCell, refinedLandmark, refinementSheet } from './artRefinement';
 import { artCell, artSheet, rebuildFeatures, rebuildLandmark, type RebuildSprite } from './artRebuild';
 import { getPreparedWorldTexture } from './entry';
 import fogBounds from './fogBounds.json';
@@ -194,6 +194,11 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
   }
   const rebuilt = textures.get(artSheet);
   const refined = textures.get(refinementSheet);
+  function paintRefined(index: number,x: number,y: number,extent: number) {
+    if (!refined) return;
+    ctx.drawImage(refined,index%4*96,Math.floor(index/4)*96,96,96,
+      Math.round(x-extent/2),Math.round(y-extent*.82),Math.round(extent),Math.round(extent));
+  }
   const sceneDetail = mapDetail(zoom,view);
   function paintRebuilt(id: RebuildSprite,x: number,y: number,size: number) {
     if (!rebuilt) return;
@@ -207,7 +212,7 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
     const size = feature.width*zoom;
     if (visible(x,y,view,size)) paintRebuilt(feature.art,x,y,size);
   }
-  const props: { asset: Sprite; x: number; y: number; size: number; alpha: number }[] = [];
+  const props: { asset: Sprite; x: number; y: number; size: number; alpha: number; camp?: number }[] = [];
   if (atlas && zoom >= .55) for (const settlement of settlements) {
     if (model.locked.has(settlement.map)) continue;
     for (const site of settlement.sites) {
@@ -215,7 +220,8 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
       const [x,y] = toScreen(camera,view,[site.x,site.y]);
       const size = site.width*zoom;
       const alpha = site.close ? closeMix : Math.min(1,(zoom-.55)/.2);
-      if (alpha && visible(x,y,view,size)) props.push({ asset:site.sprite as Sprite,x,y,size,alpha });
+      if (alpha && visible(x,y,view,size)) props.push({ asset:site.sprite as Sprite,x,y,size,alpha,
+        camp:site.sprite === 'camp' ? campCell(`camp-${site.x}-${site.y}`) : undefined });
     }
   }
   props.sort((a,b) => a.y-b.y);
@@ -223,10 +229,11 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
   let heroPainted = false;
   function paintBefore(depth: number) {
     while (propIndex < props.length && props[propIndex].y < depth) {
-      const { asset,x,y,size,alpha } = props[propIndex++];
+      const { asset,x,y,size,alpha,camp } = props[propIndex++];
       if (!heroPainted && hy < y) { paintHero(); heroPainted = true; }
       ctx.globalAlpha = alpha;
-      if (atlas) sprite(ctx,closeAtlas ?? atlas,asset,x,y,size,closeAtlas ? 96 : 48);
+      if (camp !== undefined) paintRefined(camp,x,y,size);
+      else if (atlas) sprite(ctx,closeAtlas ?? atlas,asset,x,y,size,closeAtlas ? 96 : 48);
       ctx.globalAlpha = 1;
     }
     if (!heroPainted && hy < depth) { paintHero(); heroPainted = true; }
@@ -235,16 +242,13 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
     paintBefore(y);
     const url = place.kind === 'npc' ? npcImages(place.id)?.world : undefined;
     const person = url ? textures.get(url) : undefined;
-    const detail = refined && refinedLandmark(place);
+    const detail = refinedLandmark(place);
     if (person) {
       ctx.drawImage(person,Math.round(x-size*.375),Math.round(y-size*.86),Math.round(size*.75),Math.round(size));
     } else if (!url) {
       const replacement = rebuilt && rebuildLandmark(place);
-      if (refined && detail) {
-        const extent = size * detail.scale;
-        ctx.drawImage(refined,detail.index%4*96,Math.floor(detail.index/4)*96,96,96,
-          Math.round(x-extent/2),Math.round(y-extent*.82),Math.round(extent),Math.round(extent));
-      } else if (replacement) paintRebuilt(replacement,x,y,size*1.35);
+      if (detail) paintRefined(detail.index,x,y,size*detail.scale);
+      else if (replacement) paintRebuilt(replacement,x,y,size*1.35);
       else sprite(ctx,atlas,place.sprite,x,y,size);
       if (closeAtlas && !replacement && !detail) {
         ctx.globalAlpha = closeMix;
@@ -254,20 +258,23 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
     }
 
     // Low-frequency, localised sprite effects.
-    const quietFortress = detail?.index === 12 || detail?.index === 13;
-    if (!quietFortress && zoom >= .65 && (place.sprite === 'camp' || place.sprite === 'portal' || place.sprite === 'beacon' || place.sprite === 'keep' || place.sprite === 'citadel')) {
+    const wantsEffect = detail ? place.sprite === 'camp' || detail.index === 20
+      : ['camp','portal','beacon','keep','citadel'].includes(place.sprite);
+    if (zoom >= .65 && wantsEffect) {
       const t = Math.floor(now/150) % 5;
       if (place.sprite === 'keep' || place.sprite === 'citadel') {
         ctx.fillStyle = '#bf7b74';
-        ctx.fillRect(Math.round(x+zoom),Math.round(y-size*.65),Math.round(zoom*(3+t%3)),Math.max(1,2*zoom));
+        ctx.fillRect(Math.round(x+zoom), Math.round(y-size*.65), Math.round(zoom*(3+t%3)), Math.max(1,2*zoom));
       } else {
-        const fx = place.sprite === 'camp' ? x + size*.28 : x;
-        const fy = y - size*(place.sprite === 'portal' ? .14 : .28);
+        const extent = size*(detail?.scale ?? 1);
+        const campfire = place.sprite === 'camp';
+        const fx = x + (campfire ? extent*.31 : 0);
+        const fy = y - extent*(campfire ? .10 : place.sprite === 'beacon' ? .58 : .14);
         ctx.fillStyle = place.sprite === 'portal' ? '#dcb6e2' : '#ffcc80';
-        ctx.fillRect(Math.round(fx), Math.round(fy-t*zoom), Math.max(1, 2*zoom), Math.max(1, zoom));
-        if (place.sprite === 'camp') {
+        ctx.fillRect(Math.round(fx),Math.round(fy-t*zoom),Math.max(1,zoom),Math.max(1,zoom));
+        if (campfire) {
           ctx.fillStyle = '#cebcaa77';
-          ctx.fillRect(Math.round(fx+t*zoom), Math.round(fy-(5+t)*zoom), Math.max(1,2*zoom), Math.max(1,zoom));
+          ctx.fillRect(Math.round(fx+t*zoom),Math.round(fy-(5+t)*zoom),Math.max(1,zoom),Math.max(1,zoom));
         }
       }
     }

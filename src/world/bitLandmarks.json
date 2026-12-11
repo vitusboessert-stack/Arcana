@@ -1,0 +1,42 @@
+{
+  "sites": {
+    "white-signal": [16, 0.83],
+    "last-coal": [17, 0.83],
+    "pineway-ledger": [18, 0.83],
+    "old-astrolabe": [19, 0.83],
+    "tempest-lighthouse": [20, 1.20],
+    "map-5-stage-1": [21, 1.42],
+    "cinder-road": [22, 1.36],
+    "eternity-apex": [23, 1.11],
+    "chrono-labyrinth": [24, 1.29],
+    "portal-debris": [25, 1.04],
+    "obsidian-citadel": [26, 1.32],
+    "eclipse-throne": [27, 1.23]
+  },
+  "camps": {
+    "whispering-woods": [28, 0, "#7b8751", 0],
+    "pineward-fire": [29, 1, "#91845b", 1],
+    "saltwatch": [30, 2, "#c1c3ba", 2],
+    "splitstone-fire": [31, 0, "#81738c", 2],
+    "watch-of-coals": [32, 1, "#9d7657", 0],
+    "stillwater-rest": [33, 2, "#72847a", 1],
+    "brine-camp": [34, 3, "#a38e65", 1],
+    "coral-rest": [35, 1, "#9e806e", 2],
+    "pearl-camp": [36, 0, "#aca490", 3],
+    "ravine-camp": [37, 2, "#807d6d", 3],
+    "cloister-camp": [38, 3, "#8c7c75", 2],
+    "vesper-rest": [39, 0, "#726d81", 1],
+    "saffron-camp": [40, 3, "#bd9662", 0],
+    "mesa-camp": [41, 2, "#a47d55", 1],
+    "sunwall-camp": [42, 1, "#c6a579", 3],
+    "fernmarket-camp": [43, 3, "#7e8d61", 3],
+    "fall-camp": [44, 1, "#718d79", 2],
+    "root-camp": [45, 0, "#806d54", 0],
+    "silvermoor-camp": [46, 2, "#8d9097", 0],
+    "orrery-camp": [47, 1, "#827a91", 1],
+    "zenith-camp": [48, 3, "#9392ac", 0],
+    "camp-511-706": [49, 3, "#a58b60", 1],
+    "camp-660-443": [50, 0, "#adb9bb", 2],
+    "camp-980-413": [51, 2, "#7b6981", 3]
+  }
+}

@@ -1,0 +1,268 @@
+"""Arcana map art. Draw each sprite at 48 px, with flat material ramps."""
+import json
+from pathlib import Path
+from PIL import Image, ImageColor, ImageDraw
+
+INK = '#24232d'
+SLATE = '#4d535f'
+FACE = '#787a80'
+EDGE = '#a4a39a'
+GOLD = '#d4af6a'
+WOOD = '#634838'
+
+
+def scene(name):
+    art=Image.new('RGBA',(48,48))
+    d=ImageDraw.Draw(art)
+    r,p,l=d.rectangle,d.polygon,d.line
+    def footprint():
+        p([(3,36),(35,34),(44,38),(32,41),(8,40)],fill='#292b356c')
+    def masonry(x,y,w,h,top=FACE):
+        r((x,y,x+w,y+h),fill=INK)
+        r((x+1,y+1,x+w-1,y+h-1),fill=SLATE)
+        r((x+1,y+1,x+w-1,y+2),fill=top)
+        if h >= 4:
+            r((x+1,y+3,x+2,y+h-1),fill=FACE)
+    def house(x,y,w,h,roof,wall):
+        r((x,y,x+w,y+h),fill=INK)
+        r((x+1,y+3,x+w-2,y+h-1),fill=wall)
+        r((x+w-3,y+3,x+w-1,y+h-1),fill=WOOD)
+        p([(x-2,y+2),(x+5,y-7),(x+w-5,y-7),(x+w+2,y+2),
+           (x+w-2,y+4),(x,y+4)],fill=INK)
+        p([(x,y+1),(x+5,y-6),(x+w-5,y-6),(x+w-1,y+1),(x+w-4,y+2)],fill=roof)
+        l((x+3,y,x+w-4,y),fill=wall)
+        r((x+4,y+h-5,x+7,y+h-1),fill=INK)
+        r((x+w-6,y+6,x+w-4,y+7),fill=GOLD)
+    if name in ('scroll','coal','ledger','astrolabe'):
+        p([(10,33),(37,32),(41,36),(33,39),(12,38)],fill='#292b356c')
+    else:
+        footprint()
+    if name=='scroll':
+        p([(11,19),(31,15),(36,17),(39,22),(35,27),(17,32),(11,29),(9,24)],fill=INK)
+        p([(12,21),(32,17),(36,20),(34,24),(15,29),(12,27)],fill='#dec18e')
+        p([(14,23),(33,19),(34,21),(17,26)],fill='#f0d7a0')
+        r((10,23,14,28),fill='#aa8058')
+        r((32,17,36,21),fill='#a98761')
+        p([(21,21),(24,20),(27,26),(24,27)],fill='#665b74')
+    elif name=='coal':
+        p([(10,21),(16,16),(33,16),(38,21),(38,34),(33,37),(12,36),(9,33)],fill=INK)
+        p([(12,21),(17,18),(32,18),(36,21),(32,25),(12,25)],fill='#9d7253')
+        r((11,26,34,33),fill=WOOD)
+        r((14,21,16,34),fill=SLATE)
+        r((31,20,33,35),fill=SLATE)
+        r((21,24,26,30),fill=INK)
+        r((22,25,25,29),fill=GOLD)
+        r((23,26,24,28),fill='#b0694b')
+    elif name=='ledger':
+        p([(9,23),(16,17),(27,16),(37,20),(39,31),(32,36),(12,35)],fill=INK)
+        p([(12,23),(17,19),(27,18),(36,21),(35,29),(13,29)],fill='#756653')
+        p([(13,29),(35,29),(34,33),(14,33)],fill='#d5bd8d')
+        l((17,30,31,30),fill='#a78868')
+        r((17,22,25,23),fill='#c4a46e')
+        r((17,25,22,26),fill='#baa079')
+        r((28,20,30,32),fill='#65737b')
+    elif name=='astrolabe':
+        p([(21,12),(30,12),(37,18),(37,28),(31,34),(21,34),(14,29),(14,19)],fill=INK)
+        p([(22,14),(29,14),(35,19),(35,27),(30,32),(22,32),(16,28),(16,20)],fill='#9e8251')
+        p([(22,17),(29,17),(32,21),(32,26),(29,29),(22,29),(19,26),(19,21)],fill='#34394b')
+        l((19,27,31,19),fill='#e2bf72',width=2)
+        r((24,20,26,27),fill=GOLD)
+        r((24,33,27,37),fill=WOOD)
+        r((20,37,32,38),fill='#756658')
+    elif name=='beacon':
+        masonry(10,30,28,8)
+        masonry(18,15,12,22,EDGE)
+        r((20,18,23,34),fill='#b0a594')
+        r((25,29,27,36),fill=INK)
+        p([(16,15),(16,9),(22,6),(28,6),(33,9),(33,15)],fill=INK)
+        r((19,10,30,13),fill=GOLD)
+        r((23,9,25,13),fill='#eee1b2')
+        l((15,15,34,15),fill=EDGE,width=2)
+        l((10,32,15,31),fill='#8b999f')
+    elif name=='ferryman':
+        p([(6,34),(11,26),(36,26),(42,33),(38,39),(10,40)],fill='#354651')
+        p([(7,31),(11,28),(36,28),(39,31),(35,34),(9,35)],fill='#584c46')
+        for x in (11,16,21,26,31,36):
+            l((x,29,x-2,34),fill='#826e58')
+            r((x,34,x+1,36),fill=INK)
+        masonry(14,18,4,12)
+        masonry(30,18,4,12)
+        masonry(15,17,18,3)
+        r((20,19,28,27),fill='#253139')
+        r((14,23,16,26),fill='#aac1a0')
+        r((32,23,34,26),fill='#aac1a0')
+        p([(24,36),(32,35),(36,36),(32,38),(24,39),(21,37)],fill=INK)
+        l((24,36,31,36,33,37),fill='#a28c68')
+        l((8,38,16,38),fill='#758e8a')
+    elif name=='cinder':
+        house(8,24,15,13,'#84564b','#a87856')
+        house(24,22,15,14,'#635761','#ad815f')
+        house(15,31,12,8,'#875d50','#9f6b52')
+        r((29,16,32,22),fill=SLATE)
+        r((29,16,32,17),fill=FACE)
+    elif name=='apex':
+        masonry(10,30,28,9)
+        masonry(18,13,13,23)
+        p([(15,14),(22,7),(27,7),(34,13),(29,17),(18,17)],fill=INK)
+        p([(18,13),(23,8),(26,8),(31,13),(26,15),(20,15)],fill='#837988')
+        r((23,19,26,23),fill=INK)
+        r((24,20,25,22),fill='#b1a6bf')
+        r((23,29,26,35),fill=INK)
+        l((13,37,32,37),fill=EDGE)
+    elif name=='labyrinth':
+        masonry(7,21,33,17)
+        p([(8,20),(14,14),(37,14),(41,20),(37,31),(10,31)],fill='#34343c')
+        for line in (((10,23),(17,23),(17,17),(25,17)),((22,34),(22,25),(30,25),(30,18),(36,18)),
+                     ((27,34),(34,34),(34,28),(39,28))):
+            l(line,fill=FACE,width=3)
+            l(line,fill=EDGE)
+        r((20,35,25,38),fill=INK)
+    elif name=='arch':
+        p([(8,36),(14,32),(33,32),(39,36),(34,39),(10,39)],fill='#655f67')
+        p([(12,35),(12,25),(16,17),(22,13),(24,18),(20,21),(17,27),(17,35)],fill=INK)
+        p([(14,34),(14,25),(18,18),(22,15),(22,17),(18,21),(16,26),(16,34)],fill=FACE)
+        p([(28,15),(34,20),(37,28),(37,35),(31,35),(31,27),(27,21)],fill=INK)
+        l((29,17,33,21,35,28,35,34),fill=FACE,width=2)
+        r((20,32,22,34),fill='#8b7b98')
+    elif name in ('obsidian','eclipse'):
+        # The citadel has a raised central keep. Eclipse is a lower crescent-front ruin.
+        tall=name=='obsidian'
+        masonry(7,25,34,13)
+        masonry(18,13 if tall else 21,14,22 if tall else 14)
+        for x in (7,34):
+            masonry(x,20 if tall else 17,8,16 if tall else 19)
+            for dx in ((0,3,6) if tall else (0,5)):
+                r((x+dx,18 if tall else 15,x+dx+2,20 if tall else 17),fill=FACE)
+        p([(19,37),(19,30),(22,27),(27,27),(30,30),(30,37)],fill=INK)
+        r((23,30,25,35),fill='#594c51')
+        if not tall:
+            l((10,27,15,30,32,30,37,27),fill='#999083',width=2)
+            r((17,24,20,25),fill='#a48460')
+        else:
+            r((23,17,25,21),fill=INK)
+            l((12,38,35,38),fill='#656772')
+    return art
+
+
+def camp(style, cloth, kit):
+    art=Image.new('RGBA',(48,48))
+    d=ImageDraw.Draw(art)
+    r,p,l=d.rectangle,d.polygon,d.line
+    rgb=ImageColor.getrgb(cloth)
+    dark=tuple(int(c*.65) for c in rgb)
+    light=tuple(min(255,c+29) for c in rgb)
+    p([(3,34),(32,33),(45,38),(32,42),(8,40)],fill='#30363066')
+    if style==0:  # steep ridge
+        outline=[(5,35),(16,14),(25,14),(36,34),(28,38)]
+        roof=[(17,15),(24,15),(34,33),(26,35)]
+        side=[(8,33),(17,17),(25,34)]
+    elif style==1:  # lean-to
+        outline=[(4,34),(11,18),(27,14),(37,31),(32,36),(10,37)]
+        roof=[(11,19),(26,15),(35,30),(28,32),(9,34)]
+        side=[(10,34),(27,31),(31,34),(12,36)]
+    elif style==2:  # low winter wedge
+        outline=[(4,34),(14,20),(22,17),(33,22),(38,35),(27,38)]
+        roof=[(14,21),(22,18),(32,23),(36,34),(26,35)]
+        side=[(7,33),(15,22),(25,34)]
+    else:  # canvas canopy
+        outline=[(6,34),(7,22),(14,16),(29,16),(37,23),(36,35)]
+        roof=[(9,22),(15,17),(28,17),(35,23),(26,25)]
+        side=[(8,25),(26,26),(26,34),(8,34)]
+    p(outline,fill=INK);p(roof,fill=cloth);p(side,fill=dark)
+    l(roof[:3],fill=light,width=2)
+    if style!=3:
+        p([(15,34),(18,26),(22,34)],fill=INK)
+    else:
+        r((12,26,22,33),fill=INK)
+        r((8,28,9,35),fill=WOOD)
+        r((26,27,27,35),fill=WOOD)
+    if kit==0:
+        l((5,37,13,37),fill='#a48762',width=2)
+        r((6,38,9,39),fill=WOOD)
+    elif kit==1:
+        r((6,32,11,37),fill=INK)
+        r((7,33,10,36),fill='#a88858')
+    elif kit==2:
+        l((9,35,6,39),fill='#b3a78a')
+        r((4,38,5,39),fill=FACE)
+    else:
+        r((29,31,32,35),fill=WOOD)
+        r((30,32,31,34),fill=GOLD)
+    r((36,36,42,38),fill=INK)
+    r((37,35,41,36),fill='#a4714e')
+    r((38,33,40,35),fill='#db9a59')
+    r((39,34,40,35),fill='#f1cb85')
+    return art
+
+
+def write_bit_cells(atlas):
+    manifest=Path(__file__).resolve().parents[1]/'src/world/bitLandmarks.json'
+    data=json.loads(manifest.read_text())
+    board=Image.new('RGBA',(384,96*(max(row[0] for row in data['camps'].values())//4+1)))
+    board.paste(atlas,(0,0))
+    names=('scroll','coal','ledger','astrolabe','beacon','ferryman','cinder','apex','labyrinth','arch','obsidian','eclipse')
+    art=[(index,scene(name)) for index,name in zip(range(16,28),names)]
+    art.extend((index,camp(style,color,kit)) for index,style,color,kit in data['camps'].values())
+    for index,sprite in art:
+        board.paste(sprite.resize((96,96),Image.Resampling.NEAREST),(index%4*96,index//4*96))
+    return board
+
+
+def scenery(name, biome):
+    """Small objects share the landmark pixel grid and use regional accents."""
+    from overworld_style import tree
+
+    bases=('#748651','#8a9b91','#777188','#8b705c','#647c6a',
+           '#8b9865','#777470','#a58b5e','#6e8d53','#7b8294')
+    base=bases[biome]
+    art=Image.new('RGBA',(30,24))
+    d=ImageDraw.Draw(art)
+    r,p,l=d.rectangle,d.polygon,d.line
+    if name in ('wood','winter'):
+        for x,y,size in ((0,6,14),(8,1,16),(15,8,14)):
+            source=tree('snow-pine' if name=='winter' else 'broadleaf')
+            art.alpha_composite(source.resize((size*5//6,size),Image.Resampling.NEAREST),(x,y))
+        return art
+    p([(3,19),(23,18),(27,21),(21,23),(6,23)],fill='#32363060')
+    if name=='bush':
+        for x,y,w in ((4,18,8),(10,15,12),(19,18,8)):
+            p([(x,y),(x+2,y-3),(x+w-2,y-3),(x+w,y),(x+w-2,y+2),(x+1,y+2)],fill=base)
+            l((x+2,y-2,x+w-3,y-2),fill='#a3a981')
+    elif name in ('ruin','shrine','totem'):
+        r((6,16,24,20),fill=SLATE)
+        r((7,16,23,17),fill=EDGE)
+        if name=='ruin':
+            r((7,9,10,16),fill=INK);r((8,9,10,13),fill=FACE)
+            r((18,10,22,17),fill=INK);r((19,10,21,15),fill=FACE)
+            r((12,14,16,17),fill=base)
+        elif name=='shrine':
+            r((12,8,19,17),fill=INK);r((13,9,18,14),fill=FACE)
+            r((14,10,16,12),fill=GOLD)
+            r((11,7,20,8),fill=EDGE)
+        else:
+            p([(13,17),(12,7),(15,4),(18,8),(18,17)],fill=INK)
+            l((14,8,14,16),fill=FACE)
+            r((15,9,16,11),fill=base)
+    elif name in ('stones','crystal'):
+        for x,y,w in ((7,19,5),(14,17,7),(22,20,4)):
+            p([(x-w,y),(x-2,y-5),(x+2,y-4),(x+w,y),(x+1,y+1)],fill=SLATE)
+            l((x-w+2,y-1,x-1,y-4),fill=EDGE)
+        if name=='crystal':
+            p([(11,17),(13,9),(16,7),(19,10),(19,17)],fill='#5b5269')
+            l((14,15,16,9,17,12),fill='#a295a4')
+    elif name=='stump':
+        p([(7,20),(11,18),(12,11),(18,10),(19,18),(23,21),(16,22)],fill=WOOD)
+        r((12,10,17,12),fill='#a68b66')
+        r((14,10,16,11),fill='#705747')
+        r((18,18,22,19),fill=base)
+    elif name=='reed':
+        for x,y in ((8,20),(14,18),(17,21),(23,19)):
+            l((x,y,x-1,y-5),fill='#68774d')
+            l((x,y,x+2,y-6),fill=base)
+            r((x+1,y-7,x+2,y-6),fill='#a3905e')
+    elif name=='garden':
+        p([(4,17),(11,13),(24,15),(26,20),(19,23),(5,22)],fill='#8b7854')
+        for x,y in ((8,17),(13,16),(19,17),(10,20),(16,21),(21,20)):
+            r((x,y,x+2,y+1),fill=base)
+            d.point((x+1,y-1),fill='#acaa6b')
+    return art
