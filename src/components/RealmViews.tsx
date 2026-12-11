@@ -1,5 +1,5 @@
 import { getLoadedWorldAtlas, loadWorldAtlas } from '../world/entry';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, type ComponentProps } from 'react';
 import { MerlinDialogue } from './MerlinDialogue';
 import type { CampStatue } from '../engine/adventure';
 import { TravelAlbum } from './AdventureViews';
@@ -122,6 +122,12 @@ import { RewardList, RewardValue, type RewardChipItem } from './RewardIcons';
 import type { AchievementBadgeId } from '../sprites/worldSprites';
 
 const WorldAtlas = lazy(loadWorldAtlas);
+
+function StableWorldAtlas(props: ComponentProps<typeof WorldAtlas>) {
+  // Loading the module must not swap component types after the first discovery.
+  const [Atlas] = useState(() => getLoadedWorldAtlas() ?? WorldAtlas);
+  return <Atlas {...props} />;
+}
 
 interface RealmViewsProps {
   save: HeroSave;
@@ -327,11 +333,10 @@ export function RealmViews(props: RealmViewsProps) {
   }
 
   if (section === 'World Map') {
-    const Atlas = getLoadedWorldAtlas() ?? WorldAtlas;
     return <Suspense fallback={<div className="min-h-24 py-5 text-sm text-[#b8adc5]" role="status">
       {lang === 'de' ? 'Weltkarte wird geladen …' : 'Loading world map…'}
     </div>}>
-      <Atlas save={save} centerOnHero={props.centerWorldOnHero} onBack={onBack} onTravel={props.onTravelRegion} onExplore={props.onExploreRegion}
+      <StableWorldAtlas save={save} centerOnHero={props.centerWorldOnHero} onBack={onBack} onTravel={props.onTravelRegion} onExplore={props.onExploreRegion}
         onAcknowledgeMap={props.onAcknowledgeMap} onChooseCommission={props.onChooseCommission} onPlaceCamp={props.onPlaceCamp}
         onOpenRealm={props.onOpenSection} onOpenCamp={props.onOpenCamp} onOpenTasks={props.onOpenTasks}
         onSelectStoryArc={props.onSelectStoryArc} onOpenStoryCutscene={props.onOpenStoryCutscene}
