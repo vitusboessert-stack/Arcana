@@ -32,8 +32,8 @@ export function layoutPlaces(index: PlaceIndex, camera: Camera, view: Viewport, 
     for (let cx=Math.floor(left/CELL);cx<=Math.floor(right/CELL);cx++) {
       for (const place of index.get(`${cx},${cy}`) ?? []) {
         const major = place.detail?.district || place.kind === 'boss' || place.kind === 'region' && ['Citadel','Castle','Village'].includes(place.region.biome);
-        if (detail === 'world' && !major) continue;
-        if (detail === 'region' && place.kind === 'landmark' && !major && camera.scale < .8) continue;
+        if (detail === 'world' && !major && !place.detail?.worldVisible) continue;
+        if (detail === 'region' && place.kind === 'landmark' && !major && !place.detail?.worldVisible && camera.scale < .8) continue;
         const [x,y] = toScreen(camera,view,place.point);
         const size = Math.max(19,(place.detail?.district ? 46 : major ? 58 : place.kind === 'region' ? 45 : 35)*camera.scale);
         const box = {left:x-size*.33, right:x+size*.33, top:y-size*.64, bottom:y+size*.17};

@@ -10,7 +10,7 @@ export const local = (value: LocalText, de: boolean) => value[de ? 0 : 1];
 
 export const SPRITES = ['camp', 'village', 'crypt', 'keep', 'observatory', 'citadel', 'warden', 'merchant', 'mage', 'smith', 'fisher', 'quest', 'bridge', 'shrine', 'wreck', 'portal', 'arena', 'beacon', 'peddler', 'harbormaster', 'ice-merchant', 'stargazer', 'mender', 'archivist', 'reef-harbor', 'coral-temple', 'reef-arena', 'bell-tower', 'cloister', 'cathedral', 'oasis-bazaar', 'sand-vault', 'sun-temple', 'tree-market', 'terrace', 'root-sanctum', 'sky-dock', 'orrery', 'zenith', 'sloop', 'junk', 'caravan', 'herbalist', 'templar', 'pirate', 'astronomer', 'valley-cottage', 'winter-lodge', 'winter-harbor', 'forge-hall'] as const;
 export type Sprite = typeof SPRITES[number];
-export type Detail = { district?: boolean; history?: LocalText; name: LocalText; text: LocalText; sprite: Sprite; unlockAt?: string; role?: LocalText; followUp?: LocalText; destination?: RealmSection; task?: { title: LocalText; domain: LifeDomain } };
+export type Detail = { district?: boolean; worldVisible?: boolean; history?: LocalText; name: LocalText; text: LocalText; sprite: Sprite; unlockAt?: string; role?: LocalText; followUp?: LocalText; destination?: RealmSection; task?: { title: LocalText; domain: LifeDomain } };
 export type Place = {
   id: string;
   region: WorldRegionDef;
@@ -111,20 +111,20 @@ function regionSprite(region: WorldRegionDef): Sprite {
 }
 
 const localSites: [string, Point, string, Detail][] = [
-  ['glacierstead', [394,296], 'glacier-spire', {
+  ['glacierstead', [322,309], 'glacier-spire', {
     district:true, sprite:'winter-lodge',
     name:['Frostweid','Glacierstead'],
-    text:['Unterhalb der Burg stehen Schieferhütten um einen geschützten Dorfplatz.','Slate-roofed cottages huddle around a sheltered square below the castle.'],
+    text:['Unterhalb der Burg stehen Schieferhütten um einen Dorfplatz nahe der Westküste.','Slate-roofed cottages huddle around a square near the western shore.'],
   }],
   ['fenwicks-market', [191,833], 'whispering-woods', {
     district:true, sprite:'village', destination:'Market',
     name:['Fenwicks Marktweiler','Fenwick’s Market Hamlet'],
     text:['Fenwick lädt seinen Wagen am Marktbrunnen ab. Zwischen den Häusern stehen die Stände der Töpfer und Kräuterhändler.','Fenwick unloads his wagon at the market well. Potters and herb sellers keep stalls between the cottages.'],
   }],
-  ['southtide', [1904,2080], 'firstroot-sanctum', {
+  ['southtide', [850,1139], 'glasswater-harbor', {
     district:true, sprite:'reef-harbor',
     name:['Südsteg','Southtide'],
-    text:['Am südlichen Ufer ziehen Fischer ihre Netze ein. Ein Holzsteg verbindet die Werft mit den Häusern.','Fishers draw in their nets along the southern shore. A timber pier links the boatyard to the village.'],
+    text:['An der Moonveil-Mündung ziehen Fischer ihre Netze ein. Zwei Boote liegen vor dem Steg.','Fishers draw in their nets at the Moonveil river mouth. Two boats moor beyond the pier.'],
   }],
   ['old-west-road', [168,764], 'whispering-woods', {
     sprite:'crypt', name:['Ruinen der Weststraße','Old West Road Ruins'],
@@ -150,6 +150,21 @@ const localSites: [string, Point, string, Detail][] = [
     sprite:'crypt', name:['Versunkener Treidelpfad','Drowned Towpath'],
     text:['An alten Steinen sitzen noch eiserne Ringe.','Iron rings are still fixed to the old stones.'],
     history:['Bevor die Flut das Ufer verschob, zogen Hafenleute hier beladene Kähne den Kanal hinauf. Bei Niedrigwasser lässt sich die alte Strecke noch verfolgen.','Before the flood shifted the shore, harbor workers hauled loaded barges up the canal here. At low tide the old route can still be traced.'],
+  }],
+  ['rift-boundary-ruins', [1285,495], 'shattered-gate', {
+    worldVisible:true, sprite:'crypt', name:['Ruinen der Risswacht','Riftwatch Ruins'],
+    text:['Eine geborstene Ringmauer und ein Rest des Torbogens stehen zwischen den Bäumen.','A broken ring wall and the remains of a gateway stand among the trees.'],
+    history:['Hier kontrollierte die Risswacht die Straße zwischen Aetherium und der Aschenmark. Die letzten Grenzmarken liegen noch auf der Hofseite.','The Riftwatch once guarded the road between Aetherium and the Ashen Marches. The last boundary stones still lie inside the courtyard.'],
+  }],
+  ['ash-reservoir-ruins', [1414,865], 'cinder-road', {
+    worldVisible:true, sprite:'crypt', name:['Altes Aschenbecken','Ashen Cistern Ruins'],
+    text:['Ein steinerner Beckenrand und zwei abgebrochene Wasserbögen ragen aus der Asche.','A stone basin and two broken aqueduct arches rise from the ash.'],
+    history:['Die Zisterne fing Wasser von den Berghängen auf. Vor dem großen Ascheregen versorgte sie die Werkstätten am Südhang.','This cistern caught runoff from the mountains. Before the great ashfall, it supplied the workshops on the southern slope.'],
+  }],
+  ['eastshore-quay-ruins', [1850,751], 'emberglass-foundry', {
+    worldVisible:true, sprite:'crypt', name:['Ruinen der Ostkaje','East Quay Ruins'],
+    text:['Tiefe Risse durchziehen den alten Kai. Am äußersten Pfeiler hängt noch ein eiserner Ring.','Deep cracks split the old quay. An iron ring still hangs from its outermost pier.'],
+    history:['Über diese Kaje verschiffte Emberglass seine ersten Ofenplatten. Nach dem Bruch der Küstenstraße verlagerte die Gießerei den Handel ins Landesinnere.','Emberglass shipped its first furnace plates from this quay. When the coastal road broke, the foundry moved its trade inland.'],
   }],
 ];
 

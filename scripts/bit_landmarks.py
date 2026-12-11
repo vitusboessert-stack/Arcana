@@ -89,6 +89,30 @@ def scene(name):
         r((11,30,13,32),fill='#cbb27f')
         l((5,36,9,36),fill='#9db9bc')
         l((36,36,41,36),fill='#9db9bc')
+    elif name=='clearing':
+        # Leave open space at the centre, with three broad crowns and exposed roots.
+        p([(3,34),(11,27),(34,27),(44,34),(40,39),(28,42),(11,40)],fill='#525f3e')
+        p([(7,34),(13,30),(28,30),(38,34),(34,39),(15,39)],fill='#878e54')
+        for x,y,w in ((24,29,25),(11,35,17),(37,36,17)):
+            p([(x-7,y),(x-3,y-4),(x-2,y-13),(x+3,y-12),(x+3,y-5),
+               (x+8,y),(x+3,y),(x,y-2),(x-4,y+1)],fill='#493e32')
+            l((x-2,y-1,x,y-6,x,y-12),fill='#856447',width=2)
+            half=w//2
+            top=y-21
+            p([(x-half,top+9),(x-half+1,top+5),(x-6,top+5),(x-6,top+2),
+               (x-2,top+2),(x-2,top),(x+5,top),(x+5,top+2),(x+half-2,top+2),
+               (x+half-2,top+6),(x+half,top+6),(x+half,top+12),(x+5,top+12),
+               (x+5,top+15),(x-4,top+15),(x-4,top+13),(x-half,top+13)],fill='#3a5137')
+            p([(x-half+2,top+8),(x-5,top+4),(x,top+2),(x+5,top+2),
+               (x+half-3,top+6),(x+half-3,top+9),(x+4,top+11),(x-6,top+11)],fill='#667d44')
+            r((x-5,top+4,x+2,top+5),fill='#9a9e5d')
+            r((x-7,top+6,x-3,top+7),fill='#86964f')
+            r((x+3,top+7,x+7,top+8),fill='#84904d')
+        p([(17,35),(21,33),(28,33),(31,36),(27,38),(19,38)],fill='#52594f')
+        p([(20,34),(27,34),(29,36),(26,37),(20,36)],fill='#adb193')
+        r((23,35,26,35),fill='#6f775d')
+        r((20,40,22,40),fill='#a5a66b')
+        r((30,38,32,38),fill='#98a063')
     elif name=='ferryman':
         p([(6,34),(11,26),(36,26),(42,33),(38,39),(10,40)],fill='#354651')
         p([(7,31),(11,28),(36,28),(39,31),(35,34),(9,35)],fill='#584c46')
@@ -241,7 +265,7 @@ def write_bit_cells(atlas):
     for index,family,variant,_ in data['workshop'].values():
         if family == 'castle':
             art.append((index,glacier_castle(glacier,variant)))
-    art.extend([(8,workshop_sprite('scroll',0)), (11,workshop_sprite('chest',0))])
+    art.extend([(3,scene('clearing')), (8,workshop_sprite('scroll',0)), (11,workshop_sprite('chest',0))])
     for index,sprite in art:
         board.paste(sprite.resize((96,96),Image.Resampling.NEAREST),(index%4*96,index//4*96))
     return board

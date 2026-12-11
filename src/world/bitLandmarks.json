@@ -354,6 +354,9 @@
     "abandoned-snow-post": [102, "remains", 1, 1.08],
     "broken-survey": [103, "remains", 2, 1.16],
     "buried-kilns": [104, "remains", 3, 1.12],
-    "drowned-towpath": [105, "remains", 4, 1.12]
+    "drowned-towpath": [105, "remains", 4, 1.12],
+    "rift-boundary-ruins": [106, "coastal-ruins", 0, 1.65],
+    "ash-reservoir-ruins": [107, "coastal-ruins", 1, 1.65],
+    "eastshore-quay-ruins": [108, "coastal-ruins", 2, 1.65]
   }
 }

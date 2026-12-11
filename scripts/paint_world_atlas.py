@@ -135,7 +135,10 @@ if '--sprites-only' not in sys.argv:
     road_mask = Image.new('L',(W,H))
     md = ImageDraw.Draw(road_mask)
     routes = world['roads'] + [path for group in settlements for path in group['paths']]
-    routes.append([(477,344),(468,353),(459,359),tuple(world['anchors']['siren-strait'])])
+    routes.extend([
+        [(477,344),(468,353),(459,359),tuple(world['anchors']['siren-strait'])],
+        [(581,170),(602,151),(606,128),(604,117)],
+    ])
     route_points = [[(x,y) for x,y,_ in curve(road)] for road in routes]
     for i,points in enumerate(route_points):
         md.line(points,width=23,fill=255,joint='curve')
@@ -376,15 +379,15 @@ if '--sprites-only' not in sys.argv:
     clearings.extend((site['x'],site['y']) for group in settlements if not group['useRebuiltCottages'] for site in group['sites'])
     # Shared squares and the jetty read as infrastructure instead of markers.
     d.polygon([(174,828),(183,819),(202,822),(213,836),(196,848),(179,842)],fill='#a6926d')
-    d.polygon([(380,296),(392,288),(407,295),(408,305),(390,309)],fill='#baafb0')
-    d.line([(1904,2089),(1900,2101),(1898,2115)],fill='#39313a',width=11)
-    d.line([(1904,2089),(1900,2101),(1898,2115)],fill='#a08163',width=7)
-    for y in range(2092,2115,3):
-        x=round(1904-(y-2089)*6/26)
-        d.line((x-3,y,x+3,y+1),fill='#c0a184')
-    for x,y in ((1908,2090),(1904,2105),(1902,2114)):
-        d.rectangle((x,y-3,x+1,y+2),fill='#523e39')
-
+    d.polygon([(308,306),(320,301),(332,306),(336,316),(322,322),(311,316)],fill='#baafb0')
+    d.polygon([(828,1128),(840,1120),(858,1123),(870,1134),(853,1141),(830,1138)],fill='#a28868')
+    for start_x,start_y,end_x,end_y in ((826,1140,817,1165),(869,1138,877,1167)):
+        d.line((start_x,start_y,end_x,end_y),fill='#39313a',width=11)
+        d.line((start_x,start_y,end_x,end_y),fill='#a08163',width=7)
+        for y in range(start_y+2,end_y,3):
+            x=round(start_x+(end_x-start_x)*(y-start_y)/(end_y-start_y))
+            d.line((x-3,y,x+3,y+1),fill='#c0a184')
+        d.rectangle((end_x+3,end_y-3,end_x+4,end_y+1),fill='#523e39')
     for composition in json.loads((root/'src/world/bitScenery.json').read_text()):
         biome = int(composition['map'].split('-')[1])-1
         for kind,x,y in composition['points']:

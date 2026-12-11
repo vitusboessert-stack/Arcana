@@ -215,13 +215,14 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
     if (visible(x,y,view,size)) paintRebuilt(feature.art,x,y,size);
   }
   const props: { asset: Sprite; x: number; y: number; size: number; alpha: number; cell?: number; district: typeof WORLD_MAPS[number]['id'] }[] = [];
-  if (atlas && zoom >= .55) for (const settlement of settlements) {
-    if (model.locked.has(settlement.map)) continue;
+  if (atlas) for (const settlement of settlements) {
+    const propMinZoom = 'showAtWorld' in settlement && settlement.showAtWorld ? .28 : .55;
+    if (zoom < propMinZoom || model.locked.has(settlement.map)) continue;
     for (const site of settlement.sites) {
       if (rebuilt && settlement.useRebuiltCottages && (site.sprite === 'valley-cottage' || site.sprite === 'winter-lodge')) continue;
       const [x,y] = toScreen(camera,view,[site.x,site.y]);
       const size = site.width*zoom;
-      const alpha = site.close ? closeMix : Math.min(1,(zoom-.55)/.2);
+      const alpha = site.close ? closeMix : Math.min(1,(zoom-propMinZoom)/.15);
       if (alpha && visible(x,y,view,size)) props.push({ asset:site.sprite as Sprite,x,y,size,alpha,district:settlement.map as typeof WORLD_MAPS[number]['id'],
         cell:site.sprite === 'camp' ? campCell(`camp-${site.x}-${site.y}`) : site.sprite === 'keep' ? workshopCell('settlement-keep')?.index : undefined });
     }
