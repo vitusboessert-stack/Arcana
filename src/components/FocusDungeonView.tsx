@@ -1309,10 +1309,10 @@ export function FocusDungeonView({
   const activeWeaponId = save.costumeMode ? save.costume?.Weapon : save.equipped?.Weapon;
 
   return (
-    <section className="space-y-5">
+    <section className="space-y-[var(--ui-section-gap)]">
       {/* Boss Focus-Ward Synergy Notice */}
       {hasFocusWeakness && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#60a5fa]/35 bg-[#131c2b] px-4 py-3">
+        <div className="flex items-center justify-between gap-3 ui-card-radius border border-[#60a5fa]/35 bg-[#131c2b] px-4 py-3">
           <div className="flex min-w-0 items-center gap-2.5">
             <Flame className="h-4 w-4 shrink-0 text-[#60a5fa]" />
             <div className="min-w-0">
@@ -1337,7 +1337,7 @@ export function FocusDungeonView({
 
       {/* Claimed Treasure Chest Banner */}
       {lastResult && !active && (
-        <div className="rounded-2xl border border-[#eab949]/40 bg-gradient-to-b from-[#272013] to-[#1a1711] p-4">
+        <div className="ui-card-radius border border-[#eab949]/40 bg-gradient-to-b from-[#272013] to-[#1a1711] p-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
               <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#eab949]/40 bg-[#eab949]/15 text-[#fde047]">
@@ -1405,12 +1405,12 @@ export function FocusDungeonView({
       )}
 
       {/* Pixel-Art Interactive Mini-Dungeon Stage */}
-      <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#141418] p-4 sm:p-5">
+      <div className="overflow-hidden ui-card-radius border border-white/[0.08] bg-[#141418] ui-card-padding">
         <div className="mb-3 flex items-baseline justify-between gap-3">
-          <h2 className="text-xl font-bold tracking-tight text-[#f5f5f7]">
-            {de ? 'Fokus-Dungeon' : 'Focus Dungeon'}
+          <h2 className="ui-card-title tracking-tight text-[#f5f5f7]">
+            Dungeon
           </h2>
-          <span className="text-right text-sm text-[#aaa9af]">{dungeonBiome.regionName}</span>
+          <span className="ui-secondary-text text-right text-[#aaa9af]">{dungeonBiome.regionName}</span>
         </div>
 
         {/* Crisp Pixel Dungeon Corridor SVG */}
@@ -2041,7 +2041,7 @@ export function FocusDungeonView({
       </div>
 
       {/* Compact Ambient Music Mini-Player */}
-      <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-[#18181b] px-3.5 py-2.5">
+      <div className="flex items-center justify-between gap-3 ui-card-radius border border-white/[0.07] bg-[#18181b] px-3.5 py-2.5">
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <div className="h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-white/[0.1] bg-[#111114]">
             <SoundscapeCoverArt trackId={ambientTrack.id} />
@@ -2102,10 +2102,10 @@ export function FocusDungeonView({
 
       {/* Pre-Run Setup OR Active Run Action Panel */}
       {!active ? (
-        <div className="focus-settings space-y-5">
+        <div className="focus-settings space-y-[var(--ui-section-gap)]">
           {/* Focus Mode Toggle: Classic vs Pomodoro 25+5 */}
           <div>
-            <p className="mb-2 text-xs font-semibold text-[#d1d1d6]">
+            <p className="ui-section-label mb-2 uppercase text-[#d1d1d6]">
               {de ? 'Fokus-Rhythmus' : 'Focus Rhythm'}
             </p>
             <div className="grid grid-cols-2 gap-2">
@@ -2118,7 +2118,7 @@ export function FocusDungeonView({
                   }
                 }}
                 aria-pressed={!pomodoroSetup}
-                className={`min-h-[40px] rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`ui-touch rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                   !pomodoroSetup
                     ? 'bg-[#2b2733] text-[#f5f5f7] ring-1 ring-inset ring-[#75668a]'
                     : 'bg-[#19191c] text-[#a6a5ad] hover:text-[#f5f5f7]'
@@ -2135,7 +2135,7 @@ export function FocusDungeonView({
                   }
                 }}
                 aria-pressed={pomodoroSetup}
-                className={`min-h-[40px] rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`ui-touch rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                   pomodoroSetup
                     ? 'bg-[#2b2733] text-[#f5f5f7] ring-1 ring-inset ring-[#75668a]'
                     : 'bg-[#19191c] text-[#a6a5ad] hover:text-[#f5f5f7]'
@@ -2147,7 +2147,7 @@ export function FocusDungeonView({
           </div>
 
           <div>
-            <p className="mb-2 text-xs font-semibold text-[#d1d1d6]">
+            <p className="ui-section-label mb-2 uppercase text-[#d1d1d6]">
               {pomodoroSetup
                 ? de
                   ? 'Intervalle wählen (25 Min Fokus + 5 Min Lagerfeuer-Rast)'
@@ -2196,7 +2196,7 @@ export function FocusDungeonView({
           <div>
             <label
               htmlFor="focus-quest-select"
-              className="mb-1.5 block text-xs font-semibold text-[#d1d1d6]"
+              className="ui-section-label mb-1.5 block uppercase text-[#d1d1d6]"
             >
               {de ? 'Quest verknüpfen (optional)' : 'Link a Quest (optional)'}
             </label>

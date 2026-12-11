@@ -249,7 +249,7 @@ export function RealmViews(props: RealmViewsProps) {
     const renderGroup = (
       rows: { name: RealmSection | 'Avatar Customization'; icon: typeof Sparkles; badge?: string }[]
     ) => (
-      <div className="divide-y divide-white/[0.06] rounded-2xl border border-white/[0.07] bg-[#18181b]">
+      <div className="divide-y divide-white/[0.06] ui-card-radius border border-white/[0.07] bg-[#18181b]">
         {rows.map((row) => {
           const Icon = row.icon;
           const displayTitle =
@@ -267,7 +267,7 @@ export function RealmViews(props: RealmViewsProps) {
             >
               <Icon className="h-[18px] w-[18px] shrink-0 text-[#8e8e93]" strokeWidth={1.75} />
               <div className="min-w-0 flex-1">
-                <p className="text-[15px] font-semibold tracking-[-0.01em] text-[#f5f5f7]">
+                <p className="ui-task-title tracking-[-0.01em] text-[#f5f5f7]">
                   {displayTitle}
                 </p>
               </div>
@@ -286,7 +286,7 @@ export function RealmViews(props: RealmViewsProps) {
     );
 
     return (
-      <div key="realm-home" className="section-enter space-y-4">
+      <div key="realm-home" className="section-enter space-y-[var(--ui-section-gap)]">
         <header className="task-workspace-header">
           <h1>{t.realmTitle}</h1>
           <div className="task-header-actions">
@@ -348,7 +348,7 @@ export function RealmViews(props: RealmViewsProps) {
           type="button"
           onClick={onBack}
           aria-label={t.backToRealm}
-          className="section-trigger grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/[0.08] bg-[#18181b] text-xl text-[#f5f5f7] transition-colors hover:bg-[#242429]"
+          className="section-trigger ui-icon-control ui-touch grid shrink-0 place-items-center text-[#f5f5f7] transition-colors hover:bg-[#242429]"
         >
           ‹
         </button>
@@ -365,7 +365,7 @@ export function RealmViews(props: RealmViewsProps) {
       </div>}
 
       {section === 'Profile' && (
-        <div className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-6 text-center">
+        <div className="ui-card-radius border border-white/[0.07] bg-[#18181b] p-6 text-center">
           <HeroAvatar
             avatar={save.avatar}
             className={save.className}
@@ -375,7 +375,7 @@ export function RealmViews(props: RealmViewsProps) {
             activeCosmetics={save.activeCosmetics}
             activePet={activePet}
             plainPortrait
-            classNameWrapper="mx-auto aspect-[3/4] w-48 rounded-2xl border border-white/[0.1]"
+            classNameWrapper="mx-auto aspect-[3/4] w-48 ui-card-radius border border-white/[0.1]"
           />
           <h2 className="mt-5 text-2xl font-semibold tracking-[-0.02em] text-[#f5f5f7]">{save.name}</h2>
           <p className="mt-1 text-sm text-[#8e8e93]">
@@ -390,7 +390,7 @@ export function RealmViews(props: RealmViewsProps) {
             const rp = getRankProgress(save);
             const rName = lang === 'de' ? rp.rank.nameDe : rp.rank.nameEn;
             return (
-              <div className="mt-3 inline-flex items-center gap-2 rounded-2xl border border-white/[0.08] bg-[#111114] px-3.5 py-1.5">
+              <div className="mt-3 inline-flex items-center gap-2 ui-card-radius border border-white/[0.08] bg-[#111114] px-3.5 py-1.5">
                 <RankEmblem rank={rp.rank} size="xs" />
                 <span className="text-xs font-semibold text-[#f5f5f7]">
                   {rName} ({rp.rank.tierNumeral})
@@ -586,7 +586,7 @@ function StatsSection({ save }: { save: HeroSave }) {
         </div>
       </div>
 
-      <section className="rounded-2xl border border-white/[0.08] bg-[#18171b] p-4">
+      <section className="ui-card-radius border border-white/[0.08] bg-[#18171b] p-4">
         <h2 className="font-semibold text-[#f5f5f7]">{lang === 'de' ? 'Attribute' : 'Attributes'}</h2>
         <dl className="mt-3 grid grid-cols-4 gap-1">
           {(['str', 'def', 'int', 'agi'] as const).map((stat) => (
@@ -706,7 +706,7 @@ function SkillsSection({
             className="flex items-center justify-between gap-2 rounded-xl border border-[#674976]/50 bg-[#21162a] p-2.5 sm:gap-4 sm:p-4"
           >
             <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3.5">
-              <div className="flex h-11 w-11 shrink-0 sm:h-14 sm:w-14 items-center justify-center rounded-2xl border border-white/[0.08] bg-[#111114] p-1.5">
+              <div className="flex h-11 w-11 shrink-0 sm:h-14 sm:w-14 items-center justify-center ui-card-radius border border-white/[0.08] bg-[#111114] p-1.5">
                 <SkillBadgeIcon
                   skillName={name}
                   classColor={CLASS_COLORS[save.className]}
@@ -803,7 +803,7 @@ function EquipmentSection({
 
   return (
     <div className="space-y-5">
-      <div className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-4 sm:p-5">
+      <div className="ui-card-radius border border-white/[0.07] bg-[#18181b] ui-card-padding sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <HeroAvatar
@@ -852,7 +852,7 @@ function EquipmentSection({
               key={slot}
               type="button"
               onClick={() => onOpenSlot(slot)}
-              className="flex min-h-[120px] flex-col items-center justify-center gap-2 rounded-2xl border border-white/[0.07] bg-[#18181b] p-3 text-center transition-colors hover:bg-[#202024]"
+              className="flex min-h-[120px] flex-col items-center justify-center gap-2 ui-card-radius border border-white/[0.07] bg-[#18181b] p-3 text-center transition-colors hover:bg-[#202024]"
             >
               <div className="grid h-12 w-12 place-items-center rounded-xl bg-[#111114] p-1.5">
                 {item ? (
@@ -979,7 +979,7 @@ function PetsSection({
               <div className="relative z-10 flex flex-col items-center gap-5 sm:flex-row sm:justify-between">
                 <div className="flex flex-col items-center gap-4 sm:flex-row">
                   {/* Runic Glow Pedestal */}
-                  <div className="relative grid h-32 w-32 shrink-0 place-items-center rounded-2xl border border-white/[0.08] bg-[#0c0b12]/80">
+                  <div className="relative grid h-32 w-32 shrink-0 place-items-center ui-card-radius border border-white/[0.08] bg-[#0c0b12]/80">
                     <div
                       className="pointer-events-none absolute inset-1 rounded-full blur-md"
                       style={{ background: rarityStyle.auraBg }}
@@ -1094,7 +1094,7 @@ function PetsSection({
           })()
         ) : (
           <div className="relative z-10 flex items-center justify-center gap-4 py-3 text-center sm:justify-start sm:text-left">
-            <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl border border-white/[0.08] bg-[#0c0b12] text-[#8e8e93]">
+            <div className="grid h-16 w-16 shrink-0 place-items-center ui-card-radius border border-white/[0.08] bg-[#0c0b12] text-[#8e8e93]">
               <PawPrint className="h-7 w-7" />
             </div>
             <div>
@@ -1111,7 +1111,7 @@ function PetsSection({
 
       {/* 2. Compact Visual Hatchery & Treat Bar */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-[#18181b] p-4">
+        <div className="flex items-center justify-between gap-3 ui-card-radius border border-white/[0.07] bg-[#18181b] ui-card-padding">
           <div className="flex items-center gap-3">
             <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#111114]">
               <PetEggIcon className="h-10 w-10" />
@@ -1133,7 +1133,7 @@ function PetsSection({
           </button>
         </div>
 
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-[#18181b] p-4">
+        <div className="flex items-center justify-between gap-3 ui-card-radius border border-white/[0.07] bg-[#18181b] ui-card-padding">
           <div className="flex items-center gap-3">
             <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#111114]">
               <MarketSupplyIcon id="pet-treats" className="h-9 w-9" />
@@ -1169,7 +1169,7 @@ function PetsSection({
 
       {/* Just Hatched Reveal */}
       {lastHatched && (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/[0.12] bg-[#1d1d22] p-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 ui-card-radius border border-white/[0.12] bg-[#1d1d22] p-4">
           <div className="flex items-center gap-3.5">
             <div className="relative grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-[#111114]">
               <div
@@ -1255,7 +1255,7 @@ function PetsSection({
                       borderColor: isActive ? 'rgba(48, 209, 88, 0.55)' : rarityStyle.cardBorder,
                       backgroundColor: isActive ? '#141f18' : '#18181b',
                     }}
-                    className="flex flex-col items-center rounded-2xl border p-3.5 text-center transition-colors"
+                    className="flex flex-col items-center ui-card-radius border p-3.5 text-center transition-colors"
                   >
                     <div className="relative grid h-20 w-20 place-items-center rounded-2xl bg-[#101015]">
                       <div
@@ -1315,12 +1315,12 @@ function PetsSection({
               })}
             </div>
           ) : (
-            <div className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-5 text-center text-xs text-[#8e8e93]">
+            <div className="ui-card-radius border border-white/[0.07] bg-[#18181b] p-5 text-center text-xs text-[#8e8e93]">
               {de ? `Keine Gefährten (${rosterFilter}).` : `No ${rosterFilter} companions yet.`}
             </div>
           )
         ) : (
-          <div className="rounded-2xl border border-dashed border-white/[0.1] bg-[#18181b] p-6 text-center text-xs text-[#8e8e93]">
+          <div className="ui-card-radius border border-dashed border-white/[0.1] bg-[#18181b] p-6 text-center text-xs text-[#8e8e93]">
             {de ? 'Brüte oben ein Ei aus.' : 'Hatch an egg above to begin.'}
           </div>
         )}
@@ -1362,7 +1362,7 @@ function PetsSection({
             return (
               <div
                 key={p.name}
-                className="flex flex-col items-center rounded-2xl border border-white/[0.07] bg-[#18181b] p-3 text-center"
+                className="flex flex-col items-center ui-card-radius border border-white/[0.07] bg-[#18181b] p-3 text-center"
               >
                 <div className="relative grid h-14 w-14 place-items-center">
                   {discovered && (
@@ -1771,7 +1771,7 @@ export function AmbientPlayerCard({
       onTouchEnd={handleTouchEnd}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
-      className="cursor-grab select-none rounded-2xl border border-white/[0.08] bg-[#151519] px-4 py-3.5 active:cursor-grabbing"
+      className="cursor-grab select-none ui-card-radius border border-white/[0.08] bg-[#151519] px-4 py-3.5 active:cursor-grabbing"
     >
       {/* Top Row: Cover + Track Name (Top-Left) & Volume Slider (Top-Right) */}
       <div className="flex items-center justify-between gap-3">
@@ -1934,7 +1934,7 @@ function ChallengesSection({
             const def = DAILY_CHALLENGE_POOL.find((d) => d.id === entry.id);
             if (!def) return null;
             return (
-              <div key={def.id} className="rounded-2xl border border-white/[0.08] bg-[#18181b] p-4 sm:p-5">
+              <div key={def.id} className="ui-card-radius border border-white/[0.08] bg-[#18181b] p-4 sm:p-5">
                 <div className="flex items-start gap-4">
                   <ChallengeBadgeIcon id={def.id} name={def.badgeName} completed={entry.done || entry.claimed}
                     className="daily-challenge-medallion h-16 w-16 shrink-0 self-center sm:h-[72px] sm:w-[72px]" />
@@ -2026,7 +2026,7 @@ function ChallengesSection({
             if (!def) return null;
             const badgeCompleted = Boolean(entry.done || entry.claimed);
             return (
-              <div key={def.id} className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-5">
+              <div key={def.id} className="ui-card-radius border border-white/[0.07] bg-[#18181b] p-5">
                 <div className="flex items-start gap-4">
                   <ChallengeBadgeIcon weekly id={def.badgeId} name={de ? def.badgeNameDe : def.badgeName}
                     completed={badgeCompleted} className="weekly-challenge-medallion h-16 w-16 shrink-0 self-center sm:h-[72px] sm:w-[72px]" />
@@ -2278,7 +2278,7 @@ function MarketSection({
               return (
                 <div
                   key={q.id}
-                  className="flex items-center gap-3.5 rounded-2xl border border-white/[0.07] bg-[#18181b] p-3.5"
+                  className="flex items-center gap-3.5 ui-card-radius border border-white/[0.07] bg-[#18181b] p-3.5"
                 >
                   <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#111114] p-1.5">
                     <MarketSupplyIcon id={q.id} className="h-full w-full" />
@@ -2319,7 +2319,7 @@ function MarketSection({
                 return (
                   <div
                     key={item.id}
-                    className={`flex items-center gap-3.5 rounded-2xl border bg-[#18181b] p-3.5 ${
+                    className={`flex items-center gap-3.5 ui-card-radius border bg-[#18181b] p-3.5 ${
                       price.isDailyDeal && !owned ? 'border-[#a78bfa]/40' : 'border-white/[0.07]'
                     } ${allowed ? '' : 'opacity-70'}`}
                   >
@@ -2379,7 +2379,7 @@ function MarketSection({
               })}
             </div>
           ) : (
-            <p className="rounded-2xl border border-dashed border-white/[0.08] bg-[#18181b] p-6 text-center text-xs text-[#8e8e93]">
+            <p className="ui-card-radius border border-dashed border-white/[0.08] bg-[#18181b] p-6 text-center text-xs text-[#8e8e93]">
               No equipment matches your current filters.
             </p>
           )}
@@ -2416,7 +2416,7 @@ function MarketSection({
       {/* Seasonal Event Collection & Upcoming Preview */}
       {category === 'Seasonal' && (
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/[0.08] bg-[#18181b] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 ui-card-radius border border-white/[0.08] bg-[#18181b] p-4">
               <div>
                 <p className="text-xs font-semibold text-[#e8b84b]">Active Seasonal Event</p>
                 <h2 className="text-base font-semibold text-[#f5f5f7]">{seasonLabel}</h2>
@@ -2441,7 +2441,7 @@ function MarketSection({
                   return (
                     <div
                       key={item.id}
-                      className={`flex items-center gap-3.5 rounded-2xl border border-white/[0.07] bg-[#18181b] p-3.5 ${
+                      className={`flex items-center gap-3.5 ui-card-radius border border-white/[0.07] bg-[#18181b] p-3.5 ${
                         allowed ? '' : 'opacity-70'
                       }`}
                     >
@@ -2495,7 +2495,7 @@ function MarketSection({
                   const active = save.activeCosmetics[c.type] === c.id;
                   const cost = getDiscountedCost(save, c.cost);
                   return (
-                    <div key={c.id} className="flex items-center justify-between gap-3.5 rounded-2xl border border-white/[0.07] bg-[#18181b] p-3.5">
+                    <div key={c.id} className="flex items-center justify-between gap-3.5 ui-card-radius border border-white/[0.07] bg-[#18181b] p-3.5">
                       <div className="flex min-w-0 items-center gap-3">
                         <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#111114] text-xl text-[#f5f5f7]">
                           {c.icon}
@@ -2533,7 +2533,7 @@ function MarketSection({
               </div>
             )}
 
-            <div className="space-y-2.5 rounded-2xl border border-dashed border-white/[0.1] bg-[#18181b]/70 p-4">
+            <div className="space-y-2.5 ui-card-radius border border-dashed border-white/[0.1] bg-[#18181b]/70 p-4">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-sm font-semibold text-[#d1d1d6]">{upcomingLabel}</h3>
                 <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8e8e93]">
@@ -2999,7 +2999,7 @@ function AchievementsSection({ save }: { save: HeroSave }) {
   return (
     <div className="space-y-4">
       {/* Obsidian Vault Telemetry Header */}
-      <div className="rounded-2xl border border-white/[0.08] bg-gradient-to-b from-[#1a1a21] to-[#141418] p-4 sm:p-5">
+      <div className="ui-card-radius border border-white/[0.08] bg-gradient-to-b from-[#1a1a21] to-[#141418] p-4 sm:p-5">
         <div className="flex items-center gap-4">
           {/* Circular Vault Mastery Arc */}
           <div className="relative grid h-16 w-16 shrink-0 place-items-center">
@@ -3079,7 +3079,7 @@ function AchievementsSection({ save }: { save: HeroSave }) {
             ? `radial-gradient(circle at 18% 35%, ${selectedAccent}1c, transparent 58%)`
             : undefined,
         }}
-        className="animate-relic-in rounded-2xl border bg-[#16161b] p-4 sm:p-5"
+        className="animate-relic-in ui-card-radius border bg-[#16161b] p-4 sm:p-5"
       >
         <div className="flex items-center gap-4">
           <div
@@ -3089,7 +3089,7 @@ function AchievementsSection({ save }: { save: HeroSave }) {
                 ? `0 0 24px ${selectedAccent}24`
                 : 'inset 0 2px 8px rgba(0,0,0,0.6)',
             }}
-            className="grid h-20 w-20 shrink-0 place-items-center rounded-2xl border bg-[#101014]"
+            className="grid h-20 w-20 shrink-0 place-items-center ui-card-radius border bg-[#101014]"
           >
             <AchievementBadgeIcon
               badge={selectedRelic.badge}
@@ -3151,7 +3151,7 @@ function AchievementsSection({ save }: { save: HeroSave }) {
       </div>
 
       {/* Vault View Switcher */}
-      <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-white/[0.07] bg-[#111114] p-1">
+      <div className="grid grid-cols-2 gap-1.5 ui-card-radius border border-white/[0.07] bg-[#111114] p-1">
         <button
           type="button"
           onClick={() => switchVaultView('core4x4')}
@@ -3183,7 +3183,7 @@ function AchievementsSection({ save }: { save: HeroSave }) {
       </div>
 
       {/* 4x4 Relic Pedestal Matrix (Zero tickboxes) */}
-      <div className="rounded-2xl border border-white/[0.08] bg-[#141418] p-3 sm:p-4">
+      <div className="ui-card-radius border border-white/[0.08] bg-[#141418] p-3 sm:p-4">
         <div className="grid grid-cols-4 gap-2 sm:gap-3">
           {visibleEntries.map((entry) => {
             const accent = getTierAccent(entry.tier);
@@ -3205,7 +3205,7 @@ function AchievementsSection({ save }: { save: HeroSave }) {
                     ? `radial-gradient(circle at 50% 42%, ${accent}22, transparent 72%)`
                     : undefined,
                 }}
-                className={`group relative flex aspect-square flex-col items-center justify-between rounded-2xl border p-2 transition-all sm:p-3 ${
+                className={`group relative flex aspect-square flex-col items-center justify-between ui-card-radius border p-2 transition-all sm:p-3 ${
                   entry.unlocked
                     ? 'bg-[#1b1b22] hover:bg-[#22222b]'
                     : 'bg-[#101014] opacity-75 hover:opacity-100'
@@ -3287,7 +3287,7 @@ function SettingsSection({
   };
 
   return (
-    <div className="divide-y divide-white/[0.06] rounded-2xl border border-white/[0.07] bg-[#18181b]">
+    <div className="divide-y divide-white/[0.06] ui-card-radius border border-white/[0.07] bg-[#18181b]">
       {/* Language Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-4 p-5">
         <div className="flex items-start gap-3">

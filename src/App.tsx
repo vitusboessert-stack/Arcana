@@ -719,7 +719,7 @@ export default function App() {
       </header>
 
       <div
-        className={`mx-auto max-w-4xl space-y-7 px-4 sm:px-6 lg:pt-8 ${
+        className={`arcana-ui mx-auto max-w-4xl space-y-[var(--ui-section-gap)] px-4 sm:px-6 lg:pt-8 ${
           tab === 'realm' && realmSection
             ? 'pt-[calc(env(safe-area-inset-top)+1.25rem)]'
             : 'pt-[max(1.25rem,env(safe-area-inset-top))]'
@@ -899,7 +899,7 @@ export default function App() {
                                   </div>
 
                                   <p
-                                    className={`mt-2 line-clamp-2 text-[14px] leading-snug font-bold text-[#111113] ${
+                                    className={`ui-task-title mt-2 line-clamp-2 leading-snug text-[#111113] ${
                                       q.done ? 'line-through opacity-75' : ''
                                     }`}
                                   >
@@ -929,7 +929,7 @@ export default function App() {
                                       }
                                     }}
                                     aria-label={`Complete Daily Quest ${q.title}`}
-                                    className={`inline-flex min-h-[30px] items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold transition-colors ${
+                                    className={`ui-touch inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                                       q.done
                                         ? 'bg-[#268c50] text-white'
                                         : 'bg-[#2b1f14] text-[#f5deb3] hover:bg-[#3c2b1c]'
@@ -961,7 +961,7 @@ export default function App() {
                                 notify(`${t.dailyBoardClaimed} +${res.xp} XP · +${res.gold} Gold`);
                               }
                             }}
-                            className={`min-h-[42px] w-full rounded-xl px-4 py-2 text-xs font-bold transition-colors ${
+                            className={`ui-touch w-full rounded-xl px-4 py-2 text-xs font-medium transition-colors ${
                               dailyBoard.bonusClaimed
                                 ? 'border border-[#3b6e4d] bg-[#192b20] text-[#5ce09e]'
                                 : 'bg-gradient-to-r from-[#e0ab43] to-[#f4c763] text-[#241606] shadow-md hover:brightness-105'
@@ -1032,7 +1032,7 @@ export default function App() {
 
               {/* Minimal Habit Cards Grouped by Time of Day */}
               {dueHabits.length > 0 ? (
-                <div className="space-y-5">
+                <div className="space-y-[var(--ui-section-gap)]">
                   {TIME_SLOT_ORDER.filter(slot => dueHabits.some(h => (h.timeOfDay || 'any') === slot)).map((slot) => {
                     const slotHabits = dueHabits.filter((h) => (h.timeOfDay || 'any') === slot);
                     const slotGood = slotHabits.filter((h) => h.kind === 'good');
@@ -1064,11 +1064,11 @@ export default function App() {
                                   [slotKey]: isCollapsed,
                                 }))
                               }
-                              className="flex w-full items-center justify-between gap-2 text-left"
+                              className="ui-touch flex w-full items-center justify-between gap-2 text-left"
                             >
                               <div className="flex min-w-0 items-center gap-2">
                                 {renderSlotIcon(slot)}
-                                <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#f5f5f7]">
+                                <h3 className="ui-section-label uppercase text-[#f5f5f7]">
                                   {getTimeOfDayLabel(slot, lang)}
                                 </h3>
                                 <span className="inline-flex items-center gap-1 rounded-full border border-[#30d158]/35 bg-[#30d158]/15 px-2 py-0.5 text-[10px] font-semibold text-[#30d158]">
@@ -1089,7 +1089,7 @@ export default function App() {
                             <>
                               <div className="flex items-center gap-2">
                                 {renderSlotIcon(slot)}
-                                <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#f5f5f7]">
+                                <h3 className="ui-section-label uppercase text-[#f5f5f7]">
                                   {getTimeOfDayLabel(slot, lang)}
                                 </h3>
                               </div>
@@ -1106,7 +1106,7 @@ export default function App() {
                           }`}
                         >
                           <div className="overflow-hidden">
-                            <div className="space-y-2">
+                            <div className="grid gap-[var(--ui-card-gap)]">
                               {slotHabits.map((h) => {
                                 const isGood = h.kind === 'good';
                                 const done = h.doneDates.includes(today());
@@ -1118,14 +1118,12 @@ export default function App() {
                                 return (
                                   <div
                                     key={h.id}
-                                    onClick={() => setModal({ type: 'habit-edit', habit: h })}
-                                    className="flex min-h-[62px] cursor-pointer items-center gap-1.5 rounded-2xl border border-white/[0.07] bg-[#18181b] pr-3.5 pl-1.5 transition-colors hover:border-white/[0.14] hover:bg-[#1d1d22]"
+                                    className="habit-task-card border border-white/[0.07] bg-[#18181b] transition-colors hover:border-white/[0.14] hover:bg-[#1d1d22]"
                                   >
                                     <button
                                       type="button"
                                       disabled={isGood ? done : slipped}
-                                      onClick={(e) => {
-                                        e.stopPropagation();
+                                      onClick={() => {
                                         if (isGood) {
                                           completeHabitWithUndo(h.id);
                                         } else {
@@ -1155,11 +1153,11 @@ export default function App() {
                                           ? `Complete ${h.title}`
                                           : `Log slip on ${h.title}`
                                       }
-                                      className="grid min-h-[44px] min-w-[44px] shrink-0 place-items-center"
+                                      className="ui-touch grid shrink-0 place-items-center"
                                     >
                                       {isGood ? (
                                         <span
-                                          className={`grid h-6 w-6 place-items-center rounded-full border transition-all ${
+                                          className={`habit-task-check grid place-items-center rounded-full border transition-all ${
                                             done
                                               ? 'border-white bg-white text-[#111114] shadow-[0_0_12px_rgba(255,255,255,0.22)]'
                                               : 'border-white/[0.16] bg-white/[0.08] text-transparent hover:border-white/35 hover:bg-white/[0.14]'
@@ -1169,7 +1167,7 @@ export default function App() {
                                         </span>
                                       ) : (
                                         <span
-                                          className={`grid h-6 w-6 place-items-center rounded-full border transition-all ${
+                                          className={`habit-task-check grid place-items-center rounded-full border transition-all ${
                                             slipped
                                               ? 'border-[#eab949]/60 bg-[#eab949]/20 text-[#eab949]'
                                               : 'border-white/[0.14] bg-white/[0.06] text-[#8e8e93] hover:border-[#eab949]/50 hover:text-[#eab949]'
@@ -1180,81 +1178,65 @@ export default function App() {
                                       )}
                                     </button>
 
-                                    <div className="min-w-0 flex-1 py-2.5">
-                                      <p
-                                        className={`truncate text-[15px] leading-snug ${
-                                          done
-                                            ? 'font-medium text-[#8e8e93]'
-                                            : 'font-semibold text-[#f5f5f7]'
-                                        }`}
-                                      >
-                                        {h.title}
-                                      </p>
-                                      {h.minimalDates?.includes(today()) && (
-                                        <p className="mt-1 text-[11px] text-[#cba9e8]">{lang === 'de' ? 'Minimalziel erreicht' : 'Minimum goal reached'}</p>
-                                      )}
-
-                                      <div className="mt-1.5 flex items-center gap-1.5">
+                                    <button type="button" className="habit-task-edit ui-touch" onClick={() => setModal({ type: 'habit-edit', habit: h })}>
+                                      <span className={`ui-task-title block truncate leading-snug ${done ? 'text-[#8e8e93]' : 'text-[#f5f5f7]'}`}>{h.title}</span>
+                                      <span className="mt-1 flex items-center gap-1.5">
                                         <DomainBadgeIcon domain={domain} label={getDomainLabel(domain, lang)} />
-                                        <button
-                                          type="button"
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            const nextP = cyclePriority(priority);
-                                            mutate((d) => setHabitPriority(d, h.id, nextP));
-                                            notify(`${t.priorityShort}: ${nextP}`);
-                                          }}
-                                          title="Cycle Priority A / B / C"
-                                          style={{ color: pCfg.color, backgroundColor: pCfg.bg }}
-                                          className="inline-flex h-5 shrink-0 items-center rounded-md px-1.5 text-[10px] font-extrabold transition-opacity hover:opacity-85"
-                                        >
-                                          {priority}
-                                        </button>
-                                        {isGood && (
-                                          <button
-                                            type="button"
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              const res = mutate((d) => toggleQuestPin(d, 'habit', h.id));
-                                              if (res?.limitReached) {
-                                                notify(
-                                                  lang === 'de'
-                                                    ? 'Maximal 3 Quests können angepinnt werden'
-                                                    : 'Max 3 quests can be pinned to the board'
-                                                );
-                                              } else if (res?.ok) {
-                                                notify(
-                                                  res.pinned
-                                                    ? t.pinnedOnBoard
-                                                    : lang === 'de'
-                                                      ? 'Vom Tagesbrett gelöst'
-                                                      : 'Unpinned from Board'
-                                                );
-                                              }
-                                            }}
-                                            title={h.pinnedToBoard ? t.pinnedOnBoard : t.pinToBoard}
-                                            aria-label={h.pinnedToBoard ? t.pinnedOnBoard : t.pinToBoard}
-                                            className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border transition-colors ${
-                                              h.pinnedToBoard
-                                                ? 'border-[#eab949]/50 bg-[#2a2113] text-[#eab949]'
-                                                : 'border-white/[0.07] bg-[#202024] text-[#636369] hover:text-[#f5f5f7]'
-                                            }`}
-                                          >
-                                            {h.pinnedToBoard ? (
-                                              <Pin className="h-3 w-3" />
-                                            ) : (
-                                              <PinOff className="h-3 w-3" />
-                                            )}
-                                          </button>
+                                        {h.minimalDates?.includes(today()) && (
+                                          <span className="ui-secondary-text truncate text-[#cba9e8]">{lang === 'de' ? 'Minimalziel erreicht' : 'Minimum goal reached'}</span>
                                         )}
-                                      </div>
-                                    </div>
-
-                                    <ChevronRight
-                                      className="h-4 w-4 shrink-0 text-[#636369]"
-                                      strokeWidth={1.8}
-                                      aria-hidden="true"
-                                    />
+                                      </span>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        const nextP = cyclePriority(priority);
+                                        mutate((d) => setHabitPriority(d, h.id, nextP));
+                                        notify(`${t.priorityShort}: ${nextP}`);
+                                      }}
+                                      title="Cycle Priority A / B / C"
+                                      className="habit-task-action ui-touch"
+                                    >
+                                      <span className="habit-task-chip" style={{ color: pCfg.color, backgroundColor: pCfg.bg }}>{priority}</span>
+                                    </button>
+                                    {isGood && (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          const res = mutate((d) => toggleQuestPin(d, 'habit', h.id));
+                                          if (res?.limitReached) {
+                                            notify(
+                                              lang === 'de'
+                                                ? 'Maximal 3 Quests können angepinnt werden'
+                                                : 'Max 3 quests can be pinned to the board'
+                                            );
+                                          } else if (res?.ok) {
+                                            notify(
+                                              res.pinned
+                                                ? t.pinnedOnBoard
+                                                : lang === 'de'
+                                                  ? 'Vom Tagesbrett gelöst'
+                                                  : 'Unpinned from Board'
+                                            );
+                                          }
+                                        }}
+                                        title={h.pinnedToBoard ? t.pinnedOnBoard : t.pinToBoard}
+                                        aria-label={h.pinnedToBoard ? t.pinnedOnBoard : t.pinToBoard}
+                                        className="habit-task-action ui-touch"
+                                      >
+                                        <span className={`habit-task-chip border ${
+                                          h.pinnedToBoard
+                                            ? 'border-[#eab949]/50 bg-[#2a2113] text-[#eab949]'
+                                            : 'border-white/[0.07] bg-[#202024] text-[#636369] hover:text-[#f5f5f7]'
+                                        }`}>
+                                          {h.pinnedToBoard ? (
+                                            <Pin className="h-3 w-3" />
+                                          ) : (
+                                            <PinOff className="h-3 w-3" />
+                                          )}
+                                        </span>
+                                      </button>
+                                    )}
                                   </div>
                                 );
                               })}
@@ -1290,7 +1272,7 @@ export default function App() {
           )}
 
           {tab === 'todos' && (
-            <section className="space-y-6">
+            <section className="space-y-[var(--ui-section-gap)]">
               <TodoWorkspace save={save} onAdd={handleQuickAdd}
                 onEdit={(todo) => setModal({type:'todo-edit',todo})} onComplete={completeTodoWithUndo}
                 onPin={(id) => {
@@ -1838,12 +1820,12 @@ export default function App() {
                 onClick={() => handleTabSwitch(item.id)}
                 aria-label={item.label}
                 aria-current={active ? 'page' : undefined}
-                className={`section-trigger flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-full py-1 transition-colors ${
+                className={`section-trigger ui-touch flex flex-col items-center justify-center gap-1 rounded-full py-1 transition-colors ${
                   active ? 'bg-[#27272c] text-[#f5f5f7]' : 'text-[#8e8e93] hover:text-[#f5f5f7]'
                 }`}
               >
-                <WorkGlyph kind={item.id} className="h-6 w-6" />
-                <span className="text-[10px] font-semibold leading-none whitespace-nowrap">
+                <WorkGlyph kind={item.id} className="ui-dock-icon" />
+                <span className="ui-dock-label whitespace-nowrap">
                   {item.label}
                 </span>
               </button>

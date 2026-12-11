@@ -258,7 +258,7 @@ export function SkillTreeSection({
   return (
     <div className="space-y-4">
       {/* Creative Constellation Skill Tree Canvas with Hero Avatar Core */}
-      <div className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-3">
+      <div className="ui-card-radius border border-white/[0.07] bg-[#18181b] p-3">
         <svg
           viewBox="0 0 400 280"
           className="h-auto w-full select-none rounded-xl bg-[#111114]"
@@ -522,7 +522,7 @@ export function SkillTreeSection({
           );
 
           return (
-            <div key={domain} className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-4">
+            <div key={domain} className="ui-card-radius border border-white/[0.07] bg-[#18181b] ui-card-padding">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
                   <div
@@ -843,7 +843,7 @@ export function AnalyticsSection({ save, period }: { save: HeroSave; period: Ana
             );
           })
         ) : (
-          <div className="rounded-2xl border border-dashed border-white/[0.08] bg-[#18181b] p-6 text-center text-xs text-[#8e8e93]">
+          <div className="ui-card-radius border border-dashed border-white/[0.08] bg-[#18181b] p-6 text-center text-xs text-[#8e8e93]">
             Create a habit first to see its multi-month consistency heatmap here.
           </div>
         )}
@@ -889,7 +889,7 @@ export function WeeklyReviewSection({
   ] as const;
 
   return (
-    <div className="weekly-castle space-y-4 rounded-2xl border border-[#62496b]/50 p-2.5 sm:p-5">
+    <div className="weekly-castle space-y-4 ui-card-radius border border-[#62496b]/50 p-2.5 sm:p-5">
       <div className="flex flex-wrap justify-around gap-2 rounded-xl border border-white/10 bg-[#1a1523] px-3 py-2 text-xs text-[#e2d5ee]">
         <span>{de ? 'Vollständig' : 'Full habits'} · <strong>{summary.fullHabitsDone}</strong></span>
         <span>{de ? 'Minimalziele' : 'Minimum goals'} · <strong>{summary.minimalDone}</strong></span>
@@ -961,7 +961,7 @@ export function WeeklyReviewSection({
       </details>
 
       {weeklyReflections.length > 0 && (
-        <details className="rounded-2xl border border-white/10 bg-[#18171e] p-4">
+        <details className="ui-card-radius border border-white/10 bg-[#18171e] p-4">
           <summary className="cursor-pointer text-sm font-semibold text-white">{de ? 'Reflexionen aus dem Camp' : 'Camp reflections'}</summary>
           {weeklyReflections.map(([date, entry]) => (
             <div key={date} className="mt-3 border-t border-white/10 pt-2 text-xs text-[#dacde6]">

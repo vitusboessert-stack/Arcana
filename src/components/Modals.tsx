@@ -139,10 +139,10 @@ export function Modals(props: ModalsProps) {
       <div
         role="dialog"
         aria-modal="true"
-        className={`arcana-scroll max-h-[92dvh] w-full overflow-y-auto rounded-3xl border shadow-2xl ${
+        className={`arcana-modal arcana-scroll max-h-[92dvh] w-full overflow-y-auto ui-card-radius border shadow-2xl ${
           isRankView
-            ? 'max-w-lg border-white/[0.08] bg-[#09090c] p-5 sm:p-6'
-            : 'max-w-2xl rounded-2xl border-white/[0.1] bg-[#18181b] p-5 sm:p-6'
+            ? 'max-w-lg border-white/[0.08] bg-[#09090c] ui-card-padding'
+            : 'max-w-2xl border-white/[0.1] bg-[#18181b] ui-card-padding'
         }`}
       >
         {modal.type === 'habit-complete' && (
@@ -307,12 +307,12 @@ export function Modals(props: ModalsProps) {
 function ModalHeader({ title, onClose }: { title: string; onClose: () => void }) {
   return (
     <div className="mb-5 flex items-center justify-between gap-4 border-b border-white/[0.07] pb-3">
-      <h2 className="text-lg font-semibold tracking-[-0.01em] text-[#f5f5f7]">{title}</h2>
+      <h2 className="ui-card-title tracking-[-0.01em] text-[#f5f5f7]">{title}</h2>
       <button
         type="button"
         onClick={onClose}
         aria-label="Close modal"
-        className="grid h-8 w-8 place-items-center rounded-full border border-white/[0.08] bg-[#202024] text-lg text-[#8e8e93] hover:bg-[#2a2a30] hover:text-[#f5f5f7]"
+        className="ui-icon-control ui-touch grid place-items-center text-[#8e8e93] hover:text-[#f5f5f7]"
       >
         ×
       </button>
@@ -894,7 +894,7 @@ function AvatarEditModal({
           costumeMode={save.costumeMode}
           activeCosmetics={save.activeCosmetics}
           showGear={previewGear}
-          classNameWrapper="h-36 w-36 rounded-2xl border border-white/[0.12] shadow-2xl"
+          classNameWrapper="h-36 w-36 ui-card-radius border border-white/[0.12] shadow-2xl"
         />
       </div>
 
@@ -934,7 +934,7 @@ function AvatarEditModal({
                   onClick={() => setSelectedAttr(attr.key)}
                   className="group flex flex-col items-center gap-1.5 text-center"
                 >
-                  <div className="aspect-square w-full overflow-hidden rounded-2xl border border-white/[0.05] bg-[#2a2933] p-2 transition-colors group-hover:border-white/20 group-hover:bg-[#33323e]">
+                  <div className="aspect-square w-full overflow-hidden ui-card-radius border border-white/[0.05] bg-[#2a2933] p-2 transition-colors group-hover:border-white/20 group-hover:bg-[#33323e]">
                     <AvatarAttributeIcon
                       attrKey={attr.key}
                       value={draft[attr.key]}
@@ -1412,7 +1412,7 @@ function ResolutionSummaryModal({
       <ModalHeader title={lang === 'de' ? 'Tages- & Kampfbericht' : 'Battle & Day Summary'} onClose={onClose} />
       <div className="space-y-3 text-sm">
         {(summary.damageDealt > 0 || summary.bossDefeated) && (
-          <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111114] p-4">
+          <div className="relative overflow-hidden ui-card-radius border border-white/[0.08] bg-[#111114] p-4">
             <div className="flex flex-col items-center gap-3 sm:flex-row">
               <div className="relative grid h-24 w-28 shrink-0 place-items-center">
                 <BossSprite
@@ -1817,7 +1817,7 @@ function RankDetailModal({ save, onClose }: { save: HeroSave; onClose: () => voi
       </div>
 
       {/* Current XP Block (clean, no Global Rank) */}
-      <div className="rounded-2xl border border-white/[0.08] bg-[#111116] p-4">
+      <div className="ui-card-radius border border-white/[0.08] bg-[#111116] p-4">
         <div className="flex items-baseline justify-between gap-3">
           <div>
             <p className="text-[11px] font-semibold tracking-[0.14em] text-[#8e8e93] uppercase">
@@ -1880,7 +1880,7 @@ function RankDetailModal({ save, onClose }: { save: HeroSave; onClose: () => voi
       </div>
 
       {/* Selected Rank Perks & Benefits */}
-      <div className="space-y-3 rounded-2xl border border-white/[0.08] bg-[#111116] p-4">
+      <div className="space-y-3 ui-card-radius border border-white/[0.08] bg-[#111116] p-4">
         <div className="flex items-center justify-between gap-2">
           <h4 className="text-xs font-bold tracking-[0.12em] text-[#f5f5f7] uppercase">
             {selectedIdx === prog.index
@@ -1955,7 +1955,7 @@ function RankDetailModal({ save, onClose }: { save: HeroSave; onClose: () => voi
                 key={r.id}
                 type="button"
                 onClick={() => setSelectedIdx(i)}
-                className={`flex min-h-[56px] items-center gap-2.5 rounded-2xl border p-2.5 text-left transition-colors ${
+                className={`flex min-h-[56px] items-center gap-2.5 ui-card-radius border p-2.5 text-left transition-colors ${
                   isSelected
                     ? 'border-white/30 bg-[#1a1a24]'
                     : isCurrent
@@ -2027,7 +2027,7 @@ function RankUpModal({
       </div>
 
       {promoParts.length > 0 && (
-        <div className="rounded-2xl border border-[#eab949]/35 bg-[#1b170e] p-4">
+        <div className="ui-card-radius border border-[#eab949]/35 bg-[#1b170e] p-4">
           <p className="text-[11px] font-bold tracking-wider text-[#eab949] uppercase">
             {lang === 'de' ? 'Aufstiegs-Belohnung erhalten' : 'Promotion Rewards Claimed'}
           </p>
@@ -2038,7 +2038,7 @@ function RankUpModal({
       )}
 
       {perks.length > 0 && (
-        <div className="rounded-2xl border border-white/[0.08] bg-[#111116] p-4 text-left">
+        <div className="ui-card-radius border border-white/[0.08] bg-[#111116] p-4 text-left">
           <p className="mb-2.5 text-center text-[11px] font-bold tracking-wider text-[#8e8e93] uppercase">
             {lang === 'de' ? 'Neue Rang-Vorteile aktiv' : 'Active Rank Benefits'}
           </p>
@@ -2109,7 +2109,7 @@ function MerlinCutsceneModal({
           {de ? `Kapitel ${arc.chapterNumeral} Abgeschlossen` : `Chapter ${arc.chapterNumeral} Complete`}
         </p>
 
-        <div className="mx-auto grid h-24 w-20 place-items-center rounded-2xl border border-[#eab949]/35 bg-[#15131c] p-2">
+        <div className="mx-auto grid h-24 w-20 place-items-center ui-card-radius border border-[#eab949]/35 bg-[#15131c] p-2">
           <MerlinAvatar speaking includeBackground={false} classNameWrapper="h-20 w-16" />
         </div>
 
@@ -2125,7 +2125,7 @@ function MerlinCutsceneModal({
         <MerlinDialogue text={de ? arc.victoryMerlinDe : arc.victoryMerlinEn} />
 
         {trophy && (
-          <div className="rounded-2xl border border-[#eab949]/40 bg-[#1c170e] p-4 text-left">
+          <div className="ui-card-radius border border-[#eab949]/40 bg-[#1c170e] p-4 text-left">
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#eab949]">
               {de ? 'Zuhause-Trophäe & Kapitel-Belohnung' : 'Home Trophy & Chapter Rewards'}
             </p>
@@ -2179,7 +2179,7 @@ function MerlinCutsceneModal({
 
       {/* Dramatic Boss Showcase */}
       <div
-        className="relative flex flex-col items-center rounded-2xl border border-white/[0.08] p-4"
+        className="relative flex flex-col items-center ui-card-radius border border-white/[0.08] p-4"
         style={{
           background: `radial-gradient(circle at 50% 42%, ${stage.color}22 0%, #0d0d12 72%)`,
         }}
@@ -2199,7 +2199,7 @@ function MerlinCutsceneModal({
       <MerlinDialogue text={de ? stage.merlinTextDe : stage.merlinTextEn} />
 
       {/* Boss Special Mechanic Callout */}
-      <div className="rounded-2xl border border-white/[0.08] bg-[#121218] p-3.5">
+      <div className="ui-card-radius border border-white/[0.08] bg-[#121218] p-3.5">
         <div className="flex items-center justify-between gap-2 text-xs">
           <span className="font-bold uppercase tracking-wider text-[#8e8e93]">
             {de ? 'Spezial-Mechanik' : 'Special Mechanic'}

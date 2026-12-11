@@ -6,7 +6,7 @@ import { CAMP_QUESTS, campProgress, completedChapters, readAdventure, type CampS
 import { sceneUrl } from './sceneArt';
 
 const ACTION = 'min-h-10 rounded-xl border border-white/10 bg-[#2b2435] px-3 text-xs font-semibold text-[#f4edf9] hover:bg-[#3b2e49] disabled:opacity-45';
-const PANEL = 'rounded-2xl border border-white/10 bg-[#19171f] p-4';
+const PANEL = 'ui-card-radius border border-white/10 bg-[#19171f] p-4';
 
 export function CampAdventure({ save, mapId, onChoose, onPlace, onAlbum, showCamp = true }: {
   save: HeroSave;
@@ -205,7 +205,7 @@ export function TravelAlbum({ save, onSave }: { save: HeroSave; onSave: (id: Wor
   const adventure = readAdventure(save);
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-[#755945] bg-[#201a20]">
+    <section className="overflow-hidden ui-card-radius border border-[#755945] bg-[#201a20]">
       {page ? (
         <div key={page.id} className="section-enter">
           <img alt="" className="pixel-svg aspect-[3/1] w-full object-cover" src={sceneUrl(ALBUM_ART[page.id] ?? 'silver-citadel')} />

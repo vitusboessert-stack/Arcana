@@ -1,0 +1,69 @@
+:root {
+  --ui-card-title: 1rem;
+  --ui-task-title: .9375rem;
+  --ui-section-label: .71875rem;
+  --ui-section-tracking: .09375rem;
+  --ui-filter-text: .8125rem;
+  --ui-secondary-text: .78125rem;
+  --ui-navigation-text: .65625rem;
+
+  --ui-regular: 400;
+  --ui-medium: 500;
+  --ui-semibold: 600;
+
+  --ui-card-radius: .9375rem;
+  --ui-card-padding: .8125rem;
+  --ui-card-gap: .5rem;
+  --ui-section-gap: 1.375rem;
+  --ui-habit-height: 4.125rem;
+  --ui-todo-height: 3.25rem;
+  --ui-header-control: 2.1875rem;
+  --ui-icon: 1.0625rem;
+  --ui-pixel-icon: 1.25rem;
+  --ui-check: 1.4375rem;
+  --ui-filter-height: 1.8125rem;
+  --ui-border: 1px;
+  --ui-touch: 2.75rem;
+}
+
+@theme inline {
+  --font-weight-medium: var(--ui-medium);
+  --font-weight-semibold: var(--ui-semibold);
+  --font-weight-bold: var(--ui-semibold);
+  --font-weight-extrabold: var(--ui-semibold);
+  --font-weight-black: var(--ui-semibold);
+}
+
+@utility ui-card-title {
+  font-size: var(--ui-card-title);
+  font-weight: var(--ui-semibold);
+}
+
+@utility ui-task-title {
+  font-size: var(--ui-task-title);
+  font-weight: var(--ui-medium);
+}
+
+@utility ui-section-label {
+  font-size: var(--ui-section-label);
+  font-weight: var(--ui-semibold);
+  letter-spacing: var(--ui-section-tracking);
+}
+
+@utility ui-secondary-text {
+  font-size: var(--ui-secondary-text);
+  font-weight: var(--ui-regular);
+}
+
+@utility ui-touch {
+  min-width: var(--ui-touch);
+  min-height: var(--ui-touch);
+}
+
+@utility ui-card-radius {
+  border-radius: var(--ui-card-radius);
+}
+
+@utility ui-card-padding {
+  padding: var(--ui-card-padding);
+}
