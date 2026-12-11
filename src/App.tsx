@@ -6,7 +6,7 @@ import { useInteractionSound } from './components/useInteractionSound';
 import { expeditionProgress } from './world/expedition';
 import { prepareWorldEntry } from './world/entry';
 import { acceptAtlasContract, discoverAtlasPlace, reportAtlasContract } from './world/progress';
-import { QuestCardIcon, WorkGlyph, WorkspaceRankIcon } from './components/PixelWorkspace';
+import { TaskPriorityBadge, WorkGlyph, WorkspaceRankIcon } from './components/PixelWorkspace';
 import { CampView } from './components/CampView';
 import { merlinRevealDuration, MerlinDialogue } from './components/MerlinDialogue';
 import { addTodo, importCampQuests } from './engine/camp';
@@ -20,16 +20,12 @@ import {
   ChevronRight,
   Clock,
   Minus,
-  Pin,
-  PinOff,
   RotateCcw,
   Settings,
   X,
 } from 'lucide-react';
 import {
   CLASS_COLORS,
-  DOMAIN_META,
-  PRIORITY_CONFIG,
   STORE_KEY,
   type AvatarConfig,
   type ClassName,
@@ -38,7 +34,6 @@ import {
   type HomeRoomId,
   type RealmSection,
   type TabId,
-  type TaskPriority,
   type TimeOfDay,
   type TodoResetMode,
   type WorldMapId,
@@ -58,7 +53,6 @@ import {
   buyPetTreats,
   buyQuestItemWithDetail,
   cancelFocusSession,
-  claimDailyBoardBonus,
   claimDailyChallenge,
   claimOnboardingWishPet,
   claimWeeklyChallenge,
@@ -96,7 +90,6 @@ import {
   resolveDays,
   selectClassSpecialization,
   selectStoryArc,
-  setHabitPriority,
   setTodoPriority,
   setTodoResetMode,
   startFocusSession,
@@ -104,7 +97,6 @@ import {
   switchHeroClass,
   syncDailyQuestBoard,
   today,
-  toggleQuestPin,
   travelToRegion,
   unequipSlot,
   unlockSkillNode,
@@ -182,13 +174,6 @@ export default function App() {
   const habitDate = selectedHabitDate ?? today();
   const [modal, setModal] = useState<ActiveModal>(null);
   const [merlinSpeech, setMerlinSpeech] = useState<MerlinSpeech | null>(null);
-  const [dailyBoardOpen, setDailyBoardOpen] = useState<boolean>(() => {
-    try {
-      return window.localStorage.getItem('arcana_daily_board_open') === 'true';
-    } catch {
-      return false;
-    }
-  });
   const [toast, setToast] = useState<string>('');
   const [completedTask, setCompletedTask] = useState<CompletedTask | null>(null);
   const [undoSnapshot, setUndoSnapshot] = useState<HeroSave | null>(null);
@@ -229,14 +214,6 @@ export default function App() {
       stopAmbientSoundscape();
     };
   }, []);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem('arcana_daily_board_open', String(dailyBoardOpen));
-    } catch {
-      // ignore storage errors
-    }
-  }, [dailyBoardOpen]);
 
   useEffect(() => {
     if (!merlinSpeech || tab !== 'habits') return;
@@ -575,27 +552,18 @@ export default function App() {
   const viewedHabits = save.habits.filter(habit => isHabitDue(habit,habitDate));
 
   const renderSlotIcon = (slot: TimeOfDay) => {
-    if (slot === 'morning') return <WorkGlyph kind="sun" className="h-4 w-4 text-[#eab949]" />;
-    if (slot === 'day') return <WorkGlyph kind="sun" className="h-4 w-4 text-[#ffd679]" />;
-    if (slot === 'evening') return <WorkGlyph kind="moon" className="h-4 w-4 text-[#b993ff]" />;
-    return <Clock className="h-3.5 w-3.5 text-[#8e8e93]" strokeWidth={1.8} />;
+    if (slot === 'morning') return <WorkGlyph kind="sun" className="h-3.5 w-3.5 text-[#eab949]" />;
+    if (slot === 'day') return <WorkGlyph kind="sun" className="h-3.5 w-3.5 text-[#ffd679]" />;
+    if (slot === 'evening') return <WorkGlyph kind="moon" className="h-3.5 w-3.5 text-[#b993ff]" />;
+    return <Clock className="h-3 w-3 text-[#8e8e93]" strokeWidth={1.8} />;
   };
 
   const onboardingTasks = getOnboardingTasks(save);
   const onboardingDoneCount = onboardingTasks.filter((ot) => ot.done).length;
   const onboardingAllDone = onboardingDoneCount === onboardingTasks.length;
 
-  const dailyBoard =
-    save.dailyBoard?.date === today()
-      ? save.dailyBoard
-      : syncDailyQuestBoard(cloneSave(save));
-  const boardDoneCount = dailyBoard.quests.filter((q) => q.done).length;
-  const boardAllDone = dailyBoard.quests.length > 0 && boardDoneCount === dailyBoard.quests.length;
   const needsSundayReview =
     isSunday() && save.weeklyReview?.lastReviewedWeek !== getIsoWeekKey();
-
-  const cyclePriority = (p?: TaskPriority): TaskPriority =>
-    p === 'A' ? 'B' : p === 'B' ? 'C' : 'A';
 
   const navItems: { id: TabId; label: string }[] = [
     { id: 'habits', label: t.navHabits },
@@ -802,184 +770,6 @@ export default function App() {
                   }) : <p>{lang==='de'?'Für diesen Tag sind keine Habits geplant.':'No habits scheduled for this date.'}</p>}
                 </div>
               ) : <>
-              <div className="workspace-board workspace-summary-card">
-                <button type="button" aria-expanded={dailyBoardOpen} aria-controls="daily-quest-details"
-                  onClick={() => setDailyBoardOpen(value => !value)} className="quest-board-header workspace-board-title">
-                  <QuestCardIcon />
-                  <span className="quest-board-copy"><strong>{lang === 'de' ? 'Quest-Tafel' : 'Quest Board'}</strong></span>
-                  <ChevronRight className="quest-card-chevron" aria-hidden="true" />
-                </button>
-                <div className="workspace-summary-rows">
-                  <div className="workspace-summary-row">
-                    <span>{lang === 'de' ? 'Tagesquests' : 'Daily Quests'}</span>
-                    <span className="workspace-summary-count">
-                      <span className="workspace-quest-pips" aria-hidden="true">
-                        {[0, 1, 2].map(index => <i key={index} data-filled={index < dailyBoard.quests.length} />)}
-                      </span>
-                      {dailyBoard.quests.length}/3
-                    </span>
-                  </div>
-                  <details className="workspace-weekly">
-                    <summary className="workspace-summary-row">
-                      <span>{lang === 'de' ? 'Wochenfokus' : 'Weekly Focus'}</span>
-                      <span className="workspace-summary-count">
-                        {save.weeklyReview.nextWeekGoals.length} {lang === 'de' ? 'Ziele' : save.weeklyReview.nextWeekGoals.length === 1 ? 'goal' : 'goals'}
-                        <ChevronRight className="quest-card-chevron" aria-hidden="true" />
-                      </span>
-                    </summary>
-                    <div className="workspace-weekly-content">
-                      {save.weeklyReview.nextWeekGoals.length > 0 && (
-                        <ul>{save.weeklyReview.nextWeekGoals.map((goal, index) => <li key={index}>{goal}</li>)}</ul>
-                      )}
-                      <button type="button" onClick={() => { setTab('realm'); setRealmSection('Weekly Review'); }}>
-                        {lang === 'de' ? 'Wochenrückblick' : 'Weekly Review'}
-                      </button>
-                    </div>
-                  </details>
-                </div>
-
-                <div id="daily-quest-details" inert={!dailyBoardOpen}
-                  className={`quest-board-expand grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
-                    dailyBoardOpen ? 'grid-rows-[1fr] opacity-100' : 'pointer-events-none grid-rows-[0fr] opacity-0'
-                  }`}
-                >
-                  <div className="overflow-hidden">
-                    {dailyBoard.quests.length > 0 ? (
-                      <div className="mt-4 space-y-3">
-                        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                          {dailyBoard.quests.map((q) => {
-                            const pCfg = PRIORITY_CONFIG[q.priority];
-                            const dMeta = DOMAIN_META[q.domain];
-                            const priorityLetterColor =
-                              q.priority === 'A'
-                                ? '#ea580c'
-                                : q.priority === 'B'
-                                  ? '#2563eb'
-                                  : '#52525b';
-                            return (
-                              <div
-                                key={q.id}
-                                className={`relative flex flex-col justify-between rounded-xl border p-3.5 pt-5 transition-all ${
-                                  q.done
-                                    ? 'border-[#6fa885] bg-gradient-to-b from-[#e1ece2] to-[#d2dfd4] text-[#111113] shadow-[0_4px_12px_rgba(0,0,0,0.3)]'
-                                    : 'border-[#cbb792] bg-gradient-to-b from-[#f5edd9] to-[#e8dcc2] text-[#111113] shadow-[0_6px_14px_rgba(0,0,0,0.42)]'
-                                }`}
-                              >
-                                {/* Thumbtack / Brass Pin */}
-                                <span
-                                  className={`pointer-events-none absolute -top-1.5 left-1/2 h-3.5 w-3.5 -translate-x-1/2 rounded-full border shadow-sm ${
-                                    q.done
-                                      ? 'border-[#1d5e3a] bg-gradient-to-br from-[#4fd987] to-[#268c50]'
-                                      : 'border-[#691c18] bg-gradient-to-br from-[#eb574d] to-[#99231b]'
-                                  }`}
-                                  aria-hidden="true"
-                                />
-
-                                <div>
-                                  <div className="flex items-center justify-between gap-2 text-[11px]">
-                                    <span className="font-bold uppercase tracking-wide text-[#111113]">
-                                      {t.priorityShort}{' '}
-                                      <span
-                                        className="text-[12px] font-black"
-                                        style={{ color: pCfg ? priorityLetterColor : '#111113' }}
-                                      >
-                                        {q.priority}
-                                      </span>
-                                      {q.pinned ? ' · 📌' : ''}
-                                    </span>
-                                    <span
-                                      className="font-extrabold"
-                                      style={{
-                                        color: dMeta.color,
-                                        filter: 'brightness(0.72) saturate(1.25)',
-                                      }}
-                                    >
-                                      {getDomainLabel(q.domain, lang)}
-                                    </span>
-                                  </div>
-
-                                  <p
-                                    className={`ui-task-title mt-2 line-clamp-2 leading-snug text-[#111113] ${
-                                      q.done ? 'line-through opacity-75' : ''
-                                    }`}
-                                  >
-                                    {q.title}
-                                  </p>
-                                </div>
-
-                                <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#7a6448]/20 pt-2.5">
-                                  <span className="font-mono-num text-[11px] font-bold text-[#111113]">
-                                    <RewardList
-                                      iconClassName="h-3.5 w-3.5"
-                                      items={[
-                                        { kind: 'xp', value: `+${q.xpReward}` },
-                                        { kind: 'gold', value: `+${q.goldReward}` },
-                                      ]}
-                                    />
-                                  </span>
-
-                                  <button
-                                    type="button"
-                                    disabled={q.done}
-                                    onClick={() => {
-                                      if (q.refType === 'habit') {
-                                        completeHabitWithUndo(q.refId);
-                                      } else {
-                                        completeTodoWithUndo(q.refId);
-                                      }
-                                    }}
-                                    aria-label={`Complete Daily Quest ${q.title}`}
-                                    className={`ui-touch inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-                                      q.done
-                                        ? 'bg-[#268c50] text-white'
-                                        : 'bg-[#2b1f14] text-[#f5deb3] hover:bg-[#3c2b1c]'
-                                    }`}
-                                  >
-                                    {q.done ? (
-                                      <>
-                                        <Check className={`h-3 w-3 stroke-[3] ${completedTask?.key === `${q.refType}:${q.refId}` ? 'animate-check-pop' : ''}`} />
-                                        {t.dailyBoardSealed}
-                                      </>
-                                    ) : (
-                                      t.dailyBoardComplete
-                                    )}
-                                  </button>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-
-                        {boardAllDone && (
-                          <button
-                            type="button"
-                            disabled={dailyBoard.bonusClaimed}
-                            onClick={() => {
-                              const res = mutate((d) => claimDailyBoardBonus(d));
-                              if (res?.ok) {
-                                playSfx('level', save.soundEnabled);
-                                notify(`${t.dailyBoardClaimed} +${res.xp} XP · +${res.gold} Gold`);
-                              }
-                            }}
-                            className={`ui-touch w-full rounded-xl px-4 py-2 text-xs font-medium transition-colors ${
-                              dailyBoard.bonusClaimed
-                                ? 'border border-[#3b6e4d] bg-[#192b20] text-[#5ce09e]'
-                                : 'bg-gradient-to-r from-[#e0ab43] to-[#f4c763] text-[#241606] shadow-md hover:brightness-105'
-                            }`}
-                          >
-                            {dailyBoard.bonusClaimed ? t.dailyBoardClaimed : <FormattedRewardText text={t.dailyBoardClaimBtn} />}
-                          </button>
-                        )}
-                      </div>
-                    ) : (
-                      <p className="mt-3 rounded-xl border border-dashed border-[#735032]/60 bg-[#150f0a]/50 px-4 py-4 text-center text-xs text-[#cbb89e]">
-                        {t.dailyBoardEmpty}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-
               {/* Sunday Weekly Review Prompt */}
               {needsSundayReview && (
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.1] bg-[#18181b] p-4">
@@ -1112,7 +902,6 @@ export default function App() {
                                 const done = h.doneDates.includes(today());
                                 const slipped = h.slips.includes(today());
                                 const priority = h.priority || 'B';
-                                const pCfg = PRIORITY_CONFIG[priority];
                                 const domain = h.domain || inferDomain(h.title);
 
                                 return (
@@ -1179,64 +968,15 @@ export default function App() {
                                     </button>
 
                                     <button type="button" className="habit-task-edit ui-touch" onClick={() => setModal({ type: 'habit-edit', habit: h })}>
-                                      <span className={`ui-task-title block truncate leading-snug ${done ? 'text-[#8e8e93]' : 'text-[#f5f5f7]'}`}>{h.title}</span>
-                                      <span className="mt-1 flex items-center gap-1.5">
+                                      <span className={`compact-task-title block truncate ${done ? 'text-[#8e8e93]' : 'text-[#f5f5f7]'}`}>{h.title}</span>
+                                      <span className="task-row-meta">
                                         <DomainBadgeIcon domain={domain} label={getDomainLabel(domain, lang)} />
+                                        <TaskPriorityBadge priority={priority} label={t.priorityShort} />
                                         {h.minimalDates?.includes(today()) && (
-                                          <span className="ui-secondary-text truncate text-[#cba9e8]">{lang === 'de' ? 'Minimalziel erreicht' : 'Minimum goal reached'}</span>
+                                          <span className="truncate text-[#cba9e8]">{lang === 'de' ? 'Minimalziel erreicht' : 'Minimum goal reached'}</span>
                                         )}
                                       </span>
                                     </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        const nextP = cyclePriority(priority);
-                                        mutate((d) => setHabitPriority(d, h.id, nextP));
-                                        notify(`${t.priorityShort}: ${nextP}`);
-                                      }}
-                                      title="Cycle Priority A / B / C"
-                                      className="habit-task-action ui-touch"
-                                    >
-                                      <span className="habit-task-chip" style={{ color: pCfg.color, backgroundColor: pCfg.bg }}>{priority}</span>
-                                    </button>
-                                    {isGood && (
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          const res = mutate((d) => toggleQuestPin(d, 'habit', h.id));
-                                          if (res?.limitReached) {
-                                            notify(
-                                              lang === 'de'
-                                                ? 'Maximal 3 Quests können angepinnt werden'
-                                                : 'Max 3 quests can be pinned to the board'
-                                            );
-                                          } else if (res?.ok) {
-                                            notify(
-                                              res.pinned
-                                                ? t.pinnedOnBoard
-                                                : lang === 'de'
-                                                  ? 'Vom Tagesbrett gelöst'
-                                                  : 'Unpinned from Board'
-                                            );
-                                          }
-                                        }}
-                                        title={h.pinnedToBoard ? t.pinnedOnBoard : t.pinToBoard}
-                                        aria-label={h.pinnedToBoard ? t.pinnedOnBoard : t.pinToBoard}
-                                        className="habit-task-action ui-touch"
-                                      >
-                                        <span className={`habit-task-chip border ${
-                                          h.pinnedToBoard
-                                            ? 'border-[#eab949]/50 bg-[#2a2113] text-[#eab949]'
-                                            : 'border-white/[0.07] bg-[#202024] text-[#636369] hover:text-[#f5f5f7]'
-                                        }`}>
-                                          {h.pinnedToBoard ? (
-                                            <Pin className="h-3 w-3" />
-                                          ) : (
-                                            <PinOff className="h-3 w-3" />
-                                          )}
-                                        </span>
-                                      </button>
-                                    )}
                                   </div>
                                 );
                               })}
@@ -1275,11 +1015,6 @@ export default function App() {
             <section className="space-y-[var(--ui-section-gap)]">
               <TodoWorkspace save={save} onAdd={handleQuickAdd}
                 onEdit={(todo) => setModal({type:'todo-edit',todo})} onComplete={completeTodoWithUndo}
-                onPin={(id) => {
-                  const result = mutate(draft => toggleQuestPin(draft,'todo',id));
-                  if (result?.limitReached) notify(lang==='de'?'Maximal 3 Quests können angepinnt werden':'Max 3 quests can be pinned to the board');
-                  else if (result?.ok) notify(result.pinned ? t.pinnedOnBoard : lang==='de'?'Vom Tagesbrett gelöst':'Unpinned from Board');
-                }}
                 settings={<div className="space-y-3">
               {/* Daily To-Do Reset Info & Mode Switcher */}
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-[#18181b] px-4 py-3">

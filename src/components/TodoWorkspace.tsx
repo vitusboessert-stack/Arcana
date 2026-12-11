@@ -1,12 +1,13 @@
 import { useState, type ReactNode } from 'react';
-import { CalendarDays, Check, Layers, Pin, PinOff, Plus, Search, Weight } from 'lucide-react';
+import { CalendarDays, Check, Layers, Plus, Search, Weight } from 'lucide-react';
+import { TaskPriorityBadge } from './PixelWorkspace';
 import { shiftDate, today } from '../engine/game';
 import type { HeroSave, TodoItem } from '../types/arcana';
 
 export const effortLabels = { varies:['Variiert','Varies'], light:['Leicht','Light'], medium:['Mittel','Medium'], heavy:['Hoch','Heavy'] } as const;
 
-export function TodoWorkspace({save,onAdd,onEdit,onComplete,onPin,settings}: {
-  save:HeroSave;onAdd:()=>void;onEdit:(todo:TodoItem)=>void;onComplete:(id:string)=>void;onPin:(id:string)=>void;settings:ReactNode;
+export function TodoWorkspace({save,onAdd,onEdit,onComplete,settings}: {
+  save:HeroSave;onAdd:()=>void;onEdit:(todo:TodoItem)=>void;onComplete:(id:string)=>void;settings:ReactNode;
 }) {
   const de=save.language==='de';
   const lang=de?0:1;
@@ -56,16 +57,16 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onPin,settings}: {
     </div>
     {stack && settings}
     {todos.length ? <ul className="todo-flat-list">{todos.map(todo=><li key={todo.id} className="todo-flat-row" data-done={todo.done}>
-      <button type="button" className="todo-row-edit" onClick={()=>onEdit(todo)}>
-        <span className="todo-row-title">{todo.title}</span>
-        <small><Weight size={14} aria-hidden="true"/> {effortLabels[todo.effort ?? 'varies'][lang]}{todo.dueDate && <> · {dateLabel(todo.dueDate)}</>}</small>
-      </button>
-      <button type="button" className="todo-row-pin" data-pinned={Boolean(todo.pinnedToBoard)} onClick={()=>onPin(todo.id)}
-        aria-label={todo.pinnedToBoard ? (de?'Vom Quest-Brett lösen':'Unpin from Quest Board') : (de?'Am Quest-Brett anpinnen':'Pin to Quest Board')}>
-        {todo.pinnedToBoard ? <Pin size={15}/> : <PinOff size={15}/>}
-      </button>
       <button type="button" className="todo-row-check" disabled={todo.done} aria-label={todo.done ? (de?`${todo.title} erledigt`:`${todo.title} completed`) : (de?`${todo.title} erledigen`:`Complete ${todo.title}`)}
-        onClick={()=>onComplete(todo.id)}><span>{todo.done && <Check size={16}/>}</span></button>
+        onClick={()=>onComplete(todo.id)}><span>{todo.done && <Check size={12}/>}</span></button>
+      <button type="button" className="todo-row-edit" onClick={()=>onEdit(todo)}>
+        <span className="todo-row-title compact-task-title">{todo.title}</span>
+        <span className="task-row-meta">
+          <TaskPriorityBadge priority={todo.priority ?? 'B'} label={de?'Priorität':'Priority'} />
+          <Weight size={12} aria-hidden="true"/>
+          <span>{effortLabels[todo.effort ?? 'varies'][lang]}{todo.dueDate && <> · {dateLabel(todo.dueDate)}</>}</span>
+        </span>
+      </button>
     </li>)}</ul> : <p className="todo-workspace-empty">{de?'Keine Aufgaben in dieser Ansicht.':'No tasks in this view.'}</p>}
   </section>;
 }

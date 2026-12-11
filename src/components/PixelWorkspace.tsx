@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { RankDef } from '../types/arcana';
+import { PRIORITY_CONFIG, type RankDef, type TaskPriority } from '../types/arcana';
 
 export function WorkGlyph({kind,className}: {kind: string; className?: string}) {
   const dock: Record<string,string> = {
@@ -33,15 +33,10 @@ export function QuestCardHeading({title,description,count,icon}: {title:string;d
   </>;
 }
 
-export function QuestCardIcon({chain=false}: {chain?:boolean}) {
-  return chain ? <svg viewBox="0 0 32 32" className="quest-card-icon quest-chain-icon" aria-hidden="true" shapeRendering="crispEdges">
+export function ChainIcon() {
+  return <svg viewBox="0 0 32 32" className="quest-card-icon quest-chain-icon" aria-hidden="true" shapeRendering="crispEdges">
     <path fill="currentColor" fillRule="evenodd" d="M18 3h8v3h3v9h-3v3h-6v-4h5V7h-7v5h-4V6h4zm-6 11v4H7v7h7v-5h4v6h-3v3H6v-3H3v-9h3v-3z"/>
     <path fill="currentColor" d="M18 10h4v4h-3v3h-3v3h-3v2H9v-4h3v-3h3v-3h3z"/>
-  </svg> : <svg viewBox="0 0 24 24" className="quest-card-icon quest-scroll-icon" aria-hidden="true" shapeRendering="crispEdges">
-    <path fill="#423323" d="M3 3h16v2h2v13h2v4h-2v1H7v-2H5V9H2V7H1V5h2z"/>
-    <path fill="#bc965f" d="M3 4h15v2h2v12H9v2H7V7H5v1H3V7H2V5h1zM10 19h11v1h1v1h-2v1H9v-1h1z"/>
-    <path fill="#e2c795" d="M7 5h10v2h2v10H9v2H8V7H7zm4 14h10v1H11z"/>
-    <path fill="#94734b" d="M10 8h7v2h-7zm0 4h5v2h-5z"/>
   </svg>;
 }
 
@@ -58,7 +53,14 @@ export function RankPennant({rank}: {rank: RankDef}) {
 export function WorkspaceRankIcon() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" shapeRendering="crispEdges">
-      <path fillRule="evenodd" d="M2 3h20v2h-2v16h-2v-3h-3v-2H9v2H6v3H4V5H2zm4 2v11h3v-2h6v2h3V5zM10 7h4v2h2v3h-2v2h-4v-2H8V9h2zm2 2h-1v3h2V9z"/>
+      <path fillRule="evenodd" d="M2 3h20v2h-3v16h-2v-3h-3v-2h-4v2H7v3H5V5H2zm5 2v11h3v-2h4v2h3V5z"/>
+      <path d="M11 7h2v2h2v2h-2v2h-2v-2H9V9h2z"/>
     </svg>
   );
+}
+
+
+export function TaskPriorityBadge({ priority, label }: { priority: TaskPriority; label: string }) {
+  const { color, bg } = PRIORITY_CONFIG[priority];
+  return <span className="task-priority-badge" style={{ color, backgroundColor: bg }} aria-label={`${label} ${priority}`}>{priority}</span>;
 }

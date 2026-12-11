@@ -416,6 +416,7 @@ export function DomainBadgeIcon({
 
   return (
     <span
+      data-domain-icon
       title={label}
       aria-label={label}
       style={{
