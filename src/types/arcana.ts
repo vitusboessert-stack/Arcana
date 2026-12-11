@@ -86,7 +86,21 @@ export interface StatBlock {
   agi: number;
 }
 
-export interface HabitItem {
+export type TaskStakeChoice = { kind: 'gold'; amount: number } | { kind: 'item'; itemId: string };
+
+export interface TaskExtras {
+  description?: string;
+  steps?: { title: string; checkedOn?: string }[];
+  stake?: TaskStakeChoice & { day: string };
+}
+
+export interface TaskFormExtras {
+  description: string;
+  steps: NonNullable<TaskExtras['steps']>;
+  stakeChoice?: TaskStakeChoice;
+}
+
+export interface HabitItem extends TaskExtras {
   id: string;
   title: string;
   kind: HabitKind;
@@ -108,7 +122,7 @@ export interface HabitItem {
 
 export type TodoEffort = 'varies' | 'light' | 'medium' | 'heavy';
 
-export interface TodoItem {
+export interface TodoItem extends TaskExtras {
   effort?: TodoEffort;
   chainId?: string;
   id: string;

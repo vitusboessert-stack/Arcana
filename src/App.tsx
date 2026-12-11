@@ -10,7 +10,9 @@ import { TaskPriorityBadge, WorkGlyph, WorkspaceRankIcon } from './components/Pi
 import { CampView } from './components/CampView';
 import { merlinRevealDuration, MerlinDialogue } from './components/MerlinDialogue';
 import { addTodo, importCampQuests } from './engine/camp';
-import { AdventureChains } from './components/AdventureViews';
+import { TaskChecklist } from './components/TaskFormFields';
+import { reserveTaskStake, settleTaskStake } from './engine/taskExtras';
+import type { TaskExtras } from './types/arcana';
 import { CAMP_QUESTS, campProgress, completedChapters, writeAdventure } from './engine/adventure';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -41,8 +43,6 @@ import {
 import {
   activateCosmetic,
   addHabit,
-  addAdventureChain,
-  restoreAdventureStep,
   isMapUnlocked,
   addLog,
   ascendHome,
@@ -77,6 +77,7 @@ import {
   hydrate,
   inferDomain,
   isHabitDue,
+  shiftDate,
   isSunday,
   joinDailyChallenge,
   joinWeeklyChallenge,
@@ -905,8 +906,8 @@ export default function App() {
                                 const domain = h.domain || inferDomain(h.title);
 
                                 return (
+                                  <div key={h.id}>
                                   <div
-                                    key={h.id}
                                     className="habit-task-card border border-white/[0.07] bg-[#18181b] transition-colors hover:border-white/[0.14] hover:bg-[#1d1d22]"
                                   >
                                     <button
@@ -978,6 +979,12 @@ export default function App() {
                                       </span>
                                     </button>
                                   </div>
+                                  {h.steps && h.steps.length > 0 && <TaskChecklist steps={h.steps} day={today()} de={lang === 'de'}
+                                    onToggle={index => mutate(d => {
+                                      const step = d.habits.find(item => item.id === h.id)?.steps?.[index];
+                                      if (step) step.checkedOn = step.checkedOn === today() ? undefined : today();
+                                    })} />}
+                                  </div>
                                 );
                               })}
                             </div>
@@ -1014,7 +1021,10 @@ export default function App() {
           {tab === 'todos' && (
             <section className="space-y-[var(--ui-section-gap)]">
               <TodoWorkspace save={save} onAdd={handleQuickAdd}
-                onEdit={(todo) => setModal({type:'todo-edit',todo})} onComplete={completeTodoWithUndo}
+                onEdit={(todo) => setModal({type:'todo-edit',todo})} onComplete={completeTodoWithUndo} onToggleStep={(id, index) => mutate(d => {
+                  const step = d.todos.find(todo => todo.id === id)?.steps?.[index];
+                  if (step) step.checkedOn = step.checkedOn ? undefined : today();
+                })}
                 settings={<div className="space-y-3">
               {/* Daily To-Do Reset Info & Mode Switcher */}
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-[#18181b] px-4 py-3">
@@ -1129,7 +1139,6 @@ export default function App() {
               )}
 
                 </div>} />
-              <AdventureChains save={save} onRestore={(id) => mutate((draft) => restoreAdventureStep(draft,id))} />
             </section>
           )}
 
@@ -1576,13 +1585,34 @@ export default function App() {
         modal={modal}
         save={save}
         onClose={() => setModal(null)}
-        onCreateHabit={(title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal) => {
-          mutate((d) => addHabit(d, title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal));
+        onCreateHabit={(title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal, extras) => {
+          const created = mutate(d => {
+            const taskExtras: TaskExtras = { description: extras.description, steps: extras.steps };
+            const createdDay = today();
+            if (extras.stakeChoice && !reserveTaskStake(d, taskExtras, extras.stakeChoice, createdDay)) return false;
+            addHabit(d, title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal);
+            const habit = d.habits[0];
+            if (taskExtras.stake) {
+              let day = createdDay;
+              while (!isHabitDue(habit, day)) day = shiftDate(day, 1);
+              taskExtras.stake.day = day;
+            }
+            Object.assign(habit, taskExtras);
+            return true;
+          });
+          if (!created) {
+            notify(lang === 'de' ? 'Einsatz nicht verfügbar' : 'Stake is no longer available');
+            return;
+          }
           setModal(null);
           notify(lang === 'de' ? 'Gewohnheit hinzugefügt' : 'Habit added');
         }}
-        onUpdateHabit={(id, title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal) => {
-          mutate((d) => updateHabit(d, id, title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal));
+        onUpdateHabit={(id, title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal, extras) => {
+          mutate(d => {
+            updateHabit(d, id, title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal);
+            const habit = d.habits.find(h => h.id === id);
+            if (habit) Object.assign(habit, { description: extras.description, steps: extras.steps });
+          });
           setModal(null);
           notify(lang === 'de' ? 'Gewohnheit aktualisiert' : 'Habit updated');
         }}
@@ -1592,32 +1622,40 @@ export default function App() {
         }}
         onDeleteHabit={(id) => {
           mutate((d) => {
+            const habit = d.habits.find(h => h.id === id);
+            if (habit) settleTaskStake(d, habit, true);
             d.habits = d.habits.filter((h) => h.id !== id);
             syncDailyQuestBoard(d);
           });
           setModal(null);
           notify('Habit removed');
         }}
-        onCreateChain={(title, steps) => {
-          mutate((draft) => addAdventureChain(draft, title, steps));
-          setModal(null);
-          notify(lang === 'de' ? 'Abenteuerkette gestartet' : 'Adventure chain started');
-        }}
-        onCreateTodo={(title, dueDate, priority, domain, timeOfDay, effort) => {
-          mutate((d) => {
+        onCreateTodo={(title, dueDate, priority, domain, timeOfDay, effort, extras) => {
+          const created = mutate(d => {
+            const taskExtras: TaskExtras = { description: extras.description, steps: extras.steps };
+            const stakeDay = dueDate > today() ? dueDate : today();
+            if (extras.stakeChoice && !reserveTaskStake(d, taskExtras, extras.stakeChoice, stakeDay)) return false;
             addTodo(d, title, dueDate, priority, domain, timeOfDay, effort);
+            Object.assign(d.todos[0], taskExtras);
             syncDailyQuestBoard(d);
+            return true;
           });
+          if (!created) {
+            notify(lang === 'de' ? 'Einsatz nicht verfügbar' : 'Stake is no longer available');
+            return;
+          }
           setModal(null);
           notify(lang === 'de' ? 'Aufgabe hinzugefügt' : 'To-Do added');
         }}
-        onUpdateTodo={(id, title, dueDate, priority, domain, timeOfDay, effort) => {
+        onUpdateTodo={(id, title, dueDate, priority, domain, timeOfDay, effort, extras) => {
           mutate((d) => {
             const item = d.todos.find((t) => t.id === id);
             if (item) {
               item.title = title;
               item.dueDate = dueDate;
               item.effort = effort;
+              item.description = extras.description;
+              item.steps = extras.steps;
               item.priority = priority;
               item.domain = domain;
               item.timeOfDay = timeOfDay;
@@ -1629,6 +1667,8 @@ export default function App() {
         }}
         onDeleteTodo={(id) => {
           mutate((d) => {
+            const todo = d.todos.find(t => t.id === id);
+            if (todo) settleTaskStake(d, todo, true);
             d.todos = d.todos.filter((x) => x.id !== id);
             syncDailyQuestBoard(d);
           });

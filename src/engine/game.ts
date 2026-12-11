@@ -1,3 +1,4 @@
+import { hydrateTaskExtras, settleTaskStake } from './taskExtras';
 import { hydrateWorldAtlas } from '../world/save';
 import { finishCommission, hydrateAdventure, readAdventure, recordCampActivity, writeAdventure, type AdventureChain } from './adventure';
 import { AMBIENT_SOUNDSCAPES } from './sound';
@@ -788,6 +789,7 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
     ownedBackdrops,
     habits: Array.isArray(raw.habits)
       ? raw.habits.map((h: Partial<HabitItem> & { completedDates?: string[] }) => ({
+          ...hydrateTaskExtras(h),
           id: h.id || uid(),
           title: h.title || 'Habit',
           kind: h.kind === 'bad' ? 'bad' : 'good',
@@ -814,6 +816,7 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
       : [],
     todos: Array.isArray(raw.todos)
       ? raw.todos.map((t: Partial<TodoItem>) => ({
+          ...hydrateTaskExtras(t),
           id: t.id || uid(),
           title: t.title || 'Task',
           dueDate: t.dueDate || '',
@@ -1926,6 +1929,7 @@ export function completeHabit(
   );
 
   h.doneDates.push(d);
+  if (h.stake?.day === d && h.kind === 'good') settleTaskStake(s, h, true);
   if (mode === 'minimal') (h.minimalDates ??= []).push(d);
   recordCampActivity(s, d);
   h.streak++;
@@ -2338,6 +2342,7 @@ export function completeTodo(
   const dmgGain = mechRes.dmg;
 
   t.done = true;
+  settleTaskStake(s, t, true);
   const date = today();
   const dailyRecord = ensureDailyRecord(s, date);
   dailyRecord.todosCompleted = dailyRecord.todosCompleted === undefined
@@ -4048,13 +4053,28 @@ export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = f
     s.combatLog = s.combatLog.slice(0, 50);
   }
 
+  for (const habit of s.habits) {
+    const day = habit.stake?.day;
+    if (day && day < targetDay) {
+      const completed = habit.kind === 'good' ? habit.doneDates.includes(day) : !habit.slips.includes(day);
+      settleTaskStake(s, habit, completed);
+      if (!completed) addLog(s, `${habit.title} · Stake lost`);
+    }
+  }
+  for (const todo of s.todos) {
+    if (todo.stake && todo.stake.day < targetDay) {
+      settleTaskStake(s, todo, todo.done);
+      if (!todo.done) addLog(s, `${todo.title} · Stake lost`);
+    }
+  }
+
   // Daily To-Do Reset
   let todosResetCount = 0;
   const resetMode = s.todoResetMode || 'clear-done';
   if (resetMode === 'clear-all') {
     const activeSteps = new Set(readAdventure(s).chains.map(({ todoId }) => todoId));
     const beforeCount = s.todos.length;
-    s.todos = s.todos.filter((todo) => activeSteps.has(todo.id) && !todo.done);
+    s.todos = s.todos.filter((todo) => (activeSteps.has(todo.id) || todo.stake) && !todo.done);
     todosResetCount = beforeCount - s.todos.length;
   } else if (resetMode === 'uncheck-all') {
     const beforeCount = s.todos.length;
@@ -4063,6 +4083,7 @@ export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = f
     for (const t of s.todos) {
       if (t.done) {
         t.done = false;
+        t.steps?.forEach(step => { delete step.checkedOn; });
         todosResetCount++;
       }
     }

@@ -1,3 +1,4 @@
+import { TaskChecklist } from './TaskFormFields';
 import { useState, type ReactNode } from 'react';
 import { CalendarDays, Check, Layers, Plus, Search, Weight } from 'lucide-react';
 import { TaskPriorityBadge } from './PixelWorkspace';
@@ -6,8 +7,8 @@ import type { HeroSave, TodoItem } from '../types/arcana';
 
 export const effortLabels = { varies:['Variiert','Varies'], light:['Leicht','Light'], medium:['Mittel','Medium'], heavy:['Hoch','Heavy'] } as const;
 
-export function TodoWorkspace({save,onAdd,onEdit,onComplete,settings}: {
-  save:HeroSave;onAdd:()=>void;onEdit:(todo:TodoItem)=>void;onComplete:(id:string)=>void;settings:ReactNode;
+export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,settings}: {
+  save:HeroSave;onAdd:()=>void;onEdit:(todo:TodoItem)=>void;onComplete:(id:string)=>void;onToggleStep:(id:string,index:number)=>void;settings:ReactNode;
 }) {
   const de=save.language==='de';
   const lang=de?0:1;
@@ -56,7 +57,7 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,settings}: {
       </select></label>
     </div>
     {stack && settings}
-    {todos.length ? <ul className="todo-flat-list">{todos.map(todo=><li key={todo.id} className="todo-flat-row" data-done={todo.done}>
+    {todos.length ? <ul className="todo-flat-list">{todos.map(todo=><li key={todo.id}><div className="todo-flat-row" data-done={todo.done}>
       <button type="button" className="todo-row-check" disabled={todo.done} aria-label={todo.done ? (de?`${todo.title} erledigt`:`${todo.title} completed`) : (de?`${todo.title} erledigen`:`Complete ${todo.title}`)}
         onClick={()=>onComplete(todo.id)}><span>{todo.done && <Check size={12}/>}</span></button>
       <button type="button" className="todo-row-edit" onClick={()=>onEdit(todo)}>
@@ -67,6 +68,8 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,settings}: {
           <span>{effortLabels[todo.effort ?? 'varies'][lang]}{todo.dueDate && <> · {dateLabel(todo.dueDate)}</>}</span>
         </span>
       </button>
+      </div>
+      {todo.steps && todo.steps.length > 0 && <TaskChecklist steps={todo.steps} de={de} onToggle={index=>onToggleStep(todo.id,index)} />}
     </li>)}</ul> : <p className="todo-workspace-empty">{de?'Keine Aufgaben in dieser Ansicht.':'No tasks in this view.'}</p>}
   </section>;
 }

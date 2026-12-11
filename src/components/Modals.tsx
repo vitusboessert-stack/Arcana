@@ -1,16 +1,17 @@
+import { TaskOption, TaskStepFields, StakeFields, useTaskFormExtras } from './TaskFormFields';
+import type { TaskFormExtras } from '../types/arcana';
 import type { TodoEffort } from '../types/arcana';
 import { effortLabels } from './TodoWorkspace';
 import { MerlinDialogue } from './MerlinDialogue';
 import { ClassSeal } from './ClassSeal';
-import { useState, type CSSProperties, type FormEvent } from 'react';
-import { Check, ChevronLeft, Dices, Plus, X } from 'lucide-react';
+import { useState, type CSSProperties } from 'react';
+import { Check, ChevronLeft, Dices, X } from 'lucide-react';
 import {
   AVATAR_DEFAULT,
   AVATAR_OPTIONS,
   isAvatarBackdropAvailable,
   CLASS_COLORS,
   CLASSES,
-  DOMAIN_META,
   getPetRarityStyle,
   HOME_TROPHIES,
   ITEMS,
@@ -88,7 +89,7 @@ interface ModalsProps {
     priority: TaskPriority,
     domain: LifeDomain,
     timeOfDay: TimeOfDay,
-    minimalGoal: string
+    minimalGoal: string, extras: TaskFormExtras
   ) => void;
   onUpdateHabit: (
     id: string,
@@ -100,13 +101,12 @@ interface ModalsProps {
     priority: TaskPriority,
     domain: LifeDomain,
     timeOfDay: TimeOfDay,
-    minimalGoal: string
+    minimalGoal: string, extras: TaskFormExtras
   ) => void;
   onCompleteHabit: (id: string, mode: 'full' | 'minimal') => void;
   onDeleteHabit: (id: string) => void;
-  onCreateChain: (title: string, steps: string[]) => void;
-  onCreateTodo: (title: string, dueDate: string, priority: TaskPriority, domain: LifeDomain, timeOfDay: TimeOfDay, effort: TodoEffort) => void;
-  onUpdateTodo: (id: string, title: string, dueDate: string, priority: TaskPriority, domain: LifeDomain, timeOfDay: TimeOfDay, effort: TodoEffort) => void;
+  onCreateTodo: (title: string, dueDate: string, priority: TaskPriority, domain: LifeDomain, timeOfDay: TimeOfDay, effort: TodoEffort, extras: TaskFormExtras) => void;
+  onUpdateTodo: (id: string, title: string, dueDate: string, priority: TaskPriority, domain: LifeDomain, timeOfDay: TimeOfDay, effort: TodoEffort, extras: TaskFormExtras) => void;
   onDeleteTodo: (id: string) => void;
   onSaveAvatar: (avatar: AvatarConfig) => void;
   onEquipItem: (itemId: string) => void;
@@ -127,7 +127,7 @@ export function Modals(props: ModalsProps) {
   if (!modal) return null;
   const lang = save.language || 'en';
   const t = getT(lang);
-  const isTaskCreate = modal.type === 'habit-add' || modal.type === 'todo-add';
+  const isTaskCreate = modal.type === 'habit-add' || modal.type === 'todo-add' || modal.type === 'habit-edit' || modal.type === 'todo-edit';
   const isRankView = modal.type === 'rank-detail' || modal.type === 'rank-up' || modal.type === 'story-cutscene';
 
   return (
@@ -167,51 +167,54 @@ export function Modals(props: ModalsProps) {
 
         {modal.type === 'habit-add' && (
           <HabitFormModal
+            save={save}
             lang={lang}
             titleText={t.newHabit}
             submitLabel={lang === 'de' ? 'Gewohnheit erstellen' : 'Create Habit'}
             onClose={onClose}
-            onSubmit={(title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal) =>
-              props.onCreateHabit(title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal)
+            onSubmit={(title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal, extras) =>
+              props.onCreateHabit(title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal, extras)
             }
           />
         )}
 
         {modal.type === 'habit-edit' && (
           <HabitFormModal
+            save={save}
             lang={lang}
             titleText={lang === 'de' ? 'Gewohnheit bearbeiten' : 'Edit Habit'}
             submitLabel={t.saveChanges}
             initialHabit={modal.habit}
             onClose={onClose}
             onDelete={() => props.onDeleteHabit(modal.habit.id)}
-            onSubmit={(title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal) =>
-              props.onUpdateHabit(modal.habit.id, title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal)
+            onSubmit={(title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal, extras) =>
+              props.onUpdateHabit(modal.habit.id, title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal, extras)
             }
           />
         )}
 
         {modal.type === 'todo-add' && (
           <TodoFormModal
+            save={save}
             lang={lang}
             titleText={t.newTodo}
             submitLabel={lang === 'de' ? 'Aufgabe hinzufügen' : 'Add To-Do'}
             onClose={onClose}
             onSubmit={props.onCreateTodo}
-            onCreateChain={props.onCreateChain}
           />
         )}
 
         {modal.type === 'todo-edit' && (
           <TodoFormModal
+            save={save}
             lang={lang}
             titleText={lang === 'de' ? 'Aufgabe bearbeiten' : 'Edit To-Do'}
             submitLabel={t.saveChanges}
             initialTodo={modal.todo}
             onClose={onClose}
             onDelete={() => props.onDeleteTodo(modal.todo.id)}
-            onSubmit={(title, due, priority, domain, timeOfDay, effort) =>
-              props.onUpdateTodo(modal.todo.id, title, due, priority, domain, timeOfDay, effort)
+            onSubmit={(title, due, priority, domain, timeOfDay, effort, extras) =>
+              props.onUpdateTodo(modal.todo.id, title, due, priority, domain, timeOfDay, effort, extras)
             }
           />
         )}
@@ -336,6 +339,7 @@ function TaskCreateHeader({ title, onClose }: { title: string; onClose: () => vo
 }
 
 function HabitFormModal({
+  save,
   lang,
   titleText,
   submitLabel,
@@ -344,6 +348,7 @@ function HabitFormModal({
   onDelete,
   onSubmit,
 }: {
+  save: HeroSave;
   lang: 'en' | 'de';
   titleText: string;
   submitLabel: string;
@@ -359,7 +364,7 @@ function HabitFormModal({
     priority: TaskPriority,
     domain: LifeDomain,
     timeOfDay: TimeOfDay,
-    minimalGoal: string
+    minimalGoal: string, extras: TaskFormExtras
   ) => void;
 }) {
   const t = getT(lang);
@@ -379,251 +384,86 @@ function HabitFormModal({
   const [domainManual, setDomainManual] = useState(Boolean(initialHabit?.domain));
   const [error, setError] = useState('');
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!title.trim()) {
-      setError(lang === 'de' ? 'Bitte einen Namen eingeben.' : 'Please enter a habit name.');
-      return;
-    }
-    if (rhythm === 'weekdays' && weekdays.length === 0) {
-      setError(lang === 'de' ? 'Mindestens einen Wochentag wählen.' : 'Select at least one weekday.');
-      return;
-    }
-    onSubmit(
-      title.trim(),
-      kind,
-      rhythm,
-      Math.max(2, Math.min(7, everyDays)),
-      weekdays,
-      priority,
-      domain,
-      timeOfDay,
-      kind === 'good' ? minimalGoal.trim() : ''
-    );
-  };
-
-  const toggleDay = (d: number) => {
-    setWeekdays((prev) => (prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d]));
-  };
+  const de = lang === 'de';
+  const fields = useTaskFormExtras(initialHabit);
 
   return (
-    <div>
-      {initialHabit ? <ModalHeader title={titleText} onClose={onClose} /> : <TaskCreateHeader title={titleText} onClose={onClose} />}
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className={initialHabit ? 'space-y-4' : 'task-create-intro'}>
-        <div>
-          <label htmlFor="habit-title" className="block text-xs font-semibold text-[#d1d1d6]">
-            {lang === 'de' ? 'Name der Gewohnheit' : 'Habit Name'}
-          </label>
-          <input
-            type="text"
-            id="habit-title"
-            maxLength={70}
-            value={title}
-            onChange={(e) => {
-              const v = e.target.value;
-              setTitle(v);
-              if (!domainManual) setDomain(inferDomain(v));
-            }}
-            placeholder={lang === 'de' ? 'z. B. 10 Seiten lesen' : 'e.g. Read 10 pages'}
-            required
-            className="mt-1.5 min-h-[44px] w-full rounded-xl border border-white/[0.1] bg-[#111114] px-3.5 py-2 text-base text-[#f5f5f7] focus:border-white/30 focus:outline-none sm:text-sm"
-          />
+    <div className="task-form">
+      <TaskCreateHeader title={titleText} onClose={onClose} />
+      <form className="space-y-4" onSubmit={event => {
+        event.preventDefault();
+        if (!title.trim()) return;
+        if (rhythm === 'weekdays' && !weekdays.length) {
+          setError(de ? 'Mindestens einen Wochentag wählen.' : 'Select at least one weekday.');
+          return;
+        }
+        onSubmit(title.trim(), kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay,
+          kind === 'good' ? minimalGoal.trim() : '', fields.data());
+      }}>
+        <div className="task-create-intro">
+          <input type="text" id="habit-title" aria-label={de ? 'Titel' : 'Title'} required maxLength={70}
+            placeholder={de ? 'Titel' : 'Title'} value={title} onChange={event => {
+              setTitle(event.target.value);
+              if (!domainManual) setDomain(inferDomain(event.target.value));
+            }} />
+          <input className="task-form-description" aria-label={de ? 'Beschreibung' : 'Description'}
+            placeholder={de ? 'Beschreibung hinzufügen' : 'Add a description'} maxLength={240}
+            value={fields.description} onChange={event => fields.setDescription(event.target.value)} />
+          {kind === 'good' && <input className="task-form-description" aria-label={de ? 'Minimalziel' : 'Minimum goal'}
+            placeholder={de ? 'Minimalziel (optional)' : 'Minimum goal (optional)'} maxLength={70}
+            value={minimalGoal} onChange={event => setMinimalGoal(event.target.value)} />}
+          <TaskStepFields fields={fields} de={de} />
         </div>
-        {kind === 'good' && (
-          <label className="block text-xs font-semibold text-[#d1d1d6]">
-            {lang === 'de' ? 'Minimalziel (optional)' : 'Minimum goal (optional)'}
-            <input maxLength={70} value={minimalGoal} onChange={(event) => setMinimalGoal(event.target.value)}
-              placeholder={lang === 'de' ? 'z. B. zwei Seiten lesen' : 'e.g. read two pages'}
-              className="mt-1 min-h-11 w-full rounded-xl border border-white/10 bg-[#111116] px-3 text-base text-white" />
-          </label>
-        )}
-
-        </div>
-        <div className="task-create-options space-y-4">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label className="block text-xs font-semibold text-[#d1d1d6]">
-              {lang === 'de' ? 'Quest-Typ' : 'Quest Type'}
-            </label>
-            <select
-              value={kind}
-              onChange={(e) => setKind(e.target.value as HabitKind)}
-              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-white/[0.1] bg-[#111114] px-3 py-2 text-base text-[#f5f5f7] focus:border-white/30 focus:outline-none sm:text-sm"
-            >
-              <option value="good">{lang === 'de' ? 'Gute Gewohnheit aufbauen' : 'Build a good habit'}</option>
-              <option value="bad">{lang === 'de' ? 'Schlechte Gewohnheit ablegen' : 'Break a bad habit'}</option>
+        {error && <p role="alert" className="text-xs text-[#ff6961]">{error}</p>}
+        <div className="task-create-options">
+          <TaskOption label={de ? 'Art' : 'Type'}>
+            <select value={kind} disabled={Boolean(initialHabit?.stake)} onChange={event => setKind(event.target.value as HabitKind)}>
+              <option value="good">{de ? 'Aufbauen' : 'Build a habit'}</option>
+              <option value="bad">{de ? 'Ablegen' : 'Break a habit'}</option>
             </select>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[#d1d1d6]">
-              {lang === 'de' ? 'Häufigkeit' : 'Frequency'}
-            </label>
-            <select
-              value={rhythm}
-              onChange={(e) => setRhythm(e.target.value as HabitRhythm)}
-              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-white/[0.1] bg-[#111114] px-3 py-2 text-base text-[#f5f5f7] focus:border-white/30 focus:outline-none sm:text-sm"
-            >
-              <option value="daily">{lang === 'de' ? 'Jeden Tag' : 'Every day'}</option>
-              <option value="every">{lang === 'de' ? 'Alle N Tage' : 'Every N days'}</option>
-              <option value="monthly">{lang === 'de' ? 'Monatlich' : 'Monthly'}</option>
-              <option value="weekdays">{lang === 'de' ? 'Bestimmte Wochentage' : 'Custom weekdays'}</option>
+          </TaskOption>
+        <TaskOption label={de ? 'Zeit' : 'Time'}>
+          <select value={timeOfDay} onChange={event => setTimeOfDay(event.target.value as TimeOfDay)}>
+            {(['morning', 'day', 'evening', 'any'] as const).map(slot => <option key={slot} value={slot}>{getTimeOfDayLabel(slot, lang)}</option>)}
+          </select>
+        </TaskOption>
+        <TaskOption label={de ? 'Trainiert' : 'Trains'}>
+          <select value={domain} onChange={event => { setDomain(event.target.value as LifeDomain); setDomainManual(true); }}>
+            {LIFE_DOMAINS.map(item => <option key={item} value={item}>{getDomainLabel(item, lang)}</option>)}
+          </select>
+        </TaskOption>
+        <TaskOption label={de ? 'Priorität' : 'Priority'}>
+          <select value={priority} onChange={event => setPriority(event.target.value as TaskPriority)}>
+            {(['A', 'B', 'C'] as const).map(grade => <option key={grade} value={grade}>{grade} · {PRIORITY_CONFIG[grade].xpMult}×</option>)}
+          </select>
+        </TaskOption>
+          <TaskOption label={de ? 'Wiederholen' : 'Repeat'}>
+            <select value={rhythm} disabled={Boolean(initialHabit?.stake)} onChange={event => setRhythm(event.target.value as HabitRhythm)}>
+              <option value="daily">{de ? 'Täglich' : 'Daily'}</option><option value="every">{de ? 'Alle N Tage' : 'Every N days'}</option>
+              <option value="monthly">{de ? 'Monatlich' : 'Monthly'}</option><option value="weekdays">{de ? 'Wochentage' : 'Weekdays'}</option>
             </select>
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-xs font-semibold text-[#d1d1d6]">
-            {lang === 'de' ? 'Tageszeit (Routine-Combo bei ≥2 Quests)' : 'Time of Day (Routine Combo at ≥2 quests)'}
-          </label>
-          <div className="mt-1.5 grid grid-cols-4 gap-2">
-            {(['morning', 'day', 'evening', 'any'] as const).map((slot) => {
-              const active = timeOfDay === slot;
-              return (
-                <button
-                  key={slot}
-                  type="button"
-                  onClick={() => setTimeOfDay(slot)}
-                  aria-pressed={active}
-                  className={`min-h-[40px] rounded-xl border text-xs font-semibold transition-colors ${
-                    active
-                      ? 'border-white/40 bg-[#f5f5f7] text-[#111113]'
-                      : 'border-white/[0.08] bg-[#202024] text-[#8e8e93] hover:text-[#f5f5f7]'
-                  }`}
-                >
-                  {getTimeOfDayLabel(slot, lang)}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label className="block text-xs font-semibold text-[#d1d1d6]">
-              {lang === 'de' ? 'Priorität (XP & Boss-DMG)' : 'Priority Grade (Scales XP & Boss DMG)'}
-            </label>
-            <div className="mt-1.5 grid grid-cols-3 gap-2">
-              {(['A', 'B', 'C'] as const).map((p) => {
-                const cfg = PRIORITY_CONFIG[p];
-                const active = priority === p;
-                return (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => setPriority(p)}
-                    aria-pressed={active}
-                    style={{
-                      borderColor: active ? cfg.color : 'rgba(255,255,255,0.08)',
-                      backgroundColor: active ? cfg.bg : '#202024',
-                      color: active ? cfg.color : '#8e8e93',
-                    }}
-                    className="min-h-[42px] rounded-xl border text-xs font-semibold transition-colors"
-                  >
-                    {p} · {cfg.xpMult}x
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[#d1d1d6]">
-              {lang === 'de' ? 'Lebensbereich (Talentbaum)' : 'Life Domain (Skill Tree)'}
-            </label>
-            <select
-              value={domain}
-              onChange={(e) => {
-                setDomain(e.target.value as LifeDomain);
-                setDomainManual(true);
-              }}
-              className="mt-1.5 min-h-[42px] w-full rounded-xl border border-white/[0.1] bg-[#111114] px-3 py-2 text-base text-[#f5f5f7] focus:border-white/30 focus:outline-none sm:text-sm"
-            >
-              {LIFE_DOMAINS.map((d) => (
-                <option key={d} value={d}>
-                  {getDomainLabel(d, lang)}
-                </option>
-              ))}
+          </TaskOption>
+          {rhythm === 'every' && <TaskOption label={de ? 'Tage' : 'Days'}>
+            <input type="number" min={2} max={7} required value={everyDays} disabled={Boolean(initialHabit?.stake)}
+              onChange={event => setEveryDays(Number(event.target.value))} />
+          </TaskOption>}
+          {rhythm === 'weekdays' && <TaskOption label={de ? 'Wochentage' : 'Weekdays'}>
+            <select multiple value={weekdays.map(String)} disabled={Boolean(initialHabit?.stake)}
+              onChange={event => setWeekdays(Array.from(event.target.selectedOptions, option => Number(option.value)))}>
+              {WEEKDAY_NAMES.map((day, index) => <option key={day} value={index}>{new Intl.DateTimeFormat(lang, { weekday: 'short' }).format(new Date(2026, 0, 4 + index))}</option>)}
             </select>
-            <p className="mt-1 text-[11px] text-[#8e8e93]">{DOMAIN_META[domain].desc}</p>
-          </div>
+          </TaskOption>}
+          <StakeFields fields={fields} save={save} de={de} editable={!initialHabit} initial={initialHabit?.stake} />
         </div>
-
-        {rhythm === 'every' && (
-          <div>
-            <label className="block text-xs font-semibold text-[#d1d1d6]">
-              {lang === 'de' ? 'Alle N Tage wiederholen (2–7)' : 'Repeat every N days (2–7)'}
-            </label>
-            <input
-              type="number"
-              min={2}
-              max={7}
-              value={everyDays}
-              onChange={(e) => setEveryDays(Number(e.target.value) || 2)}
-              className="mt-1.5 min-h-[44px] w-32 rounded-xl border border-white/[0.1] bg-[#111114] px-3 py-2 text-base text-[#f5f5f7] sm:text-sm"
-            />
-          </div>
-        )}
-
-        {rhythm === 'weekdays' && (
-          <div>
-            <label className="mb-2 block text-xs font-semibold text-[#d1d1d6]">
-              {lang === 'de' ? 'Aktive Wochentage' : 'Active Weekdays'}
-            </label>
-            <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
-              {WEEKDAY_NAMES.map((day, idx) => {
-                const active = weekdays.includes(idx);
-                return (
-                  <button
-                    key={day}
-                    type="button"
-                    onClick={() => toggleDay(idx)}
-                    aria-pressed={active}
-                    className={`min-h-[40px] rounded-lg border text-xs font-semibold transition-colors ${
-                      active
-                        ? 'border-white/40 bg-[#f5f5f7] text-[#111113]'
-                        : 'border-white/[0.08] bg-[#202024] text-[#8e8e93]'
-                    }`}
-                  >
-                    {day}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        </div>
-        {error && <p className="text-xs text-[#ff6961]">{error}</p>}
-
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-          {onDelete ? (
-            <button
-              type="button"
-              onClick={onDelete}
-              className="min-h-[42px] rounded-full bg-[#ff453a]/15 px-4 py-2 text-xs font-semibold text-[#ff6961] hover:bg-[#ff453a]/25"
-            >
-              {t.deleteHabit}
-            </button>
-          ) : (
-            <span />
-          )}
-
-          <button
-            type="submit"
-            className="min-h-[42px] rounded-full bg-[#f5f5f7] px-6 py-2 text-xs font-semibold text-[#111113] hover:bg-white"
-          >
-            {!initialHabit && <Check size={17} aria-hidden="true" />}
-            {submitLabel}
-          </button>
-        </div>
+        {onDelete && <button className="task-form-delete" type="button" onClick={onDelete}>{t.deleteHabit}</button>}
+        <button type="submit"><Check size={17} aria-hidden="true" />{submitLabel}</button>
       </form>
     </div>
   );
 }
 
 function TodoFormModal({
+  save,
   lang,
   titleText,
   submitLabel,
@@ -631,16 +471,15 @@ function TodoFormModal({
   onClose,
   onDelete,
   onSubmit,
-  onCreateChain,
 }: {
+  save: HeroSave;
   lang: 'en' | 'de';
   titleText: string;
   submitLabel: string;
   initialTodo?: TodoItem;
   onClose: () => void;
   onDelete?: () => void;
-  onCreateChain?: (title: string, steps: string[]) => void;
-  onSubmit: (title: string, dueDate: string, priority: TaskPriority, domain: LifeDomain, timeOfDay: TimeOfDay, effort: TodoEffort) => void;
+  onSubmit: (title: string, dueDate: string, priority: TaskPriority, domain: LifeDomain, timeOfDay: TimeOfDay, effort: TodoEffort, extras: TaskFormExtras) => void;
 }) {
   const [title, setTitle] = useState(initialTodo?.title || '');
   const [effort, setEffort] = useState<TodoEffort>(initialTodo?.effort ?? 'varies');
@@ -652,181 +491,60 @@ function TodoFormModal({
   const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>(initialTodo?.timeOfDay || 'any');
   const [domainManual, setDomainManual] = useState(Boolean(initialTodo?.domain));
 
-  const [isChain, setIsChain] = useState(false);
-  const [stepsText, setStepsText] = useState('');
-  const steps = stepsText.split('\n').map((step) => step.trim()).filter(Boolean);
   const de = lang === 'de';
-  const validSteps = steps.length >= 2 && steps.length <= 12 && steps.every((step) => step.length <= 70);
+  const fields = useTaskFormExtras(initialTodo);
 
   return (
-    <div>
-      {initialTodo ? <ModalHeader title={titleText} onClose={onClose} /> : <TaskCreateHeader title={titleText} onClose={onClose} />}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!title.trim()) return;
-          if (isChain) {
-            if (title.trim().length <= 70 && validSteps) onCreateChain?.(title.trim(), steps);
-          } else {
-            onSubmit(title.trim(), dueDate, priority, domain, timeOfDay, effort);
-          }
-        }}
-        className="space-y-4"
-      >
+    <div className="task-form">
+      <TaskCreateHeader title={titleText} onClose={onClose} />
+      <form className="space-y-4" onSubmit={event => {
+        event.preventDefault();
+        if (!title.trim()) return;
+        onSubmit(title.trim(), dueDate, priority, domain, timeOfDay, effort, fields.data());
+      }}>
         <div className="task-create-intro">
-          <label htmlFor="todo-title" className="block text-xs font-semibold text-[#d1d1d6]">
-            {isChain ? (de ? 'Projektname' : 'Project name') : (de ? 'Aufgabentitel' : 'Quest Name')}
-          </label>
-          <input
-            type="text"
-            id="todo-title"
-            maxLength={isChain ? 70 : 90}
-            required
-            value={title}
-            onChange={(e) => {
-              const v = e.target.value;
-              setTitle(v);
-              if (!domainManual) setDomain(inferDomain(v));
-            }}
-            placeholder={lang === 'de' ? 'Ein Ziel, das du abschließen möchtest' : 'One objective you want to finish'}
-            className="mt-1.5 min-h-[44px] w-full rounded-xl border border-white/[0.1] bg-[#111114] px-3.5 py-2 text-base text-[#f5f5f7] focus:border-white/30 focus:outline-none sm:text-sm"
-          />
-          {onCreateChain && (
-            <button type="button" className="task-create-step" aria-expanded={isChain} onClick={() => setIsChain(!isChain)}>
-              <Plus size={17} aria-hidden="true" />
-              {isChain ? (de ? 'Zur Einzelaufgabe' : 'Switch to single task') : (de ? 'Etappen hinzufügen' : 'Add steps')}
-            </button>
-          )}
+          <input type="text" id="todo-title" aria-label={de ? 'Titel' : 'Title'} required maxLength={90}
+            placeholder={de ? 'Titel' : 'Title'} value={title} onChange={event => {
+              setTitle(event.target.value);
+              if (!domainManual) setDomain(inferDomain(event.target.value));
+            }} />
+          <input className="task-form-description" aria-label={de ? 'Beschreibung' : 'Description'}
+            placeholder={de ? 'Beschreibung hinzufügen' : 'Add a description'} maxLength={240}
+            value={fields.description} onChange={event => fields.setDescription(event.target.value)} />
+          <TaskStepFields fields={fields} de={de} />
         </div>
-        {isChain ? (
-          <label className="block text-xs font-semibold text-[#d1d1d6]">
-            {de ? '2–12 Etappen, eine pro Zeile (je max. 70 Zeichen)' : '2–12 steps, one per line (70 characters each)'}
-            <textarea required rows={4} maxLength={864} value={stepsText} onChange={(event) => setStepsText(event.target.value)}
-              placeholder={de ? 'Lebenslauf\nAnschreiben\nVersand' : 'Résumé\nCover letter\nSend application'}
-              className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#111114] p-3 text-base text-[#f5f5f7]" />
-          </label>
-        ) : (
-          <div className="task-create-options space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-[#d1d1d6]">
-                {lang === 'de' ? 'Tageszeit' : 'Time of Day'}
-              </label>
-              <div className="mt-1.5 grid grid-cols-4 gap-2">
-                {(['morning', 'day', 'evening', 'any'] as const).map((slot) => {
-                  const active = timeOfDay === slot;
-                  return (
-                    <button
-                      key={slot}
-                      type="button"
-                      onClick={() => setTimeOfDay(slot)}
-                  aria-pressed={active}
-                      className={`min-h-[40px] rounded-xl border text-xs font-semibold transition-colors ${
-                        active
-                          ? 'border-white/40 bg-[#f5f5f7] text-[#111113]'
-                          : 'border-white/[0.08] bg-[#202024] text-[#8e8e93] hover:text-[#f5f5f7]'
-                      }`}
-                    >
-                      {getTimeOfDayLabel(slot, lang)}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label className="block text-xs font-semibold text-[#d1d1d6]">
-                  {lang === 'de' ? 'Priorität' : 'Priority Grade'}
-                </label>
-                <div className="mt-1.5 grid grid-cols-3 gap-2">
-                  {(['A', 'B', 'C'] as const).map((p) => {
-                    const cfg = PRIORITY_CONFIG[p];
-                    const active = priority === p;
-                    return (
-                      <button
-                        key={p}
-                        type="button"
-                        onClick={() => setPriority(p)}
-                    aria-pressed={active}
-                        style={{
-                          borderColor: active ? cfg.color : 'rgba(255,255,255,0.08)',
-                          backgroundColor: active ? cfg.bg : '#202024',
-                          color: active ? cfg.color : '#8e8e93',
-                        }}
-                        className="min-h-[42px] rounded-xl border text-xs font-semibold transition-colors"
-                      >
-                        {p} · {cfg.xpMult}x
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-[#d1d1d6]">
-                  {lang === 'de' ? 'Lebensbereich' : 'Life Domain'}
-                </label>
-                <select
-                  value={domain}
-                  onChange={(e) => {
-                    setDomain(e.target.value as LifeDomain);
-                    setDomainManual(true);
-                  }}
-                  className="mt-1.5 min-h-[42px] w-full rounded-xl border border-white/[0.1] bg-[#111114] px-3 py-2 text-base text-[#f5f5f7] focus:border-white/30 focus:outline-none sm:text-sm"
-                >
-                  {LIFE_DOMAINS.map((d) => (
-                    <option key={d} value={d}>
-                      {getDomainLabel(d, lang)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <label className="block text-xs font-semibold text-[#d1d1d6]">
-              {de ? 'Aufwand' : 'Effort'}
-              <select value={effort} onChange={event=>setEffort(event.target.value as TodoEffort)}
-                className="mt-1.5 min-h-[42px] w-full rounded-xl border border-white/10 bg-[#111114] px-3 text-[#f5f5f7]">
-                {Object.entries(effortLabels).map(([key,label])=><option key={key} value={key}>{label[de?0:1]}</option>)}
-              </select>
-            </label>
-            <div>
-              <label className="block text-xs font-semibold text-[#d1d1d6]">
-                {lang === 'de' ? 'Fälligkeitsdatum (Optional)' : 'Due Date (Optional)'}
-              </label>
-              <input
-                type="date"
-                value={dueDate}
-                onChange={(e) => setDueDate(e.target.value)}
-                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-white/[0.1] bg-[#111114] px-3.5 py-2 text-base text-[#f5f5f7] focus:border-white/30 focus:outline-none sm:text-sm"
-              />
-            </div>
-          </div>
-        )}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-          {onDelete ? (
-            <button
-              type="button"
-              onClick={onDelete}
-              className="min-h-[42px] rounded-full bg-[#ff453a]/15 px-4 py-2 text-xs font-semibold text-[#ff6961] hover:bg-[#ff453a]/25"
-            >
-              {lang === 'de' ? 'Aufgabe löschen' : 'Delete To-Do'}
-            </button>
-          ) : (
-            <span />
-          )}
-
-          <button
-            type="submit"
-            disabled={isChain && (!title.trim() || title.trim().length > 70 || !validSteps)}
-            className="min-h-[42px] rounded-full bg-[#f5f5f7] px-6 py-2 text-xs font-semibold text-[#111113] hover:bg-white disabled:opacity-45"
-          >
-            {!initialTodo && <Check size={17} aria-hidden="true" />}
-            {isChain ? (de ? 'Kette starten' : 'Start chain') : submitLabel}
-          </button>
+        <div className="task-create-options">
+        <TaskOption label={de ? 'Zeit' : 'Time'}>
+          <select value={timeOfDay} onChange={event => setTimeOfDay(event.target.value as TimeOfDay)}>
+            {(['morning', 'day', 'evening', 'any'] as const).map(slot => <option key={slot} value={slot}>{getTimeOfDayLabel(slot, lang)}</option>)}
+          </select>
+        </TaskOption>
+        <TaskOption label={de ? 'Trainiert' : 'Trains'}>
+          <select value={domain} onChange={event => { setDomain(event.target.value as LifeDomain); setDomainManual(true); }}>
+            {LIFE_DOMAINS.map(item => <option key={item} value={item}>{getDomainLabel(item, lang)}</option>)}
+          </select>
+        </TaskOption>
+        <TaskOption label={de ? 'Priorität' : 'Priority'}>
+          <select value={priority} onChange={event => setPriority(event.target.value as TaskPriority)}>
+            {(['A', 'B', 'C'] as const).map(grade => <option key={grade} value={grade}>{grade} · {PRIORITY_CONFIG[grade].xpMult}×</option>)}
+          </select>
+        </TaskOption>
+          <TaskOption label={de ? 'Aufwand' : 'Effort'}>
+            <select value={effort} onChange={event => setEffort(event.target.value as TodoEffort)}>
+              {Object.entries(effortLabels).map(([key, label]) => <option key={key} value={key}>{label[de ? 0 : 1]}</option>)}
+            </select>
+          </TaskOption>
+          <TaskOption label={de ? 'Frist' : 'Deadline'}>
+            <input type="date" value={dueDate} disabled={Boolean(initialTodo?.stake)} onChange={event => setDueDate(event.target.value)} />
+          </TaskOption>
+          <StakeFields fields={fields} save={save} de={de} editable={!initialTodo} initial={initialTodo?.stake} />
         </div>
+        {onDelete && <button className="task-form-delete" type="button" onClick={onDelete}>{de ? 'Aufgabe löschen' : 'Delete To-Do'}</button>}
+        <button type="submit"><Check size={17} aria-hidden="true" />{submitLabel}</button>
       </form>
     </div>
   );
 }
-
 
 const GRID_ATTRIBUTES: { key: keyof AvatarConfig; label: string; isSwatch?: boolean }[] = [
   { key: 'top', label: 'Shirt / Suit' },
