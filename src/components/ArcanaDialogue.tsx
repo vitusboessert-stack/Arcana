@@ -20,13 +20,13 @@ export function ArcanaDialogue({ name, role, portrait, spans, leave, onLeave, ac
     panel.current?.focus({ preventScroll: true });
   }, []);
 
-  return <section ref={panel} tabIndex={-1} role="dialog" aria-labelledby={title} className="arcana-speech"
+  return <section ref={panel} tabIndex={-1} aria-labelledby={title} className="arcana-speech"
     onAnimationEnd={(event) => {
       if (event.animationName === 'merlin-letter-in'
         && event.target === lastLetter.current) setRevealed(true);
     }}
     onKeyDown={(event) => {
-      if (event.key === 'Escape') { event.stopPropagation(); onLeave(); }
+      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onLeave(); }
       if (!revealed && event.target === event.currentTarget && (event.key === ' ' || event.key === 'Enter')) {
         event.preventDefault();
         setRevealed(true);

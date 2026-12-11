@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { getActiveStoryArc, getCurrentBossMaxHp, getBossMechanicInfo, getRegionMastery, getRegionTrialThreshold, getHeroExplorationPower, isMapUnlocked, isRegionUnlocked, canScoutRegionToday, getHeroMaxStreak, getHeroStatSum, getMaxDomainLevel, type RegionEncounterResult } from '../engine/game';
 import { CAMP_QUESTS, readAdventure, type CampStatue } from '../engine/adventure';
 import { WORLD_MAPS, type HeroSave, type RealmSection, type WorldCameraState, type WorldMapId } from '../types/arcana';
-import { mapHeroImage } from './characters';
+import { mapHeroImage, npcImages } from './characters';
 import { BossSprite } from '../components/PixelSprite';
 import { displayBossName } from '../components/RaidBossCard';
 import { CampAdventure } from '../components/AdventureViews';
@@ -18,6 +18,8 @@ import { indexPlaces } from './layout';
 import { atlasHome } from './camera';
 import { useWorldCamera } from './useWorldCamera';
 import { NPCDialogue } from './NPCDialogue';
+import { localEncounters, npcCommission, NPCSummary, PlaceEncounters } from './MapEncounters';
+import { sceneUrl } from '../components/sceneArt';
 import landmarks from '../assets/world/landmarks.png';
 import './atlas.css';
 
@@ -81,6 +83,8 @@ export default function WorldAtlas(props: Props) {
 
   const de = save.language === 'de';
   const [selected, setSelected] = useState<string>();
+  const [ancestors, setAncestors] = useState<string[]>([]);
+  const [talking, setTalking] = useState(false);
   const [encounter, setEncounter] = useState<RegionEncounterResult>();
   const [level, setLevel] = useState<'world' | 'region' | 'explore'>('region');
   const sheet = useRef<HTMLDialogElement>(null);
@@ -104,16 +108,28 @@ export default function WorldAtlas(props: Props) {
   const discovery = WORLD_MAPS.find(({ id }) => id !== 'map-1' && !locked.has(id) && !save.world.acknowledgedMaps?.includes(id));
   const pendingFog = WORLD_MAPS.filter(({ id }) => id !== 'map-1' && !locked.has(id) && !save.world.acknowledgedMaps?.includes(id)).map(({ id }) => id);
 
-  function open(id: string) {
+  function open(id: string, from?: string) {
     const target = places.find((item) => item.id === id);
     if (id !== 'index' && !target) return;
     if (target) onDiscover(id);
+    setAncestors(previous => from ? [...previous,from] : []);
+    setTalking(false);
     setEncounter(undefined);
     setSelected(id);
-    if (target?.kind === 'npc') {
+    if (!sheet.current?.open) sheet.current?.showModal();
+  }
+
+  function back() {
+    if (talking) {
+      setTalking(false);
+      requestAnimationFrame(() => sheet.current?.querySelector<HTMLButtonElement>('.atlas-talk-button')?.focus());
+    } else if (ancestors.length) {
+      setSelected(ancestors.at(-1));
+      setAncestors(ancestors.slice(0,-1));
+      setEncounter(undefined);
+    } else {
       sheet.current?.close();
-      controls.current?.focus(target.point);
-    } else if (!sheet.current?.open) sheet.current?.showModal();
+    }
   }
   const controls = useWorldCamera(canvas, props.centerOnHero ? atlasHome(home.point) : save.world.atlas?.camera, { de, hero, locked, places: placeIndex, heroPoint: home.point, status: statuses, selected, pendingFog }, open, onSaveCamera, setLevel, props.centerOnHero);
 
@@ -123,6 +139,12 @@ export default function WorldAtlas(props: Props) {
   const placeCell = detail
     ? { x:detail.index%4*96, y:Math.floor(detail.index/4)*96 }
     : rebuiltPlace ? artCell(rebuiltPlace) : undefined;
+  const npcPortrait = place?.kind === 'npc' ? npcImages(place.id)?.portrait : undefined;
+  const scene = place && sceneUrl(({
+    'map-1':'camp-eldoria', 'map-2':'camp-frostfang', 'map-3':'camp-aetherium',
+    'map-4':'camp-ashen', 'map-5':'camp-moonveil', 'map-6':'avatar-glasswater',
+    'map-7':'moonlit-ruins', 'map-8':'forgotten-kingdom', 'map-9':'whispering-woods', 'map-10':'silver-citadel',
+  } satisfies Record<WorldMapId,string>)[place.region.mapId]);
   const title = place ? place.kind === 'boss' ? displayBossName(local(place.name,de)) : local(place.name,de) : de ? 'Entdeckbare Orte' : 'Places to explore';
   return (
     <section ref={atlasElement} className="world-atlas" aria-label={de ? 'Interaktive Weltkarte' : 'Interactive world map'}>
@@ -152,19 +174,35 @@ export default function WorldAtlas(props: Props) {
         ? de ? 'Welt' : 'World'
         : level === 'region' ? de ? 'Region' : 'Region' : de ? 'Erkundung' : 'Exploration'}</p>
 
-      <dialog ref={sheet} className="atlas-sheet" aria-labelledby="atlas-place-title"
+      <dialog ref={sheet} className={talking ? 'atlas-sheet atlas-cutscene' : 'atlas-sheet'}
+        aria-labelledby={talking ? undefined : 'atlas-place-title'}
+        aria-label={talking && place ? local(place.name,de) : undefined}
+        onCancel={(event) => {
+          if (!talking && !ancestors.length) return;
+          event.preventDefault();
+          back();
+        }}
         onClick={(event) => {
-          if (event.target === event.currentTarget) {
+          if (!talking && event.target === event.currentTarget) {
             const box = event.currentTarget.getBoundingClientRect();
             if (event.clientY < box.top || event.clientX < box.left || event.clientX > box.right) event.currentTarget.close();
           }
         }} onClose={() => {
           if (sheet.current?.open) return;
-          setSelected((id) => places.some((item) => item.id === id && item.kind === 'npc') ? id : undefined);
-          if (place?.kind !== 'npc') canvas.current?.focus({ preventScroll: true });
+          setSelected(undefined);
+          setTalking(false);
+          setAncestors([]);
+          canvas.current?.focus({ preventScroll: true });
         }}>
+        {talking && place?.kind === 'npc' ? <div className="atlas-cutscene-stage" style={{ backgroundImage: scene ? `url(${scene})` : undefined }}>
+          <div className="atlas-cutscene-top"><Control icon="back" label={de ? 'Zum NPC zurück' : 'Back to character'} onClick={back} /></div>
+          {npcImages(place.id)?.world && <img className="atlas-cutscene-character" alt="" src={npcImages(place.id)?.world} />}
+          <NPCEncounter key={place.id} place={place} props={props} close={back} exit={() => sheet.current?.close()} />
+        </div> : <div className="atlas-sheet-body" key={selected}>
+        <div className="atlas-sheet-grabber" aria-hidden="true" />
         <div className="atlas-sheet-head">
-          {place && <span className="atlas-place-art" aria-hidden="true"
+          {ancestors.length > 0 && <Control icon="back" label={de ? 'Zurück' : 'Back'} onClick={back} />}
+          {npcPortrait ? <img className="atlas-npc-portrait" alt="" src={npcPortrait} /> : place && <span className="atlas-place-art" aria-hidden="true"
             style={placeCell ? {
               backgroundImage: `url(${detail ? refinedAtlas : rebuiltAtlas})`,
               backgroundPosition: `-${placeCell.x/2}px -${placeCell.y/2}px`,
@@ -182,30 +220,31 @@ export default function WorldAtlas(props: Props) {
             return items.length > 0 && <section key={zone.id} className="atlas-directory">
               <h3>{de ? zone.nameDe : zone.name}</h3>
               {items.map((item) => <button key={item.id} type="button" onClick={() => {
-                if (item.kind !== 'npc') controls.current?.focus(item.point);
-                open(item.id);
+                controls.current?.focus(item.point);
+                open(item.id,'index');
               }}><span>{item.kind === 'boss' ? displayBossName(local(item.name,de)) : local(item.name,de)}</span><small>{local(kindNames[item.kind],de)}</small></button>)}
             </section>;
           })}
         </div>}
-        {place && place.kind !== 'npc' && <PlacePanel key={place.id} place={place} props={props} encounter={encounter} setEncounter={setEncounter}
-          close={() => sheet.current?.close()} showRegion={() => open(place.region.id)} showBoss={(id) => open(id)} focus={(point) => controls.current?.focus(point)} />}
+        {place?.kind === 'npc' && <NPCSummary place={place} save={save} onTalk={() => setTalking(true)} />}
+        {place && place.kind !== 'npc' && <>
+          <PlacePanel key={place.id} place={place} props={props} encounter={encounter} setEncounter={setEncounter}
+            close={() => sheet.current?.close()} showRegion={() => open(place.region.id,place.id)} showBoss={(id) => open(id,place.id)} focus={(point) => controls.current?.focus(point)} />
+          <PlaceEncounters items={localEncounters(place,places)} save={save} onOpen={(item) => open(item.id,place.id)} />
+        </>}
+        </div>}
       </dialog>
-      {place?.kind === 'npc' && <NPCEncounter key={place.id} place={place} props={props} close={() => {
-        setSelected(undefined);
-        canvas.current?.focus({ preventScroll: true });
-      }} />}
     </section>
   );
 }
 
-function NPCEncounter({ place, props, close }: { place: Place; props: Props; close: () => void }) {
+function NPCEncounter({ place, props, close, exit }: { place: Place; props: Props; close: () => void; exit: () => void }) {
   const { save } = props;
   const de = save.language === 'de';
   const mapId = place.region.mapId;
   const destination = place.detail?.destination;
   const task = place.detail?.task;
-  const quest = !destination && !task ? CAMP_QUESTS[mapId] : undefined;
+  const quest = npcCommission(place);
   const commission = quest ? readAdventure(save).commissions[mapId] : undefined;
   const status = task ? contractStatus(save,place) : commission?.completedOn ? 'complete' : commission ? 'active' : undefined;
   const [todoId, setTodoId] = useState(commission?.todoId ?? '');
@@ -219,13 +258,13 @@ function NPCEncounter({ place, props, close }: { place: Place; props: Props; clo
   let actions: ReactNode;
   if (destination) {
     const label = de ? ({ Market: 'Markt', 'Skill Tree': 'Talentbaum', 'Travel Album': 'Reisealbum' } as Record<string,string>)[destination] ?? destination : destination;
-    actions = action(de ? `${label} öffnen` : `Open ${label}`, () => { close(); props.onOpenRealm(destination); });
+    actions = action(de ? `${label} öffnen` : `Open ${label}`, () => { exit(); props.onOpenRealm(destination); });
   } else if (status === 'new') {
     actions = action(de ? 'Auftrag annehmen' : 'Accept quest', () => props.onAcceptContract(place.id));
   } else if (status === 'ready') {
     actions = action(de ? 'Erfolg melden' : 'Report back', () => props.onReportContract(place.id));
   } else if (task && status === 'active') {
-    actions = action(de ? 'Zu den To-Dos' : 'Open to-dos', () => { close(); props.onOpenTasks(); });
+    actions = action(de ? 'Zu den To-Dos' : 'Open to-dos', () => { exit(); props.onOpenTasks(); });
   } else if (quest && !commission?.completedOn) {
     const todoLabel = de ? 'Offenes To-Do wählen' : 'Choose an open to-do';
     actions = <>
@@ -240,7 +279,7 @@ function NPCEncounter({ place, props, close }: { place: Place; props: Props; clo
     </>;
   }
   return <NPCDialogue place={place} de={de} status={status} commissionRoute={commission?.route}
-    chapterCleared={Boolean(save.storyArc?.completedArcs?.includes(mapId))} onLeave={close} extraPage={commissionText}>{actions}</NPCDialogue>;
+    hasQuest={Boolean(task || quest)} chapterCleared={Boolean(save.storyArc?.completedArcs?.includes(mapId))} onLeave={close} extraPage={commissionText}>{actions}</NPCDialogue>;
 }
 
 function Action({ children, onClick, disabled, primary }: {

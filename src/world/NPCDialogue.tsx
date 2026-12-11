@@ -2,11 +2,12 @@ import { useState, type ReactNode } from 'react';
 import { ArcanaDialogue } from '../components/ArcanaDialogue';
 import type { DialogueSpan } from '../components/MerlinDialogue';
 import { npcImages } from './characters';
+import { WORLD_MAPS } from '../types/arcana';
 import { local, type LocalText, type Place } from './places';
 import type { ContractStatus } from './progress';
 
-export function NPCDialogue({ place, de, status, chapterCleared, commissionRoute, extraPage, onLeave, children }: {
-  place: Place; de: boolean; status?: ContractStatus; chapterCleared: boolean; commissionRoute?: 0 | 1; extraPage?: DialogueSpan[]; onLeave: () => void; children?: ReactNode;
+export function NPCDialogue({ place, de, status, chapterCleared, commissionRoute, extraPage, hasQuest, onLeave, children }: {
+  place: Place; de: boolean; status?: ContractStatus; chapterCleared: boolean; hasQuest: boolean; commissionRoute?: 0 | 1; extraPage?: DialogueSpan[]; onLeave: () => void; children?: ReactNode;
 }) {
   const opening: DialogueSpan[] = place.id === 'stellarch'
     ? de
@@ -32,17 +33,27 @@ export function NPCDialogue({ place, de, status, chapterCleared, commissionRoute
   if (place.detail?.task) pages.push([{ text: local(place.detail.task.title,de), highlighted: true }]);
   if (extraPage) pages.push(extraPage);
   const [page,setPage] = useState(0);
+  const [askArea,setAskArea] = useState(false);
   const current = Math.min(page,pages.length-1);
   const last = current === pages.length-1;
   const role = place.detail?.role ?? (place.id === 'stellarch' ? ['Astronomin','Astronomer'] as const
     : place.id === 'magister-vey' ? ['Hüter der Sternenuhr','Keeper of the star clock'] as const
     : undefined);
   const portrait = npcImages(place.id)?.portrait;
-  return <ArcanaDialogue key={current + ':' + (status ?? '')} name={local(place.name,de)} role={role && local(role,de)}
-    leave={de ? 'Verabschieden' : 'Farewell'} onLeave={onLeave} spans={pages[current]}
+  const chapter = WORLD_MAPS.find(({id}) => id === place.region.mapId);
+  const area: DialogueSpan[] = [{ text: place.region.name, highlighted: true }];
+  if (chapter) area.push({ text: '. ' + (de ? chapter.subtitleDe : chapter.subtitle) });
+  return <ArcanaDialogue key={`${current}:${status ?? ''}:${askArea}`} name={local(place.name,de)} role={role && local(role,de)}
+    leave={de ? 'Verabschieden' : 'Farewell'} onLeave={onLeave} spans={askArea ? area : pages[current]}
     portrait={portrait && <img className="atlas-npc-portrait" alt="" src={portrait} />}
-    actions={!last
-      ? <button type="button" className="arcana-speech-primary" onClick={() => setPage(current+1)}>{de ? 'Weiter' : 'Continue'} →</button>
-      : children ?? <button type="button" className="arcana-speech-primary" onClick={onLeave}>{de ? 'Verstanden' : 'Got it'} →</button>}
+    actions={askArea ? <button type="button" className="arcana-speech-primary"
+      onClick={() => setAskArea(false)}>{de ? 'Zurück zum Gespräch' : 'Return to conversation'}</button> : <>
+      {!last ? <>
+        <button type="button" className="arcana-speech-primary" onClick={() => setPage(current+1)}>{de ? 'Weiter' : 'Continue'} →</button>
+        {hasQuest && current < pages.length-2 && <button type="button" className="arcana-speech-primary"
+          onClick={() => setPage(pages.length-1)}>{de ? 'Über den Auftrag sprechen' : 'Discuss the quest'}</button>}
+      </> : children}
+      <button type="button" className="arcana-speech-primary" onClick={() => setAskArea(true)}>{de ? 'Über die Gegend' : 'Ask about the area'}</button>
+    </>}
   />;
 }
