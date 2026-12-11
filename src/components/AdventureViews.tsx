@@ -157,22 +157,17 @@ export function AdventureChains({ save, onRestore }: {
   const chains = readAdventure(save).chains;
 
   return (
-    <details className="group rounded-2xl border border-[#654585] bg-gradient-to-b from-[#2f2040] to-[#201729] shadow-[inset_0_1px_0_#ddbdff20,0_8px_20px_#0005]">
-      <summary className="chain-parchment flex min-h-[58px] cursor-pointer list-none items-center gap-3 rounded-2xl px-4 py-3 [&::-webkit-details-marker]:hidden">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#7956a0] bg-[#231632]">
-          <svg viewBox="0 0 24 24" className="h-7 w-7" shapeRendering="crispEdges" aria-hidden="true">
-            <path fill="#8d67bb" d="M5 15h2v-2h3V9h5v2h-3v4H8v3H5z" />
-            <path fill="#c69ef2" d="M4 14h4v2h2v4H8v2H4v-2H2v-4h2zM16 3h4v2h2v4h-2v2h-4V9h-2V5h2z" />
-            <path fill="#4a2d68" d="M5 17h2v2H5zM17 6h2v2h-2z" />
-            <path fill="#f3d9ff" d="M4 15h4v1H4zM16 4h4v1h-4zM8 5h1v2h2v1H9v2H8V8H6V7h2z" />
-          </svg>
-        </span>
+    <details className="group adventure-chains-surface">
+      <summary className="adventure-chains-header">
+        <svg viewBox="0 0 24 24" className="h-7 w-7" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M10 13.5a4 4 0 0 0 5.7 0l3.8-3.8a4 4 0 0 0-5.7-5.7l-2 2M14 10.5a4 4 0 0 0-5.7 0l-3.8 3.8a4 4 0 1 0 5.7 5.7l2-2"/>
+        </svg>
         <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-semibold text-[#f5eefc]">{de ? 'Abenteuerketten' : 'Adventure Chains'}</span>
-          <span className="mt-0.5 block text-[11px] leading-snug text-[#c5afd9]">{de ? 'Projekte und ihre nächsten Etappen' : 'Projects and their next steps'}</span>
+          <strong>{de ? 'Abenteuerketten' : 'Adventure Chains'}</strong>
+          <small>{de ? 'Projekte und ihre nächsten Etappen' : 'Projects and their next steps'}</small>
         </span>
-        <span className="rounded-full border border-white/10 bg-black/25 px-2 py-0.5 text-xs text-[#e2c6fa]">{chains.filter((chain) => chain.next === chain.steps.length).length}/{chains.length}</span>
-        <ChevronRight className="h-4 w-4 shrink-0 text-[#d9baef] transition-transform group-open:rotate-90 motion-reduce:transition-none" aria-hidden="true" />
+        <span className="adventure-chains-count">{chains.filter(chain => chain.next === chain.steps.length).length}/{chains.length}</span>
+        <ChevronRight className="h-4 w-4 shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none" aria-hidden="true" />
       </summary>
       <div className="space-y-2 border-t border-[#bb91e4]/20 px-4 py-3">
         {chains.length === 0 && <p className="text-xs text-[#c5afd9]">{de ? 'Erstelle deine erste Kette über „Neues To-Do“.' : 'Create your first chain from “New To-Do”.'}</p>}

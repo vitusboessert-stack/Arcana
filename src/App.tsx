@@ -1,3 +1,4 @@
+import { useInteractionSound } from './components/useInteractionSound';
 import { expeditionProgress } from './world/expedition';
 import { prepareWorldEntry } from './world/entry';
 import { acceptAtlasContract, discoverAtlasPlace, reportAtlasContract } from './world/progress';
@@ -123,7 +124,7 @@ import { getDomainLabel, getT, getTimeOfDayLabel } from './i18n/translations';
 import { FocusDungeonView, type FocusClaimResult } from './components/FocusDungeonView';
 import { Modals, type ActiveModal } from './components/Modals';
 import { OnboardingFlow } from './components/OnboardingFlow';
-import { HeroAvatar, QuestBoardIcon } from './components/PixelSprite';
+import { HeroAvatar } from './components/PixelSprite';
 import { OfflineIndicator, PWAInstallButton } from './components/PwaControls';
 import { AmbientPlayerCard, RealmViews } from './components/RealmViews';
 import {
@@ -306,18 +307,22 @@ export default function App() {
     prevSlotCompleteRef.current = nextStatus;
   }, [save]);
 
+  useInteractionSound(screen === 'game' && Boolean(save?.soundEnabled));
+
+  const onWorldMap = tab === 'realm' && realmSection === 'World Map';
   useEffect(() => {
     if (!save || screen !== 'game') {
       stopAmbientSoundscape();
       return;
     }
-    const effectiveTrack = save.ambientAutoWeather
+    const effectiveTrack = onWorldMap ? 'forest-path' : save.ambientAutoWeather
       ? atmos.recommendedTrack
       : save.ambientTrack || 'guild-hall';
+    const volume = typeof save.ambientVolume === 'number' ? save.ambientVolume : 0.45;
     syncAmbientAudio(
       Boolean(save.ambientEnabled),
       effectiveTrack,
-      typeof save.ambientVolume === 'number' ? save.ambientVolume : 0.45
+      onWorldMap ? volume * .68 : volume
     );
   }, [
     screen,
@@ -326,6 +331,7 @@ export default function App() {
     save?.ambientVolume,
     save?.ambientAutoWeather,
     atmos.recommendedTrack,
+    onWorldMap,
   ]);
 
   useEffect(() => {
@@ -664,7 +670,7 @@ export default function App() {
   };
 
   const handleQuickAdd = () => {
-    if (tab === 'camp') openCampDestination('Settings');
+    if (tab === 'camp' || tab === 'focus') openCampDestination('Settings');
     else if (tab === 'habits') setModal({ type: 'habit-add' });
     else if (tab === 'todos') setModal({ type: 'todo-add' });
     else setModal({ type: 'avatar-edit' });
@@ -704,6 +710,7 @@ export default function App() {
 
           <div className="flex items-center gap-2">
             <PWAInstallButton lang={lang} variant="compact" />
+            {tab === 'focus' && <button type="button" className="workspace-add" aria-label={lang === 'de' ? 'Einstellungen' : 'Settings'} onClick={handleQuickAdd}><Settings size={17} /></button>}
             <button
               type="button"
               onClick={() => setModal({ type: 'resolve-preview' })}
@@ -733,10 +740,10 @@ export default function App() {
           <button
             type="button"
             onClick={handleQuickAdd}
-            aria-label={tab === 'camp' ? (lang === 'de' ? 'Einstellungen' : 'Settings') : 'Quick Add'}
-            className={tab === 'camp' ? 'grid h-10 w-10 justify-self-end place-items-center rounded-full border border-white/10 bg-[#18181b]' : 'workspace-add'}
+            aria-label={tab === 'camp' || tab === 'focus' ? (lang === 'de' ? 'Einstellungen' : 'Settings') : 'Quick Add'}
+            className={tab === 'camp' || tab === 'focus' ? 'grid h-10 w-10 justify-self-end place-items-center rounded-full border border-white/10 bg-[#18181b]' : 'workspace-add'}
           >
-            {tab === 'camp' ? <Settings className="h-4 w-4" /> : <Plus className="h-4 w-4" strokeWidth={2.2} />}
+            {tab === 'camp' || tab === 'focus' ? <Settings className="h-4 w-4" /> : <Plus className="h-4 w-4" strokeWidth={2.2} />}
           </button>
         </header>
       )}
@@ -749,7 +756,7 @@ export default function App() {
         }`}
       >
         {/* Top Profile & HP / EXP / MP Header */}
-        {tab === 'focus' && (
+        {(tab === 'focus' || tab === 'habits' || tab === 'todos') && (
           <section className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-4 shadow-sm">
             <div className="flex items-center gap-4">
               <button
@@ -886,79 +893,19 @@ export default function App() {
                     : 'border border-[#5c462f]/75 bg-gradient-to-b from-[#2f2519] via-[#271e15] to-[#201810] shadow-[0_8px_20px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,222,173,0.12)] hover:border-[#7a5d3e]'
                 }`}
               >
-                {dailyBoardOpen && (
-                  <>
-                    {/* Brass Corner Rivets */}
-                    <span className="pointer-events-none absolute top-2.5 left-2.5 h-2 w-2 rounded-full border border-[#5e4116] bg-gradient-to-br from-[#f6d983] to-[#b5842a]" aria-hidden="true" />
-                    <span className="pointer-events-none absolute top-2.5 right-2.5 h-2 w-2 rounded-full border border-[#5e4116] bg-gradient-to-br from-[#f6d983] to-[#b5842a]" aria-hidden="true" />
-                    <span className="pointer-events-none absolute bottom-2.5 left-2.5 h-2 w-2 rounded-full border border-[#5e4116] bg-gradient-to-br from-[#f6d983] to-[#b5842a]" aria-hidden="true" />
-                    <span className="pointer-events-none absolute bottom-2.5 right-2.5 h-2 w-2 rounded-full border border-[#5e4116] bg-gradient-to-br from-[#f6d983] to-[#b5842a]" aria-hidden="true" />
-                  </>
-                )}
-
-                <button
-                  type="button"
-                  aria-expanded={dailyBoardOpen}
-                  onClick={() => setDailyBoardOpen((v) => !v)}
-                  className={`quest-board-header pixel-parchment flex min-h-[66px] w-full items-center justify-between gap-3 text-left transition-all duration-300 ${
-                    dailyBoardOpen
-                      ? 'rounded-xl border border-[#735032]/75 bg-[#150f0a]/80 px-3.5 py-2.5 hover:bg-[#1b130d]'
-                      : 'px-4 py-3.5'
-                  }`}
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div
-                      className={`grid shrink-0 place-items-center rounded-xl border transition-colors ${
-                        dailyBoardOpen
-                          ? 'h-9 w-9 border-[#8c643b]/60 bg-[#2c1f14]'
-                          : 'h-10 w-10 border-[#8c643b]/45 bg-[#231a12]/90'
-                      }`}
-                    >
-                      <QuestBoardIcon className="h-6 w-6" />
-                    </div>
-                    <div className="min-w-0">
-                      <h2
-                        className={`truncate font-semibold tracking-[-0.01em] transition-colors ${
-                          dailyBoardOpen
-                            ? 'text-xs font-extrabold uppercase tracking-[0.14em] text-[#f5deb3]'
-                            : 'text-[15px] text-[#f5f5f7]'
-                        }`}
-                      >
-                        {t.dailyBoardTitle}
-                      </h2>
-                      <p
-                        className={`mt-0.5 text-[11px] leading-snug ${
-                          dailyBoardOpen ? 'text-[#baa284]' : 'text-[#9e8e7a]'
-                        }`}
-                      >
-                        {t.dailyBoardSubtitle}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex shrink-0 items-center gap-2">
-                    {!dailyBoardOpen && (
-                      <span
-                        className={`font-mono-num inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
-                          boardAllDone && !dailyBoard.bonusClaimed
-                            ? 'border-[#eab949]/60 bg-[#eab949]/20 text-[#fde047]'
-                            : boardAllDone
-                              ? 'border-[#30d158]/40 bg-[#30d158]/15 text-[#4ade80]'
-                              : 'border-white/10 bg-black/25 text-[#d6c2a8]'
-                        }`}
-                      >
-                        {boardAllDone && !dailyBoard.bonusClaimed
-                          ? 'Bonus!'
-                          : `${dailyBoard.quests.length}/3`}
-                      </span>
-                    )}
-                    <ChevronRight
-                      className={`h-4 w-4 text-[#cbb89e] transition-transform duration-300 ${
-                        dailyBoardOpen ? 'rotate-90' : 'rotate-0'
-                      }`}
-                      strokeWidth={1.9}
-                    />
-                  </div>
+                <button type="button" aria-expanded={dailyBoardOpen} onClick={() => setDailyBoardOpen(value => !value)}
+                  className="quest-board-header pixel-parchment">
+                  <svg className="quest-board-scroll" viewBox="0 0 32 32" shapeRendering="crispEdges" aria-hidden="true">
+                    <path fill="#38251f" d="M12 5h4V2h6v2h5v2h3v7h-3v5h-3v5h-3v5h-3v2H8v-2H3v-3H1v-5h3v-4h3v-4h3V8h2z"/>
+                    <path fill="#b77b49" d="M12 8h5V5h7v2h3v5h-2v5h-3v5h-3v4h-3v2H8v-2H4v-5h3v-5h3v-4h2z"/>
+                    <path fill="#e9b879" d="M13 9h6V7h5v3h1v3h-3v5h-3v4h-3v2H6v-3h3v-4h3v-4h1z"/>
+                    <path fill="#98623f" d="M13 12h8v2h-8zm-2 4h8v1h-8zm-2 3h7v2H9zm-4 5h9v2H5z"/>
+                    <path fill="#542d35" d="M17 3h2V1h4v2h2v5h-2v2h-5V8h-2V4h1z"/>
+                    <path fill="#bd6558" d="M19 3h4v4h-4z"/>
+                  </svg>
+                  <span className="quest-board-copy"><strong>{t.dailyBoardTitle}</strong><small>{t.dailyBoardSubtitle}</small></span>
+                  <span className="quest-board-count">{dailyBoard.quests.length}/3</span>
+                  <ChevronRight className={dailyBoardOpen ? 'rotate-90' : ''} size={19} aria-hidden="true" />
                 </button>
 
                 <div
@@ -1107,10 +1054,10 @@ export default function App() {
 
               {/* Weekly Focus Goals Card */}
               {save.weeklyReview?.nextWeekGoals?.length > 0 && (
-                <div className="weekly-parchment pixel-parchment p-4 sm:p-5">
+                <div className="weekly-focus-list rounded-2xl border border-white/[0.07] bg-[#18181b] p-4 sm:p-5">
                   <div className="mb-3 flex items-center justify-between gap-3">
                     <h3 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-[#f5f5f7] sm:text-base">
-                      <RankPennant rank={rankProg.rank} />{t.weeklyFocusGoals}
+                      {t.weeklyFocusGoals}
                     </h3>
                     <button
                       type="button"
@@ -1137,10 +1084,10 @@ export default function App() {
                       return (
                         <div
                           key={`${g}-${i}`}
-                          className="weekly-parchment-row"
+                          className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-[#111114] px-3.5 py-3"
                         >
                           <div className="flex min-w-0 items-center gap-3">
-                            <GoalIcon className="h-5 w-5 shrink-0" strokeWidth={2} />
+                            <GoalIcon className="h-4 w-4 shrink-0 text-[#9b98a1]" strokeWidth={1.8} />
                             <p className="min-w-0 text-[13px] leading-snug font-medium text-[#f5f5f7]">
                               {g}
                             </p>

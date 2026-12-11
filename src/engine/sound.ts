@@ -114,6 +114,27 @@ function playTone(
   osc.stop(now + duration + 0.02);
 }
 
+export type UiSound = 'select' | 'back' | 'tab';
+
+let lastUiSound = -Infinity;
+export function playUiFeedback(kind: UiSound, enabled: boolean) {
+  if (!enabled) return;
+  const now=performance.now();
+  if (now-lastUiSound<85) return;
+  lastUiSound=now;
+  try {
+    if (kind==='back') {
+      playTone(441, .085, 'sine', .032);
+      playTone(294, .105, 'triangle', .016, .018);
+    } else {
+      playTone(kind==='tab' ? 493.88 : 587.33, .07, 'triangle', .035);
+      playTone(kind==='tab' ? 739.99 : 880, .09, 'sine', .019, .025);
+    }
+  } catch {
+    // Web Audio is optional when the browser has no available output device.
+  }
+}
+
 export function playSfx(
   kind: 'quest' | 'level' | 'hit' | 'hatch' | 'slip' | 'equip',
   enabled: boolean

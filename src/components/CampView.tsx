@@ -177,6 +177,7 @@ function CampDay({ save, date, hour, sunday, onSeen, onDraft, onImport, onMerlin
         <div className={`camp-landscape camp-${dayPhase}`}>
           <img src={sceneUrl(SCENES[region.mapId])} alt="" className="pixel-svg block h-full w-full" />
           <CampEffects />
+          <CampExpedition save={save} onBegin={onBeginExpedition} onMap={onContinueJourney} />
           <div className="camp-avatar absolute">
             <HeroAvatar avatar={save.avatar} className={save.className} equipped={save.equipped} costume={save.costume}
               costumeMode={save.costumeMode} activeCosmetics={save.activeCosmetics} activePet={pet} includeBackground={false}
@@ -324,8 +325,6 @@ function CampDay({ save, date, hour, sunday, onSeen, onDraft, onImport, onMerlin
           {de ? 'Reise fortsetzen' : 'Continue Journey'}
         </button>
       </div>
-
-      <CampExpedition save={save} onBegin={onBeginExpedition} onMap={onContinueJourney} />
 
       <div className="camp-portals">
         <CampPortal art={planArt} title={de ? 'Planen\n& Fokussieren' : 'Plan\n& Focus'} actions={[
