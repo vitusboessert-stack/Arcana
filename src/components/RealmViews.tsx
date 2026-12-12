@@ -3283,6 +3283,19 @@ function SettingsSection({
   const lang = save.language || 'en';
   const t = getT(lang);
 
+  const [dockGeometry, setDockGeometry] = useState('');
+  const measureDock = () => {
+    const dock = document.querySelector<HTMLElement>('.pixel-dock');
+    if (!dock) return;
+    const viewport = window.visualViewport;
+    const viewportBottom = (viewport?.offsetTop ?? 0) + (viewport?.height ?? window.innerHeight);
+    const dockBottom = dock.getBoundingClientRect().bottom;
+    const padding = parseFloat(getComputedStyle(dock).paddingBottom);
+    setDockGeometry(
+      `App ${Math.round(viewportBottom)} px · Nav ${Math.round(dockBottom)} px · ${lang === 'de' ? 'Innenabstand' : 'Padding'} ${Math.round(padding)} px`,
+    );
+  };
+
   const handleFile = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -3399,12 +3412,21 @@ function SettingsSection({
         </button>
       </div>
 
-      <div className="flex items-center justify-between gap-4 p-5">
-        <p className="text-xs text-[#8e8e93]">Build {import.meta.env.VITE_ARCANA_BUILD}</p>
-        <button type="button" onClick={() => window.location.reload()}
-          className="ui-touch rounded-full bg-[#202024] px-4 text-xs font-semibold text-[#f5f5f7] hover:bg-[#2a2a30]">
-          {lang === 'de' ? 'App neu laden' : 'Reload app'}
-        </button>
+      <div className="flex flex-wrap items-center justify-between gap-3 p-5">
+        <div>
+          <p className="text-xs text-[#8e8e93]">Build {import.meta.env.VITE_ARCANA_BUILD}</p>
+          {dockGeometry && <p className="mt-1 text-xs text-[#8e8e93]" role="status">{dockGeometry}</p>}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={measureDock}
+            className="ui-touch rounded-full bg-[#202024] px-4 text-xs font-semibold text-[#f5f5f7] hover:bg-[#2a2a30] lg:hidden">
+            {lang === 'de' ? 'Nav-Abstand prüfen' : 'Check navigation position'}
+          </button>
+          <button type="button" onClick={() => window.location.reload()}
+            className="ui-touch rounded-full bg-[#202024] px-4 text-xs font-semibold text-[#f5f5f7] hover:bg-[#2a2a30]">
+            {lang === 'de' ? 'App neu laden' : 'Reload app'}
+          </button>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-4 p-5">

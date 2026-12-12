@@ -1527,7 +1527,17 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
 }
 .pixel-dock {
   background: var(--dock-surface);
-  padding-bottom: calc(.375rem + max(0px, env(safe-area-inset-bottom) - var(--iphone-bottom-reserved, 0px)));
+  padding-bottom: calc(.375rem + env(safe-area-inset-bottom));
+}
+@media (max-width: 1023px) {
+  .game-shell[data-iphone-standalone] .pixel-dock {
+    padding-bottom: .375rem;
+  }
+}
+@media (max-width: 1023px) and (display-mode: standalone) {
+  @supports (-webkit-touch-callout: none) {
+    .pixel-dock { padding-bottom: .375rem; }
+  }
 }
 .pixel-dock button { touch-action: manipulation; }
 .pixel-dock button[aria-current=page] { background:#222129; }

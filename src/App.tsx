@@ -413,17 +413,7 @@ export default function App() {
     const fitAppViewport = () => {
       if (viewport && viewport.scale !== 1) return;
       const height = viewport?.height ?? window.innerHeight;
-      if (height <= 0) return;
-
-      const shortSide = Math.min(window.screen.width, window.screen.height);
-      const longSide = Math.max(window.screen.width, window.screen.height);
-      const portrait = Math.abs(window.innerWidth - shortSide) <= Math.abs(window.innerWidth - longSide);
-      const displayHeight = portrait ? longSide : shortSide;
-      const reservedOutsideApp = Math.max(0, displayHeight - height);
-
-      shell.style.setProperty('--iphone-app-height', `${height}px`);
-      // Count only the part of the home-indicator inset inside the app.
-      shell.style.setProperty('--iphone-bottom-reserved', `${reservedOutsideApp}px`);
+      if (height > 0) shell.style.setProperty('--iphone-app-height', `${height}px`);
     };
 
     shell.setAttribute('data-iphone-standalone', '');
