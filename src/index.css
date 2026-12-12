@@ -2827,9 +2827,21 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
 .estate-room-stage {
   width: min(100%, 34rem);
   grid-row: 1;
-  aspect-ratio: var(--room-aspect);
+  aspect-ratio: 1;
   margin-inline: auto;
-  background: #111019;
+  border-radius: 0;
+  background: #11101a;
+}
+.estate-room .estate-room-tools button,
+.estate-room .estate-room-levels {
+  border-radius: 2px;
+  border-color: #534257;
+  background: #211b29;
+  box-shadow: inset 0 1px #ffffff12;
+}
+.estate-room .estate-room-tools button[aria-pressed=true] {
+  border-color: #b48bca;
+  background: #42304d;
 }
 .estate-room-stage[data-editing=true] { grid-row: auto; }
 .estate-room-structure image, .estate-room-object svg image, .estate-room-items svg image {

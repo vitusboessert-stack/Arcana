@@ -17,11 +17,11 @@ import sanctuaryRoom from '../assets/scenes/estate-room-sanctuary.webp';
 import furnitureAtlas from '../assets/scenes/estate-furniture.webp';
 
 const ROOMS = {
-  living: { art: cottageRoom, aspect: 0.914, floor: [13, 34, 74, 46], light: '#e2a264', activity: ['Rest by the hearth', 'Am Kamin ausruhen'] },
-  library: { art: libraryRoom, aspect: 0.857, floor: [14, 33, 72, 47], light: '#c4a6f1', activity: ['Read a book', 'Ein Buch lesen'] },
-  garden: { art: greenhouseRoom, aspect: 0.813, floor: [14, 34, 72, 46], light: '#a1d1bc', activity: ['Water the plants', 'Pflanzen gießen'] },
-  training: { art: trainingRoom, aspect: 0.860, floor: [14, 29, 72, 51], light: '#d8a46e', activity: ['Practice at the target', 'Am Ziel trainieren'] },
-  basement: { art: sanctuaryRoom, aspect: 0.800, floor: [14, 30, 72, 49], light: '#d0a6ff', activity: ['Meditate', 'Meditieren'] },
+  living: { art: cottageRoom, floor: [12, 35, 78, 51], light: '#e2a264', activity: ['Rest by the hearth', 'Am Kamin ausruhen'] },
+  library: { art: libraryRoom, floor: [12, 36, 76, 51], light: '#c4a6f1', activity: ['Read a book', 'Ein Buch lesen'] },
+  garden: { art: greenhouseRoom, floor: [11, 33, 78, 53], light: '#a1d1bc', activity: ['Water the plants', 'Pflanzen gießen'] },
+  training: { art: trainingRoom, floor: [10, 28, 80, 46], light: '#d8a46e', activity: ['Practice at the target', 'Am Ziel trainieren'] },
+  basement: { art: sanctuaryRoom, floor: [12, 40, 76, 41], light: '#d0a6ff', activity: ['Meditate', 'Meditieren'] },
 } as const;
 
 const FURNITURE_FRAMES: Partial<Record<EstateSprite, number>> = {
@@ -113,7 +113,7 @@ export function EstateRoom({ save, place, onEdit, onBuy }: RoomProps) {
       </button>}
     </div>
     <div className="estate-room-stage" ref={stage} data-place={place} data-editing={editing} style={{
-      '--room-columns': columns, '--room-rows': rows, '--room-light': style.light, '--room-aspect': style.aspect,
+      '--room-columns': columns, '--room-rows': rows, '--room-light': style.light,
     } as CSSProperties}>
       <svg className="estate-room-structure" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <defs>
