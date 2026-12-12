@@ -2679,7 +2679,7 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   height: 100%;
   place-items: center;
 }
-.estate-room-object span svg { width: 100%; max-height: 100%; }
+.estate-room-object span > svg { width: 100%; max-height: 100%; }
 .estate-room-object[aria-pressed=true] { box-shadow: inset 0 0 0 1px #ffe29490; }
 .estate-room-hero {
   z-index: 2;
@@ -2700,12 +2700,22 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
 @media (prefers-reduced-motion: no-preference) {
   .estate-room-hero > div { animation: estate-room-breathe 2.8s steps(2, end) infinite alternate; }
   .estate-room-hero[data-active=true] .estate-room-activity-pixels { animation: estate-room-spark 1.65s ease-out infinite; }
-  .estate-room-stage[data-place=training] .estate-room-hero[data-active=true] > div { animation: estate-room-practice .85s ease-in-out infinite alternate; }
+  .estate-room-hero[data-striking=true] > div { animation: estate-room-strike 1.2s steps(2, end) infinite; }
+  .estate-room-object[data-hit=true] span > svg { animation: estate-room-hit 1.2s steps(1, end) infinite; }
   .estate-room-stage[data-place=garden] .estate-room-hero[data-active=true] .estate-room-activity-pixels { animation: estate-room-water 1.15s ease-in infinite; }
 }
 @keyframes estate-room-breathe { to { translate: 0 -2px; } }
 @keyframes estate-room-spark { 25% { opacity: .85; } to { opacity: 0; transform: translate(4px, -15px); } }
-@keyframes estate-room-water { 15% { opacity: .9; } to { opacity: 0; transform: translate(13px, 17px); } }
+@keyframes estate-room-water { 15% { opacity: .9; } to { opacity: 0; transform: translate(calc(var(--room-facing) * 13px), 17px); } }
+@keyframes estate-room-strike {
+  0%, 19%, 65%, 100% { transform: scaleX(var(--room-facing)); }
+  35% { transform: translateX(calc(var(--room-facing) * -10%)) scaleX(var(--room-facing)); }
+  50% { transform: translateX(calc(var(--room-facing) * 42%)) scaleX(var(--room-facing)); }
+}
+@keyframes estate-room-hit {
+  48% { transform: translateY(-2px); filter: brightness(1.35); }
+  62% { transform: none; filter: none; }
+}
 @keyframes estate-room-practice { from { transform: rotate(-3deg); } to { transform: rotate(4deg) translateX(3px); } }
 
 .estate-room-levels {
@@ -2779,7 +2789,7 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   overflow-wrap: anywhere;
 }
 .estate-room-items button[aria-pressed=true] { border-color: #bda2dc; background: #2b2138; }
-.estate-room-items svg { width: 2rem; height: 2rem; }
+.estate-room-items button > svg { width: 2rem; height: 2rem; }
 .estate-room-items small svg { width: .75rem; height: .75rem; }
 .estate-room-book-form { display: flex; flex-wrap: wrap; gap: .45rem; margin-block: .6rem; }
 .estate-room-book-form input, .estate-room-plant select {
@@ -2844,17 +2854,39 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   background: #42304d;
 }
 .estate-room-stage[data-editing=true] { grid-row: auto; }
-.estate-room-structure image, .estate-room-object svg image, .estate-room-items svg image {
+.estate-room-structure, .estate-room-object svg image, .estate-room-items svg image {
   image-rendering: pixelated;
 }
 .estate-room-floor { inset: auto; }
 .estate-room-floor .estate-room-cell { z-index: 20; }
-.estate-room-object span svg {
-  width: min(170%, 6rem);
-  height: min(185%, 6rem);
-  max-width: none;
-  max-height: none;
-  overflow: hidden;
+.estate-room-object span {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(112%, 5rem);
+  height: auto;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.estate-room-object span > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.estate-room-stage[data-place=garden] .estate-room-hero[data-facing=left] .estate-room-watering-can {
+  right: auto;
+  left: 3%;
+  scale: -1 1;
+}
+.estate-room-stage[data-place=garden] .estate-room-hero[data-facing=left] .estate-room-activity-pixels {
+  right: auto;
+  left: 12%;
+  scale: -1 1;
+}
+.estate-room-hero[data-striking=true] > div { scale: var(--room-facing) 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .estate-room-hero[data-striking=true] > div { scale: none; }
 }
 .estate-room-object[aria-pressed=true] {
   box-shadow: none;

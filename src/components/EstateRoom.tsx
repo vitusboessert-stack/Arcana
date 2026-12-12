@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowDownToLine, BookOpen, Move, RotateCw, X } from 'lucide-react';
 import type { EstatePlaceId, HeroSave } from '../types/arcana';
 import {
@@ -17,11 +17,11 @@ import sanctuaryRoom from '../assets/scenes/estate-room-sanctuary.webp';
 import furnitureAtlas from '../assets/scenes/estate-furniture.webp';
 
 const ROOMS = {
-  living: { art: cottageRoom, floor: [12, 35, 78, 51], light: '#e2a264', activity: ['Rest by the hearth', 'Am Kamin ausruhen'] },
-  library: { art: libraryRoom, floor: [12, 36, 76, 51], light: '#c4a6f1', activity: ['Read a book', 'Ein Buch lesen'] },
-  garden: { art: greenhouseRoom, floor: [11, 33, 78, 53], light: '#a1d1bc', activity: ['Water the plants', 'Pflanzen gießen'] },
-  training: { art: trainingRoom, floor: [10, 28, 80, 46], light: '#d8a46e', activity: ['Practice at the target', 'Am Ziel trainieren'] },
-  basement: { art: sanctuaryRoom, floor: [12, 40, 76, 41], light: '#d0a6ff', activity: ['Meditate', 'Meditieren'] },
+  living: { targets: ['fire'], art: cottageRoom, floor: [12, 35, 78, 51], light: '#e2a264', activity: ['Rest by the hearth', 'Am Kamin ausruhen'] },
+  library: { targets: ['desk', 'chair'], art: libraryRoom, floor: [12, 36, 76, 51], light: '#c4a6f1', activity: ['Read a book', 'Ein Buch lesen'] },
+  garden: { targets: ['vegetables', 'plant'], art: greenhouseRoom, floor: [11, 33, 78, 53], light: '#a1d1bc', activity: ['Water the plants', 'Pflanzen gießen'] },
+  training: { targets: ['dummy', 'target'], art: trainingRoom, floor: [10, 28, 80, 46], light: '#d8a46e', activity: ['Practice at the target', 'Am Ziel trainieren'] },
+  basement: { targets: ['crystal'], art: sanctuaryRoom, floor: [12, 40, 76, 41], light: '#d0a6ff', activity: ['Meditate', 'Meditieren'] },
 } as const;
 
 const FURNITURE_FRAMES: Partial<Record<EstateSprite, number>> = {
@@ -42,8 +42,10 @@ function FurnitureSprite({ kind, id, growth = 0 }: { kind: EstateSprite; id: str
   const frame = id === 'estate-potting' ? 11 : FURNITURE_FRAMES[kind];
   return <svg viewBox={frame === undefined ? "0 0 32 32" : "1 1 30 30"} shapeRendering="crispEdges" aria-hidden="true">
     {frame === undefined ? FURNITURE_ART[kind] : (
-      <image href={furnitureAtlas} width="128" height="128"
-        x={-(frame % 4) * 32} y={-Math.floor(frame / 4) * 32} />
+      <svg width="32" height="32" overflow="hidden">
+        <image href={furnitureAtlas} width="128" height="128"
+          x={-(frame % 4) * 32} y={-Math.floor(frame / 4) * 32} />
+      </svg>
     )}
     {(kind === 'plant' || kind === 'vegetables') && growth >= 4 &&
       <path fill={growth >= 8 ? '#e5a5d7' : '#bad68a'} d="M10 7h4v4h-4zm9-4h4v4h-4z"/>}
@@ -75,9 +77,10 @@ export function EstateRoom({ save, place, onEdit, onBuy }: RoomProps) {
   const { columns, rows, capacity } = estateGrid(level);
   const style = ROOMS[place];
   const [floorX, floorY, floorWidth, floorHeight] = style.floor;
-  const patternId = useId();
   const selected = inventory.find((item) => item.id === selection);
-  const idleTarget = layout[0]?.id;
+  const idleTarget = style.targets.flatMap((sprite) =>
+    layout.filter(({ id }) => inventory.find((item) => item.id === id)?.sprite === sprite),
+  )[0]?.id;
   const activeId = activity ?? idleTarget;
   const active = layout.find((item) => item.id === activeId);
   const activeItem = inventory.find((item) => item.id === activeId);
@@ -89,8 +92,26 @@ export function EstateRoom({ save, place, onEdit, onBuy }: RoomProps) {
     : activeItem?.sprite === 'desk' && place === 'library' ? (de ? 'Am Schreibtisch lernen' : 'Study at the desk')
     : activeItem?.sprite === 'fire' && place === 'living' ? (de ? 'Am Kamin sitzen' : 'Sit by the hearth')
     : de ? style.activity[1] : style.activity[0];
-  const heroX = active ? active.x : Math.floor(columns / 2);
-  const heroY = active ? Math.min(rows - 1, active.y + 1) : rows - 2;
+  const centerX = (columns - 1) / 2;
+  const centerY = (rows - 1) / 2;
+  const targetInUse = !editing && active && activeItem && style.targets.some((sprite) => sprite === activeItem.sprite);
+  const inward = active && active.x > centerX ? -1 : 1;
+  const nearby: number[][] = targetInUse ? [
+    [active.x + inward, active.y + .2], [active.x - inward, active.y + .2],
+    [active.x, active.y + 1.5], [active.x, active.y - 1.5],
+  ] : [];
+  const openFloor = Array.from({ length: columns * rows }, (_, index) => [index % columns, Math.floor(index / columns)])
+    .sort(([ax, ay], [bx, by]) => Math.hypot(ax - centerX, ay - centerY) - Math.hypot(bx - centerX, by - centerY));
+  const candidates = place === 'garden'
+    ? [[centerX, active?.y ?? centerY], ...openFloor.map(([, y]) => [centerX, y])]
+    : [...nearby, [centerX, centerY], ...openFloor];
+  const [heroX, heroY] = candidates.find(([x, y]) =>
+    x >= 0 && x <= columns - 1 && y >= 0 && y <= rows - 1 &&
+    layout.every((item) => inventory.find(({ id }) => id === item.id)?.sprite === 'rug' ||
+      Math.abs(item.x - x) >= .9 || Math.abs(item.y - y) >= 1.15),
+  ) ?? [centerX, rows + .1];
+  const striking = place === 'training' && Boolean(targetInUse && Math.abs(active.x - heroX) <= 1.1 && Math.abs(active.y - heroY) < .5);
+  const facing = active && active.x < heroX ? -1 : 1;
   const cellStyle = (x: number, y: number) => ({ left: `${100 * x / columns}%`, top: `${100 * y / rows}%` });
 
   return <div className="estate-room">
@@ -108,27 +129,14 @@ export function EstateRoom({ save, place, onEdit, onBuy }: RoomProps) {
         <button type="button" onClick={() => onEdit({ kind: 'rotate', place, id: selection })}><RotateCw size={16} />{de ? 'Drehen' : 'Rotate'}</button>
         <button type="button" onClick={() => onEdit({ kind: 'remove', place, id: selection })}><X size={16} />{de ? 'Einlagern' : 'Store'}</button>
       </>}
-      {!editing && <button type="button" onClick={() => setActivity(activity ? null : layout[0]?.id ?? 'idle')}>
+      {!editing && <button type="button" onClick={() => setActivity(activity ? null : idleTarget ?? 'idle')}>
         {de ? style.activity[1] : style.activity[0]}
       </button>}
     </div>
     <div className="estate-room-stage" ref={stage} data-place={place} data-editing={editing} style={{
       '--room-columns': columns, '--room-rows': rows, '--room-light': style.light,
     } as CSSProperties}>
-      <svg className="estate-room-structure" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <clipPath id={`${patternId}-floor`}>
-            <rect x={floorX} y={floorY} width={floorWidth} height={floorHeight} />
-          </clipPath>
-          <mask id={`${patternId}-shell`} maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
-            <rect width="100" height="100" fill="white" />
-            <rect x={floorX} y={floorY} width={floorWidth} height={floorHeight} fill="black" />
-          </mask>
-        </defs>
-        <image href={style.art} width="100" height="100" preserveAspectRatio="none" mask={`url(#${patternId}-shell)`} />
-        <image className="estate-room-ground" href={style.art} width="100" height="100" preserveAspectRatio="none"
-          clipPath={`url(#${patternId}-floor)`} />
-      </svg>
+      <img className="estate-room-structure" src={style.art} alt="" draggable={false} />
       <div className="estate-room-floor"
         style={{ left: `${floorX}%`, top: `${floorY}%`, width: `${floorWidth}%`, height: `${floorHeight}%` }}>
         {editing && Array.from({ length: columns * rows }, (_, index) => {
@@ -149,20 +157,22 @@ export function EstateRoom({ save, place, onEdit, onBuy }: RoomProps) {
           const item = inventory.find((entry) => entry.id === id);
           if (!item) return null;
           return <button className="estate-room-object" key={id} type="button" style={{ ...cellStyle(x, y), zIndex: item.sprite === 'rug' ? 0 : y + 1 }}
-            disabled={editing} aria-label={de ? item.de : item.en} aria-pressed={activity === id}
+            data-hit={striking && id === activeId} disabled={editing} aria-label={de ? item.de : item.en} aria-pressed={activity === id}
             onClick={() => setActivity(activity === id ? null : id)}>
             <span style={{ transform: `rotate(${rotation}deg)` }}>
               <FurnitureSprite id={item.id} kind={item.sprite} growth={save.home.estate?.plants[id]?.growth} />
             </span>
           </button>;
         })}
-        <div className="estate-room-hero" style={{ ...cellStyle(heroX, heroY), zIndex: heroY + 1 }} data-active={Boolean(activity) || (!editing && (place === 'training' || place === 'garden' || place === 'basement'))} data-sleeping={sleeping}>
+        <div className="estate-room-hero" style={{ ...cellStyle(heroX, heroY), zIndex: Math.floor(heroY) + 2, '--room-facing': facing } as CSSProperties}
+          data-active={!editing && (Boolean(activity) || place === 'garden' || place === 'basement')}
+          data-striking={striking} data-facing={facing < 0 ? 'left' : 'right'} data-sleeping={sleeping}>
           <HeroAvatar avatar={save.avatar} className={save.className} equipped={save.equipped} costume={save.costume}
             costumeMode={save.costumeMode} includeBackground={false} plainPortrait blink hideWeapon={place !== 'training'}
             seated={place === 'living' || place === 'library' || place === 'basement'}
             campActivity={place === 'library' ? 'read' : place === 'living' ? 'fire' : undefined}
             classNameWrapper="h-full w-full" />
-          {place === 'garden' && <svg className="estate-room-watering-can" viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden="true">
+          {place === 'garden' && targetInUse && <svg className="estate-room-watering-can" viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden="true">
             <path fill="#8fafbd" d="M4 5h2V3h5v2h2v3h3v2h-4v3H4V9H1V6h3zm1 1H3v2h2z" fillRule="evenodd"/>
             <path fill="#d0dedb" d="M6 6h5v1H6z"/>
           </svg>}
