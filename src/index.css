@@ -2571,3 +2571,55 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   from { transform: translateY(100%); }
   to { transform: translateY(0); }
 }
+
+.estate-map-image { pointer-events: none; }
+.estate-map-image[data-phase=dawn] .estate-terrain { filter: brightness(.98) sepia(.12) saturate(.91); }
+.estate-map-image[data-phase=day] .estate-terrain { filter: brightness(1.05); }
+.estate-map-image[data-phase=dusk] .estate-terrain { filter: brightness(.81) sepia(.18) hue-rotate(-12deg); }
+.estate-map-image[data-phase=night] .estate-terrain { filter: brightness(.67) saturate(.77) sepia(.14) hue-rotate(15deg); }
+.estate-dummy-sway { transform-origin: 85px 354px; }
+.estate-water-strand { opacity: .31; }
+.estate-water-foam { opacity: .65; }
+.estate-chimney-smoke { opacity: 0; }
+.estate-snow-flake { opacity: .42; }
+.estate-lanterns[data-lit=false] { opacity: .35; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .estate-tree-sway { animation: estate-wind 5.8s steps(6, end) infinite alternate; }
+  .estate-dummy-sway { animation: estate-wind 3.8s steps(5, end) infinite alternate; }
+  .estate-water-strand { animation: estate-water-flow 1.45s steps(19, end) infinite; }
+  .estate-water-foam { animation: estate-water-splash 1.3s steps(5, end) infinite alternate; }
+  .estate-chimney-smoke { animation: estate-smoke 6.5s steps(19, end) infinite; }
+  .estate-lantern { animation: estate-lantern-flicker 2.7s steps(1, end) infinite; }
+  .estate-snow-flake { animation: estate-snow-fall steps(26, end) infinite; }
+}
+@keyframes estate-wind {
+  0%, 15% { transform: skewX(-.8deg); }
+  65% { transform: skewX(.6deg); }
+  100% { transform: skewX(1.6deg); }
+}
+@keyframes estate-water-flow {
+  0% { opacity: .04; transform: translateY(0); }
+  23% { opacity: .46; }
+  83% { opacity: .38; }
+  100% { opacity: .04; transform: translateY(53px); }
+}
+@keyframes estate-water-splash {
+  from { transform: translate(-1px, -1px); opacity: .35; }
+  to { transform: translate(2px, 1px); opacity: .82; }
+}
+@keyframes estate-smoke {
+  0% { opacity: 0; transform: translate(0, 0); }
+  18% { opacity: .59; }
+  100% { opacity: 0; transform: translate(21px, -33px); }
+}
+@keyframes estate-lantern-flicker {
+  0%, 45%, 83% { opacity: .85; }
+  27%, 66% { opacity: .54; }
+  35%, 75%, 97% { opacity: 1; }
+}
+@keyframes estate-snow-fall {
+  0% { opacity: 0; transform: translate(0, -30px); }
+  20%, 76% { opacity: .75; }
+  100% { opacity: 0; transform: translate(31px, 103px); }
+}

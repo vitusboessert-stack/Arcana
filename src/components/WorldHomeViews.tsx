@@ -9,6 +9,7 @@ import { getT } from '../i18n/translations';
 import { buildHeroSpriteLayers } from '../sprites/heroSprite';
 import { buildPetSprite } from '../sprites/worldSprites';
 import { HomeFurnitureIcon, HomeRoomIcon } from './PixelSprite';
+import { EstateAmbience } from './EstateAmbience';
 import { FormattedRewardText, RewardList, RewardValue, type RewardChipItem } from './RewardIcons';
 
 import estateArt from '../assets/scenes/home-estate.webp';
@@ -490,7 +491,7 @@ export function HomeSection({
       <div className="estate-map" data-entering={Boolean(destination)} style={{
         transformOrigin: destination ? `${destination.x}% ${destination.y}%` : undefined,
       }}>
-        <img className="estate-map-image" src={estateArt} alt="" draggable={false} />
+        <EstateAmbience art={estateArt} atmosphere={atmos} />
         {selectedPlace && (
           <svg className="estate-selection" viewBox="0 0 390 585" preserveAspectRatio="none" aria-hidden="true">
             <path d={selectedPlace.outline} />
