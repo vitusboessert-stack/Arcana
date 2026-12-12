@@ -11,6 +11,7 @@ import { HomeFurnitureIcon, HomeRoomIcon } from './PixelSprite';
 import { FormattedRewardText, RewardList, RewardValue, type RewardChipItem } from './RewardIcons';
 
 import estateArt from '../assets/scenes/home-estate.webp';
+import estateTrees from '../assets/scenes/estate-trees.webp';
 import libraryArt from '../assets/scenes/home-library.webp';
 
 function PixelTrophyIcon({ id, x, y, color }: { id: string; x: number; y: number; color: string }) {
@@ -236,11 +237,21 @@ function HomeMasterworkIcon({ id, className = '' }: { id: string; className?: st
 }
 
 const ESTATE_PLACES = [
-  { id: 'living', en: 'Cottage', de: 'Landhaus', x: 70, y: 26 },
-  { id: 'library', en: 'Library', de: 'Bibliothek', x: 26, y: 48 },
-  { id: 'garden', en: 'Greenhouse', de: 'Gewächshaus', x: 75, y: 52 },
-  { id: 'training', en: 'Training Yard', de: 'Trainingsplatz', x: 28, y: 72 },
-  { id: 'basement', en: 'Astral Sanctuary', de: 'Astralheiligtum', x: 73, y: 81 },
+  { id: 'living', en: 'Cottage', de: 'Landhaus', x: 70, y: 26, crop: '207 30 142 110',
+    outline: 'M213 100V85H225V67H242V54H262V48H300V34H323V53H332V72H344V101H335V125H320V135H218V123H213Z',
+    benefitDe: '+2 Gold je abgeschlossener Quest pro Stufe' },
+  { id: 'library', en: 'Library', de: 'Bibliothek', x: 26, y: 48, crop: '15 149 168 120',
+    outline: 'M19 258V199H30V187H48V173H61V177H80V163H91V153H111V163H124V176H139V165H151V176H158V187H170V199H177V259H149V265H41V259Z',
+    benefitDe: '+2 EP je abgeschlossener Quest pro Stufe' },
+  { id: 'garden', en: 'Greenhouse', de: 'Gewächshaus', x: 75, y: 52, crop: '228 178 140 113',
+    outline: 'M232 282V256H239V228H247V215H257V207H269V197H282V186H289V179H297V187H306V195H321V205H338V217H349V228H355V255H363V281H346V287H237Z',
+    benefitDe: '+1 LP pro Stufe beim Tageswechsel nach einem erfolgreichen Tag' },
+  { id: 'training', en: 'Training Yard', de: 'Trainingsplatz', x: 28, y: 72, crop: '16 299 179 110',
+    outline: 'M22 382V353H32V335H44V326H46V303H71V318H78V332H118V322H142V302H167V329H178V345H187V379H175V395H157V403H44V396H31V387Z',
+    benefitDe: '+1 Stärke und +2 Boss-Schaden pro Stufe' },
+  { id: 'basement', en: 'Astral Sanctuary', de: 'Astralheiligtum', x: 73, y: 81, crop: '202 324 162 133',
+    outline: 'M207 440V413H220V391H226V357H242V344H254V332H266V325H294V332H308V344H321V359H332V379H345V389H358V431H350V445H328V453H225V446H207Z',
+    benefitDe: '+1 Geschick und +2 Boss-Schaden pro Stufe. Nach einem erfolgreichen Tag zusätzlich +1 MP.' },
 ] as const;
 
 const ROOM_CAMERA: Record<HomeRoomId, string> = {
@@ -279,6 +290,9 @@ export function HomeSection({
   const [inRoom, setInRoom] = useState(false);
   const [showRoomDetails, setShowRoomDetails] = useState(false);
   const [enteringRoom, setEnteringRoom] = useState<HomeRoomId | null>(null);
+  const [selectedRoom, setSelectedRoom] = useState<HomeRoomId | null>(null);
+  const previewHeading = useRef<HTMLHeadingElement>(null);
+  const placeTrigger = useRef<HTMLButtonElement>(null);
   const estateHeading = useRef<HTMLHeadingElement>(null);
   const studioRef = useRef<HTMLDivElement>(null);
   const returnFocus = useRef(false);
@@ -292,6 +306,7 @@ export function HomeSection({
       setStudioTab('rooms');
       setDecorRoomFilter('all');
       setEnteringRoom(null);
+      setSelectedRoom(null);
       returnFocus.current = true;
       setInRoom(true);
     };
@@ -311,6 +326,12 @@ export function HomeSection({
     window.scrollTo({ top: 0, behavior: 'instant' });
     estateHeading.current?.focus({ preventScroll: true });
   }, [inRoom]);
+  useEffect(() => {
+    if (!selectedRoom) return;
+    previewHeading.current?.focus({ preventScroll: true });
+    previewHeading.current?.closest('.estate-preview')?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  }, [selectedRoom]);
+
   const [focusedRoom, setFocusedRoom] = useState<HomeRoomId>('living');
   const [studioTab, setStudioTab] = useState<'rooms' | 'decor' | 'masterworks' | 'trophies'>('rooms');
   const [decorRoomFilter, setDecorRoomFilter] = useState<'all' | HomeRoomId>('all');
@@ -400,14 +421,24 @@ export function HomeSection({
 
   const activePlace = ESTATE_PLACES.find((place) => place.id === focusedRoom);
   const destination = ESTATE_PLACES.find((place) => place.id === enteringRoom);
+  const selectedPlace = ESTATE_PLACES.find((place) => place.id === selectedRoom);
+  const previewRoom = HOME_ROOMS.find((room) => room.id === selectedPlace?.id);
+  const previewLevel = previewRoom ? rooms[previewRoom.id] || 0 : 0;
+  const previewCost = previewRoom ? previewRoom.baseCost + previewLevel * 35 : 0;
+  const closePreview = () => {
+    setSelectedRoom(null);
+    placeTrigger.current?.focus({ preventScroll: true });
+  };
   const hasLibraryArt = focusedRoom === 'library';
   const placeName = activePlace ? (isDe ? activePlace.de : activePlace.en) : focusedRoomDef.name;
-  const backLabel = inRoom ? (isDe ? 'Zur Gutskarte' : 'Back to estate map') : t.backToRealm;
+  const backLabel = inRoom ? (isDe ? 'Zur Gutskarte' : 'Back to estate map')
+    : selectedRoom ? t.close : t.backToRealm;
   const header = (
     <header className="page-top-bar estate-header">
-      <button type="button" className="ui-icon-control ui-touch" aria-label={backLabel} onClick={() => {
+      <button type="button" className="ui-icon-control ui-touch" aria-label={backLabel} disabled={Boolean(enteringRoom)} onClick={() => {
         if (!inRoom) {
-          onBackToRealm();
+          if (selectedRoom) closePreview();
+          else onBackToRealm();
           return;
         }
         setPreviewFurnitureId(null);
@@ -431,16 +462,40 @@ export function HomeSection({
   );
 
   if (!inRoom) return (
-    <section className="estate-overview">
+    <section className="estate-overview" data-preview={Boolean(selectedPlace)} onKeyDown={(event) => {
+      if (event.key === 'Escape' && selectedPlace && !enteringRoom) {
+        event.preventDefault();
+        closePreview();
+      }
+    }}>
       {header}
       <div className="estate-map" data-entering={Boolean(destination)} style={{
         transformOrigin: destination ? `${destination.x}% ${destination.y}%` : undefined,
       }}>
-        <img src={estateArt} alt="" draggable={false} />
+        <img className="estate-map-image" src={estateArt} alt="" draggable={false} />
+        <div className="estate-forest" aria-hidden="true">
+          <img src={estateTrees} alt="" />
+          <img src={estateTrees} alt="" />
+          <img src={estateTrees} alt="" />
+          <img src={estateTrees} alt="" />
+        </div>
+        {selectedPlace && (
+          <svg className="estate-selection" viewBox="0 0 390 585" preserveAspectRatio="none" aria-hidden="true">
+            <path d={selectedPlace.outline} />
+          </svg>
+        )}
         {ESTATE_PLACES.map((place) => (
           <button key={place.id} type="button" className="estate-place"
             style={{ left: `${place.x}%`, top: `${place.y}%` }}
-            disabled={Boolean(enteringRoom)} onClick={() => setEnteringRoom(place.id)}>
+            aria-expanded={selectedRoom === place.id}
+            aria-controls={selectedRoom === place.id ? 'estate-place-preview' : undefined}
+            disabled={Boolean(enteringRoom)} onClick={(event) => {
+              if (selectedRoom === place.id) closePreview();
+              else {
+                placeTrigger.current = event.currentTarget;
+                setSelectedRoom(place.id);
+              }
+            }}>
             <span>
               <HomeRoomIcon id={place.id} className="estate-place-icon" />
               {isDe ? place.de : place.en}
@@ -448,6 +503,34 @@ export function HomeSection({
           </button>
         ))}
       </div>
+      {selectedPlace && previewRoom && (
+        <section className="estate-preview" id="estate-place-preview" aria-labelledby="estate-preview-title"
+          data-entering={Boolean(enteringRoom)}>
+          <div className="estate-preview-info">
+            <svg className="estate-preview-art" viewBox={selectedPlace.crop} aria-hidden="true">
+              <image href={estateArt} width="390" height="585" />
+            </svg>
+            <div className="min-w-0">
+              <h2 id="estate-preview-title" ref={previewHeading} tabIndex={-1}>{isDe ? selectedPlace.de : selectedPlace.en}</h2>
+              <span className="estate-preview-level">Lv. {previewLevel} / {previewRoom.maxLevel}</span>
+              <p>{isDe ? selectedPlace.benefitDe : previewRoom.desc}</p>
+            </div>
+            <button type="button" className="ui-icon-control ui-touch estate-preview-close"
+              aria-label={t.close} onClick={closePreview} disabled={Boolean(enteringRoom)}><X size={17} /></button>
+          </div>
+          <div className="estate-preview-actions">
+            <button type="button" className="estate-preview-enter" disabled={Boolean(enteringRoom)}
+              onClick={() => setEnteringRoom(selectedPlace.id)}>{isDe ? 'Betreten' : 'Enter'}</button>
+            <button type="button" disabled={Boolean(enteringRoom) || previewLevel >= previewRoom.maxLevel || save.gold < previewCost}
+              onClick={() => onUpgradeRoom(previewRoom.id)}>
+              {previewLevel >= previewRoom.maxLevel ? (isDe ? 'Max. Stufe' : 'Max level') : <>
+                <span>{isDe ? 'Aufwerten' : 'Upgrade'}</span>
+                <RewardValue kind="gold" value={previewCost} iconClassName="h-3.5 w-3.5" />
+              </>}
+            </button>
+          </div>
+        </section>
+      )}
     </section>
   );
 

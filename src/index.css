@@ -2361,7 +2361,7 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   margin-inline: auto;
   isolation: isolate;
 }
-.estate-map > img {
+.estate-map-image {
   display: block;
   width: 100%;
   height: 100%;
@@ -2387,11 +2387,11 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
     min-height: 25rem;
     flex: 1;
   }
-  .estate-map > img { position: absolute; inset: 0; }
+  .estate-map-image { position: absolute; inset: 0; }
 }
 @media (max-width: 639px) {
-  .estate-overview { overflow-clip-margin: .75rem; }
-  .estate-map { width: auto; margin-inline: -.75rem; }
+  .estate-overview { overflow-clip-margin: 1rem; }
+  .estate-map { width: auto; margin-inline: -1rem; }
 }
 .estate-place {
   position: absolute;
@@ -2458,3 +2458,114 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
 .estate-room-progress::-webkit-progress-bar { background: #302b39; border-radius: 999px; }
 .estate-room-progress::-webkit-progress-value { background: var(--arcana-lavender); border-radius: 999px; }
 .estate-room-progress::-moz-progress-bar { background: var(--arcana-lavender); border-radius: 999px; }
+
+.estate-forest, .estate-selection {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.estate-forest {
+  overflow: clip;
+  mask-image: linear-gradient(180deg, transparent, #000 9%, #000 87%, transparent);
+}
+.estate-forest img {
+  position: absolute;
+  width: clamp(2.4rem, 19%, 6.5rem);
+  image-rendering: pixelated;
+  filter: brightness(.84) saturate(.82);
+}
+.estate-forest img:nth-child(1) { left: -8%; top: 17%; }
+.estate-forest img:nth-child(2) { right: -9%; top: 22%; transform: scaleX(-1); }
+.estate-forest img:nth-child(3) { left: -10%; top: 73%; }
+.estate-forest img:nth-child(4) { right: -4%; top: 81%; transform: scaleX(-1); }
+.estate-selection path {
+  fill: #ffd26916;
+  stroke: #ffe294;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 3px #ffd36b99);
+}
+.estate-place[aria-expanded=true] > span {
+  border-color: #ffe294;
+  color: #fff1c1;
+  box-shadow: 0 0 0 1px #ffe294, 0 0 10px #ffc76f66;
+}
+.estate-place::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 calc(100% - 1.4rem);
+  height: clamp(1.75rem, 6dvh, 3rem);
+}
+.estate-overview[data-preview=true] .estate-map {
+  height: max(23rem, calc(100dvh - 23rem));
+}
+.estate-preview {
+  width: min(100%, 38rem);
+  margin: 0 auto .5rem;
+  padding: .8rem;
+  border: 1px solid #6c577e;
+  border-radius: .9rem;
+  background: #1b1725;
+  box-shadow: 0 -8px 26px #0e0b15a8;
+  flex: none;
+}
+.estate-preview[data-entering=true] { visibility: hidden; }
+.estate-preview-info {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.75rem minmax(0, 1fr);
+  align-items: center;
+  gap: .75rem;
+  padding-right: 1.85rem;
+}
+.estate-preview-art {
+  width: 100%;
+  height: 3.75rem;
+  border-radius: .45rem;
+  background: #100e17;
+  image-rendering: pixelated;
+}
+.estate-preview h2 {
+  font: 700 1.2rem/1.1 'Averia Serif Libre', Georgia, serif;
+  outline: none;
+}
+.estate-preview-info p, .estate-preview-level {
+  color: #c3b4d0;
+  font-size: .73rem;
+}
+.estate-preview-close { position: absolute; top: -.5rem; right: -.5rem; }
+.estate-preview-actions {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: .5rem;
+  margin-top: .75rem;
+}
+.estate-preview-actions button {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  border-radius: .6rem;
+  border: 1px solid #6c577e;
+  color: #eee5f7;
+  font-size: .8rem;
+  font-weight: 600;
+}
+.estate-preview-actions .estate-preview-enter {
+  background: #a58bc8;
+  color: #15111d;
+}
+.estate-preview-actions button:disabled { opacity: .48; }
+@media (max-width: 1023px) {
+  .estate-overview[data-preview=true] .estate-map { height: auto; min-height: 18rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .estate-preview { animation: estate-sheet-in 180ms ease-out both; }
+}
+@keyframes estate-sheet-in {
+  from { transform: translateY(.75rem); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
