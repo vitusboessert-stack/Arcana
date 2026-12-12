@@ -413,7 +413,17 @@ export default function App() {
     const fitAppViewport = () => {
       if (viewport && viewport.scale !== 1) return;
       const height = viewport?.height ?? window.innerHeight;
-      if (height > 0) shell.style.setProperty('--iphone-app-height', `${height}px`);
+      if (height <= 0) return;
+
+      const shortSide = Math.min(window.screen.width, window.screen.height);
+      const longSide = Math.max(window.screen.width, window.screen.height);
+      const portrait = Math.abs(window.innerWidth - shortSide) <= Math.abs(window.innerWidth - longSide);
+      const displayHeight = portrait ? longSide : shortSide;
+      const reservedOutsideApp = Math.max(0, displayHeight - height);
+
+      shell.style.setProperty('--iphone-app-height', `${height}px`);
+      // Count only the part of the home-indicator inset inside the app.
+      shell.style.setProperty('--iphone-bottom-reserved', `${reservedOutsideApp}px`);
     };
 
     shell.setAttribute('data-iphone-standalone', '');
@@ -1602,7 +1612,7 @@ export default function App() {
       </div>
       </div>
 
-      <nav className="pixel-dock z-30 border-t border-white/[0.1] bg-[#151419] px-3 pt-1.5 pb-[calc(env(safe-area-inset-bottom)+0.375rem)] shadow-[0_-8px_24px_#0d0d0f66] lg:hidden">
+      <nav className="pixel-dock z-30 border-t border-white/[0.1] bg-[#151419] px-3 pt-1.5 shadow-[0_-8px_24px_#0d0d0f66] lg:hidden">
         <div className="mx-auto grid max-w-md grid-cols-5 items-center gap-1">
           {navItems.map((item) => {
             const active = tab === item.id;
