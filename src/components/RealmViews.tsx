@@ -3399,6 +3399,14 @@ function SettingsSection({
         </button>
       </div>
 
+      <div className="flex items-center justify-between gap-4 p-5">
+        <p className="text-xs text-[#8e8e93]">Build {import.meta.env.VITE_ARCANA_BUILD}</p>
+        <button type="button" onClick={() => window.location.reload()}
+          className="ui-touch rounded-full bg-[#202024] px-4 text-xs font-semibold text-[#f5f5f7] hover:bg-[#2a2a30]">
+          {lang === 'de' ? 'App neu laden' : 'Reload app'}
+        </button>
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-4 p-5">
         <div>
           <p className="text-sm font-semibold text-[#ff453a]">{t.resetProgress}</p>

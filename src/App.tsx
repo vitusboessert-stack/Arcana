@@ -374,15 +374,23 @@ export default function App() {
   };
 
   const hasSave = Boolean(save);
-  const showingEntry = screen === 'start' || screen === 'splash';
   useEffect(() => {
-    if (!showingEntry) return;
     const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     if (!themeColor) return;
+    const mobile = window.matchMedia('(max-width: 1023px)');
     const previousColor = themeColor.content;
-    themeColor.content = '#000000';
-    return () => { themeColor.content = previousColor; };
-  }, [showingEntry]);
+    const updateColor = () => {
+      if (screen === 'start' || screen === 'splash') themeColor.content = '#000000';
+      else if (screen === 'game' && mobile.matches) themeColor.content = '#101015';
+      else themeColor.content = previousColor;
+    };
+    updateColor();
+    mobile.addEventListener('change', updateColor);
+    return () => {
+      mobile.removeEventListener('change', updateColor);
+      themeColor.content = previousColor;
+    };
+  }, [screen]);
 
   useEffect(() => {
     if (screen !== 'splash') return;
@@ -403,22 +411,22 @@ export default function App() {
 
     const fitStandaloneScreen = () => {
       const { width, height } = window.screen;
-      const isPortrait = window.matchMedia('(orientation: portrait)').matches;
-      const screenWidth = isPortrait ? Math.min(width, height) : Math.max(width, height);
-      const screenHeight = isPortrait ? Math.max(width, height) : Math.min(width, height);
-      // Avoid applying full-screen dimensions to a zoomed or differently sized window.
-      if (Math.abs(document.documentElement.clientWidth - screenWidth) > 2) {
-        shell.style.removeProperty('--iphone-app-height');
-        shell.removeAttribute('data-iphone-standalone');
-        return;
-      }
+      const shortSide = Math.min(width, height);
+      const longSide = Math.max(width, height);
+      const viewportWidth = window.innerWidth;
+      const isPortrait = Math.abs(viewportWidth - shortSide) <= Math.abs(viewportWidth - longSide);
+      const screenHeight = isPortrait ? longSide : shortSide;
       shell.style.setProperty('--iphone-app-height', `${screenHeight}px`);
       shell.setAttribute('data-iphone-standalone', '');
     };
 
     fitStandaloneScreen();
     window.addEventListener('resize', fitStandaloneScreen);
-    return () => window.removeEventListener('resize', fitStandaloneScreen);
+    window.addEventListener('pageshow', fitStandaloneScreen);
+    return () => {
+      window.removeEventListener('resize', fitStandaloneScreen);
+      window.removeEventListener('pageshow', fitStandaloneScreen);
+    };
   }, [screen]);
 
   const lang = save?.language || 'en';

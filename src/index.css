@@ -26,6 +26,7 @@
     --text-muted: #636369;
     --accent-primary: #a78bfa;
     --accent-gold: #eab949;
+    --dock-surface: #101015;
     --accent-success: #30d158;
     --accent-danger: #ff453a;
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
@@ -1493,6 +1494,11 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
 .quest-board-header::-webkit-details-marker { display: none; }
 @media (prefers-reduced-motion: reduce) { .quest-card-chevron { transition: none; } }
 @media (max-width: 1023px) {
+  html:has(.game-shell),
+  body:has(.game-shell),
+  .game-shell {
+    background: var(--dock-surface);
+  }
   .game-shell {
     display: flex;
     flex-direction: column;
@@ -1500,13 +1506,14 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
     height: 100dvh;
   }
   .game-shell[data-iphone-standalone] {
-    height: var(--iphone-app-height);
+    height: max(100dvh, var(--iphone-app-height));
   }
   html:has(.game-shell[data-iphone-standalone]),
   body:has(.game-shell[data-iphone-standalone]) {
     overflow: hidden;
   }
   .game-scroll {
+    background: var(--bg-canvas);
     flex: 1;
     min-height: 0;
     overflow: auto;
@@ -1518,7 +1525,7 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
     flex: none;
   }
 }
-.pixel-dock { background:#101015; }
+.pixel-dock { background:var(--dock-surface); }
 .pixel-dock button { touch-action: manipulation; }
 .pixel-dock button[aria-current=page] { background:#222129; }
 

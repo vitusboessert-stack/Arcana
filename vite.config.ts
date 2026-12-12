@@ -17,6 +17,9 @@ export default defineConfig(() => {
 
   return {
     base,
+    define: {
+      'import.meta.env.VITE_ARCANA_BUILD': JSON.stringify(process.env.GITHUB_SHA?.slice(0, 7) ?? 'local'),
+    },
 
     plugins: [
       react(),
