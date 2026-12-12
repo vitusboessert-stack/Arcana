@@ -143,6 +143,7 @@ interface RealmViewsProps {
   onSaveMemory: (id: WorldMapId, note: string) => void;
   onExploreRegion: (regionId: string, mode?: 'scout' | 'trial') => RegionEncounterResult | undefined;
   onRenameHome: (name: string) => void;
+  onUpgradeCottage: (id: string) => void;
   onEvaluateWeeklyBoss: () => void;
   onSaveWeeklyReview: (goals: string[]) => void;
   onBuyItem: (id: string) => void;
@@ -386,6 +387,7 @@ export function RealmViews(props: RealmViewsProps) {
           save={save}
           onBackToRealm={onBack}
           onRenameHome={props.onRenameHome}
+          onUpgradeCottage={props.onUpgradeCottage}
           onChangeAtmosphere={props.onChangeAtmosphere}
         />
       )}

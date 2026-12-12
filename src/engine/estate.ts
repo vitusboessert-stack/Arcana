@@ -3,6 +3,11 @@ import { HOME_FURNITURE, HOME_TROPHIES, type EstatePlaceId, type EstateState, ty
 export const ESTATE_IDS = ['living', 'library', 'garden', 'training', 'basement'] as const;
 
 const furnishings = [
+  ['cottage-oak-bookcase', 'Oak bookcase', 'Eichenregal', 'living', 'shelf', 75, 0],
+  ['cottage-brass-lantern', 'Brass floor lantern', 'Messinglaterne', 'living', 'lantern', 35, 0],
+  ['cottage-hearth-armchair', 'Embroidered armchair', 'Bestickter Sessel', 'living', 'chair', 60, 0],
+  ['cottage-memory-trophy', 'Mantel trophy', 'Kamintrophäe', 'living', 'trophy', 90, 0],
+  ['cottage-antique-globe', 'Antique armillary', 'Antike Armillarsphäre', 'living', 'orb', 110, 0],
   ['estate-dining', 'Candlelit dining table', 'Esstisch mit Kerze', 'living', 'desk', 45, 0],
   ['estate-cottage-rug', 'Hearth rug', 'Kaminteppich', 'living', 'rug', 35, 0],
   ['estate-cottage-trunk', 'Bedside trunk', 'Betttruhe', 'living', 'chest', 40, 0],
@@ -57,6 +62,16 @@ const furnishings = [
 export type EstateSprite = typeof furnishings[number][4] | 'book' | 'trophy';
 type Furniture = { id: string; en: string; de: string; place: EstatePlaceId; sprite: EstateSprite; cost: number; mastery: number };
 export const ESTATE_FURNITURE: Furniture[] = furnishings.map(([id, en, de, place, sprite, cost, mastery]) => ({ id, en, de, place, sprite, cost, mastery }));
+
+export const COTTAGE_UPGRADES = ESTATE_FURNITURE.filter(({ id }) => id.startsWith('cottage-'));
+
+export function purchaseCottageUpgrade(save: HeroSave, id: string) {
+  const upgrade = COTTAGE_UPGRADES.find((item) => item.id === id);
+  if (!upgrade || save.home.furniture.includes(id) || save.gold < upgrade.cost) return false;
+  save.gold -= upgrade.cost;
+  save.home.furniture.push(id);
+  return true;
+}
 
 const STARTER_FURNITURE: Record<EstatePlaceId, string[]> = {
   living: ['estate-fireplace', 'estate-bed', 'estate-cottage-flowers', 'estate-cottage-trunk', 'estate-dining', 'estate-cottage-rug', 'estate-seat'],
@@ -123,7 +138,9 @@ export function estateSceneLayout(save: HeroSave, place: EstatePlaceId) {
     if (layout.some((item) => item.id === id)) continue;
     const edgeTiles = Array.from({ length: rows - 2 }, (_, index) => index + 1)
       .flatMap((y) => [{ x: 1, y }, { x: columns - 2, y }]);
-    const tile = edgeTiles.find(({ x, y }) => layout.every((item) => item.x !== x || item.y !== y));
+    const available = ({ x, y }: { x: number; y: number }) => layout.every((item) => item.x !== x || item.y !== y);
+    const tile = edgeTiles.find(available) ?? Array.from({ length: columns * rows }, (_, index) =>
+      ({ x: index % columns, y: Math.floor(index / columns) })).find(available);
     if (tile) layout.push({ id, ...tile, rotation: 0 });
   }
   return layout;

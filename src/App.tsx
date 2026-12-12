@@ -1,3 +1,4 @@
+import { purchaseCottageUpgrade } from './engine/estate';
 import { FilledIcon } from './components/FilledIcon';
 import { syncCompanions } from './engine/companions';
 import { CompletionSheet, type CompletedTask } from './components/CompletionSheet';
@@ -1247,6 +1248,7 @@ export default function App() {
                 if (res?.msg) notify(res.msg);
                 return res?.encounter;
               }}
+              onUpgradeCottage={(id) => mutate((draft) => purchaseCottageUpgrade(draft, id))}
               onRenameHome={(name) => {
                 mutate((d) => renameHome(d, name));
                 notify('Home renamed');

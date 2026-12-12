@@ -11,11 +11,10 @@ import libraryRoom from '../assets/scenes/estate-room-library.webp';
 import greenhouseRoom from '../assets/scenes/estate-room-greenhouse.webp';
 import trainingRoom from '../assets/scenes/estate-room-training.webp';
 import sanctuaryRoom from '../assets/scenes/estate-room-sanctuary.webp';
-import cottageFurniture from '../assets/scenes/estate-cottage-furniture.webp';
 import furnitureAtlas from '../assets/scenes/estate-furniture.webp';
 
 const ROOMS = {
-  living: { targets: ['fire'], art: cottageRoom, floor: [15, 42, 70, 34], light: '#e2a264', activity: ['Rest by the hearth', 'Am Kamin ausruhen'] },
+  living: { targets: ['fire'], art: cottageRoom, floor: [12, 35, 78, 51], light: '#e2a264', activity: ['Rest by the hearth', 'Am Kamin ausruhen'] },
   library: { targets: ['desk', 'chair'], art: libraryRoom, floor: [12, 36, 76, 51], light: '#c4a6f1', activity: ['Read a book', 'Ein Buch lesen'] },
   garden: { targets: ['vegetables', 'plant'], art: greenhouseRoom, floor: [11, 33, 78, 53], light: '#a1d1bc', activity: ['Water the plants', 'Pflanzen gießen'] },
   training: { targets: ['dummy', 'target'], art: trainingRoom, floor: [10, 28, 80, 46], light: '#d8a46e', activity: ['Practice at the target', 'Am Ziel trainieren'] },
@@ -25,10 +24,6 @@ const ROOMS = {
 const FURNITURE_FRAMES: Partial<Record<EstateSprite, number>> = {
   bed: 0, fire: 1, desk: 2, rug: 3, shelf: 4, chair: 5, orb: 6, chest: 7,
   plant: 8, vegetables: 9, fountain: 10, dummy: 12, target: 13, rack: 14, crystal: 15,
-};
-
-const COTTAGE_FRAMES: Partial<Record<EstateSprite, number>> = {
-  bed: 0, fire: 1, desk: 2, rug: 3, chest: 4, chair: 5, plant: 6, painting: 7,
 };
 
 const FURNITURE_ART: Partial<Record<EstateSprite, ReactNode>> = {
@@ -48,18 +43,10 @@ const TRAINING_ATTACKS: Record<ClassName, { kind: string; color: string; shape: 
   Rogue: { kind: 'dash', color: '#79e9c0', shape: 'M-8 1h5v-3h4v-3h7v3H3v3h-4v3h-7zm4 5h5V4h5v2H3v2h-7z', reach: 1 },
 };
 
-function FurnitureSprite({ kind, id, growth = 0, cottage }: {
-  kind: EstateSprite; id: string; growth?: number; cottage: boolean;
-}) {
-  const cottageFrame = cottage ? COTTAGE_FRAMES[kind] : undefined;
-  if (cottageFrame !== undefined) return <svg viewBox="0 0 32 32" shapeRendering="crispEdges" aria-hidden="true">
-    <svg width="32" height="32" overflow="hidden">
-      <image href={cottageFurniture} width="128" height="64"
-        x={-(cottageFrame % 4) * 32} y={-Math.floor(cottageFrame / 4) * 32} />
-    </svg>
-  </svg>;
+function FurnitureSprite({ kind, id, growth = 0 }: { kind: EstateSprite; id: string; growth?: number }) {
   const variant = id === 'estate-fireplace' || id === 'oak-hearth' || id === 'estate-candle' || id === 'estate-yard-brazier'
     ? <><path fill="#241925" d="M7 16h18v7h-3v4h-3v3h-6v-3h-3v-4H7z"/><path fill="#827176" d="M8 16h16v4H8zm4 6h8v3h-8zm2 4h4v2h-4z"/><path fill="#bd5534" d="M11 16V9h3V4h3v6h3v6z"/><path fill="#ffc365" d="M13 16v-4h2V8h2v5h2v3z"/><path fill="#fff0a5" d="M15 13h2v3h-2z"/></>
+    : id === 'cottage-hearth-armchair' ? <><path fill="#241923" d="M7 5h18v10h4v11h-3v4h-4v-3H10v3H6v-4H3V15h4z"/><path fill="#805471" d="M8 6h16v13H8zm-3 11h4v7H5zm18 0h4v7h-4z"/><path fill="#b37c89" d="M10 19h12v5H10zm3-10h6v2h-6zm2 2h2v5h-2z"/><path fill="#af7952" d="M6 24h20v2H6zm1 3h2v2H7zm16 0h2v2h-2z"/></>
     : id === 'estate-bench' ? <><path fill="#231722" d="M2 14h28v10h-3v5h-5v-6H10v6H5v-5H2z"/><path fill="#a8673b" d="M3 15h26v5H3zm3 8h3v5H6zm17 0h3v5h-3z"/><path fill="#d29451" d="M4 15h24v2H4zm2 3h7v1H6zm13 0h7v1h-7z"/><path fill="#633d30" d="M3 20h26v3H3z"/></>
     : id === 'estate-shelf-tall' ? <><path fill="#241923" d="M7 2h18v27H7z"/><path fill="#956042" d="M8 3h16v3H8zm1 3h2v21H9zm12 0h2v21h-2zM8 12h16v2H8zm0 8h16v2H8zm0 6h16v2H8z"/><path fill="#ad5650" d="M12 7h3v5h-3zm5 8h3v5h-3zm-4 8h5v3h-5z"/><path fill="#69866c" d="M16 8h4v4h-4zm-4 8h4v4h-4z"/></>
     : id === 'estate-globe' ? <><path fill="#281d30" d="M11 3h10v3h4v4h2v10h-4v4h-5v3h6v3H8v-3h6v-3h-4v-3H6V10h2V6h3z"/><path fill="#a96c3d" d="M9 10h2v11h3v2h7v-2h3V10h2v10h-3v4h-5v4h5v1H9v-1h6v-4h-5v-3H8V10z"/><path fill="#426d79" d="M12 5h8v2h3v12h-3v2h-8v-2h-2V8h2z"/><path fill="#95a36c" d="M12 7h7v3h-3v5h-3v-4h-2V8h1zm6 7h4v4h-3v2h-2v-4h1z"/></>
@@ -152,7 +139,7 @@ export function EstateRoom({ save, place }: RoomProps) {
             data-hit={striking && id === activeId} aria-label={de ? item.de : item.en} aria-pressed={activity === id}
             onClick={() => setActivity(activity === id ? null : id)}>
             <span style={{ transform: `rotate(${rotation}deg)` }}>
-              <FurnitureSprite id={item.id} kind={item.sprite} cottage={place === 'living'} growth={place === 'garden' ? progress.unlocked.length * 4 : 0} />
+              <FurnitureSprite id={item.id} kind={item.sprite} growth={place === 'garden' ? progress.unlocked.length * 4 : 0} />
             </span>
           </button>;
         })}

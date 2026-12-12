@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { ChevronLeft, X } from 'lucide-react';
 import { type AtmosphereOverride, type EstatePlaceId, type HeroSave } from '../types/arcana';
 import { ATMOSPHERE_PRESETS, useAtmosphere } from '../engine/atmosphere';
-import { estateProgress } from '../engine/estate';
+import { COTTAGE_UPGRADES, estateProgress } from '../engine/estate';
 import { getT } from '../i18n/translations';
 import { EstateAmbience } from './EstateAmbience';
 import { EstateRoom } from './EstateRoom';
@@ -26,11 +26,13 @@ const ESTATE_PLACES = [
 export function HomeSection({
   save,
   onRenameHome,
+  onUpgradeCottage,
   onChangeAtmosphere,
   onBackToRealm,
 }: {
   save: HeroSave;
   onRenameHome: (name: string) => void;
+  onUpgradeCottage: (id: string) => void;
   onChangeAtmosphere?: (mode: AtmosphereOverride) => void;
   onBackToRealm: () => void;
 }) {
@@ -197,11 +199,26 @@ export function HomeSection({
   );
 
   return (
-    <div className={focusedRoom === 'living' ? "estate-interior estate-interior-cottage" : "estate-interior space-y-4"}>
+    <div className="estate-interior space-y-4">
       {header}
       <div className="estate-room-panel">
         <EstateRoom save={save} place={focusedRoom} />
       </div>
+      {focusedRoom === 'living' && <section className="estate-room-inventory cottage-upgrade-options">
+        <h2>{isDe ? 'Landhaus-Upgrades' : 'Cottage upgrades'}</h2>
+        <p>{save.gold} Gold</p>
+        <ul>
+          {COTTAGE_UPGRADES.map(({ id, en, de, cost }) => {
+            const installed = save.home.furniture.includes(id);
+            return <li key={id}>
+              <span>{isDe ? de : en}</span>
+              <button type="button" disabled={installed || save.gold < cost} onClick={() => onUpgradeCottage(id)}>
+                {installed ? (isDe ? 'Eingerichtet' : 'Installed') : `${cost} Gold`}
+              </button>
+            </li>;
+          })}
+        </ul>
+      </section>}
       <details className="estate-room-inventory">
         <summary>{isDe ? 'Ortsoptionen' : 'Place settings'}</summary>
         {focusedRoom === 'living' && <form className="estate-room-book-form" onSubmit={(event) => {

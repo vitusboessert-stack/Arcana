@@ -2962,19 +2962,10 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
 }
 .camp-pet-seat { bottom: 13.5%; left: 52.5%; width: 14%; height: 21%; }
 
-.estate-interior-cottage {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  row-gap: 1rem;
+.cottage-upgrade-options ul { display: grid; gap: .35rem; margin-top: .55rem; }
+.cottage-upgrade-options li { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.cottage-upgrade-options button {
+  min-height: 44px; padding: .35rem .7rem; border: 1px solid #6b557b; border-radius: .45rem;
+  background: #2b2034; color: #ead9f6; white-space: nowrap;
 }
-.estate-interior-cottage > .estate-header,
-.estate-interior-cottage > .estate-room-panel { grid-area: 1 / 1; }
-.estate-interior-cottage > .estate-header {
-  align-self: start;
-  --top-bar-surface: linear-gradient(#101518, #101518d9 66%, transparent);
-}
-.estate-interior-cottage > .estate-header::before { bottom: -.85rem; }
-.estate-interior-cottage .estate-room-stage { width: 100%; }
-@media (max-width: 639px) {
-  .estate-interior-cottage .estate-room-stage { width: calc(100% + 2rem); margin-inline: -1rem; }
-}
+.cottage-upgrade-options button:disabled { opacity: .6; }
