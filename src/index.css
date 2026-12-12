@@ -1506,7 +1506,7 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
     height: 100dvh;
   }
   .game-shell[data-iphone-standalone] {
-    height: max(100dvh, var(--iphone-app-height));
+    height: var(--iphone-app-height, 100dvh);
   }
   html:has(.game-shell[data-iphone-standalone]),
   body:has(.game-shell[data-iphone-standalone]) {

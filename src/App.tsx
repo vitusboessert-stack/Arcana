@@ -409,23 +409,22 @@ export default function App() {
       || window.matchMedia('(display-mode: standalone)').matches;
     if (!shell || !standalone || !/iPhone/.test(navigator.userAgent)) return;
 
-    const fitStandaloneScreen = () => {
-      const { width, height } = window.screen;
-      const shortSide = Math.min(width, height);
-      const longSide = Math.max(width, height);
-      const viewportWidth = window.innerWidth;
-      const isPortrait = Math.abs(viewportWidth - shortSide) <= Math.abs(viewportWidth - longSide);
-      const screenHeight = isPortrait ? longSide : shortSide;
-      shell.style.setProperty('--iphone-app-height', `${screenHeight}px`);
-      shell.setAttribute('data-iphone-standalone', '');
+    const viewport = window.visualViewport;
+    const fitAppViewport = () => {
+      if (viewport && viewport.scale !== 1) return;
+      const height = viewport?.height ?? window.innerHeight;
+      if (height > 0) shell.style.setProperty('--iphone-app-height', `${height}px`);
     };
 
-    fitStandaloneScreen();
-    window.addEventListener('resize', fitStandaloneScreen);
-    window.addEventListener('pageshow', fitStandaloneScreen);
+    shell.setAttribute('data-iphone-standalone', '');
+    fitAppViewport();
+    viewport?.addEventListener('resize', fitAppViewport);
+    window.addEventListener('resize', fitAppViewport);
+    window.addEventListener('pageshow', fitAppViewport);
     return () => {
-      window.removeEventListener('resize', fitStandaloneScreen);
-      window.removeEventListener('pageshow', fitStandaloneScreen);
+      viewport?.removeEventListener('resize', fitAppViewport);
+      window.removeEventListener('resize', fitAppViewport);
+      window.removeEventListener('pageshow', fitAppViewport);
     };
   }, [screen]);
 
