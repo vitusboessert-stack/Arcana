@@ -776,13 +776,6 @@ export function CampForeground({ src }: { src: string }) {
         <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="144">
           {/* Keep the camp floor, tent and lanterns from the original scenery. */}
           <path d="M0 98h30l6 7h72l4-9h30l8 1 26-4 20 2 24 1h20v48H0Z" fill="white" />
-          <path d="M9 29h9v-7h16v-2h14v-1h16v3h6v4h-8v2H46v2H32v2H9Z" fill="white" />
-          <rect x="38" y="24" width="8" height="15" fill="white" />
-          <rect x="54" y="18" width="8" height="14" fill="white" />
-          <rect x="56" y="59" width="3" height="6" fill="white" />
-          <rect x="76" y="59" width="3" height="6" fill="white" />
-          <rect x="58" y="63" width="20" height="2" fill="white" />
-          <polygon points="55,62 80,62 109,108 30,108" fill="white" />
           {/* The continuous pixel tree supplies the trunk and roots here. */}
           <path d="M14 98h16v20H14Z" fill="black" />
         </mask>
@@ -847,44 +840,47 @@ export function CampEffects({
         <path d="M204 129h4v2h-4zm14 3h6v2h-6z" fill="#3a4c3b" opacity=".75" />
       </g>
 
-      {/* Winter snow caps on tent roof & ridge */}
-      {isWinter && (
-        <g shapeRendering="crispEdges">
-          <rect x="56" y="57" width="3" height="2" fill="#e6f2ff" />
-          <rect x="76" y="57" width="4" height="2" fill="#eef6ff" />
-          <path d="M52 64h26v2h-27z" fill="#f0f7ff" />
-          <path d="M53 66h25v2h-26z" fill="#c7def5" />
-          <path
-            d="M52 66h6l-1 4h-2l-2 5h-2l-2 5h-2l-2 5h-2l-2 5h-2l-2 5h-3v-3l2-4h2l2-5h2l2-5h2l2-5h2l2-5h2z"
-            fill="#dbeafa"
-          />
-          <path
-            d="M52 66h3l-2 4h-2l-2 5h-2l-2 5h-2l-2 5h-2l-2 5h-2v-3l2-4h2l2-5h2l2-5h2l2-5z"
-            fill="#f5faff"
-          />
-          <path d="M77 62h3v3h2v4h2v4h2v4h2v3h-3v-3h-2v-4h-2v-4h-2v-4h-2z" fill="#eef6ff" />
-          <rect x="78" y="65" width="2" height="3" fill="#b4d0ee" />
-          <rect x="82" y="72" width="2" height="3" fill="#b4d0ee" />
-          <rect x="29" y="108" width="12" height="2" fill="#cfe2f7" opacity=".82" />
-          <rect x="101" y="109" width="8" height="2" fill="#cfe2f7" opacity=".75" />
-        </g>
-      )}
+      <g shapeRendering="crispEdges">
+        {/* Canvas seams and ridgeline drawn on the same pixel grid as the trunk. */}
+        <path d="M29 108h2v-5h3v-4h3v-5h3v-5h3v-5h3v-5h3v-5h3v-5h3v-7h25v4h3v5h3v4h3v5h3v5h3v5h3v5h3v5h3v4h4v5H29z" fill="#281e2a" />
+        <path d="M34 106h5v-6h3v-5h3v-5h3v-5h3v-5h3v-5h3v-6h19v4h-3v5h-3v5h-3v5h-3v5h-3v5h-3v8z" fill="#75536a" />
+        <path d="M40 104h17v-6h3v-5h3v-5h3v-5h3v-5h3v-5h3v-4h-3v3h-3v5h-3v5h-3v5h-3v5h-3v5h-3v4H40z" fill="#a16b68" />
+        <path d="M62 105h38v-4h-3v-5h-3v-5h-3v-5h-3v-5h-3v-5h-3v-5h-3v5h-3v6h-3v5h-3v5h-3v6h-3z" fill="#c58665" />
+        <path d="M68 105h24v-4h-3v-6h-3v-5h-3v-5h-3v-5h-2v5h-2v6h-3v6h-3z" fill="#332736" />
+        <path d="M73 105h14v-5h-3v-6h-3v-5h-3v7h-3v5h-2z" fill="#4a343e" />
+        <path d="M55 60h3v3h20v-3h3v7H55zm-4 18h2v2h-2zm-6 10h2v2h-2zm-6 11h2v2h-2zm51-11h2v2h-2zm6 10h2v2h-2z" fill="#e5aa79" />
+        <path d="M33 105h4v3h-7v-2h3zm69 0h4v3h-7v-2h3z" fill="#9b6954" />
+        {isWinter && <>
+          <path d="M54 61h5v2h5v-1h7v1h5v-2h5v3h2v4h2v4h2v3h-3v-2h-2v-4h-2v-2H61v1h-4v3h-2v4h-3v4h-2v4h-3v5h-3v3h-2v-4h2v-5h3v-4h2v-5h3v-5h2z" fill="#b9d1e6" />
+          <path d="M55 61h5v2h5v-1h6v1h5v-2h5v3h-2v1H58v2h-3v4h-2v4h-2v4h-2v4h-2v4h-2v-5h2v-4h2v-5h3v-5h2v-4h1z" fill="#f3f8ff" />
+          <path d="M31 108h7v-1h4v2h-2v1h-9zm70 0h5v-1h4v3h-9zM83 69h2v2h-2zm-28 1h2v2h-2z" fill="#deebfa" />
+        </>}
+        {[[42, 31], [58, 25]].map(([x, y]) => (
+          <g key={x} transform={`translate(${x} ${y})`}>
+            <path d="M-1-10h2v6h-2zm-3 5h8v2h2v9H4v2h-8V6h-2v-9h2z" fill="#312331" />
+            <path d="M0-10h1v5H0zm-4 6h8v2h-8zm-1 2h2v8h-2zm8 0h2v8H3zm-7 8h8v1h-8z" fill="#9c664b" />
+            <path d="M-3-2h6v8h-6z" fill="#db853c" />
+            <path d="M-2-1h4v6h-4z" fill="#ffc671" />
+            <path d="M0 0h1v4H0z" fill="#fff1ab" />
+          </g>
+        ))}
+      </g>
 
       {/* Hero's class / equipped weapon leaning against the background tree when in camp */}
       {!isOnExpedition && (
         <LeaningTreeWeapon className={className} equippedWeapon={equippedWeapon} />
       )}
 
-      {/* Treasure chest positioned cleanly right of campfire & pet */}
-      <g shapeRendering="crispEdges" transform="translate(3 0)">
-        <path d="M177 106h5v-6h5v-2h22v2h5v9h-5v3h-27v-2h-5z" fill="#251922" />
-        <path d="M180 104h3v-4h5v-2h20v2h-4v3h-10v2h-14z" fill="#986147" />
-        <path d="M180 105h14v-2h11v7h-24v-2h-1z" fill="#51353a" />
-        <path d="M183 105h12v1h-12zm7 3h12v1h-12zm-9-1h5v1h-5z" fill="#95604a" />
-        <path d="M205 100h6v2h2v6h-2v2h-6v-2h-2v-6h2z" fill="#ba7d55" />
-        <path d="M206 102h4v2h1v3h-2v1h-3v-2h-1v-3h1zm1 1v2h-1v1h3v-2h-1v-1z" fill="#744636" fillRule="evenodd" />
-        <path d="M182 103h8v1h-8zm10-3h9v1h-9z" fill="#c08052" />
-      </g>
+      {[[109, 101], [184, 98]].map(([x, y]) => (
+        <g key={x} shapeRendering="crispEdges" transform={`translate(${x} ${y})`}>
+          <path d="M0 5h3V2h5V0h29v2h3v9h-3v2H4v-2H0z" fill="#2c202a" />
+          <path d="M3 5h4V3h8V2h18v2h-6v2H13v2H3zm2 5h23v2H5z" fill="#905b48" />
+          <path d="M8 3h7v1H8zm7 3h13v1H15zm-8 3h8v1H7zm12 1h10v1H19z" fill="#bf8158" />
+          <path d="M31 2h6v2h2v6h-2v2h-6v-2h-2V4h2z" fill="#c28b61" />
+          <path d="M33 3h3v2h2v4h-2v2h-4V9h-2V5h3zm0 2v1h-1v2h1v1h2V8h1V6h-1V5z" fill="#86523e" fillRule="evenodd" />
+          <path d="M34 6h1v2h-1zM31 4h1v1h-1zm5 6h1v1h-1z" fill="#f0b77e" />
+        </g>
+      ))}
 
       {/* Campfire warmth & animated flames */}
       <ellipse

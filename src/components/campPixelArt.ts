@@ -557,6 +557,11 @@ function buildTreePaths(): TreePaths {
   buf.set(13, 51, 4);
 
   // 2. Curved branches + extra fine forked pixel twigs reaching into outer canopy
+  drawPixelBranch(buf, [[6, 146], [14, 142], [22, 139], [29, 137], [37, 139]], 1.2, 0.4);
+  drawPixelBranch(buf, [[21, 139], [25, 134], [31, 131]], .55, 0.4);
+  drawPixelBranch(buf, [[28, 137], [33, 134], [39, 134]], .5, 0.4);
+  stampChunkyLeaf(buf, 30, 131, 'sprayR', 'mid', { keepWood: true });
+  stampChunkyLeaf(buf, 37, 137, 'clover', 'mid', { keepWood: true });
   drawPixelBranch(buf, [[7, 129], [17, 125], [29, 123], [42, 125], [51, 128]], 1.2, 0.4);
   drawPixelBranch(buf, [[23, 124], [27, 119], [34, 116]], 0.6, 0.4);
   drawPixelBranch(buf, [[34, 124], [39, 120], [47, 118]], 0.5, 0.4);

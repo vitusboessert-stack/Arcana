@@ -25,6 +25,7 @@ import {
   buildMarketSupplySprite,
   buildPetEggSprite,
   buildPetSprite,
+  buildRestingPetSprite,
   buildSkillBadge,
   getBossGlowColor,
   type AchievementBadgeId,
@@ -283,8 +284,8 @@ export function PetSprite({
   className?: string;
 }) {
   const sprite = useMemo(
-    () => buildPetSprite({ sprite: pet.sprite, color: pet.color, level: pet.level }),
-    [pet.sprite, pet.color, pet.level]
+    () => sleeping ? buildRestingPetSprite(pet) : buildPetSprite(pet),
+    [pet, sleeping]
   );
   const resolvedRarity = rarity ?? pet.rarity;
   const rarityStyle = resolvedRarity ? getPetRarityStyle(resolvedRarity) : null;
@@ -292,7 +293,7 @@ export function PetSprite({
   return (
     <svg
       className={`pixel-svg ${className}`}
-      viewBox={sleeping ? '-2 -13 28 37' : `0 0 ${sprite.width} ${sprite.height}`}
+      viewBox={sleeping ? '-1 -9 30 33' : `0 0 ${sprite.width} ${sprite.height}`}
       shapeRendering="crispEdges"
       aria-hidden="true"
     >
@@ -312,7 +313,7 @@ export function PetSprite({
         {sleeping && sprite.blinkRects && <g dangerouslySetInnerHTML={{ __html: sprite.blinkRects }} />}
       </g>
       {sleeping && (
-        <g shapeRendering="crispEdges">
+        <g shapeRendering="crispEdges" transform="translate(0 5)">
           {/* Three animated floating pixel Zs above sleeping pet */}
           <path d="M13 -2h3v1h-1v1h-1v1h2v1h-3v-1h1v-1h1v-1h-2z" fill="#f3ecff" className="camp-zzz-1" />
           <path d="M17 -7h4v1h-1v1h-1v1h2v1h-4v-1h1v-1h1v-1h-2z" fill="#e2d4fa" className="camp-zzz-2" />

@@ -1,6 +1,6 @@
 import { FilledIcon } from './components/FilledIcon';
 import { syncCompanions } from './engine/companions';
-import type { CompletedTask } from './components/CompletionSheet';
+import { CompletionSheet, type CompletedTask } from './components/CompletionSheet';
 import { awardCompletionEvent } from './engine/completionEvents';
 import { HabitCalendar } from './components/HabitCalendar';
 import { TodoWorkspace } from './components/TodoWorkspace';
@@ -82,6 +82,7 @@ import {
   setTodoPriority,
   setTodoResetMode,
   startFocusSession,
+  xpNeeded,
   submitWeeklyReview,
   switchHeroClass,
   syncDailyQuestBoard,
@@ -1572,11 +1573,9 @@ export default function App() {
 
 
       <ToastBanner message={toast} />
-      {completedTask && undoSnapshot && <div className="task-undo-toast" role="status">
-        <span>{lang === 'de' ? 'Erledigt' : 'Completed'}</span>
-        <button type="button" onClick={handleUndo}>{t.undo}</button>
-        <button type="button" aria-label={t.close} onClick={dismissCompletion}>×</button>
-      </div>}
+      {completedTask && undoSnapshot && <CompletionSheet task={completedTask} lang={lang} undoLabel={t.undo}
+        progress={{ before: save.level === undoSnapshot.level ? undoSnapshot.xp : 0, after: save.xp, max: xpNeeded(save.level) }}
+        onUndo={handleUndo} onClose={dismissCompletion} />}
     </div>
   );
 }

@@ -215,7 +215,7 @@ export function RealmViews(props: RealmViewsProps) {
     const renderGroup = (
       rows: { name: RealmSection | 'Avatar Customization'; icon: FilledIconName; badge?: string }[]
     ) => (
-      <div className="divide-y divide-white/[0.06] ui-card-radius border border-white/[0.07] bg-[#18181b]">
+      <div className="settings-row-group ui-card-radius border border-white/[0.07] bg-[#18181b]">
         {rows.map((row) => {
           const displayTitle =
             row.name === 'Avatar Customization'
@@ -2760,7 +2760,7 @@ function SettingsSection({
   };
 
   return (
-    <div className="divide-y divide-white/[0.06] ui-card-radius border border-white/[0.07] bg-[#18181b]">
+    <div className="settings-row-group ui-card-radius border border-white/[0.07] bg-[#18181b]">
       {/* Language Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-4 p-5">
         <div className="flex items-start gap-3">

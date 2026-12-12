@@ -2936,15 +2936,20 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
 .cosmetic-item-art { display: grid; place-items: center; height: 2rem; color: #c1a4de; }
 .cosmetic-item-icon { width: 2rem; height: 2rem; }
 .cosmetic-item button:disabled { opacity: .55; }
-.task-undo-toast {
-  position: fixed; z-index: 60; bottom: calc(var(--dock-height, 5rem) + env(safe-area-inset-bottom) + .75rem);
-  left: 50%; translate: -50% 0; display: flex; align-items: center; gap: .75rem;
-  padding: .3rem .6rem .3rem .85rem; border: 1px solid #584864; border-radius: .65rem;
-  background: #211a2b; color: #f0e2fa; white-space: nowrap;
-}
-.task-undo-toast button { min-height: 44px; padding-inline: .5rem; }
-.cosmetic-backdrop { height: 2rem; width: 3rem; object-fit: cover; image-rendering: pixelated; }
-
 @media (min-width: 640px) and (max-width: 1023px) {
   .camp-hero .camp-stage { margin-inline: -1.5rem; width: calc(100% + 3rem); }
 }
+
+.task-header-actions button::before { inset: max(4px, calc((var(--ui-touch) - 33px) / 2)); }
+.task-header-actions button svg { width: .875rem; height: .875rem; }
+.settings-row-group > :not(:last-child) { position: relative; }
+.settings-row-group > :not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset-inline: var(--ui-card-padding, .875rem);
+  bottom: 0;
+  height: 1px;
+  background: rgb(255 255 255 / .04);
+  pointer-events: none;
+}
+.camp-pet-seat { bottom: 13.5%; left: 52.5%; width: 14%; height: 21%; }

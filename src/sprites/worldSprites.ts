@@ -539,6 +539,49 @@ export function buildBossSprite(index: number, art?: BossArtKind): { width: numb
   return { width: 80, height: 68, rects: g.toSvgRects() };
 }
 
+export function buildRestingPetSprite(pet: Pick<OwnedPet, 'sprite' | 'color'>) {
+  const { sprite, color } = pet;
+  if (sprite === 'snowman' || sprite === 'scarecrow') return buildPetSprite(pet);
+  const g = new PixelGrid(28, 24);
+  const shade = shadeHex(color, .66);
+  const lit = mixHex(color, '#f2d5a6', .32);
+  const bird = sprite === 'owl' || sprite === 'raven';
+  const roundedEar = sprite === 'bear' || sprite === 'deer';
+  const tail = sprite === 'fox' || sprite === 'cat' || sprite === 'wolf' || sprite === 'pup';
+
+  g.ellipse(16, 20, 12, 2, '#292232');
+  g.ellipse(16, 15, 10, 6, SPRITE_INK);
+  g.ellipse(16, 14, 9, 5, color);
+  g.ellipse(17, 15, 7, 4, lit);
+  g.box(10, 18, 12, 2, shade);
+  if (tail) {
+    g.line(24, 14, 22, 18, shade, 3);
+    g.line(22, 18, 16, 20, shade, 3);
+    g.box(15, 19, 5, 2, sprite === 'fox' ? '#e9cda6' : color);
+  }
+  g.ellipse(8, 15, 6, 5, SPRITE_INK);
+  g.ellipse(8, 14, 5, 4, lit);
+  if (bird) {
+    g.ellipse(17, 14, 7, 4, shade);
+    g.box(17, 13, 5, 1, color);
+    g.box(3, 15, 3, 2, '#c78a4f');
+    if (sprite === 'owl') g.ellipse(8, 14, 4, 3, '#d6ac79');
+  } else {
+    const earHeight = sprite === 'bunny' ? 6 : roundedEar ? 2 : 3;
+    g.box(5, 11 - earHeight, 2, earHeight + 2, shade);
+    g.box(9, 10 - earHeight, 2, earHeight + 2, color);
+    g.box(4, 18, 5, 2, lit);
+    g.box(3, 15, 3, 2, SPRITE_INK);
+    if (sprite === 'deer') {
+      g.line(6, 10, 5, 5, '#a3846a');
+      g.line(10, 10, 11, 5, '#a3846a');
+      g.set(4, 7, '#c8a07b'); g.set(12, 7, '#c8a07b');
+    }
+  }
+  g.box(7, 14, 3, 1, SPRITE_INK);
+  return { width: 28, height: 24, rects: g.toSvgRects(), blinkRects: '' };
+}
+
 export function buildPetSprite(pet: Pick<OwnedPet, 'sprite' | 'color'> & { level?: number }): {
   width: number;
   height: number;
