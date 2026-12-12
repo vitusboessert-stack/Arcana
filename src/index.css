@@ -1492,6 +1492,25 @@ body:has(.welcome-scene) {
 details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
 .quest-board-header::-webkit-details-marker { display: none; }
 @media (prefers-reduced-motion: reduce) { .quest-card-chevron { transition: none; } }
+@media (max-width: 1023px) {
+  .game-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+  }
+  .game-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: none;
+    padding-bottom: 1rem;
+  }
+  .pixel-dock {
+    position: relative;
+    flex: none;
+  }
+}
 .pixel-dock { background:#101015; }
 .pixel-dock button { touch-action: manipulation; }
 .pixel-dock button[aria-current=page] { background:#222129; }

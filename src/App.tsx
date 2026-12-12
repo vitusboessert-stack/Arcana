@@ -15,7 +15,6 @@ import { reserveTaskStake, settleTaskStake } from './engine/taskExtras';
 import type { TaskExtras } from './types/arcana';
 import { CAMP_QUESTS, campProgress, completedChapters, writeAdventure } from './engine/adventure';
 import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import {
   CalendarCheck2,
   Check,
@@ -140,6 +139,7 @@ export default function App() {
     }
     return loaded;
   });
+  const gameScrollRef = useRef<HTMLDivElement>(null);
   const [screen, setScreen] = useState<AppScreen>(() => (save ? 'splash' : 'start'));
   const previousLevel = useRef(save?.level);
   const [levelUp, setLevelUp] = useState<{ level: number; color: string } | null>(null);
@@ -571,10 +571,16 @@ export default function App() {
     { id: 'realm', label: t.navRealm },
   ];
 
+  const resetGameScroll = () => {
+    const scroller = gameScrollRef.current;
+    if (scroller) scroller.scrollTop = 0;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
   const openRealmSection = (section: RealmSection) => {
     setCenterWorldOnHero(false);
     setRealmSection(section);
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    resetGameScroll();
   };
 
   const openJourneyMap = () => {
@@ -596,7 +602,7 @@ export default function App() {
     journeyRequest.current = undefined;
     setTab(nextTab);
     setRealmSection('');
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    resetGameScroll();
   };
 
   const pageTitle = navItems.find((item) => item.id === tab)?.label;
@@ -640,7 +646,7 @@ export default function App() {
   };
 
   return (
-    <div className={`min-h-dvh w-full max-w-full pb-[calc(env(safe-area-inset-bottom)+4.25rem)] ${tab === 'camp' ? 'lg:pb-4' : 'lg:pb-14'}`}>
+    <div className={`game-shell w-full max-w-full lg:min-h-dvh ${tab === 'camp' ? 'lg:pb-4' : 'lg:pb-14'}`}>
       <OfflineIndicator lang={lang} />
 
       {/* Desktop Top Navigation — Apple Dark Glass */}
@@ -684,6 +690,7 @@ export default function App() {
         </div>
       </header>
 
+      <div className="game-scroll" ref={gameScrollRef}>
       <div
         className={`arcana-ui mx-auto max-w-4xl space-y-[var(--ui-section-gap)] px-4 sm:px-6 lg:pt-8 ${
           tab === 'realm' && realmSection
@@ -1559,9 +1566,9 @@ export default function App() {
           )}
         </main>
       </div>
+      </div>
 
-      {/* Mount the dock at the viewport level, outside the app shell. */}
-      {createPortal(<nav className="pixel-dock fixed inset-x-0 bottom-0 z-30 border-t border-white/[0.1] bg-[#151419] px-3 pt-1.5 pb-[calc(env(safe-area-inset-bottom)+0.375rem)] shadow-[0_-8px_24px_#0d0d0f66] lg:hidden">
+      <nav className="pixel-dock z-30 border-t border-white/[0.1] bg-[#151419] px-3 pt-1.5 pb-[calc(env(safe-area-inset-bottom)+0.375rem)] shadow-[0_-8px_24px_#0d0d0f66] lg:hidden">
         <div className="mx-auto grid max-w-md grid-cols-5 items-center gap-1">
           {navItems.map((item) => {
             const active = tab === item.id;
@@ -1584,7 +1591,7 @@ export default function App() {
             );
           })}
         </div>
-      </nav>, document.body)}
+      </nav>
 
       <Modals
         modal={modal}
