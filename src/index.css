@@ -1499,6 +1499,13 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
     height: 100vh;
     height: 100dvh;
   }
+  .game-shell[data-iphone-standalone] {
+    height: var(--iphone-app-height);
+  }
+  html:has(.game-shell[data-iphone-standalone]),
+  body:has(.game-shell[data-iphone-standalone]) {
+    overflow: hidden;
+  }
   .game-scroll {
     flex: 1;
     min-height: 0;

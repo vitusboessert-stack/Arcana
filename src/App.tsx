@@ -14,7 +14,7 @@ import { TaskChecklist } from './components/TaskFormFields';
 import { reserveTaskStake, settleTaskStake } from './engine/taskExtras';
 import type { TaskExtras } from './types/arcana';
 import { CAMP_QUESTS, campProgress, completedChapters, writeAdventure } from './engine/adventure';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   CalendarCheck2,
   Check,
@@ -139,6 +139,7 @@ export default function App() {
     }
     return loaded;
   });
+  const gameShellRef = useRef<HTMLDivElement>(null);
   const gameScrollRef = useRef<HTMLDivElement>(null);
   const [screen, setScreen] = useState<AppScreen>(() => (save ? 'splash' : 'start'));
   const previousLevel = useRef(save?.level);
@@ -394,6 +395,32 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [screen, hasSave]);
 
+  useLayoutEffect(() => {
+    const shell = gameShellRef.current;
+    const standalone = (navigator as Navigator & { standalone?: boolean }).standalone
+      || window.matchMedia('(display-mode: standalone)').matches;
+    if (!shell || !standalone || !/iPhone/.test(navigator.userAgent)) return;
+
+    const fitStandaloneScreen = () => {
+      const { width, height } = window.screen;
+      const isPortrait = window.matchMedia('(orientation: portrait)').matches;
+      const screenWidth = isPortrait ? Math.min(width, height) : Math.max(width, height);
+      const screenHeight = isPortrait ? Math.max(width, height) : Math.min(width, height);
+      // Avoid applying full-screen dimensions to a zoomed or differently sized window.
+      if (Math.abs(document.documentElement.clientWidth - screenWidth) > 2) {
+        shell.style.removeProperty('--iphone-app-height');
+        shell.removeAttribute('data-iphone-standalone');
+        return;
+      }
+      shell.style.setProperty('--iphone-app-height', `${screenHeight}px`);
+      shell.setAttribute('data-iphone-standalone', '');
+    };
+
+    fitStandaloneScreen();
+    window.addEventListener('resize', fitStandaloneScreen);
+    return () => window.removeEventListener('resize', fitStandaloneScreen);
+  }, [screen]);
+
   const lang = save?.language || 'en';
   const t = getT(lang);
 
@@ -646,7 +673,7 @@ export default function App() {
   };
 
   return (
-    <div className={`game-shell w-full max-w-full lg:min-h-dvh ${tab === 'camp' ? 'lg:pb-4' : 'lg:pb-14'}`}>
+    <div ref={gameShellRef} className={`game-shell w-full max-w-full lg:min-h-dvh ${tab === 'camp' ? 'lg:pb-4' : 'lg:pb-14'}`}>
       <OfflineIndicator lang={lang} />
 
       {/* Desktop Top Navigation — Apple Dark Glass */}
