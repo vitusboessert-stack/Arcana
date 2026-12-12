@@ -30,8 +30,8 @@ export function HabitCalendar({date,today,lang,onDate,onRank,onAdd}: {
     {key === today && <span aria-hidden="true" className="habit-today-dot" />}
   </button>;
 
-  return <section className="habit-calendar" data-expanded={expanded}>
-    <header className="task-workspace-header">
+  return <>
+    <header className="page-top-bar task-workspace-header habit-workspace-header">
       <h1>{selectedLabel.map(({ type, value }, i) => type === 'day'
         ? <span className="habit-header-day" key={i}>{value}</span>
         : value)}</h1>
@@ -44,22 +44,24 @@ export function HabitCalendar({date,today,lang,onDate,onRank,onAdd}: {
         <button type="button" aria-label={de?'Habit hinzufügen':'Add habit'} onClick={onAdd}><Plus size={20} strokeWidth={2.2}/></button>
       </div>
     </header>
-    <div id="habit-month-calendar" className="habit-calendar-reveal" inert={!expanded}><div>
-      <div className="habit-month-heading">
-        <button type="button" aria-label={de?'Vorheriger Monat':'Previous month'} onClick={()=>changeMonth(-1)}><ChevronLeft size={18}/></button>
-        <h2>{monthDate.toLocaleDateString(locale,{month:'long',year:'numeric'})}</h2>
-        <button type="button" aria-label={de?'Nächster Monat':'Next month'} onClick={()=>changeMonth(1)}><ChevronRight size={18}/></button>
-      </div>
-      <div className="habit-calendar-grid habit-weekdays">
-        {Array.from({length:7},(_,i)=><span key={i}>{weekday(shiftDate(weekStart,i)).replace(/\.$/,'').slice(0,2)}</span>)}
-      </div>
-      <div className="habit-calendar-grid habit-month-days">
-        {Array.from({length:mondayOffset(month)},(_,i)=><span key={`gap-${i}`}/>)}
-        {Array.from({length:monthCount},(_,i)=>dayButton(shiftDate(month,i),false))}
-      </div>
-    </div></div>
-    <div className="habit-calendar-reveal habit-week-reveal" inert={expanded}><div><div className="habit-calendar-grid habit-week">
-      {Array.from({length:7},(_,i)=>dayButton(shiftDate(weekStart,i),true))}
-    </div></div></div>
-  </section>;
+    <section className="habit-calendar" data-expanded={expanded}>
+      <div id="habit-month-calendar" className="habit-calendar-reveal" inert={!expanded}><div>
+        <div className="habit-month-heading">
+          <button type="button" aria-label={de?'Vorheriger Monat':'Previous month'} onClick={()=>changeMonth(-1)}><ChevronLeft size={18}/></button>
+          <h2>{monthDate.toLocaleDateString(locale,{month:'long',year:'numeric'})}</h2>
+          <button type="button" aria-label={de?'Nächster Monat':'Next month'} onClick={()=>changeMonth(1)}><ChevronRight size={18}/></button>
+        </div>
+        <div className="habit-calendar-grid habit-weekdays">
+          {Array.from({length:7},(_,i)=><span key={i}>{weekday(shiftDate(weekStart,i)).replace(/\.$/,'').slice(0,2)}</span>)}
+        </div>
+        <div className="habit-calendar-grid habit-month-days">
+          {Array.from({length:mondayOffset(month)},(_,i)=><span key={`gap-${i}`}/>)}
+          {Array.from({length:monthCount},(_,i)=>dayButton(shiftDate(month,i),false))}
+        </div>
+      </div></div>
+      <div className="habit-calendar-reveal habit-week-reveal" inert={expanded}><div><div className="habit-calendar-grid habit-week">
+        {Array.from({length:7},(_,i)=>dayButton(shiftDate(weekStart,i),true))}
+      </div></div></div>
+    </section>
+  </>;
 }

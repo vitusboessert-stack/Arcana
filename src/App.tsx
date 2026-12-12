@@ -644,8 +644,8 @@ export default function App() {
       <OfflineIndicator lang={lang} />
 
       {/* Desktop Top Navigation — Apple Dark Glass */}
-      <header className="hidden border-b border-white/[0.07] bg-[#121215]/90 backdrop-blur-xl lg:block">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-6 px-6 py-4">
+      <header className="desktop-top-bar hidden border-b border-white/[0.07] bg-[#121215]/90 backdrop-blur-xl lg:block">
+        <div className="mx-auto flex h-full max-w-4xl items-center justify-between gap-6 px-6">
           <button
             type="button"
             onClick={() => handleTabSwitch('camp')}
@@ -692,7 +692,7 @@ export default function App() {
         }`}
       >
         {(tab === 'camp' || tab === 'focus') && (
-          <header className={`task-workspace-header ${tab === 'camp' ? 'camp-overlay-header' : ''}`}>
+          <header className={`page-top-bar task-workspace-header ${tab === 'camp' ? 'camp-overlay-header' : ''}`}>
             <h1>{pageTitle}</h1>
             <div className="task-header-actions">
               <button type="button" aria-label={lang === 'de' ? 'Weltkarte' : 'World Map'} onClick={openJourneyMap}>

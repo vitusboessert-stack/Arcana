@@ -716,7 +716,7 @@ export function CampUpperCanopy({
         className="camp-upper-canopy camp-sky-canvas pointer-events-none"
         aria-hidden="true"
       >
-        <g shapeRendering="crispEdges">
+        <g shapeRendering="crispEdges" transform="translate(-4 0)">
           <path d={CAMP_TREE_PATHS.trunkDark} fill={trunkDark} />
           <path d={CAMP_TREE_PATHS.trunkMid} fill={trunkMid} />
           <path d={CAMP_TREE_PATHS.trunkLit} fill={trunkLit} />
@@ -724,7 +724,7 @@ export function CampUpperCanopy({
         </g>
 
         {/* Crisp 2x2-pixel leaf rosettes, floating outer leaves & dappled lantern glow */}
-        <g shapeRendering="crispEdges">
+        <g shapeRendering="crispEdges" transform="translate(-4 0)">
           <path d={CAMP_TREE_PATHS.leafDark} fill={palette.leafDark} />
           <path d={CAMP_TREE_PATHS.leafMid} fill={palette.leafMid} />
           <path d={CAMP_TREE_PATHS.leafEdge} fill={palette.leafEdge} />
