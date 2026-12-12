@@ -143,7 +143,8 @@ interface RealmViewsProps {
   onSaveMemory: (id: WorldMapId, note: string) => void;
   onExploreRegion: (regionId: string, mode?: 'scout' | 'trial') => RegionEncounterResult | undefined;
   onRenameHome: (name: string) => void;
-  onUpgradeCottage: (id: string) => void;
+  onUpgradeHomeRoom: (id: import('../types/arcana').HomeRoomId) => void;
+  onBuyHomeFurniture: (id: string) => void;
   onEvaluateWeeklyBoss: () => void;
   onSaveWeeklyReview: (goals: string[]) => void;
   onBuyItem: (id: string) => void;
@@ -223,7 +224,7 @@ export function RealmViews(props: RealmViewsProps) {
               ? lang === 'de'
                 ? 'Avatar anpassen'
                 : 'Avatar Customization'
-              : row.name === 'My Home' ? 'Oakage Estate' : row.name === 'Equipment' ? (lang === 'de' ? 'Inventar' : 'Inventory') : getRealmSectionTitle(row.name, lang);
+              : row.name === 'Equipment' ? (lang === 'de' ? 'Inventar' : 'Inventory') : getRealmSectionTitle(row.name, lang);
           return (
             <button
               key={row.name}
@@ -301,7 +302,7 @@ export function RealmViews(props: RealmViewsProps) {
 
   return (
     <div key={section} className="realm-section section-enter">
-      {section !== 'Boss' && section !== 'My Home' && <div className="page-top-bar mb-5 flex items-center gap-3">
+      {section !== 'Boss' && <div className="page-top-bar mb-5 flex items-center gap-3">
         <button
           type="button"
           onClick={onBack}
@@ -342,7 +343,7 @@ export function RealmViews(props: RealmViewsProps) {
               const activeSpec = getActiveClassSpec(save);
               return activeSpec ? ` (${lang === 'de' ? activeSpec.nameDe : activeSpec.nameEn})` : '';
             })()}{' '}
-            · Oakage Estate
+            · Oakhearth Cottage
           </p>
           {(() => {
             const rp = getRankProgress(save);
@@ -385,9 +386,9 @@ export function RealmViews(props: RealmViewsProps) {
       {section === 'My Home' && (
         <HomeSection
           save={save}
-          onBackToRealm={onBack}
           onRenameHome={props.onRenameHome}
-          onUpgradeCottage={props.onUpgradeCottage}
+          onUpgradeRoom={props.onUpgradeHomeRoom}
+          onBuyFurniture={props.onBuyHomeFurniture}
           onChangeAtmosphere={props.onChangeAtmosphere}
         />
       )}
@@ -2183,8 +2184,8 @@ function AchievementsSection({ save }: { save: HeroSave }) {
       badge: 'guild',
       title: de ? 'Renovierung' : 'First Upgrade',
       desc: de
-        ? `Baue einen Raum aus oder platziere Deko in Oakage Estate.`
-        : `Upgrade a room or place decor in Oakage Estate.`,
+        ? `Baue einen Raum aus oder platziere Deko in Oakhearth Cottage.`
+        : `Upgrade a room or place decor in Oakhearth Cottage.`,
       unlocked: roomLevelsSum > 1 || save.home.furniture.length > 0,
       current: roomLevelsSum > 1 || save.home.furniture.length > 0 ? 1 : 0,
       target: 1,

@@ -63,16 +63,6 @@ export type EstateSprite = typeof furnishings[number][4] | 'book' | 'trophy';
 type Furniture = { id: string; en: string; de: string; place: EstatePlaceId; sprite: EstateSprite; cost: number; mastery: number };
 export const ESTATE_FURNITURE: Furniture[] = furnishings.map(([id, en, de, place, sprite, cost, mastery]) => ({ id, en, de, place, sprite, cost, mastery }));
 
-export const COTTAGE_UPGRADES = ESTATE_FURNITURE.filter(({ id }) => id.startsWith('cottage-'));
-
-export function purchaseCottageUpgrade(save: HeroSave, id: string) {
-  const upgrade = COTTAGE_UPGRADES.find((item) => item.id === id);
-  if (!upgrade || save.home.furniture.includes(id) || save.gold < upgrade.cost) return false;
-  save.gold -= upgrade.cost;
-  save.home.furniture.push(id);
-  return true;
-}
-
 const STARTER_FURNITURE: Record<EstatePlaceId, string[]> = {
   living: ['estate-fireplace', 'estate-bed', 'estate-cottage-flowers', 'estate-cottage-trunk', 'estate-dining', 'estate-cottage-rug', 'estate-seat'],
   library: ['estate-shelf-tall', 'estate-reading-candle', 'estate-globe', 'estate-study-table', 'estate-chair', 'estate-library-runner'],

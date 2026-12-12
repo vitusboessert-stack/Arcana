@@ -1907,7 +1907,49 @@ export function buildHomeFurnitureIcon(furnitureId: string): {
 } {
   const g = new PixelGrid(32, 32);
 
-  if (furnitureId === 'oak-hearth') {
+  if (furnitureId === 'cottage-oak-bookcase') {
+    g.box(3, 3, 26, 26, '#342329'); g.box(5, 5, 22, 22, '#704631');
+    for (const y of [6, 13, 20]) {
+      g.box(6, y + 5, 20, 2, '#c19162');
+      for (let x = 7; x < 25; x += 3) g.box(x, y, 2, 5, ['#ab6063', '#87916b', '#d2a872'][(x + y) % 3]);
+    }
+  } else if (furnitureId === 'cottage-brass-lantern') {
+    g.box(10, 4, 12, 21, '#382c35'); g.box(8, 24, 16, 3, '#91643f');
+    g.box(12, 8, 8, 13, '#d78a44'); g.box(14, 11, 4, 8, '#ffe29c'); g.box(13, 2, 6, 4, '#a98055');
+  } else if (furnitureId === 'cottage-hearth-armchair') {
+    g.box(7, 5, 18, 19, '#683b58'); g.box(10, 7, 12, 10, '#9d6f89');
+    g.box(3, 15, 5, 10, '#805138'); g.box(24, 15, 5, 10, '#805138');
+    g.box(8, 19, 16, 7, '#aa778c'); g.box(5, 25, 4, 5, '#53372f'); g.box(23, 25, 4, 5, '#53372f');
+  } else if (furnitureId === 'cottage-memory-trophy') {
+    g.box(7, 6, 18, 4, '#956638'); g.box(10, 5, 12, 10, '#dab365');
+    g.box(13, 15, 6, 4, '#b68645'); g.box(15, 19, 2, 5, '#e5c071');
+    g.box(8, 24, 16, 4, '#704935'); g.box(12, 7, 4, 5, '#f4d893');
+  } else if (furnitureId === 'cottage-antique-globe') {
+    g.ellipse(16, 12, 11, 10, '#916241'); g.ellipse(16, 12, 8, 7, '#355463');
+    g.line(9, 17, 22, 7, '#d6a86a', 2); g.line(12, 5, 21, 19, '#c69353', 2);
+    g.box(14, 21, 4, 5, '#a7794c'); g.box(8, 26, 16, 3, '#674638');
+  } else if (furnitureId === 'house-fern') {
+    g.box(10, 19, 12, 8, '#995b47'); g.box(8, 18, 16, 3, '#bf825d');
+    for (const [x, y] of [[6, 12], [10, 8], [14, 5], [19, 8], [24, 12]]) {
+      g.line(16, 19, x, y, '#657d54', 2);
+      g.box(x - 2, y, 4, 3, '#91a660');
+    }
+  } else if (furnitureId === 'house-pennant') {
+    g.box(4, 4, 24, 3, '#99714c'); g.box(7, 7, 18, 16, '#884751');
+    g.box(10, 23, 12, 3, '#884751'); g.box(13, 26, 6, 3, '#884751');
+    g.box(14, 10, 4, 12, '#d9a968'); g.box(10, 14, 12, 4, '#d9a968');
+  } else if (furnitureId === 'house-chest') {
+    g.box(4, 12, 24, 14, '#5d3d35'); g.box(6, 9, 20, 8, '#a87751'); g.box(6, 19, 20, 5, '#89583d');
+    g.box(9, 10, 2, 15, '#85868a'); g.box(21, 10, 2, 15, '#85868a'); g.box(14, 15, 4, 5, '#dda962');
+  } else if (furnitureId === 'house-amethyst') {
+    g.poly([[4, 23], [8, 12], [13, 16], [15, 3], [21, 8], [24, 12], [28, 23]], '#71518f');
+    g.poly([[13, 20], [15, 3], [19, 8], [18, 22]], '#bc91d3');
+    g.box(4, 23, 24, 4, '#625666'); g.box(7, 27, 18, 2, '#3c3349');
+  } else if (furnitureId === 'house-clock') {
+    g.box(7, 3, 18, 23, '#643e31'); g.box(5, 5, 22, 3, '#995e3f');
+    g.box(10, 8, 12, 12, '#d4ba91'); g.box(15, 10, 2, 7, '#574137'); g.box(16, 15, 4, 2, '#574137');
+    g.box(14, 22, 4, 5, '#c39059');
+  } else if (furnitureId === 'oak-hearth') {
     // Brick Fireplace with Mantle & Roaring Fire
     g.box(6, 5, 20, 22, '#64748b');
     g.box(5, 13, 22, 3, '#94a3b8');

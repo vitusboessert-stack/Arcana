@@ -2366,6 +2366,19 @@ export const HOME_ROOMS: {
   { id: 'basement', name: 'Alchemist Cellar', desc: '+1 AGI, +2 Boss DMG & +1 MP clean day per level', baseCost: 45, maxLevel: 5 },
 ];
 
+export const HOUSE_DECORATIONS = [
+  { id: 'cottage-oak-bookcase', name: 'Oak Bookcase', room: 'library', cost: 75, x: 120, y: 84 },
+  { id: 'cottage-brass-lantern', name: 'Brass Lantern', room: 'living', cost: 35, x: 76, y: 155 },
+  { id: 'cottage-hearth-armchair', name: 'Embroidered Armchair', room: 'living', cost: 60, x: 145, y: 155 },
+  { id: 'cottage-memory-trophy', name: 'Mantel Trophy', room: 'trophy', cost: 90, x: 282, y: 91 },
+  { id: 'cottage-antique-globe', name: 'Antique Armillary', room: 'library', cost: 110, x: 137, y: 86 },
+  { id: 'house-fern', name: 'Hanging Fern', room: 'garden', cost: 50, x: 344, y: 111 },
+  { id: 'house-pennant', name: 'Ember Pennant', room: 'training', cost: 65, x: 212, y: 125 },
+  { id: 'house-chest', name: 'Ironbound Chest', room: 'basement', cost: 80, x: 88, y: 224 },
+  { id: 'house-amethyst', name: 'Amethyst Display', room: 'basement', cost: 95, x: 278, y: 221 },
+  { id: 'house-clock', name: 'Oak Wall Clock', room: 'living', cost: 70, x: 113, y: 123 },
+] as const;
+
 export const HOME_FURNITURE: {
   id: string;
   name: string;
@@ -2381,6 +2394,7 @@ export const HOME_FURNITURE: {
   { id: 'moon-planter', name: 'Moonflower Planter', room: 'garden', cost: 50, perk: '+1 AGI permanently' },
   { id: 'barrel-rack', name: 'Oak Reserve Barrels', room: 'basement', cost: 50, perk: '+2 Gold on Daily Board bonus' },
   { id: 'alchemy-cauldron', name: 'Bubbling Alchemy Cauldron', room: 'basement', cost: 65, perk: '+3 MP restored on clean days' },
+  ...HOUSE_DECORATIONS.map(({ id, name, room, cost }) => ({ id, name, room, cost, perk: 'Cosmetic decoration' })),
 ];
 
 export const HOME_TROPHIES: Record<string, { name: string; nameDe?: string; desc: string; descDe?: string; color: string }> = {

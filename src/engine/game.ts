@@ -7,6 +7,10 @@ import { AMBIENT_SOUNDSCAPES } from './sound';
 import {
   AVATAR_BACKDROPS,
   AVATAR_DEFAULT,
+  HOME_ROOMS,
+  HOME_FURNITURE,
+  HOME_MASTERWORKS,
+  type HomeRoomId,
   normalizeAvatarHair,
   LEGACY_BACKDROP_COUNT,
   isAvatarBackdropAvailable,
@@ -568,7 +572,7 @@ function createWeeklyBossForWeek(weekKey: string, bossIndex = 0): WeeklyBossStat
 
 function defaultHomeState(): HomeState {
   return {
-    houseName: 'Oakage Estate',
+    houseName: 'Oakhearth Cottage',
     estate: emptyEstate(),
     rooms: { living: 1, library: 0, training: 0, garden: 0, trophy: 0, basement: 0 },
     furniture: [],
@@ -908,7 +912,7 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
         }
       : createWeeklyBossForWeek(getIsoWeekKey()),
     home: {
-      houseName: raw.home?.houseName || (raw.guild?.name ? `${raw.guild.name} Manor` : base.home.houseName),
+      houseName: (raw.home?.houseName === 'Oakage Estate' ? 'Oakhearth Cottage' : raw.home?.houseName) || (raw.guild?.name ? `${raw.guild.name} Manor` : base.home.houseName),
       rooms: migratedHomeRooms,
       estate: hydrateEstate(raw.home?.estate),
       furniture: Array.isArray(raw.home?.furniture) ? raw.home.furniture : [],
@@ -1140,6 +1144,41 @@ export function unlockSkillNode(s: HeroSave, nodeId: string): { ok: boolean; msg
 // ============================================================
 // PERSONAL HOME (SOLO SANCTUARY & MASTERWORKS)
 // ============================================================
+export function isHomeBaseComplete(s: HeroSave): boolean {
+  const h = s.home || defaultHomeState();
+  const roomsDone = HOME_ROOMS.every((r) => (h.rooms[r.id] || 0) >= r.maxLevel);
+  const furnDone = HOME_FURNITURE.every((f) => (h.furniture || []).includes(f.id));
+  return roomsDone && furnDone;
+}
+
+export function getHomeMasterworkProgress(s: HeroSave) {
+  const h = s.home || defaultHomeState();
+  const roomsLevel = HOME_ROOMS.reduce((sum, r) => sum + (h.rooms[r.id] || 0), 0);
+  const roomsMax = HOME_ROOMS.reduce((sum, r) => sum + r.maxLevel, 0);
+  const furnitureOwned = HOME_FURNITURE.filter((f) => (h.furniture || []).includes(f.id)).length;
+  const furnitureTotal = HOME_FURNITURE.length;
+  const masterworksOwned = HOME_MASTERWORKS.filter((m) => (h.masterworks || []).includes(m.id)).length;
+  const masterworksTotal = HOME_MASTERWORKS.length;
+  const baseComplete = roomsLevel >= roomsMax && furnitureOwned >= furnitureTotal;
+  const allMasterworksDone = masterworksOwned >= masterworksTotal;
+  const ascensionLevel = h.ascensionLevel || 0;
+  return {
+    roomsLevel,
+    roomsMax,
+    furnitureOwned,
+    furnitureTotal,
+    baseComplete,
+    masterworksOwned,
+    masterworksTotal,
+    allMasterworksDone,
+    ascensionLevel,
+  };
+}
+
+export function getNextAscensionCost(ascensionLevel: number): number {
+  return 350 + ascensionLevel * 150;
+}
+
 export function getHomeBonuses(s: HeroSave) {
   const h = s.home || defaultHomeState();
   const rooms = h.rooms;
@@ -1186,6 +1225,32 @@ function consumeShopDiscount(s: HeroSave): number {
     s.world.merchantDiscountPct = 0;
   }
   return pct;
+}
+
+export function upgradeHomeRoom(s: HeroSave, roomId: HomeRoomId): { ok: boolean; msg: string } {
+  const def = HOME_ROOMS.find((r) => r.id === roomId);
+  if (!def) return { ok: false, msg: 'Room not found' };
+  const lvl = s.home.rooms[roomId] || 0;
+  if (lvl >= def.maxLevel) return { ok: false, msg: 'Room already at max level' };
+  const cost = def.baseCost + lvl * 35;
+  if (s.gold < cost) return { ok: false, msg: `Need ${cost} Gold` };
+  s.gold -= cost;
+  s.home.rooms[roomId] = lvl + 1;
+  addLog(s, `Upgraded ${def.name} to Lv. ${lvl + 1}`);
+  return { ok: true, msg: `${def.name} upgraded to Lv. ${lvl + 1}!` };
+}
+
+export function buyHomeFurniture(s: HeroSave, furnitureId: string): { ok: boolean; msg: string } {
+  const item = HOME_FURNITURE.find((f) => f.id === furnitureId);
+  if (!item) return { ok: false, msg: 'Furniture not found' };
+  if (s.home.furniture.includes(furnitureId)) return { ok: false, msg: 'Already placed in your home' };
+  const cost = getDiscountedCost(s, item.cost);
+  if (s.gold < cost) return { ok: false, msg: `Need ${cost} Gold` };
+  s.gold -= cost;
+  consumeShopDiscount(s);
+  s.home.furniture.push(furnitureId);
+  addLog(s, `Placed ${item.name} in ${s.home.houseName}`);
+  return { ok: true, msg: `${item.name} placed in your home!` };
 }
 
 export function renameHome(s: HeroSave, name: string): void {

@@ -1,4 +1,3 @@
-import { purchaseCottageUpgrade } from './engine/estate';
 import { FilledIcon } from './components/FilledIcon';
 import { syncCompanions } from './engine/companions';
 import { CompletionSheet, type CompletedTask } from './components/CompletionSheet';
@@ -77,6 +76,8 @@ import {
   persistSave,
   recordSlip,
   renameHome,
+  upgradeHomeRoom,
+  buyHomeFurniture,
   resolveDays,
   selectClassSpecialization,
   selectStoryArc,
@@ -1248,7 +1249,14 @@ export default function App() {
                 if (res?.msg) notify(res.msg);
                 return res?.encounter;
               }}
-              onUpgradeCottage={(id) => mutate((draft) => purchaseCottageUpgrade(draft, id))}
+              onUpgradeHomeRoom={(id) => {
+                const result = mutate((draft) => upgradeHomeRoom(draft, id));
+                if (result) notify(result.msg);
+              }}
+              onBuyHomeFurniture={(id) => {
+                const result = mutate((draft) => buyHomeFurniture(draft, id));
+                if (result) notify(result.msg);
+              }}
               onRenameHome={(name) => {
                 mutate((d) => renameHome(d, name));
                 notify('Home renamed');
