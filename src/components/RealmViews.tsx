@@ -185,7 +185,7 @@ export function RealmViews(props: RealmViewsProps) {
 
     const insightsGroup: { name: RealmSection; icon: FilledIconName; badge?: string }[] = [
       { name: 'Analytics', icon: 'analytics' },
-      { name: 'Weekly Review', icon: 'calendar' },
+      { name: 'Weekly Review', icon: 'review' },
     ];
 
     const gearShopGroup: { name: RealmSection | 'Avatar Customization'; icon: FilledIconName; badge?: string }[] = [

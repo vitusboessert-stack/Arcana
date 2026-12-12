@@ -30,7 +30,7 @@
     --accent-success: #30d158;
     --accent-danger: #ff453a;
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
-    --font-display: var(--font-sans);
+    --font-display: "Averia Serif Libre", Georgia, serif;
   }
 
   * {
@@ -77,14 +77,14 @@
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
-    font-weight: var(--ui-semibold);
+    font-weight: 700;
     letter-spacing: -0.012em;
     text-wrap: balance;
   }
 
   .font-display {
     font-family: var(--font-display);
-    font-weight: var(--ui-semibold);
+    font-weight: 700;
   }
 
   .font-mono-num {
@@ -1725,7 +1725,7 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
 }
 .task-workspace-header { display:flex; align-items:center; justify-content:space-between; gap:.45rem; }
 .task-workspace-header h1 {
-  margin:0; font:700 clamp(1.65rem,6.6vw,2.4rem)/1.04 "Averia Serif Libre", Georgia, serif; color:#f5f4f3;
+  margin:0; font:700 clamp(1.65rem,6.6vw,2.4rem)/1.04 var(--font-display); color:#f5f4f3;
 }
 .task-header-actions { display: flex; align-items: center; gap: .075rem; margin-left: auto; }
 .task-header-actions button,.habit-month-heading button,.ui-icon-control {
@@ -1753,7 +1753,10 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
 .ui-icon-control::before,.habit-month-heading button::before { border-color: transparent; background: #1b1b1e; }
 .ui-icon-control { font-size: 1.15rem; }
 .habit-calendar[data-expanded=true] { padding:.6rem; border-radius:1rem; background:#121214; }
-.habit-header-day { font-family: var(--font-sans); font-variant-numeric: lining-nums tabular-nums; }
+.habit-header-day { font-variant-numeric: lining-nums tabular-nums; }
+.habit-calendar { font-family: var(--font-display); font-weight: 700; }
+.habit-workspace h3.ui-section-label { font-size: .95rem; font-weight: 700; letter-spacing: 0; }
+.habit-task-card { font-family: var(--font-sans); }
 .habit-calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:.28rem; text-align:center; }
 .habit-week { margin-top:0; }
 .habit-calendar[data-expanded=true] .habit-week { margin-top:.55rem; }
@@ -1763,7 +1766,7 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
   border-radius:.78rem; background:#171719; color:#f3f3f4;
 }
 .habit-day span { font-size:.65rem; color:#c8c7c9; }
-.habit-day strong { font-size:.94rem; font-variant-numeric:tabular-nums; font-weight:500; }
+.habit-day strong { font-size:.94rem; font-variant-numeric:tabular-nums; font-weight:700; }
 .habit-today-dot {
   position: absolute;
   bottom: .17rem;
@@ -1777,7 +1780,7 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
 }
 .habit-day[data-future=true] strong { color:#8d8a85; }
 .habit-day[aria-pressed=true] { background:#2b2b30; }
-.habit-day[aria-pressed=true] strong { font-weight:var(--ui-semibold); color:#fff; }
+.habit-day[aria-pressed=true] strong { color:#fff; }
 .habit-month-heading { display:grid; grid-template-columns:auto 1fr auto; align-items:center; text-align:center; gap:.4rem; margin:.9rem 0 .45rem; }
 .habit-month-heading h2 { font-size:var(--ui-card-title); color:#f1ede4; }
 .habit-weekdays { color:#b1afb4; font-size:.72rem; margin-bottom:.45rem; }

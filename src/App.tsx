@@ -824,7 +824,7 @@ export default function App() {
                             >
                               <div className="flex min-w-0 items-center gap-2">
                                 {renderSlotIcon(slot)}
-                                <h3 className="ui-section-label uppercase text-[#f5f5f7]">
+                                <h3 className="ui-section-label text-[#f5f5f7]">
                                   {getTimeOfDayLabel(slot, lang)}
                                 </h3>
                                 <span className="inline-flex items-center gap-1 rounded-full border border-[#30d158]/35 bg-[#30d158]/15 px-2 py-0.5 text-[10px] font-semibold text-[#30d158]">
@@ -845,7 +845,7 @@ export default function App() {
                             <>
                               <div className="flex items-center gap-2">
                                 {renderSlotIcon(slot)}
-                                <h3 className="ui-section-label uppercase text-[#f5f5f7]">
+                                <h3 className="ui-section-label text-[#f5f5f7]">
                                   {getTimeOfDayLabel(slot, lang)}
                                 </h3>
                               </div>
