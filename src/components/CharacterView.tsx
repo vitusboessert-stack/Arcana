@@ -4,10 +4,7 @@ import { getActiveClassSpec } from '../engine/game';
 import { ITEMS, type ClassName, type EquipSlot, type HeroSave, type RealmSection } from '../types/arcana';
 import { GearIcon } from './PixelSprite';
 
-const artwork = import.meta.glob<string>('../assets/character/*.webp', {
-  eager: true,
-  import: 'default',
-});
+import { paintHero, paintLandscape } from '../sprites/paintedArt';
 
 const classColors: Record<ClassName, string> = {
   Mage: '#b28ad2',
@@ -18,11 +15,6 @@ const classColors: Record<ClassName, string> = {
 };
 
 const loadoutSlots = ['Weapon', 'Armor', 'Accessory'] satisfies EquipSlot[];
-const motes = [
-  [14, 71, -2], [21, 56, -8], [31, 82, -4], [69, 61, -1],
-  [74, 32, -6], [82, 73, -12], [89, 49, -10], [92, 83, -5],
-] as const;
-
 export function CharacterView({ save, onBack, onOpen, onEdit, onSwitch }: {
   save: HeroSave;
   onBack: () => void;
@@ -33,7 +25,10 @@ export function CharacterView({ save, onBack, onOpen, onEdit, onSwitch }: {
   const de = save.language === 'de';
   const spec = getActiveClassSpec(save);
   const title = spec ? (de ? spec.nameDe : spec.nameEn) : save.className;
-  const scene = artwork[`../assets/character/${save.className.toLowerCase()}.webp`];
+  const figure = paintHero({
+    avatar: save.avatar, className: save.className, equipped: save.equipped,
+    costume: save.costume, costumeMode: save.costumeMode, showClassPreview: true,
+  });
   const character = de ? 'Charakter' : 'Character';
   const inventory = de ? 'Inventar' : 'Inventory';
   const journal = de ? 'Reisetagebuch' : 'Journal';
@@ -55,16 +50,11 @@ export function CharacterView({ save, onBack, onOpen, onEdit, onSwitch }: {
       </header>
 
       <section className="character-stage" aria-label={de ? 'Charakterillustration' : 'Character illustration'}>
-        <div className="character-art" key={scene} aria-hidden="true">
-          <img src={scene} alt="" draggable={false} fetchPriority="high" />
-          <img className="character-breath" src={scene} alt="" draggable={false} />
-          {save.className === 'Mage' && <span className="character-crystal-glow" />}
-        </div>
-        <div className="character-atmosphere" aria-hidden="true">
-          {motes.map(([x, y, delay]) => (
-            <i key={x} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${delay}s` }} />
-          ))}
-        </div>
+        <svg className="character-art" viewBox="0 0 48 72" aria-hidden="true">
+          <g transform="scale(1 1.125)" dangerouslySetInnerHTML={{ __html: paintLandscape() }} />
+          <ellipse cx="22" cy="64" rx="9" ry="1.25" fill="#534c57" opacity=".48" />
+          <g transform="translate(1 8) scale(.95 .91)" data-painted-avatar="" dangerouslySetInnerHTML={{ __html: figure }} />
+        </svg>
         <div className="character-identity">
           <span className="character-banner" aria-hidden="true"><Sparkles size={24} /></span>
           <div className="min-w-0">

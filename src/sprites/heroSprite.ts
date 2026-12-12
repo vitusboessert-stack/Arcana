@@ -1,3 +1,4 @@
+import { paintHero, paintLandscape } from './paintedArt';
 import {
   AVATAR_DEFAULT,
   PALETTES,
@@ -726,6 +727,13 @@ function drawOffhandSprite(g: PixelGrid, offhandId: string): void {
 }
 
 export function buildHeroSpriteLayers(opts: HeroRenderOptions): HeroSpriteLayers {
+  if (!opts.outfitLayers) {
+    return {
+      bgRects: opts.includeBackground === false ? '' : paintLandscape(opts.avatar.bg),
+      charRects: paintHero(opts),
+      wispRects: '',
+    };
+  }
   const d: AvatarConfig = { ...AVATAR_DEFAULT, ...opts.avatar };
   const bgGrid = new PixelGrid(48, 64);
   if (opts.includeBackground !== false) {

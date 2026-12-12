@@ -106,13 +106,13 @@ function outfit(role: Role, cloth: string, id: string): CharacterOutfitLayers {
   };
 }
 
-function spriteUrl(rects: string, portrait: boolean) {
+function spriteUrl(rects: string, portrait: boolean, painted = false) {
   const view = portrait ? '9 6 30 35' : '0 0 48 64';
-  return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="${portrait ? 48 : 64}" viewBox="${view}" shape-rendering="crispEdges">${rects}</svg>`)}`;
+  return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="${portrait ? 48 : 64}" viewBox="${view}" shape-rendering="${painted ? 'geometricPrecision' : 'crispEdges'}">${rects}</svg>`)}`;
 }
 
 export function mapHeroImage(options: HeroRenderOptions) {
-  return spriteUrl(buildHeroSpriteLayers({ ...options, includeBackground:false, hideHalo:true }).charRects,false);
+  return spriteUrl(buildHeroSpriteLayers({ ...options, includeBackground:false, hideHalo:true }).charRects,false,true);
 }
 
 const cache = new Map<string,{ world: string; portrait: string }>();

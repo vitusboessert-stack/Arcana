@@ -1,3 +1,4 @@
+import { classWeapon, paintGear } from '../sprites/paintedArt';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronRight,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react';
 import {
   DOMAIN_META,
+  ITEMS,
   type AmbientSoundscapeId,
   type ClassName,
   type HeroSave,
@@ -256,6 +258,9 @@ function PixelHeroWeapon({
   let angleDeg = 18 + idleSway;
   let thrustX = 0;
 
+  const sprite = ITEMS.find(item => item.id === weaponId)?.sprite ?? classWeapon[heroClass];
+  const art = paintGear(sprite);
+
   if (heroClass === 'Knight') {
     if (attacking) {
       if (attackPhase < 0.28) {
@@ -270,21 +275,9 @@ function PixelHeroWeapon({
         angleDeg = 84 - p * 66;
       }
     }
-    const isGold = weaponId === 'sunsteel-greatsword' || weaponId === 'moonblade';
-    const bladeMain = isGold ? '#e2e8f0' : weaponId === 'ember-blade' ? '#fb923c' : '#cbd5e1';
-    const bladeEdge = isGold ? '#ffffff' : weaponId === 'ember-blade' ? '#fef08a' : '#f1f5f9';
-    const guardColor = isGold ? '#eab308' : '#94a3b8';
-
     return (
-      <g transform={`translate(${handX + thrustX}, ${handY}) rotate(${angleDeg})`}>
-        {/* Hilt & Pommel */}
-        <rect x="-1" y="-1" width="2" height="5" fill="#78350f" />
-        <rect x="-4" y="-3" width="8" height="2" fill={guardColor} />
-        {/* Blade pointing up/right before rotation */}
-        <rect x="-1.5" y="-21" width="3" height="18" fill={bladeMain} stroke="#0f172a" strokeWidth="0.6" />
-        <rect x="-0.5" y="-20" width="1.5" height="16" fill={bladeEdge} />
-        <polygon points="-1.5,-21 0,-25 1.5,-21" fill={bladeEdge} />
-      </g>
+      <g transform={`translate(${handX + thrustX}, ${handY}) rotate(${angleDeg}) rotate(-39) translate(-9 -26)`}
+        dangerouslySetInnerHTML={{ __html: art }} />
     );
   }
 
@@ -306,18 +299,11 @@ function PixelHeroWeapon({
       angleDeg = 8 + idleSway * 0.7;
     }
 
-    const orbOuter = isHealer ? '#10b981' : weaponId === 'ember-rod' ? '#ea580c' : '#7c3aed';
     const orbCore = isHealer ? '#fef08a' : weaponId === 'ember-rod' ? '#fde047' : '#38bdf8';
 
     return (
       <g transform={`translate(${handX + thrustX}, ${handY}) rotate(${angleDeg})`}>
-        {/* Staff / Wand Shaft */}
-        <rect x="-1" y="-18" width="2.2" height="25" fill="#78350f" stroke="#18121f" strokeWidth="0.6" />
-        <rect x="-2" y="-18" width="4" height="2" fill="#eab308" />
-        {/* Crystal Wand Orb at Tip */}
-        <rect x="-3" y="-24" width="6" height="6" fill={orbOuter} stroke="#14111c" strokeWidth="0.6" />
-        <rect x="-1.5" y="-22.5" width="3" height="3" fill={orbCore} />
-        <rect x="-1" y="-22" width="1" height="1" fill="#ffffff" />
+        <g transform="translate(-4 -26) scale(.64 1.06)" dangerouslySetInnerHTML={{ __html: art }} />
         {/* Casting Sigil Flare at Wand Tip */}
         {isCastFlare && (
           <g transform="translate(0, -21)">
@@ -348,10 +334,7 @@ function PixelHeroWeapon({
 
     return (
       <g transform={`translate(${handX + thrustX}, ${handY}) rotate(${angleDeg})`}>
-        <rect x="-1" y="-1" width="2" height="4" fill="#be123c" />
-        <rect x="-3" y="-2" width="6" height="1.5" fill="#475569" />
-        <polygon points="-1.5,-2 0,-13 1.5,-2" fill="#e2e8f0" stroke="#0f172a" strokeWidth="0.6" />
-        <rect x="-0.5" y="-10" width="1" height="7" fill="#c084fc" />
+        <g transform="rotate(-39) translate(-6 -16) scale(.74)" dangerouslySetInnerHTML={{ __html: art }} />
       </g>
     );
   }
@@ -361,19 +344,7 @@ function PixelHeroWeapon({
   const pullPx = isDrawing ? easeOutCubic(attackPhase / 0.36) * 4.5 : 0;
   return (
     <g transform={`translate(${handX + 2}, ${handY - 4}) rotate(${idleSway * 0.35})`}>
-      {/* Curved Bow Limbs */}
-      <path
-        d="M -1,-12 Q 7,-5 7,2 Q 7,9 -1,14"
-        fill="none"
-        stroke="#854d0e"
-        strokeWidth="2.4"
-      />
-      <path
-        d="M 0,-11 Q 6,-5 6,2 Q 6,8 0,13"
-        fill="none"
-        stroke="#eab308"
-        strokeWidth="0.8"
-      />
+      <g transform="translate(-9 -16)" dangerouslySetInnerHTML={{ __html: art }} />
       {/* Bowstring flexing back when drawing */}
       <polyline
         points={`-1,-11 ${-1 - pullPx},2 -1,13`}

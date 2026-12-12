@@ -1,3 +1,4 @@
+import { paintGear, paintHero, paintLandscape, paintMerlin, paintSupply } from '../sprites/paintedArt';
 import { buildChallengeMedallion } from '../sprites/challengeBadges';
 import { AVATAR_BACKDROPS, LEGACY_BACKDROP_COUNT } from '../types/arcana';
 import { sceneUrl } from './sceneArt';
@@ -11,9 +12,7 @@ import {
   type OwnedPet,
 } from '../types/arcana';
 import {
-  buildAvatarAttributePreview,
   buildHeroSpriteLayers,
-  buildMerlinSpriteLayers,
 } from '../sprites/heroSprite';
 import type { AchievementTier } from '../types/arcana';
 import {
@@ -21,8 +20,6 @@ import {
   buildBossSprite,
   buildHomeFurnitureIcon,
   buildHomeRoomIcon,
-  buildItemSprite,
-  buildMarketSupplySprite,
   buildPetEggSprite,
   buildPetSprite,
   buildRestingPetSprite,
@@ -117,48 +114,24 @@ export function HeroAvatar({
   return (
     <div className={`relative select-none overflow-hidden ${frameClass} ${classNameWrapper}`}>
       <svg
-        className="pixel-svg h-full w-full"
+        className="h-full w-full"
         viewBox="0 0 48 64"
         preserveAspectRatio={fullBody ? "xMidYMax meet" : "xMidYMid slice"}
-        shapeRendering="crispEdges"
         aria-hidden="true"
       >
         {backdrop ? (
           <image href={sceneUrl(backdrop.scene)} width="48" height="64" preserveAspectRatio="xMidYMid slice" />
         ) : layers.bgRects && <g dangerouslySetInnerHTML={{ __html: layers.bgRects }} />}
-        <g className="pixel-character-pop">
+        <g className="pixel-character-pop" data-painted-avatar="">
           <g className={layers.closed ? 'camp-eyes-open' : undefined} dangerouslySetInnerHTML={{ __html: layers.charRects }} />
           {layers.closed && <g className="camp-eyes-closed" dangerouslySetInnerHTML={{ __html: layers.closed }} />}
         </g>
         {layers.wispRects && <g dangerouslySetInnerHTML={{ __html: layers.wispRects }} />}
         {campActivity === 'read' && (
-          <g className="camp-activity-read" shapeRendering="crispEdges">
-            {/* Open leather-bound tome held in hands */}
-            <rect x="13" y="37" width="15" height="9" fill="#1c1524" />
-            <rect x="14" y="38" width="13" height="7" fill="#70432d" />
-            <rect x="15" y="37" width="5" height="6" fill="#f3ead3" />
-            <rect x="21" y="37" width="5" height="6" fill="#e5d7b8" />
-            <rect x="20" y="38" width="1" height="5" fill="#9a7d56" />
-            <rect x="16" y="39" width="3" height="1" fill="#b49a74" />
-            <rect x="16" y="41" width="3" height="1" fill="#b49a74" />
-            <rect x="22" y="39" width="3" height="1" fill="#a28865" />
-            <rect x="22" y="41" width="3" height="1" fill="#a28865" />
-            <rect x="23" y="43" width="1" height="3" fill="#cf4a5c" />
-            {/* Animated subtle page turn highlight */}
-            <rect x="22" y="37" width="3" height="5" fill="#fffaf0" className="camp-book-page" />
-          </g>
+          <g transform="translate(11 34) scale(.5)" dangerouslySetInnerHTML={{ __html: paintGear('book') }} />
         )}
         {campActivity === 'fire' && (
-          <g className="camp-activity-fire" shapeRendering="crispEdges">
-            {/* Cozy steaming campfire mug & warm amber firelight glow */}
-            <rect x="29" y="38" width="7" height="7" fill="#1c1524" />
-            <rect x="30" y="39" width="4" height="5" fill="#8b4d3b" />
-            <rect x="31" y="40" width="2" height="3" fill="#ba6b4e" />
-            <rect x="34" y="40" width="1" height="3" fill="#8b4d3b" />
-            <rect x="31" y="39" width="2" height="1" fill="#f7dec0" />
-            <rect x="31" y="35" width="1" height="2" fill="#fde9cc" className="camp-steam-1" />
-            <rect x="33" y="34" width="1" height="2" fill="#fde9cc" className="camp-steam-2" />
-          </g>
+          <path d="M32 36h5l-.5 5h-4Zm4.8.8h1.7v2.8h-2.1v-.8h1.3v-1.2h-1Z" fill="#ad7c60" />
         )}
         {petData && activePet && (
           <g
@@ -190,37 +163,14 @@ export function MerlinAvatar({
   includeBackground?: boolean;
   classNameWrapper?: string;
 }) {
-  const layers = useMemo(() => buildMerlinSpriteLayers(portrait, seated), [portrait, seated]);
+  const figure = useMemo(() => paintMerlin(seated, sleeping, speaking), [seated, sleeping, speaking]);
 
   return (
     <div className={`relative select-none overflow-hidden ${classNameWrapper}`}>
-      <svg
-        className="pixel-svg h-full w-full"
-        viewBox={portrait ? "3 0 42 42" : "0 0 48 64"}
-        preserveAspectRatio="xMidYMid slice"
-        aria-hidden="true"
-      >
-        {includeBackground && <g dangerouslySetInnerHTML={{ __html: layers.bgRects }} />}
-        <g className="pixel-character-pop" dangerouslySetInnerHTML={{ __html: layers.charRects }} />
-        {layers.wispRects && <g dangerouslySetInnerHTML={{ __html: layers.wispRects }} />}
-        {sleeping && (
-          <g>
-            {/* Closed sleeping eyelids over Merlin's eyes */}
-            <rect x="21" y="21" width="2" height="1" fill="#f7dac1" />
-            <rect x="21" y="22" width="2" height="1" fill="#6b4a3e" />
-            <rect x="27" y="21" width="2" height="1" fill="#ecc29e" />
-            <rect x="27" y="22" width="2" height="1" fill="#6b4a3e" />
-            {/* Cozy zZ pixel sparkles */}
-            <rect x="33" y="13" width="3" height="1" fill="#fde68a" />
-            <rect x="34" y="14" width="1" height="1" fill="#fde68a" />
-            <rect x="33" y="15" width="3" height="1" fill="#fde68a" />
-            <rect x="37" y="9" width="4" height="1" fill="#fcd34d" />
-            <rect x="39" y="10" width="1" height="1" fill="#fcd34d" />
-            <rect x="38" y="11" width="1" height="1" fill="#fcd34d" />
-            <rect x="37" y="12" width="4" height="1" fill="#fcd34d" />
-          </g>
-        )}
-        {speaking && !sleeping && <rect x="23" y="27" width="3" height="1" fill="#4f3554" />}
+      <svg className="h-full w-full" viewBox={portrait ? '7 2 34 39' : '0 0 48 64'}
+        preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        {includeBackground && <g dangerouslySetInnerHTML={{ __html: paintLandscape() }} />}
+        <g data-painted-merlin="" dangerouslySetInnerHTML={{ __html: figure }} />
       </svg>
     </div>
   );
@@ -345,15 +295,9 @@ export function GearIcon({
   sprite: GearItem['sprite'];
   className?: string;
 }) {
-  const icon = useMemo(() => buildItemSprite(sprite), [sprite]);
-
   return (
-    <svg
-      className={`pixel-svg ${className}`}
-      viewBox={`0 0 ${icon.width} ${icon.height}`}
-      aria-hidden="true"
-    >
-      <g dangerouslySetInnerHTML={{ __html: icon.rects }} />
+    <svg className={className} viewBox="0 0 32 32" aria-hidden="true">
+      <g data-painted-item="" dangerouslySetInnerHTML={{ __html: paintGear(sprite) }} />
     </svg>
   );
 }
@@ -404,15 +348,9 @@ export function MarketSupplyIcon({
   id: string;
   className?: string;
 }) {
-  const icon = useMemo(() => buildMarketSupplySprite(id), [id]);
-
   return (
-    <svg
-      className={`pixel-svg ${className}`}
-      viewBox={`0 0 ${icon.width} ${icon.height}`}
-      aria-hidden="true"
-    >
-      <g dangerouslySetInnerHTML={{ __html: icon.rects }} />
+    <svg className={className} viewBox="0 0 32 32" aria-hidden="true">
+      <g data-painted-item="" dangerouslySetInnerHTML={{ __html: paintSupply(id) }} />
     </svg>
   );
 }
@@ -451,17 +389,17 @@ export function AvatarAttributeIcon({
   avatar?: Partial<AvatarConfig>;
   className?: string;
 }) {
-  const preview = useMemo(
-    () => buildAvatarAttributePreview(attrKey, value, avatar),
-    [attrKey, value, avatar]
-  );
+  const empty = (attrKey === 'glasses' || attrKey === 'accessory') && value === 0;
+  const full = attrKey === 'bg' || attrKey === 'top' || attrKey === 'pants' || attrKey === 'accessory';
+  const illustration = attrKey === 'bg' ? paintLandscape(value) :
+    paintHero({ avatar: { ...avatar, [attrKey]: value }, className: 'Mage', showGear: false });
 
   const backdrop = attrKey === 'bg' && AVATAR_BACKDROPS[value - LEGACY_BACKDROP_COUNT];
   if (backdrop) {
     return <img src={sceneUrl(backdrop.scene)} alt="" className={`pixel-svg h-full w-full object-cover ${className}`} />;
   }
 
-  if (preview.isEmpty) {
+  if (empty) {
     return (
       <div
         className={`flex h-full w-full items-center justify-center p-1.5 ${className}`}
@@ -474,12 +412,12 @@ export function AvatarAttributeIcon({
 
   return (
     <svg
-      className={`pixel-svg h-full w-full ${className}`}
-      viewBox={preview.viewBox}
+      className={`h-full w-full ${className}`}
+      viewBox={attrKey === 'bg' ? '0 0 48 64' : full ? '6 10 34 52' : '12 9 23 25'}
       preserveAspectRatio="xMidYMid meet"
       aria-hidden="true"
     >
-      <g dangerouslySetInnerHTML={{ __html: preview.rects }} />
+      <g dangerouslySetInnerHTML={{ __html: illustration }} />
     </svg>
   );
 }

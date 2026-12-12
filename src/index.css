@@ -3005,24 +3005,7 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   overflow: hidden;
   background: #393643;
 }
-.character-art, .character-atmosphere, .character-art img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.character-art img { object-fit: cover; }
-.character-art { animation: character-pan 16s ease-in-out infinite alternate; }
-.character-art .character-breath {
-  mask-image: radial-gradient(ellipse 20% 27% at 50% 49%, #000 29%, transparent 100%);
-  transform-origin: 50% 72%;
-  animation: character-breath 5.5s ease-in-out infinite;
-}
-.character-atmosphere { pointer-events: none; }
-.character-atmosphere i {
-  position: absolute;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: #f4d5ba;
-  box-shadow: 0 0 5px #f4d5baa6;
-  animation: character-mote 11s linear infinite;
-}
+.character-art { position: absolute; inset: 0; width: 100%; height: 100%; }
 .character-stage::after {
   content: '';
   position: absolute;
@@ -3117,44 +3100,8 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
 @media (max-width: 639px) {
   .character-view { margin-inline: -1rem; }
 }
-@keyframes character-pan {
-  from { transform: scale(1.015) translateX(.2%); }
-  to { transform: scale(1.045) translateX(-.6%); }
-}
-@keyframes character-breath {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.008, 1.014); }
-}
-@keyframes character-mote {
-  0% { opacity: 0; transform: translate(0, 8px); }
-  24%, 68% { opacity: .7; }
-  100% { opacity: 0; transform: translate(22px, -38px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .character-art, .character-art .character-breath, .character-atmosphere i { animation: none; }
-  .character-art .character-breath, .character-atmosphere { display: none; }
-}
-.character-crystal-glow {
-  position: absolute;
-  left: 83%;
-  top: 17.5%;
-  width: 15%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: radial-gradient(circle, #f8d5ffc0, #cd92fc44 27%, transparent 65%);
-  mix-blend-mode: screen;
-  animation: character-crystal 4.8s ease-in-out infinite;
-}
-@keyframes character-crystal {
-  0%, 100% { opacity: .14; }
-  50% { opacity: .8; }
-}
 @media (max-width: 1023px) {
   .game-shell:has(.character-view) > .pixel-dock { display: none; }
   .game-scroll:has(.character-view) { padding-bottom: env(safe-area-inset-bottom); }
   .arcana-ui:has(.character-view) { padding-top: max(.45rem, env(safe-area-inset-top)); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .character-crystal-glow { animation: none; opacity: .25; }
 }
