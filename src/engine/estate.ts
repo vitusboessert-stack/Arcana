@@ -117,7 +117,9 @@ export function estateProgress(save: HeroSave, place: EstatePlaceId) {
 export function estateSceneLayout(save: HeroSave, place: EstatePlaceId) {
   const layout = estateLayout(save, place);
   const { columns, rows } = estateGrid(estateLevel(save, place));
-  for (const id of estateProgress(save, place).unlocked) {
+  const cosmetics = ESTATE_FURNITURE.filter((item) => item.place === place && save.home.furniture.includes(item.id));
+  const visible = new Set([...estateProgress(save, place).unlocked, ...cosmetics.map(({ id }) => id)]);
+  for (const id of visible) {
     if (layout.some((item) => item.id === id)) continue;
     const edgeTiles = Array.from({ length: rows - 2 }, (_, index) => index + 1)
       .flatMap((y) => [{ x: 1, y }, { x: columns - 2, y }]);

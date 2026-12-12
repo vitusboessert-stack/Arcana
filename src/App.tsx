@@ -1,16 +1,14 @@
+import { selectCosmetic } from './engine/cosmetics';
 import { syncCompanions } from './engine/companions';
-import { CompletionSheet, type CompletedTask } from './components/CompletionSheet';
+import type { CompletedTask } from './components/CompletionSheet';
 import { awardCompletionEvent } from './engine/completionEvents';
 import { HabitCalendar } from './components/HabitCalendar';
 import { TodoWorkspace } from './components/TodoWorkspace';
 import { useInteractionSound } from './components/useInteractionSound';
-import { expeditionProgress } from './world/expedition';
-import { prepareWorldEntry } from './world/entry';
 import { acceptAtlasContract, discoverAtlasPlace, reportAtlasContract } from './world/progress';
 import { TaskPriorityBadge, WorkGlyph, WorkspaceChestIcon, WorkspaceMapIcon } from './components/PixelWorkspace';
-import { CampView } from './components/CampView';
 import { merlinRevealDuration, MerlinDialogue } from './components/MerlinDialogue';
-import { addTodo, importCampQuests } from './engine/camp';
+import { addTodo } from './engine/camp';
 import { TaskChecklist } from './components/TaskFormFields';
 import { reserveTaskStake, settleTaskStake } from './engine/taskExtras';
 import type { TaskExtras } from './types/arcana';
@@ -28,7 +26,6 @@ import {
   X,
 } from 'lucide-react';
 import {
-  CLASS_COLORS,
   STORE_KEY,
   type AvatarConfig,
   type ClassName,
@@ -65,7 +62,6 @@ import {
   getCurrentBossDef,
   getIsoWeekKey,
   getMerlinWeeklyInsight,
-  getOnboardingTasks,
   claimOnboardingReward,
   hydrate,
   inferDomain,
@@ -86,6 +82,7 @@ import {
   setTodoPriority,
   setTodoResetMode,
   startFocusSession,
+  toggleFocusPause,
   submitWeeklyReview,
   switchHeroClass,
   syncDailyQuestBoard,
@@ -95,14 +92,13 @@ import {
   unlockSkillNode,
   updateHabit,
   useClassSkill,
-  xpNeeded,
   type DayResolutionSummary,
 } from './engine/game';
 import { useAtmosphere } from './engine/atmosphere';
 import { generateMerlinSpeech, type MerlinSpeech } from './engine/merlin';
 import { playSfx, setAmbientVolume, stopAmbientSoundscape, syncAmbientAudio } from './engine/sound';
 import { getDomainLabel, getT, getTimeOfDayLabel } from './i18n/translations';
-import { FocusDungeonView, type FocusClaimResult } from './components/FocusDungeonView';
+import { DailyCamp, SimpleFocus } from './components/JourneyViews';
 import { Modals, type ActiveModal } from './components/Modals';
 import { OnboardingFlow } from './components/OnboardingFlow';
 import { OfflineIndicator, PWAInstallButton } from './components/PwaControls';
@@ -134,33 +130,7 @@ export default function App() {
   const gameShellRef = useRef<HTMLDivElement>(null);
   const gameScrollRef = useRef<HTMLDivElement>(null);
   const [screen, setScreen] = useState<AppScreen>(() => (save ? 'splash' : 'start'));
-  const previousLevel = useRef(save?.level);
-  const [levelUp, setLevelUp] = useState<{ level: number; color: string } | null>(null);
-  const heroLevel = save?.level;
-  const heroClass = save?.className;
-
-  useEffect(() => {
-    const before = previousLevel.current;
-    previousLevel.current = heroLevel;
-    if (screen !== 'game' || heroLevel === undefined || (before !== undefined && heroLevel < before)) {
-      setLevelUp(null);
-    } else if (before !== undefined && heroLevel > before && heroClass) {
-      setLevelUp({ level: heroLevel, color: CLASS_COLORS[heroClass] });
-    }
-  }, [screen, heroLevel, heroClass]);
-
-  useEffect(() => {
-    if (!levelUp) return;
-    const timer = window.setTimeout(() => setLevelUp(null), 2000);
-    return () => window.clearTimeout(timer);
-  }, [levelUp]);
-
   const [tab, setTab] = useState<TabId>('camp');
-  const journeyRequest = useRef<symbol | undefined>(undefined);
-  useEffect(() => {
-    if (screen === 'game' && tab === 'camp') void prepareWorldEntry().catch(() => {});
-    return () => { journeyRequest.current = undefined; };
-  },[screen,tab]);
   const [realmSection, setRealmSection] = useState<RealmSection>('');
   const [centerWorldOnHero, setCenterWorldOnHero] = useState(false);
   const [selectedHabitDate, setSelectedHabitDate] = useState<string>();
@@ -171,7 +141,7 @@ export default function App() {
   const [completedTask, setCompletedTask] = useState<CompletedTask | null>(null);
   const [undoSnapshot, setUndoSnapshot] = useState<HeroSave | null>(null);
   const [focusNowMs, setFocusNowMs] = useState(() => Date.now());
-  const [lastFocusResult, setLastFocusResult] = useState<FocusClaimResult | null>(null);
+  const [lastFocusResult, setLastFocusResult] = useState<{ xp: number; gold: number } | null>(null);
   const toastTimer = useRef<number | null>(null);
   const [slotOpenOverrides, setSlotOpenOverrides] = useState<Record<string, boolean>>({});
   const [shimmerSlots, setShimmerSlots] = useState<Record<string, boolean>>({});
@@ -305,11 +275,24 @@ export default function App() {
   ]);
 
   useEffect(() => {
-    if (screen !== 'game' || !save?.focus?.active) return;
+    if (screen !== 'game' || !save?.focus.active || save.focus.active.pausedAt !== undefined) return;
     setFocusNowMs(Date.now());
     const id = window.setInterval(() => setFocusNowMs(Date.now()), 1000);
     return () => window.clearInterval(id);
-  }, [screen, Boolean(save?.focus?.active)]);
+  }, [screen, Boolean(save?.focus.active), save?.focus.active?.pausedAt]);
+
+  useEffect(() => {
+    const active = save?.focus.active;
+    if (!save || !active || active.pausedAt !== undefined || focusNowMs < active.startedAt + active.durationMin * 60_000) return;
+    const draft = cloneSave(save);
+    const result = completeFocusSession(draft, focusNowMs);
+    if (!result) return;
+    persistSave(draft);
+    setSave(draft);
+    setLastFocusResult(result);
+    setCompletedTask(null);
+    setUndoSnapshot(null);
+  }, [save, focusNowMs]);
 
   // Auto-rollover check when app regains focus or midnight passes while open
   useEffect(() => {
@@ -318,11 +301,8 @@ export default function App() {
       setSave((prev) => {
         if (!prev || prev.lastDay === today()) return prev;
         const draft = cloneSave(prev);
-        const summary = resolveDays(draft);
+        resolveDays(draft);
         persistSave(draft);
-        if (summary) {
-          setModal({ type: 'resolution-summary', summary });
-        }
         return draft;
       });
     };
@@ -344,23 +324,18 @@ export default function App() {
     opts?: { suppressRankModal?: boolean }
   ): T | undefined => {
     if (!save) return undefined;
-    const prevHighestRank = save.highestRankIndex ?? 0;
+    dismissCompletion();
     const draft = cloneSave(save);
     const result = fn(draft);
+    claimOnboardingReward(draft);
     persistSave(draft);
     setSave(draft);
-    if (!opts?.suppressRankModal && (draft.highestRankIndex ?? 0) > prevHighestRank) {
-      const reachedIdx = draft.highestRankIndex ?? 0;
-      playSfx('level', draft.soundEnabled);
-      setModal({ type: 'rank-up', rankIndex: reachedIdx });
-    }
     return result;
   };
 
   const finishSplash = () => {
     setScreen('game');
     if (pendingRolloverRef.current) {
-      setModal({ type: 'resolution-summary', summary: pendingRolloverRef.current });
       pendingRolloverRef.current = null;
     }
   };
@@ -431,7 +406,6 @@ export default function App() {
     setUndoSnapshot(null);
     setMerlinSpeech(null);
     setModal((current) => current?.type === 'rank-up' ? null : current);
-    setLevelUp(null);
     notify(t.undone);
   };
 
@@ -582,9 +556,6 @@ export default function App() {
     return <Clock className="h-3 w-3 text-[#8e8e93]" strokeWidth={1.8} />;
   };
 
-  const onboardingTasks = getOnboardingTasks(save);
-  const onboardingDoneCount = onboardingTasks.filter((ot) => ot.done).length;
-  const onboardingAllDone = onboardingDoneCount === onboardingTasks.length;
 
   const needsSundayReview =
     isSunday() && save.weeklyReview?.lastReviewedWeek !== getIsoWeekKey();
@@ -604,32 +575,14 @@ export default function App() {
   };
 
   const openRealmSection = (section: RealmSection) => {
-    const trip = save.world.atlas?.expedition;
-    if (section === 'My Home' && trip && expeditionProgress(trip, Date.now()).phase === 'complete' && !save.home.furniture.includes('estate-relic')) {
-      mutate((draft) => { draft.home.furniture.push('estate-relic'); });
-    }
     setCenterWorldOnHero(false);
     setRealmSection(section);
     resetGameScroll();
   };
 
-  const openJourneyMap = () => {
-    if (journeyRequest.current) return;
-    const request = Symbol();
-    journeyRequest.current = request;
-    void prepareWorldEntry().then(() => {
-      if (journeyRequest.current !== request) return;
-      openCampDestination('World Map');
-      setCenterWorldOnHero(true);
-    }).catch(() => {
-      if (journeyRequest.current !== request) return;
-      journeyRequest.current = undefined;
-      notify(lang === 'de' ? 'Weltkarte konnte nicht geladen werden.' : 'The world map could not load.');
-    });
-  };
+  const openJourneyMap = () => openCampDestination('World Map');
 
   const handleTabSwitch = (nextTab: TabId) => {
-    journeyRequest.current = undefined;
     setTab(nextTab);
     setRealmSection('');
     resetGameScroll();
@@ -732,10 +685,10 @@ export default function App() {
           <header className={`page-top-bar task-workspace-header ${tab === 'camp' ? 'camp-overlay-header' : ''}`}>
             <h1>{pageTitle}</h1>
             <div className="task-header-actions">
-              <button type="button" aria-label={lang === 'de' ? 'Weltkarte' : 'World Map'} onClick={openJourneyMap}>
+              <button type="button" aria-label={lang === 'de' ? 'Regionalkarte' : 'Regional map'} onClick={openJourneyMap}>
                 <WorkspaceMapIcon />
               </button>
-              <button type="button" aria-label={lang === 'de' ? 'Inventar' : 'Inventory'} onClick={() => setModal({ type: 'inventory' })}>
+              <button type="button" aria-label={lang === 'de' ? 'Inventar' : 'Inventory'} onClick={() => openCampDestination('Equipment')}>
                 <WorkspaceChestIcon />
               </button>
               <button type="button" aria-label={lang === 'de' ? 'Einstellungen' : 'Settings'} onClick={handleQuickAdd}>
@@ -748,62 +701,13 @@ export default function App() {
         {/* Active Tab Workspace */}
         <main key={tab} className={tab === 'realm' ? 'min-w-0' : tab === 'camp' ? 'relative z-[1] min-w-0' : 'min-w-0 section-enter'}>
           {tab === 'camp' && (
-            <CampView save={save}
-              onSeen={(date) => mutate((draft) => {
-                (draft.campPlanning ??= {}).briefingDate = date;
-              })}
-              onDraft={(date, text) => mutate((draft) => {
-                (draft.campPlanning ??= {}).dump = { date, text };
-              })}
-              onImport={(date, quests, inviteMerlin) => mutate((draft) => {
-                const count = importCampQuests(draft, quests);
-                const camp = (draft.campPlanning ??= {});
-                camp.briefingDate = date;
-                if (count > 0) {
-                  delete camp.dump;
-                  if (inviteMerlin) camp.merlinVisitDate = date;
-                }
-                return count;
-              }) ?? 0}
-              onMerlinVisit={(date) => mutate((draft) => {
-                (draft.campPlanning ??= {}).merlinVisitDate = date;
-              })}
-              onMerlinReviewDismissed={(date) => mutate((draft) => {
-                (draft.campPlanning ??= {}).merlinReviewDismissedDate = date;
-              })}
-              onReflection={(date, reflection) => mutate((draft) => {
-                const camp = (draft.campPlanning ??= {});
-                (camp.reflections ??= {})[date] = reflection;
-              })}
-              onOpenRealm={openCampDestination}
-              onContinueJourney={openJourneyMap}
-              onBeginExpedition={(trip) => {
-                const started = mutate((draft) => {
-                  const atlas = (draft.world.atlas ??= {});
-                  if (atlas.expedition && expeditionProgress(atlas.expedition,Date.now()).phase !== 'complete') return false;
-                  if (atlas.expedition && !draft.home.furniture.includes('estate-relic')) draft.home.furniture.push('estate-relic');
-                  atlas.expedition = trip;
-                  return true;
-                });
-                if (started) openJourneyMap();
-              }}
-              onOpenInventory={() => setModal({ type: 'inventory' })}
-              onChangeAtmosphere={(mode) => {
-                mutate((draft) => {
-                  draft.atmosphereMode = mode;
-                });
-              }}
-              onStrike={() => setModal({ type: 'resolve-preview' })}
-              atmosphereAudioCard={<AmbientPlayerCard lang={lang} enabled={Boolean(save.ambientEnabled)}
-                trackId={ambientTrackId} volume={ambientVolume} onToggle={toggleAmbient}
-                onSelectTrack={selectAmbientTrack} onChangeVolume={changeAmbientVolume} />}
-            />
+            <DailyCamp save={save} onOpen={openCampDestination} onTasks={handleTabSwitch} />
           )}
 
           {tab === 'habits' && (
             <section className="space-y-5 habit-workspace">
               <HabitCalendar date={habitDate} today={today()} lang={lang} onDate={(date) => setSelectedHabitDate(date === today() ? undefined : date)}
-                onRank={() => setModal({type:'rank-detail'})} onAdd={handleQuickAdd} />
+                onRank={() => openCampDestination('Achievements')} onAdd={handleQuickAdd} />
               {habitDate !== today() ? (
                 <div className="habit-history-list">
                   {viewedHabits.length ? viewedHabits.map(habit => {
@@ -1108,143 +1012,27 @@ export default function App() {
               </div>
 
 
-              {/* Onboarding Tasks */}
-              {!save.onboardingRewardClaimed && (
-                <div className="rounded-2xl border border-white/[0.08] bg-[#18181b] p-4 sm:p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8e8e93]">Onboarding Quests</p>
-                      <h2 className="flex flex-wrap items-center gap-1.5 text-base font-semibold text-[#f5f5f7]">
-                        <span>Complete the introductory quests</span>
-                        <RewardValue kind="xp" value="+100" iconClassName="h-4 w-4" />
-                      </h2>
-                    </div>
-                    <span className="font-mono-num rounded-full border border-white/[0.08] bg-[#202024] px-3 py-1 text-xs font-semibold text-[#e8b84b]">
-                      {onboardingDoneCount} / {onboardingTasks.length}
-                    </span>
-                  </div>
 
-                  <div className="mt-3.5 space-y-2">
-                    {onboardingTasks.map((ot) => (
-                      <div
-                        key={ot.id}
-                        className="flex items-center gap-3 overflow-hidden rounded-xl border border-white/[0.06] bg-[#111114] pr-3"
-                      >
-                        <div
-                          className={`grid h-12 w-12 shrink-0 place-items-center ${
-                            ot.done ? 'bg-[#30d158] text-[#092110]' : 'bg-[#202024] text-[#8e8e93]'
-                          }`}
-                        >
-                          <span
-                            className={`grid h-6 w-6 place-items-center rounded-md border ${
-                              ot.done ? 'border-black/20 bg-black/10 text-[#092110]' : 'border-white/20'
-                            }`}
-                          >
-                            {ot.done && <Check className="h-3.5 w-3.5 stroke-[3]" />}
-                          </span>
-                        </div>
-                        <div className="min-w-0 flex-1 py-2">
-                          <p
-                            className={`text-sm ${
-                              ot.done ? 'font-semibold text-[#f5f5f7]' : 'font-normal text-[#e5e5ea]'
-                            }`}
-                          >
-                            {ot.title}
-                          </p>
-                          <p className="text-[11px] text-[#8e8e93]">{ot.hint}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {onboardingAllDone && (
-                    <button
-                      type="button"
-                      onClick={() => mutate(claimOnboardingReward)}
-                      className="mt-4 min-h-[42px] w-full rounded-full bg-[#f5f5f7] px-5 py-2 text-sm font-semibold text-[#111113] hover:bg-white"
-                    >
-                      <span className="inline-flex items-center justify-center gap-1.5">
-                        <span>Claim rewards</span>
-                        <span className="opacity-85">
-                          (
-                          <RewardList
-                            iconClassName="h-3.5 w-3.5"
-                            items={[
-                              { kind: 'xp', value: '+100' },
-                              { kind: 'gold', value: '+75' },
-                            ]}
-                          />
-                          )
-                        </span>
-                      </span>
-                    </button>
-                  )}
-                </div>
-              )}
 
                 </div>} />
             </section>
           )}
 
           {tab === 'focus' && (
-            <FocusDungeonView
-              save={save}
-              nowMs={focusNowMs}
-              lastResult={lastFocusResult}
-              onStartFocus={(durationMin, questRefType, questRefId, questTitle, domain, pomodoroMode) => {
-                mutate((d) =>
-                  startFocusSession(
-                    d,
-                    durationMin,
-                    questRefType,
-                    questRefId,
-                    questTitle,
-                    domain,
-                    Boolean(pomodoroMode)
-                  )
-                );
+            <SimpleFocus save={save} now={focusNowMs} result={lastFocusResult}
+              onStart={(duration) => {
+                mutate((draft) => startFocusSession(draft, duration, 'free', '', 'Focus', 'Mindfulness'));
                 setFocusNowMs(Date.now());
-                playSfx('equip', save.soundEnabled);
-                notify(
-                  lang === 'de'
-                    ? `${pomodoroMode ? 'Pomodoro-' : ''}Dungeon-Run gestartet (${durationMin} Min)`
-                    : `Entered ${pomodoroMode ? 'Pomodoro ' : ''}Dungeon (${durationMin} min)`
-                );
+                setLastFocusResult(null);
               }}
-              onCompleteFocus={() => {
-                const res = mutate((d) => completeFocusSession(d));
-                if (res?.ok) {
-                  playSfx(res.leveledUp ? 'level' : 'hatch', save.soundEnabled);
-                  setLastFocusResult({
-                    xp: res.xp,
-                    gold: res.gold,
-                    domainXp: res.domainXp,
-                    roomsCleared: res.roomsCleared,
-                    bossDmg: res.bossDmg,
-                    questCompleted: res.questCompleted,
-                    leveledUp: res.leveledUp,
-                  });
-                  notify(
-                    lang === 'de'
-                      ? `Schatztruhe geöffnet! +${res.xp} XP · +${res.gold} Gold · +${res.bossDmg} DMG`
-                      : `Chest opened! +${res.xp} XP · +${res.gold} Gold · +${res.bossDmg} DMG`
-                  );
-                }
-              }}
-              onCancelFocus={() => {
-                mutate((d) => cancelFocusSession(d));
-                notify(lang === 'de' ? 'Dungeon-Run abgebrochen' : 'Dungeon run abandoned');
-              }}
-              onDismissResult={() => setLastFocusResult(null)}
-              ambientEnabled={Boolean(save.ambientEnabled)}
-              ambientTrackId={ambientTrackId}
-              onToggleAmbient={toggleAmbient}
-              onSelectAmbientTrack={selectAmbientTrack}
+              onPause={() => { mutate((draft) => toggleFocusPause(draft)); setFocusNowMs(Date.now()); }}
+              onCancel={() => mutate(cancelFocusSession)}
             />
           )}
 
           {tab === 'realm' && (
             <RealmViews
+              onSelectCosmetic={(id, purchase) => mutate((draft) => selectCosmetic(draft, id, purchase))}
               centerWorldOnHero={centerWorldOnHero}
               save={save}
               section={realmSection}
@@ -1481,8 +1269,6 @@ export default function App() {
                   }
                   const restored = parsed.version === 1 ? migrateV1(parsed) : hydrate(parsed);
                   persistSave(restored);
-                  previousLevel.current = restored.level;
-                  setLevelUp(null);
                   setSave(restored);
                   setTab('habits');
                   setRealmSection('');
@@ -1725,43 +1511,13 @@ export default function App() {
         }}
       />
 
-      {levelUp && <LevelUpBurst key={levelUp.level} {...levelUp} lang={lang} />}
 
       <ToastBanner message={toast} />
-      {completedTask && undoSnapshot && <CompletionSheet task={completedTask} lang={lang} undoLabel={t.undo}
-        progress={{ before: save.level === undoSnapshot.level ? undoSnapshot.xp : 0, after: save.xp, max: xpNeeded(save.level) }}
-        onUndo={handleUndo} onClose={dismissCompletion} />}
-    </div>
-  );
-}
-
-const LEVEL_UP_SPARKS = [
-  [-106, -17, 4], [-88, 17, 3], [-73, -30, 5], [-62, 33, 3],
-  [-31, -38, 3], [26, -38, 3], [58, 31, 4], [72, -28, 4],
-  [89, 15, 3], [108, -12, 4],
-] as const;
-
-function LevelUpBurst({ level, color, lang }: { level: number; color: string; lang: 'en' | 'de' }) {
-  return (
-    <div role="status" className="level-up-burst" style={{ '--level-color': color } as React.CSSProperties}>
-      <div className="level-up-badge">
-        <span className="level-up-emblem" aria-hidden="true">✦</span>
-        {lang === 'de' ? 'Stufe' : 'Level'} {level}
-      </div>
-      {LEVEL_UP_SPARKS.map(([x, y, size], index) => (
-        <span
-          key={x}
-          aria-hidden="true"
-          className="level-up-spark"
-          style={{
-            '--spark-x': `${x}px`,
-            '--spark-y': `${y}px`,
-            '--spark-delay': `${index % 3 * 40}ms`,
-            width: size,
-            height: size,
-          } as React.CSSProperties}
-        />
-      ))}
+      {completedTask && undoSnapshot && <div className="task-undo-toast" role="status">
+        <span>{lang === 'de' ? 'Erledigt' : 'Completed'}</span>
+        <button type="button" onClick={handleUndo}>{t.undo}</button>
+        <button type="button" aria-label={t.close} onClick={dismissCompletion}>×</button>
+      </div>}
     </div>
   );
 }

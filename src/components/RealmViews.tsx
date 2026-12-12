@@ -1,3 +1,5 @@
+import { CosmeticCollection } from './CosmeticCollection';
+import { RegionalMap } from './JourneyViews';
 import { companionCards } from '../engine/companions';
 import { getLoadedWorldAtlas, loadWorldAtlas } from '../world/entry';
 import { lazy, Suspense, type ComponentProps } from 'react';
@@ -117,11 +119,7 @@ import type { AchievementBadgeId } from '../sprites/worldSprites';
 
 const WorldAtlas = lazy(loadWorldAtlas);
 
-function StableWorldAtlas(props: ComponentProps<typeof WorldAtlas>) {
-  // Loading the module must not swap component types after the first discovery.
-  const [Atlas] = useState(() => getLoadedWorldAtlas() ?? WorldAtlas);
-  return <Atlas {...props} />;
-}
+
 
 interface RealmViewsProps {
   save: HeroSave;
@@ -158,6 +156,7 @@ interface RealmViewsProps {
   onRenameHome: (name: string) => void;
   onEvaluateWeeklyBoss: () => void;
   onSaveWeeklyReview: (goals: string[]) => void;
+  onSelectCosmetic: (id: string, purchase: boolean) => void;
   onBuyItem: (id: string) => void;
   onBuyQuestItem: (id: string) => void;
   onBuyCosmetic: (id: string) => void;
@@ -182,22 +181,17 @@ export function RealmViews(props: RealmViewsProps) {
   const t = getT(lang);
   const activePet = save.pets.find((p) => p.id === save.activePetId) || null;
 
-  if (!section) {
+  if (!section || section === 'Pets') {
     const activeSeason = getActiveSeason();
 
     const growthGroup: { name: RealmSection; icon: typeof Sparkles; badge?: string }[] = [
-      { name: 'Skill Tree', icon: Network },
       { name: 'Stats', icon: Dumbbell },
-      { name: 'Skills', icon: Sparkles },
       { name: 'Achievements', icon: Award },
     ];
 
     const worldGroup: { name: RealmSection; icon: typeof Sparkles; badge?: string }[] = [
       { name: 'World Map', icon: MapIcon },
-      { name: 'Travel Album', icon: BookOpen },
       { name: 'My Home', icon: Home },
-      { name: 'Boss', icon: Flame },
-      { name: 'Challenges', icon: Crown },
     ];
 
     const insightsGroup: { name: RealmSection; icon: typeof Sparkles; badge?: string }[] = [
@@ -209,18 +203,7 @@ export function RealmViews(props: RealmViewsProps) {
       { name: 'Equipment', icon: Swords },
       { name: 'Avatar Customization', icon: Paintbrush },
       { name: 'Pets', icon: PawPrint },
-      {
-        name: 'Market',
-        icon: Store,
-        badge:
-          activeSeason === 'christmas'
-            ? lang === 'de'
-              ? 'Winter-Event'
-              : 'Winter Event'
-            : lang === 'de'
-              ? 'Herbst-Event'
-              : 'Fall Event',
-      },
+      { name: 'Market', icon: Store },
     ];
 
     const handleRowClick = (name: RealmSection | 'Avatar Customization') => {
@@ -242,7 +225,7 @@ export function RealmViews(props: RealmViewsProps) {
               ? lang === 'de'
                 ? 'Avatar anpassen'
                 : 'Avatar Customization'
-              : row.name === 'My Home' ? 'Oakage Estate' : getRealmSectionTitle(row.name, lang);
+              : row.name === 'My Home' ? 'Oakage Estate' : row.name === 'World Map' ? (lang === 'de' ? 'Regionalkarte' : 'Regional map') : row.name === 'Equipment' ? (lang === 'de' ? 'Inventar' : 'Inventory') : getRealmSectionTitle(row.name, lang);
           return (
             <button
               key={row.name}
@@ -312,21 +295,12 @@ export function RealmViews(props: RealmViewsProps) {
         {renderGroup(worldGroup)}
         {renderGroup(insightsGroup)}
         {renderGroup(gearShopGroup)}
+        {section === 'Pets' && <CompanionSheet save={save} onClose={onBack} onSetActivePet={props.onSetActivePet} />}
       </div>
     );
   }
 
-  if (section === 'World Map') {
-    return <Suspense fallback={<div className="min-h-24 py-5 text-sm text-[#b8adc5]" role="status">
-      {lang === 'de' ? 'Weltkarte wird geladen …' : 'Loading world map…'}
-    </div>}>
-      <StableWorldAtlas save={save} centerOnHero={props.centerWorldOnHero} onBack={onBack} onTravel={props.onTravelRegion} onExplore={props.onExploreRegion}
-        onAcknowledgeMap={props.onAcknowledgeMap} onChooseCommission={props.onChooseCommission} onPlaceCamp={props.onPlaceCamp}
-        onOpenRealm={props.onOpenSection} onOpenCamp={props.onOpenCamp} onOpenTasks={props.onOpenTasks}
-        onSelectStoryArc={props.onSelectStoryArc} onOpenStoryCutscene={props.onOpenStoryCutscene}
-        onSaveCamera={props.onSaveWorldCamera} onDiscover={props.onDiscoverWorldSite} onAcceptContract={props.onAcceptWorldContract} onReportContract={props.onReportWorldContract} />
-    </Suspense>;
-  }
+  if (section === 'World Map') return <RegionalMap save={save} onBack={onBack} />;
 
   return (
     <div key={section} className="realm-section section-enter">
@@ -342,7 +316,7 @@ export function RealmViews(props: RealmViewsProps) {
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8e8e93]">{t.realmTitle}</p>
           <h1 className="text-xl font-semibold tracking-[-0.02em] text-[#f5f5f7]">
-            {getRealmSectionTitle(section, lang)}
+            {section === 'Equipment' ? (lang === 'de' ? 'Inventar' : 'Inventory') : getRealmSectionTitle(section, lang)}
           </h1>
         </div>
         {section === 'Analytics' && <AnalyticsPeriodSwitch period={analyticsPeriod} onChange={setAnalyticsPeriod} language={lang} />}
@@ -436,19 +410,6 @@ export function RealmViews(props: RealmViewsProps) {
           onSelectSpec={props.onSelectClassSpec}
         />
       )}
-      {section === 'Equipment' && (
-        <EquipmentSection
-          save={save}
-          onToggleCostume={props.onToggleCostumeMode}
-          onOpenSlot={props.onOpenEquipSelect}
-        />
-      )}
-      {section === 'Pets' && (
-        <PetsSection
-          save={save}
-          onSetActivePet={props.onSetActivePet}
-        />
-      )}
       {section === 'Boss' && (
         <BossSection
           save={save}
@@ -467,16 +428,8 @@ export function RealmViews(props: RealmViewsProps) {
           onClaimDaily={props.onClaimDailyChallenge}
         />
       )}
-      {section === 'Market' && (
-        <MarketSection
-          save={save}
-          onBuy={props.onBuyItem}
-          onBuyQuestItem={props.onBuyQuestItem}
-          onEquipItem={props.onEquipItem}
-          onBuyCosmetic={props.onBuyCosmetic}
-          onActivateCosmetic={props.onActivateCosmetic}
-        />
-      )}
+      {section === 'Market' && <CosmeticCollection save={save} onSelect={props.onSelectCosmetic} />}
+      {section === 'Equipment' && <CosmeticCollection save={save} inventory onSelect={props.onSelectCosmetic} />}
       {section === 'Achievements' && <AchievementsSection save={save} />}
       {section === 'Settings' && (
         <div className="grid gap-[var(--ui-section-gap)]">
@@ -854,6 +807,24 @@ function EquipmentSection({
       </div>
     </div>
   );
+}
+
+function CompanionSheet({ save, onClose, onSetActivePet }: {
+  save: HeroSave; onClose: () => void; onSetActivePet: (id: string | null) => void;
+}) {
+  const panel = useRef<HTMLDialogElement>(null);
+  useEffect(() => { panel.current?.showModal(); }, []);
+  return <dialog ref={panel} className="companion-sheet" aria-labelledby="companion-title"
+    onCancel={(event) => { event.preventDefault(); onClose(); }}
+    onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <div className="companion-sheet-body">
+      <header className="companion-heading">
+        <h1 id="companion-title">{save.language === 'de' ? 'Gefährten' : 'Companions'}</h1>
+        <button type="button" className="ui-icon-control ui-touch" aria-label={save.language === 'de' ? 'Schließen' : 'Close'} onClick={onClose}>×</button>
+      </header>
+      <PetsSection save={save} onSetActivePet={onSetActivePet} />
+    </div>
+  </dialog>;
 }
 
 function PetsSection({ save, onSetActivePet }: { save: HeroSave; onSetActivePet: (id: string | null) => void }) {
@@ -1602,1143 +1573,26 @@ function ChallengesSection({
   );
 }
 
-function ShopDiscountBanner({ save }: { save: HeroSave }) {
-  if ((save.world?.merchantDiscountPct || 0) <= 0) return null;
-  const t = getT(save.language);
-  return (
-    <div className="flex items-center gap-2 rounded-xl border border-[#eab949]/35 bg-[#292214] px-3.5 py-2.5 text-xs font-semibold text-[#f3ca6b]">
-      <Tag className="h-3.5 w-3.5 shrink-0" />
-      <span>{t.merchantDiscountBanner}</span>
-    </div>
-  );
-}
-
-const MARKET_CATEGORIES = [
-  { id: 'Supplies', de: 'Vorräte', supply: 'mana-tonic' },
-  { id: 'Gear', de: 'Ausrüstung', sprite: 'sword' },
-  { id: 'Cosmetics', de: 'Kosmetik', sprite: 'witchhat' },
-  { id: 'Seasonal', de: 'Saison', sprite: 'froststaff' },
-] as const;
-type MarketCategory = (typeof MARKET_CATEGORIES)[number]['id'];
-
-function MarketSection({
-  save,
-  onBuy,
-  onBuyQuestItem,
-  onEquipItem,
-  onBuyCosmetic,
-  onActivateCosmetic,
-}: {
-  save: HeroSave;
-  onBuy: (id: string) => void;
-  onBuyQuestItem: (id: string) => void;
-  onEquipItem: (id: string) => void;
-  onBuyCosmetic: (id: string) => void;
-  onActivateCosmetic: (id: string) => void;
-}) {
-  const [category, setCategory] = useState<MarketCategory>('Supplies');
-
-  const lang = save.language || 'en';
-  const dailyDeal = getDailyDealGear(today(), save.className);
-  const dailyDealPrice = getMarketItemPrice(save, dailyDeal.id);
-  const dailyDealOwned = save.owned.includes(dailyDeal.id);
-  const dailyDealEquipped = save.equipped[dailyDeal.slot] === dailyDeal.id;
-  const merlinQuote = getMerlinMarketQuote(save, lang);
-
-  const quickPickIds = ['healing-elixir', 'scroll-damage', 'mana-tonic'];
-  const featuredSupplies = quickPickIds.flatMap((id) => QUEST_SHOP.filter((item) => item.id === id));
-  const de = lang === 'de';
-
-  const activeSeason = getActiveSeason();
-  const upcomingSeason = activeSeason === 'fall' ? 'christmas' : 'fall';
-  const seasonLabel = activeSeason === 'christmas' ? 'Christmas Collection' : 'Fall / Halloween Collection';
-  const upcomingLabel =
-    upcomingSeason === 'christmas'
-      ? 'Arriving December 1 · Christmas Collection'
-      : 'Returns Next Autumn · Fall / Halloween';
-
-  const gear = ITEMS.filter((item) => !item.seasonal);
-  const seasonalGear = ITEMS.filter((item) => item.seasonal === activeSeason);
-  const seasonalCosmetics = COSMETICS.filter((item) => item.shop === 'Seasonal Shop' && item.seasonal === activeSeason);
-  const upcomingGear = ITEMS.filter((item) => item.seasonal === upcomingSeason);
-  const upcomingCosmetics = COSMETICS.filter((item) => item.shop === 'Seasonal Shop' && item.seasonal === upcomingSeason);
-  const backdrops = AVATAR_BACKDROPS.filter(({ cost }) => cost > 0);
-
-  return (
-    <div className="space-y-5">
-      <ShopDiscountBanner save={save} />
-
-      <div id="market-featured" className="scroll-mt-24 overflow-hidden rounded-[1.4rem] border border-[#a58bcd]/25 bg-[#191620] shadow-xl">
-        <div className="market-stone-wall relative isolate flex min-h-44 items-end justify-center overflow-hidden">
-          <MerlinAvatar includeBackground={false} classNameWrapper="relative z-10 mb-4 h-36 w-28" />
-          <div className="market-counter absolute inset-x-0 bottom-0 z-10 h-8" aria-hidden="true" />
-        </div>
-        <div className="relative grid grid-cols-3 gap-1 border-b border-[#a58bcd]/15 p-2 text-center text-xs font-semibold">
-          <a href="#market-featured" className="rounded-xl bg-[#e7c583] px-2 py-2.5 text-[#22180f]">{de ? 'Empfohlen' : 'Featured'}</a>
-          <a href="#market-categories" className="rounded-xl border border-white/10 bg-white/5 px-2 py-2.5 text-[#eee6f3]">{de ? 'Kategorien' : 'Categories'}</a>
-          <a href="#market-deal" className="rounded-xl border border-white/10 bg-white/5 px-2 py-2.5 text-[#eee6f3]">{de ? 'Angebot' : 'Deal'}</a>
-        </div>
-        <div className="p-3"><MerlinDialogue text={merlinQuote} /></div>
-
-      <div id="market-deal" className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] bg-[#18181b] px-4 py-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#111114] p-1">
-            <GearIcon sprite={dailyDeal.sprite} className="h-full w-full" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <p className="truncate text-sm font-semibold text-[#f5f5f7]">{dailyDeal.name}</p>
-              <span className="rounded bg-[#5b21b6] px-1.5 py-0.5 text-[10px] font-bold text-white">
-                Daily Deal −25%
-              </span>
-            </div>
-            <p className="font-mono-num truncate text-xs text-[#8e8e93]">
-              {dailyDeal.slot} · {dailyDeal.rarity} ·{' '}
-              {Object.entries(dailyDeal.stats)
-                .map(([k, v]) => `+${v} ${k.toUpperCase()}`)
-                .join(' · ')}
-            </p>
-          </div>
-        </div>
-        {dailyDealOwned ? (
-          <button
-            type="button"
-            onClick={() => onEquipItem(dailyDeal.id)}
-            className={`min-h-[38px] shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold ${
-              dailyDealEquipped
-                ? 'bg-[#30d158] text-[#092110]'
-                : 'border border-white/[0.08] bg-[#202024] text-[#f5f5f7] hover:bg-[#2a2a30]'
-            }`}
-          >
-            {dailyDealEquipped ? 'Equipped' : 'Equip'}
-          </button>
-        ) : (
-          <button
-            type="button"
-            disabled={save.gold < dailyDealPrice.finalCost}
-            onClick={() => onBuy(dailyDeal.id)}
-            className="font-mono-num inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-full bg-[#e8b84b] px-4 py-1.5 text-xs font-semibold text-[#1a1305] transition-colors hover:bg-[#f2c65e] disabled:bg-[#27272c] disabled:text-[#636369]"
-          >
-            <span>Buy ·</span>
-            <RewardValue kind="gold" value={dailyDealPrice.finalCost} iconClassName="h-3.5 w-3.5" />
-            <span className="ml-1 line-through opacity-60">{dailyDeal.cost}</span>
-          </button>
-        )}
-      </div>
-      </div>
-
-      <section aria-labelledby="market-quick-picks" className="space-y-2.5">
-        <h2 id="market-quick-picks" className="text-sm font-bold text-[#f3e8d4]">{de ? 'Schnellauswahl' : 'Quick Picks'}</h2>
-        <div className="grid grid-cols-4 gap-1.5 sm:gap-3">
-          {featuredSupplies.map((item) => {
-            const cost = getDiscountedCost(save, item.cost);
-            return (
-              <button key={item.id} type="button" onClick={() => onBuyQuestItem(item.id)} disabled={save.gold < cost}
-                title={item.desc}
-                className="flex min-w-0 flex-col items-center justify-between gap-1.5 rounded-xl border border-[#a58bcd]/20 bg-gradient-to-b from-[#2a2233] to-[#18151f] px-1 py-2.5 text-center hover:border-[#d9b477]/65 disabled:opacity-50 sm:p-3">
-                <MarketSupplyIcon id={item.id} className="h-8 w-8" />
-                <span className="text-[11px] leading-tight text-[#f3eaf5] sm:text-xs">{item.name}</span>
-                <RewardValue kind="gold" value={cost} className="rounded-full bg-[#ddbb78] px-1.5 py-0.5 text-[10px] font-bold text-[#281b0e]" />
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      <section id="market-categories" aria-labelledby="market-category-heading" className="scroll-mt-24 space-y-2.5">
-        <h2 id="market-category-heading" className="text-sm font-bold text-[#f3e8d4]">{de ? 'Kategorien' : 'Categories'}</h2>
-        <div className="grid grid-cols-4 gap-1.5 sm:gap-3" role="group" aria-labelledby="market-category-heading">
-          {MARKET_CATEGORIES.map((item) => (
-            <button key={item.id} type="button" onClick={() => setCategory(item.id)} aria-pressed={category === item.id}
-              className={`flex min-w-0 flex-col items-center gap-1.5 rounded-xl border px-1 py-2.5 text-center text-[10px] font-semibold sm:text-xs ${category === item.id
-                ? 'border-[#a980e5] bg-[#2d2141] text-white'
-                : 'border-[#a58bcd]/20 bg-[#1d1923] text-[#ded5e6] hover:border-[#a980e5]/65'}`}>
-              {'supply' in item ? <MarketSupplyIcon id={item.supply} className="h-8 w-8" /> : <GearIcon sprite={item.sprite} className="h-8 w-8" />}
-              {de ? item.de : item.id}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* Supplies & Chests Catalog */}
-      {category === 'Supplies' && (
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between px-1">
-            <h2 className="text-sm font-semibold text-[#f5f5f7]">Merlin&apos;s Supplies &amp; Chests</h2>
-            <span className="font-mono-num text-xs text-[#8e8e93]">{QUEST_SHOP.length} items</span>
-          </div>
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {QUEST_SHOP.map((q) => {
-              const cost = getDiscountedCost(save, q.cost);
-              return (
-                <div
-                  key={q.id}
-                  className="flex items-center gap-3.5 ui-card-radius border border-white/[0.07] bg-[#18181b] p-3.5"
-                >
-                  <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#111114] p-1.5">
-                    <MarketSupplyIcon id={q.id} className="h-full w-full" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-[#f5f5f7]">{q.name}</p>
-                    <p className="line-clamp-2 text-xs text-[#8e8e93]">{q.desc}</p>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={save.gold < cost}
-                    onClick={() => onBuyQuestItem(q.id)}
-                    className="font-mono-num min-h-[36px] shrink-0 rounded-full bg-[#e8b84b] px-4 py-1.5 text-xs font-semibold text-[#1a1305] hover:bg-[#f2c65e] disabled:bg-[#27272c] disabled:text-[#636369]"
-                  >
-                    <RewardValue kind="gold" value={cost} iconClassName="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Armory Equipment Catalog */}
-      {category === 'Gear' && (
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between px-1">
-            <h2 className="text-sm font-semibold text-[#f5f5f7]">Armory Equipment</h2>
-            <span className="font-mono-num text-xs text-[#8e8e93]">{gear.length} items</span>
-          </div>
-          {gear.length > 0 ? (
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {gear.map((item) => {
-                const owned = save.owned.includes(item.id);
-                const equipped = save.equipped[item.slot] === item.id;
-                const price = getMarketItemPrice(save, item.id);
-                const allowed = isGearAllowedForClass(item, save.className);
-                return (
-                  <div
-                    key={item.id}
-                    className={`flex items-center gap-3.5 ui-card-radius border bg-[#18181b] p-3.5 ${
-                      price.isDailyDeal && !owned ? 'border-[#a78bfa]/40' : 'border-white/[0.07]'
-                    } ${allowed ? '' : 'opacity-70'}`}
-                  >
-                    <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#111114] p-1">
-                      <GearIcon sprite={item.sprite} className="h-full w-full" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <p className="truncate text-sm font-semibold text-[#f5f5f7]">{item.name}</p>
-                        {price.isDailyDeal && !owned && (
-                          <span className="shrink-0 rounded bg-[#5b21b6] px-1.5 py-0.5 text-[9px] font-bold text-white">
-                            −25%
-                          </span>
-                        )}
-                      </div>
-                      <p className="font-mono-num truncate text-xs text-[#8e8e93]">
-                        {item.slot} · {item.rarity}
-                        {item.allowedClasses ? ` · ${item.allowedClasses.join('/')}` : ''}
-                      </p>
-                      <p className="font-mono-num mt-0.5 truncate text-[11px] text-[#30d158]">
-                        {Object.entries(item.stats)
-                          .map(([k, v]) => `+${v} ${k.toUpperCase()}`)
-                          .join(' · ')}
-                      </p>
-                    </div>
-                    {!allowed ? (
-                      <span className="shrink-0 rounded-full border border-white/[0.08] bg-[#202024] px-3 py-1.5 text-[11px] font-semibold text-[#8e8e93]">
-                        {item.allowedClasses?.join('/')} Only
-                      </span>
-                    ) : owned ? (
-                      <button
-                        type="button"
-                        onClick={() => onEquipItem(item.id)}
-                        className={`min-h-[36px] shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                          equipped
-                            ? 'bg-[#30d158] text-[#092110]'
-                            : 'border border-white/[0.08] bg-[#202024] text-[#f5f5f7] hover:bg-[#2a2a30]'
-                        }`}
-                      >
-                        {equipped ? 'Equipped' : 'Equip'}
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={save.gold < price.finalCost}
-                        onClick={() => onBuy(item.id)}
-                        className="font-mono-num inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-full bg-[#d4ab5a] px-4 py-1.5 text-xs font-semibold text-[#1c1508] hover:bg-[#e3ba68] disabled:bg-[#27272c] disabled:text-[#636369]"
-                      >
-                        <RewardValue kind="gold" value={price.finalCost} iconClassName="h-3.5 w-3.5" />
-                        {price.finalCost < item.cost && (
-                          <span className="ml-0.5 line-through opacity-60">{item.cost}</span>
-                        )}
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <p className="ui-card-radius border border-dashed border-white/[0.08] bg-[#18181b] p-6 text-center text-xs text-[#8e8e93]">
-              No equipment matches your current filters.
-            </p>
-          )}
-        </div>
-      )}
-
-      {category === 'Cosmetics' && (
-        <section className="space-y-2.5" aria-labelledby="market-backdrops">
-          <h2 id="market-backdrops" className="text-sm font-bold text-[#f3e8d4]">{de ? 'Avatar-Hintergründe' : 'Avatar Backdrops'}</h2>
-          <div className="grid grid-cols-2 gap-2.5">
-            {backdrops.map((backdrop) => {
-              const owned = save.ownedBackdrops?.includes(backdrop.id);
-              const active = AVATAR_BACKDROPS[save.avatar.bg - LEGACY_BACKDROP_COUNT]?.id === backdrop.id;
-              const cost = getDiscountedCost(save, backdrop.cost);
-              const name = de ? backdrop.nameDe : backdrop.name;
-              return (
-                <article key={backdrop.id} className="overflow-hidden rounded-xl border border-[#a58bcd]/20 bg-[#211b29]">
-                  <img src={sceneUrl(backdrop.scene)} alt="" className="pixel-svg aspect-[5/3] w-full object-cover" />
-                  <div className="space-y-2 p-2.5">
-                    <p className="text-xs font-semibold text-[#f3ecf7]">{name}</p>
-                    <button type="button" onClick={() => onBuyQuestItem(backdrop.id)} disabled={active || (!owned && save.gold < cost)}
-                      aria-label={owned ? `${de ? 'Anlegen' : 'Equip'} ${name}` : `${de ? 'Kaufen' : 'Buy'} ${name}`}
-                      className="min-h-8 rounded-full bg-[#ddbb78] px-3 text-xs font-bold text-[#2b1d0d] disabled:opacity-55">
-                      {active ? (de ? 'Aktiv' : 'Active') : owned ? (de ? 'Anlegen' : 'Equip') : <RewardValue kind="gold" value={cost} />}
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      {/* Seasonal Event Collection & Upcoming Preview */}
-      {category === 'Seasonal' && (
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 ui-card-radius border border-white/[0.08] bg-[#18181b] p-4">
-              <div>
-                <p className="text-xs font-semibold text-[#e8b84b]">Active Seasonal Event</p>
-                <h2 className="text-base font-semibold text-[#f5f5f7]">{seasonLabel}</h2>
-                <p className="mt-0.5 text-xs text-[#8e8e93]">
-                  {activeSeason === 'christmas'
-                    ? 'Festive winter gear & cosmetics are available now and also decorate your Sanctuary.'
-                    : 'Autumn & Halloween gear and cosmetics are active now. Christmas unlocks December 1.'}
-                </p>
-              </div>
-              <span className="font-mono-num text-xs text-[#8e8e93]">
-                {seasonalGear.length + seasonalCosmetics.length} active
-              </span>
-            </div>
-
-            {(seasonalGear.length > 0 || seasonalCosmetics.length > 0) && (
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                {seasonalGear.map((item) => {
-                  const owned = save.owned.includes(item.id);
-                  const equipped = save.equipped[item.slot] === item.id;
-                  const cost = getDiscountedCost(save, item.cost);
-                  const allowed = isGearAllowedForClass(item, save.className);
-                  return (
-                    <div
-                      key={item.id}
-                      className={`flex items-center gap-3.5 ui-card-radius border border-white/[0.07] bg-[#18181b] p-3.5 ${
-                        allowed ? '' : 'opacity-70'
-                      }`}
-                    >
-                      <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#111114] p-1">
-                        <GearIcon sprite={item.sprite} className="h-full w-full" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-[#f5f5f7]">{item.name}</p>
-                        <p className="font-mono-num truncate text-xs text-[#8e8e93]">
-                          {item.slot} · Seasonal
-                          {item.allowedClasses ? ` · ${item.allowedClasses.join('/')}` : ''}
-                        </p>
-                        <p className="font-mono-num mt-0.5 truncate text-[11px] text-[#30d158]">
-                          {Object.entries(item.stats)
-                            .map(([k, v]) => `+${v} ${k.toUpperCase()}`)
-                            .join(' · ')}
-                        </p>
-                      </div>
-                      {!allowed ? (
-                        <span className="shrink-0 rounded-full border border-white/[0.08] bg-[#202024] px-3 py-1.5 text-[11px] font-semibold text-[#8e8e93]">
-                          {item.allowedClasses?.join('/')} Only
-                        </span>
-                      ) : owned ? (
-                        <button
-                          type="button"
-                          onClick={() => onEquipItem(item.id)}
-                          className={`min-h-[36px] shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold ${
-                            equipped
-                              ? 'bg-[#30d158] text-[#092110]'
-                              : 'border border-white/[0.08] bg-[#202024] text-[#f5f5f7] hover:bg-[#2a2a30]'
-                          }`}
-                        >
-                          {equipped ? 'Equipped' : 'Equip'}
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={save.gold < cost}
-                          onClick={() => onBuy(item.id)}
-                          className="font-mono-num min-h-[36px] shrink-0 rounded-full bg-[#d4ab5a] px-4 py-1.5 text-xs font-semibold text-[#1c1508] hover:bg-[#e3ba68] disabled:bg-[#27272c] disabled:text-[#636369]"
-                        >
-                          <RewardValue kind="gold" value={cost} iconClassName="h-3.5 w-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  );
-                })}
-
-                {seasonalCosmetics.map((c) => {
-                  const owned = save.ownedCosmetics.includes(c.id);
-                  const active = save.activeCosmetics[c.type] === c.id;
-                  const cost = getDiscountedCost(save, c.cost);
-                  return (
-                    <div key={c.id} className="flex items-center justify-between gap-3.5 ui-card-radius border border-white/[0.07] bg-[#18181b] p-3.5">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#111114] text-xl text-[#f5f5f7]">
-                          {c.icon}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-[#f5f5f7]">{c.name}</p>
-                          <p className="truncate text-xs text-[#8e8e93]">{c.type} · Seasonal</p>
-                        </div>
-                      </div>
-                      {owned ? (
-                        <button
-                          type="button"
-                          onClick={() => onActivateCosmetic(c.id)}
-                          className={`min-h-[36px] shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold ${
-                            active
-                              ? 'bg-[#30d158] text-[#092110]'
-                              : 'border border-white/[0.08] bg-[#202024] text-[#f5f5f7] hover:bg-[#2a2a30]'
-                          }`}
-                        >
-                          {active ? 'Active' : 'Equip'}
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={save.gold < cost}
-                          onClick={() => onBuyCosmetic(c.id)}
-                          className="font-mono-num min-h-[36px] shrink-0 rounded-full bg-[#d4ab5a] px-4 py-1.5 text-xs font-semibold text-[#1c1508] hover:bg-[#e3ba68] disabled:bg-[#27272c] disabled:text-[#636369]"
-                        >
-                          <RewardValue kind="gold" value={cost} iconClassName="h-3.5 w-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            <div className="space-y-2.5 ui-card-radius border border-dashed border-white/[0.1] bg-[#18181b]/70 p-4">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-[#d1d1d6]">{upcomingLabel}</h3>
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8e8e93]">
-                  <Lock className="h-3.5 w-3.5" />
-                  Preview
-                </span>
-              </div>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {upcomingGear.map((item) => (
-                  <div key={item.id} className="flex items-center gap-3 rounded-xl bg-[#202024]/80 p-2.5 opacity-80">
-                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#111114] p-1">
-                      <GearIcon sprite={item.sprite} className="h-full w-full" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-semibold text-[#f5f5f7]">{item.name}</p>
-                      <p className="font-mono-num truncate text-[11px] text-[#8e8e93]">
-                        {item.slot} ·{' '}
-                        {Object.entries(item.stats)
-                          .map(([k, v]) => `+${v} ${k.toUpperCase()}`)
-                          .join(' · ')}
-                      </p>
-                    </div>
-                    <span className="font-mono-num text-[11px] font-semibold text-[#e8b84b]">
-                      <RewardValue kind="gold" value={item.cost} iconClassName="h-3 w-3" />
-                    </span>
-                  </div>
-                ))}
-                {upcomingCosmetics.map((c) => (
-                  <div key={c.id} className="flex items-center gap-3 rounded-xl bg-[#202024]/80 p-2.5 opacity-80">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#111114] text-lg text-[#f5f5f7]">
-                      {c.icon}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-semibold text-[#f5f5f7]">{c.name}</p>
-                      <p className="text-[11px] text-[#8e8e93]">{c.type} · Cosmetic</p>
-                    </div>
-                    <span className="font-mono-num text-[11px] font-semibold text-[#e8b84b]">
-                      <RewardValue kind="gold" value={c.cost} iconClassName="h-3 w-3" />
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-    </div>
-  );
-}
-
-const TIER_COLORS: Record<AchievementTier, string> = {
-  Basic: '#a1a1aa',
-  Rare: '#60a5fa',
-  Epic: '#c084fc',
-  Legendary: '#fb923c',
-};
-
-interface RelicEntry {
-  id: string;
-  tier: 'Prologue' | AchievementTier;
-  badge: AchievementBadgeId;
-  title: string;
-  desc: string;
-  unlocked: boolean;
-  current: number;
-  target: number;
-  vaultSlot?: 'core4x4' | 'milestones';
-}
-
 function AchievementsSection({ save }: { save: HeroSave }) {
-  const [vaultView, setVaultView] = useState<'core4x4' | 'milestones'>('core4x4');
-  const [selectedId, setSelectedId] = useState<string>('basic-streak-3');
   const de = save.language === 'de';
-
-  const onboarding = getOnboardingTasks(save);
-  const onboardingBadgeMap: Record<string, { badge: AchievementBadgeId; doneText: string; todoText: string }> = {
-    'create-task': {
-      badge: 'onb-create',
-      doneText: de ? 'Erste Quest ins Tagebuch eingetragen.' : 'Created your first task.',
-      todoText: de ? 'Erstelle deine erste Gewohnheit oder Aufgabe.' : 'Add your first Habit or To-Do.',
-    },
-    'complete-task': {
-      badge: 'onb-complete',
-      doneText: de ? 'Erste Prüfung erfolgreich abgeschlossen.' : 'Completed your first task.',
-      todoText: de ? 'Hake eine Gewohnheit oder Aufgabe ab.' : 'Check off any Habit or To-Do.',
-    },
-    'buy-gear': {
-      badge: 'onb-gear',
-      doneText: de ? 'Erstes Ausrüstungsstück erworben.' : 'Purchased your first piece of equipment.',
-      todoText: de ? 'Kaufe Ausrüstung auf dem Marktplatz.' : 'Buy gear from the Market.',
-    },
-  };
-
-  const maxStreak = save.habits.reduce((m, h) => Math.max(m, h.streak || 0), 0);
-  const roomLevelsSum = Object.values(save.home.rooms).reduce((a, b) => a + b, 0);
-  const exploredRegionsCount = save.world?.exploredRegions?.length || 1;
-  const focusMin = save.focus?.totalMinutes || 0;
-  const skillNodesCount = save.skillTree?.unlockedNodes?.length || 0;
-  const dailyDone = save.dailyChallengesCompletedCount || 0;
-  const lifetimeChallengesClaimed =
-    (save.weeklyChallengesCompletedCount || 0) +
-    Object.values(save.challenges).filter((c) => c.claimed).length;
-  const equippedCount = Object.keys(save.equipped).length;
-  const masterworksCount = save.home.masterworks?.length || 0;
-  const companionCount = companionCards(save).filter(({ unlocked }) => unlocked).length;
-  const totalQuestsDone = save.habitChecks + save.todoChecks;
-
-  const prologueEntries: RelicEntry[] = onboarding.map((t) => {
-    const meta = onboardingBadgeMap[t.id] || {
-      badge: 'onb-create' as AchievementBadgeId,
-      doneText: t.hint,
-      todoText: t.hint,
-    };
-    return {
-      id: t.id,
-      tier: 'Prologue',
-      badge: meta.badge,
-      title: t.title,
-      desc: t.done ? meta.doneText : meta.todoText,
-      unlocked: t.done,
-      current: t.done ? 1 : 0,
-      target: 1,
-      vaultSlot: 'milestones',
-    };
-  });
-
-  const tieredList: RelicEntry[] = [
-    // BASIC (4 in 4x4 Row 1 + 2 in Milestones)
-    {
-      id: 'basic-streak-3',
-      tier: 'Basic',
-      badge: 'streak',
-      title: de ? '3er-Serie' : '3-Day Spark',
-      desc: de ? 'Halte bei einer Gewohnheit eine 3-Tage-Serie.' : 'Reach a 3-day habit streak.',
-      unlocked: maxStreak >= 3,
-      current: maxStreak,
-      target: 3,
-      vaultSlot: 'core4x4',
-    },
-    {
-      id: 'basic-clean-3',
-      tier: 'Basic',
-      badge: 'clean',
-      title: de ? '3 Klare Tage' : 'Clear Skies',
-      desc: de ? 'Meistere 3 Tageswechsel ohne Ausrutscher.' : 'Complete 3 clean day rollovers.',
-      unlocked: save.cleanDays >= 3,
-      current: save.cleanDays,
-      target: 3,
-      vaultSlot: 'core4x4',
-    },
-    {
-      id: 'basic-lvl5',
-      tier: 'Basic',
-      badge: 'lvl5',
-      title: de ? 'Held Lv. 5' : 'Level 5 Hero',
-      desc: de ? 'Erreiche Helden-Level 5 durch Quests und Fokus.' : 'Reach Hero Level 5 through quests & focus.',
-      unlocked: save.level >= 5,
-      current: save.level,
-      target: 5,
-      vaultSlot: 'core4x4',
-    },
-    {
-      id: 'basic-pets-2',
-      tier: 'Basic',
-      badge: 'pets',
-      title: de ? '2 Gefährten' : '2 Companions',
-      desc: de ? 'Sammle mindestens 2 treue Begleiter.' : 'Collect at least 2 loyal companions.',
-      unlocked: save.pets.length >= 2,
-      current: save.pets.length,
-      target: 2,
-      vaultSlot: 'core4x4',
-    },
-    {
-      id: 'basic-home-1',
-      tier: 'Basic',
-      badge: 'guild',
-      title: de ? 'Renovierung' : 'First Upgrade',
-      desc: de
-        ? `Baue einen Raum aus oder platziere Deko in Oakage Estate.`
-        : `Upgrade a room or place decor in Oakage Estate.`,
-      unlocked: roomLevelsSum > 1 || save.home.furniture.length > 0,
-      current: roomLevelsSum > 1 || save.home.furniture.length > 0 ? 1 : 0,
-      target: 1,
-      vaultSlot: 'milestones',
-    },
-    {
-      id: 'basic-equipped-3',
-      tier: 'Basic',
-      badge: 'equipped',
-      title: de ? '3 Ausrüstungen' : '3 Gear Slots',
-      desc: de ? 'Lege in 3 Ausrüstungsslots Gegenstände an.' : 'Equip items in 3 gear slots.',
-      unlocked: equippedCount >= 3,
-      current: equippedCount,
-      target: 3,
-      vaultSlot: 'milestones',
-    },
-
-    // RARE (4 in 4x4 Row 2 + 2 in Milestones)
-    {
-      id: 'rare-streak-7',
-      tier: 'Rare',
-      badge: 'streak',
-      title: de ? '7er-Flamme' : '7-Day Flame',
-      desc: de ? 'Halte eine 7-Tage-Serie ununterbrochen.' : 'Sustain a 7-day habit streak.',
-      unlocked: maxStreak >= 7,
-      current: maxStreak,
-      target: 7,
-      vaultSlot: 'core4x4',
-    },
-    {
-      id: 'rare-boss-1',
-      tier: 'Rare',
-      badge: 'boss',
-      title: de ? 'Boss-Sieger' : 'Boss Slayer',
-      desc: de ? 'Besiege deinen ersten Raid-Boss.' : 'Defeat your first Weekly Raid Boss.',
-      unlocked: save.bossWins >= 1,
-      current: save.bossWins,
-      target: 1,
-      vaultSlot: 'core4x4',
-    },
-    {
-      id: 'rare-lvl10',
-      tier: 'Rare',
-      badge: 'lvl10',
-      title: de ? 'Klasse Lv. 10' : 'Awakened Lv. 10',
-      desc: de ? 'Erreiche Level 10 und schalte Klassen-Skills frei.' : 'Reach Level 10 to unlock Class Skills.',
-      unlocked: save.level >= 10,
-      current: save.level,
-      target: 10,
-      vaultSlot: 'core4x4',
-    },
-    {
-      id: 'rare-map-3',
-      tier: 'Rare',
-      badge: 'map',
-      title: de ? '3 Regionen' : '3 Regions',
-      desc: de ? 'Erkunde 3 Regionen auf der Weltkarte.' : 'Explore 3 regions on the World Map.',
-      unlocked: exploredRegionsCount >= 3,
-      current: exploredRegionsCount,
-      target: 3,
-      vaultSlot: 'core4x4',
-    },
-    {
-      id: 'rare-challenge-1',
-      tier: 'Rare',
-      badge: 'challenge',
-      title: de ? 'Challenge-Sieg' : 'Challenge Clear',
-      desc: de ? 'Schließe eine Reichs-Challenge ab.' : 'Complete and claim any Realm Challenge.',
-      unlocked: lifetimeChallengesClaimed >= 1,
-      current: lifetimeChallengesClaimed,
-      target: 1,
-      vaultSlot: 'milestones',
-    },
-    {
-      id: 'rare-daily-3',
-      tier: 'Rare',
-      badge: 'star',
-      title: de ? '3 Tages-Quests' : '3 Dailies',
-      desc: de ? 'Meistere 3 Tages-Challenges.' : 'Complete 3 daily challenges.',
-      unlocked: dailyDone >= 3,
-      current: dailyDone,
-      target: 3,
-      vaultSlot: 'milestones',
-    },
-
-    // EPIC (4 in 4x4 Row 3 + 2 in Milestones)
-    {
-      id: 'epic-streak-14',
-      tier: 'Epic',
-      badge: 'streak',
-      title: de ? '14T Rhythmus' : '14-Day Rhythm',
-      desc: de ? 'Erreiche eine 14-Tage-Serie bei einer Gewohnheit.' : 'Reach a 14-day habit streak.',
-      unlocked: maxStreak >= 14,
-      current: maxStreak,
-      target: 14,
-      vaultSlot: 'core4x4',
-    },
-    {
-      id: 'epic-boss-3',
-      tier: 'Epic',
-      badge: 'boss',
-      title: de ? '3 Bosse besiegt' : '3 Raid Wins',
-      desc: de ? 'Bezwungene Raid-Bosse insgesamt: 3.' : 'Defeat 3 Weekly Raid Bosses.',
-      unlocked: save.bossWins >= 3,
-      current: save.bossWins,
-      target: 3,
-      vaultSlot: 'core4x4',
-    },
-    {
-      id: 'epic-focus-120',
-      tier: 'Epic',
-      badge: 'focus',
-      title: de ? '120m Fokus' : '120m Focus',
-      desc: de ? 'Sammle 120 Minuten im Fokus-Dungeon.' : 'Log 120 minutes inside the Focus Dungeon.',
-      unlocked: focusMin >= 120,
-      current: focusMin,
-      target: 120,
-      vaultSlot: 'core4x4',
-    },
-    {
-      id: 'epic-quests-50',
-      tier: 'Epic',
-      badge: 'gold',
-      title: de ? '50 Quests' : '50 Quests',
-      desc: de ? 'Schließe insgesamt 50 Gewohnheiten & To-Dos ab.' : 'Complete 50 total habits & to-dos.',
-      unlocked: totalQuestsDone >= 50,
-      current: totalQuestsDone,
-      target: 50,
-      vaultSlot: 'core4x4',
-    },
-    {
-      id: 'epic-home-15',
-      tier: 'Epic',
-      badge: 'guild',
-      title: de ? '15 Raum-Stufen' : '15 Room Levels',
-      desc: de ? 'Erreiche 15 gesamte Raum-Ausbaustufen.' : 'Reach 15 total room upgrade levels.',
-      unlocked: roomLevelsSum >= 15,
-      current: roomLevelsSum,
-      target: 15,
-      vaultSlot: 'milestones',
-    },
-    {
-      id: 'epic-pet-5',
-      tier: 'Epic',
-      badge: 'pets',
-      title: de ? 'Fünf Gefährten' : 'Five companions',
-      desc: de ? 'Schalte fünf Gefährten frei.' : 'Unlock five companions.',
-      unlocked: companionCount >= 5,
-      current: companionCount,
-      target: 5,
-      vaultSlot: 'milestones',
-    },
-
-    // LEGENDARY (4 in 4x4 Row 4 + 2 in Milestones)
-    {
-      id: 'legendary-streak-30',
-      tier: 'Legendary',
-      badge: 'streak',
-      title: de ? '30T Legende' : '30-Day Legend',
-      desc: de ? 'Schmiede eine unbrechbare 30-Tage-Serie.' : 'Forge an unbreakable 30-day streak.',
-      unlocked: maxStreak >= 30,
-      current: maxStreak,
-      target: 30,
-      vaultSlot: 'core4x4',
-    },
-    {
-      id: 'legendary-boss-7',
-      tier: 'Legendary',
-      badge: 'boss',
-      title: de ? '7 Bosse besiegt' : '7 Raid Wins',
-      desc: de ? 'Bezwungene Raid-Bosse insgesamt: 7.' : 'Vanquish 7 Raid Bosses.',
-      unlocked: save.bossWins >= 7,
-      current: save.bossWins,
-      target: 7,
-      vaultSlot: 'core4x4',
-    },
-    {
-      id: 'legendary-lvl20',
-      tier: 'Legendary',
-      badge: 'lvl10',
-      title: de ? 'Champion Lv. 20' : 'Paragon Lv. 20',
-      desc: de ? 'Steige bis auf Helden-Level 20 auf.' : 'Ascend to Hero Level 20.',
-      unlocked: save.level >= 20,
-      current: save.level,
-      target: 20,
-      vaultSlot: 'core4x4',
-    },
-    {
-      id: 'legendary-arsenal-10',
-      tier: 'Legendary',
-      badge: 'equipped',
-      title: de ? '10 Relikte' : '10 Gear Pieces',
-      desc: de ? 'Sammle 10 verschiedene Ausrüstungsstücke.' : 'Collect 10 distinct pieces of gear.',
-      unlocked: save.owned.length >= 10,
-      current: save.owned.length,
-      target: 10,
-      vaultSlot: 'core4x4',
-    },
-    {
-      id: 'legendary-masterwork',
-      tier: 'Legendary',
-      badge: 'master',
-      title: de ? 'Großwerk' : 'Grand Estate',
-      desc: de ? 'Errichte mindestens 1 Großwerk in deinem Zuhause.' : 'Construct at least 1 Grand Masterwork.',
-      unlocked: masterworksCount >= 1 || (save.home.ascensionLevel || 0) > 0,
-      current: masterworksCount + ((save.home.ascensionLevel || 0) > 0 ? 1 : 0),
-      target: 1,
-      vaultSlot: 'milestones',
-    },
-    {
-      id: 'legendary-skilltree-8',
-      tier: 'Legendary',
-      badge: 'star',
-      title: de ? '8 Talente' : '8 Skill Nodes',
-      desc: de ? 'Schalte 8 Talente im Talentbaum frei.' : 'Unlock 8 nodes in the Skill Tree.',
-      unlocked: skillNodesCount >= 8,
-      current: skillNodesCount,
-      target: 8,
-      vaultSlot: 'milestones',
-    },
+  const companions = companionCards(save).filter(({ unlocked }) => unlocked).length;
+  const checks = save.habitChecks + save.todoChecks;
+  const milestones: { label: string; value: number; goal: number; icon: AchievementBadgeId }[] = [
+    { label: de ? 'Erste erledigte Aufgabe' : 'First completed task', value: checks, goal: 1, icon: 'onb-complete' },
+    { label: de ? '50 erledigte Aufgaben' : '50 completed tasks', value: checks, goal: 50, icon: 'gold' },
+    { label: de ? '500 erledigte Aufgaben' : '500 completed tasks', value: checks, goal: 500, icon: 'star' },
+    { label: de ? '2 Stunden Fokus' : '2 hours of focus', value: save.focus.totalMinutes, goal: 120, icon: 'focus' },
+    { label: de ? '25 Stunden Fokus' : '25 hours of focus', value: save.focus.totalMinutes, goal: 1500, icon: 'focus' },
+    { label: de ? '30 saubere Tage' : '30 clean days', value: save.cleanDays, goal: 30, icon: 'streak' },
+    { label: de ? 'Heldenstufe 15' : 'Hero level 15', value: save.level, goal: 15, icon: 'lvl10' },
+    { label: de ? 'Fünf Gefährten' : 'Five companions', value: companions, goal: 5, icon: 'pets' },
   ];
-
-  const newMilestones: Array<Omit<RelicEntry, 'unlocked' | 'vaultSlot'>> = [
-    { id: 'ash-standard', tier: 'Epic', badge: 'map', title: de ? 'Banner in der Asche' : 'Banner in the Ash',
-      desc: de ? 'Schließe Kapitel IV ab.' : 'Complete Chapter IV.', current: Number(save.storyArc?.completedArcs.includes('map-4') ?? false), target: 1 },
-    { id: 'moon-compass', tier: 'Legendary', badge: 'map', title: de ? 'Kompass aus Mondlicht' : 'Moonveil Cartographer',
-      desc: de ? 'Schließe Kapitel V ab.' : 'Complete Chapter V.', current: Number(save.storyArc?.completedArcs.includes('map-5') ?? false), target: 1 },
-    { id: 'streak-30', tier: 'Epic', badge: 'streak', title: de ? 'Ein Monat am Stück' : 'Unbroken Moon',
-      desc: de ? 'Erreiche eine 30-Tage-Serie.' : 'Reach a 30-day habit streak.', current: maxStreak, target: 30 },
-    { id: 'focus-1500', tier: 'Legendary', badge: 'focus', title: de ? 'Zeitwächter' : 'Keeper of Hours',
-      desc: de ? 'Sammle 1.500 Fokusminuten.' : 'Accumulate 1,500 focus minutes.', current: focusMin, target: 1500 },
-    { id: 'raid-50', tier: 'Legendary', badge: 'boss', title: de ? 'Narben aus Sternenstaub' : 'Starforged Veteran',
-      desc: de ? 'Gewinne 50 Raid-Kämpfe.' : 'Win 50 raid encounters.', current: save.bossWins, target: 50 },
-    { id: 'backdrops-4', tier: 'Rare', badge: 'star', title: de ? 'Galerie der Reiche' : 'Gallery of Realms',
-      desc: de ? 'Sammle vier Hintergründe vom Marktplatz.' : 'Collect four Market backdrops.', current: save.ownedBackdrops?.length ?? 0, target: 4 },
-  ];
-  tieredList.push(...newMilestones.map((entry) => ({
-    ...entry, unlocked: entry.current >= entry.target, vaultSlot: 'milestones' as const,
-  })));
-
-  const allEntries: RelicEntry[] = [...tieredList, ...prologueEntries];
-  const coreGridEntries = tieredList.filter((e) => e.vaultSlot === 'core4x4');
-  const milestoneEntries = [
-    ...prologueEntries,
-    ...tieredList.filter((e) => e.vaultSlot === 'milestones'),
-  ];
-  const visibleEntries = vaultView === 'core4x4' ? coreGridEntries : milestoneEntries;
-
-  const totalUnlocked = allEntries.filter((a) => a.unlocked).length;
-  const totalPossible = allEntries.length;
-  const pctTotal = totalPossible > 0 ? Math.round((totalUnlocked / totalPossible) * 100) : 0;
-
-  const tiers: AchievementTier[] = ['Basic', 'Rare', 'Epic', 'Legendary'];
-  const getTierAccent = (tier: 'Prologue' | AchievementTier) =>
-    tier === 'Prologue' ? '#eab949' : TIER_COLORS[tier];
-
-  const selectedRelic =
-    allEntries.find((e) => e.id === selectedId) || visibleEntries[0] || allEntries[0];
-  const selectedAccent = getTierAccent(selectedRelic.tier);
-  const selectedRatio = Math.min(1, selectedRelic.current / Math.max(1, selectedRelic.target));
-
-  const ringRadius = 26;
-  const ringCircumference = 2 * Math.PI * ringRadius;
-  const ringDashOffset = ringCircumference * (1 - totalUnlocked / Math.max(1, totalPossible));
-
-  const switchVaultView = (nextView: 'core4x4' | 'milestones') => {
-    setVaultView(nextView);
-    const nextList = nextView === 'core4x4' ? coreGridEntries : milestoneEntries;
-    if (!nextList.some((e) => e.id === selectedId) && nextList[0]) {
-      setSelectedId(nextList[0].id);
-    }
-  };
-
-  return (
-    <div className="space-y-4">
-      {/* Obsidian Vault Telemetry Header */}
-      <div className="ui-card-radius border border-white/[0.08] bg-gradient-to-b from-[#1a1a21] to-[#141418] p-4 sm:p-5">
-        <div className="flex items-center gap-4">
-          {/* Circular Vault Mastery Arc */}
-          <div className="relative grid h-16 w-16 shrink-0 place-items-center">
-            <svg viewBox="0 0 64 64" className="h-16 w-16 -rotate-90">
-              <circle
-                cx="32"
-                cy="32"
-                r={ringRadius}
-                fill="none"
-                stroke="rgba(255,255,255,0.07)"
-                strokeWidth="4.5"
-              />
-              <circle
-                cx="32"
-                cy="32"
-                r={ringRadius}
-                fill="none"
-                stroke="#eab949"
-                strokeWidth="4.5"
-                strokeLinecap="round"
-                strokeDasharray={ringCircumference}
-                strokeDashoffset={ringDashOffset}
-              />
-            </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="font-mono-num text-xs font-bold text-[#f5f5f7]">
-                {totalUnlocked}/{totalPossible}
-              </span>
-            </div>
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 className="truncate text-base font-bold text-[#f5f5f7] sm:text-lg">
-                {de ? 'Schatzkammer der Relikte' : 'Vault of Honor'}
-              </h2>
-              <span className="font-mono-num shrink-0 text-xs font-semibold text-[#eab949]">
-                {pctTotal}%
-              </span>
-            </div>
-            <p className="mt-0.5 text-xs text-[#8e8e93]">
-              {de
-                ? `${save.name} · Tippe auf ein Relikt für Details & Fortschritt`
-                : `${save.name} · Tap any relic to inspect its trial`}
-            </p>
-
-            {/* Clean Tier Telemetry Dot Strip (No pills) */}
-            <div className="mt-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[11px] text-[#a1a1aa]">
-              {tiers.map((tier) => {
-                const list = tieredList.filter((x) => x.tier === tier);
-                const done = list.filter((x) => x.unlocked).length;
-                return (
-                  <span key={tier} className="inline-flex items-center gap-1.5 font-mono-num">
-                    <span
-                      className="h-2 w-2 rounded-full"
-                      style={{ backgroundColor: TIER_COLORS[tier] }}
-                      aria-hidden="true"
-                    />
-                    <span className="text-[#d4d4d8]">{tier}</span>
-                    <span className="text-[#8e8e93]">
-                      {done}/{list.length}
-                    </span>
-                  </span>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Interactive Museum Spotlight Pedestal */}
-      <div
-        key={selectedRelic.id}
-        style={{
-          borderColor: selectedRelic.unlocked ? `${selectedAccent}50` : 'rgba(255,255,255,0.08)',
-          backgroundImage: selectedRelic.unlocked
-            ? `radial-gradient(circle at 18% 35%, ${selectedAccent}1c, transparent 58%)`
-            : undefined,
-        }}
-        className="animate-relic-in ui-card-radius border bg-[#16161b] p-4 sm:p-5"
-      >
-        <div className="flex items-center gap-4">
-          <div
-            style={{
-              borderColor: selectedRelic.unlocked ? `${selectedAccent}55` : 'rgba(255,255,255,0.08)',
-              boxShadow: selectedRelic.unlocked
-                ? `0 0 24px ${selectedAccent}24`
-                : 'inset 0 2px 8px rgba(0,0,0,0.6)',
-            }}
-            className="grid h-20 w-20 shrink-0 place-items-center ui-card-radius border bg-[#101014]"
-          >
-            <AchievementBadgeIcon
-              badge={selectedRelic.badge}
-              unlocked={selectedRelic.unlocked}
-              tier={selectedRelic.tier === 'Prologue' ? undefined : selectedRelic.tier}
-              className="h-14 w-14"
-            />
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between gap-2">
-              <span
-                className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em]"
-                style={{ color: selectedAccent }}
-              >
-                <span
-                  className="h-1.5 w-1.5 rounded-full"
-                  style={{ backgroundColor: selectedAccent }}
-                  aria-hidden="true"
-                />
-                {selectedRelic.tier}
-              </span>
-              <span
-                className="text-[11px] font-semibold"
-                style={{ color: selectedRelic.unlocked ? '#30d158' : '#8e8e93' }}
-              >
-                {selectedRelic.unlocked
-                  ? de
-                    ? 'Freigeschaltet'
-                    : 'Unlocked'
-                  : de
-                    ? 'Versiegelt'
-                    : 'Sealed'}
-              </span>
-            </div>
-
-            <h3 className="mt-1 truncate text-base font-bold text-[#f5f5f7]">
-              {selectedRelic.title}
-            </h3>
-            <p className="mt-0.5 text-xs leading-relaxed text-[#a1a1aa]">{selectedRelic.desc}</p>
-
-            {/* Live Trial Progress Bar */}
-            <div className="mt-2.5 flex items-center gap-2.5">
-              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#101014]">
-                <div
-                  className="h-full rounded-full transition-all duration-300"
-                  style={{
-                    width: `${Math.round(selectedRatio * 100)}%`,
-                    backgroundColor: selectedRelic.unlocked ? selectedAccent : `${selectedAccent}99`,
-                  }}
-                />
-              </div>
-              <span className="font-mono-num shrink-0 text-[11px] font-semibold text-[#d4d4d8]">
-                {Math.min(selectedRelic.current, selectedRelic.target)}/{selectedRelic.target}
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Vault View Switcher */}
-      <div className="grid grid-cols-2 gap-1.5 ui-card-radius border border-white/[0.07] bg-[#111114] p-1">
-        <button
-          type="button"
-          onClick={() => switchVaultView('core4x4')}
-          className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
-            vaultView === 'core4x4'
-              ? 'bg-[#f5f5f7] text-[#111114]'
-              : 'text-[#8e8e93] hover:text-[#f5f5f7]'
-          }`}
-        >
-          <span>{de ? 'Ruhmeshalle' : 'Relic Vault'}</span>
-          <span className="font-mono-num opacity-75">
-            ({coreGridEntries.filter((e) => e.unlocked).length}/{coreGridEntries.length})
-          </span>
-        </button>
-        <button
-          type="button"
-          onClick={() => switchVaultView('milestones')}
-          className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
-            vaultView === 'milestones'
-              ? 'bg-[#f5f5f7] text-[#111114]'
-              : 'text-[#8e8e93] hover:text-[#f5f5f7]'
-          }`}
-        >
-          <span>{de ? 'Meilensteine' : 'Milestones'}</span>
-          <span className="font-mono-num opacity-75">
-            ({milestoneEntries.filter((e) => e.unlocked).length}/{milestoneEntries.length})
-          </span>
-        </button>
-      </div>
-
-      {/* 4x4 Relic Pedestal Matrix (Zero tickboxes) */}
-      <div className="ui-card-radius border border-white/[0.08] bg-[#141418] p-3 sm:p-4">
-        <div className="grid grid-cols-4 gap-2 sm:gap-3">
-          {visibleEntries.map((entry) => {
-            const accent = getTierAccent(entry.tier);
-            const selected = selectedRelic.id === entry.id;
-            const ratio = Math.min(1, entry.current / Math.max(1, entry.target));
-
-            return (
-              <button
-                key={entry.id}
-                type="button"
-                onClick={() => setSelectedId(entry.id)}
-                style={{
-                  borderColor: selected
-                    ? accent
-                    : entry.unlocked
-                      ? `${accent}42`
-                      : 'rgba(255,255,255,0.07)',
-                  backgroundImage: entry.unlocked
-                    ? `radial-gradient(circle at 50% 42%, ${accent}22, transparent 72%)`
-                    : undefined,
-                }}
-                className={`group relative flex aspect-square flex-col items-center justify-between ui-card-radius border p-2 transition-all sm:p-3 ${
-                  entry.unlocked
-                    ? 'bg-[#1b1b22] hover:bg-[#22222b]'
-                    : 'bg-[#101014] opacity-75 hover:opacity-100'
-                } ${selected ? 'scale-[1.02] shadow-lg' : ''}`}
-              >
-                {/* Top Tier Accent Dot */}
-                <span
-                  className="h-1.5 w-1.5 self-end rounded-full"
-                  style={{
-                    backgroundColor: entry.unlocked ? accent : 'rgba(255,255,255,0.12)',
-                  }}
-                  aria-hidden="true"
-                />
-
-                {/* Relic Pixel Sprite */}
-                <AchievementBadgeIcon
-                  badge={entry.badge}
-                  unlocked={entry.unlocked}
-                  tier={entry.tier === 'Prologue' ? undefined : entry.tier}
-                  className="h-9 w-9 transition-transform group-hover:scale-105 sm:h-12 sm:w-12"
-                />
-
-                {/* Title + Subtle Bottom Micro-Progress Hairline */}
-                <div className="w-full space-y-1">
-                  <p
-                    className={`truncate text-center text-[10px] font-semibold leading-tight sm:text-[11px] ${
-                      entry.unlocked ? 'text-[#f5f5f7]' : 'text-[#8e8e93]'
-                    }`}
-                  >
-                    {entry.title}
-                  </p>
-                  <div className="mx-auto h-[2px] w-4/5 overflow-hidden rounded-full bg-white/[0.07]">
-                    <div
-                      className="h-full rounded-full"
-                      style={{
-                        width: `${Math.round(ratio * 100)}%`,
-                        backgroundColor: entry.unlocked ? accent : `${accent}88`,
-                      }}
-                    />
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    </div>
-  );
+  return <ul className="journey-achievements">
+    {milestones.map(({ label, value, goal, icon }) => <li key={label} data-unlocked={value >= goal}>
+      <AchievementBadgeIcon badge={icon} unlocked={value >= goal} className="h-10 w-10 shrink-0" />
+      <div><strong>{label}</strong><p>{value >= goal ? (de ? 'Erreicht' : 'Earned') : `${value} / ${goal}`}</p></div>
+    </li>)}
+  </ul>;
 }
 
 function SettingsSection({

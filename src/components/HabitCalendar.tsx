@@ -36,7 +36,7 @@ export function HabitCalendar({date,today,lang,onDate,onRank,onAdd}: {
         ? <span className="habit-header-day" key={i}>{value}</span>
         : value)}</h1>
       <div className="task-header-actions">
-        <button type="button" aria-label={de?'Rang':'Rank'} onClick={onRank}>
+        <button type="button" aria-label={de?'Erfolge':'Achievements'} onClick={onRank}>
           <WorkspaceRankIcon />
         </button>
         <button type="button" aria-label={de?'Monatskalender':'Month calendar'} aria-expanded={expanded} aria-controls="habit-month-calendar"
