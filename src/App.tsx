@@ -1,4 +1,3 @@
-import { editEstate } from './engine/estate';
 import { CompletionSheet, type CompletedTask } from './components/CompletionSheet';
 import { awardCompletionEvent } from './engine/completionEvents';
 import { HabitCalendar } from './components/HabitCalendar';
@@ -34,7 +33,6 @@ import {
   type ClassName,
   type EquipSlot,
   type HeroSave,
-  type HomeRoomId,
   type RealmSection,
   type TabId,
   type TimeOfDay,
@@ -46,10 +44,7 @@ import {
   addHabit,
   isMapUnlocked,
   addLog,
-  ascendHome,
   buyCosmetic,
-  buyHomeFurniture,
-  buyHomeMasterwork,
   buyItem,
   buyPetTreats,
   buyQuestItemWithDetail,
@@ -102,7 +97,6 @@ import {
   unequipSlot,
   unlockSkillNode,
   updateHabit,
-  upgradeHomeRoom,
   useClassSkill,
   xpNeeded,
   type DayResolutionSummary,
@@ -1451,27 +1445,6 @@ export default function App() {
                 }
                 if (res?.msg) notify(res.msg);
                 return res?.encounter;
-              }}
-              onEditEstate={(edit) => mutate((draft) => editEstate(draft, edit)) ?? false}
-              onUpgradeHomeRoom={(roomId: HomeRoomId) => {
-                const res = mutate((d) => upgradeHomeRoom(d, roomId));
-                if (res?.ok) playSfx('level', save.soundEnabled);
-                if (res?.msg) notify(res.msg);
-              }}
-              onBuyHomeFurniture={(id) => {
-                const res = mutate((d) => buyHomeFurniture(d, id));
-                if (res?.ok) playSfx('equip', save.soundEnabled);
-                if (res?.msg) notify(res.msg);
-              }}
-              onBuyHomeMasterwork={(id) => {
-                const res = mutate((d) => buyHomeMasterwork(d, id));
-                if (res?.ok) playSfx('level', save.soundEnabled);
-                if (res?.msg) notify(res.msg);
-              }}
-              onAscendHome={() => {
-                const res = mutate((d) => ascendHome(d));
-                if (res?.ok) playSfx('level', save.soundEnabled);
-                if (res?.msg) notify(res.msg);
               }}
               onRenameHome={(name) => {
                 mutate((d) => renameHome(d, name));

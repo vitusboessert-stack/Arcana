@@ -1,15 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, X } from 'lucide-react';
-import { HOME_MASTERWORKS, type AtmosphereOverride, type EstatePlaceId, type HeroSave, type HomeRoomId } from '../types/arcana';
+import { type AtmosphereOverride, type EstatePlaceId, type HeroSave } from '../types/arcana';
 import { ATMOSPHERE_PRESETS, useAtmosphere } from '../engine/atmosphere';
-import { ESTATE_IDS, ESTATE_MAX_LEVEL, estateCozy, estateEffect, estateLevel, estateMastery, estateUpgrade, type EstateEdit } from '../engine/estate';
-import { getDiscountedCost, getHomeMasterworkProgress, getNextAscensionCost } from '../engine/game';
+import { estateProgress } from '../engine/estate';
 import { getT } from '../i18n/translations';
 import { EstateAmbience } from './EstateAmbience';
 import { EstateRoom } from './EstateRoom';
 import { HomeRoomIcon } from './PixelSprite';
-import { RewardValue } from './RewardIcons';
 import estateArt from '../assets/scenes/home-estate.webp';
 
 const ESTATE_PLACES = [
@@ -27,24 +25,14 @@ const ESTATE_PLACES = [
 
 export function HomeSection({
   save,
-  onUpgradeRoom,
-  onBuyFurniture,
-  onBuyMasterwork,
-  onAscendHome,
   onRenameHome,
   onChangeAtmosphere,
   onBackToRealm,
-  onEditEstate,
 }: {
   save: HeroSave;
-  onUpgradeRoom: (roomId: HomeRoomId) => void;
-  onBuyFurniture: (id: string) => void;
-  onBuyMasterwork?: (id: string) => void;
-  onAscendHome?: () => void;
   onRenameHome: (name: string) => void;
   onChangeAtmosphere?: (mode: AtmosphereOverride) => void;
   onBackToRealm: () => void;
-  onEditEstate: (edit: EstateEdit) => boolean;
 }) {
   const t = getT(save.language);
   const isDe = save.language === 'de';
@@ -111,15 +99,10 @@ export function HomeSection({
     };
   }, [selectedRoom]);
 
-  const totalLevels = ESTATE_IDS.reduce((sum, id) => sum + estateLevel(save, id), 0);
   const activePlace = ESTATE_PLACES.find((place) => place.id === focusedRoom);
   const destination = ESTATE_PLACES.find((place) => place.id === enteringRoom);
   const selectedPlace = ESTATE_PLACES.find((place) => place.id === selectedRoom);
-  const previewUpgrade = selectedRoom ? estateUpgrade(save, selectedRoom) : null;
-  const roomUpgrade = estateUpgrade(save, focusedRoom);
-  const mastery = estateMastery(save, focusedRoom);
-  const prest = getHomeMasterworkProgress(save);
-  const prestigeCost = getNextAscensionCost(prest.ascensionLevel);
+  const preview = selectedRoom ? estateProgress(save, selectedRoom) : null;
   const closePreview = () => {
     setSelectedRoom(null);
     placeTrigger.current?.focus({ preventScroll: true });
@@ -146,9 +129,8 @@ export function HomeSection({
       {inRoom && <HomeRoomIcon id={focusedRoom} className="estate-room-icon" />}
       <div className="min-w-0 flex-1">
         <h1 ref={estateHeading} tabIndex={-1}>{inRoom ? placeName : 'Oakage Estate'}</h1>
-        <p>{inRoom ? 'Oakage Estate' : (isDe ? `Gesamtstufe ${totalLevels} / ${ESTATE_IDS.length * ESTATE_MAX_LEVEL}` : `Total level ${totalLevels} / ${ESTATE_IDS.length * ESTATE_MAX_LEVEL}`)}</p>
+        {inRoom && <p>Oakage Estate</p>}
       </div>
-      {inRoom && <span className="estate-level">Lv. {roomUpgrade.level}</span>}
     </header>
   );
 
@@ -188,7 +170,7 @@ export function HomeSection({
           </button>
         ))}
       </div>
-      {selectedPlace && previewUpgrade && createPortal(
+      {selectedPlace && preview && createPortal(
         <div className="estate-preview-overlay" ref={previewOverlay}>
           <section className="estate-preview" id="estate-place-preview" aria-labelledby="estate-preview-title"
             data-entering={Boolean(enteringRoom)}>
@@ -198,8 +180,7 @@ export function HomeSection({
               </svg>
               <div className="min-w-0">
                 <h2 id="estate-preview-title" ref={previewHeading} tabIndex={-1}>{isDe ? selectedPlace.de : selectedPlace.en}</h2>
-                <span className="estate-preview-level">Lv. {previewUpgrade.level} / {ESTATE_MAX_LEVEL} · Cozy {estateCozy(save, selectedPlace.id)} · Mastery {estateMastery(save, selectedPlace.id)}</span>
-                <p>{estateEffect(selectedPlace.id, previewUpgrade.level, isDe)}</p>
+                <p>{preview.label}: {preview.value}</p>
               </div>
               <button type="button" className="ui-icon-control ui-touch estate-preview-close"
                 aria-label={t.close} onClick={closePreview} disabled={Boolean(enteringRoom)}><X size={17} /></button>
@@ -207,15 +188,6 @@ export function HomeSection({
             <div className="estate-preview-actions">
               <button type="button" className="estate-preview-enter" disabled={Boolean(enteringRoom)}
                 onClick={() => setEnteringRoom(selectedPlace.id)}>{isDe ? 'Betreten' : 'Enter'}</button>
-              <button type="button" disabled={Boolean(enteringRoom) || previewUpgrade.level >= ESTATE_MAX_LEVEL || save.gold < previewUpgrade.cost || estateMastery(save, selectedPlace.id) < previewUpgrade.mastery}
-                onClick={() => onUpgradeRoom(selectedPlace.id)}>
-                {previewUpgrade.level >= ESTATE_MAX_LEVEL ? (isDe ? 'Max. Stufe' : 'Max level') : <>
-                  {estateMastery(save, selectedPlace.id) < previewUpgrade.mastery ? <span>Mastery {previewUpgrade.mastery}</span> : <>
-                    <span>{isDe ? 'Aufwerten' : 'Upgrade'}</span>
-                    <RewardValue kind="gold" value={previewUpgrade.cost} iconClassName="h-3.5 w-3.5" />
-                  </>}
-                </>}
-              </button>
             </div>
           </section>
         </div>,
@@ -228,35 +200,8 @@ export function HomeSection({
     <div className="estate-interior space-y-4">
       {header}
       <div className="estate-room-panel">
-        <EstateRoom save={save} place={focusedRoom} onEdit={onEditEstate} onBuy={onBuyFurniture} />
-        {roomUpgrade.level < ESTATE_MAX_LEVEL && (
-          <button type="button" className="estate-place-upgrade"
-            disabled={save.gold < roomUpgrade.cost || mastery < roomUpgrade.mastery}
-            onClick={() => onUpgradeRoom(focusedRoom)}>
-            {mastery < roomUpgrade.mastery ? `Mastery ${roomUpgrade.mastery}` : <>
-              <span>{isDe ? 'Aufwerten' : 'Upgrade'} · Lv. {roomUpgrade.level + 1}</span>
-              <RewardValue kind="gold" value={roomUpgrade.cost} />
-            </>}
-          </button>
-        )}
+        <EstateRoom save={save} place={focusedRoom} />
       </div>
-      {focusedRoom === 'basement' && <details className="estate-room-inventory">
-        <summary>{isDe ? 'Meisterwerke und Aufstieg' : 'Masterworks & Ascension'} · {prest.ascensionLevel}</summary>
-        {!prest.baseComplete && <p>{isDe ? 'Bringe alle fünf Orte auf Stufe 5 und erwirb die acht klassischen Möbelstücke.' : 'Reach level 5 in all five places and acquire the eight original furnishings.'}</p>}
-        {HOME_MASTERWORKS.map((item) => {
-          const owned = save.home.masterworks?.includes(item.id);
-          const cost = getDiscountedCost(save, item.cost);
-          return <div key={item.id} className="estate-masterwork">
-            <div><strong>{isDe ? item.nameDe : item.name}</strong><p>{isDe ? item.descDe : item.desc}</p></div>
-            <button type="button" disabled={owned || !prest.baseComplete || save.gold < cost} onClick={() => onBuyMasterwork?.(item.id)}>
-              {owned ? (isDe ? 'Besitzt du' : 'Owned') : <RewardValue kind="gold" value={cost} />}
-            </button>
-          </div>;
-        })}
-        {onAscendHome && <button className="estate-place-upgrade" type="button" disabled={!prest.baseComplete || !prest.allMasterworksDone || save.gold < prestigeCost} onClick={onAscendHome}>
-          {isDe ? 'Aufsteigen' : 'Ascend'} · <RewardValue kind="gold" value={prestigeCost} />
-        </button>}
-      </details>}
       <details className="estate-room-inventory">
         <summary>{isDe ? 'Ortsoptionen' : 'Place settings'}</summary>
         {focusedRoom === 'living' && <form className="estate-room-book-form" onSubmit={(event) => {

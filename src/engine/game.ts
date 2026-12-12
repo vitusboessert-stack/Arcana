@@ -1,4 +1,4 @@
-import { addEstateMastery, backfillEstateMastery, emptyEstate, ESTATE_FURNITURE, ESTATE_IDS, ESTATE_MAX_LEVEL, estateInventory, estateMastery, estateUpgrade, hydrateEstate, isEstatePlace, recordEstateTask } from './estate';
+import { emptyEstate, estateFitnessChecks, hydrateEstate } from './estate';
 import { hydrateTaskExtras, settleTaskStake } from './taskExtras';
 import { hydrateWorldAtlas } from '../world/save';
 import { finishCommission, hydrateAdventure, readAdventure, recordCampActivity, writeAdventure, type AdventureChain } from './adventure';
@@ -18,9 +18,6 @@ import {
   DAILY_CHALLENGE_POOL,
   EQUIP_SLOTS,
   getActiveSeason,
-  HOME_FURNITURE,
-  HOME_MASTERWORKS,
-  HOME_ROOMS,
   ITEMS,
   LIFE_DOMAINS,
   OLD_STORE_KEY,
@@ -57,7 +54,6 @@ import {
   type HabitKind,
   type HabitRhythm,
   type HeroSave,
-  type HomeRoomId,
   type HomeState,
   type LifeDomain,
   type OwnedPet,
@@ -1001,7 +997,7 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
     merged.bossHp = Math.min(capHp, Math.max(1, merged.bossHp || capHp));
   }
 
-  if (!raw.home?.estate) backfillEstateMastery(merged);
+  if (merged.home.estate) merged.home.estate.fitnessHabitChecks = estateFitnessChecks(merged);
   ensureValidClassWeapon(merged);
   syncDailyQuestBoard(merged);
   syncDailyChallenges(merged);
@@ -1217,41 +1213,6 @@ export function unlockSkillNode(s: HeroSave, nodeId: string): { ok: boolean; msg
 // ============================================================
 // PERSONAL HOME (SOLO SANCTUARY & MASTERWORKS)
 // ============================================================
-export function isHomeBaseComplete(s: HeroSave): boolean {
-  const h = s.home || defaultHomeState();
-  const roomsDone = ESTATE_IDS.every((id) => (h.rooms[id] || 0) >= 5);
-  const furnDone = HOME_FURNITURE.every((f) => (h.furniture || []).includes(f.id));
-  return roomsDone && furnDone;
-}
-
-export function getHomeMasterworkProgress(s: HeroSave) {
-  const h = s.home || defaultHomeState();
-  const roomsLevel = ESTATE_IDS.reduce((sum, id) => sum + (h.rooms[id] || 0), 0);
-  const roomsMax = ESTATE_IDS.length * ESTATE_MAX_LEVEL;
-  const furnitureOwned = HOME_FURNITURE.filter((f) => (h.furniture || []).includes(f.id)).length;
-  const furnitureTotal = HOME_FURNITURE.length;
-  const masterworksOwned = HOME_MASTERWORKS.filter((m) => (h.masterworks || []).includes(m.id)).length;
-  const masterworksTotal = HOME_MASTERWORKS.length;
-  const baseComplete = isHomeBaseComplete(s);
-  const allMasterworksDone = masterworksOwned >= masterworksTotal;
-  const ascensionLevel = h.ascensionLevel || 0;
-  return {
-    roomsLevel,
-    roomsMax,
-    furnitureOwned,
-    furnitureTotal,
-    baseComplete,
-    masterworksOwned,
-    masterworksTotal,
-    allMasterworksDone,
-    ascensionLevel,
-  };
-}
-
-export function getNextAscensionCost(ascensionLevel: number): number {
-  return 350 + ascensionLevel * 150;
-}
-
 export function getHomeBonuses(s: HeroSave) {
   const h = s.home || defaultHomeState();
   const rooms = h.rooms;
@@ -1286,23 +1247,6 @@ export function getHomeBonuses(s: HeroSave) {
   };
 }
 
-export function upgradeHomeRoom(s: HeroSave, roomId: HomeRoomId): { ok: boolean; msg: string } {
-  const def = HOME_ROOMS.find((r) => r.id === roomId);
-  if (!def) return { ok: false, msg: 'Room not found' };
-  const lvl = s.home.rooms[roomId] || 0;
-  if (lvl >= (isEstatePlace(roomId) ? ESTATE_MAX_LEVEL : def.maxLevel)) return { ok: false, msg: 'Room already at max level' };
-  const upgrade = isEstatePlace(roomId) ? estateUpgrade(s, roomId) : null;
-  if (upgrade && isEstatePlace(roomId) && estateMastery(s, roomId) < upgrade.mastery) {
-    return { ok: false, msg: `Need ${upgrade.mastery} Mastery` };
-  }
-  const cost = upgrade?.cost ?? def.baseCost + lvl * 35;
-  if (s.gold < cost) return { ok: false, msg: `Need ${cost} Gold` };
-  s.gold -= cost;
-  s.home.rooms[roomId] = lvl + 1;
-  addLog(s, `Upgraded ${def.name} to Lv. ${lvl + 1}`);
-  return { ok: true, msg: `${def.name} upgraded to Lv. ${lvl + 1}!` };
-}
-
 export function getDiscountedCost(s: HeroSave, baseCost: number): number {
   const pct = s.world?.merchantDiscountPct || 0;
   if (pct <= 0) return baseCost;
@@ -1315,53 +1259,6 @@ function consumeShopDiscount(s: HeroSave): number {
     s.world.merchantDiscountPct = 0;
   }
   return pct;
-}
-
-export function buyHomeFurniture(s: HeroSave, furnitureId: string): { ok: boolean; msg: string } {
-  const item = ESTATE_FURNITURE.find((f) => f.id === furnitureId);
-  if (!item || item.cost <= 0) return { ok: false, msg: 'Furniture unavailable for purchase' };
-  if (estateMastery(s, item.place) < item.mastery) return { ok: false, msg: `Need ${item.mastery} Mastery` };
-  if (estateInventory(s, item.place).some((entry) => entry.id === item.id && entry.owned)) return { ok: false, msg: 'Already in your inventory' };
-  const cost = getDiscountedCost(s, item.cost);
-  if (s.gold < cost) return { ok: false, msg: `Need ${cost} Gold` };
-  s.gold -= cost;
-  consumeShopDiscount(s);
-  s.home.furniture.push(furnitureId);
-  addLog(s, `Purchased ${item.en} for Oakage Estate`);
-  return { ok: true, msg: `${item.en} added to inventory!` };
-}
-
-export function buyHomeMasterwork(s: HeroSave, masterworkId: string): { ok: boolean; msg: string } {
-  if (!isHomeBaseComplete(s)) {
-    return { ok: false, msg: 'Complete all rooms (Lv. 5) and furniture first!' };
-  }
-  const mw = HOME_MASTERWORKS.find((m) => m.id === masterworkId);
-  if (!mw) return { ok: false, msg: 'Masterwork not found' };
-  if (!s.home.masterworks) s.home.masterworks = [];
-  if (s.home.masterworks.includes(masterworkId)) return { ok: false, msg: 'Already forged!' };
-  const cost = getDiscountedCost(s, mw.cost);
-  if (s.gold < cost) return { ok: false, msg: `Need ${cost} Gold` };
-  s.gold -= cost;
-  consumeShopDiscount(s);
-  s.home.masterworks.push(masterworkId);
-  addLog(s, `Constructed Grand Masterwork: ${mw.name}`);
-  return { ok: true, msg: `${mw.name} constructed!` };
-}
-
-export function ascendHome(s: HeroSave): { ok: boolean; msg: string; level: number } {
-  const prog = getHomeMasterworkProgress(s);
-  if (!prog.baseComplete || !prog.allMasterworksDone) {
-    return { ok: false, msg: 'Construct all 5 Grand Masterworks first!', level: prog.ascensionLevel };
-  }
-  const cost = getNextAscensionCost(prog.ascensionLevel);
-  if (s.gold < cost) {
-    return { ok: false, msg: `Need ${cost} Gold`, level: prog.ascensionLevel };
-  }
-  s.gold -= cost;
-  const nextLvl = prog.ascensionLevel + 1;
-  s.home.ascensionLevel = nextLvl;
-  addLog(s, `Ascended Oakage Estate to Prestige Tier ${nextLvl}!`);
-  return { ok: true, msg: `Sanctuary Ascended to Tier ${nextLvl}!`, level: nextLvl };
 }
 
 export function renameHome(s: HeroSave, name: string): void {
@@ -1940,8 +1837,11 @@ export function completeHabit(
     rawDmg * pCfg.dmgMult * (isSpecial ? skillB.specialAttackMult : 1) * (affinityHit ? 1.35 : 1) * rankB.bossDmgMult * specB.bossDmgMult
   );
 
+  if (h.kind === 'good' && domain === 'Strength') {
+    const count = estateFitnessChecks(s);
+    (s.home.estate ??= emptyEstate()).fitnessHabitChecks = count + 1;
+  }
   h.doneDates.push(d);
-  recordEstateTask(s, h, domain, true);
   if (h.stake?.day === d && h.kind === 'good') settleTaskStake(s, h, true);
   if (mode === 'minimal') (h.minimalDates ??= []).push(d);
   recordCampActivity(s, d);
@@ -2355,7 +2255,6 @@ export function completeTodo(
   const dmgGain = mechRes.dmg;
 
   t.done = true;
-  recordEstateTask(s, t, domain, false);
   settleTaskStake(s, t, true);
   const date = today();
   const dailyRecord = ensureDailyRecord(s, date);
@@ -2906,8 +2805,6 @@ export function completeFocusSession(s: HeroSave): {
   s.focus.active = null;
   s.focus.totalMinutes += active.durationMin;
   s.focus.sessionsCompleted += 1;
-  addEstateMastery(s, 'basement', active.durationMin);
-  if (active.domain === 'Knowledge') addEstateMastery(s, 'library', Math.max(1, Math.round(active.durationMin / 5)));
   recordCampActivity(s, d, true, active.campRegionId);
   if (active.questRefType === 'free') finishCommission(s, d, active.questRefId, 0);
   s.focus.history.unshift({

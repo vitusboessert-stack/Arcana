@@ -2507,14 +2507,13 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   font: 700 1.2rem/1.1 'Averia Serif Libre', Georgia, serif;
   outline: none;
 }
-.estate-preview-info p, .estate-preview-level {
+.estate-preview-info p {
   color: #c3b4d0;
   font-size: .73rem;
 }
 .estate-preview-close { position: absolute; top: -.5rem; right: -.5rem; }
 .estate-preview-actions {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
   gap: .5rem;
 }
 .estate-preview-actions button {
@@ -2652,20 +2651,10 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   width: 86.46%;
   height: 69.23%;
 }
-.estate-room-cell, .estate-room-object, .estate-room-hero {
+.estate-room-object, .estate-room-hero {
   position: absolute;
   width: calc(100% / var(--room-columns));
   height: calc(100% / var(--room-rows));
-}
-.estate-room-cell {
-  z-index: 3;
-  border: 1px solid #e6d3ff40;
-  background: #150f271e;
-  touch-action: manipulation;
-}
-.estate-room-cell:is(:hover, :focus-visible), .estate-room-cell[data-selected=true] {
-  border-color: #ffe294;
-  background: #ffd26932;
 }
 .estate-room-object {
   display: grid;
@@ -2743,20 +2732,6 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
 }
 @keyframes estate-room-practice { from { transform: rotate(-3deg); } to { transform: rotate(4deg) translateX(3px); } }
 
-.estate-room-levels {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: .5rem;
-  padding: .8rem;
-  text-align: center;
-  border-radius: .75rem;
-  border: 1px solid #ffffff16;
-  background: #191622;
-  color: #bfb2cb;
-  font-size: .75rem;
-}
-.estate-room-levels strong { display: block; color: #f0e5f7; }
-.estate-room-levels p { grid-column: 1 / -1; margin-top: .2rem; }
 .estate-room-tools { display: flex; flex-wrap: wrap; gap: .5rem; }
 .estate-room-tools button, .estate-room-book-form button, .estate-masterwork button, .estate-place-upgrade {
   display: inline-flex;
@@ -2867,8 +2842,7 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   border-radius: 0;
   background: #11101a;
 }
-.estate-room .estate-room-tools button,
-.estate-room .estate-room-levels {
+.estate-room .estate-room-tools button {
   border-radius: 2px;
   border-color: #534257;
   background: #211b29;
@@ -2883,7 +2857,6 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   image-rendering: pixelated;
 }
 .estate-room-floor { inset: auto; }
-.estate-room-floor .estate-room-cell { z-index: 20; }
 .estate-room-object span {
   position: absolute;
   bottom: 0;

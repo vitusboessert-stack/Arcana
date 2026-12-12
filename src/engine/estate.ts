@@ -1,8 +1,6 @@
-import { HOME_FURNITURE, HOME_TROPHIES, type EstatePlaceId, type EstateState, type HeroSave, type LifeDomain } from '../types/arcana';
+import { HOME_FURNITURE, HOME_TROPHIES, type EstatePlaceId, type EstateState, type HeroSave } from '../types/arcana';
 
 export const ESTATE_IDS = ['living', 'library', 'garden', 'training', 'basement'] as const;
-export const ESTATE_MAX_LEVEL = 10;
-const PLACE_COST: Record<EstatePlaceId, number> = { living: 40, library: 45, garden: 35, training: 50, basement: 55 };
 
 const furnishings = [
   ['estate-dining', 'Candlelit dining table', 'Esstisch mit Kerze', 'living', 'desk', 45, 0],
@@ -62,36 +60,19 @@ export const ESTATE_FURNITURE: Furniture[] = furnishings.map(([id, en, de, place
 
 const STARTER_FURNITURE: Record<EstatePlaceId, string[]> = {
   living: ['estate-fireplace', 'estate-bed', 'estate-cottage-flowers', 'estate-cottage-trunk', 'estate-dining', 'estate-cottage-rug', 'estate-seat'],
-  library: ['estate-shelf', 'estate-shelf-tall', 'estate-reading-candle', 'estate-globe', 'estate-study-table', 'estate-chair', 'estate-library-runner'],
+  library: ['estate-shelf-tall', 'estate-reading-candle', 'estate-globe', 'estate-study-table', 'estate-chair', 'estate-library-runner'],
   garden: ['estate-planter', 'estate-vegetable-bed', 'estate-flower-bed', 'estate-potting', 'estate-seed-chest', 'estate-greenhouse-lamp'],
   training: ['estate-yard-standard', 'estate-rack', 'estate-target', 'estate-straw', 'estate-gear-chest', 'estate-yard-brazier', 'estate-bench'],
   basement: ['estate-crystal', 'estate-sanctuary-standard', 'estate-candle', 'estate-offering-table', 'estate-second-crystal', 'estate-astral-lantern', 'estate-sanctuary-rug'],
 };
 
 export const emptyEstate = (): EstateState => ({ mastery: {}, layouts: {}, books: [], plants: {} });
-const estateState = (save: HeroSave) => (save.home.estate ??= emptyEstate());
 export const estateMastery = (save: HeroSave, place: EstatePlaceId) => save.home.estate?.mastery[place] ?? 0;
 export const estateLevel = (save: HeroSave, place: EstatePlaceId) => save.home.rooms[place] || 0;
 export const estateGrid = (level: number) => ({ columns: level >= 7 ? 8 : level >= 4 ? 7 : 6, rows: level >= 7 ? 8 : level >= 4 ? 7 : 6, capacity: 8 + level });
-export const estateUpgrade = (save: HeroSave, place: EstatePlaceId) => {
-  const level = estateLevel(save, place);
-  return { level, cost: PLACE_COST[place] + level * 35, mastery: Math.max(0, level - 4) * (place === 'basement' ? 15 : 5) };
-};
-export const isEstatePlace = (place: string): place is EstatePlaceId => ESTATE_IDS.some((id) => id === place);
-
-export function estateEffect(place: EstatePlaceId, level: number, de: boolean) {
-  switch (place) {
-    case 'living': return de ? `+${level} LP bei erfolgreichem Tageswechsel` : `+${level} HP recovered on clean days`;
-    case 'library': return de ? `+${level * 2} EP für Lernaufgaben` : `+${level * 2} XP for learning tasks`;
-    case 'garden': return de ? `+${level * 2} Gold für erledigte Habits` : `+${level * 2} Gold for completed habits`;
-    case 'training': return de ? `+${level} Stärke · +${level * 2} Boss-Schaden` : `+${level} Strength · +${level * 2} boss damage`;
-    case 'basement': return de ? `+${level * 10} % Fokus-EP` : `+${level * 10}% focus XP`;
-  }
-}
-
 export function estateInventory(save: HeroSave, place: EstatePlaceId) {
   const items = ESTATE_FURNITURE.filter((item) => item.place === place).map((item) => ({
-    ...item, owned: STARTER_FURNITURE[place].includes(item.id) || save.home.furniture.includes(item.id)
+    ...item, owned: item.id === 'estate-shelf' || STARTER_FURNITURE[place].includes(item.id) || save.home.furniture.includes(item.id)
       || (item.id === 'estate-banner' && estateMastery(save, 'training') >= item.mastery),
   }));
   if (place === 'living') {
@@ -106,6 +87,44 @@ export function estateInventory(save: HeroSave, place: EstatePlaceId) {
     }
   }
   return items;
+}
+
+const ESTATE_MILESTONES = {
+  living: { goals: [10, 25, 50], decorations: ['estate-picture', 'woven-rug', 'estate-chest'], label: ['Hero level', 'Heldenstufe'] },
+  garden: { goals: [25, 100, 300], decorations: ['estate-rare-plant', 'estate-fountain', 'moon-planter'], label: ['Completed habits', 'Erfüllte Gewohnheiten'] },
+  library: { goals: [60, 300, 1200], decorations: ['estate-shelf-tall', 'star-telescope', 'estate-shelf'], label: ['Focus minutes', 'Fokusminuten'] },
+  training: { goals: [10, 40, 100], decorations: ['estate-banner', 'estate-armor-stand', 'iron-dummy'], label: ['Completed fitness habits', 'Erfüllte Fitness-Gewohnheiten'] },
+  basement: { goals: [30, 100, 365], decorations: ['estate-rune', 'estate-relic', 'barrel-rack'], label: ['Clean days', 'Saubere Tage'] },
+} as const;
+
+export function estateFitnessChecks(save: HeroSave) {
+  return save.home.estate?.fitnessHabitChecks ?? save.habits.reduce((total, habit) =>
+    total + (habit.kind === 'good' && habit.domain === 'Strength' ? new Set(habit.doneDates).size : 0), 0);
+}
+
+export function estateProgress(save: HeroSave, place: EstatePlaceId) {
+  const value = place === 'living' ? save.level
+    : place === 'garden' ? save.habitChecks
+    : place === 'library' ? save.focus.totalMinutes
+    : place === 'training' ? estateFitnessChecks(save) : save.cleanDays;
+  const { goals, decorations, label } = ESTATE_MILESTONES[place];
+  const unlocked = decorations.filter((_, index) => value >= goals[index]);
+  const next = goals.findIndex((goal) => value < goal);
+  const reward = next < 0 ? undefined : ESTATE_FURNITURE.find(({ id }) => id === decorations[next]);
+  return { value, label: label[save.language === 'de' ? 1 : 0], unlocked, nextGoal: goals[next], reward };
+}
+
+export function estateSceneLayout(save: HeroSave, place: EstatePlaceId) {
+  const layout = estateLayout(save, place);
+  const { columns, rows } = estateGrid(estateLevel(save, place));
+  for (const id of estateProgress(save, place).unlocked) {
+    if (layout.some((item) => item.id === id)) continue;
+    const edgeTiles = Array.from({ length: rows - 2 }, (_, index) => index + 1)
+      .flatMap((y) => [{ x: 1, y }, { x: columns - 2, y }]);
+    const tile = edgeTiles.find(({ x, y }) => layout.every((item) => item.x !== x || item.y !== y));
+    if (tile) layout.push({ id, ...tile, rotation: 0 });
+  }
+  return layout;
 }
 
 export function estateLayout(save: HeroSave, place: EstatePlaceId) {
@@ -142,104 +161,12 @@ export function estateLayout(save: HeroSave, place: EstatePlaceId) {
   });
 }
 
-export function estateCozy(save: HeroSave, place: EstatePlaceId) {
-  return estateLayout(save, place).reduce((score, item) => score + (item.id.startsWith('trophy:') ? 4 : 2), 0);
-}
-
-export type EstateEdit =
-  | { kind: 'place'; place: EstatePlaceId; id: string; x: number; y: number }
-  | { kind: 'rotate' | 'remove'; place: EstatePlaceId; id: string }
-  | { kind: 'book'; title: string; author: string }
-  | { kind: 'link'; id: string; habitId: string }
-  | { kind: 'harvest'; id: string };
-
-export function editEstate(save: HeroSave, edit: EstateEdit): boolean {
-  if (edit.kind === 'book') {
-    const title = edit.title.trim().slice(0, 100);
-    const author = edit.author.trim().slice(0, 80);
-    const normalized = (text: string) => text.trim().toLowerCase();
-    if (!title || save.home.estate?.books.some((book) => normalized(book.title) === normalized(title) && normalized(book.author) === normalized(author))) return false;
-    const state = estateState(save);
-    state.books.push({ id: `book:${crypto.randomUUID()}`, title, author });
-    addEstateMastery(save, 'library', 5);
-    return true;
-  }
-  if (edit.kind === 'harvest') {
-    const plant = save.home.estate?.plants[edit.id];
-    if (!plant || plant.growth < 12 || !estateLayout(save, 'garden').some((item) => item.id === edit.id)) return false;
-    plant.growth = 0;
-    save.gold += 12 + estateLevel(save, 'garden') * 2;
-    return true;
-  }
-  if (edit.kind === 'link') {
-    if (!estateInventory(save, 'garden').some((item) => item.id === edit.id && item.owned && (item.sprite === 'plant' || item.sprite === 'vegetables'))) return false;
-    if (edit.habitId && !save.habits.some((habit) => habit.id === edit.habitId && habit.kind === 'good')) return false;
-    const plants = estateState(save).plants;
-    plants[edit.id] = { habitId: edit.habitId, growth: plants[edit.id]?.growth ?? 0 };
-    return true;
-  }
-  const layout = estateLayout(save, edit.place);
-  const existing = layout.find((item) => item.id === edit.id);
-  if (edit.kind === 'place') {
-    const { columns, rows, capacity } = estateGrid(estateLevel(save, edit.place));
-    if (!estateInventory(save, edit.place).some((item) => item.id === edit.id && item.owned)
-      || !Number.isInteger(edit.x) || !Number.isInteger(edit.y) || edit.x < 0 || edit.x >= columns || edit.y < 0 || edit.y >= rows
-      || layout.some((item) => item.id !== edit.id && item.x === edit.x && item.y === edit.y)
-      || (!existing && layout.length >= capacity)) return false;
-    estateState(save).layouts[edit.place] = [...layout.filter((item) => item.id !== edit.id), { id: edit.id, x: edit.x, y: edit.y, rotation: existing?.rotation ?? 0 }];
-    return true;
-  }
-  if (!existing) return false;
-  estateState(save).layouts[edit.place] = edit.kind === 'remove'
-    ? layout.filter((item) => item.id !== edit.id)
-    : layout.map((item) => item.id === edit.id ? { ...item, rotation: (item.rotation + 90) % 360 } : item);
-  return true;
-}
-
-export function addEstateMastery(save: HeroSave, place: EstatePlaceId, amount: number) {
-  const mastery = estateState(save).mastery;
-  mastery[place] = (mastery[place] ?? 0) + amount;
-}
-
-const isRecovery = (title: string, domain: LifeDomain) => domain === 'Mindfulness'
-  || /sleep|bedtime|recovery|rest day|schlaf|erholung|ruhepause|licht aus/i.test(title);
-
-export function backfillEstateMastery(save: HeroSave) {
-  for (const habit of save.habits) {
-    if (habit.kind !== 'good' || !habit.doneDates.length) continue;
-    const count = new Set(habit.doneDates.filter((date) => typeof date === 'string')).size;
-    addEstateMastery(save, 'garden', count);
-    if (habit.domain === 'Knowledge') addEstateMastery(save, 'library', count * 2);
-    if (habit.domain === 'Strength') addEstateMastery(save, 'training', count * 2);
-    if (isRecovery(habit.title, habit.domain ?? 'Discipline')) addEstateMastery(save, 'living', count * 2);
-  }
-  for (const task of save.todos) {
-    if (task.done) recordEstateTask(save, task, task.domain ?? 'Discipline', false);
-  }
-  if (Number.isFinite(save.focus.totalMinutes) && save.focus.totalMinutes > 0) addEstateMastery(save, 'basement', Math.floor(save.focus.totalMinutes));
-  for (const session of save.focus.history) {
-    if (session?.domain === 'Knowledge' && Number.isFinite(session.minutes) && session.minutes > 0) {
-      addEstateMastery(save, 'library', Math.max(1, Math.round(session.minutes / 5)));
-    }
-  }
-}
-
-export function recordEstateTask(save: HeroSave, task: { id: string; title: string }, domain: LifeDomain, habit: boolean) {
-  if (domain === 'Knowledge') addEstateMastery(save, 'library', 2);
-  if (domain === 'Strength') addEstateMastery(save, 'training', 2);
-  if (isRecovery(task.title, domain)) addEstateMastery(save, 'living', 2);
-  if (!habit) return;
-  addEstateMastery(save, 'garden', 1);
-  if (!save.home.estate?.plants || !Object.keys(save.home.estate.plants).length) return;
-  const planted = new Set(estateLayout(save, 'garden').map((item) => item.id));
-  for (const [id, plant] of Object.entries(save.home.estate.plants)) {
-    if (planted.has(id) && plant.habitId === task.id) plant.growth = Math.min(12, plant.growth + 1);
-  }
-}
-
 export function hydrateEstate(raw: EstateState | undefined): EstateState {
   const state = emptyEstate();
   if (!raw || typeof raw !== 'object') return state;
+  if (typeof raw.fitnessHabitChecks === 'number' && Number.isSafeInteger(raw.fitnessHabitChecks) && raw.fitnessHabitChecks >= 0) {
+    state.fitnessHabitChecks = raw.fitnessHabitChecks;
+  }
   for (const place of ESTATE_IDS) {
     const score = raw.mastery?.[place];
     if (typeof score === 'number' && Number.isFinite(score) && score >= 0) state.mastery[place] = Math.floor(score);

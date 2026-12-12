@@ -477,6 +477,7 @@ export interface EstatePlacement {
   rotation: number;
 }
 export interface EstateState {
+  fitnessHabitChecks?: number;
   mastery: Partial<Record<EstatePlaceId, number>>;
   layouts: Partial<Record<EstatePlaceId, EstatePlacement[]>>;
   books: { id: string; title: string; author: string }[];

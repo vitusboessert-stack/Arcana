@@ -1,4 +1,3 @@
-import type { EstateEdit } from '../engine/estate';
 import { getLoadedWorldAtlas, loadWorldAtlas } from '../world/entry';
 import { lazy, Suspense, type ComponentProps } from 'react';
 import { MerlinDialogue } from './MerlinDialogue';
@@ -72,7 +71,6 @@ import {
   type ClassSpecializationDef,
   type EquipSlot,
   type HeroSave,
-  type HomeRoomId,
   type OwnedPet,
   type RealmSection,
   type WorldMapId,
@@ -167,11 +165,6 @@ interface RealmViewsProps {
   onPlaceCamp: (item: { banner: WorldMapId | null } | { statue: CampStatue | null }) => void;
   onSaveMemory: (id: WorldMapId, note: string) => void;
   onExploreRegion: (regionId: string, mode?: 'scout' | 'trial') => RegionEncounterResult | undefined;
-  onEditEstate: (edit: EstateEdit) => boolean;
-  onUpgradeHomeRoom: (roomId: HomeRoomId) => void;
-  onBuyHomeFurniture: (id: string) => void;
-  onBuyHomeMasterwork: (id: string) => void;
-  onAscendHome: () => void;
   onRenameHome: (name: string) => void;
   onEvaluateWeeklyBoss: () => void;
   onSaveWeeklyReview: (goals: string[]) => void;
@@ -432,11 +425,6 @@ export function RealmViews(props: RealmViewsProps) {
         <HomeSection
           save={save}
           onBackToRealm={onBack}
-          onEditEstate={props.onEditEstate}
-          onUpgradeRoom={props.onUpgradeHomeRoom}
-          onBuyFurniture={props.onBuyHomeFurniture}
-          onBuyMasterwork={props.onBuyHomeMasterwork}
-          onAscendHome={props.onAscendHome}
           onRenameHome={props.onRenameHome}
           onChangeAtmosphere={props.onChangeAtmosphere}
         />
