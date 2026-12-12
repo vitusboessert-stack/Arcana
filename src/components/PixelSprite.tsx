@@ -44,6 +44,7 @@ interface HeroAvatarProps {
   activePet?: OwnedPet | null;
   animatePet?: boolean;
   plainPortrait?: boolean;
+  fullBody?: boolean;
   seated?: boolean;
   blink?: boolean;
   hideWeapon?: boolean;
@@ -64,6 +65,7 @@ export function HeroAvatar({
   activePet = null,
   classNameWrapper = '',
   plainPortrait = false,
+  fullBody = false,
   seated = false,
   blink = false,
   hideWeapon = false,
@@ -116,7 +118,7 @@ export function HeroAvatar({
       <svg
         className="pixel-svg h-full w-full"
         viewBox="0 0 48 64"
-        preserveAspectRatio="xMidYMid slice"
+        preserveAspectRatio={fullBody ? "xMidYMax meet" : "xMidYMid slice"}
         shapeRendering="crispEdges"
         aria-hidden="true"
       >

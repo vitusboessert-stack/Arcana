@@ -111,10 +111,14 @@ export function estateInventory(save: HeroSave, place: EstatePlaceId) {
 export function estateLayout(save: HeroSave, place: EstatePlaceId) {
   const owned = new Set(estateInventory(save, place).filter((item) => item.owned).map((item) => item.id));
   const { columns, rows, capacity } = estateGrid(estateLevel(save, place));
-  const initialItems = [
-    ...STARTER_FURNITURE[place],
-    ...HOME_FURNITURE.filter((item) => item.room === place && owned.has(item.id)).map((item) => item.id),
-  ];
+  const legacyFurniture = HOME_FURNITURE.filter((item) => item.room === place && owned.has(item.id));
+  const legacySprites = new Set(ESTATE_FURNITURE.filter(({ id }) =>
+    legacyFurniture.some((item) => item.id === id),
+  ).map(({ sprite }) => sprite));
+  const starterItems = STARTER_FURNITURE[place].filter((id) =>
+    id !== 'estate-shelf-tall' && !ESTATE_FURNITURE.some((item) => item.id === id && legacySprites.has(item.sprite)),
+  );
+  const initialItems = [...starterItems, ...legacyFurniture.map(({ id }) => id)];
   const center = Math.floor(columns / 2);
   const corners = [
     [1, 0], [columns - 2, 0], [0, 2], [columns - 1, 2],
