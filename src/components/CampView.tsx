@@ -1,5 +1,4 @@
-import { CampExpedition } from './CampExpedition';
-import type { AtmosphereOverride, ExpeditionState } from '../types/arcana';
+import type { AtmosphereOverride } from '../types/arcana';
 import { CampEffects, CampForeground, CampMoon, CampSkyExtension, CampUpperCanopy, type CampDayPhase } from './CampEffects';
 import { getDomainLabel } from '../i18n/translations';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -7,7 +6,6 @@ import { Check, ChevronRight, Pencil, Plus, X } from 'lucide-react';
 import { campQuestConflicts, campQuestKey, parseCampQuests, type CampQuest } from '../engine/camp';
 import { computeAnalytics, getCurrentBossDef, getCurrentBossMaxHp, isHabitDue, shiftDate, today } from '../engine/game';
 import { ATMOSPHERE_PRESETS, useAtmosphere, type TimePhase } from '../engine/atmosphere';
-import { expeditionProgress } from '../world/expedition';
 import { LIFE_DOMAINS, WORLD_REGIONS, type CampReflection, type HeroSave, type RealmSection } from '../types/arcana';
 import { HeroAvatar, MerlinAvatar, PetSprite } from './PixelSprite';
 import { MerlinDialogue } from './MerlinDialogue';
@@ -47,8 +45,6 @@ interface CampProps {
   onMerlinReviewDismissed: (date: string) => void;
   onReflection: (date: string, reflection: CampReflection) => void;
   onOpenRealm: (section: RealmSection) => void;
-  onContinueJourney: () => void;
-  onBeginExpedition: (trip: ExpeditionState) => void;
   onOpenInventory: () => void;
   onChangeAtmosphere: (mode: AtmosphereOverride) => void;
   onStrike: () => void;
@@ -57,11 +53,9 @@ interface CampProps {
 
 export function CampView(props: CampProps) {
   const [now, setNow] = useState(() => new Date());
-  const trip = props.save.world.atlas?.expedition;
-  const hasActiveTrip = Boolean(trip && expeditionProgress(trip, now.getTime()).phase !== 'complete');
   useEffect(() => {
     const refresh = () => setNow(new Date());
-    const timer = window.setInterval(refresh, hasActiveTrip ? 1000 : 15000);
+    const timer = window.setInterval(refresh, 15000);
     window.addEventListener('focus', refresh);
     document.addEventListener('visibilitychange', refresh);
     return () => {
@@ -69,7 +63,7 @@ export function CampView(props: CampProps) {
       window.removeEventListener('focus', refresh);
       document.removeEventListener('visibilitychange', refresh);
     };
-  }, [hasActiveTrip]);
+  }, []);
   const date = today(now);
   return <CampDay key={date} {...props} now={now} date={date} hour={now.getHours()} sunday={now.getDay() === 0} />;
 }
@@ -87,8 +81,6 @@ function CampDay({
   onMerlinReviewDismissed,
   onReflection,
   onOpenRealm,
-  onContinueJourney,
-  onBeginExpedition,
   onOpenInventory,
   onChangeAtmosphere,
   onStrike,
@@ -124,10 +116,6 @@ function CampDay({
   const dayPhase = PHASE_MAP[atmos.timePhase];
   const isWinter = atmos.season === 'christmas' || atmos.weather === 'snow';
 
-  const trip = save.world.atlas?.expedition;
-  const tripProgress = trip && expeditionProgress(trip, now.getTime());
-  const isOnExpedition = Boolean(tripProgress && tripProgress.phase !== 'complete');
-  const expeditionDestination = trip ? WORLD_REGIONS.find((r) => r.id === trip.destinationId) : null;
 
   const region = WORLD_REGIONS.find((item) => item.id === save.world.currentRegionId) ?? WORLD_REGIONS[0];
   const boss = getCurrentBossDef(save);
@@ -203,7 +191,6 @@ function CampDay({
                 isWinter={isWinter}
                 className={save.className}
                 equippedWeapon={activeGear?.Weapon}
-                isOnExpedition={isOnExpedition}
                 tasksAllDone={tasksAllDone}
               />
 
@@ -216,11 +203,9 @@ function CampDay({
             onClick={() => atmosphereDialog.current?.showModal()}
           />
 
-          {/* 2. Zelt -> Expeditionen verwalten */}
-          <CampExpedition save={save} onBegin={onBeginExpedition} onMap={onContinueJourney} />
 
-          {/* 3. Charakter -> Ausrüstung ansehen (unterwegs während aktiver Expedition) */}
-          {!isOnExpedition && (
+          {/* 3. Charakter -> Ausrüstung ansehen */}
+          {(
             <button
               type="button"
               className="camp-avatar absolute"
@@ -296,11 +281,7 @@ function CampDay({
             </svg>
           </div>
           <p className="camp-region-label">{region.name}</p>
-          {isOnExpedition && expeditionDestination && (
-            <p className="mt-0.5 text-xs text-[#cbb8dc]">
-              {de ? `Auf Expedition nach ${expeditionDestination.name}` : `On expedition to ${expeditionDestination.name}`}
-            </p>
-          )}
+
         </div>
       </div>
 

@@ -6,9 +6,9 @@ import { HabitCalendar } from './components/HabitCalendar';
 import { TodoWorkspace } from './components/TodoWorkspace';
 import { useInteractionSound } from './components/useInteractionSound';
 import { acceptAtlasContract, discoverAtlasPlace, reportAtlasContract } from './world/progress';
-import { TaskPriorityBadge, WorkGlyph, WorkspaceChestIcon, WorkspaceMapIcon } from './components/PixelWorkspace';
+import { TaskPriorityBadge, WorkGlyph, WorkspaceChestIcon } from './components/PixelWorkspace';
 import { merlinRevealDuration, MerlinDialogue } from './components/MerlinDialogue';
-import { addTodo } from './engine/camp';
+import { addTodo, importCampQuests } from './engine/camp';
 import { TaskChecklist } from './components/TaskFormFields';
 import { reserveTaskStake, settleTaskStake } from './engine/taskExtras';
 import type { TaskExtras } from './types/arcana';
@@ -82,7 +82,6 @@ import {
   setTodoPriority,
   setTodoResetMode,
   startFocusSession,
-  toggleFocusPause,
   submitWeeklyReview,
   switchHeroClass,
   syncDailyQuestBoard,
@@ -98,7 +97,8 @@ import { useAtmosphere } from './engine/atmosphere';
 import { generateMerlinSpeech, type MerlinSpeech } from './engine/merlin';
 import { playSfx, setAmbientVolume, stopAmbientSoundscape, syncAmbientAudio } from './engine/sound';
 import { getDomainLabel, getT, getTimeOfDayLabel } from './i18n/translations';
-import { DailyCamp, SimpleFocus } from './components/JourneyViews';
+import { CampView } from './components/CampView';
+import { FocusDungeonView, type FocusClaimResult } from './components/FocusDungeonView';
 import { Modals, type ActiveModal } from './components/Modals';
 import { OnboardingFlow } from './components/OnboardingFlow';
 import { OfflineIndicator, PWAInstallButton } from './components/PwaControls';
@@ -141,7 +141,7 @@ export default function App() {
   const [completedTask, setCompletedTask] = useState<CompletedTask | null>(null);
   const [undoSnapshot, setUndoSnapshot] = useState<HeroSave | null>(null);
   const [focusNowMs, setFocusNowMs] = useState(() => Date.now());
-  const [lastFocusResult, setLastFocusResult] = useState<{ xp: number; gold: number } | null>(null);
+  const [lastFocusResult, setLastFocusResult] = useState<FocusClaimResult | null>(null);
   const toastTimer = useRef<number | null>(null);
   const [slotOpenOverrides, setSlotOpenOverrides] = useState<Record<string, boolean>>({});
   const [shimmerSlots, setShimmerSlots] = useState<Record<string, boolean>>({});
@@ -249,20 +249,19 @@ export default function App() {
 
   useInteractionSound(screen === 'game' && Boolean(save?.soundEnabled));
 
-  const onWorldMap = tab === 'realm' && realmSection === 'World Map';
   useEffect(() => {
     if (!save || screen !== 'game') {
       stopAmbientSoundscape();
       return;
     }
-    const effectiveTrack = onWorldMap ? 'forest-path' : save.ambientAutoWeather
+    const effectiveTrack = save.ambientAutoWeather
       ? atmos.recommendedTrack
       : save.ambientTrack || 'guild-hall';
     const volume = typeof save.ambientVolume === 'number' ? save.ambientVolume : 0.45;
     syncAmbientAudio(
       Boolean(save.ambientEnabled),
       effectiveTrack,
-      onWorldMap ? volume * .68 : volume
+      volume
     );
   }, [
     screen,
@@ -271,7 +270,6 @@ export default function App() {
     save?.ambientVolume,
     save?.ambientAutoWeather,
     atmos.recommendedTrack,
-    onWorldMap,
   ]);
 
   useEffect(() => {
@@ -280,19 +278,6 @@ export default function App() {
     const id = window.setInterval(() => setFocusNowMs(Date.now()), 1000);
     return () => window.clearInterval(id);
   }, [screen, Boolean(save?.focus.active), save?.focus.active?.pausedAt]);
-
-  useEffect(() => {
-    const active = save?.focus.active;
-    if (!save || !active || active.pausedAt !== undefined || focusNowMs < active.startedAt + active.durationMin * 60_000) return;
-    const draft = cloneSave(save);
-    const result = completeFocusSession(draft, focusNowMs);
-    if (!result) return;
-    persistSave(draft);
-    setSave(draft);
-    setLastFocusResult(result);
-    setCompletedTask(null);
-    setUndoSnapshot(null);
-  }, [save, focusNowMs]);
 
   // Auto-rollover check when app regains focus or midnight passes while open
   useEffect(() => {
@@ -580,7 +565,6 @@ export default function App() {
     resetGameScroll();
   };
 
-  const openJourneyMap = () => openCampDestination('World Map');
 
   const handleTabSwitch = (nextTab: TabId) => {
     setTab(nextTab);
@@ -685,10 +669,7 @@ export default function App() {
           <header className={`page-top-bar task-workspace-header ${tab === 'camp' ? 'camp-overlay-header' : ''}`}>
             <h1>{pageTitle}</h1>
             <div className="task-header-actions">
-              <button type="button" aria-label={lang === 'de' ? 'Regionalkarte' : 'Regional map'} onClick={openJourneyMap}>
-                <WorkspaceMapIcon />
-              </button>
-              <button type="button" aria-label={lang === 'de' ? 'Inventar' : 'Inventory'} onClick={() => openCampDestination('Equipment')}>
+              <button type="button" aria-label={lang === 'de' ? 'Inventar' : 'Inventory'} onClick={() => setModal({ type: 'inventory' })}>
                 <WorkspaceChestIcon />
               </button>
               <button type="button" aria-label={lang === 'de' ? 'Einstellungen' : 'Settings'} onClick={handleQuickAdd}>
@@ -701,7 +682,45 @@ export default function App() {
         {/* Active Tab Workspace */}
         <main key={tab} className={tab === 'realm' ? 'min-w-0' : tab === 'camp' ? 'relative z-[1] min-w-0' : 'min-w-0 section-enter'}>
           {tab === 'camp' && (
-            <DailyCamp save={save} onOpen={openCampDestination} onTasks={handleTabSwitch} />
+            <CampView save={save}
+              onSeen={(date) => mutate((draft) => {
+                (draft.campPlanning ??= {}).briefingDate = date;
+              })}
+              onDraft={(date, text) => mutate((draft) => {
+                (draft.campPlanning ??= {}).dump = { date, text };
+              })}
+              onImport={(date, quests, inviteMerlin) => mutate((draft) => {
+                const count = importCampQuests(draft, quests);
+                const camp = (draft.campPlanning ??= {});
+                camp.briefingDate = date;
+                if (count > 0) {
+                  delete camp.dump;
+                  if (inviteMerlin) camp.merlinVisitDate = date;
+                }
+                return count;
+              }) ?? 0}
+              onMerlinVisit={(date) => mutate((draft) => {
+                (draft.campPlanning ??= {}).merlinVisitDate = date;
+              })}
+              onMerlinReviewDismissed={(date) => mutate((draft) => {
+                (draft.campPlanning ??= {}).merlinReviewDismissedDate = date;
+              })}
+              onReflection={(date, reflection) => mutate((draft) => {
+                const camp = (draft.campPlanning ??= {});
+                (camp.reflections ??= {})[date] = reflection;
+              })}
+              onOpenRealm={openCampDestination}
+              onOpenInventory={() => setModal({ type: 'inventory' })}
+              onChangeAtmosphere={(mode) => {
+                mutate((draft) => {
+                  draft.atmosphereMode = mode;
+                });
+              }}
+              onStrike={() => setModal({ type: 'resolve-preview' })}
+              atmosphereAudioCard={<AmbientPlayerCard lang={lang} enabled={Boolean(save.ambientEnabled)}
+                trackId={ambientTrackId} volume={ambientVolume} onToggle={toggleAmbient}
+                onSelectTrack={selectAmbientTrack} onChangeVolume={changeAmbientVolume} />}
+            />
           )}
 
           {tab === 'habits' && (
@@ -1019,14 +1038,59 @@ export default function App() {
           )}
 
           {tab === 'focus' && (
-            <SimpleFocus save={save} now={focusNowMs} result={lastFocusResult}
-              onStart={(duration) => {
-                mutate((draft) => startFocusSession(draft, duration, 'free', '', 'Focus', 'Mindfulness'));
+            <FocusDungeonView
+              save={save}
+              nowMs={focusNowMs}
+              lastResult={lastFocusResult}
+              onStartFocus={(durationMin, questRefType, questRefId, questTitle, domain, pomodoroMode) => {
+                mutate((d) =>
+                  startFocusSession(
+                    d,
+                    durationMin,
+                    questRefType,
+                    questRefId,
+                    questTitle,
+                    domain,
+                    Boolean(pomodoroMode)
+                  )
+                );
                 setFocusNowMs(Date.now());
-                setLastFocusResult(null);
+                playSfx('equip', save.soundEnabled);
+                notify(
+                  lang === 'de'
+                    ? `${pomodoroMode ? 'Pomodoro-' : ''}Dungeon-Run gestartet (${durationMin} Min)`
+                    : `Entered ${pomodoroMode ? 'Pomodoro ' : ''}Dungeon (${durationMin} min)`
+                );
               }}
-              onPause={() => { mutate((draft) => toggleFocusPause(draft)); setFocusNowMs(Date.now()); }}
-              onCancel={() => mutate(cancelFocusSession)}
+              onCompleteFocus={() => {
+                const res = mutate((d) => completeFocusSession(d));
+                if (res?.ok) {
+                  playSfx(res.leveledUp ? 'level' : 'hatch', save.soundEnabled);
+                  setLastFocusResult({
+                    xp: res.xp,
+                    gold: res.gold,
+                    domainXp: res.domainXp,
+                    roomsCleared: res.roomsCleared,
+                    bossDmg: res.bossDmg,
+                    questCompleted: res.questCompleted,
+                    leveledUp: res.leveledUp,
+                  });
+                  notify(
+                    lang === 'de'
+                      ? `Schatztruhe geöffnet! +${res.xp} XP · +${res.gold} Gold · +${res.bossDmg} DMG`
+                      : `Chest opened! +${res.xp} XP · +${res.gold} Gold · +${res.bossDmg} DMG`
+                  );
+                }
+              }}
+              onCancelFocus={() => {
+                mutate((d) => cancelFocusSession(d));
+                notify(lang === 'de' ? 'Dungeon-Run abgebrochen' : 'Dungeon run abandoned');
+              }}
+              onDismissResult={() => setLastFocusResult(null)}
+              ambientEnabled={Boolean(save.ambientEnabled)}
+              ambientTrackId={ambientTrackId}
+              onToggleAmbient={toggleAmbient}
+              onSelectAmbientTrack={selectAmbientTrack}
             />
           )}
 

@@ -998,6 +998,11 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
   ensureWeeklyBoss(merged);
   ensureRaidBossWeek(merged);
   if (merged.world.atlas) delete merged.world.atlas.expedition;
+  const savedFocus = merged.focus.active;
+  if (savedFocus?.pausedAt !== undefined) {
+    savedFocus.startedAt += Math.max(0, Date.now() - savedFocus.pausedAt);
+    delete savedFocus.pausedAt;
+  }
   merged.companionQuestChecks = Object.fromEntries(LIFE_DOMAINS.map((domain) => [domain, companionQuestCount(merged, domain)]));
   syncCompanions(merged);
   return merged;
@@ -1264,6 +1269,16 @@ export function calcStats(s: HeroSave): StatBlock {
   v.def += bonus.def;
   v.int += bonus.int;
   v.agi += bonus.agi;
+
+  EQUIP_SLOTS.forEach((slot) => {
+    const item = ITEMS.find((x) => x.id === s.equipped[slot]);
+    if (item) {
+      if (item.stats.str) v.str += item.stats.str;
+      if (item.stats.def) v.def += item.stats.def;
+      if (item.stats.int) v.int += item.stats.int;
+      if (item.stats.agi) v.agi += item.stats.agi;
+    }
+  });
 
   const skillStats = getSkillTreeBonuses(s).stats;
   const homeStats = getHomeBonuses(s).stats;
@@ -2505,33 +2520,161 @@ export function cancelFocusSession(s: HeroSave): void {
   s.focus.active = null;
 }
 
-export function toggleFocusPause(save: HeroSave, now = Date.now()) {
-  const active = save.focus.active;
-  if (!active) return;
-  if (active.pausedAt !== undefined) {
-    active.startedAt += Math.max(0, now - active.pausedAt);
-    delete active.pausedAt;
-  } else if (now < active.startedAt + active.durationMin * 60_000) {
-    active.pausedAt = now;
+export function completeFocusSession(s: HeroSave): {
+  ok: boolean;
+  xp: number;
+  gold: number;
+  domainXp: number;
+  leveledUp: boolean;
+  questCompleted: boolean;
+  roomsCleared: number;
+  bossDmg: number;
+  mechanicImpact: 'weakness' | 'resisted' | 'normal';
+} {
+  const active = s.focus.active;
+  if (!active) {
+    return {
+      ok: false,
+      xp: 0,
+      gold: 0,
+      domainXp: 0,
+      leveledUp: false,
+      questCompleted: false,
+      roomsCleared: 0,
+      bossDmg: 0,
+      mechanicImpact: 'normal',
+    };
   }
-}
+  const elapsedMs = Date.now() - active.startedAt;
+  const requiredMs = active.durationMin * 60 * 1000;
+  if (elapsedMs < requiredMs - 1500) {
+    return {
+      ok: false,
+      xp: 0,
+      gold: 0,
+      domainXp: 0,
+      leveledUp: false,
+      questCompleted: false,
+      roomsCleared: 0,
+      bossDmg: 0,
+      mechanicImpact: 'normal',
+    };
+  }
 
-export function completeFocusSession(save: HeroSave, now = Date.now()) {
-  const active = save.focus.active;
-  if (!active || active.pausedAt !== undefined || now < active.startedAt + active.durationMin * 60_000) return null;
-  const minutes = active.durationMin;
-  const date = today();
-  const xp = minutes;
-  const gold = Math.max(1, Math.floor(minutes / 5));
-  save.focus.active = null;
-  save.focus.totalMinutes += minutes;
-  save.focus.sessionsCompleted++;
-  save.focus.history.unshift({ id: uid(), date, minutes, domain: active.domain, questTitle: active.questTitle, xp });
-  save.focus.history = save.focus.history.slice(0, 60);
-  ensureDailyRecord(save, date).focusMinutes += minutes;
-  if (save.focus.totalMinutes >= 120) unlockTrophy(save, 'focus-adept');
-  earnRewards(save, xp, gold, `Focus · ${minutes} min · +${xp} XP · +${gold} Gold`);
-  return { xp, gold };
+  const skillB = getSkillTreeBonuses(s);
+  const homeB = getHomeBonuses(s);
+  const rankB = getRankBonuses(s);
+  const specB = getClassSpecBonuses(s);
+  const isPomodoro = Boolean(active.pomodoroMode);
+  const roomsCleared = isPomodoro
+    ? Math.max(1, Math.round((active.durationMin / 30) * 5))
+    : Math.max(1, Math.floor(active.durationMin / 5));
+
+  const baseXp =
+    active.durationMin >= 120
+      ? 130
+      : active.durationMin >= 90
+        ? 90
+        : active.durationMin >= 50
+          ? 45
+          : active.durationMin >= 25
+            ? 20
+            : Math.round(active.durationMin * 0.8);
+  const baseGold =
+    active.durationMin >= 120
+      ? 54
+      : active.durationMin >= 90
+        ? 36
+        : active.durationMin >= 50
+          ? 18
+          : active.durationMin >= 25
+            ? 8
+            : Math.max(4, Math.round(active.durationMin * 0.35));
+  const chestXp = roomsCleared * 3;
+  const chestGold =
+    roomsCleared * 2 +
+    (active.durationMin >= 120
+      ? 16
+      : active.durationMin >= 50
+        ? 10
+        : active.durationMin >= 25
+          ? 4
+          : 1);
+
+  const domainXp = Math.max(8, Math.round(active.durationMin * 0.65));
+  const rawFocusDmg =
+    Math.round(Math.max(5, Math.round(active.durationMin * 0.36)) * specB.focusDmgMult * specB.bossDmgMult);
+  const focusMech = applyBossMechanicMultiplier(s, rawFocusDmg, {
+    source: 'focus',
+    domain: active.domain,
+  });
+  const bossDmg = focusMech.dmg;
+
+  const xpGain =
+    Math.round(baseXp * skillB.focusXpMult * homeB.focusXpMult * rankB.focusXpMult * specB.focusXpMult) +
+    chestXp;
+  const totalGold = Math.round((baseGold + chestGold) * specB.focusGoldMult);
+  const d = today();
+
+  s.focus.active = null;
+  s.focus.totalMinutes += active.durationMin;
+  s.focus.sessionsCompleted += 1;
+  recordCampActivity(s, d, true, active.campRegionId);
+  if (active.questRefType === 'free') finishCommission(s, d, active.questRefId, 0);
+  s.focus.history.unshift({
+    id: uid(),
+    date: d,
+    minutes: active.durationMin,
+    domain: active.domain,
+    questTitle: active.questTitle,
+    xp: xpGain,
+  });
+  s.focus.history = s.focus.history.slice(0, 60);
+
+
+  ensureDailyRecord(s, d).focusMinutes += active.durationMin;
+  s.damageQueued += bossDmg;
+  strikeWeeklyBoss(
+    s,
+    bossDmg,
+    active.durationMin >= 50 || focusMech.impact === 'weakness',
+    `Focus Dungeon ${active.durationMin}m (${roomsCleared} Rooms)`
+  );
+  grantDomainXp(s, active.domain, domainXp);
+
+  if (s.focus.totalMinutes >= 120) {
+    unlockTrophy(s, 'focus-adept');
+  }
+
+  let questCompleted = false;
+  if (active.questRefType === 'habit' && active.questRefId) {
+    const res = completeHabit(s, active.questRefId);
+    questCompleted = res.ok;
+  } else if (active.questRefType === 'todo' && active.questRefId) {
+    const res = completeTodo(s, active.questRefId);
+    questCompleted = res.ok;
+  }
+
+  addChallengeProgress(s, 'focus', active.durationMin);
+  addChallengeProgress(s, 'bossDmg', bossDmg);
+
+  const leveledUp = earnRewards(
+    s,
+    xpGain,
+    totalGold,
+    `Dungeon Focus ${active.durationMin}m (${roomsCleared} rooms · ${active.questTitle}) · +${xpGain} XP +${totalGold}G · +${bossDmg} DMG`
+  );
+  return {
+    ok: true,
+    xp: xpGain,
+    gold: totalGold,
+    domainXp,
+    leveledUp,
+    questCompleted,
+    roomsCleared,
+    bossDmg,
+    mechanicImpact: focusMech.impact,
+  };
 }
 
 // ============================================================
