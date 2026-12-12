@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronLeft, Check, Crown, Eye, Lock, Sparkles, Tag, Trophy, X } from 'lucide-react';
 import { COSMETICS, getActiveSeason, HOME_FURNITURE, HOME_MASTERWORKS, HOME_ROOMS, HOME_TROPHIES, ITEMS,
   type AtmosphereOverride, type HeroSave, type HomeRoomId } from '../types/arcana';
@@ -11,7 +12,6 @@ import { HomeFurnitureIcon, HomeRoomIcon } from './PixelSprite';
 import { FormattedRewardText, RewardList, RewardValue, type RewardChipItem } from './RewardIcons';
 
 import estateArt from '../assets/scenes/home-estate.webp';
-import estateTrees from '../assets/scenes/estate-trees.webp';
 import libraryArt from '../assets/scenes/home-library.webp';
 
 function PixelTrophyIcon({ id, x, y, color }: { id: string; x: number; y: number; color: string }) {
@@ -292,6 +292,7 @@ export function HomeSection({
   const [enteringRoom, setEnteringRoom] = useState<HomeRoomId | null>(null);
   const [selectedRoom, setSelectedRoom] = useState<HomeRoomId | null>(null);
   const previewHeading = useRef<HTMLHeadingElement>(null);
+  const previewOverlay = useRef<HTMLDivElement>(null);
   const placeTrigger = useRef<HTMLButtonElement>(null);
   const estateHeading = useRef<HTMLHeadingElement>(null);
   const studioRef = useRef<HTMLDivElement>(null);
@@ -326,10 +327,31 @@ export function HomeSection({
     window.scrollTo({ top: 0, behavior: 'instant' });
     estateHeading.current?.focus({ preventScroll: true });
   }, [inRoom]);
-  useEffect(() => {
-    if (!selectedRoom) return;
+  useLayoutEffect(() => {
+    const overlay = previewOverlay.current;
+    if (!selectedRoom || !overlay) return;
+
+    const dock = document.querySelector<HTMLElement>('.pixel-dock');
+    const viewport = window.visualViewport;
+    const positionSheet = () => {
+      const viewportBottom = (viewport?.offsetTop ?? 0) + (viewport?.height ?? window.innerHeight);
+      const dockTop = dock?.getBoundingClientRect().top || viewportBottom;
+      overlay.style.height = `${Math.min(viewportBottom, dockTop)}px`;
+    };
+
+    positionSheet();
     previewHeading.current?.focus({ preventScroll: true });
-    previewHeading.current?.closest('.estate-preview')?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    const observer = new ResizeObserver(positionSheet);
+    if (dock) observer.observe(dock);
+    viewport?.addEventListener('resize', positionSheet);
+    viewport?.addEventListener('scroll', positionSheet);
+    window.addEventListener('resize', positionSheet);
+    return () => {
+      observer.disconnect();
+      viewport?.removeEventListener('resize', positionSheet);
+      viewport?.removeEventListener('scroll', positionSheet);
+      window.removeEventListener('resize', positionSheet);
+    };
   }, [selectedRoom]);
 
   const [focusedRoom, setFocusedRoom] = useState<HomeRoomId>('living');
@@ -448,21 +470,17 @@ export function HomeSection({
       }}>
         <ChevronLeft size={20} />
       </button>
-      {inRoom ? <HomeRoomIcon id={focusedRoom} className="estate-room-icon" /> : <PixelCottageIcon />}
+      {inRoom && <HomeRoomIcon id={focusedRoom} className="estate-room-icon" />}
       <div className="min-w-0 flex-1">
         <h1 ref={estateHeading} tabIndex={-1}>{inRoom ? placeName : save.home.houseName}</h1>
         <p>{inRoom ? save.home.houseName : (isDe ? 'Mein Anwesen' : 'My Estate')}</p>
       </div>
-      <div className="estate-level">
-        <span>Lv. {inRoom ? focusedRoomLvl : totalLevels}</span>
-        {!inRoom && <progress className="estate-room-progress" aria-label={isDe ? 'Fortschritt des Anwesens' : 'Estate progress'}
-          value={totalLevels} max={mwProg.roomsMax} />}
-      </div>
+      {inRoom && <span className="estate-level">Lv. {focusedRoomLvl}</span>}
     </header>
   );
 
   if (!inRoom) return (
-    <section className="estate-overview" data-preview={Boolean(selectedPlace)} onKeyDown={(event) => {
+    <section className="estate-overview" onKeyDown={(event) => {
       if (event.key === 'Escape' && selectedPlace && !enteringRoom) {
         event.preventDefault();
         closePreview();
@@ -473,12 +491,6 @@ export function HomeSection({
         transformOrigin: destination ? `${destination.x}% ${destination.y}%` : undefined,
       }}>
         <img className="estate-map-image" src={estateArt} alt="" draggable={false} />
-        <div className="estate-forest" aria-hidden="true">
-          <img src={estateTrees} alt="" />
-          <img src={estateTrees} alt="" />
-          <img src={estateTrees} alt="" />
-          <img src={estateTrees} alt="" />
-        </div>
         {selectedPlace && (
           <svg className="estate-selection" viewBox="0 0 390 585" preserveAspectRatio="none" aria-hidden="true">
             <path d={selectedPlace.outline} />
@@ -503,33 +515,36 @@ export function HomeSection({
           </button>
         ))}
       </div>
-      {selectedPlace && previewRoom && (
-        <section className="estate-preview" id="estate-place-preview" aria-labelledby="estate-preview-title"
-          data-entering={Boolean(enteringRoom)}>
-          <div className="estate-preview-info">
-            <svg className="estate-preview-art" viewBox={selectedPlace.crop} aria-hidden="true">
-              <image href={estateArt} width="390" height="585" />
-            </svg>
-            <div className="min-w-0">
-              <h2 id="estate-preview-title" ref={previewHeading} tabIndex={-1}>{isDe ? selectedPlace.de : selectedPlace.en}</h2>
-              <span className="estate-preview-level">Lv. {previewLevel} / {previewRoom.maxLevel}</span>
-              <p>{isDe ? selectedPlace.benefitDe : previewRoom.desc}</p>
+      {selectedPlace && previewRoom && createPortal(
+        <div className="estate-preview-overlay" ref={previewOverlay}>
+          <section className="estate-preview" id="estate-place-preview" aria-labelledby="estate-preview-title"
+            data-entering={Boolean(enteringRoom)}>
+            <div className="estate-preview-info">
+              <svg className="estate-preview-art" viewBox={selectedPlace.crop} aria-hidden="true">
+                <image href={estateArt} width="390" height="585" />
+              </svg>
+              <div className="min-w-0">
+                <h2 id="estate-preview-title" ref={previewHeading} tabIndex={-1}>{isDe ? selectedPlace.de : selectedPlace.en}</h2>
+                <span className="estate-preview-level">Lv. {previewLevel} / {previewRoom.maxLevel}</span>
+                <p>{isDe ? selectedPlace.benefitDe : previewRoom.desc}</p>
+              </div>
+              <button type="button" className="ui-icon-control ui-touch estate-preview-close"
+                aria-label={t.close} onClick={closePreview} disabled={Boolean(enteringRoom)}><X size={17} /></button>
             </div>
-            <button type="button" className="ui-icon-control ui-touch estate-preview-close"
-              aria-label={t.close} onClick={closePreview} disabled={Boolean(enteringRoom)}><X size={17} /></button>
-          </div>
-          <div className="estate-preview-actions">
-            <button type="button" className="estate-preview-enter" disabled={Boolean(enteringRoom)}
-              onClick={() => setEnteringRoom(selectedPlace.id)}>{isDe ? 'Betreten' : 'Enter'}</button>
-            <button type="button" disabled={Boolean(enteringRoom) || previewLevel >= previewRoom.maxLevel || save.gold < previewCost}
-              onClick={() => onUpgradeRoom(previewRoom.id)}>
-              {previewLevel >= previewRoom.maxLevel ? (isDe ? 'Max. Stufe' : 'Max level') : <>
-                <span>{isDe ? 'Aufwerten' : 'Upgrade'}</span>
-                <RewardValue kind="gold" value={previewCost} iconClassName="h-3.5 w-3.5" />
-              </>}
-            </button>
-          </div>
-        </section>
+            <div className="estate-preview-actions">
+              <button type="button" className="estate-preview-enter" disabled={Boolean(enteringRoom)}
+                onClick={() => setEnteringRoom(selectedPlace.id)}>{isDe ? 'Betreten' : 'Enter'}</button>
+              <button type="button" disabled={Boolean(enteringRoom) || previewLevel >= previewRoom.maxLevel || save.gold < previewCost}
+                onClick={() => onUpgradeRoom(previewRoom.id)}>
+                {previewLevel >= previewRoom.maxLevel ? (isDe ? 'Max. Stufe' : 'Max level') : <>
+                  <span>{isDe ? 'Aufwerten' : 'Upgrade'}</span>
+                  <RewardValue kind="gold" value={previewCost} iconClassName="h-3.5 w-3.5" />
+                </>}
+              </button>
+            </div>
+          </section>
+        </div>,
+        document.body,
       )}
     </section>
   );

@@ -2367,9 +2367,6 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   height: 100%;
   object-fit: fill;
   image-rendering: pixelated;
-  mask-image: linear-gradient(180deg, transparent, #000 2%, #000 94%, transparent),
-    linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent);
-  mask-composite: intersect;
 }
 @media (max-width: 1023px) {
   .game-scroll:has(.estate-overview) { padding-bottom: 0; }
@@ -2389,9 +2386,16 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   }
   .estate-map-image { position: absolute; inset: 0; }
 }
-@media (max-width: 639px) {
-  .estate-overview { overflow-clip-margin: 1rem; }
-  .estate-map { width: auto; margin-inline: -1rem; }
+@media (max-width: 1023px) {
+  .estate-overview {
+    --estate-page-gutter: 1rem;
+    margin-inline: calc(-1 * var(--estate-page-gutter));
+  }
+  .estate-overview .estate-header { margin-inline: var(--estate-page-gutter); }
+  .estate-map { width: 100%; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .estate-overview { --estate-page-gutter: 1.5rem; }
 }
 .estate-place {
   position: absolute;
@@ -2459,27 +2463,13 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
 .estate-room-progress::-webkit-progress-value { background: var(--arcana-lavender); border-radius: 999px; }
 .estate-room-progress::-moz-progress-bar { background: var(--arcana-lavender); border-radius: 999px; }
 
-.estate-forest, .estate-selection {
+.estate-selection {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
-.estate-forest {
-  overflow: clip;
-  mask-image: linear-gradient(180deg, transparent, #000 9%, #000 87%, transparent);
-}
-.estate-forest img {
-  position: absolute;
-  width: clamp(2.4rem, 19%, 6.5rem);
-  image-rendering: pixelated;
-  filter: brightness(.84) saturate(.82);
-}
-.estate-forest img:nth-child(1) { left: -8%; top: 17%; }
-.estate-forest img:nth-child(2) { right: -9%; top: 22%; transform: scaleX(-1); }
-.estate-forest img:nth-child(3) { left: -10%; top: 73%; }
-.estate-forest img:nth-child(4) { right: -4%; top: 81%; transform: scaleX(-1); }
 .estate-selection path {
   fill: #ffd26916;
   stroke: #ffe294;
@@ -2498,11 +2488,27 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   inset: auto 0 calc(100% - 1.4rem);
   height: clamp(1.75rem, 6dvh, 3rem);
 }
-.estate-overview[data-preview=true] .estate-map {
-  height: max(23rem, calc(100dvh - 23rem));
+.estate-preview-overlay {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 29;
+  height: 100dvh;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: clip;
+  pointer-events: none;
+  padding-inline: .5rem;
 }
 .estate-preview {
   width: min(100%, 38rem);
+  height: 9.5rem;
+  max-height: calc(100% - .5rem);
+  display: grid;
+  grid-template-rows: minmax(min-content, 1fr) auto;
+  gap: .75rem;
+  overflow: auto;
+  pointer-events: auto;
   margin: 0 auto .5rem;
   padding: .8rem;
   border: 1px solid #6c577e;
@@ -2540,7 +2546,6 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   display: grid;
   grid-template-columns: 1.15fr 1fr;
   gap: .5rem;
-  margin-top: .75rem;
 }
 .estate-preview-actions button {
   min-height: 44px;
@@ -2559,13 +2564,10 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   color: #15111d;
 }
 .estate-preview-actions button:disabled { opacity: .48; }
-@media (max-width: 1023px) {
-  .estate-overview[data-preview=true] .estate-map { height: auto; min-height: 18rem; }
-}
 @media (prefers-reduced-motion: no-preference) {
   .estate-preview { animation: estate-sheet-in 180ms ease-out both; }
 }
 @keyframes estate-sheet-in {
-  from { transform: translateY(.75rem); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
 }
