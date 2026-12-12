@@ -1060,17 +1060,15 @@ body:has(.welcome-scene) {
   width: 100%;
   aspect-ratio: 5 / 3;
   flex: none;
-  mask-image: linear-gradient(to bottom, black 0%, black 90%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 90%, transparent 100%);
 }
-.camp-landscape::after {
+.camp-scene-frame::after {
   content: '';
   position: absolute;
-  inset: -1px 0;
+  inset: auto 0 0;
+  height: 8%;
+  z-index: 4;
   pointer-events: none;
-  background:
-    linear-gradient(to bottom, transparent 0%, transparent 78%, var(--camp-canvas)),
-    linear-gradient(to right, var(--camp-canvas), transparent 5%, transparent 95%, var(--camp-canvas));
+  background: linear-gradient(to bottom, transparent, var(--camp-canvas));
 }
 .camp-avatar {
   left: 40.5%;

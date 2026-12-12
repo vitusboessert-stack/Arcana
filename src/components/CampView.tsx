@@ -1,6 +1,6 @@
 import { CampExpedition } from './CampExpedition';
 import type { AtmosphereOverride, ExpeditionState } from '../types/arcana';
-import { CampEffects, CampMoon, CampSkyExtension, CampUpperCanopy, type CampDayPhase } from './CampEffects';
+import { CampEffects, CampForeground, CampMoon, CampSkyExtension, CampUpperCanopy, type CampDayPhase } from './CampEffects';
 import { getDomainLabel } from '../i18n/translations';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Check, ChevronRight, Pencil, Plus, X } from 'lucide-react';
@@ -196,10 +196,9 @@ function CampDay({
             <CampSkyExtension dayPhase={dayPhase} sceneId={sceneId} weather={atmos.weather} isWinter={isWinter} />
             <CampMoon dayPhase={dayPhase} sceneId={sceneId} weather={atmos.weather} />
             <div className={`camp-landscape camp-${dayPhase}`}>
-              <img src={sceneUrl(sceneId)} alt="" className="pixel-svg block h-full w-full" />
+              <CampForeground src={sceneUrl(sceneId)} />
               <CampEffects
                 dayPhase={dayPhase}
-                sceneId={sceneId}
                 weather={atmos.weather}
                 isWinter={isWinter}
                 className={save.className}

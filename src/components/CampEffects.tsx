@@ -419,11 +419,6 @@ const canopyFireflies: readonly [number, number][] = [
   [44, 212], [68, 232], [90, 216], [104, 244], [36, 172],
 ];
 
-/**
- * Shared 240x400 background scene rendered BOTH behind .camp-landscape (z=0)
- * AND masked into CampEffects (y=-256) so the upper & lower halves share one
- * exact sky, mountain peak, clouds, and forest horizon with zero split.
- */
 function CampUnifiedBackground({
   uid,
   dayPhase = 'night',
@@ -721,26 +716,10 @@ export function CampUpperCanopy({
         className="camp-upper-canopy camp-sky-canvas pointer-events-none"
         aria-hidden="true"
       >
-        <defs>
-          <linearGradient id={id + 'trunkFade'} x1="0" y1="268" x2="0" y2="296" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="white" stopOpacity="1" />
-            <stop offset="50%" stopColor="white" stopOpacity=".7" />
-            <stop offset="100%" stopColor="white" stopOpacity="0" />
-          </linearGradient>
-          <mask id={id + 'trunkMask'}>
-            <rect x="0" y="0" width="240" height="268" fill="white" />
-            <rect x="0" y="268" width="240" height="28" fill={`url(#${id}trunkFade)`} />
-          </mask>
-        </defs>
-
-        {/* Continuous gnarled pixel trunk, bark grain, knots, limbs & forked twigs */}
-        <g shapeRendering="crispEdges" mask={`url(#${id}trunkMask)`}>
+        <g shapeRendering="crispEdges">
           <path d={CAMP_TREE_PATHS.trunkDark} fill={trunkDark} />
-          <path d={CAMP_TREE_PATHS.trunkFadeDark} fill={trunkDark} />
           <path d={CAMP_TREE_PATHS.trunkMid} fill={trunkMid} />
-          <path d={CAMP_TREE_PATHS.trunkFadeMid} fill={trunkMid} />
           <path d={CAMP_TREE_PATHS.trunkLit} fill={trunkLit} />
-          <path d={CAMP_TREE_PATHS.trunkFadeLit} fill={trunkLit} />
           <path d={CAMP_TREE_PATHS.trunkRim} fill={trunkRim} />
         </g>
 
@@ -789,9 +768,32 @@ export function CampUpperCanopy({
   );
 }
 
+export function CampForeground({ src }: { src: string }) {
+  const maskId = useId();
+  return (
+    <svg viewBox="0 0 240 144" className="block h-full w-full" aria-hidden="true">
+      <defs>
+        <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="144">
+          {/* Keep the camp floor, tent and lanterns from the original scenery. */}
+          <path d="M0 98h30l6 7h72l4-9h30l8 1 26-4 20 2 24 1h20v48H0Z" fill="white" />
+          <path d="M9 29h9v-7h16v-2h14v-1h16v3h6v4h-8v2H46v2H32v2H9Z" fill="white" />
+          <rect x="38" y="24" width="8" height="15" fill="white" />
+          <rect x="54" y="18" width="8" height="14" fill="white" />
+          <rect x="56" y="59" width="3" height="6" fill="white" />
+          <rect x="76" y="59" width="3" height="6" fill="white" />
+          <rect x="58" y="63" width="20" height="2" fill="white" />
+          <polygon points="55,62 80,62 109,108 30,108" fill="white" />
+          {/* The continuous pixel tree supplies the trunk and roots here. */}
+          <path d="M14 98h16v20H14Z" fill="black" />
+        </mask>
+      </defs>
+      <image href={src} width="240" height="144" className="pixel-svg" mask={`url(#${maskId})`} />
+    </svg>
+  );
+}
+
 export function CampEffects({
   dayPhase = 'night',
-  sceneId = 'camp-eldoria',
   weather = 'clear',
   isWinter = false,
   className = 'Knight',
@@ -810,38 +812,7 @@ export function CampEffects({
           <stop stopColor="#ffad54" stopOpacity={isDay ? '.35' : '.62'} />
           <stop offset="1" stopColor="#ed6f39" stopOpacity="0" />
         </radialGradient>
-        {/* Surgical mask: replaces sky, low moon, hills & city towers (y=0..98) while preserving tree, lanterns & tent */}
-        <mask id={id + 'bgMask'}>
-          <path
-            d="M0 98 L30 98 L36 105 L108 105 L112 96 L142 96 L150 97 L176 93 L196 95 L220 96 L240 96 L240 0 L0 0 Z"
-            fill="white"
-          />
-          {/* Left tree trunk & base shadow */}
-          <path d="M0 10H18V22H24V31H21V44H17V64H16V86H18V102H0Z" fill="black" />
-          {/* Overhanging lantern branch & both hanging lanterns */}
-          <path d="M18 22h16v-2h14v-1h16v3h6v4h-8v2H46v2H32v2H18z" fill="black" />
-          <rect x="38" y="24" width="8" height="15" fill="black" />
-          <rect x="54" y="18" width="8" height="14" fill="black" />
-          {/* Tent poles, crossbeam & triangular silhouette */}
-          <rect x="56" y="59" width="3" height="6" fill="black" />
-          <rect x="76" y="59" width="3" height="6" fill="black" />
-          <rect x="58" y="63" width="20" height="2" fill="black" />
-          <polygon points="55,62 80,62 109,108 30,108" fill="black" />
-        </mask>
       </defs>
-
-      {/* Seamless continuation of unified 240x400 sky, grand pixel mountain & pine forest behind tent & foreground */}
-      <g mask={`url(#${id}bgMask)`}>
-        <svg x="0" y="-256" width="240" height="400" viewBox="0 0 240 400">
-          <CampUnifiedBackground
-            uid={id + 'lower'}
-            dayPhase={dayPhase}
-            sceneId={sceneId}
-            weather={weather}
-            isWinter={isWinter}
-          />
-        </svg>
-      </g>
 
       {/* Lantern halos (brightest at night & evening, subtle at morning, off/faint at bright midday) */}
       {!isDay && [[42, 33], [58, 26]].map(([x, y]) => (

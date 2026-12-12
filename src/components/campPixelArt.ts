@@ -340,15 +340,12 @@ function buildMountainPaths(): MountainPaths {
   };
 }
 
-// --- 2. HIGH-DETAIL CHUNKY 2X-PIXELATED TREE TRUNK, BRANCHES, MOSS & PIXEL LEAF ROSETTES (120x150 -> 240x300) ---
+// --- 2. HIGH-DETAIL CHUNKY 2X-PIXELATED TREE TRUNK, BRANCHES, MOSS & PIXEL LEAF ROSETTES (120x190 -> 240x380) ---
 export interface TreePaths {
   trunkDark: string;
   trunkMid: string;
   trunkLit: string;
   trunkRim: string;
-  trunkFadeDark: string;
-  trunkFadeMid: string;
-  trunkFadeLit: string;
   leafDark: string;
   leafMid: string;
   leafEdge: string;
@@ -503,16 +500,19 @@ function stampChunkyLeaf(
 }
 
 function buildTreePaths(): TreePaths {
-  // 120x150 grid -> scaled x2 to 240x300
-  const buf = new PixelBuffer(120, 150);
+  // 120x190 grid -> scaled x2 to 240x380
+  const buf = new PixelBuffer(120, 190);
 
   // 1. Continuous gnarled pixel trunk with layered bark plates, grooves & bright rim flecks
-  for (let gy = 0; gy <= 147; gy++) {
+  for (let gy = 0; gy <= 184; gy++) {
     let xL: number;
     let xR: number;
     if (gy >= 132) {
-      xL = 5;
-      xR = 8;
+      const rootFlare = Math.max(0, gy - 169);
+      const bend = Math.round(rootFlare * rootFlare / 72);
+      const sway = Math.round(Math.sin((gy - 132) * 0.17));
+      xL = 5 + sway - Math.min(2, Math.floor(rootFlare / 5)) + bend;
+      xR = 8 + sway + Math.floor(rootFlare / 5) + bend;
     } else {
       const climb = (132 - gy) / 132;
       const curve = Math.pow(climb, 1.32) * 15;
@@ -528,18 +528,26 @@ function buildTreePaths(): TreePaths {
       else if (norm >= 0.54) col = 3;
       else col = 2;
 
-      if (gy < 134 && ((gx + Math.floor(gy / 7)) % 3 === 0) && norm > 0.22 && norm < 0.7) {
+      if (((gx + Math.floor(gy / 7)) % 3 === 0) && norm > 0.22 && norm < 0.7) {
         col = 1;
       }
-      if (gy < 132 && norm >= 0.32 && norm <= 0.48 && (gy % 9 === 2 || gy % 9 === 3)) {
+      if (norm >= 0.32 && norm <= 0.48 && (gy % 9 === 2 || gy % 9 === 3)) {
         col = 3;
       }
-      if (norm >= 0.72 && norm <= 0.86 && gy < 138 && gy % 4 < 2) {
+      if (norm >= 0.72 && norm <= 0.86 && gy % 4 < 2) {
         col = 4;
       }
       buf.set(gx, gy, col);
     }
   }
+
+  // Root ends sit on the same pixel grid as the bark above.
+  drawPixelBranch(buf, [[6, 174], [6, 178], [4, 182], [2, 184]], 1, 0.4);
+  drawPixelBranch(buf, [[9, 178], [11, 182], [16, 185]], 1, 0.4);
+  buf.rect(6, 151, 1, 4, 1);
+  buf.set(7, 153, 4);
+  buf.rect(5, 161, 1, 5, 1);
+  buf.set(7, 165, 4);
 
   buf.rect(7, 104, 1, 3, 1);
   buf.set(8, 105, 4);
@@ -649,13 +657,10 @@ function buildTreePaths(): TreePaths {
   }
 
   return {
-    trunkDark: buf.toPath(1, 0, 134, 2),
-    trunkMid: buf.toPath(2, 0, 134, 2),
-    trunkLit: buf.toPath(3, 0, 134, 2),
-    trunkRim: buf.toPath(4, 0, 134, 2),
-    trunkFadeDark: buf.toPath(1, 134, 148, 2),
-    trunkFadeMid: buf.toPath(2, 134, 148, 2),
-    trunkFadeLit: buf.toPath(3, 134, 148, 2),
+    trunkDark: buf.toPath(1, 0, 190, 2),
+    trunkMid: buf.toPath(2, 0, 190, 2),
+    trunkLit: buf.toPath(3, 0, 190, 2),
+    trunkRim: buf.toPath(4, 0, 190, 2),
     leafDark: buf.toPath(5, 0, 145, 2),
     leafMid: buf.toPath(6, 0, 145, 2),
     leafEdge: buf.toPath(7, 0, 145, 2),
