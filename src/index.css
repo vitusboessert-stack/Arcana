@@ -2347,7 +2347,6 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   text-align: right;
   white-space: nowrap;
 }
-.estate-level .estate-room-progress { margin: .35rem 0 0; }
 .estate-room-icon { width: 1.65rem; height: 1.65rem; flex: none; }
 .estate-overview {
   display: flex;
@@ -2421,12 +2420,6 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
 .estate-place:is(:hover, :focus-visible) > span { border-color: var(--arcana-lavender); }
 .estate-place-icon { width: 1.1rem; height: 1.1rem; flex: none; }
 .estate-room-panel { display: flex; flex-direction: column; }
-.estate-room-art {
-  order: -2;
-  mask-image: linear-gradient(180deg, transparent, #000 4%, #000 84%, transparent);
-}
-.estate-upgrade { order: -1; margin-bottom: 1rem; }
-.estate-room-art svg { max-height: 55dvh; }
 @media (prefers-reduced-motion: no-preference) {
   .estate-map[data-entering=true] { animation: estate-enter 340ms cubic-bezier(.44,0,.72,.24) both; }
   .estate-room-panel { animation: estate-arrive 280ms ease-out both; }
@@ -2440,29 +2433,6 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   100% { opacity: 1; }
 }
 .estate-header h1:focus { outline: none; }
-.estate-library-art {
-  width: 100%;
-  max-height: 55dvh;
-  object-fit: contain;
-  image-rendering: pixelated;
-}
-.estate-inspect {
-  align-self: flex-start;
-  color: #cbb8dc;
-  font-size: .75rem;
-}
-.estate-room-progress {
-  display: block;
-  width: 100%;
-  height: .4rem;
-  margin-block: .45rem;
-  accent-color: var(--arcana-lavender);
-}
-.estate-studio { scroll-margin-top: calc(var(--top-bar-offset) + 4.5rem); }
-.estate-room-progress::-webkit-progress-bar { background: #302b39; border-radius: 999px; }
-.estate-room-progress::-webkit-progress-value { background: var(--arcana-lavender); border-radius: 999px; }
-.estate-room-progress::-moz-progress-bar { background: var(--arcana-lavender); border-radius: 999px; }
-
 .estate-selection {
   position: absolute;
   inset: 0;
@@ -2655,4 +2625,201 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
 @keyframes estate-snow-fall {
   from { transform: translateY(-50%); }
   to { transform: translateY(0); }
+}
+
+.estate-room {
+  width: min(100%, 46rem);
+  margin-inline: auto;
+  display: grid;
+  gap: .75rem;
+}
+.estate-room-stage {
+  position: relative;
+  height: clamp(23rem, calc(var(--iphone-app-height, 100dvh) - 9rem), 46rem);
+  overflow: clip;
+  isolation: isolate;
+  border-radius: .75rem;
+  background: #191525;
+}
+.estate-room-structure, .estate-room-floor {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+.estate-room-structure { inset: 0; }
+.estate-room-floor {
+  inset: 25.96% 6.77% auto;
+  width: 86.46%;
+  height: 69.23%;
+}
+.estate-room-cell, .estate-room-object, .estate-room-hero {
+  position: absolute;
+  width: calc(100% / var(--room-columns));
+  height: calc(100% / var(--room-rows));
+}
+.estate-room-cell {
+  z-index: 3;
+  border: 1px solid #e6d3ff40;
+  background: #150f271e;
+  touch-action: manipulation;
+}
+.estate-room-cell:is(:hover, :focus-visible), .estate-room-cell[data-selected=true] {
+  border-color: #ffe294;
+  background: #ffd26932;
+}
+.estate-room-object {
+  display: grid;
+  place-items: center;
+  z-index: 1;
+  touch-action: manipulation;
+}
+.estate-room-object span {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+}
+.estate-room-object span svg { width: 100%; max-height: 100%; }
+.estate-room-object[aria-pressed=true] { box-shadow: inset 0 0 0 1px #ffe29490; }
+.estate-room-hero {
+  z-index: 2;
+  transition: left 320ms ease, top 320ms ease;
+  pointer-events: none;
+}
+.estate-room-stage[data-editing=true] .estate-room-hero { opacity: .35; }
+.estate-room-activity-pixels {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  right: 12%;
+  top: 38%;
+  background: var(--room-light);
+  box-shadow: 5px -5px var(--room-light), -3px -7px var(--room-light);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .estate-room-hero > div { animation: estate-room-breathe 2.8s steps(2, end) infinite alternate; }
+  .estate-room-hero[data-active=true] .estate-room-activity-pixels { animation: estate-room-spark 1.65s ease-out infinite; }
+  .estate-room-stage[data-place=training] .estate-room-hero[data-active=true] > div { animation: estate-room-practice .85s ease-in-out infinite alternate; }
+  .estate-room-stage[data-place=garden] .estate-room-hero[data-active=true] .estate-room-activity-pixels { animation: estate-room-water 1.15s ease-in infinite; }
+}
+@keyframes estate-room-breathe { to { translate: 0 -2px; } }
+@keyframes estate-room-spark { 25% { opacity: .85; } to { opacity: 0; transform: translate(4px, -15px); } }
+@keyframes estate-room-water { 15% { opacity: .9; } to { opacity: 0; transform: translate(13px, 17px); } }
+@keyframes estate-room-practice { from { transform: rotate(-3deg); } to { transform: rotate(4deg) translateX(3px); } }
+
+.estate-room-levels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .5rem;
+  padding: .8rem;
+  text-align: center;
+  border-radius: .75rem;
+  border: 1px solid #ffffff16;
+  background: #191622;
+  color: #bfb2cb;
+  font-size: .75rem;
+}
+.estate-room-levels strong { display: block; color: #f0e5f7; }
+.estate-room-levels p { grid-column: 1 / -1; margin-top: .2rem; }
+.estate-room-tools { display: flex; flex-wrap: wrap; gap: .5rem; }
+.estate-room-tools button, .estate-room-book-form button, .estate-masterwork button, .estate-place-upgrade {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 44px;
+  padding: .45rem .8rem;
+  border-radius: .55rem;
+  border: 1px solid #7d669c77;
+  background: #242030;
+  color: #efe7f8;
+  font-size: .8rem;
+}
+.estate-place-upgrade {
+  width: min(100%, 46rem);
+  margin: .75rem auto 0;
+  background: #a58bc8;
+  color: #15111d;
+}
+.estate-room-tools button[aria-pressed=true] { background: #453250; }
+.estate-room-tools button:disabled, .estate-masterwork button:disabled, .estate-place-upgrade:disabled { opacity: .5; }
+.estate-room-feedback, .estate-room-plant, .estate-room-inventory p { font-size: .78rem; color: #c3b4d0; }
+.estate-room-plant, .estate-room-inventory {
+  padding: .8rem;
+  border: 1px solid #ffffff16;
+  border-radius: .75rem;
+  background: #1a1722;
+}
+.estate-room-inventory > header, .estate-masterwork, .estate-room-plant {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.estate-room-inventory h2, .estate-room-inventory summary { font-size: .9rem; font-weight: 600; }
+.estate-room-inventory p { margin-block: .35rem; }
+.estate-room-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(6.5rem, 100%), 1fr));
+  gap: .4rem;
+  margin-block: .65rem;
+}
+.estate-room-items button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: .3rem;
+  min-height: 44px;
+  padding: .35rem;
+  border: 1px solid #ffffff16;
+  border-radius: .55rem;
+  font-size: .72rem;
+  overflow-wrap: anywhere;
+}
+.estate-room-items button[aria-pressed=true] { border-color: #bda2dc; background: #2b2138; }
+.estate-room-items svg { width: 2rem; height: 2rem; }
+.estate-room-items small svg { width: .75rem; height: .75rem; }
+.estate-room-book-form { display: flex; flex-wrap: wrap; gap: .45rem; margin-block: .6rem; }
+.estate-room-book-form input, .estate-room-plant select {
+  min-width: 0;
+  min-height: 44px;
+  margin-inline: .15rem;
+  padding-inline: .55rem;
+  color: #f4e9ff;
+  background: #100e16;
+  border: 1px solid #ffffff20;
+  border-radius: .45rem;
+}
+.estate-room-book-form input { flex: 1 1 8rem; }
+.estate-room-plant select { max-width: 12rem; }
+.estate-masterwork { padding-block: .65rem; border-bottom: 1px solid #ffffff15; }
+.estate-preview-info p { line-height: 1.25; }
+.estate-room-hero[data-sleeping=true] > div { transform: rotate(65deg); }
+.estate-room-plant button {
+  min-height: 44px;
+  padding-inline: .75rem;
+  border-radius: .55rem;
+  background: #332844;
+  color: #efe7f8;
+}
+@media (prefers-reduced-motion: reduce) {
+  .estate-room-hero { transition: none; }
+}
+.estate-room-stage, .estate-room-inventory {
+  scroll-margin-top: calc(var(--top-bar-offset) + 7.5rem);
+}
+.estate-room-watering-can {
+  position: absolute;
+  right: 3%;
+  top: 52%;
+  width: 25%;
+  image-rendering: pixelated;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .estate-room-stage[data-place=garden] .estate-room-hero[data-active=true] .estate-room-watering-can {
+    transform-origin: left center;
+    animation: estate-room-practice 1.15s ease-in-out infinite alternate;
+  }
 }

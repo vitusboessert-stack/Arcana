@@ -469,6 +469,20 @@ export interface WeeklyBossState {
 
 export type HomeRoomId = 'living' | 'library' | 'training' | 'garden' | 'trophy' | 'basement';
 
+export type EstatePlaceId = Exclude<HomeRoomId, 'trophy'>;
+export interface EstatePlacement {
+  id: string;
+  x: number;
+  y: number;
+  rotation: number;
+}
+export interface EstateState {
+  mastery: Partial<Record<EstatePlaceId, number>>;
+  layouts: Partial<Record<EstatePlaceId, EstatePlacement[]>>;
+  books: { id: string; title: string; author: string }[];
+  plants: Record<string, { habitId: string; growth: number }>;
+}
+
 export interface HomeState {
   houseName: string;
   rooms: Record<HomeRoomId, number>;
@@ -476,6 +490,7 @@ export interface HomeState {
   trophies: string[];
   masterworks?: string[];
   ascensionLevel?: number;
+  estate?: EstateState;
 }
 
 export interface ActiveFocusSession {

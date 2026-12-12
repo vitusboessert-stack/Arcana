@@ -1,3 +1,4 @@
+import type { EstateEdit } from '../engine/estate';
 import { getLoadedWorldAtlas, loadWorldAtlas } from '../world/entry';
 import { lazy, Suspense, type ComponentProps } from 'react';
 import { MerlinDialogue } from './MerlinDialogue';
@@ -166,6 +167,7 @@ interface RealmViewsProps {
   onPlaceCamp: (item: { banner: WorldMapId | null } | { statue: CampStatue | null }) => void;
   onSaveMemory: (id: WorldMapId, note: string) => void;
   onExploreRegion: (regionId: string, mode?: 'scout' | 'trial') => RegionEncounterResult | undefined;
+  onEditEstate: (edit: EstateEdit) => boolean;
   onUpgradeHomeRoom: (roomId: HomeRoomId) => void;
   onBuyHomeFurniture: (id: string) => void;
   onBuyHomeMasterwork: (id: string) => void;
@@ -257,7 +259,7 @@ export function RealmViews(props: RealmViewsProps) {
               ? lang === 'de'
                 ? 'Avatar anpassen'
                 : 'Avatar Customization'
-              : getRealmSectionTitle(row.name, lang);
+              : row.name === 'My Home' ? 'Oakage Estate' : getRealmSectionTitle(row.name, lang);
           return (
             <button
               key={row.name}
@@ -386,7 +388,7 @@ export function RealmViews(props: RealmViewsProps) {
               const activeSpec = getActiveClassSpec(save);
               return activeSpec ? ` (${lang === 'de' ? activeSpec.nameDe : activeSpec.nameEn})` : '';
             })()}{' '}
-            · {save.home.houseName}
+            · Oakage Estate
           </p>
           {(() => {
             const rp = getRankProgress(save);
@@ -430,6 +432,7 @@ export function RealmViews(props: RealmViewsProps) {
         <HomeSection
           save={save}
           onBackToRealm={onBack}
+          onEditEstate={props.onEditEstate}
           onUpgradeRoom={props.onUpgradeHomeRoom}
           onBuyFurniture={props.onBuyHomeFurniture}
           onBuyMasterwork={props.onBuyHomeMasterwork}
@@ -2727,8 +2730,8 @@ function AchievementsSection({ save }: { save: HeroSave }) {
       badge: 'guild',
       title: de ? 'Renovierung' : 'First Upgrade',
       desc: de
-        ? `Baue einen Raum aus oder platziere Deko in ${save.home.houseName}.`
-        : `Upgrade a room or place decor in ${save.home.houseName}.`,
+        ? `Baue einen Raum aus oder platziere Deko in Oakage Estate.`
+        : `Upgrade a room or place decor in Oakage Estate.`,
       unlocked: roomLevelsSum > 1 || save.home.furniture.length > 0,
       current: roomLevelsSum > 1 || save.home.furniture.length > 0 ? 1 : 0,
       target: 1,

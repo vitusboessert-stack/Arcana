@@ -1,3 +1,4 @@
+import { editEstate } from './engine/estate';
 import { CompletionSheet, type CompletedTask } from './components/CompletionSheet';
 import { awardCompletionEvent } from './engine/completionEvents';
 import { HabitCalendar } from './components/HabitCalendar';
@@ -612,6 +613,10 @@ export default function App() {
   };
 
   const openRealmSection = (section: RealmSection) => {
+    const trip = save.world.atlas?.expedition;
+    if (section === 'My Home' && trip && expeditionProgress(trip, Date.now()).phase === 'complete' && !save.home.furniture.includes('estate-relic')) {
+      mutate((draft) => { draft.home.furniture.push('estate-relic'); });
+    }
     setCenterWorldOnHero(false);
     setRealmSection(section);
     resetGameScroll();
@@ -785,6 +790,7 @@ export default function App() {
                 const started = mutate((draft) => {
                   const atlas = (draft.world.atlas ??= {});
                   if (atlas.expedition && expeditionProgress(atlas.expedition,Date.now()).phase !== 'complete') return false;
+                  if (atlas.expedition && !draft.home.furniture.includes('estate-relic')) draft.home.furniture.push('estate-relic');
                   atlas.expedition = trip;
                   return true;
                 });
@@ -1446,6 +1452,7 @@ export default function App() {
                 if (res?.msg) notify(res.msg);
                 return res?.encounter;
               }}
+              onEditEstate={(edit) => mutate((draft) => editEstate(draft, edit)) ?? false}
               onUpgradeHomeRoom={(roomId: HomeRoomId) => {
                 const res = mutate((d) => upgradeHomeRoom(d, roomId));
                 if (res?.ok) playSfx('level', save.soundEnabled);
