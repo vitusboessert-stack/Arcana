@@ -2635,7 +2635,7 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
 }
 .estate-room-stage {
   position: relative;
-  height: clamp(23rem, calc(var(--iphone-app-height, 100dvh) - 9rem), 46rem);
+
   overflow: clip;
   isolation: isolate;
   border-radius: .75rem;
@@ -2822,4 +2822,29 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
     transform-origin: left center;
     animation: estate-room-practice 1.15s ease-in-out infinite alternate;
   }
+}
+
+.estate-room-stage {
+  width: min(100%, 34rem);
+  grid-row: 1;
+  aspect-ratio: var(--room-aspect);
+  margin-inline: auto;
+  background: #111019;
+}
+.estate-room-stage[data-editing=true] { grid-row: auto; }
+.estate-room-structure image, .estate-room-object svg image, .estate-room-items svg image {
+  image-rendering: pixelated;
+}
+.estate-room-floor { inset: auto; }
+.estate-room-floor .estate-room-cell { z-index: 20; }
+.estate-room-object span svg {
+  width: min(170%, 6rem);
+  height: min(185%, 6rem);
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+}
+.estate-room-object[aria-pressed=true] {
+  box-shadow: none;
+  filter: drop-shadow(0 1px 2px #efbb8177);
 }

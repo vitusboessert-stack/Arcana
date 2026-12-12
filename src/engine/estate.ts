@@ -5,6 +5,27 @@ export const ESTATE_MAX_LEVEL = 10;
 const PLACE_COST: Record<EstatePlaceId, number> = { living: 40, library: 45, garden: 35, training: 50, basement: 55 };
 
 const furnishings = [
+  ['estate-dining', 'Candlelit dining table', 'Esstisch mit Kerze', 'living', 'desk', 45, 0],
+  ['estate-cottage-rug', 'Hearth rug', 'Kaminteppich', 'living', 'rug', 35, 0],
+  ['estate-cottage-trunk', 'Bedside trunk', 'Betttruhe', 'living', 'chest', 40, 0],
+  ['estate-cottage-flowers', 'Windowsill flowers', 'Fensterblumen', 'living', 'plant', 30, 0],
+  ['estate-study-table', 'Study table', 'Lesetisch', 'library', 'desk', 45, 0],
+  ['estate-library-runner', 'Burgundy runner', 'Bordeauxroter Läufer', 'library', 'rug', 35, 0],
+  ['estate-shelf-tall', 'Archive shelves', 'Archivregale', 'library', 'shelf', 75, 4],
+  ['estate-reading-candle', 'Reading lantern', 'Leselaterne', 'library', 'lantern', 35, 0],
+  ['estate-vegetable-bed', 'Vegetable bed', 'Gemüsebeet', 'garden', 'vegetables', 40, 0],
+  ['estate-flower-bed', 'Flower bed', 'Blumenbeet', 'garden', 'plant', 45, 0],
+  ['estate-seed-chest', 'Seed crate', 'Saatgutkiste', 'garden', 'chest', 35, 0],
+  ['estate-greenhouse-lamp', 'Greenhouse lantern', 'Gewächshauslaterne', 'garden', 'lantern', 35, 0],
+  ['estate-gear-chest', 'Equipment crate', 'Ausrüstungskiste', 'training', 'chest', 45, 0],
+  ['estate-yard-standard', 'Training standard', 'Trainingsstandarte', 'training', 'banner', 40, 0],
+  ['estate-yard-brazier', 'Yard brazier', 'Feuerschale', 'training', 'lantern', 40, 0],
+  ['estate-armor-stand', 'Armor stand', 'Rüstungsständer', 'training', 'rack', 55, 5],
+  ['estate-sanctuary-rug', 'Meditation rug', 'Meditationsteppich', 'basement', 'rug', 40, 0],
+  ['estate-offering-table', 'Offering table', 'Opfertisch', 'basement', 'desk', 45, 0],
+  ['estate-second-crystal', 'Amethyst cluster', 'Amethystgruppe', 'basement', 'crystal', 60, 5],
+  ['estate-sanctuary-standard', 'Astral standard', 'Astralstandarte', 'basement', 'banner', 45, 0],
+  ['estate-astral-lantern', 'Altar lantern', 'Altarlaterne', 'basement', 'lantern', 40, 0],
   ['oak-hearth', 'Hearth', 'Kamin', 'living', 'fire', 45, 0],
   ['woven-rug', 'Woven rug', 'Webteppich', 'living', 'rug', 55, 0],
   ['estate-fireplace', 'Stone fireplace', 'Steinkamin', 'living', 'fire', 35, 0],
@@ -40,18 +61,18 @@ type Furniture = { id: string; en: string; de: string; place: EstatePlaceId; spr
 export const ESTATE_FURNITURE: Furniture[] = furnishings.map(([id, en, de, place, sprite, cost, mastery]) => ({ id, en, de, place, sprite, cost, mastery }));
 
 const STARTER_FURNITURE: Record<EstatePlaceId, string[]> = {
-  living: ['estate-fireplace', 'estate-bed', 'estate-seat'],
-  library: ['estate-shelf', 'estate-chair', 'estate-globe'],
-  garden: ['estate-planter', 'estate-potting'],
-  training: ['estate-straw', 'estate-target', 'estate-rack'],
-  basement: ['estate-crystal', 'estate-candle'],
+  living: ['estate-fireplace', 'estate-bed', 'estate-cottage-flowers', 'estate-cottage-trunk', 'estate-dining', 'estate-cottage-rug', 'estate-seat'],
+  library: ['estate-shelf', 'estate-shelf-tall', 'estate-reading-candle', 'estate-globe', 'estate-study-table', 'estate-chair', 'estate-library-runner'],
+  garden: ['estate-planter', 'estate-vegetable-bed', 'estate-flower-bed', 'estate-potting', 'estate-seed-chest', 'estate-greenhouse-lamp'],
+  training: ['estate-yard-standard', 'estate-rack', 'estate-target', 'estate-straw', 'estate-gear-chest', 'estate-yard-brazier', 'estate-bench'],
+  basement: ['estate-crystal', 'estate-sanctuary-standard', 'estate-candle', 'estate-offering-table', 'estate-second-crystal', 'estate-astral-lantern', 'estate-sanctuary-rug'],
 };
 
 export const emptyEstate = (): EstateState => ({ mastery: {}, layouts: {}, books: [], plants: {} });
 const estateState = (save: HeroSave) => (save.home.estate ??= emptyEstate());
 export const estateMastery = (save: HeroSave, place: EstatePlaceId) => save.home.estate?.mastery[place] ?? 0;
 export const estateLevel = (save: HeroSave, place: EstatePlaceId) => save.home.rooms[place] || 0;
-export const estateGrid = (level: number) => ({ columns: level >= 7 ? 8 : level >= 4 ? 7 : 6, rows: level >= 7 ? 8 : level >= 4 ? 7 : 6, capacity: 4 + level });
+export const estateGrid = (level: number) => ({ columns: level >= 7 ? 8 : level >= 4 ? 7 : 6, rows: level >= 7 ? 8 : level >= 4 ? 7 : 6, capacity: 8 + level });
 export const estateUpgrade = (save: HeroSave, place: EstatePlaceId) => {
   const level = estateLevel(save, place);
   return { level, cost: PLACE_COST[place] + level * 35, mastery: Math.max(0, level - 4) * (place === 'basement' ? 15 : 5) };
@@ -94,9 +115,18 @@ export function estateLayout(save: HeroSave, place: EstatePlaceId) {
     ...STARTER_FURNITURE[place],
     ...HOME_FURNITURE.filter((item) => item.room === place && owned.has(item.id)).map((item) => item.id),
   ];
-  const input = save.home.estate?.layouts[place] ?? initialItems.map((id, index) => ({
-    id, x: index % 2 === 0 ? 1 : columns - 2, y: 1 + Math.floor(index / 2) * 2, rotation: 0,
-  }));
+  const center = Math.floor(columns / 2);
+  const corners = [
+    [1, 0], [columns - 2, 0], [0, 2], [columns - 1, 2],
+    [1, rows - 2], [columns - 2, rows - 2], [center, rows - 2],
+    [0, rows - 1], [columns - 1, rows - 1],
+  ];
+  if (place === 'garden') corners[6] = [columns - 2, 3];
+  if (place === 'basement') corners[0] = [center, 0];
+  const input = save.home.estate?.layouts[place] ?? initialItems.map((id, index) => {
+    const [x, y] = corners[index] ?? [index % columns, 1];
+    return { id, x, y, rotation: 0 };
+  });
   const items = new Set<string>();
   const occupied = new Set<number>();
   return input.filter(({ id, x, y }) => {
@@ -138,7 +168,7 @@ export function editEstate(save: HeroSave, edit: EstateEdit): boolean {
     return true;
   }
   if (edit.kind === 'link') {
-    if (!estateInventory(save, 'garden').some((item) => item.id === edit.id && item.owned && item.sprite === 'plant')) return false;
+    if (!estateInventory(save, 'garden').some((item) => item.id === edit.id && item.owned && (item.sprite === 'plant' || item.sprite === 'vegetables'))) return false;
     if (edit.habitId && !save.habits.some((habit) => habit.id === edit.habitId && habit.kind === 'good')) return false;
     const plants = estateState(save).plants;
     plants[edit.id] = { habitId: edit.habitId, growth: plants[edit.id]?.growth ?? 0 };
@@ -221,7 +251,7 @@ export function hydrateEstate(raw: EstateState | undefined): EstateState {
     return true;
   }).map(({ id, title, author }) => ({ id, title: title.trim().slice(0, 100), author: author.trim().slice(0, 80) }));
   for (const [id, plant] of Object.entries(raw.plants ?? {})) {
-    if (ESTATE_FURNITURE.some((item) => item.id === id && item.place === 'garden' && item.sprite === 'plant')
+    if (ESTATE_FURNITURE.some((item) => item.id === id && item.place === 'garden' && (item.sprite === 'plant' || item.sprite === 'vegetables'))
       && typeof plant?.habitId === 'string' && Number.isFinite(plant.growth)) {
       state.plants[id] = { habitId: plant.habitId, growth: Math.max(0, Math.min(12, Math.floor(plant.growth))) };
     }
