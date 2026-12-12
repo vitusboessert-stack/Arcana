@@ -252,6 +252,26 @@ const ROOM_CAMERA: Record<HomeRoomId, string> = {
   basement: '43 181 266 68',
 };
 
+function EstateLandscape() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext('2d');
+    if (!canvas || !context) return;
+
+    const image = new Image();
+    image.onload = () => {
+      context.imageSmoothingQuality = 'high';
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    };
+    image.src = estateArt;
+    return () => { image.onload = null; };
+  }, []);
+
+  return <canvas ref={canvasRef} width={128} height={192} aria-hidden="true" />;
+}
+
 export function HomeSection({
   save,
   onUpgradeRoom,
@@ -432,7 +452,7 @@ export function HomeSection({
       <div className="estate-map" data-entering={Boolean(destination)} style={{
         transformOrigin: destination ? `${destination.x}% ${destination.y}%` : undefined,
       }}>
-        <img src={estateArt} alt="" draggable={false} />
+        <EstateLandscape />
         {ESTATE_PLACES.map((place) => (
           <button key={place.id} type="button" className="estate-place"
             style={{ left: `${place.x}%`, top: `${place.y}%` }}

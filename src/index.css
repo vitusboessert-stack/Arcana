@@ -2356,7 +2356,8 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   isolation: isolate;
   background: #10131d;
 }
-.estate-map > img {
+.estate-map > canvas {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: fill;
