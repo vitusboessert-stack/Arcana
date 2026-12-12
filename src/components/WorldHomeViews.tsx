@@ -236,11 +236,11 @@ function HomeMasterworkIcon({ id, className = '' }: { id: string; className?: st
 }
 
 const ESTATE_PLACES = [
-  { id: 'living', en: 'Cottage', de: 'Landhaus', x: 70, y: 23 },
-  { id: 'library', en: 'Library', de: 'Bibliothek', x: 25, y: 44 },
-  { id: 'garden', en: 'Greenhouse', de: 'Gewächshaus', x: 77, y: 47 },
-  { id: 'training', en: 'Training Yard', de: 'Trainingsplatz', x: 28, y: 66 },
-  { id: 'basement', en: 'Astral Sanctuary', de: 'Astralheiligtum', x: 73, y: 80 },
+  { id: 'living', en: 'Cottage', de: 'Landhaus', x: 70, y: 26 },
+  { id: 'library', en: 'Library', de: 'Bibliothek', x: 26, y: 48 },
+  { id: 'garden', en: 'Greenhouse', de: 'Gewächshaus', x: 75, y: 52 },
+  { id: 'training', en: 'Training Yard', de: 'Trainingsplatz', x: 28, y: 72 },
+  { id: 'basement', en: 'Astral Sanctuary', de: 'Astralheiligtum', x: 73, y: 81 },
 ] as const;
 
 const ROOM_CAMERA: Record<HomeRoomId, string> = {
@@ -251,26 +251,6 @@ const ROOM_CAMERA: Record<HomeRoomId, string> = {
   trophy: '174 51 134 67',
   basement: '43 181 266 68',
 };
-
-function EstateLandscape() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const context = canvas?.getContext('2d');
-    if (!canvas || !context) return;
-
-    const image = new Image();
-    image.onload = () => {
-      context.imageSmoothingQuality = 'high';
-      context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    };
-    image.src = estateArt;
-    return () => { image.onload = null; };
-  }, []);
-
-  return <canvas ref={canvasRef} width={128} height={192} aria-hidden="true" />;
-}
 
 export function HomeSection({
   save,
@@ -440,9 +420,13 @@ export function HomeSection({
       {inRoom ? <HomeRoomIcon id={focusedRoom} className="estate-room-icon" /> : <PixelCottageIcon />}
       <div className="min-w-0 flex-1">
         <h1 ref={estateHeading} tabIndex={-1}>{inRoom ? placeName : save.home.houseName}</h1>
-        <p>{inRoom ? save.home.houseName : (isDe ? 'Mein Zuhause' : 'My Home')}</p>
+        <p>{inRoom ? save.home.houseName : (isDe ? 'Mein Anwesen' : 'My Estate')}</p>
       </div>
-      <span className="estate-level">Lv. {inRoom ? focusedRoomLvl : totalLevels}</span>
+      <div className="estate-level">
+        <span>Lv. {inRoom ? focusedRoomLvl : totalLevels}</span>
+        {!inRoom && <progress className="estate-room-progress" aria-label={isDe ? 'Fortschritt des Anwesens' : 'Estate progress'}
+          value={totalLevels} max={mwProg.roomsMax} />}
+      </div>
     </header>
   );
 
@@ -452,7 +436,7 @@ export function HomeSection({
       <div className="estate-map" data-entering={Boolean(destination)} style={{
         transformOrigin: destination ? `${destination.x}% ${destination.y}%` : undefined,
       }}>
-        <EstateLandscape />
+        <img src={estateArt} alt="" draggable={false} />
         {ESTATE_PLACES.map((place) => (
           <button key={place.id} type="button" className="estate-place"
             style={{ left: `${place.x}%`, top: `${place.y}%` }}
@@ -471,7 +455,7 @@ export function HomeSection({
     <div className="estate-interior space-y-4">
       {header}
       {/* Header + Ultra-Detailed Pixel House Diorama */}
-      <div className="estate-room-panel rounded-2xl border border-white/[0.07] bg-[#18181b] p-3 sm:p-5">
+      <div className="estate-room-panel">
         <div className="estate-controls mb-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <PixelCottageIcon />

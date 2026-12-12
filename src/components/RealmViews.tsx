@@ -344,7 +344,7 @@ export function RealmViews(props: RealmViewsProps) {
   }
 
   return (
-    <div key={section} className="section-enter">
+    <div key={section} className="realm-section section-enter">
       {section !== 'Boss' && section !== 'My Home' && <div className="page-top-bar mb-5 flex items-center gap-3">
         <button
           type="button"
