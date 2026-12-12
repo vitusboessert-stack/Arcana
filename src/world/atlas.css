@@ -113,7 +113,6 @@
   background: #1d1924;
   color: #f2e7ec;
   box-shadow: 0 -12px 48px #0e0a163a;
-  scrollbar-width: thin;
 }
 .atlas-sheet[open] { animation: atlas-sheet-in .28s cubic-bezier(.22,.8,.25,1) both; }
 .atlas-sheet::backdrop { background: #100e192b; }

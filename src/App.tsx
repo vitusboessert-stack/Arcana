@@ -140,7 +140,6 @@ export default function App() {
     return loaded;
   });
   const [screen, setScreen] = useState<AppScreen>(() => (save ? 'splash' : 'start'));
-  const [firstWelcome, setFirstWelcome] = useState(false);
   const previousLevel = useRef(save?.level);
   const [levelUp, setLevelUp] = useState<{ level: number; color: string } | null>(null);
   const heroLevel = save?.level;
@@ -373,23 +372,25 @@ export default function App() {
   };
 
   const hasSave = Boolean(save);
+  const showingEntry = screen === 'start' || screen === 'splash';
+  useEffect(() => {
+    if (!showingEntry) return;
+    const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!themeColor) return;
+    const previousColor = themeColor.content;
+    themeColor.content = '#000000';
+    return () => { themeColor.content = previousColor; };
+  }, [showingEntry]);
+
   useEffect(() => {
     if (screen !== 'splash') return;
     if (!hasSave) {
       setScreen('start');
       return;
     }
-    const reduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    const previousColor = themeColor?.content;
-    themeColor?.setAttribute('content', '#141726');
-    const timer = window.setTimeout(finishSplash, reduced ? 650 : 2850);
-    return () => {
-      window.clearTimeout(timer);
-      if (previousColor !== undefined) themeColor?.setAttribute('content', previousColor);
-    };
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = window.setTimeout(finishSplash, reduced ? 250 : 1400);
+    return () => window.clearTimeout(timer);
   }, [screen, hasSave]);
 
   const lang = save?.language || 'en';
@@ -407,38 +408,37 @@ export default function App() {
     notify(t.undone);
   };
 
-  if (screen === 'splash' && save) {
+  if (screen === 'splash' || screen === 'start') {
+    const isSplash = screen === 'splash';
+    const enter = () => {
+      if (isSplash && save) {
+        finishSplash();
+      } else if (save) {
+        pendingRolloverRef.current = mutate((draft) => resolveDays(draft)) || pendingRolloverRef.current;
+        setTab('camp');
+        setScreen('splash');
+      } else {
+        setScreen('onboarding');
+      }
+    };
     return (
-      <button type="button" onClick={finishSplash} className="welcome-scene" aria-label={lang === 'de' ? 'Spiel öffnen' : 'Open game'}>
+      <button type="button" onClick={enter} className="welcome-scene" data-splash={isSplash}
+        aria-label={isSplash || save
+          ? (lang === 'de' ? 'Arcana öffnen' : 'Open Arcana')
+          : (lang === 'de' ? 'Abenteuer beginnen' : 'Begin Your Journey')}>
         <span className="welcome-mark" aria-hidden="true" />
-        <span className="welcome-title">
-          <span>{firstWelcome ? (lang === 'de' ? 'Willkommen' : 'Welcome') : (lang === 'de' ? 'Willkommen zurück' : 'Welcome Back')}</span>
-          <strong>{save.name}</strong>
-        </span>
-        <span className="welcome-star" aria-hidden="true"><i /><b /><i /></span>
       </button>
     );
   }
 
-  if (screen === 'start' || screen === 'onboarding' || !save) {
+  if (screen === 'onboarding' || !save) {
     return (
       <>
         <OfflineIndicator lang={lang} />
         <OnboardingFlow
-          mode={screen === 'onboarding' ? 'onboarding' : 'start'}
-          hasExistingSave={Boolean(save)}
           existingHeroName={save?.name}
           initialAvatar={save?.avatar}
           initialClass={save?.className}
-          onStartNew={() => setScreen('onboarding')}
-          onContinueExisting={() => {
-            if (save) {
-              pendingRolloverRef.current = mutate((draft) => resolveDays(draft)) || pendingRolloverRef.current;
-              setFirstWelcome(false);
-              setTab('camp');
-              setScreen('splash');
-            }
-          }}
           onBackToStart={() => setScreen('start')}
           onComplete={(heroName: string, avatar: AvatarConfig, className: ClassName) => {
             if (save) {
@@ -454,7 +454,6 @@ export default function App() {
               persistSave(fresh);
               setSave(fresh);
             }
-            setFirstWelcome(!save);
             setTab('camp');
             setScreen('splash');
             setRealmSection('');
@@ -640,7 +639,7 @@ export default function App() {
   };
 
   return (
-    <div className={`min-h-dvh w-full max-w-full overflow-x-clip pb-[calc(env(safe-area-inset-bottom)+4.25rem)] ${tab === 'camp' ? 'lg:pb-4' : 'lg:pb-14'}`}>
+    <div className={`arcana-game-entry min-h-dvh w-full max-w-full overflow-x-clip pb-[calc(env(safe-area-inset-bottom)+4.25rem)] ${tab === 'camp' ? 'lg:pb-4' : 'lg:pb-14'}`}>
       <OfflineIndicator lang={lang} />
 
       {/* Desktop Top Navigation — Apple Dark Glass */}

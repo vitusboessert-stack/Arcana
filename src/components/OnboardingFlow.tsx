@@ -11,16 +11,12 @@ import {
   type ClassName,
 } from '../types/arcana';
 import { AvatarWorkshop } from './AvatarWorkshop';
-import { HeroAvatar, MerlinAvatar } from './PixelSprite';
+import { HeroAvatar } from './PixelSprite';
 
 interface OnboardingFlowProps {
   existingHeroName?: string;
   initialAvatar?: AvatarConfig;
   initialClass?: ClassName;
-  hasExistingSave: boolean;
-  mode: 'start' | 'onboarding';
-  onStartNew: () => void;
-  onContinueExisting: () => void;
   onBackToStart: () => void;
   onComplete: (name: string, avatar: AvatarConfig, className: ClassName) => void;
 }
@@ -35,10 +31,6 @@ export function OnboardingFlow({
   existingHeroName,
   initialAvatar,
   initialClass = 'Knight',
-  hasExistingSave,
-  mode,
-  onStartNew,
-  onContinueExisting,
   onBackToStart,
   onComplete,
 }: OnboardingFlowProps) {
@@ -54,74 +46,16 @@ export function OnboardingFlow({
   }
 
   useEffect(() => {
-    if (mode === 'onboarding') window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [mode, step]);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [step]);
 
   useEffect(() => {
-    if (mode !== 'onboarding' || dialogDone) return;
+    if (dialogDone) return;
     const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0
       : merlinRevealDuration(DIALOGUES[step]);
     const timer = window.setTimeout(() => setDialogDone(true), duration);
     return () => window.clearTimeout(timer);
-  }, [mode, step, dialogDone]);
-
-  if (mode === 'start') {
-    return (
-      <div className="mx-auto flex min-h-dvh max-w-4xl flex-col items-center justify-center px-6 py-12 text-center">
-        <p className="text-xs font-bold tracking-[0.25em] text-[#9b7bf0]">ARCANA</p>
-        <p className="mt-2 text-sm text-[#a2a2b3]">
-          A pixel RPG built from your everyday victories
-        </p>
-
-        <div className="my-8 flex items-end justify-center gap-4">
-          <MerlinAvatar classNameWrapper="h-48 w-36 rounded-2xl border border-[#3d3c4c] shadow-2xl" />
-          {hasExistingSave && initialAvatar && (
-            <HeroAvatar
-              avatar={initialAvatar}
-              className={initialClass}
-              classNameWrapper="h-48 w-36 rounded-2xl border border-[#3d3c4c] shadow-2xl"
-            />
-          )}
-        </div>
-
-        <h1 className="max-w-xl text-3xl font-bold leading-tight text-[#f4f4f8] sm:text-4xl">
-          {hasExistingSave && existingHeroName
-            ? `Welcome back, ${existingHeroName}.`
-            : 'Every legend starts with one small step.'}
-        </h1>
-        <p className="mt-3 max-w-md text-base font-medium text-[#9c9cb0]">
-          Forge habits. Fight darkness. Build your guild.
-        </p>
-
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          {hasExistingSave ? (
-            <button
-              type="button"
-              onClick={onContinueExisting}
-              className="min-h-[48px] rounded-xl bg-[#9b7bf0] px-8 py-3 text-sm font-bold text-[#14111c] shadow-lg shadow-[#9b7bf0]/20 transition-colors hover:bg-[#b094f7] whitespace-nowrap"
-            >
-              Start Adventure
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                goToStep(0);
-                onStartNew();
-              }}
-              className="min-h-[48px] rounded-xl bg-[#9b7bf0] px-8 py-3 text-sm font-bold text-[#14111c] transition-colors hover:bg-[#b094f7] whitespace-nowrap"
-            >
-              Begin Your Journey
-            </button>
-          )}
-        </div>
-
-        <p className="mt-12 text-xs text-[#767687]">
-          Offline single-player · Private browser save · JSON backup included
-        </p>
-      </div>
-    );
-  }
+  }, [step, dialogDone]);
 
   const canProceed = dialogDone && (step !== 0 || heroName.trim().length > 0);
   const dialogue = (

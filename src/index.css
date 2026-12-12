@@ -34,6 +34,11 @@
 
   * {
     box-sizing: border-box;
+    scrollbar-width: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none;
   }
 
   html,
@@ -401,93 +406,52 @@
 .arcana-scroll {
   touch-action: pan-x pan-y;
   overscroll-behavior-x: contain;
-  scrollbar-width: thin;
-  scrollbar-color: #4a4959 #1b1b22;
-}
-
-.arcana-scroll::-webkit-scrollbar {
-  height: 6px;
-  width: 6px;
-}
-
-.arcana-scroll::-webkit-scrollbar-track {
-  background: #1b1b22;
-  border-radius: 999px;
-}
-
-.arcana-scroll::-webkit-scrollbar-thumb {
-  background: #4a4959;
-  border-radius: 999px;
 }
 
 html:has(.welcome-scene),
 body:has(.welcome-scene) {
-  background: #141726;
+  background: #000;
 }
 .welcome-scene {
   position: fixed;
   inset: 0;
   display: grid;
   width: 100%;
-  min-height: 100vh;
-  min-height: 100lvh;
-  place-content: center;
-  justify-items: center;
-  gap: .9rem;
-  padding: max(1.5rem, env(safe-area-inset-top)) 1.5rem max(1.5rem, env(safe-area-inset-bottom));
-  text-align: center;
-  color: #ffe3b9;
-  background: #141726;
-  isolation: isolate;
+  place-items: center;
+  background: #000;
 }
-/* Blend the artwork into the canvas color before standalone Safari's home-indicator area. */
-.welcome-scene::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(180deg, #15112122 0%, transparent 65%, #141726 92%, #141726),
-    url('./assets/scenes/welcome.webp') center / cover no-repeat;
-  pointer-events: none;
+.welcome-scene:focus-visible {
+  outline: 1px solid #fff;
+  outline-offset: -.5rem;
 }
-.welcome-title {
-  display: grid;
-  justify-items: center;
-  overflow-wrap: anywhere;
-  font: 600 clamp(1.8rem, 6.4vw, 3.65rem)/1.08 Georgia, serif;
-  text-shadow: 0 3px 20px #120b21;
-  animation: welcome-appear 470ms 680ms both;
+.welcome-mark,
+.onboarding-mark {
+  background: url('./assets/scenes/welcome-mark.png') center / contain no-repeat;
+  filter: brightness(0) invert(1);
+  image-rendering: pixelated;
 }
 .welcome-mark {
-  width: clamp(4rem, 11vw, 6.25rem);
+  width: 6rem;
   aspect-ratio: 38 / 32;
-  margin-bottom: clamp(.85rem, 3.8vh, 2.4rem);
-  animation: welcome-appear 430ms 100ms both;
-  background: url('./assets/scenes/welcome-mark.png') center / contain no-repeat;
-  image-rendering: pixelated;
-  filter: none;
 }
-.welcome-star {
-  display: flex;
-  width: min(60vw, 12rem);
-  align-items: center;
-  gap: .75rem;
-  font-size: 1.6rem;
-  animation: welcome-appear 470ms 1380ms both;
+@media (prefers-reduced-motion: no-preference) {
+  .welcome-mark { animation: arcana-logo-appear 480ms cubic-bezier(.2, .75, .3, 1) both; }
+  .welcome-scene[data-splash=true] .welcome-mark {
+    animation: arcana-logo-appear 480ms cubic-bezier(.2, .75, .3, 1) both,
+      arcana-logo-depart 420ms ease-in 960ms forwards;
+  }
+  .arcana-game-entry { animation: arcana-game-reveal 360ms ease-out both; }
 }
-.welcome-star i { flex: 1; height: 2px; background: #e7cabb77; }
-.welcome-star b {
-  width: 17px;
-  height: 21px;
-  background: #ecd2b2;
-  clip-path: polygon(42% 0,58% 0,58% 19%,70% 19%,70% 35%,100% 35%,100% 58%,70% 58%,70% 74%,58% 74%,58% 100%,42% 100%,42% 74%,30% 74%,30% 58%,0 58%,0 35%,30% 35%,30% 19%,42% 19%);
+@keyframes arcana-logo-appear {
+  from { opacity: 0; transform: scale(.92); }
+  to { opacity: 1; transform: scale(1); }
 }
-@keyframes welcome-appear {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes arcana-logo-depart {
+  to { opacity: 0; transform: scale(1.08); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .welcome-mark, .welcome-title, .welcome-star { animation: none; }
+@keyframes arcana-game-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .market-stone-wall {
@@ -895,11 +859,6 @@ body:has(.welcome-scene) {
 
 .onboarding-shell {
   padding-top: calc(env(safe-area-inset-top) + .875rem);
-}
-.onboarding-mark {
-  background: url('./assets/scenes/welcome-mark.png') center / contain no-repeat;
-  filter: brightness(0) invert(1);
-  image-rendering: pixelated;
 }
 .onboarding-footer {
   padding-block: .625rem calc(env(safe-area-inset-bottom) + .625rem);
@@ -1771,7 +1730,7 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
 .habit-history-list span,.habit-history-list p { color:#b4b1b8; font-size:.76rem; }
 .todo-workspace { display:grid; gap:.55rem; }
 .todo-filter-strip {
-  display:flex; gap:.4rem; overflow-x:auto; scrollbar-width:none; scroll-snap-type:x proximity;
+  display:flex; gap:.4rem; overflow-x:auto; scroll-snap-type:x proximity;
   margin-inline:-.15rem; padding-inline:.15rem;
 }
 .todo-filter-strip label {
