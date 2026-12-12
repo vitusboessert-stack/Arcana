@@ -419,6 +419,7 @@ body:has(.welcome-scene) {
   width: 100%;
   place-items: center;
   background: #000;
+  touch-action: manipulation;
 }
 .welcome-scene:focus-visible {
   outline: 1px solid #fff;
@@ -437,18 +438,8 @@ body:has(.welcome-scene) {
 @media (prefers-reduced-motion: no-preference) {
   .welcome-mark { animation: arcana-logo-appear 480ms cubic-bezier(.2, .75, .3, 1) both; }
   .welcome-scene[data-splash=true] .welcome-mark {
-    animation: arcana-logo-appear 480ms cubic-bezier(.2, .75, .3, 1) both,
-      arcana-logo-depart 420ms ease-in 960ms forwards;
-  }
-  /* Fade the intro overlay while the dock remains fixed to the viewport. */
-  .arcana-game-entry::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: 80;
-    background: #000;
-    pointer-events: none;
-    animation: arcana-game-reveal 360ms ease-out forwards;
+    animation: arcana-logo-appear 320ms cubic-bezier(.2, .75, .3, 1) both,
+      arcana-logo-depart 240ms ease-in 660ms forwards;
   }
 }
 @keyframes arcana-logo-appear {
@@ -458,11 +449,6 @@ body:has(.welcome-scene) {
 @keyframes arcana-logo-depart {
   to { opacity: 0; transform: scale(1.08); }
 }
-@keyframes arcana-game-reveal {
-  from { opacity: 1; }
-  to { opacity: 0; visibility: hidden; }
-}
-
 .market-stone-wall {
   background: url('./assets/scenes/market-potion-wall.webp') center bottom / 100% 100% no-repeat #261c31;
   image-rendering: pixelated;
@@ -1507,6 +1493,7 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
 .quest-board-header::-webkit-details-marker { display: none; }
 @media (prefers-reduced-motion: reduce) { .quest-card-chevron { transition: none; } }
 .pixel-dock { background:#101015; }
+.pixel-dock button { touch-action: manipulation; }
 .pixel-dock button[aria-current=page] { background:#222129; }
 
 .focus-setup { display: grid; gap: .78rem; }

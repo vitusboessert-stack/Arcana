@@ -15,6 +15,7 @@ import { reserveTaskStake, settleTaskStake } from './engine/taskExtras';
 import type { TaskExtras } from './types/arcana';
 import { CAMP_QUESTS, campProgress, completedChapters, writeAdventure } from './engine/adventure';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   CalendarCheck2,
   Check,
@@ -389,7 +390,7 @@ export default function App() {
       return;
     }
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const timer = window.setTimeout(finishSplash, reduced ? 250 : 1400);
+    const timer = window.setTimeout(finishSplash, reduced ? 250 : 900);
     return () => window.clearTimeout(timer);
   }, [screen, hasSave]);
 
@@ -639,7 +640,7 @@ export default function App() {
   };
 
   return (
-    <div className={`arcana-game-entry min-h-dvh w-full max-w-full pb-[calc(env(safe-area-inset-bottom)+4.25rem)] ${tab === 'camp' ? 'lg:pb-4' : 'lg:pb-14'}`}>
+    <div className={`min-h-dvh w-full max-w-full pb-[calc(env(safe-area-inset-bottom)+4.25rem)] ${tab === 'camp' ? 'lg:pb-4' : 'lg:pb-14'}`}>
       <OfflineIndicator lang={lang} />
 
       {/* Desktop Top Navigation — Apple Dark Glass */}
@@ -1559,8 +1560,8 @@ export default function App() {
         </main>
       </div>
 
-      {/* Mobile navigation covers content until it is scrolled above the dock. */}
-      <nav className="pixel-dock fixed inset-x-0 bottom-0 z-30 border-t border-white/[0.1] bg-[#151419] px-3 pt-1.5 pb-[calc(env(safe-area-inset-bottom)+0.375rem)] shadow-[0_-8px_24px_#0d0d0f66] lg:hidden">
+      {/* Mount the dock at the viewport level, outside the app shell. */}
+      {createPortal(<nav className="pixel-dock fixed inset-x-0 bottom-0 z-30 border-t border-white/[0.1] bg-[#151419] px-3 pt-1.5 pb-[calc(env(safe-area-inset-bottom)+0.375rem)] shadow-[0_-8px_24px_#0d0d0f66] lg:hidden">
         <div className="mx-auto grid max-w-md grid-cols-5 items-center gap-1">
           {navItems.map((item) => {
             const active = tab === item.id;
@@ -1571,7 +1572,7 @@ export default function App() {
                 onClick={() => handleTabSwitch(item.id)}
                 aria-label={item.label}
                 aria-current={active ? 'page' : undefined}
-                className={`section-trigger ui-touch flex flex-col items-center justify-center gap-1 rounded-full py-1 transition-colors ${
+                className={`section-trigger ui-touch flex flex-col items-center justify-center gap-1 rounded-full py-1 ${
                   active ? 'bg-[#27272c] text-[#f5f5f7]' : 'text-[#8e8e93] hover:text-[#f5f5f7]'
                 }`}
               >
@@ -1583,7 +1584,7 @@ export default function App() {
             );
           })}
         </div>
-      </nav>
+      </nav>, document.body)}
 
       <Modals
         modal={modal}
