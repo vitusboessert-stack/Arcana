@@ -1531,12 +1531,12 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
 }
 @media (max-width: 1023px) {
   .game-shell[data-iphone-standalone] .pixel-dock {
-    padding-bottom: .375rem;
+    padding-bottom: 0;
   }
 }
 @media (max-width: 1023px) and (display-mode: standalone) {
   @supports (-webkit-touch-callout: none) {
-    .pixel-dock { padding-bottom: .375rem; }
+    .pixel-dock { padding-bottom: 0; }
   }
 }
 .pixel-dock button { touch-action: manipulation; }
