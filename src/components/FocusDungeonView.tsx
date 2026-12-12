@@ -18,7 +18,6 @@ import {
   type LifeDomain,
 } from '../types/arcana';
 import {
-  computeFocusPetLoot,
   getActivePet,
   getBossMechanicInfo,
   getClassSpecBonuses,
@@ -42,13 +41,8 @@ export interface FocusClaimResult {
   domainXp: number;
   roomsCleared: number;
   bossDmg: number;
-  bonusTreats: number;
   questCompleted: boolean;
   leveledUp: boolean;
-  petBonusGold?: number;
-  petBonusDmg?: number;
-  petHealHp?: number;
-  petName?: string;
 }
 
 interface FocusDungeonViewProps {
@@ -101,14 +95,6 @@ interface DyingRoomFlash {
   roomIdx: number;
   kind: number;
   startedAt: number;
-}
-
-interface PetBonusPopup {
-  id: number;
-  startedAt: number;
-  label: string;
-  kind: 'gold' | 'dmg' | 'hp';
-  color: string;
 }
 
 function formatClock(totalSec: number): string {
@@ -933,7 +919,6 @@ export function FocusDungeonView({
   const [animNowMs, setAnimNowMs] = useState<number>(() => Date.now());
   const [manualStrikes, setManualStrikes] = useState<ManualStrike[]>([]);
   const [dyingFlashes, setDyingFlashes] = useState<DyingRoomFlash[]>([]);
-  const [petBonusPopups, setPetBonusPopups] = useState<PetBonusPopup[]>([]);
   const [chestAnimStartMs, setChestAnimStartMs] = useState<number | null>(null);
   const strikeCounterRef = useRef(0);
   const prevRoomsClearedRef = useRef<number>(0);
@@ -1046,7 +1031,6 @@ export function FocusDungeonView({
         setAnimNowMs(t);
         setManualStrikes((prev) => (prev.length ? prev.filter((s) => t - s.startedAt < 900) : prev));
         setDyingFlashes((prev) => (prev.length ? prev.filter((f) => t - f.startedAt < 1700) : prev));
-        setPetBonusPopups((prev) => (prev.length ? prev.filter((p) => t - p.startedAt < 2600) : prev));
       }, 400);
       return () => window.clearInterval(id);
     }
@@ -1060,7 +1044,6 @@ export function FocusDungeonView({
         setAnimNowMs(t);
         setManualStrikes((prev) => (prev.length ? prev.filter((s) => t - s.startedAt < 900) : prev));
         setDyingFlashes((prev) => (prev.length ? prev.filter((f) => t - f.startedAt < 1700) : prev));
-        setPetBonusPopups((prev) => (prev.length ? prev.filter((p) => t - p.startedAt < 2600) : prev));
       }
       rafId = window.requestAnimationFrame(step);
     };
@@ -1073,34 +1056,18 @@ export function FocusDungeonView({
       prevRoomsClearedRef.current = 0;
       setDyingFlashes([]);
       setManualStrikes([]);
-      setPetBonusPopups([]);
       return;
     }
     if (roomsCleared > prevRoomsClearedRef.current) {
       const now = Date.now();
       const newlyCleared: DyingRoomFlash[] = [];
-      const newPetPopups: PetBonusPopup[] = [];
       for (let r = prevRoomsClearedRef.current; r < roomsCleared; r++) {
         newlyCleared.push({ roomIdx: r, kind: r, startedAt: now });
-        const clearedNum = r + 1;
-        if (activePet && clearedNum % 2 === 0) {
-          const cycleIdx = Math.floor(clearedNum / 2) - 1;
-          const perk =
-            cycleIdx % 3 === 0
-              ? { label: '+3', kind: 'gold' as const, color: '#fde047' }
-              : cycleIdx % 3 === 1
-                ? { label: '+4', kind: 'dmg' as const, color: '#fb923c' }
-                : { label: '+2', kind: 'hp' as const, color: '#5ce09e' };
-          newPetPopups.push({ id: now + clearedNum, startedAt: now, ...perk });
-        }
       }
       setDyingFlashes((prev) => [...prev, ...newlyCleared]);
-      if (newPetPopups.length > 0) {
-        setPetBonusPopups((prev) => [...prev.slice(-2), ...newPetPopups]);
-      }
     }
     prevRoomsClearedRef.current = roomsCleared;
-  }, [active, roomsCleared, activePet]);
+  }, [active, roomsCleared]);
 
   useEffect(() => {
     if (chestAnimStartMs === null) return;
@@ -1139,7 +1106,6 @@ export function FocusDungeonView({
     const specB = getClassSpecBonuses(save);
     const dur = activeDuration;
     const rooms = isPomodoro ? Math.max(1, Math.round((dur / 30) * 5)) : Math.max(1, Math.floor(dur / 5));
-    const petLoot = computeFocusPetLoot(Boolean(activePet), rooms);
     const baseXp =
       dur >= 120 ? 130 : dur >= 90 ? 90 : dur >= 50 ? 45 : dur >= 25 ? 20 : Math.round(dur * 0.8);
     const baseGold =
@@ -1158,13 +1124,11 @@ export function FocusDungeonView({
     const gold =
       Math.round(
         (baseGold + rooms * 2 + (dur >= 120 ? 16 : dur >= 50 ? 10 : dur >= 25 ? 4 : 1)) * specB.focusGoldMult
-      ) + petLoot.bonusGold;
+      );
     const dmgBase =
-      Math.round(Math.max(5, Math.round(dur * 0.36)) * specB.focusDmgMult * specB.bossDmgMult) +
-      petLoot.bonusDmg;
+      Math.round(Math.max(5, Math.round(dur * 0.36)) * specB.focusDmgMult * specB.bossDmgMult);
     const dmg = hasFocusWeakness ? Math.round(dmgBase * 2.2) : dmgBase;
-    const treats = dur >= 120 ? 3 : dur >= 50 ? 2 : dur >= 25 ? 1 : 0;
-    return { rooms, xp, gold, dmg, treats, petLoot };
+    return { rooms, xp, gold, dmg };
   }, [save, activeDuration, hasFocusWeakness, isPomodoro, activePet]);
 
   const visibleSlots = Math.min(4, totalRooms);
@@ -1314,34 +1278,9 @@ export function FocusDungeonView({
                       { kind: 'xp', value: `+${lastResult.xp}` },
                       { kind: 'gold', value: `+${lastResult.gold}` },
                       { kind: 'dmg', value: `+${lastResult.bossDmg}` },
-                      ...(lastResult.bonusTreats > 0
-                        ? [{ kind: 'treats' as const, value: `+${lastResult.bonusTreats}` }]
-                        : []),
                     ]}
                   />
                 </div>
-                {lastResult.petName &&
-                  ((lastResult.petBonusGold || 0) > 0 ||
-                    (lastResult.petBonusDmg || 0) > 0 ||
-                    (lastResult.petHealHp || 0) > 0) && (
-                    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#67e8f9]">
-                      <span>{lastResult.petName}:</span>
-                      <RewardList
-                        iconClassName="h-3.5 w-3.5"
-                        items={[
-                          ...((lastResult.petBonusGold || 0) > 0
-                            ? [{ kind: 'gold' as const, value: `+${lastResult.petBonusGold}` }]
-                            : []),
-                          ...((lastResult.petBonusDmg || 0) > 0
-                            ? [{ kind: 'dmg' as const, value: `+${lastResult.petBonusDmg}` }]
-                            : []),
-                          ...((lastResult.petHealHp || 0) > 0
-                            ? [{ kind: 'hp' as const, value: `+${lastResult.petHealHp}` }]
-                            : []),
-                        ]}
-                      />
-                    </div>
-                  )}
                 {lastResult.questCompleted && (
                   <p className="mt-1 text-[11px] font-semibold text-[#30d158]">
                     {de ? 'Verknüpfte Quest ebenfalls abgeschlossen ✓' : 'Linked quest also completed ✓'}
@@ -1726,61 +1665,7 @@ export function FocusDungeonView({
                           <g transform={`translate(${petDrawX}, ${petDrawY}) scale(0.8)`}>
                             <g dangerouslySetInnerHTML={{ __html: petSpriteData.rects }} />
                           </g>
-                          {/* Pet 2-Room Bonus Floating Popup */}
-                          {petBonusPopups.map((pp) => {
-                            const pt = (liveNow - pp.startedAt) / 2600;
-                            if (pt < 0 || pt > 1) return null;
-                            return (
-                              <g key={pp.id} opacity={pt < 0.7 ? 1 : Math.max(0, 1 - (pt - 0.7) * 3.3)}>
-                                <rect
-                                  x={petDrawX + 1}
-                                  y={Math.round(petDrawY - 6 - pt * 14)}
-                                  width="2"
-                                  height="2"
-                                  fill="#fef08a"
-                                />
-                                <rect
-                                  x={petDrawX + 15}
-                                  y={Math.round(petDrawY - 9 - pt * 12)}
-                                  width="2"
-                                  height="2"
-                                  fill="#67e8f9"
-                                />
-                                <g transform={`translate(${petDrawX + 9}, ${Math.round(petDrawY - 6 - pt * 16)})`}>
-                                  <text
-                                    x="-3.5"
-                                    y="2.5"
-                                    textAnchor="middle"
-                                    fill={pp.color}
-                                    stroke="#09090d"
-                                    strokeWidth="1.4"
-                                    paintOrder="stroke"
-                                    fontSize="7"
-                                    fontWeight="800"
-                                  >
-                                    {pp.label}
-                                  </text>
-                                  {pp.kind === 'gold' ? (
-                                    <circle cx="5.5" cy="0" r="2.7" fill="#fde047" stroke="#6b3e07" strokeWidth="0.7" />
-                                  ) : pp.kind === 'dmg' ? (
-                                    <path
-                                      d="M3.2 2.4L7.8 -2.2M4.4 0.8L6.2 2.6"
-                                      stroke="#fb923c"
-                                      strokeWidth="1.4"
-                                      strokeLinecap="round"
-                                    />
-                                  ) : (
-                                    <path
-                                      d="M5.5 2.7L3.1 0.3C2.5 -0.3 2.5 -1.3 3.2 -1.9C3.8 -2.5 4.8 -2.3 5.5 -1.5C6.2 -2.3 7.2 -2.5 7.8 -1.9C8.5 -1.3 8.5 -0.3 7.9 0.3L5.5 2.7Z"
-                                      fill="#5ce09e"
-                                      stroke="#09090d"
-                                      strokeWidth="0.6"
-                                    />
-                                  )}
-                                </g>
-                              </g>
-                            );
-                          })}
+
                         </g>
                       )}
 
@@ -2102,9 +1987,6 @@ export function FocusDungeonView({
                       { kind: 'xp', value: `+${previewRewards.xp}` },
                       { kind: 'gold', value: `+${previewRewards.gold}` },
                       { kind: 'dmg', value: `+${previewRewards.dmg}` },
-                      ...(previewRewards.treats > 0
-                        ? [{ kind: 'treats' as const, value: `+${previewRewards.treats}` }]
-                        : []),
                     ] as RewardChipItem[]
                   }
                 />

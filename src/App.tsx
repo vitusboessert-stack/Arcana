@@ -1,3 +1,4 @@
+import { syncCompanions } from './engine/companions';
 import { CompletionSheet, type CompletedTask } from './components/CompletionSheet';
 import { awardCompletionEvent } from './engine/completionEvents';
 import { HabitCalendar } from './components/HabitCalendar';
@@ -46,11 +47,9 @@ import {
   addLog,
   buyCosmetic,
   buyItem,
-  buyPetTreats,
   buyQuestItemWithDetail,
   cancelFocusSession,
   claimDailyChallenge,
-  claimOnboardingWishPet,
   claimWeeklyChallenge,
   cloneSave,
   completeFocusSession,
@@ -63,12 +62,11 @@ import {
   evaluateWeeklyBoss,
   exploreRegion,
   exportSaveJson,
-  feedPet,
   getCurrentBossDef,
   getIsoWeekKey,
   getMerlinWeeklyInsight,
   getOnboardingTasks,
-  hatchEgg,
+  claimOnboardingReward,
   hydrate,
   inferDomain,
   isHabitDue,
@@ -82,7 +80,6 @@ import {
   persistSave,
   recordSlip,
   renameHome,
-  renamePet,
   resolveDays,
   selectClassSpecialization,
   selectStoryArc,
@@ -1110,6 +1107,7 @@ export default function App() {
                 </div>
               </div>
 
+
               {/* Onboarding Tasks */}
               {!save.onboardingRewardClaimed && (
                 <div className="rounded-2xl border border-white/[0.08] bg-[#18181b] p-4 sm:p-5">
@@ -1117,7 +1115,7 @@ export default function App() {
                     <div>
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8e8e93]">Onboarding Quests</p>
                       <h2 className="flex flex-wrap items-center gap-1.5 text-base font-semibold text-[#f5f5f7]">
-                        <span>Complete 5 tasks for a Wish Pet</span>
+                        <span>Complete the introductory quests</span>
                         <RewardValue kind="xp" value="+100" iconClassName="h-4 w-4" />
                       </h2>
                     </div>
@@ -1162,11 +1160,11 @@ export default function App() {
                   {onboardingAllDone && (
                     <button
                       type="button"
-                      onClick={() => setModal({ type: 'wish-pet' })}
+                      onClick={() => mutate(claimOnboardingReward)}
                       className="mt-4 min-h-[42px] w-full rounded-full bg-[#f5f5f7] px-5 py-2 text-sm font-semibold text-[#111113] hover:bg-white"
                     >
                       <span className="inline-flex items-center justify-center gap-1.5">
-                        <span>Claim Your Wish Pet</span>
+                        <span>Claim rewards</span>
                         <span className="opacity-85">
                           (
                           <RewardList
@@ -1223,13 +1221,8 @@ export default function App() {
                     domainXp: res.domainXp,
                     roomsCleared: res.roomsCleared,
                     bossDmg: res.bossDmg,
-                    bonusTreats: res.bonusTreats,
                     questCompleted: res.questCompleted,
                     leveledUp: res.leveledUp,
-                    petBonusGold: res.petBonusGold,
-                    petBonusDmg: res.petBonusDmg,
-                    petHealHp: res.petHealHp,
-                    petName: res.petName,
                   });
                   notify(
                     lang === 'de'
@@ -1289,50 +1282,10 @@ export default function App() {
                 playSfx('equip', save.soundEnabled);
                 notify('Gear equipped onto avatar');
               }}
-              onHatchEgg={() => {
-                const pet = mutate((d) => hatchEgg(d));
-                if (pet) {
-                  playSfx('hatch', save.soundEnabled);
-                  notify(
-                    (pet.level || 1) >= 2
-                      ? `Hatched ${pet.name} (${pet.rarity} · Lv. 2 Bond)!`
-                      : `Hatched ${pet.name} (${pet.rarity})!`
-                  );
-                }
-                return pet;
-              }}
-              onFeedPet={(petId) => {
-                const res = mutate((d) => feedPet(d, petId));
-                if (res?.ok) {
-                  playSfx(res.leveledUp || res.petLeveledUp ? 'level' : 'quest', save.soundEnabled);
-                  notify(
-                    res.petLeveledUp
-                      ? `${res.petName} leveled up! +6 XP`
-                      : `Fed ${res.petName}! +6 XP · +2 Gold`
-                  );
-                } else {
-                  notify('No pet treats left! Buy more above.');
-                }
-              }}
-              onBuyPetTreats={() => {
-                if (mutate((d) => buyPetTreats(d))) {
-                  playSfx('equip', save.soundEnabled);
-                  notify(lang === 'de' ? '+3 Leckerli gekauft!' : 'Bought +3 Treats!');
-                } else {
-                  notify(lang === 'de' ? 'Nicht genug Gold (15 Gold nötig)' : 'Not enough Gold (15 Gold needed)');
-                }
-              }}
-              onSetActivePet={(petId) => {
-                mutate((d) => {
-                  d.activePetId = petId;
-                });
-                notify(petId ? 'Companion summoned!' : 'Companion rested');
-              }}
-              onRenamePet={(petId, nickname) => {
-                if (mutate((d) => renamePet(d, petId, nickname))) {
-                  notify(lang === 'de' ? 'Gefährte umbenannt' : 'Companion renamed');
-                }
-              }}
+              onSetActivePet={(petId) => mutate((draft) => {
+                syncCompanions(draft);
+                if (petId === null || draft.pets.some((pet) => pet.id === petId)) draft.activePetId = petId;
+              })}
               onOpenResolveDay={() => setModal({ type: 'resolve-preview' })}
               onJoinWeeklyChallenge={(id) => {
                 if (mutate((d) => joinWeeklyChallenge(d, id))) {
@@ -1346,8 +1299,8 @@ export default function App() {
                   playSfx(res.leveledUp ? 'level' : 'quest', save.soundEnabled);
                   notify(
                     lang === 'de'
-                      ? `Wochen-Challenge & Siegel erhalten!${res.bonusTreats > 0 ? ` +${res.bonusTreats} Leckerli` : ''}`
-                      : `Weekly Challenge & Badge claimed!${res.bonusTreats > 0 ? ` +${res.bonusTreats} Treats` : ''}`
+                      ? `Wochen-Challenge & Siegel erhalten!`
+                      : `Weekly Challenge & Badge claimed!`
                   );
                 }
               }}
@@ -1363,8 +1316,8 @@ export default function App() {
                   playSfx(res.leveledUp ? 'level' : 'quest', save.soundEnabled);
                   notify(
                     lang === 'de'
-                      ? `Tages-Challenge belohnt!${res.bonusTreats > 0 ? ` +${res.bonusTreats} Leckerli` : ''}`
-                      : `Daily Challenge claimed!${res.bonusTreats > 0 ? ` +${res.bonusTreats} Treats` : ''}`
+                      ? `Tages-Challenge belohnt!`
+                      : `Daily Challenge claimed!`
                   );
                 }
               }}
@@ -1455,9 +1408,7 @@ export default function App() {
                 if (res?.ok) {
                   playSfx('level', save.soundEnabled);
                   notify(
-                    `Weekly Boss ${res.victory ? 'Defeated' : 'Evaluated'}! +${res.xp} XP · +${res.gold} Gold${
-                      res.egg ? ' · +1 Egg!' : ''
-                    }`
+                    `Weekly Boss ${res.victory ? 'Defeated' : 'Evaluated'}! +${res.xp} XP · +${res.gold} Gold`
                   );
                 } else {
                   notify('Weekly Boss evaluates on Sunday or upon defeat');
@@ -1746,14 +1697,6 @@ export default function App() {
           mutate((d) => switchHeroClass(d, cls));
           setModal(null);
           notify(`Class changed to ${cls}`);
-        }}
-        onClaimWishPet={(petIndex) => {
-          const res = mutate((d) => claimOnboardingWishPet(d, petIndex));
-          if (res?.ok && res.pet) {
-            playSfx('level', save.soundEnabled);
-            setModal(null);
-            notify(`Wish granted! ${res.pet.name} joined you (+100 XP · +75 Gold)`);
-          }
         }}
         onConfirmResolveDay={() => {
           const summary = mutate((d) => resolveDays(d, today(), true), { suppressRankModal: true });

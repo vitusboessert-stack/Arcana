@@ -158,6 +158,7 @@ export type PetSpriteId =
   | 'axolotl'
   | 'griffin'
   | 'wyrm'
+  | 'wolf' | 'raven' | 'deer' | 'bear' | 'snowman' | 'scarecrow'
   | 'phoenix';
 
 export type PetRarity = 'Common' | 'Uncommon' | 'Rare' | 'Epic' | 'Legendary';
@@ -238,36 +239,6 @@ export function getPetRarityStyle(rarity: string): PetRarityStyle {
   }
   return PET_RARITY_STYLES.Common;
 }
-
-export interface PetPerk {
-  title: string;
-  stats?: Partial<StatBlock>;
-  bonusXp?: number;
-  bonusGold?: number;
-  bonusBossDmg?: number;
-  bonusMp?: number;
-  cleanHealHp?: number;
-  rolloverBlock?: number;
-}
-
-export const PET_PERKS: Record<PetSpriteId, PetPerk> = {
-  slime: { title: 'Dewy Vitality', stats: { def: 1 }, cleanHealHp: 1 },
-  crab: { title: 'Shell Guard', stats: { def: 1 }, bonusBossDmg: 2 },
-  squirrel: { title: "Forager's Cheek", stats: { agi: 1 }, bonusGold: 1 },
-  frog: { title: 'Spring Leap', stats: { int: 1 }, bonusXp: 2 },
-  fox: { title: 'Lunar Grace', stats: { int: 2 }, bonusXp: 3 },
-  tortoise: { title: 'Ancient Carapace', stats: { def: 2 }, rolloverBlock: 1 },
-  moth: { title: 'Guiding Glow', stats: { int: 1, agi: 1 }, bonusGold: 2 },
-  cat: { title: 'Midnight Pounce', stats: { agi: 2 }, bonusBossDmg: 4 },
-  owl: { title: 'Arcane Insight', stats: { int: 3 }, bonusXp: 5, bonusMp: 1 },
-  bunny: { title: 'Winter Stride', stats: { agi: 3 }, bonusGold: 3 },
-  beetle: { title: 'Gearwork Bastion', stats: { str: 2, def: 2 }, bonusBossDmg: 5 },
-  pup: { title: 'Blazing Fang', stats: { str: 4 }, bonusBossDmg: 8 },
-  axolotl: { title: 'Tidal Mending', stats: { int: 3, def: 2 }, cleanHealHp: 3 },
-  griffin: { title: 'Gale Surge', stats: { str: 3, agi: 3 }, bonusGold: 4, bonusXp: 5 },
-  wyrm: { title: 'Starforged Might', stats: { str: 4, int: 4 }, bonusBossDmg: 12, bonusXp: 8 },
-  phoenix: { title: 'Sunfire Rebirth', stats: { def: 3, agi: 4, int: 3 }, bonusGold: 5, bonusXp: 6, cleanHealHp: 4 },
-};
 
 export interface OwnedPet {
   id: string;
@@ -591,6 +562,7 @@ export interface HeroSave {
   petsFedCount: number;
   pets: OwnedPet[];
   activePetId: string | null;
+  companionQuestChecks?: Partial<Record<LifeDomain, number>>;
   owned: string[];
   gearPurchasedCount: number;
   equipped: Partial<Record<EquipSlot, string>>;
@@ -1656,15 +1628,6 @@ export const QUEST_SHOP = [
     pinned: false,
   },
   {
-    id: 'pet-treats',
-    name: '3x Pet Treats',
-    cost: 15,
-    desc: 'Feed your summoned pets to level them up',
-    category: 'Companion',
-    featured: true,
-    pinned: false,
-  },
-  {
     id: 'bounty-writ',
     name: "Merlin's Bounty Writ",
     cost: 10,
@@ -1693,29 +1656,7 @@ export const QUEST_SHOP = [
   },
 ] as const;
 
-export const PETS: { name: string; rarity: PetRarity; weight: number; color: string; sprite: PetSpriteId }[] = [
-  // Common (48%)
-  { name: 'Sprout Slime', rarity: 'Common', weight: 14, color: '#6fd8a8', sprite: 'slime' },
-  { name: 'Pebble Crab', rarity: 'Common', weight: 12, color: '#e07a5f', sprite: 'crab' },
-  { name: 'Acorn Squirrel', rarity: 'Common', weight: 11, color: '#cc8852', sprite: 'squirrel' },
-  { name: 'Dewdrop Frog', rarity: 'Common', weight: 11, color: '#78cc66', sprite: 'frog' },
-  // Uncommon (28%)
-  { name: 'Moon Fox', rarity: 'Uncommon', weight: 8, color: '#cfa8fa', sprite: 'fox' },
-  { name: 'Moss Tortoise', rarity: 'Uncommon', weight: 7, color: '#6eb583', sprite: 'tortoise' },
-  { name: 'Lantern Moth', rarity: 'Uncommon', weight: 7, color: '#f2cc6b', sprite: 'moth' },
-  { name: 'Shadow Cat', rarity: 'Uncommon', weight: 6, color: '#8683a8', sprite: 'cat' },
-  // Rare (14%)
-  { name: 'Rune Owl', rarity: 'Rare', weight: 5, color: '#75cde6', sprite: 'owl' },
-  { name: 'Frost Bunny', rarity: 'Rare', weight: 5, color: '#b8e8ff', sprite: 'bunny' },
-  { name: 'Clockwork Beetle', rarity: 'Rare', weight: 4, color: '#d9a452', sprite: 'beetle' },
-  // Epic (8%)
-  { name: 'Ember Pup', rarity: 'Epic', weight: 3, color: '#ff9d5c', sprite: 'pup' },
-  { name: 'Abyssal Axolotl', rarity: 'Epic', weight: 3, color: '#f58eb8', sprite: 'axolotl' },
-  { name: 'Storm Griffin', rarity: 'Epic', weight: 2, color: '#8fb2f5', sprite: 'griffin' },
-  // Legendary (2%)
-  { name: 'Astral Wyrmling', rarity: 'Legendary', weight: 1, color: '#f5d57a', sprite: 'wyrm' },
-  { name: 'Solar Phoenix', rarity: 'Legendary', weight: 1, color: '#ff7447', sprite: 'phoenix' },
-];
+
 
 export const BOSSES: {
   name: string;

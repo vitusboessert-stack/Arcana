@@ -556,7 +556,48 @@ export function buildPetSprite(pet: Pick<OwnedPet, 'sprite' | 'color'> & { level
   const lid = shadeHex(base, 0.84);
   const level = pet.level || 1;
 
-  if (pet.sprite === 'slime') {
+  if (pet.sprite === 'wolf') {
+    g.ellipse(10, 14, 7, 5, dark); g.ellipse(12, 12, 6, 4, base);
+    g.box(3, 10, 3, 5, deep); g.box(2, 8, 2, 4, dark);
+    g.box(6, 16, 3, 5, dark); g.box(13, 16, 4, 5, deep);
+    g.ellipse(16, 11, 5, 5, base); g.box(13, 4, 2, 5, deep); g.box(18, 5, 2, 4, dark);
+    g.box(15, 11, 6, 4, light); g.box(20, 12, 3, 2, '#302940');
+    g.set(18, 10, '#ecc988'); g.set(19, 10, '#352b3d');
+  } else if (pet.sprite === 'snowman') {
+    g.ellipse(12, 16, 7, 6, '#819dab');
+    g.ellipse(11, 15, 6, 5, '#d9edf3');
+    g.ellipse(12, 8, 5, 5, '#f4fcff');
+    g.box(7, 5, 11, 2, '#302940'); g.box(9, 1, 7, 5, '#443853');
+    g.box(9, 4, 7, 1, '#a95875'); g.box(7, 12, 11, 2, '#a14667');
+    g.box(15, 13, 3, 5, '#ae547c'); g.box(12, 9, 5, 1, '#dd8f46');
+    g.set(10, 8, '#302940'); g.set(14, 8, '#302940'); g.set(11, 16, '#526977'); g.set(11, 19, '#526977');
+    g.box(2, 11, 2, 1, '#7b543f'); g.box(4, 12, 3, 2, '#7b543f'); g.box(18, 12, 3, 2, '#7b543f');
+  } else if (pet.sprite === 'scarecrow') {
+    g.box(11, 12, 2, 10, '#70442f'); g.box(3, 13, 18, 2, '#977147');
+    g.box(6, 13, 12, 5, '#665279'); g.box(9, 17, 7, 3, '#4d395e');
+    g.ellipse(12, 9, 7, 5, '#ad542d'); g.ellipse(11, 9, 5, 4, '#e78f42');
+    g.box(11, 3, 3, 3, '#727448'); g.box(7, 4, 11, 2, '#51415d'); g.box(9, 1, 6, 4, '#674d6e');
+    g.box(8, 8, 2, 2, '#513047'); g.box(14, 8, 2, 2, '#513047'); g.box(10, 11, 5, 1, '#613649');
+    g.box(4, 14, 3, 3, '#ddb372'); g.box(17, 14, 3, 3, '#ddb372');
+  } else if (pet.sprite === 'raven') {
+    g.ellipse(11, 14, 7, 5, '#342d49'); g.ellipse(9, 13, 5, 3, base);
+    g.ellipse(15, 9, 4, 4, '#4b4165'); g.box(18, 9, 4, 2, '#8e7897'); g.set(16, 8, '#efe0b3');
+    g.box(2, 14, 5, 2, '#31283e'); g.box(3, 16, 4, 2, '#443751');
+    g.box(10, 18, 2, 3, '#8a6e78'); g.box(14, 18, 2, 3, '#8a6e78');
+  } else if (pet.sprite === 'deer') {
+    g.ellipse(10, 15, 7, 4, base); g.ellipse(16, 10, 4, 5, light);
+    g.box(15, 5, 4, 3, base); g.box(17, 3, 1, 4, '#794a43'); g.box(14, 2, 1, 5, '#794a43');
+    g.set(13, 3, '#ae8866'); g.set(18, 4, '#ae8866'); g.set(17, 9, '#211926');
+    g.box(18, 11, 3, 2, '#e2b090'); g.set(20, 11, '#513339');
+    for (const x of [5, 9, 14, 16]) g.box(x, 17, 1, 5, dark);
+    g.set(7, 13, '#efc3a0'); g.set(10, 13, '#efc3a0'); g.set(12, 15, '#efc3a0');
+  } else if (pet.sprite === 'bear') {
+    g.ellipse(12, 16, 8, 6, dark); g.ellipse(12, 12, 7, 6, base);
+    g.ellipse(6, 7, 3, 3, dark); g.ellipse(18, 7, 3, 3, dark);
+    g.ellipse(12, 11, 6, 5, base); g.ellipse(12, 14, 4, 3, light);
+    g.box(8, 11, 2, 2, '#281e2b'); g.box(14, 11, 2, 2, '#281e2b'); g.box(11, 13, 3, 2, '#372836');
+    g.box(5, 19, 5, 2, '#513442'); g.box(14, 19, 5, 2, '#513442');
+  } else if (pet.sprite === 'slime') {
     // Sprout Slime: glossy dome, rosy cheeks, curling 2-leaf sprout & dewdrop
     g.box(11, 5, 2, 4, '#548c46');
     g.box(8, 4, 3, 2, '#78cf61');

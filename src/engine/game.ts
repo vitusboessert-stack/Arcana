@@ -1,3 +1,4 @@
+import { companionQuestCount, syncCompanions } from './companions';
 import { emptyEstate, estateFitnessChecks, hydrateEstate } from './estate';
 import { hydrateTaskExtras, settleTaskStake } from './taskExtras';
 import { hydrateWorldAtlas } from '../world/save';
@@ -21,8 +22,6 @@ import {
   ITEMS,
   LIFE_DOMAINS,
   OLD_STORE_KEY,
-  PET_PERKS,
-  PETS,
   PRIORITY_CONFIG,
   QUEST_SHOP,
   RANKS,
@@ -57,7 +56,6 @@ import {
   type HomeState,
   type LifeDomain,
   type OwnedPet,
-  type PetSpriteId,
   type SkillTreeState,
   type StatBlock,
   type StoryArcDef,
@@ -686,7 +684,7 @@ export function defaultSave(
     bossWins: 0,
     bossHp: STORY_ARCS[0].stages[0].hp,
     combatLog: [],
-    eggs: 1,
+    eggs: 0,
     petFood: 3,
     petsFedCount: 0,
     pets: [],
@@ -836,12 +834,7 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
     equipped: raw.equipped || base.equipped,
     costume: raw.costume || {},
     pets: Array.isArray(raw.pets) ? raw.pets : [],
-    activePetId:
-      typeof raw.activePetId === 'string'
-        ? raw.activePetId
-        : Array.isArray(raw.pets) && raw.pets.length > 0
-          ? raw.pets[0].id
-          : null,
+    activePetId: typeof raw.activePetId === 'string' ? raw.activePetId : null,
     history: Array.isArray(raw.history) ? raw.history : [],
     combatLog: Array.isArray(raw.combatLog) ? raw.combatLog : [],
     guild: {
@@ -1004,6 +997,8 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
   syncWeeklyChallenges(merged);
   ensureWeeklyBoss(merged);
   ensureRaidBossWeek(merged);
+  merged.companionQuestChecks = Object.fromEntries(LIFE_DOMAINS.map((domain) => [domain, companionQuestCount(merged, domain)]));
+  syncCompanions(merged);
   return merged;
 }
 
@@ -1024,7 +1019,7 @@ export function migrateV1(o: Record<string, unknown>): HeroSave {
   s.mp = o.mp !== undefined ? Number(o.mp) : 20;
   s.bossWins = Number(o.bossWins) || 0;
   s.bossHp = Number(o.bossHp) || getBossMaxHp(s.bossWins);
-  s.eggs = Math.max(1, Number(o.petEggs) || 0);
+
   s.rewardMinutes = Number(o.earnedUnlockMinutes) || 0;
   s.lastDay = typeof o.lastProcessedDate === 'string' ? o.lastProcessedDate : today();
   s.damageQueued = Number(o.dailyDamage) || 0;
@@ -1044,6 +1039,7 @@ export function loadSave(): HeroSave | null {
 }
 
 export function persistSave(s: HeroSave): void {
+  syncCompanions(s);
   localStorage.setItem(STORE_KEY, JSON.stringify(s));
 }
 
@@ -1070,90 +1066,13 @@ function ensureDailyRecord(s: HeroSave, date = today()): DailyStatsRecord {
 }
 
 // ============================================================
-// PET PERKS
+// ACTIVE COMPANION
 // ============================================================
-export interface ResolvedPetPerk {
-  title: string;
-  stats: StatBlock;
-  bonusXp: number;
-  bonusGold: number;
-  bonusBossDmg: number;
-  bonusMp: number;
-  cleanHealHp: number;
-  rolloverBlock: number;
-}
-
 export function getActivePet(s: HeroSave): OwnedPet | null {
   return s.pets.find((p) => p.id === s.activePetId) || null;
 }
 
-export function getPetPerkEffects(
-  pet: { sprite: PetSpriteId; level?: number } | null | undefined
-): ResolvedPetPerk {
-  if (!pet) {
-    return {
-      title: '',
-      stats: { str: 0, def: 0, int: 0, agi: 0 },
-      bonusXp: 0,
-      bonusGold: 0,
-      bonusBossDmg: 0,
-      bonusMp: 0,
-      cleanHealHp: 0,
-      rolloverBlock: 0,
-    };
-  }
-  const base = PET_PERKS[pet.sprite];
-  const level = Math.max(1, pet.level || 1);
-  const extra = level - 1;
-  const stats: StatBlock = {
-    str: base.stats?.str || 0,
-    def: base.stats?.def || 0,
-    int: base.stats?.int || 0,
-    agi: base.stats?.agi || 0,
-  };
-  const statBonusFromLevel = Math.floor(extra / 2);
-  if (statBonusFromLevel > 0) {
-    const primaryKey = (['str', 'def', 'int', 'agi'] as const).reduce(
-      (best, k) => (stats[k] > stats[best] ? k : best),
-      'str' as keyof StatBlock
-    );
-    stats[primaryKey] += statBonusFromLevel;
-  }
 
-  return {
-    title: base.title,
-    stats,
-    bonusXp: base.bonusXp ? base.bonusXp + extra : 0,
-    bonusGold: base.bonusGold ? base.bonusGold + extra : 0,
-    bonusBossDmg: base.bonusBossDmg ? base.bonusBossDmg + extra * 2 : 0,
-    bonusMp: base.bonusMp ? base.bonusMp + Math.floor(extra / 3) : 0,
-    cleanHealHp: base.cleanHealHp ? base.cleanHealHp + Math.floor(extra / 2) : 0,
-    rolloverBlock: base.rolloverBlock ? base.rolloverBlock + Math.floor(extra / 2) : 0,
-  };
-}
-
-export function formatPetPerkTags(perk: ResolvedPetPerk): string[] {
-  const tags: string[] = [];
-  if (perk.stats.str) tags.push(`+${perk.stats.str} STR`);
-  if (perk.stats.def) tags.push(`+${perk.stats.def} DEF`);
-  if (perk.stats.int) tags.push(`+${perk.stats.int} INT`);
-  if (perk.stats.agi) tags.push(`+${perk.stats.agi} AGI`);
-  if (perk.bonusXp) tags.push(`+${perk.bonusXp} XP/task`);
-  if (perk.bonusGold) tags.push(`+${perk.bonusGold} Gold/task`);
-  if (perk.bonusBossDmg) tags.push(`+${perk.bonusBossDmg} Boss DMG`);
-  if (perk.bonusMp) tags.push(`+${perk.bonusMp} MP/habit`);
-  if (perk.cleanHealHp) tags.push(`+${perk.cleanHealHp} HP clean day`);
-  if (perk.rolloverBlock) tags.push(`Block ${perk.rolloverBlock} DMG`);
-  return tags;
-}
-
-export function getPetStatBonus(s: HeroSave): StatBlock {
-  return getPetPerkEffects(getActivePet(s)).stats;
-}
-
-// ============================================================
-// PERSONAL SKILL TREE BONUSES
-// ============================================================
 export const DOMAIN_XP_PER_LEVEL = 40;
 
 export function getSkillTreeBonuses(s: HeroSave) {
@@ -1355,16 +1274,15 @@ export function calcStats(s: HeroSave): StatBlock {
     }
   });
 
-  const petStats = getPetStatBonus(s);
   const skillStats = getSkillTreeBonuses(s).stats;
   const homeStats = getHomeBonuses(s).stats;
   const rankStats = getRankBonuses(s).stats;
   const specStats = getClassSpecBonuses(s).stats;
 
-  v.str += petStats.str + skillStats.str + homeStats.str + rankStats.str + specStats.str;
-  v.def += petStats.def + skillStats.def + homeStats.def + rankStats.def + specStats.def;
-  v.int += petStats.int + skillStats.int + homeStats.int + rankStats.int + specStats.int;
-  v.agi += petStats.agi + skillStats.agi + homeStats.agi + rankStats.agi + specStats.agi;
+  v.str += skillStats.str + homeStats.str + rankStats.str + specStats.str;
+  v.def += skillStats.def + homeStats.def + rankStats.def + specStats.def;
+  v.int += skillStats.int + homeStats.int + rankStats.int + specStats.int;
+  v.agi += skillStats.agi + homeStats.agi + rankStats.agi + specStats.agi;
 
   return v;
 }
@@ -1483,7 +1401,6 @@ export function isHabitDue(h: HabitItem, d = today()): boolean {
 
 export function getHabitRewardPreview(s: HeroSave, priority: TaskPriority = 'B', domain?: LifeDomain): { xp: number; gold: number } {
   const st = calcStats(s);
-  const petPerk = getPetPerkEffects(getActivePet(s));
   const skillB = getSkillTreeBonuses(s);
   const homeB = getHomeBonuses(s);
   const rankB = getRankBonuses(s);
@@ -1494,14 +1411,12 @@ export function getHabitRewardPreview(s: HeroSave, priority: TaskPriority = 'B',
     12 +
     homeB.bonusXpPerQuest +
     (domain === 'Knowledge' ? homeB.learningXp : 0) +
-    petPerk.bonusXp +
     skillB.bonusQuestXp +
     (priority === 'A' || priority === 'B' ? skillB.priorityABXp : 0);
   const baseGold =
     5 +
     Math.floor(st.agi / 5) +
     homeB.bonusGoldPerQuest +
-    petPerk.bonusGold +
     skillB.bonusGoldPerQuest +
     rankB.goldBonus +
     specB.bonusGoldPerQuest;
@@ -1514,7 +1429,6 @@ export function getHabitRewardPreview(s: HeroSave, priority: TaskPriority = 'B',
 
 export function getTodoRewardPreview(s: HeroSave, priority: TaskPriority = 'B', domain?: LifeDomain): { xp: number; gold: number } {
   const st = calcStats(s);
-  const petPerk = getPetPerkEffects(getActivePet(s));
   const skillB = getSkillTreeBonuses(s);
   const homeB = getHomeBonuses(s);
   const rankB = getRankBonuses(s);
@@ -1525,14 +1439,12 @@ export function getTodoRewardPreview(s: HeroSave, priority: TaskPriority = 'B', 
     18 +
     homeB.bonusXpPerQuest +
     (domain === 'Knowledge' ? homeB.learningXp : 0) +
-    petPerk.bonusXp +
     skillB.bonusQuestXp +
     (priority === 'A' || priority === 'B' ? skillB.priorityABXp : 0);
   const baseGold =
     8 +
     Math.floor(st.agi / 5) +
     homeB.bonusGoldPerQuest +
-    petPerk.bonusGold +
     skillB.bonusGoldPerQuest +
     rankB.goldBonus +
     specB.bonusGoldPerQuest;
@@ -1726,25 +1638,23 @@ function strikeWeeklyBoss(s: HeroSave, dmg: number, isSpecial: boolean, sourceTi
 export function evaluateWeeklyBoss(
   s: HeroSave,
   silentAuto = false
-): { ok: boolean; xp: number; gold: number; egg: boolean; victory: boolean } {
+): { ok: boolean; xp: number; gold: number; victory: boolean } {
   const wb = s.weeklyBoss;
   if (!wb || wb.evaluated) {
-    return { ok: false, xp: 0, gold: 0, egg: false, victory: false };
+    return { ok: false, xp: 0, gold: 0, victory: false };
   }
   const victory = wb.hp === 0;
   const pct = wb.maxHp > 0 ? wb.damageDealt / wb.maxHp : 0;
   if (!victory && !isSunday() && !silentAuto && pct < 1) {
-    return { ok: false, xp: 0, gold: 0, egg: false, victory: false };
+    return { ok: false, xp: 0, gold: 0, victory: false };
   }
 
   const skillB = getSkillTreeBonuses(s);
   const baseXp = victory ? 110 : Math.max(20, Math.round(pct * 75));
   const baseGold = victory ? 90 : Math.max(15, Math.round(pct * 60));
   const goldGain = Math.round(baseGold * skillB.boardAndBossGoldMult);
-  const grantEgg = victory || pct >= 0.5;
 
   wb.evaluated = true;
-  if (grantEgg) s.eggs += 1;
   if (victory) {
     s.bossWins += 1;
     unlockTrophy(s, 'first-weekly-boss');
@@ -1753,9 +1663,9 @@ export function evaluateWeeklyBoss(
     s,
     baseXp,
     goldGain,
-    `Weekly Boss ${victory ? 'Defeated' : 'Evaluated'} · +${baseXp} XP +${goldGain} Gold${grantEgg ? ' +1 Egg' : ''}`
+    `Weekly Boss ${victory ? 'Defeated' : 'Evaluated'} · +${baseXp} XP +${goldGain} Gold`
   );
-  return { ok: true, xp: baseXp, gold: goldGain, egg: grantEgg, victory };
+  return { ok: true, xp: baseXp, gold: goldGain, victory };
 }
 
 export function getWeeklyBossAffinity(s: HeroSave): LifeDomain {
@@ -1815,7 +1725,6 @@ export function completeHabit(
     };
   }
   const st = calcStats(s);
-  const petPerk = getPetPerkEffects(getActivePet(s));
   const skillB = getSkillTreeBonuses(s);
   const homeB = getHomeBonuses(s);
   const rankB = getRankBonuses(s);
@@ -1830,7 +1739,6 @@ export function completeHabit(
   const isSpecial = priority === 'A';
   const rawDmg =
     Math.max(2, 6 + Math.floor(st.str / 2)) +
-    petPerk.bonusBossDmg +
     skillB.bonusBossDmg +
     homeB.bonusBossDmg;
   let dmgGain = Math.round(
@@ -1841,6 +1749,7 @@ export function completeHabit(
     const count = estateFitnessChecks(s);
     (s.home.estate ??= emptyEstate()).fitnessHabitChecks = count + 1;
   }
+  (s.companionQuestChecks ??= {})[domain] = companionQuestCount(s, domain) + 1;
   h.doneDates.push(d);
   if (h.stake?.day === d && h.kind === 'good') settleTaskStake(s, h, true);
   if (mode === 'minimal') (h.minimalDates ??= []).push(d);
@@ -1876,7 +1785,7 @@ export function completeHabit(
   dmgGain = mechRes.dmg;
 
   s.damageQueued += dmgGain;
-  s.mp = Math.min(maxMp(s.level), s.mp + 1 + Math.floor(st.int / 8) + petPerk.bonusMp + skillB.bonusMpOnHabit);
+  s.mp = Math.min(maxMp(s.level), s.mp + 1 + Math.floor(st.int / 8) + skillB.bonusMpOnHabit);
   s.habitChecks++;
   ensureDailyRecord(s, d).completedTasks += 1;
 
@@ -2226,7 +2135,6 @@ export function completeTodo(
     };
   }
   const st = calcStats(s);
-  const petPerk = getPetPerkEffects(getActivePet(s));
   const skillB = getSkillTreeBonuses(s);
   const homeB = getHomeBonuses(s);
   const rankB = getRankBonuses(s);
@@ -2241,7 +2149,6 @@ export function completeTodo(
   const isSpecial = priority === 'A';
   const rawDmg =
     Math.max(4, 10 + Math.floor(st.str / 2)) +
-    petPerk.bonusBossDmg +
     skillB.bonusBossDmg +
     homeB.bonusBossDmg;
   const scaledDmg = Math.round(
@@ -2254,6 +2161,7 @@ export function completeTodo(
   });
   const dmgGain = mechRes.dmg;
 
+  (s.companionQuestChecks ??= {})[domain] = companionQuestCount(s, domain) + 1;
   t.done = true;
   settleTaskStake(s, t, true);
   const date = today();
@@ -2274,9 +2182,6 @@ export function completeTodo(
   }
   s.todoChecks++;
   s.damageQueued += dmgGain;
-  if (petPerk.bonusMp > 0) {
-    s.mp = Math.min(maxMp(s.level), s.mp + petPerk.bonusMp);
-  }
   ensureDailyRecord(s).completedTasks += 1;
 
   strikeWeeklyBoss(s, dmgGain, isSpecial || mechRes.impact === 'weakness', t.title);
@@ -2420,7 +2325,6 @@ export function exploreRegion(
     if (!s.world.lastEncounterByRegion) s.world.lastEncounterByRegion = {};
     s.world.lastEncounterByRegion[regionId] = today();
     s.world.regionMastery[regionId] = (s.world.regionMastery[regionId] || 0) + 1;
-    if (region.rewardEgg) s.eggs += 1;
     const leveledUp = earnRewards(
       s,
       region.rewardXp,
@@ -2430,7 +2334,7 @@ export function exploreRegion(
     addChallengeProgress(s, 'explore', 1);
     return {
       ok: true,
-      msg: `Explored ${region.name}: +${region.rewardXp} XP · +${region.rewardGold} Gold${region.rewardEgg ? ' · +1 Egg!' : ''}`,
+      msg: `Explored ${region.name}: +${region.rewardXp} XP · +${region.rewardGold} Gold${region.rewardEgg ? '!' : ''}`,
       leveledUp,
       encounter: {
         regionId,
@@ -2439,7 +2343,7 @@ export function exploreRegion(
         titleDe: `Entdeckertruhe: ${region.name}`,
         descEn: `You conquered the entrance of ${region.name} and uncovered its ancient vault.`,
         descDe: `Du hast den Eingang von ${region.name} gemeistert und die uralte Truhe geborgen.`,
-        rewardSummary: `+${region.rewardXp} XP · +${region.rewardGold} Gold${region.rewardEgg ? ' · +1 Egg' : ''}`,
+        rewardSummary: `+${region.rewardXp} XP · +${region.rewardGold} Gold${region.rewardEgg ? '' : ''}`,
       },
     };
   }
@@ -2470,8 +2374,6 @@ export function exploreRegion(
       const bossDmg = 14 + region.reqLevel * 2;
       const xpReward = (18 + region.reqLevel * 3) * 2;
       const goldReward = (14 + region.reqLevel * 3) * 2;
-      const eggDrop = Math.random() < 0.35;
-      if (eggDrop) s.eggs += 1;
       s.damageQueued += bossDmg;
       strikeWeeklyBoss(s, bossDmg, true, `Guardian Trial: ${region.name}`);
       s.world.regionMastery[regionId] += 1;
@@ -2494,7 +2396,7 @@ export function exploreRegion(
           titleDe: `Sieg über ${region.guardianNameDe}!`,
           descEn: `Your hero power (${heroPower} vs ${trialCheck}) shattered the regional champion for 2x loot and bonus Boss damage.`,
           descDe: `Deine Kampfkraft (${heroPower} vs ${trialCheck}) bezwang den Wächter — 2x Beute & Bonus-Bossschaden!`,
-          rewardSummary: `+${xpReward} XP · +${goldReward} Gold · +${bossDmg} Boss DMG${eggDrop ? ' · +1 Egg!' : ''}${graze > 0 ? ` · −${graze} HP` : ''}`,
+          rewardSummary: `+${xpReward} XP · +${goldReward} Gold · +${bossDmg} Boss DMG${graze > 0 ? ` · −${graze} HP` : ''}`,
           hpLost: graze,
         },
       };
@@ -2600,18 +2502,15 @@ export function exploreRegion(
       rewardSummary: `+${22 + dangerScale * 2} XP · +${12 + dangerScale * 2} ${dom} XP · +6 MP`,
     };
   } else if (roll < 0.86) {
-    s.petFood += 2;
-    const bonusEgg = region.reqLevel >= 4 && Math.random() < 0.25;
-    if (bonusEgg) s.eggs += 1;
-    leveledUp = earnRewards(s, 12, 10, `Critter Nest in ${region.name}: +2 Pet Treats`);
+    leveledUp = earnRewards(s, 12, 10, `Critter Nest in ${region.name}: +12 XP · +10 Gold`);
     encounter = {
       regionId,
       kind: 'critter',
       titleEn: 'Hidden Companion Burrow',
       titleDe: 'Verstecktes Gefährten-Nest',
-      descEn: 'You found rare treats tucked beneath mossy roots.',
-      descDe: 'Zwischen bemoosten Wurzeln hast du seltene Gefährten-Leckerlis gefunden.',
-      rewardSummary: `+2 Pet Treats · +12 XP · +10 Gold${bonusEgg ? ' · +1 Egg!' : ''}`,
+      descEn: 'You found an old coin pouch tucked beneath mossy roots.',
+      descDe: 'Zwischen bemoosten Wurzeln hast du einen alten Münzbeutel gefunden.',
+      rewardSummary: `+12 XP · +10 Gold`,
     };
   } else {
     const bonusGold = 18 + region.reqLevel * 3 + (masteryCount >= 3 ? 8 : 0);
@@ -2639,25 +2538,6 @@ export function exploreRegion(
 // ============================================================
 // FOCUS MODE / MINI-DUNGEON RUN (ZERO REWARD ON START OR CANCEL)
 // ============================================================
-export function computeFocusPetLoot(
-  hasPet: boolean,
-  roomsCleared: number
-): { triggers: number; bonusGold: number; bonusDmg: number; healHp: number } {
-  if (!hasPet || roomsCleared < 2) {
-    return { triggers: 0, bonusGold: 0, bonusDmg: 0, healHp: 0 };
-  }
-  const triggers = Math.floor(roomsCleared / 2);
-  let bonusGold = 0;
-  let bonusDmg = 0;
-  let healHp = 0;
-  for (let i = 0; i < triggers; i++) {
-    if (i % 3 === 0) bonusGold += 3;
-    else if (i % 3 === 1) bonusDmg += 4;
-    else healHp += 2;
-  }
-  return { triggers, bonusGold, bonusDmg, healHp };
-}
-
 export function startFocusSession(
   s: HeroSave,
   durationMin: number,
@@ -2696,11 +2576,6 @@ export function completeFocusSession(s: HeroSave): {
   roomsCleared: number;
   bossDmg: number;
   mechanicImpact: 'weakness' | 'resisted' | 'normal';
-  bonusTreats: number;
-  petBonusGold: number;
-  petBonusDmg: number;
-  petHealHp: number;
-  petName: string;
 } {
   const active = s.focus.active;
   if (!active) {
@@ -2714,11 +2589,6 @@ export function completeFocusSession(s: HeroSave): {
       roomsCleared: 0,
       bossDmg: 0,
       mechanicImpact: 'normal',
-      bonusTreats: 0,
-      petBonusGold: 0,
-      petBonusDmg: 0,
-      petHealHp: 0,
-      petName: '',
     };
   }
   const elapsedMs = Date.now() - active.startedAt;
@@ -2734,11 +2604,6 @@ export function completeFocusSession(s: HeroSave): {
       roomsCleared: 0,
       bossDmg: 0,
       mechanicImpact: 'normal',
-      bonusTreats: 0,
-      petBonusGold: 0,
-      petBonusDmg: 0,
-      petHealHp: 0,
-      petName: '',
     };
   }
 
@@ -2746,12 +2611,10 @@ export function completeFocusSession(s: HeroSave): {
   const homeB = getHomeBonuses(s);
   const rankB = getRankBonuses(s);
   const specB = getClassSpecBonuses(s);
-  const activePet = getActivePet(s);
   const isPomodoro = Boolean(active.pomodoroMode);
   const roomsCleared = isPomodoro
     ? Math.max(1, Math.round((active.durationMin / 30) * 5))
     : Math.max(1, Math.floor(active.durationMin / 5));
-  const petLoot = computeFocusPetLoot(Boolean(activePet), roomsCleared);
 
   const baseXp =
     active.durationMin >= 120
@@ -2783,13 +2646,10 @@ export function completeFocusSession(s: HeroSave): {
         : active.durationMin >= 25
           ? 4
           : 1);
-  const bonusTreats =
-    active.durationMin >= 120 ? 3 : active.durationMin >= 50 ? 2 : active.durationMin >= 25 ? 1 : 0;
 
   const domainXp = Math.max(8, Math.round(active.durationMin * 0.65));
   const rawFocusDmg =
-    Math.round(Math.max(5, Math.round(active.durationMin * 0.36)) * specB.focusDmgMult * specB.bossDmgMult) +
-    petLoot.bonusDmg;
+    Math.round(Math.max(5, Math.round(active.durationMin * 0.36)) * specB.focusDmgMult * specB.bossDmgMult);
   const focusMech = applyBossMechanicMultiplier(s, rawFocusDmg, {
     source: 'focus',
     domain: active.domain,
@@ -2799,7 +2659,7 @@ export function completeFocusSession(s: HeroSave): {
   const xpGain =
     Math.round(baseXp * skillB.focusXpMult * homeB.focusXpMult * rankB.focusXpMult * specB.focusXpMult) +
     chestXp;
-  const totalGold = Math.round((baseGold + chestGold) * specB.focusGoldMult) + petLoot.bonusGold;
+  const totalGold = Math.round((baseGold + chestGold) * specB.focusGoldMult);
   const d = today();
 
   s.focus.active = null;
@@ -2817,12 +2677,6 @@ export function completeFocusSession(s: HeroSave): {
   });
   s.focus.history = s.focus.history.slice(0, 60);
 
-  if (bonusTreats > 0) {
-    s.petFood += bonusTreats;
-  }
-  if (petLoot.healHp > 0) {
-    s.hp = Math.min(maxHp(s.level), s.hp + petLoot.healHp);
-  }
 
   ensureDailyRecord(s, d).focusMinutes += active.durationMin;
   s.damageQueued += bossDmg;
@@ -2866,11 +2720,6 @@ export function completeFocusSession(s: HeroSave): {
     roomsCleared,
     bossDmg,
     mechanicImpact: focusMech.impact,
-    bonusTreats,
-    petBonusGold: petLoot.bonusGold,
-    petBonusDmg: petLoot.bonusDmg,
-    petHealHp: petLoot.healHp,
-    petName: activePet ? activePet.nickname || activePet.name : '',
   };
 }
 
@@ -3310,26 +3159,22 @@ export function joinDailyChallenge(s: HeroSave, id: string): boolean {
 export function claimDailyChallenge(
   s: HeroSave,
   id: string
-): { ok: boolean; leveledUp: boolean; bonusTreats: number } {
+): { ok: boolean; leveledUp: boolean } {
   const dc = syncDailyChallenges(s);
   const entry = dc.entries.find((e) => e.id === id);
   const def = DAILY_CHALLENGE_POOL.find((d) => d.id === id);
   if (!entry || !def || !entry.done || entry.claimed) {
-    return { ok: false, leveledUp: false, bonusTreats: 0 };
+    return { ok: false, leveledUp: false };
   }
   entry.claimed = true;
   s.dailyChallengesCompletedCount = (s.dailyChallengesCompletedCount || 0) + 1;
-  const bonusTreats = def.bonusTreats || 0;
-  if (bonusTreats > 0) {
-    s.petFood += bonusTreats;
-  }
   const leveledUp = earnRewards(
     s,
     def.completionXP,
     def.completionGold,
-    `Daily Challenge Complete: ${def.name} · +${def.completionXP} XP +${def.completionGold}G${bonusTreats > 0 ? ` +${bonusTreats} Treats` : ''}`
+    `Daily Challenge Complete: ${def.name} · +${def.completionXP} XP +${def.completionGold}G`
   );
-  return { ok: true, leveledUp, bonusTreats };
+  return { ok: true, leveledUp };
 }
 
 export function joinWeeklyChallenge(s: HeroSave, id: string): boolean {
@@ -3345,119 +3190,25 @@ export function joinWeeklyChallenge(s: HeroSave, id: string): boolean {
 export function claimWeeklyChallenge(
   s: HeroSave,
   id: string
-): { ok: boolean; leveledUp: boolean; bonusTreats: number } {
+): { ok: boolean; leveledUp: boolean } {
   const wc = syncWeeklyChallenges(s);
   const entry = wc.entries.find((e) => e.id === id);
   const def = WEEKLY_CHALLENGE_POOL.find((d) => d.id === id);
   if (!entry || !def || !entry.done || entry.claimed) {
-    return { ok: false, leveledUp: false, bonusTreats: 0 };
+    return { ok: false, leveledUp: false };
   }
   entry.claimed = true;
   s.weeklyChallengesCompletedCount = (s.weeklyChallengesCompletedCount || 0) + 1;
-  const bonusTreats = def.bonusTreats || 0;
-  if (bonusTreats > 0) {
-    s.petFood += bonusTreats;
-  }
   const leveledUp = earnRewards(
     s,
     def.completionXP,
     def.completionGold,
     `Weekly Challenge Complete: ${def.name} · +${def.completionXP} XP +${def.completionGold}G`
   );
-  return { ok: true, leveledUp, bonusTreats };
+  return { ok: true, leveledUp };
 }
 
-export function getPetStageLabel(level: number, lang?: AppLanguage): string {
-  if (level >= 10) return lang === 'de' ? 'Erhaben' : 'Ascended';
-  if (level >= 5) return lang === 'de' ? 'Erwacht' : 'Awakened';
-  return lang === 'de' ? 'Jungtier' : 'Juvenile';
-}
-
-export function renamePet(s: HeroSave, petId: string, nickname: string): boolean {
-  const pet = s.pets.find((p) => p.id === petId);
-  if (!pet) return false;
-  const cleaned = nickname.trim().slice(0, 24);
-  if (!cleaned || cleaned === pet.name) {
-    delete pet.nickname;
-  } else {
-    pet.nickname = cleaned;
-  }
-  return true;
-}
-
-export function hatchEgg(s: HeroSave): OwnedPet | null {
-  if (s.eggs < 1) return null;
-  s.eggs--;
-  let roll = Math.random() * 100;
-  let pet = PETS[PETS.length - 1];
-  for (const p of PETS) {
-    roll -= p.weight;
-    if (roll < 0) {
-      pet = p;
-      break;
-    }
-  }
-  const alreadyOwned = s.pets.some((p) => p.sprite === pet.sprite);
-  const owned: OwnedPet = {
-    id: uid(),
-    name: pet.name,
-    rarity: pet.rarity,
-    sprite: pet.sprite,
-    color: pet.color,
-    hatched: today(),
-    level: alreadyOwned ? 2 : 1,
-    feedCount: alreadyOwned ? 2 : 0,
-  };
-  s.pets.push(owned);
-  if (!s.activePetId) {
-    s.activePetId = owned.id;
-  }
-  addLog(
-    s,
-    alreadyOwned
-      ? `Hatched ${pet.name} (${pet.rarity} · Lv. 2 Bond)`
-      : `Hatched ${pet.name} (${pet.rarity})`
-  );
-  return owned;
-}
-
-export function feedPet(
-  s: HeroSave,
-  petId: string
-): { ok: boolean; leveledUp: boolean; petLeveledUp: boolean; petName: string } {
-  const pet = s.pets.find((p) => p.id === petId);
-  if (!pet || s.petFood < 1) {
-    return { ok: false, leveledUp: false, petLeveledUp: false, petName: '' };
-  }
-  s.petFood--;
-  s.petsFedCount++;
-  const prevLevel = pet.level || 1;
-  pet.feedCount = (pet.feedCount || 0) + 1;
-  pet.level = 1 + Math.floor(pet.feedCount / 2);
-  const petLeveledUp = pet.level > prevLevel;
-  const displayName = pet.nickname || pet.name;
-  const leveledUp = earnRewards(s, 6, 2, `Fed ${displayName} (+6 XP)`);
-  return { ok: true, leveledUp, petLeveledUp, petName: displayName };
-}
-
-export function buyPetTreats(s: HeroSave): boolean {
-  const cost = getDiscountedCost(s, 15);
-  if (s.gold < cost) return false;
-  s.gold -= cost;
-  consumeShopDiscount(s);
-  s.petFood += 3;
-  addLog(s, 'Bought 3x Pet Treats');
-  return true;
-}
-
-export interface OnboardingTaskStatus {
-  id: string;
-  title: string;
-  hint: string;
-  done: boolean;
-}
-
-export function getOnboardingTasks(s: HeroSave): OnboardingTaskStatus[] {
+export function getOnboardingTasks(s: HeroSave): { id: string; title: string; hint: string; done: boolean }[] {
   return [
     {
       id: 'create-task',
@@ -3472,18 +3223,6 @@ export function getOnboardingTasks(s: HeroSave): OnboardingTaskStatus[] {
       done: s.habitChecks + s.todoChecks > 0,
     },
     {
-      id: 'hatch-pet',
-      title: 'Hatch your first pet',
-      hint: 'Hatch your starter egg in Realm → Pets',
-      done: s.pets.length > 0,
-    },
-    {
-      id: 'feed-pet',
-      title: 'Feed your pet',
-      hint: 'Give your companion a treat in Realm → Pets',
-      done: s.petsFedCount > 0,
-    },
-    {
       id: 'buy-gear',
       title: 'Purchase a piece of equipment',
       hint: 'Buy any gear in Realm → Market',
@@ -3492,35 +3231,12 @@ export function getOnboardingTasks(s: HeroSave): OnboardingTaskStatus[] {
   ];
 }
 
-export function claimOnboardingWishPet(
-  s: HeroSave,
-  petIndex: number
-): { ok: boolean; pet: OwnedPet | null; leveledUp: boolean } {
-  if (s.onboardingRewardClaimed) return { ok: false, pet: null, leveledUp: false };
-  const tasks = getOnboardingTasks(s);
-  if (!tasks.every((t) => t.done)) return { ok: false, pet: null, leveledUp: false };
 
-  const template = PETS[Math.max(0, Math.min(PETS.length - 1, petIndex))];
-  const wishPet: OwnedPet = {
-    id: uid(),
-    name: template.name,
-    rarity: template.rarity,
-    sprite: template.sprite,
-    color: template.color,
-    hatched: today(),
-    level: 1,
-    feedCount: 0,
-  };
-  s.pets.push(wishPet);
-  s.activePetId = wishPet.id;
-  s.onboardingRewardClaimed = true;
-  const leveledUp = earnRewards(
-    s,
-    100,
-    75,
-    `Onboarding Complete! Claimed Wish Pet ${wishPet.name} (+100 XP, +75 Gold)`
-  );
-  return { ok: true, pet: wishPet, leveledUp };
+export function claimOnboardingReward(save: HeroSave) {
+  if (save.onboardingRewardClaimed || !getOnboardingTasks(save).every(({ done }) => done)) return false;
+  save.onboardingRewardClaimed = true;
+  earnRewards(save, 100, 75, 'Onboarding Complete · +100 XP · +75 Gold');
+  return true;
 }
 
 export function getDailyDealGear(d = today(), cls?: ClassName) {
@@ -3798,9 +3514,8 @@ export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = f
     }
     totalDoubleMissedCount += dayDoubleMissed;
 
-    const petPerk = getPetPerkEffects(getActivePet(s));
     const totalProtection =
-      s.protection + petPerk.rolloverBlock + skillB.rolloverBlock + rankB.rolloverBlock + specB.rolloverBlock;
+      s.protection + skillB.rolloverBlock + rankB.rolloverBlock + specB.rolloverBlock;
     // Never Miss Twice: 1st miss = 0 HP / 0 boss punish; 2nd+ consecutive miss = exact slipPenalty (5 HP or 3 HP) + +18 boss heal/fortify + Rank XP pullback
     const defend =
       dayDoubleMissed > 0
@@ -3834,7 +3549,7 @@ export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = f
 
     // Home Herb Garden, Alchemist Cellar, Skill Tree Mindfulness, Rank Perks, Class Spec & active pet passive regen on clean days
     const totalCleanHeal =
-      homeB.cleanHealHp + skillB.cleanHealHp + petPerk.cleanHealHp + rankB.cleanHealHp + specB.cleanHealHp;
+      homeB.cleanHealHp + skillB.cleanHealHp + rankB.cleanHealHp + specB.cleanHealHp;
     const totalCleanMpHeal = homeB.cleanHealMp + specB.cleanHealMp;
     if (missed.length === 0) {
       ensureDailyRecord(s, day).cleanDay = true;
@@ -3869,10 +3584,9 @@ export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = f
         s.bossBonusMaxHp = 0;
         s.bossEnrageCount = 0;
         s.bossHealedTotal = 0;
-        s.eggs++;
         unlockTrophy(s, 'boss-slayer');
         if (s.guild.name) s.guild.xp += 45;
-        if (earnRewards(s, 65, 55, `${vanquished.name} defeated! +1 Pet Egg`)) {
+        if (earnRewards(s, 65, 55, `${vanquished.name} defeated!`)) {
           leveledUp = true;
         }
         addChallengeProgress(s, 'boss');
@@ -3886,7 +3600,6 @@ export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = f
           if (nextStageIdx >= activeArc.arc.stages.length) {
             if (!s.storyArc.completedArcs.includes(activeArc.arc.id)) {
               s.storyArc.completedArcs.push(activeArc.arc.id);
-              s.eggs += activeArc.arc.rewardEggs;
               if (
                 earnRewards(
                   s,
@@ -3929,9 +3642,8 @@ export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = f
             addLog(s, `Boss Milestone Chest (#${s.bossWins}): Unlocked ${picked.name}!`);
           } else {
             s.gold += 50;
-            s.petFood += 2;
-            milestoneChestLoot = '+50 Gold · +2 Pet Treats';
-            addLog(s, `Boss Milestone Chest (#${s.bossWins}): +50 Gold & +2 Pet Treats!`);
+            milestoneChestLoot = '+50 Gold';
+            addLog(s, `Boss Milestone Chest (#${s.bossWins}): +50 Gold!`);
           }
           s.combatLog.unshift({
             id: uid(),
@@ -4136,10 +3848,8 @@ export function buyQuestItemWithDetail(s: HeroSave, id: string): { ok: boolean; 
       addLog(s, `Opened ${item.name}: Unlocked ${picked.name}!`);
       return { ok: true, msg: `Mystery Chest unlocked ${picked.name} (${picked.rarity})!` };
     }
-    s.eggs += 1;
-    s.petFood += 2;
-    earnRewards(s, 35, 0, `Opened ${item.name}: +1 Pet Egg · +2 Treats · +35 XP`);
-    return { ok: true, msg: 'Mystery Chest granted +1 Pet Egg · +2 Treats · +35 XP!' };
+    earnRewards(s, 35, 0, `Opened ${item.name}: +35 XP`);
+    return { ok: true, msg: 'Mystery Chest granted +35 XP!' };
   }
 
   if (id === 'bounty-writ') {
@@ -4151,7 +3861,6 @@ export function buyQuestItemWithDetail(s: HeroSave, id: string): { ok: boolean; 
   if (id === 'scroll-damage') s.damageQueued += 15;
   if (id === 'healing-elixir') s.hp = Math.min(maxHp(s.level), s.hp + 12);
   if (id === 'mana-tonic') s.mp = Math.min(maxMp(s.level), s.mp + 8);
-  if (id === 'pet-treats') s.petFood += 3;
   addLog(s, `Used ${item.name}`);
   return { ok: true, msg: `Applied ${item.name}!` };
 }

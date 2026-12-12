@@ -2897,3 +2897,19 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   box-shadow: none;
   filter: drop-shadow(0 1px 2px #efbb8177);
 }
+
+.companion-collection { display: grid; gap: .75rem; }
+.companion-heading { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.companion-heading h2 { font-weight: 650; }
+.companion-heading span, .companion-card small, .companion-collection p { color: #b7adbf; font-size: .75rem; }
+.companion-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.companion-grid:empty { display: none; }
+.companion-card {
+  display: grid; justify-items: center; align-content: start; gap: .28rem;
+  padding: .7rem .22rem; text-align: center; border-radius: .75rem;
+  border: 1px solid #ffffff15; background: #1c1922; font-size: .8rem;
+}
+.companion-card[aria-pressed=true] { border-color: #b299d0; background: #292235; }
+.companion-card[aria-pressed=true] small { color: #dbc1fa; }
+.companion-sprite { width: 3.6rem; height: 3.6rem; }
+.companion-locked .companion-sprite { filter: brightness(0) invert(32%); }

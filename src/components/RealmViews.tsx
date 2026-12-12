@@ -1,3 +1,4 @@
+import { companionCards } from '../engine/companions';
 import { getLoadedWorldAtlas, loadWorldAtlas } from '../world/entry';
 import { lazy, Suspense, type ComponentProps } from 'react';
 import { MerlinDialogue } from './MerlinDialogue';
@@ -55,11 +56,9 @@ import {
   DAILY_CHALLENGE_POOL,
   EQUIP_SLOTS,
   getActiveSeason,
-  getPetRarityStyle,
   HOME_TROPHIES,
   ITEMS,
   LEGACY_BACKDROP_COUNT,
-  PETS,
   QUEST_SHOP,
   WEEKLY_CHALLENGE_POOL,
   WORLD_REGIONS,
@@ -71,13 +70,11 @@ import {
   type ClassSpecializationDef,
   type EquipSlot,
   type HeroSave,
-  type OwnedPet,
   type RealmSection,
   type WorldMapId,
 } from '../types/arcana';
 import {
   calcStats,
-  formatPetPerkTags,
   getActiveClassSpec,
   getActivePet,
   getActiveStoryArc,
@@ -88,8 +85,6 @@ import {
   getMarketItemPrice,
   getMerlinMarketQuote,
   getOnboardingTasks,
-  getPetPerkEffects,
-  getPetStageLabel,
   getRankProgress,
   isGearAllowedForClass,
   maxHp,
@@ -109,7 +104,6 @@ import {
   HeroAvatar,
   MarketSupplyIcon,
   MerlinAvatar,
-  PetEggIcon,
   PetSprite,
   SkillBadgeIcon,
 } from './PixelSprite';
@@ -141,11 +135,7 @@ interface RealmViewsProps {
   onToggleCostumeMode: (enabled: boolean) => void;
   onOpenEquipSelect: (slot: EquipSlot) => void;
   onEquipItem: (id: string) => void;
-  onHatchEgg: () => OwnedPet | null | undefined;
-  onFeedPet: (petId: string) => void;
-  onBuyPetTreats: () => void;
   onSetActivePet: (petId: string | null) => void;
-  onRenamePet: (petId: string, nickname: string) => void;
   onOpenResolveDay: () => void;
   onJoinWeeklyChallenge: (id: string) => void;
   onClaimWeeklyChallenge: (id: string) => void;
@@ -456,11 +446,7 @@ export function RealmViews(props: RealmViewsProps) {
       {section === 'Pets' && (
         <PetsSection
           save={save}
-          onHatch={props.onHatchEgg}
-          onFeedPet={props.onFeedPet}
-          onBuyTreats={props.onBuyPetTreats}
           onSetActivePet={props.onSetActivePet}
-          onRenamePet={props.onRenamePet}
         />
       )}
       {section === 'Boss' && (
@@ -870,524 +856,39 @@ function EquipmentSection({
   );
 }
 
-function PetsSection({
-  save,
-  onHatch,
-  onFeedPet,
-  onBuyTreats,
-  onSetActivePet,
-  onRenamePet,
-}: {
-  save: HeroSave;
-  onHatch: () => OwnedPet | null | undefined;
-  onFeedPet: (petId: string) => void;
-  onBuyTreats: () => void;
-  onSetActivePet: (id: string | null) => void;
-  onRenamePet: (petId: string, nickname: string) => void;
-}) {
-  const lang = save.language || 'en';
-  const de = lang === 'de';
-  const [rosterFilter, setRosterFilter] = useState<string>('All');
-  const [compendiumFilter, setCompendiumFilter] = useState<string>('All');
-  const [editingPetId, setEditingPetId] = useState<string | null>(null);
-  const [nameDraft, setNameDraft] = useState<string>('');
-  const [lastHatched, setLastHatched] = useState<OwnedPet | null>(null);
-
-  const rarities = ['All', 'Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'] as const;
-  const activePet = save.pets.find((p) => p.id === save.activePetId) || null;
-  const treatCost = getDiscountedCost(save, 15);
-  const discoveredSprites = new Set(save.pets.map((p) => p.sprite));
-
-  const rarityWeight: Record<string, number> = {
-    Legendary: 5,
-    Epic: 4,
-    Rare: 3,
-    Uncommon: 2,
-    Common: 1,
-  };
-
-  const sortedPets = [...save.pets].sort((a, b) => {
-    if (a.id === save.activePetId) return -1;
-    if (b.id === save.activePetId) return 1;
-    const lvlDiff = (b.level || 1) - (a.level || 1);
-    if (lvlDiff !== 0) return lvlDiff;
-    return (rarityWeight[b.rarity] || 0) - (rarityWeight[a.rarity] || 0);
-  });
-
-  const filteredRoster = sortedPets.filter(
-    (p) => rosterFilter === 'All' || p.rarity === rosterFilter
-  );
-
-  const filteredCompendium = PETS.filter(
-    (p) => compendiumFilter === 'All' || p.rarity === compendiumFilter
-  );
-
-  const handleHatch = () => {
-    const hatched = onHatch();
-    if (hatched) setLastHatched(hatched);
-  };
-
-  const startRename = (pet: OwnedPet) => {
-    setEditingPetId(pet.id);
-    setNameDraft(pet.nickname || pet.name);
-  };
-
-  const submitRename = (petId: string) => {
-    onRenamePet(petId, nameDraft);
-    setEditingPetId(null);
-  };
-
-  return (
-    <div className="space-y-6">
-      {/* 1. Starlit Enchanted Companion Stage */}
-      <div className="relative overflow-hidden rounded-3xl border border-white/[0.08] bg-gradient-to-b from-[#141221] via-[#15151e] to-[#111114] p-5 sm:p-6">
-        {/* Subtle Pixel Starfield Backdrop */}
-        <svg
-          viewBox="0 0 360 120"
-          className="pointer-events-none absolute inset-0 h-full w-full opacity-45"
-          aria-hidden="true"
-        >
-          {[
-            [24, 18], [68, 34], [112, 14], [186, 22], [238, 12], [290, 28], [336, 16], [42, 82], [312, 92],
-          ].map(([sx, sy], idx) => (
-            <rect
-              key={idx}
-              x={sx}
-              y={sy}
-              width={idx % 2 === 0 ? 2 : 1.5}
-              height={idx % 2 === 0 ? 2 : 1.5}
-              fill={idx % 3 === 0 ? '#fde047' : '#c4b5fd'}
-            />
-          ))}
-        </svg>
-
-        {activePet ? (
-          (() => {
-            const rarityStyle = getPetRarityStyle(activePet.rarity);
-            const petLevel = activePet.level || 1;
-            const feedCount = activePet.feedCount ?? Math.max(0, (petLevel - 1) * 2);
-            const treatsIntoLevel = feedCount % 2;
-            const perk = getPetPerkEffects(activePet);
-            const perkTags = formatPetPerkTags(perk);
-            const stageLabel = getPetStageLabel(petLevel, lang);
-            const displayName = activePet.nickname || activePet.name;
-
-            return (
-              <div className="relative z-10 flex flex-col items-center gap-5 sm:flex-row sm:justify-between">
-                <div className="flex flex-col items-center gap-4 sm:flex-row">
-                  {/* Runic Glow Pedestal */}
-                  <div className="relative grid h-32 w-32 shrink-0 place-items-center ui-card-radius border border-white/[0.08] bg-[#0c0b12]/80">
-                    <div
-                      className="pointer-events-none absolute inset-1 rounded-full blur-md"
-                      style={{ background: rarityStyle.auraBg }}
-                    />
-                    <div
-                      className="pointer-events-none absolute bottom-3 h-2 w-20 rounded-full opacity-55"
-                      style={{ background: rarityStyle.hex }}
-                    />
-                    <PetSprite
-                      pet={activePet}
-                      rarity={activePet.rarity}
-                      className="relative h-24 w-24"
-                    />
-                  </div>
-
-                  <div className="min-w-0 text-center sm:text-left">
-                    {editingPetId === activePet.id ? (
-                      <form
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          submitRename(activePet.id);
-                        }}
-                        className="flex items-center justify-center gap-2 sm:justify-start"
-                      >
-                        <input
-                          type="text"
-                          maxLength={24}
-                          autoFocus
-                          value={nameDraft}
-                          onChange={(e) => setNameDraft(e.target.value)}
-                          className="w-44 rounded-lg border border-white/[0.15] bg-[#111114] px-2.5 py-1 text-base font-semibold text-[#f5f5f7] focus:border-white/40 focus:outline-none sm:text-sm"
-                        />
-                        <button
-                          type="submit"
-                          className="min-h-[36px] rounded-full bg-[#f5f5f7] px-3 py-1 text-xs font-semibold text-[#111113]"
-                        >
-                          {de ? 'OK' : 'Save'}
-                        </button>
-                      </form>
-                    ) : (
-                      <div className="flex items-center justify-center gap-2 sm:justify-start">
-                        <h2 className="truncate text-2xl font-bold tracking-[-0.02em] text-[#f5f5f7]">
-                          {displayName}
-                        </h2>
-                        <button
-                          type="button"
-                          onClick={() => startRename(activePet)}
-                          aria-label={de ? 'Umbenennen' : 'Rename'}
-                          className="grid h-7 w-7 place-items-center rounded-full text-[#8e8e93] hover:bg-white/[0.07] hover:text-[#f5f5f7]"
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    )}
-
-                    <div className="mt-1 flex flex-wrap items-center justify-center gap-2 text-xs sm:justify-start">
-                      <span className="font-bold" style={{ color: rarityStyle.hex }}>
-                        {activePet.rarity}
-                      </span>
-                      <span className="text-[#636369]" aria-hidden="true">·</span>
-                      <span className="font-mono-num font-bold text-[#f5f5f7]">Lv. {petLevel}</span>
-                      <span className="text-[#636369]" aria-hidden="true">·</span>
-                      <span className="text-[#a1a1aa]">{stageLabel}</span>
-                    </div>
-
-                    {/* Visual Treat Pips to Next Level */}
-                    <div className="mt-3 flex items-center justify-center gap-2 sm:justify-start">
-                      {[0, 1].map((pip) => {
-                        const filled = pip < treatsIntoLevel;
-                        return (
-                          <span
-                            key={pip}
-                            className="h-2.5 w-10 rounded-full transition-colors"
-                            style={{
-                              backgroundColor: filled ? rarityStyle.hex : 'rgba(255,255,255,0.1)',
-                              boxShadow: filled ? `0 0 8px ${rarityStyle.hex}` : 'none',
-                            }}
-                          />
-                        );
-                      })}
-                      <span className="font-mono-num text-[11px] font-semibold text-[#8e8e93]">
-                        {treatsIntoLevel}/2
-                      </span>
-                    </div>
-
-                    <p className="font-mono-num mt-2.5 text-xs font-semibold text-[#d4d4d8]">
-                      {perkTags.join(' · ')}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Compact Stage Actions */}
-                <div className="flex shrink-0 flex-row gap-2 sm:flex-col">
-                  <button
-                    type="button"
-                    disabled={save.petFood < 1}
-                    onClick={() => onFeedPet(activePet.id)}
-                    className="min-h-[42px] whitespace-nowrap rounded-full bg-[#f5f5f7] px-5 py-2 text-xs font-semibold text-[#111113] transition-colors hover:bg-white disabled:bg-[#27272c] disabled:text-[#636369]"
-                  >
-                    {de ? `Füttern (${save.petFood})` : `Feed (${save.petFood})`}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onSetActivePet(null)}
-                    className="min-h-[42px] whitespace-nowrap rounded-full border border-white/[0.1] bg-[#202024] px-5 py-2 text-xs font-semibold text-[#f5f5f7] transition-colors hover:bg-[#2a2a30]"
-                  >
-                    {de ? 'Ausruhen' : 'Rest'}
-                  </button>
-                </div>
-              </div>
-            );
-          })()
-        ) : (
-          <div className="relative z-10 flex items-center justify-center gap-4 py-3 text-center sm:justify-start sm:text-left">
-            <div className="grid h-16 w-16 shrink-0 place-items-center ui-card-radius border border-white/[0.08] bg-[#0c0b12] text-[#8e8e93]">
-              <PawPrint className="h-7 w-7" />
-            </div>
-            <div>
-              <h2 className="text-base font-semibold text-[#f5f5f7]">
-                {de ? 'Kein aktiver Gefährte' : 'Sanctuary Pedestal Empty'}
-              </h2>
-              <p className="mt-0.5 text-xs text-[#8e8e93]">
-                {de ? 'Rufe einen Gefährten oder brüte ein Ei aus.' : 'Summon a companion or hatch an egg below.'}
-              </p>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* 2. Compact Visual Hatchery & Treat Bar */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="flex items-center justify-between gap-3 ui-card-radius border border-white/[0.07] bg-[#18181b] ui-card-padding">
-          <div className="flex items-center gap-3">
-            <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#111114]">
-              <PetEggIcon className="h-10 w-10" />
-            </div>
-            <div>
-              <p className="font-mono-num text-base font-bold text-[#f5f5f7]">
-                <RewardValue kind="egg" value={save.eggs} iconClassName="h-4 w-4" />
-              </p>
-              <p className="text-[11px] text-[#8e8e93]">{de ? 'Duplikat = Lv. 2' : 'Duplicate = Lv. 2'}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            disabled={save.eggs < 1}
-            onClick={handleHatch}
-            className="min-h-[40px] whitespace-nowrap rounded-full bg-[#f5f5f7] px-5 py-2 text-xs font-semibold text-[#111113] hover:bg-white disabled:bg-[#27272c] disabled:text-[#636369]"
-          >
-            {de ? 'Ausbrüten' : 'Hatch'}
-          </button>
-        </div>
-
-        <div className="flex items-center justify-between gap-3 ui-card-radius border border-white/[0.07] bg-[#18181b] ui-card-padding">
-          <div className="flex items-center gap-3">
-            <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#111114]">
-              <MarketSupplyIcon id="pet-treats" className="h-9 w-9" />
-            </div>
-            <div>
-              <p className="font-mono-num text-base font-bold text-[#f5f5f7]">
-                <RewardValue kind="treats" value={save.petFood} iconClassName="h-4 w-4" />
-              </p>
-              <p className="font-mono-num text-[11px] text-[#8e8e93]">
-                <RewardList
-                  iconClassName="h-3 w-3"
-                  items={[
-                    { kind: 'xp', value: '+6' },
-                    { kind: 'gold', value: '+2' },
-                  ]}
-                />
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            disabled={save.gold < treatCost}
-            onClick={onBuyTreats}
-            className="font-mono-num inline-flex min-h-[40px] items-center gap-1 whitespace-nowrap rounded-full bg-[#d4ab5a] px-4 py-2 text-xs font-semibold text-[#1c1508] hover:bg-[#e3ba68] disabled:bg-[#27272c] disabled:text-[#636369]"
-          >
-            <span>+3</span>
-            <span className="opacity-85">
-              (<RewardValue kind="gold" value={treatCost} iconClassName="h-3 w-3" />)
-            </span>
-          </button>
-        </div>
-      </div>
-
-      {/* Just Hatched Reveal */}
-      {lastHatched && (
-        <div className="flex flex-wrap items-center justify-between gap-4 ui-card-radius border border-white/[0.12] bg-[#1d1d22] p-4">
-          <div className="flex items-center gap-3.5">
-            <div className="relative grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-[#111114]">
-              <div
-                className="pointer-events-none absolute inset-0 rounded-xl"
-                style={{ background: getPetRarityStyle(lastHatched.rarity).auraBg }}
-              />
-              <PetSprite pet={lastHatched} rarity={lastHatched.rarity} className="relative h-12 w-12" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-[#f5f5f7]">
-                {lastHatched.name}{' '}
-                <span className="ml-1 text-xs font-semibold" style={{ color: getPetRarityStyle(lastHatched.rarity).hex }}>
-                  {lastHatched.rarity}
-                </span>
-              </p>
-              <p className="font-mono-num text-xs text-[#8e8e93]">
-                {formatPetPerkTags(getPetPerkEffects(lastHatched)).join(' · ')}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            {save.activePetId !== lastHatched.id && (
-              <button
-                type="button"
-                onClick={() => onSetActivePet(lastHatched.id)}
-                className="min-h-[36px] whitespace-nowrap rounded-full bg-[#30d158] px-4 py-1.5 text-xs font-semibold text-[#092110]"
-              >
-                {de ? 'Rufen' : 'Summon'}
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setLastHatched(null)}
-              aria-label={de ? 'Schließen' : 'Dismiss'}
-              className="grid h-8 w-8 place-items-center rounded-full text-[#8e8e93] hover:bg-white/[0.08] hover:text-[#f5f5f7]"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* 3. Visual Companion Gallery */}
-      <div>
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-semibold text-[#f5f5f7]">
-            {de ? `Gefährten (${save.pets.length})` : `Companions (${save.pets.length})`}
-          </h3>
-          {save.pets.length > 1 && (
-            <div className="flex flex-wrap items-center gap-1 rounded-xl bg-[#18181b] p-1">
-              {rarities.map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  onClick={() => setRosterFilter(r)}
-                  className={`min-h-[30px] whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
-                    rosterFilter === r ? 'bg-[#2a2a30] text-[#f5f5f7]' : 'text-[#8e8e93] hover:text-[#f5f5f7]'
-                  }`}
-                >
-                  {r === 'All' && de ? 'Alle' : r}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {save.pets.length > 0 ? (
-          filteredRoster.length > 0 ? (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-              {filteredRoster.map((p) => {
-                const isActive = save.activePetId === p.id;
-                const petLevel = p.level || 1;
-                const feedCount = p.feedCount ?? Math.max(0, (petLevel - 1) * 2);
-                const treatsIntoLevel = feedCount % 2;
-                const rarityStyle = getPetRarityStyle(p.rarity);
-                const perkTags = formatPetPerkTags(getPetPerkEffects(p));
-                const displayName = p.nickname || p.name;
-
-                return (
-                  <div
-                    key={p.id}
-                    style={{
-                      borderColor: isActive ? 'rgba(48, 209, 88, 0.55)' : rarityStyle.cardBorder,
-                      backgroundColor: isActive ? '#141f18' : '#18181b',
-                    }}
-                    className="flex flex-col items-center ui-card-radius border p-3.5 text-center transition-colors"
-                  >
-                    <div className="relative grid h-20 w-20 place-items-center rounded-2xl bg-[#101015]">
-                      <div
-                        className="pointer-events-none absolute inset-1 rounded-full blur-[3px]"
-                        style={{ background: rarityStyle.auraBg }}
-                      />
-                      <PetSprite pet={p} rarity={p.rarity} className="relative h-16 w-16" />
-                    </div>
-
-                    <p className="mt-2.5 w-full truncate text-sm font-semibold text-[#f5f5f7]">
-                      {displayName}
-                    </p>
-                    <p className="font-mono-num text-[11px] font-semibold">
-                      <span style={{ color: rarityStyle.hex }}>{p.rarity}</span>
-                      <span className="mx-1 text-[#636369]" aria-hidden="true">·</span>
-                      <span className="text-[#e4e4e7]">Lv. {petLevel}</span>
-                    </p>
-                    <p className="font-mono-num mt-1 w-full truncate text-[10px] text-[#8e8e93]">
-                      {perkTags[0]}
-                    </p>
-
-                    <div className="mt-2 flex items-center gap-1">
-                      {[0, 1].map((pip) => (
-                        <span
-                          key={pip}
-                          className="h-1.5 w-5 rounded-full"
-                          style={{
-                            backgroundColor: pip < treatsIntoLevel ? rarityStyle.hex : 'rgba(255,255,255,0.12)',
-                          }}
-                        />
-                      ))}
-                    </div>
-
-                    <div className="mt-3 flex w-full gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => onSetActivePet(isActive ? null : p.id)}
-                        className={`min-h-[34px] flex-1 whitespace-nowrap rounded-full px-2.5 text-[11px] font-semibold transition-colors ${
-                          isActive
-                            ? 'bg-[#30d158] text-[#092110]'
-                            : 'border border-white/[0.1] bg-[#202024] text-[#f5f5f7] hover:bg-[#2a2a30]'
-                        }`}
-                      >
-                        {isActive ? '✓' : de ? 'Rufen' : 'Summon'}
-                      </button>
-                      <button
-                        type="button"
-                        disabled={save.petFood < 1}
-                        onClick={() => onFeedPet(p.id)}
-                        className="min-h-[34px] flex-1 whitespace-nowrap rounded-full bg-[#f5f5f7] px-2.5 text-[11px] font-semibold text-[#111113] hover:bg-white disabled:bg-[#27272c] disabled:text-[#636369]"
-                      >
-                        {de ? 'Füttern' : 'Feed'}
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="ui-card-radius border border-white/[0.07] bg-[#18181b] p-5 text-center text-xs text-[#8e8e93]">
-              {de ? `Keine Gefährten (${rosterFilter}).` : `No ${rosterFilter} companions yet.`}
-            </div>
-          )
-        ) : (
-          <div className="ui-card-radius border border-dashed border-white/[0.1] bg-[#18181b] p-6 text-center text-xs text-[#8e8e93]">
-            {de ? 'Brüte oben ein Ei aus.' : 'Hatch an egg above to begin.'}
-          </div>
-        )}
-      </div>
-
-      {/* 4. Visual Compendium Tiles */}
-      <div className="border-t border-white/[0.07] pt-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-3">
-            <h3 className="text-base font-semibold text-[#f5f5f7]">
-              {de ? 'Kompendium' : 'Compendium'}
-            </h3>
-            <span className="font-mono-num text-xs font-semibold text-[#8e8e93]">
-              {discoveredSprites.size}/{PETS.length}
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1 rounded-xl bg-[#18181b] p-1">
-            {rarities.map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => setCompendiumFilter(r)}
-                className={`min-h-[30px] whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
-                  compendiumFilter === r ? 'bg-[#2a2a30] text-[#f5f5f7]' : 'text-[#8e8e93] hover:text-[#f5f5f7]'
-                }`}
-              >
-                {r === 'All' && de ? 'Alle' : r}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
-          {filteredCompendium.map((p) => {
-            const discovered = discoveredSprites.has(p.sprite);
-            const rarityStyle = getPetRarityStyle(p.rarity);
-
-            return (
-              <div
-                key={p.name}
-                className="flex flex-col items-center ui-card-radius border border-white/[0.07] bg-[#18181b] p-3 text-center"
-              >
-                <div className="relative grid h-14 w-14 place-items-center">
-                  {discovered && (
-                    <div
-                      className="pointer-events-none absolute inset-0 rounded-full blur-[2px]"
-                      style={{ background: rarityStyle.auraBg }}
-                    />
-                  )}
-                  <PetSprite
-                    pet={p}
-                    rarity={discovered ? p.rarity : undefined}
-                    silhouette={!discovered}
-                    className="relative h-12 w-12"
-                  />
-                </div>
-                <p className="mt-1.5 w-full truncate text-[11px] font-semibold text-[#f5f5f7]">
-                  {discovered ? p.name : '???'}
-                </p>
-                <p className="font-mono-num text-[10px]" style={{ color: rarityStyle.hex }}>
-                  {p.rarity}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+function PetsSection({ save, onSetActivePet }: { save: HeroSave; onSetActivePet: (id: string | null) => void }) {
+  const de = save.language === 'de';
+  const cards = companionCards(save);
+  const unlocked = cards.filter((entry) => entry.unlocked);
+  return <section className="companion-collection" aria-label={de ? 'Gefährten' : 'Companions'}>
+    <div className="companion-heading"><h2>{de ? 'Deine Gefährten' : 'Your companions'}</h2><span>{unlocked.length} / {cards.length}</span></div>
+    {!unlocked.length && <p>{de ? 'Der Fuchs schließt sich dir ab Stufe 2 an.' : 'The fox joins you at level 2.'}</p>}
+    <div className="companion-grid">
+      {unlocked.map(({ pet, def }) => {
+        const active = save.activePetId === pet.id;
+        return <button type="button" className="companion-card" key={pet.id} aria-pressed={active}
+          onClick={() => onSetActivePet(active ? null : pet.id)}>
+          <PetSprite pet={def} className="companion-sprite" />
+          <strong>{pet.name}</strong><small>{active ? (de ? 'Aktiv' : 'Equipped') : (de ? 'Auswählen' : 'Equip')}</small>
+        </button>;
+      })}
     </div>
-  );
+    {unlocked.length < cards.length && <>
+      <div className="companion-heading"><h2>{de ? 'Entdecken' : 'Discover'}</h2></div>
+      <div className="companion-grid">{cards.filter(({ unlocked: open }) => !open).map(({ def, pet }) => (
+        <div className="companion-card companion-locked" key={pet.id}>
+          <PetSprite pet={def} className="companion-sprite" />
+          <strong>{pet.name}</strong>
+          <small>{def.season === 'winter' ? (de ? 'Dez.–Feb.' : 'Dec–Feb')
+            : def.season === 'fall' ? (de ? 'Okt.–Nov.' : 'Oct–Nov')
+            : <>{de ? 'Stufe' : 'Lv.'} {def.level}
+              {def.domain && <><br />{def.goal} {def.domain} {de ? 'Quests' : 'quests'}</>}
+              {def.minutes && <><br />{def.minutes} {de ? 'Dungeon-Minuten' : 'dungeon min'}</>}
+            </>}</small>
+        </div>
+      ))}</div>
+    </>}
+  </section>;
 }
 
 function BossSection({
@@ -1512,7 +1013,6 @@ function BossSection({
                     items={[
                       { kind: 'gold', value: '+' },
                       { kind: 'xp', value: '+' },
-                      { kind: 'egg', value: '+1' },
                     ]}
                   />
                 )}
@@ -1946,7 +1446,6 @@ function ChallengesSection({
                       <RewardList iconClassName="h-3.5 w-3.5" items={[
                         { kind: 'xp', value: `+${def.completionXP}` },
                         { kind: 'gold', value: `+${def.completionGold}` },
-                        ...(def.bonusTreats ? [{ kind: 'treats' as const, value: `+${def.bonusTreats}` }] : []),
                       ]} />
                     </div>
                     <p className="mt-1.5 text-xs text-[#8e8e93]">{de ? def.descDe : def.desc}</p>
@@ -2048,7 +1547,6 @@ function ChallengesSection({
                             [
                               { kind: 'xp', value: `+${def.completionXP}` },
                               { kind: 'gold', value: `+${def.completionGold}` },
-                              ...(def.bonusTreats ? [{ kind: 'treats' as const, value: `+${def.bonusTreats}` }] : []),
                             ] as RewardChipItem[]
                           }
                         />
@@ -2147,7 +1645,7 @@ function MarketSection({
   const dailyDealEquipped = save.equipped[dailyDeal.slot] === dailyDeal.id;
   const merlinQuote = getMerlinMarketQuote(save, lang);
 
-  const quickPickIds = ['healing-elixir', 'scroll-damage', 'mana-tonic', 'pet-treats'];
+  const quickPickIds = ['healing-elixir', 'scroll-damage', 'mana-tonic'];
   const featuredSupplies = quickPickIds.flatMap((id) => QUEST_SHOP.filter((item) => item.id === id));
   const de = lang === 'de';
 
@@ -2616,16 +2114,6 @@ function AchievementsSection({ save }: { save: HeroSave }) {
       doneText: de ? 'Erste Prüfung erfolgreich abgeschlossen.' : 'Completed your first task.',
       todoText: de ? 'Hake eine Gewohnheit oder Aufgabe ab.' : 'Check off any Habit or To-Do.',
     },
-    'hatch-pet': {
-      badge: 'onb-hatch',
-      doneText: de ? 'Ersten treuen Gefährten ausgebrütet.' : 'Hatched your first pet.',
-      todoText: de ? 'Brüte ein Ei bei den Gefährten aus.' : 'Hatch an egg in Pets & Companions.',
-    },
-    'feed-pet': {
-      badge: 'onb-feed',
-      doneText: de ? 'Den Begleiter erstmals gestärkt.' : 'Fed your first pet.',
-      todoText: de ? 'Gib einem Begleiter ein Leckerli.' : 'Feed any pet a treat in Pets.',
-    },
     'buy-gear': {
       badge: 'onb-gear',
       doneText: de ? 'Erstes Ausrüstungsstück erworben.' : 'Purchased your first piece of equipment.',
@@ -2644,7 +2132,7 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     Object.values(save.challenges).filter((c) => c.claimed).length;
   const equippedCount = Object.keys(save.equipped).length;
   const masterworksCount = save.home.masterworks?.length || 0;
-  const maxPetLevel = save.pets.reduce((m, p) => Math.max(m, p.level || 1), 0);
+  const companionCount = companionCards(save).filter(({ unlocked }) => unlocked).length;
   const totalQuestsDone = save.habitChecks + save.todoChecks;
 
   const prologueEntries: RelicEntry[] = onboarding.map((t) => {
@@ -2865,10 +2353,10 @@ function AchievementsSection({ save }: { save: HeroSave }) {
       id: 'epic-pet-5',
       tier: 'Epic',
       badge: 'pets',
-      title: de ? 'Pet Lv. 5' : 'Pet Lv. 5',
-      desc: de ? 'Trainiere einen Gefährten auf Level 5.' : 'Train any companion to Level 5.',
-      unlocked: maxPetLevel >= 5,
-      current: maxPetLevel,
+      title: de ? 'Fünf Gefährten' : 'Five companions',
+      desc: de ? 'Schalte fünf Gefährten frei.' : 'Unlock five companions.',
+      unlocked: companionCount >= 5,
+      current: companionCount,
       target: 5,
       vaultSlot: 'milestones',
     },

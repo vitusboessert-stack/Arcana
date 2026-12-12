@@ -19,7 +19,6 @@ import {
   ITEMS,
   LIFE_DOMAINS,
   PALETTES,
-  PETS,
   PRIORITY_CONFIG,
   RANKS,
   WORLD_MAPS,
@@ -39,11 +38,8 @@ import {
   type WorldMapId,
 } from '../types/arcana';
 import {
-  formatPetPerkTags,
-  getActivePet,
   getBossMechanicInfo,
   getCurrentBossDef,
-  getPetPerkEffects,
   getRankBonuses,
   getRankProgress,
   getRankSlipPenalty,
@@ -56,7 +52,7 @@ import {
   type DayResolutionSummary,
 } from '../engine/game';
 import { getDomainLabel, getT, getTimeOfDayLabel } from '../i18n/translations';
-import { AvatarAttributeIcon, BossSprite, GearIcon, HeroAvatar, MarketSupplyIcon, MerlinAvatar, PetEggIcon, PetSprite } from './PixelSprite';
+import { AvatarAttributeIcon, BossSprite, GearIcon, HeroAvatar, MerlinAvatar } from './PixelSprite';
 import { RankEmblem } from './RankBadgeArt';
 import { FormattedRewardText, RewardList, RewardValue } from './RewardIcons';
 
@@ -69,7 +65,6 @@ export type ActiveModal =
   | { type: 'avatar-edit' }
   | { type: 'equip-select'; slot: EquipSlot }
   | { type: 'class-switch' }
-  | { type: 'wish-pet' }
   | { type: 'resolve-preview' }
   | { type: 'resolution-summary'; summary: DayResolutionSummary }
   | { type: 'rank-detail' }
@@ -116,7 +111,6 @@ interface ModalsProps {
   onUnequipSlot: (slot: EquipSlot) => void;
   onGoMarket: () => void;
   onSwitchClass: (cls: ClassName) => void;
-  onClaimWishPet: (petIndex: number) => void;
   onConfirmResolveDay: () => void;
   onConfirmResetGame: () => void;
   onOpenRankDetail?: () => void;
@@ -266,9 +260,7 @@ function ModalContent(props: ModalsProps) {
           <ClassSwitchModal save={save} onClose={onClose} onSwitch={props.onSwitchClass} />
         )}
 
-        {modal.type === 'wish-pet' && (
-          <WishPetModal onClose={onClose} onClaim={props.onClaimWishPet} />
-        )}
+
 
         {modal.type === 'resolve-preview' && (
           <ResolvePreviewModal save={save} onClose={onClose} onConfirm={props.onConfirmResolveDay} />
@@ -948,116 +940,6 @@ function ClassSwitchModal({
   );
 }
 
-function WishPetModal({
-  onClose,
-  onClaim,
-}: {
-  onClose: () => void;
-  onClaim: (petIndex: number) => void;
-}) {
-  const [selected, setSelected] = useState(4); // Moon Fox default
-  const [rarityFilter, setRarityFilter] = useState<string>('All');
-  const rarities = ['All', 'Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'];
-
-  const visiblePets = PETS.map((pet, idx) => ({ pet, idx })).filter(
-    ({ pet }) => rarityFilter === 'All' || pet.rarity === rarityFilter
-  );
-
-  return (
-    <div>
-      <ModalHeader title="Choose Your Wish Pet" onClose={onClose} />
-      <p className="text-sm text-[#8e8e93]">
-        You completed all 5 Onboarding Quests! Pick any companion below to join your hero immediately, plus{' '}
-        <span className="font-semibold text-[#e8b84b]">
-          <RewardList
-            iconClassName="h-3.5 w-3.5"
-            items={[
-              { kind: 'xp', value: '+100' },
-              { kind: 'gold', value: '+75' },
-            ]}
-          />
-        </span>
-        .
-      </p>
-
-      <div className="mt-3 flex flex-wrap gap-1.5">
-        {rarities.map((r) => (
-          <button
-            key={r}
-            type="button"
-            onClick={() => setRarityFilter(r)}
-            className={`min-h-[30px] rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-              rarityFilter === r
-                ? 'bg-[#f5f5f7] text-[#111113]'
-                : 'border border-white/[0.08] bg-[#202024] text-[#8e8e93] hover:bg-[#2a2a30]'
-            }`}
-          >
-            {r}
-          </button>
-        ))}
-      </div>
-
-      <div className="arcana-scroll mt-3 grid max-h-[48vh] grid-cols-2 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-3">
-        {visiblePets.map(({ pet, idx }) => {
-          const active = selected === idx;
-          const rarityStyle = getPetRarityStyle(pet.rarity);
-          const perkTags = formatPetPerkTags(getPetPerkEffects({ sprite: pet.sprite, level: 1 }));
-          return (
-            <button
-              key={pet.name}
-              type="button"
-              onClick={() => setSelected(idx)}
-              style={{
-                borderColor: active ? '#f5f5f7' : rarityStyle.cardBorder,
-                boxShadow: rarityStyle.cardGlow,
-              }}
-              className={`flex flex-col items-center rounded-xl border p-3 text-center transition-colors ${
-                active ? 'bg-[#27272c]' : 'bg-[#202024] hover:bg-[#27272c]'
-              }`}
-            >
-              <PetSprite pet={pet} rarity={pet.rarity} className="h-12 w-12" />
-              <span
-                style={{
-                  color: rarityStyle.hex,
-                  backgroundColor: rarityStyle.tagBg,
-                  borderColor: rarityStyle.tagBorder,
-                }}
-                className="mt-1.5 rounded-md border px-2 py-0.5 text-xs font-semibold"
-              >
-                {pet.name}
-              </span>
-              <p className="mt-1 text-[11px] font-semibold" style={{ color: rarityStyle.hex }}>
-                {pet.rarity}
-              </p>
-              <p className="mt-1 text-[10px] leading-tight text-[#8e8e93]">
-                {perkTags.join(' · ')}
-              </p>
-            </button>
-          );
-        })}
-      </div>
-
-      <button
-        type="button"
-        onClick={() => onClaim(selected)}
-        className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full bg-[#f5f5f7] px-5 py-2.5 text-sm font-semibold text-[#111113] hover:bg-white"
-      >
-        <span>Claim {PETS[selected].name}</span>
-        <span className="opacity-85">
-          (
-          <RewardList
-            iconClassName="h-3.5 w-3.5"
-            items={[
-              { kind: 'xp', value: '+100' },
-              { kind: 'gold', value: '+75' },
-            ]}
-          />
-          )
-        </span>
-      </button>
-    </div>
-  );
-}
 
 function ResolvePreviewModal({
   save,
@@ -1075,10 +957,9 @@ function ResolvePreviewModal({
   const forgivenMisses = missed.filter((h) => (h.consecutiveMisses || 0) === 0);
   const doubleMisses = missed.filter((h) => (h.consecutiveMisses || 0) >= 1);
   const cleanBad = save.habits.filter((h) => h.kind === 'bad' && isHabitDue(h, d) && !h.slips.includes(d));
-  const petPerk = getPetPerkEffects(getActivePet(save));
   const skillB = getSkillTreeBonuses(save);
   const rankB = getRankBonuses(save);
-  const totalBlock = save.protection + petPerk.rolloverBlock + skillB.rolloverBlock + rankB.rolloverBlock;
+  const totalBlock = save.protection + skillB.rolloverBlock + rankB.rolloverBlock;
   const incomingDmg = doubleMisses.length > 0 ? Math.max(0, doubleMisses.length * skillB.slipPenalty - totalBlock) : 0;
   const rankXpPenalty = doubleMisses.length > 0 ? doubleMisses.length * getRankSlipPenalty(save) : 0;
   const activeBoss = getCurrentBossDef(save);
@@ -1260,7 +1141,6 @@ function ResolutionSummaryModal({
                 items={[
                   { kind: 'xp', value: '+65' },
                   { kind: 'gold', value: '+55' },
-                  { kind: 'egg', value: '+1' },
                 ]}
               />
             </p>
@@ -1928,7 +1808,6 @@ function MerlinCutsceneModal({
                 items={[
                   { kind: 'xp', value: `+${arc.rewardXp}` },
                   { kind: 'gold', value: `+${arc.rewardGold}` },
-                  { kind: 'egg', value: `+${arc.rewardEggs}` },
                 ]}
               />
             </p>
@@ -2037,28 +1916,8 @@ function InventoryModal({
     <div className="space-y-5">
       <ModalHeader title={de ? 'Inventar & Schatztruhe' : 'Inventory & Treasure Chest'} onClose={onClose} />
 
-      {/* Compact Resource Overview */}
-      <div className="grid grid-cols-3 gap-2">
-        <div className="rounded-xl border border-white/[0.07] bg-[#131317] p-3">
-          <span className="text-[11px] font-medium text-[#8e8e93]">{de ? 'Gold' : 'Gold'}</span>
-          <p className="font-mono-num mt-1 text-sm font-bold text-[#eab949]">
-            <RewardValue kind="gold" value={save.gold} iconClassName="h-4 w-4" />
-          </p>
-        </div>
-        <div className="rounded-xl border border-white/[0.07] bg-[#131317] p-3">
-          <span className="text-[11px] font-medium text-[#8e8e93]">{de ? 'Eier' : 'Eggs'}</span>
-          <p className="font-mono-num mt-1 flex items-center gap-1.5 text-sm font-bold text-[#f5f5f7]">
-            <PetEggIcon className="h-4 w-4 shrink-0" />
-            <span>{save.eggs}</span>
-          </p>
-        </div>
-        <div className="rounded-xl border border-white/[0.07] bg-[#131317] p-3">
-          <span className="text-[11px] font-medium text-[#8e8e93]">{de ? 'Leckerli' : 'Treats'}</span>
-          <p className="font-mono-num mt-1 flex items-center gap-1.5 text-sm font-bold text-[#f5f5f7]">
-            <MarketSupplyIcon id="pet-treats" className="h-4 w-4 shrink-0" />
-            <span>{save.petFood}</span>
-          </p>
-        </div>
+      <div className="rounded-xl border border-white/[0.07] bg-[#131317] p-3">
+        <RewardValue kind="gold" value={save.gold} iconClassName="h-4 w-4" />
       </div>
 
       {/* Owned Equipment */}
@@ -2186,7 +2045,7 @@ function InventoryModal({
             }}
             className="min-h-[42px] flex-1 rounded-full border border-white/[0.1] bg-[#202025] px-4 py-2 text-xs font-semibold text-[#f5f5f7] hover:bg-[#2a2a31]"
           >
-            {de ? 'Gefährten & Eier' : 'Companions & Eggs'}
+            {de ? 'Gefährten' : 'Companions'}
           </button>
         )}
         <button

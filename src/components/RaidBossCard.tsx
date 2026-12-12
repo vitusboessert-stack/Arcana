@@ -78,7 +78,7 @@ export function RaidBossCard({
       </div>
 
       {!onOpenRaid && (
-        <dl className="raid-stats mt-5 grid grid-cols-3 gap-2">
+        <dl className="raid-stats mt-5 grid grid-cols-2 gap-2">
           <div>
             <dt>{de ? 'Vorgemerkt' : 'Queued'}</dt>
             <dd className="text-[#e7c171]"><RewardValue kind="dmg" value={save.damageQueued} /></dd>
@@ -86,10 +86,6 @@ export function RaidBossCard({
           <div>
             <dt>{de ? 'Siege' : 'Victories'}</dt>
             <dd className="font-mono-num text-[#f5f5f7]">{save.bossWins}</dd>
-          </div>
-          <div>
-            <dt>{de ? 'Bereit' : 'Ready'}</dt>
-            <dd className="text-[#91e5a9]"><RewardValue kind="egg" value={save.eggs} /></dd>
           </div>
         </dl>
       )}
