@@ -10,6 +10,7 @@ import { Check, ChevronLeft, Dices, X } from 'lucide-react';
 import {
   AVATAR_DEFAULT,
   AVATAR_OPTIONS,
+  avatarHairAvailable,
   isAvatarBackdropAvailable,
   CLASS_COLORS,
   CLASSES,
@@ -623,7 +624,8 @@ function AvatarEditModal({
     const next: AvatarConfig = { ...draft };
     (Object.keys(AVATAR_OPTIONS) as (keyof AvatarConfig)[]).forEach((k) => {
       const choices = AVATAR_OPTIONS[k].flatMap((_, index) =>
-        k !== 'bg' || isAvatarBackdropAvailable(index, save.ownedBackdrops) ? [index] : []
+        (k !== 'bg' || isAvatarBackdropAvailable(index, save.ownedBackdrops)) &&
+          (k !== 'hair' || avatarHairAvailable(index)) ? [index] : []
       );
       next[k] = choices[Math.floor(Math.random() * choices.length)];
     });
@@ -745,6 +747,7 @@ function AvatarEditModal({
 
             <div className="arcana-scroll grid max-h-[260px] grid-cols-3 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-4">
               {AVATAR_OPTIONS[selectedAttr].map((optLabel, idx) => {
+                if (selectedAttr === 'hair' && !avatarHairAvailable(idx)) return null;
                 if (selectedAttr === 'bg' && !isAvatarBackdropAvailable(idx, save.ownedBackdrops)) return null;
                 const isSelected = draft[selectedAttr] === idx;
                 return (

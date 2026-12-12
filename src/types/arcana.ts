@@ -1064,6 +1064,11 @@ export const AVATAR_DEFAULT: AvatarConfig = {
   bg: 0,
 };
 
+// Keep sprite indices stable for existing saves.
+const retiredHair: Record<number, number> = { 8: 7, 10: 3, 11: 5 };
+export const avatarHairAvailable = (index: number) => !Object.hasOwn(retiredHair, index);
+export const normalizeAvatarHair = (index: number) => retiredHair[index] ?? index;
+
 export const AVATAR_OPTIONS: Record<keyof AvatarConfig, string[]> = {
   skin: ['Porcelain', 'Honey', 'Copper', 'Warm Bronze', 'Deep Bronze', 'Olive', 'Caramel', 'Rose'],
   hair: [

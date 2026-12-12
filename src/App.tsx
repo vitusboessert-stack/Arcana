@@ -1,4 +1,4 @@
-import { selectCosmetic } from './engine/cosmetics';
+import { FilledIcon } from './components/FilledIcon';
 import { syncCompanions } from './engine/companions';
 import type { CompletedTask } from './components/CompletionSheet';
 import { awardCompletionEvent } from './engine/completionEvents';
@@ -6,7 +6,7 @@ import { HabitCalendar } from './components/HabitCalendar';
 import { TodoWorkspace } from './components/TodoWorkspace';
 import { useInteractionSound } from './components/useInteractionSound';
 import { acceptAtlasContract, discoverAtlasPlace, reportAtlasContract } from './world/progress';
-import { TaskPriorityBadge, WorkGlyph, WorkspaceChestIcon } from './components/PixelWorkspace';
+import { TaskPriorityBadge } from './components/PixelWorkspace';
 import { merlinRevealDuration, MerlinDialogue } from './components/MerlinDialogue';
 import { addTodo, importCampQuests } from './engine/camp';
 import { TaskChecklist } from './components/TaskFormFields';
@@ -361,20 +361,16 @@ export default function App() {
       || window.matchMedia('(display-mode: standalone)').matches;
     if (!shell || !standalone || !/iPhone/.test(navigator.userAgent)) return;
 
-    const viewport = window.visualViewport;
     const fitAppViewport = () => {
-      if (viewport && viewport.scale !== 1) return;
-      const height = viewport?.height ?? window.innerHeight;
+      const height = document.documentElement.clientHeight;
       if (height > 0) shell.style.setProperty('--iphone-app-height', `${height}px`);
     };
 
     shell.setAttribute('data-iphone-standalone', '');
     fitAppViewport();
-    viewport?.addEventListener('resize', fitAppViewport);
     window.addEventListener('resize', fitAppViewport);
     window.addEventListener('pageshow', fitAppViewport);
     return () => {
-      viewport?.removeEventListener('resize', fitAppViewport);
       window.removeEventListener('resize', fitAppViewport);
       window.removeEventListener('pageshow', fitAppViewport);
     };
@@ -535,9 +531,9 @@ export default function App() {
   const viewedHabits = save.habits.filter(habit => isHabitDue(habit,habitDate));
 
   const renderSlotIcon = (slot: TimeOfDay) => {
-    if (slot === 'morning') return <WorkGlyph kind="sun" className="h-3.5 w-3.5 text-[#eab949]" />;
-    if (slot === 'day') return <WorkGlyph kind="sun" className="h-3.5 w-3.5 text-[#ffd679]" />;
-    if (slot === 'evening') return <WorkGlyph kind="moon" className="h-3.5 w-3.5 text-[#b993ff]" />;
+    if (slot === 'morning') return <FilledIcon name="sun" className="h-3.5 w-3.5 text-[#eab949]" />;
+    if (slot === 'day') return <FilledIcon name="sun" className="h-3.5 w-3.5 text-[#ffd679]" />;
+    if (slot === 'evening') return <FilledIcon name="moon" className="h-3.5 w-3.5 text-[#b993ff]" />;
     return <Clock className="h-3 w-3 text-[#8e8e93]" strokeWidth={1.8} />;
   };
 
@@ -670,10 +666,10 @@ export default function App() {
             <h1>{pageTitle}</h1>
             <div className="task-header-actions">
               <button type="button" aria-label={lang === 'de' ? 'Inventar' : 'Inventory'} onClick={() => setModal({ type: 'inventory' })}>
-                <WorkspaceChestIcon />
+                <FilledIcon name="chest" />
               </button>
               <button type="button" aria-label={lang === 'de' ? 'Einstellungen' : 'Settings'} onClick={handleQuickAdd}>
-                <Settings size={17} />
+                <FilledIcon name="realm" size={17} />
               </button>
             </div>
           </header>
@@ -1096,7 +1092,6 @@ export default function App() {
 
           {tab === 'realm' && (
             <RealmViews
-              onSelectCosmetic={(id, purchase) => mutate((draft) => selectCosmetic(draft, id, purchase))}
               centerWorldOnHero={centerWorldOnHero}
               save={save}
               section={realmSection}
@@ -1398,7 +1393,7 @@ export default function App() {
                   active ? 'bg-[#27272c] text-[#f5f5f7]' : 'text-[#8e8e93] hover:text-[#f5f5f7]'
                 }`}
               >
-                <WorkGlyph kind={item.id} className="ui-dock-icon" />
+                <FilledIcon name={item.id} className="ui-dock-icon" />
                 <span className="ui-dock-label whitespace-nowrap">
                   {item.label}
                 </span>

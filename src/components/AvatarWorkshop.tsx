@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Dices, Glasses, Scissors, Shirt, User } from 'lucide-react';
 import {
   AVATAR_OPTIONS,
+  avatarHairAvailable,
   isAvatarBackdropAvailable,
   PALETTES,
   type AvatarConfig,
@@ -110,8 +111,10 @@ export function AvatarWorkshop({
   const handleRandomize = () => {
     const next: AvatarConfig = { ...avatar };
     (Object.keys(AVATAR_OPTIONS) as (keyof AvatarConfig)[]).forEach((k) => {
-      const choices = AVATAR_OPTIONS[k].filter((_, index) => k !== 'bg' || isAvatarBackdropAvailable(index));
-      next[k] = Math.floor(Math.random() * choices.length);
+      const choices = AVATAR_OPTIONS[k].map((_, index) => index).filter((index) =>
+        (k !== 'bg' || isAvatarBackdropAvailable(index)) && (k !== 'hair' || avatarHairAvailable(index)),
+      );
+      next[k] = choices[Math.floor(Math.random() * choices.length)] ?? 0;
     });
     onChange(next);
   };
@@ -174,6 +177,7 @@ export function AvatarWorkshop({
         <div className="bg-[#3d2673] px-3 py-4">
           <div className="arcana-scroll flex items-center gap-3 overflow-x-auto px-1 pb-1">
             {options.map((label, idx) => {
+              if (activeKey === 'hair' && !avatarHairAvailable(idx)) return null;
               if (activeKey === 'bg' && !isAvatarBackdropAvailable(idx)) return null;
               const active = currentVal === idx;
               if (currentSub.isSwatch) {

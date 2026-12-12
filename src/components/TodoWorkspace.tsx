@@ -1,7 +1,8 @@
+import { FilledIcon } from './FilledIcon';
 import { MerlinAvatar } from './PixelSprite';
 import { TaskChecklist } from './TaskFormFields';
 import { useState, type ReactNode } from 'react';
-import { CalendarDays, Check, Layers, Plus, Search, Weight } from 'lucide-react';
+import { Check, Search, Weight } from 'lucide-react';
 import { TaskPriorityBadge } from './PixelWorkspace';
 import { shiftDate, today } from '../engine/game';
 import type { HeroSave, TodoItem } from '../types/arcana';
@@ -37,10 +38,10 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
     <header className="page-top-bar task-workspace-header todo-workspace-header">
       <h1>Todos</h1>
       <div className="task-header-actions">
-        <button type="button" aria-label={de?'To-Do hinzufügen':'Add to-do'} onClick={onAdd}><Plus size={20} strokeWidth={2.2}/></button>
-        <button type="button" aria-label={de?'Aufgabenoptionen':'Task options'} aria-expanded={stack} onClick={()=>setStack(!stack)}><Layers size={19} strokeWidth={2.2}/></button>
+        <button type="button" aria-label={de?'To-Do hinzufügen':'Add to-do'} onClick={onAdd}><FilledIcon name="plus" /></button>
+        <button type="button" aria-label={de?'Aufgabenoptionen':'Task options'} aria-expanded={stack} onClick={()=>setStack(!stack)}><FilledIcon name="layers" size={19} /></button>
         <button type="button" aria-label={de?'Aufgaben suchen':'Search tasks'} aria-expanded={searchOpen}
-          onClick={()=>{setSearchOpen(!searchOpen);if(searchOpen)setQuery('');}}><Search size={19} strokeWidth={2.2}/></button>
+          onClick={()=>{setSearchOpen(!searchOpen);if(searchOpen)setQuery('');}}><FilledIcon name="search" size={19} /></button>
       </div>
     </header>
     {searchOpen && <input className="todo-search" type="search" autoFocus aria-label={de?'Aufgaben suchen':'Search tasks'}
@@ -49,7 +50,7 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
       <label><span aria-hidden="true">●</span><select aria-label={de?'Status':'Status'} value={status} onChange={event=>setStatus(event.target.value)}>
         <option value="unfinished">{de?'Offen':'Unfinished'}</option><option value="all">{de?'Alle Aufgaben':'All tasks'}</option><option value="done">{de?'Erledigt':'Completed'}</option>
       </select></label>
-      <label><CalendarDays size={15} aria-hidden="true"/><select aria-label={de?'Sortierung':'Sort by'} value={sort} onChange={event=>setSort(event.target.value)}>
+      <label><FilledIcon name="calendar" size={15} /><select aria-label={de?'Sortierung':'Sort by'} value={sort} onChange={event=>setSort(event.target.value)}>
         <option value="due">{de?'Nach Fälligkeit':'Sorted by Due date'}</option><option value="title">{de?'Nach Titel':'Sorted by title'}</option><option value="priority">{de?'Nach Priorität':'Sorted by priority'}</option>
       </select></label>
       <label><select aria-label={de?'Zeitraum':'Range'} value={range} onChange={event=>setRange(event.target.value)}>
@@ -82,7 +83,7 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
         </div>
         <h2>{de ? 'Alles erledigt' : 'All clear'}</h2>
         <button type="button" onClick={onAdd}>
-          <Plus size={16} aria-hidden="true" />
+          <FilledIcon name="plus" size={16} />
           {de ? 'Aufgabe erstellen' : 'Create task'}
         </button>
       </div>

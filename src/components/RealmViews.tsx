@@ -1,4 +1,4 @@
-import { CosmeticCollection } from './CosmeticCollection';
+import { FilledIcon, type FilledIconName } from './FilledIcon';
 import { companionCards } from '../engine/companions';
 import { getLoadedWorldAtlas, loadWorldAtlas } from '../world/entry';
 import { lazy, Suspense, type ComponentProps } from 'react';
@@ -13,15 +13,10 @@ import { sceneUrl, soundscapeCoverUrl } from './sceneArt';
 import { NEW_SOUNDSCAPES } from '../engine/soundscapeTracks';
 import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type PointerEvent, type TouchEvent } from 'react';
 import {
-  Award,
   BookOpen,
-  BarChart3,
-  CalendarCheck2,
   ChevronRight,
   Check,
   Crown,
-  Dumbbell,
-  Eye,
   Flame,
   Network,
   Globe,
@@ -29,10 +24,7 @@ import {
   Lock,
   Map as MapIcon,
   Package,
-  Paintbrush,
   Pause,
-  PawPrint,
-  Pencil,
   Play,
   Settings,
   ShieldAlert,
@@ -40,8 +32,6 @@ import {
   SkipForward,
   Smartphone,
   Sparkles,
-  Store,
-  Swords,
   Tag,
   Trophy,
   Volume2,
@@ -155,7 +145,6 @@ interface RealmViewsProps {
   onRenameHome: (name: string) => void;
   onEvaluateWeeklyBoss: () => void;
   onSaveWeeklyReview: (goals: string[]) => void;
-  onSelectCosmetic: (id: string, purchase: boolean) => void;
   onBuyItem: (id: string) => void;
   onBuyQuestItem: (id: string) => void;
   onBuyCosmetic: (id: string) => void;
@@ -183,27 +172,27 @@ export function RealmViews(props: RealmViewsProps) {
   if (!section || section === 'Pets') {
     const activeSeason = getActiveSeason();
 
-    const growthGroup: { name: RealmSection; icon: typeof Sparkles; badge?: string }[] = [
-      { name: 'Stats', icon: Dumbbell },
-      { name: 'Achievements', icon: Award },
+    const growthGroup: { name: RealmSection; icon: FilledIconName; badge?: string }[] = [
+      { name: 'Stats', icon: 'stats' },
+      { name: 'Achievements', icon: 'trophy' },
     ];
 
-    const worldGroup: { name: RealmSection; icon: typeof Sparkles; badge?: string }[] = [
-      { name: 'My Home', icon: Home },
+    const worldGroup: { name: RealmSection; icon: FilledIconName; badge?: string }[] = [
+      { name: 'My Home', icon: 'home' },
     ];
 
-    const insightsGroup: { name: RealmSection; icon: typeof Sparkles; badge?: string }[] = [
-      { name: 'Analytics', icon: BarChart3 },
-      { name: 'Weekly Review', icon: CalendarCheck2 },
+    const insightsGroup: { name: RealmSection; icon: FilledIconName; badge?: string }[] = [
+      { name: 'Analytics', icon: 'analytics' },
+      { name: 'Weekly Review', icon: 'calendar' },
     ];
 
-    const gearShopGroup: { name: RealmSection | 'Avatar Customization'; icon: typeof Store; badge?: string }[] = [
-      { name: 'Equipment', icon: Swords },
-      { name: 'Avatar Customization', icon: Paintbrush },
-      { name: 'Pets', icon: PawPrint },
+    const gearShopGroup: { name: RealmSection | 'Avatar Customization'; icon: FilledIconName; badge?: string }[] = [
+      { name: 'Equipment', icon: 'chest' },
+      { name: 'Avatar Customization', icon: 'brush' },
+      { name: 'Pets', icon: 'paw' },
       {
         name: 'Market',
-        icon: Store,
+        icon: 'store',
         badge:
           activeSeason === 'christmas'
             ? lang === 'de'
@@ -224,11 +213,10 @@ export function RealmViews(props: RealmViewsProps) {
     };
 
     const renderGroup = (
-      rows: { name: RealmSection | 'Avatar Customization'; icon: typeof Sparkles; badge?: string }[]
+      rows: { name: RealmSection | 'Avatar Customization'; icon: FilledIconName; badge?: string }[]
     ) => (
       <div className="divide-y divide-white/[0.06] ui-card-radius border border-white/[0.07] bg-[#18181b]">
         {rows.map((row) => {
-          const Icon = row.icon;
           const displayTitle =
             row.name === 'Avatar Customization'
               ? lang === 'de'
@@ -242,7 +230,7 @@ export function RealmViews(props: RealmViewsProps) {
               onClick={() => handleRowClick(row.name)}
               className="section-trigger flex min-h-[var(--ui-habit-height)] w-full items-center gap-3 px-[var(--ui-card-padding)] py-2 text-left transition-colors first:rounded-t-2xl last:rounded-b-2xl hover:bg-[#202024]"
             >
-              <Icon className="h-3.5 w-3.5 shrink-0 text-[#8e8e93]" strokeWidth={1.75} />
+              <FilledIcon name={row.icon} className="h-3.5 w-3.5 shrink-0 text-[#8e8e93]" />
               <div className="min-w-0 flex-1">
                 <p className="compact-task-title tracking-[-0.01em] text-[#f5f5f7]">
                   {displayTitle}
@@ -279,7 +267,7 @@ export function RealmViews(props: RealmViewsProps) {
           />
           <div className="task-header-actions">
             <button type="button" onClick={() => props.onOpenSection('Settings')} aria-label={t.settings}>
-              <Settings size={17} />
+              <FilledIcon name="realm" size={17} />
             </button>
           </div>
         </header>
@@ -290,11 +278,11 @@ export function RealmViews(props: RealmViewsProps) {
           </div>
           <div className="realm-profile-actions">
             <button type="button" onClick={() => props.onOpenSection('Profile')}>
-              <Eye size={16} aria-hidden="true" />
+              <FilledIcon name="eye" size={14} />
               {lang === 'de' ? 'Profil ansehen' : 'View Profile'}
             </button>
             <button type="button" onClick={props.onOpenAvatarEdit}>
-              <Pencil size={16} aria-hidden="true" />
+              <FilledIcon name="edit" size={14} />
               {lang === 'de' ? 'Profil bearbeiten' : 'Edit Profile'}
             </button>
           </div>
@@ -324,7 +312,7 @@ export function RealmViews(props: RealmViewsProps) {
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8e8e93]">{t.realmTitle}</p>
           <h1 className="text-xl font-semibold tracking-[-0.02em] text-[#f5f5f7]">
-            {section === 'Equipment' ? (lang === 'de' ? 'Inventar' : 'Inventory') : getRealmSectionTitle(section, lang)}
+            {section === 'Equipment' ? (lang === 'de' ? 'Inventar' : 'Inventory') : section === 'Settings' ? (lang === 'de' ? 'App-Einstellungen' : 'App settings') : getRealmSectionTitle(section, lang)}
           </h1>
         </div>
         {section === 'Analytics' && <AnalyticsPeriodSwitch period={analyticsPeriod} onChange={setAnalyticsPeriod} language={lang} />}
@@ -445,7 +433,7 @@ export function RealmViews(props: RealmViewsProps) {
           onActivateCosmetic={props.onActivateCosmetic}
         />
       )}
-      {section === 'Equipment' && <CosmeticCollection save={save} inventory onSelect={props.onSelectCosmetic} />}
+      {section === 'Equipment' && <EquipmentSection save={save} onToggleCostume={props.onToggleCostumeMode} onOpenSlot={props.onOpenEquipSelect} />}
       {section === 'Achievements' && <AchievementsSection save={save} />}
       {section === 'Settings' && (
         <div className="grid gap-[var(--ui-section-gap)]">

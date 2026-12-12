@@ -716,7 +716,7 @@ export function CampUpperCanopy({
         className="camp-upper-canopy camp-sky-canvas pointer-events-none"
         aria-hidden="true"
       >
-        <g shapeRendering="crispEdges" transform="translate(-4 0)">
+        <g shapeRendering="crispEdges" transform="translate(-10 0)">
           <path d={CAMP_TREE_PATHS.trunkDark} fill={trunkDark} />
           <path d={CAMP_TREE_PATHS.trunkMid} fill={trunkMid} />
           <path d={CAMP_TREE_PATHS.trunkLit} fill={trunkLit} />
@@ -724,7 +724,7 @@ export function CampUpperCanopy({
         </g>
 
         {/* Crisp 2x2-pixel leaf rosettes, floating outer leaves & dappled lantern glow */}
-        <g shapeRendering="crispEdges" transform="translate(-4 0)">
+        <g shapeRendering="crispEdges" transform="translate(-10 0)">
           <path d={CAMP_TREE_PATHS.leafDark} fill={palette.leafDark} />
           <path d={CAMP_TREE_PATHS.leafMid} fill={palette.leafMid} />
           <path d={CAMP_TREE_PATHS.leafEdge} fill={palette.leafEdge} />
@@ -876,7 +876,7 @@ export function CampEffects({
       )}
 
       {/* Treasure chest positioned cleanly right of campfire & pet */}
-      <g shapeRendering="crispEdges" transform="translate(9 0)">
+      <g shapeRendering="crispEdges" transform="translate(3 0)">
         <path d="M177 106h5v-6h5v-2h22v2h5v9h-5v3h-27v-2h-5z" fill="#251922" />
         <path d="M180 104h3v-4h5v-2h20v2h-4v3h-10v2h-14z" fill="#986147" />
         <path d="M180 105h14v-2h11v7h-24v-2h-1z" fill="#51353a" />

@@ -7,6 +7,7 @@ import { AMBIENT_SOUNDSCAPES } from './sound';
 import {
   AVATAR_BACKDROPS,
   AVATAR_DEFAULT,
+  normalizeAvatarHair,
   LEGACY_BACKDROP_COUNT,
   isAvatarBackdropAvailable,
   BOSSES,
@@ -780,6 +781,7 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
     avatar: {
       ...base.avatar,
       ...(raw.avatar || {}),
+      hair: normalizeAvatarHair(raw.avatar?.hair ?? AVATAR_DEFAULT.hair),
       bg: isAvatarBackdropAvailable(backdrop, ownedBackdrops) ? backdrop : AVATAR_DEFAULT.bg,
     },
     ownedBackdrops,

@@ -1,6 +1,6 @@
-import { WorkspaceRankIcon } from './PixelWorkspace';
+import { FilledIcon } from './FilledIcon';
 import { useState } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { shiftDate } from '../engine/game';
 import type { HeroSave } from '../types/arcana';
 
@@ -37,11 +37,11 @@ export function HabitCalendar({date,today,lang,onDate,onRank,onAdd}: {
         : value)}</h1>
       <div className="task-header-actions">
         <button type="button" aria-label={de?'Erfolge':'Achievements'} onClick={onRank}>
-          <WorkspaceRankIcon />
+          <FilledIcon name="trophy" />
         </button>
         <button type="button" aria-label={de?'Monatskalender':'Month calendar'} aria-expanded={expanded} aria-controls="habit-month-calendar"
-          onClick={()=>{if(!expanded)setMonth(startOfMonth(date));setExpanded(!expanded);}}><CalendarDays size={19} strokeWidth={2.25}/></button>
-        <button type="button" aria-label={de?'Habit hinzufügen':'Add habit'} onClick={onAdd}><Plus size={20} strokeWidth={2.2}/></button>
+          onClick={()=>{if(!expanded)setMonth(startOfMonth(date));setExpanded(!expanded);}}><FilledIcon name="calendar" size={19} /></button>
+        <button type="button" aria-label={de?'Habit hinzufügen':'Add habit'} onClick={onAdd}><FilledIcon name="plus" /></button>
       </div>
     </header>
     <section className="habit-calendar" data-expanded={expanded}>

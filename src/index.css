@@ -49,7 +49,7 @@
     max-width: 100%;
     overflow-x: clip;
     overscroll-behavior: none;
-    touch-action: pan-y;
+    touch-action: auto;
     font-family: var(--font-sans);
     color: var(--text-primary);
     background-color: var(--bg-canvas);
@@ -906,7 +906,7 @@ body:has(.welcome-scene) {
 @media (max-width: 1023px) {
   .camp-view-fit {
     margin-top: calc(-1 * (max(1.25rem, env(safe-area-inset-top)) + 44px + var(--ui-section-gap)));
-    height: calc(100dvh - 4.5rem - env(safe-area-inset-bottom));
+    height: calc(var(--iphone-app-height, 100svh) - 4.5rem - env(safe-area-inset-bottom));
     min-height: 500px;
   }
 }
@@ -1499,11 +1499,13 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
   .game-shell {
     background: var(--dock-surface);
   }
+  html:has(.game-shell), body:has(.game-shell) { overflow: hidden; }
   .game-shell {
     display: flex;
     flex-direction: column;
     height: 100vh;
-    height: 100dvh;
+    height: 100svh;
+    overflow: hidden;
   }
   .game-shell[data-iphone-standalone] {
     height: var(--iphone-app-height, 100dvh);
@@ -1517,7 +1519,7 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
     flex: 1;
     min-height: 0;
     overflow: auto;
-    overscroll-behavior: none;
+    overscroll-behavior-y: contain;
     padding-bottom: 1rem;
   }
   .pixel-dock {
@@ -1698,7 +1700,8 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
   background: var(--top-bar-surface, var(--bg-canvas));
   pointer-events: none;
 }
-.habit-workspace > .habit-calendar { margin-top: 0; }
+.habit-workspace > .habit-workspace-header { margin-block-end: .55rem; }
+.habit-workspace > .habit-calendar { margin-block-start: 0; }
 @media (min-width: 640px) {
   .page-top-bar::before { inset-inline: -1.5rem; }
 }
@@ -1744,7 +1747,8 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
 .habit-calendar[data-expanded=true] { padding:.6rem; border-radius:1rem; background:#121214; }
 .habit-header-day { font-family: var(--font-sans); font-variant-numeric: lining-nums tabular-nums; }
 .habit-calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:.28rem; text-align:center; }
-.habit-week { margin-top:.8rem; }
+.habit-week { margin-top:0; }
+.habit-calendar[data-expanded=true] .habit-week { margin-top:.55rem; }
 .habit-day {
   position: relative;
   min-height:var(--ui-touch); display:grid; align-content:center; gap:.12rem;
@@ -1777,7 +1781,7 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
 .habit-history-list span,.habit-history-list p { color:#b4b1b8; font-size:.76rem; }
 .todo-workspace { display:grid; gap:.55rem; }
 .todo-filter-strip {
-  display:flex; gap:.4rem; overflow-x:auto; scroll-snap-type:x proximity;
+  display:flex; gap:.4rem; overflow-x:auto;
   margin-inline:-.15rem; padding-inline:.15rem;
 }
 .todo-filter-strip label {
@@ -1787,7 +1791,6 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
   flex: none;
   align-items: center;
   min-height: var(--ui-touch);
-  scroll-snap-align: start;
   color: #f0eef2;
   font-size: var(--ui-filter-text);
   font-weight: var(--ui-medium);
@@ -2312,16 +2315,16 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   align-items: center;
   gap: .35rem;
   min-height: var(--ui-touch);
-  padding-inline: .65rem;
+  padding-inline: .5rem;
   color: #d3bfe9;
-  font-size: var(--ui-filter-text);
+  font-size: .73rem;
   font-weight: var(--ui-medium);
 }
 .realm-profile-actions button::before {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: .23rem 0;
+  inset: .43rem 0;
   border-radius: .7rem;
   background: var(--arcana-lavender-surface);
 }
@@ -2941,3 +2944,7 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
 }
 .task-undo-toast button { min-height: 44px; padding-inline: .5rem; }
 .cosmetic-backdrop { height: 2rem; width: 3rem; object-fit: cover; image-rendering: pixelated; }
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .camp-hero .camp-stage { margin-inline: -1.5rem; width: calc(100% + 3rem); }
+}
