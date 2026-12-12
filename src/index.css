@@ -1531,7 +1531,12 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
 }
 @media (max-width: 1023px) {
   .game-shell[data-iphone-standalone] .pixel-dock {
+    padding-top: .25rem;
     padding-bottom: 0;
+  }
+  .game-shell[data-iphone-standalone] .pixel-dock button {
+    padding-top: .375rem;
+    padding-bottom: .125rem;
   }
 }
 @media (max-width: 1023px) and (display-mode: standalone) {
@@ -2321,3 +2326,103 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   background: var(--arcana-lavender-surface);
 }
 .realm-profile-actions button:hover::before { background: #392e46; }
+
+.estate-header {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  margin-bottom: .65rem;
+}
+.estate-header h1 {
+  font: 700 clamp(1.3rem, 5vw, 2rem)/1.12 'Averia Serif Libre', Georgia, serif;
+  overflow-wrap: anywhere;
+}
+.estate-header p, .estate-level {
+  color: #b8adc5;
+  font-size: .75rem;
+}
+.estate-level { white-space: nowrap; }
+.estate-room-icon { width: 1.65rem; height: 1.65rem; flex: none; }
+.estate-overview {
+  overflow: clip;
+}
+.estate-map {
+  position: relative;
+  height: max(30rem, calc(var(--iphone-app-height, 100dvh) - max(1.25rem, env(safe-area-inset-top)) - 8.5rem));
+  max-width: 39rem;
+  margin-inline: auto;
+  border-radius: 1rem;
+  overflow: clip;
+  isolation: isolate;
+  background: #10131d;
+}
+.estate-map > img {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  image-rendering: pixelated;
+}
+.estate-place {
+  position: absolute;
+  transform: translate(-50%, -78%);
+  min-height: 3.75rem;
+  display: flex;
+  align-items: flex-end;
+  white-space: nowrap;
+}
+.estate-place > span {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .4rem .55rem;
+  border-radius: .6rem;
+  border: 1px solid #d5c0fa36;
+  background: #15121bed;
+  color: #faf4ff;
+  font-size: clamp(.64rem, 3.15vw, .89rem);
+  font-weight: 600;
+  box-shadow: 0 3px 8px #0007;
+}
+.estate-place:is(:hover, :focus-visible) > span { border-color: var(--arcana-lavender); }
+.estate-place-icon { width: 1.1rem; height: 1.1rem; flex: none; }
+.estate-room-panel { display: flex; flex-direction: column; }
+.estate-room-art { order: -2; }
+.estate-upgrade { order: -1; margin-bottom: 1rem; }
+.estate-room-art svg { max-height: 55dvh; }
+@media (prefers-reduced-motion: no-preference) {
+  .estate-map[data-entering=true] { animation: estate-enter 340ms cubic-bezier(.44,0,.72,.24) both; }
+  .estate-room-panel { animation: estate-arrive 280ms ease-out both; }
+}
+@keyframes estate-enter {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.85); opacity: 0; }
+}
+@keyframes estate-arrive {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+.estate-header h1:focus { outline: none; }
+.estate-library-art {
+  width: 100%;
+  max-height: 55dvh;
+  object-fit: contain;
+  border-radius: .75rem;
+  background: #100d18;
+  image-rendering: pixelated;
+}
+.estate-inspect {
+  align-self: flex-start;
+  color: #cbb8dc;
+  font-size: .75rem;
+}
+.estate-room-progress {
+  display: block;
+  width: 100%;
+  height: .4rem;
+  margin-block: .45rem;
+  accent-color: var(--arcana-lavender);
+}
+.estate-studio { scroll-margin-top: calc(var(--top-bar-offset) + 4.5rem); }
+.estate-room-progress::-webkit-progress-bar { background: #302b39; border-radius: 999px; }
+.estate-room-progress::-webkit-progress-value { background: var(--arcana-lavender); border-radius: 999px; }
+.estate-room-progress::-moz-progress-bar { background: var(--arcana-lavender); border-radius: 999px; }

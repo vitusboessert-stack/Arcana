@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Check, Crown, Eye, Lock, Sparkles, Tag, Trophy, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronLeft, Check, Crown, Eye, Lock, Sparkles, Tag, Trophy, X } from 'lucide-react';
 import { COSMETICS, getActiveSeason, HOME_FURNITURE, HOME_MASTERWORKS, HOME_ROOMS, HOME_TROPHIES, ITEMS,
   type AtmosphereOverride, type HeroSave, type HomeRoomId } from '../types/arcana';
 import { ATMOSPHERE_PRESETS, useAtmosphere } from '../engine/atmosphere';
@@ -9,6 +9,9 @@ import { buildHeroSpriteLayers } from '../sprites/heroSprite';
 import { buildPetSprite } from '../sprites/worldSprites';
 import { HomeFurnitureIcon, HomeRoomIcon } from './PixelSprite';
 import { FormattedRewardText, RewardList, RewardValue, type RewardChipItem } from './RewardIcons';
+
+import estateArt from '../assets/scenes/home-estate.webp';
+import libraryArt from '../assets/scenes/home-library.webp';
 
 function PixelTrophyIcon({ id, x, y, color }: { id: string; x: number; y: number; color: string }) {
   if (id === 'first-weekly-boss') {
@@ -232,6 +235,23 @@ function HomeMasterworkIcon({ id, className = '' }: { id: string; className?: st
   );
 }
 
+const ESTATE_PLACES = [
+  { id: 'living', en: 'Cottage', de: 'Landhaus', x: 70, y: 23 },
+  { id: 'library', en: 'Library', de: 'Bibliothek', x: 25, y: 44 },
+  { id: 'garden', en: 'Greenhouse', de: 'Gewächshaus', x: 77, y: 47 },
+  { id: 'training', en: 'Training Yard', de: 'Trainingsplatz', x: 28, y: 66 },
+  { id: 'basement', en: 'Astral Sanctuary', de: 'Astralheiligtum', x: 73, y: 80 },
+] as const;
+
+const ROOM_CAMERA: Record<HomeRoomId, string> = {
+  living: '40 112 142 76',
+  library: '42 51 138 67',
+  garden: '298 91 136 100',
+  training: '172 112 138 76',
+  trophy: '174 51 134 67',
+  basement: '43 181 266 68',
+};
+
 export function HomeSection({
   save,
   onUpgradeRoom,
@@ -240,6 +260,7 @@ export function HomeSection({
   onAscendHome,
   onRenameHome,
   onChangeAtmosphere,
+  onBackToRealm,
 }: {
   save: HeroSave;
   onUpgradeRoom: (roomId: HomeRoomId) => void;
@@ -248,12 +269,48 @@ export function HomeSection({
   onAscendHome?: () => void;
   onRenameHome: (name: string) => void;
   onChangeAtmosphere?: (mode: AtmosphereOverride) => void;
+  onBackToRealm: () => void;
 }) {
   const t = getT(save.language);
   const isDe = save.language === 'de';
   const atmos = useAtmosphere(save.atmosphereMode || 'auto');
   const [editingName, setEditingName] = useState(false);
   const [nameInput, setNameInput] = useState(save.home.houseName);
+  const [inRoom, setInRoom] = useState(false);
+  const [showRoomDetails, setShowRoomDetails] = useState(false);
+  const [enteringRoom, setEnteringRoom] = useState<HomeRoomId | null>(null);
+  const estateHeading = useRef<HTMLHeadingElement>(null);
+  const studioRef = useRef<HTMLDivElement>(null);
+  const returnFocus = useRef(false);
+
+  useEffect(() => {
+    if (!enteringRoom) return;
+    const finish = () => {
+      setFocusedRoom(enteringRoom);
+      setInspected(null);
+      setShowRoomDetails(false);
+      setStudioTab('rooms');
+      setDecorRoomFilter('all');
+      setEnteringRoom(null);
+      returnFocus.current = true;
+      setInRoom(true);
+    };
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      finish();
+      return;
+    }
+    const timer = window.setTimeout(finish, 340);
+    return () => window.clearTimeout(timer);
+  }, [enteringRoom]);
+
+  useEffect(() => {
+    if (!returnFocus.current) return;
+    returnFocus.current = false;
+    const scroller = estateHeading.current?.closest('.game-scroll');
+    if (scroller) scroller.scrollTop = 0;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    estateHeading.current?.focus({ preventScroll: true });
+  }, [inRoom]);
   const [focusedRoom, setFocusedRoom] = useState<HomeRoomId>('living');
   const [studioTab, setStudioTab] = useState<'rooms' | 'decor' | 'masterworks' | 'trophies'>('rooms');
   const [decorRoomFilter, setDecorRoomFilter] = useState<'all' | HomeRoomId>('all');
@@ -341,11 +398,61 @@ export function HomeSection({
     HOME_FURNITURE.some((f) => f.room === rm.id)
   );
 
+  const activePlace = ESTATE_PLACES.find((place) => place.id === focusedRoom);
+  const destination = ESTATE_PLACES.find((place) => place.id === enteringRoom);
+  const hasLibraryArt = focusedRoom === 'library';
+  const placeName = activePlace ? (isDe ? activePlace.de : activePlace.en) : focusedRoomDef.name;
+  const backLabel = inRoom ? (isDe ? 'Zur Gutskarte' : 'Back to estate map') : t.backToRealm;
+  const header = (
+    <header className="page-top-bar estate-header">
+      <button type="button" className="ui-icon-control ui-touch" aria-label={backLabel} onClick={() => {
+        if (!inRoom) {
+          onBackToRealm();
+          return;
+        }
+        setPreviewFurnitureId(null);
+        setPreviewMasterworkId(null);
+        returnFocus.current = true;
+        setInRoom(false);
+      }}>
+        <ChevronLeft size={20} />
+      </button>
+      {inRoom ? <HomeRoomIcon id={focusedRoom} className="estate-room-icon" /> : <PixelCottageIcon />}
+      <div className="min-w-0 flex-1">
+        <h1 ref={estateHeading} tabIndex={-1}>{inRoom ? placeName : save.home.houseName}</h1>
+        <p>{inRoom ? save.home.houseName : (isDe ? 'Mein Zuhause' : 'My Home')}</p>
+      </div>
+      <span className="estate-level">Lv. {inRoom ? focusedRoomLvl : totalLevels}</span>
+    </header>
+  );
+
+  if (!inRoom) return (
+    <section className="estate-overview">
+      {header}
+      <div className="estate-map" data-entering={Boolean(destination)} style={{
+        transformOrigin: destination ? `${destination.x}% ${destination.y}%` : undefined,
+      }}>
+        <img src={estateArt} alt="" draggable={false} />
+        {ESTATE_PLACES.map((place) => (
+          <button key={place.id} type="button" className="estate-place"
+            style={{ left: `${place.x}%`, top: `${place.y}%` }}
+            disabled={Boolean(enteringRoom)} onClick={() => setEnteringRoom(place.id)}>
+            <span>
+              <HomeRoomIcon id={place.id} className="estate-place-icon" />
+              {isDe ? place.de : place.en}
+            </span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+
   return (
-    <div className="space-y-5">
+    <div className="estate-interior space-y-4">
+      {header}
       {/* Header + Ultra-Detailed Pixel House Diorama */}
-      <div className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-4 sm:p-5">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="estate-room-panel rounded-2xl border border-white/[0.07] bg-[#18181b] p-3 sm:p-5">
+        <div className="estate-controls mb-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <PixelCottageIcon />
             {editingName ? (
@@ -392,7 +499,7 @@ export function HomeSection({
 
         {/* Translucent Time-of-Day & Weather Preset Bar (No text description) */}
         {onChangeAtmosphere && (
-          <div className="mb-3 rounded-2xl border border-white/[0.08] bg-[#12131a]/65 p-1.5 backdrop-blur-md">
+          <div className="estate-controls mb-3 rounded-2xl border border-white/[0.08] bg-[#12131a]/65 p-1.5 backdrop-blur-md">
             <div className="arcana-scroll flex items-center gap-1 overflow-x-auto">
               {ATMOSPHERE_PRESETS.map((preset) => {
                 const active = (save.atmosphereMode || 'auto') === preset.id;
@@ -421,13 +528,22 @@ export function HomeSection({
           </div>
         )}
 
-        {/* Terraria / Stardew-Inspired High-Detail Pixel Sanctuary Cross-Section */}
-        <div className="overflow-hidden rounded-xl border border-[#3a364d] bg-[#0e101c]">
+        {hasLibraryArt && (
+          <img className="estate-room-art estate-library-art" src={libraryArt} alt={isDe ? 'Kerzenbeleuchtete Pixel-Bibliothek' : 'Candlelit pixel-art library'} />
+        )}
+        {hasLibraryArt && (
+          <button type="button" className="estate-inspect ui-touch" aria-expanded={showRoomDetails}
+            onClick={() => setShowRoomDetails((show) => !show)}>
+            {showRoomDetails ? (isDe ? 'Raumdetails ausblenden' : 'Hide room details') : (isDe ? 'Raum erkunden' : 'Inspect room')}
+          </button>
+        )}
+        <div className={`${hasLibraryArt ? '' : 'estate-room-art'} overflow-hidden rounded-xl border border-[#3a364d] bg-[#0e101c]`}
+          hidden={hasLibraryArt && !showRoomDetails && !previewItem && !previewMwItem}>
           <svg
-            viewBox="0 0 440 282"
+            viewBox={ROOM_CAMERA[focusedRoom]}
             className="pixel-svg h-auto w-full select-none"
             shapeRendering="crispEdges"
-            aria-label="Detailed Personal Pixel Home"
+            aria-label={placeName}
           >
             {/* Dynamic Layered Time & Weather Sky */}
             <rect x="0" y="0" width="440" height="58" fill={atmos.skyBands[0]} />
@@ -1553,74 +1669,18 @@ export function HomeSection({
               </g>
             )}
 
-            {/* Active Room Highlight Frame */}
-            {focusedRoom === 'library' && (
-              <rect x="48" y="58" width="126" height="54" fill="none" stroke={roomColors.library} strokeWidth="1.5" strokeDasharray="4 3" />
-            )}
-            {focusedRoom === 'trophy' && (
-              <rect x="178" y="58" width="126" height="54" fill="none" stroke={roomColors.trophy} strokeWidth="1.5" strokeDasharray="4 3" />
-            )}
-            {focusedRoom === 'living' && (
-              <rect x="48" y="118" width="126" height="62" fill="none" stroke={roomColors.living} strokeWidth="1.5" strokeDasharray="4 3" />
-            )}
-            {focusedRoom === 'training' && (
-              <rect x="178" y="118" width="126" height="62" fill="none" stroke={roomColors.training} strokeWidth="1.5" strokeDasharray="4 3" />
-            )}
-            {focusedRoom === 'garden' && (
-              <rect x="308" y="138" width="114" height="42" fill="none" stroke={roomColors.garden} strokeWidth="1.5" strokeDasharray="4 3" />
-            )}
-            {focusedRoom === 'basement' && (
-              <rect x="48" y="186" width="256" height="58" fill="none" stroke={roomColors.basement} strokeWidth="1.5" strokeDasharray="4 3" />
-            )}
           </svg>
         </div>
 
-        {/* Interactive Room Selector Pills */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap gap-1.5">
-            {HOME_ROOMS.map((rm) => {
-              const active = focusedRoom === rm.id;
-              return (
-                <button
-                  key={rm.id}
-                  type="button"
-                  onClick={() => {
-                    setFocusedRoom(rm.id);
-                    setInspected({
-                      title: rm.name,
-                      subtitle: `Lv. ${rooms[rm.id] || 0} / ${rm.maxLevel}`,
-                      detail: rm.desc,
-                      color: roomColors[rm.id],
-                    });
-                  }}
-                  className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
-                    active ? 'bg-[#2c2c32] text-[#f5f5f7]' : 'bg-[#202024] text-[#8e8e93] hover:text-[#e5e5ea]'
-                  }`}
-                  style={active ? { boxShadow: `inset 0 0 0 1px ${roomColors[rm.id]}` } : undefined}
-                >
-                  <span
-                    className="h-2 w-2 rounded-full"
-                    style={{ backgroundColor: roomColors[rm.id] }}
-                  />
-                  <span>{rm.name}</span>
-                  <span className="font-mono-num text-[10px] text-[#a1a1aa]">
-                    Lv.{rooms[rm.id] || 0}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
         {/* Contextual Quick-Build / Upgrade Dock for Selected Room */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-[#141418] p-3">
-          <div className="flex min-w-0 flex-1 items-center gap-3">
+        <div className="estate-upgrade mt-3 grid gap-3 rounded-2xl border border-white/[0.08] bg-[#141418] p-3">
+          <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-[#111114] p-1">
               <HomeRoomIcon id={focusedRoomDef.id} className="h-full w-full" />
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="text-sm font-semibold text-[#f5f5f7]">{focusedRoomDef.name}</p>
+                <p className="text-sm font-semibold text-[#f5f5f7]">{placeName}</p>
                 <span
                   className="font-mono-num rounded-md px-1.5 py-0.5 text-[10px] font-semibold"
                   style={{
@@ -1631,7 +1691,9 @@ export function HomeSection({
                   Lv. {focusedRoomLvl}/{focusedRoomDef.maxLevel}
                 </span>
               </div>
-              <p className="mt-0.5 text-xs text-[#8e8e93]">{focusedRoomDef.desc}</p>
+              <progress className="estate-room-progress" aria-label={isDe ? 'Raumlevel' : 'Room level'}
+                value={focusedRoomLvl} max={focusedRoomDef.maxLevel} />
+              <p className="text-xs text-[#a6a0ad]">{focusedRoomDef.desc}</p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -1641,6 +1703,7 @@ export function HomeSection({
                 onClick={() => {
                   setStudioTab('decor');
                   setDecorRoomFilter(focusedRoomDef.id);
+                  studioRef.current?.scrollIntoView({ block: 'start' });
                 }}
                 className="min-h-[38px] rounded-full border border-white/[0.08] bg-[#202024] px-3.5 py-1.5 text-xs font-semibold text-[#d4d4d8] transition hover:bg-[#2a2a30] hover:text-[#f5f5f7]"
               >
@@ -1651,13 +1714,13 @@ export function HomeSection({
               type="button"
               disabled={focusedRoomMaxed || save.gold < focusedRoomCost}
               onClick={() => onUpgradeRoom(focusedRoomDef.id)}
-              className="font-mono-num inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full bg-[#f5f5f7] px-4 py-1.5 text-xs font-semibold text-[#111114] transition hover:bg-white disabled:bg-[#27272c] disabled:text-[#636369]"
+              className="font-mono-num inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#a58bc8] px-4 py-1.5 text-xs font-semibold text-[#15111d] transition hover:bg-[#b9a2d8] disabled:bg-[#27272c] disabled:text-[#85808c]"
             >
               {focusedRoomMaxed ? (
                 'Max Level'
               ) : (
                 <>
-                  <span>{focusedRoomLvl === 0 ? 'Build ·' : 'Upgrade ·'}</span>
+                  <span>{focusedRoomLvl === 0 ? (isDe ? 'Bauen' : 'Build') : (isDe ? 'Aufwerten' : 'Upgrade')} · Lv. {focusedRoomLvl + 1}</span>
                   <RewardValue kind="gold" value={focusedRoomCost} iconClassName="h-3.5 w-3.5" />
                 </>
               )}
@@ -1716,7 +1779,7 @@ export function HomeSection({
               <X className="h-3.5 w-3.5" />
             </button>
           </div>
-        ) : (
+        ) : (!hasLibraryArt || showRoomDetails) && (
           <p className="mt-2.5 text-[11px] text-[#636369]">{t.inspectHint}</p>
         )}
 
@@ -1755,7 +1818,7 @@ export function HomeSection({
       </div>
 
       {/* Sanctuary Architect & Decor Studio */}
-      <div className="rounded-2xl border border-white/[0.07] bg-[#18181b] p-4 sm:p-5">
+      <div ref={studioRef} className="estate-studio rounded-2xl border border-white/[0.07] bg-[#18181b] p-4 sm:p-5">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="grid w-full grid-cols-2 gap-1.5 rounded-2xl border border-white/[0.06] bg-[#111114] p-1.5 sm:flex-1 sm:grid-cols-4">
             {[

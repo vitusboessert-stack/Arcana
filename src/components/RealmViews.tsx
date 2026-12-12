@@ -345,7 +345,7 @@ export function RealmViews(props: RealmViewsProps) {
 
   return (
     <div key={section} className="section-enter">
-      {section !== 'Boss' && <div className="page-top-bar mb-5 flex items-center gap-3">
+      {section !== 'Boss' && section !== 'My Home' && <div className="page-top-bar mb-5 flex items-center gap-3">
         <button
           type="button"
           onClick={onBack}
@@ -429,6 +429,7 @@ export function RealmViews(props: RealmViewsProps) {
       {section === 'My Home' && (
         <HomeSection
           save={save}
+          onBackToRealm={onBack}
           onUpgradeRoom={props.onUpgradeHomeRoom}
           onBuyFurniture={props.onBuyHomeFurniture}
           onBuyMasterwork={props.onBuyHomeMasterwork}
