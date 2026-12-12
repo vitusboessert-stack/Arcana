@@ -639,7 +639,7 @@ export default function App() {
   };
 
   return (
-    <div className={`arcana-game-entry min-h-dvh w-full max-w-full overflow-x-clip pb-[calc(env(safe-area-inset-bottom)+4.25rem)] ${tab === 'camp' ? 'lg:pb-4' : 'lg:pb-14'}`}>
+    <div className={`arcana-game-entry min-h-dvh w-full max-w-full pb-[calc(env(safe-area-inset-bottom)+4.25rem)] ${tab === 'camp' ? 'lg:pb-4' : 'lg:pb-14'}`}>
       <OfflineIndicator lang={lang} />
 
       {/* Desktop Top Navigation — Apple Dark Glass */}

@@ -440,7 +440,16 @@ body:has(.welcome-scene) {
     animation: arcana-logo-appear 480ms cubic-bezier(.2, .75, .3, 1) both,
       arcana-logo-depart 420ms ease-in 960ms forwards;
   }
-  .arcana-game-entry { animation: arcana-game-reveal 360ms ease-out both; }
+  /* Fade the intro overlay while the dock remains fixed to the viewport. */
+  .arcana-game-entry::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: #000;
+    pointer-events: none;
+    animation: arcana-game-reveal 360ms ease-out forwards;
+  }
 }
 @keyframes arcana-logo-appear {
   from { opacity: 0; transform: scale(.92); }
@@ -450,8 +459,8 @@ body:has(.welcome-scene) {
   to { opacity: 0; transform: scale(1.08); }
 }
 @keyframes arcana-game-reveal {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from { opacity: 1; }
+  to { opacity: 0; visibility: hidden; }
 }
 
 .market-stone-wall {
