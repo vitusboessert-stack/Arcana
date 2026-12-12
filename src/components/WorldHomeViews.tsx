@@ -197,7 +197,7 @@ export function HomeSection({
   );
 
   return (
-    <div className="estate-interior space-y-4">
+    <div className={focusedRoom === 'living' ? "estate-interior estate-interior-cottage" : "estate-interior space-y-4"}>
       {header}
       <div className="estate-room-panel">
         <EstateRoom save={save} place={focusedRoom} />

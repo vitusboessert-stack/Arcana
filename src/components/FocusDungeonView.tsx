@@ -19,7 +19,6 @@ import {
 } from '../types/arcana';
 import {
   getActivePet,
-  getBossMechanicInfo,
   getClassSpecBonuses,
   getCurrentBossDef,
   getDungeonBiomeForRegion,
@@ -930,11 +929,6 @@ export function FocusDungeonView({
     () => getDungeonBiomeForRegion(save.world?.currentRegionId, lang),
     [save.world?.currentRegionId, lang]
   );
-  const activeMech = getBossMechanicInfo(
-    activeBoss.mechanic || 'none',
-    activeBoss.mechanicDomain,
-    lang
-  );
   const hasFocusWeakness = activeBoss.mechanic === 'focus-ward';
 
   const openHabits = useMemo(
@@ -1231,31 +1225,6 @@ export function FocusDungeonView({
 
   return (
     <section className="space-y-[var(--ui-section-gap)]">
-      {/* Boss Focus-Ward Synergy Notice */}
-      {hasFocusWeakness && (
-        <div className="flex items-center justify-between gap-3 ui-card-radius border border-[#60a5fa]/35 bg-[#131c2b] px-4 py-3">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <Flame className="h-4 w-4 shrink-0 text-[#60a5fa]" />
-            <div className="min-w-0">
-              <p className="text-xs font-bold text-[#93c5fd]">
-                {activeBoss.name} · {activeMech.title} ({activeMech.shortHint})
-              </p>
-              <p className="truncate text-[11px] text-[#bfdbfe]/80">
-                {de
-                  ? 'Fokus-Dungeon-Runs fügen dem aktuellen Raid-Boss 2,2× Schaden zu!'
-                  : 'Focus Dungeon runs deal 2.2× damage to the current Raid Boss!'}
-              </p>
-            </div>
-          </div>
-          <RewardValue
-            kind="dmg"
-            value="2.2×"
-            className="shrink-0 text-xs font-bold text-[#93c5fd]"
-            iconClassName="h-3.5 w-3.5"
-          />
-        </div>
-      )}
-
       {/* Claimed Treasure Chest Banner */}
       {lastResult && !active && (
         <div className="ui-card-radius border border-[#eab949]/40 bg-gradient-to-b from-[#272013] to-[#1a1711] p-4">

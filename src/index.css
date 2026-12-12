@@ -977,6 +977,14 @@ body:has(.welcome-scene) {
 .camp-upper-canopy {
   z-index: 3;
 }
+.camp-weapon-layer {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  aspect-ratio: 5 / 3;
+  z-index: 4;
+  pointer-events: none;
+}
 .camp-top-vignette {
   z-index: 4;
   display: none;
@@ -1035,13 +1043,13 @@ body:has(.welcome-scene) {
 }
 .camp-lantern-seat {
   position: absolute;
-  left: 13%;
-  top: 13%;
-  width: 15%;
-  height: 18%;
+  width: 7%;
+  height: 11%;
   z-index: 3;
-  border-radius: 999px;
+  border-radius: .45rem;
 }
+.camp-lantern-seat-left { left: 14%; top: 16%; }
+.camp-lantern-seat-right { left: 20.7%; top: 12%; }
 .camp-pet-seat {
   left: 55.5%;
   bottom: 9.5%;
@@ -2953,3 +2961,20 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   pointer-events: none;
 }
 .camp-pet-seat { bottom: 13.5%; left: 52.5%; width: 14%; height: 21%; }
+
+.estate-interior-cottage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 1rem;
+}
+.estate-interior-cottage > .estate-header,
+.estate-interior-cottage > .estate-room-panel { grid-area: 1 / 1; }
+.estate-interior-cottage > .estate-header {
+  align-self: start;
+  --top-bar-surface: linear-gradient(#101518, #101518d9 66%, transparent);
+}
+.estate-interior-cottage > .estate-header::before { bottom: -.85rem; }
+.estate-interior-cottage .estate-room-stage { width: 100%; }
+@media (max-width: 639px) {
+  .estate-interior-cottage .estate-room-stage { width: calc(100% + 2rem); margin-inline: -1rem; }
+}

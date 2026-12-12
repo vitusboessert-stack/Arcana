@@ -512,7 +512,8 @@ function buildTreePaths(): TreePaths {
       const bend = Math.round(rootFlare * rootFlare / 72);
       const sway = Math.round(Math.sin((gy - 132) * 0.17));
       xL = 5 + sway - Math.min(2, Math.floor(rootFlare / 5)) + bend;
-      xR = 8 + sway + Math.floor(rootFlare / 5) + bend;
+      xR = 8 + sway + Math.floor(rootFlare / 5) + bend
+        + Math.min(7, Math.floor(Math.max(0, gy - 138) / 4));
     } else {
       const climb = (132 - gy) / 132;
       const curve = Math.pow(climb, 1.32) * 15;
@@ -543,7 +544,7 @@ function buildTreePaths(): TreePaths {
 
   // Root ends sit on the same pixel grid as the bark above.
   drawPixelBranch(buf, [[6, 174], [6, 178], [4, 182], [2, 184]], 1, 0.4);
-  drawPixelBranch(buf, [[9, 178], [11, 182], [16, 185]], 1, 0.4);
+  drawPixelBranch(buf, [[15, 174], [17, 179], [20, 183], [23, 184]], 1, 0.4);
   buf.rect(6, 151, 1, 4, 1);
   buf.set(7, 153, 4);
   buf.rect(5, 161, 1, 5, 1);

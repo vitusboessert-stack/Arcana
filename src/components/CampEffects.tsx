@@ -13,9 +13,6 @@ export interface CampEffectsProps {
   sceneId?: CampSceneId;
   weather?: WeatherKind;
   isWinter?: boolean;
-  className?: ClassName;
-  equippedWeapon?: string;
-  isOnExpedition?: boolean;
   tasksAllDone?: boolean;
 }
 
@@ -785,13 +782,16 @@ export function CampForeground({ src }: { src: string }) {
   );
 }
 
+export function CampLeaningWeapon({ className, equippedWeapon }: { className: ClassName; equippedWeapon?: string }) {
+  return <svg viewBox="0 0 240 144" className="camp-weapon-layer" aria-hidden="true">
+    <LeaningTreeWeapon className={className} equippedWeapon={equippedWeapon} />
+  </svg>;
+}
+
 export function CampEffects({
   dayPhase = 'night',
   weather = 'clear',
   isWinter = false,
-  className = 'Knight',
-  equippedWeapon,
-  isOnExpedition = false,
   tasksAllDone = false,
 }: CampEffectsProps) {
   const id = useId();
@@ -849,6 +849,11 @@ export function CampEffects({
         <path d="M68 105h24v-4h-3v-6h-3v-5h-3v-5h-3v-5h-2v5h-2v6h-3v6h-3z" fill="#332736" />
         <path d="M73 105h14v-5h-3v-6h-3v-5h-3v7h-3v5h-2z" fill="#4a343e" />
         <path d="M55 60h3v3h20v-3h3v7H55zm-4 18h2v2h-2zm-6 10h2v2h-2zm-6 11h2v2h-2zm51-11h2v2h-2zm6 10h2v2h-2z" fill="#e5aa79" />
+        <path d="M43 101h7v2h-9v-1h2zm5-8h8v2h-9v-1h1zm4-9h9v2h-10v-1h1zm5-9h9v2h-10v-1h1z" fill="#634959" />
+        <path d="M38 104h16v1H38zm7-10h8v1h-8zm6-9h7v1h-7zm8-13h12v1H59z" fill="#b1827f" />
+        <path d="M56 103h2v-5h3v-6h3v-5h3v-5h3v-5h3v-4h2v5h-3v5h-3v5h-3v5h-3v6h-3v6h-4z" fill="#8a5d64" />
+        <path d="M83 76h2v4h2v4h2v5h3v4h2v5h3v4h3v2h-4v-3h-3v-5h-3v-4h-2v-5h-3v-5h-2zm-9 24h1v5h-1zm12 0h2v5h-2z" fill="#a76b5e" />
+        <path d="M54 83h1v1h-1zm-8 15h1v1h-1zm15-18h1v2h-1zm7-5h2v1h-2zm15 10h1v2h-1zm9 15h1v1h-1z" fill="#d09983" />
         <path d="M33 105h4v3h-7v-2h3zm69 0h4v3h-7v-2h3z" fill="#9b6954" />
         {isWinter && <>
           <path d="M54 61h5v2h5v-1h7v1h5v-2h5v3h2v4h2v4h2v3h-3v-2h-2v-4h-2v-2H61v1h-4v3h-2v4h-3v4h-2v4h-3v5h-3v3h-2v-4h2v-5h3v-4h2v-5h3v-5h2z" fill="#b9d1e6" />
@@ -865,11 +870,6 @@ export function CampEffects({
           </g>
         ))}
       </g>
-
-      {/* Hero's class / equipped weapon leaning against the background tree when in camp */}
-      {!isOnExpedition && (
-        <LeaningTreeWeapon className={className} equippedWeapon={equippedWeapon} />
-      )}
 
       {[[109, 101], [184, 98]].map(([x, y]) => (
         <g key={x} shapeRendering="crispEdges" transform={`translate(${x} ${y})`}>

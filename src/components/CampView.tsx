@@ -1,5 +1,5 @@
 import type { AtmosphereOverride } from '../types/arcana';
-import { CampEffects, CampForeground, CampMoon, CampSkyExtension, CampUpperCanopy, type CampDayPhase } from './CampEffects';
+import { CampEffects, CampForeground, CampLeaningWeapon, CampMoon, CampSkyExtension, CampUpperCanopy, type CampDayPhase } from './CampEffects';
 import { getDomainLabel } from '../i18n/translations';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Check, ChevronRight, Pencil, Plus, X } from 'lucide-react';
@@ -189,20 +189,15 @@ function CampDay({
                 dayPhase={dayPhase}
                 weather={atmos.weather}
                 isWinter={isWinter}
-                className={save.className}
-                equippedWeapon={activeGear?.Weapon}
                 tasksAllDone={tasksAllDone}
               />
 
-          {/* 1. Laterne -> Musik und Atmosphäre */}
-          <button
-            type="button"
-            className="camp-lantern-seat"
-            aria-haspopup="dialog"
-            aria-label={de ? 'Musik und Atmosphäre öffnen' : 'Open music and atmosphere'}
-            onClick={() => atmosphereDialog.current?.showModal()}
-          />
-
+          <button type="button" className="camp-lantern-seat camp-lantern-seat-left"
+            aria-haspopup="dialog" aria-label={de ? 'Musik und Atmosphäre öffnen' : 'Open music and atmosphere'}
+            onClick={() => atmosphereDialog.current?.showModal()} />
+          <button type="button" className="camp-lantern-seat camp-lantern-seat-right" tabIndex={-1}
+            aria-haspopup="dialog" aria-label={de ? 'Atmosphäre an der Laterne öffnen' : 'Open atmosphere at the lantern'}
+            onClick={() => atmosphereDialog.current?.showModal()} />
 
           {/* 3. Charakter -> Ausrüstung ansehen */}
           {(
@@ -269,6 +264,7 @@ function CampDay({
           </button>}
             </div>
             <CampUpperCanopy dayPhase={dayPhase} sceneId={sceneId} isWinter={isWinter} />
+            <CampLeaningWeapon className={save.className} equippedWeapon={activeGear?.Weapon} />
           </div>
         </div>
         <div className="camp-greeting relative px-4 pb-1 pt-1 text-center">
