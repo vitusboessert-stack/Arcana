@@ -1,3 +1,4 @@
+import { CharacterView } from './CharacterView';
 import { FilledIcon, type FilledIconName } from './FilledIcon';
 import { companionCards } from '../engine/companions';
 import { getLoadedWorldAtlas, loadWorldAtlas } from '../world/entry';
@@ -169,7 +170,9 @@ export function RealmViews(props: RealmViewsProps) {
   const { save, section, onBack } = props;
   const lang = save.language || 'en';
   const t = getT(lang);
-  const activePet = save.pets.find((p) => p.id === save.activePetId) || null;
+  if (section === 'Profile') {
+    return <CharacterView save={save} onBack={onBack} onOpen={props.onOpenSection} onEdit={props.onOpenAvatarEdit} onSwitch={props.onOpenClassSwitch} />;
+  }
 
   if (!section || section === 'Pets') {
     const activeSeason = getActiveSeason();
@@ -322,62 +325,6 @@ export function RealmViews(props: RealmViewsProps) {
           <RewardValue kind="gold" value={save.gold} className="ml-auto rounded-full border border-[#e7c583]/35 bg-[#272117] px-3 py-1.5 text-sm font-bold text-[#e7c583]" />
         )}
       </div>}
-
-      {section === 'Profile' && (
-        <div className="ui-card-radius border border-white/[0.07] bg-[#18181b] p-6 text-center">
-          <HeroAvatar
-            avatar={save.avatar}
-            className={save.className}
-            equipped={save.equipped}
-            costume={save.costume}
-            costumeMode={save.costumeMode}
-            activeCosmetics={save.activeCosmetics}
-            activePet={activePet}
-            plainPortrait
-            classNameWrapper="mx-auto aspect-[3/4] w-48 ui-card-radius border border-white/[0.1]"
-          />
-          <h2 className="mt-5 text-2xl font-semibold tracking-[-0.02em] text-[#f5f5f7]">{save.name}</h2>
-          <p className="mt-1 text-sm text-[#8e8e93]">
-            Level {save.level} · {save.className}
-            {(() => {
-              const activeSpec = getActiveClassSpec(save);
-              return activeSpec ? ` (${lang === 'de' ? activeSpec.nameDe : activeSpec.nameEn})` : '';
-            })()}{' '}
-            · Oakhearth Cottage
-          </p>
-          {(() => {
-            const rp = getRankProgress(save);
-            const rName = lang === 'de' ? rp.rank.nameDe : rp.rank.nameEn;
-            return (
-              <div className="mt-3 inline-flex items-center gap-2 ui-card-radius border border-white/[0.08] bg-[#111114] px-3.5 py-1.5">
-                <RankEmblem rank={rp.rank} size="xs" />
-                <span className="text-xs font-semibold text-[#f5f5f7]">
-                  {rName} ({rp.rank.tierNumeral})
-                </span>
-                <span className="font-mono-num inline-flex items-center gap-1 text-[11px] text-[#8e8e93]">
-                  · <RewardValue kind="rankxp" value={rp.currentXp.toLocaleString()} iconClassName="h-3 w-3" />
-                </span>
-              </div>
-            );
-          })()}
-          <div className="mt-5 flex flex-wrap justify-center gap-2.5">
-            <button
-              type="button"
-              onClick={props.onOpenAvatarEdit}
-              className="min-h-[42px] rounded-full bg-[#f5f5f7] px-5 py-2 text-xs font-semibold text-[#111113] transition-colors hover:bg-white"
-            >
-              Customize Character
-            </button>
-            <button
-              type="button"
-              onClick={props.onOpenClassSwitch}
-              className="min-h-[42px] rounded-full border border-white/[0.1] bg-[#202024] px-5 py-2 text-xs font-semibold text-[#f5f5f7] transition-colors hover:bg-[#2a2a30]"
-            >
-              Switch Class
-            </button>
-          </div>
-        </div>
-      )}
 
       {section === 'Skill Tree' && (
         <SkillTreeSection save={save} onUnlockNode={props.onUnlockSkillNode} />
