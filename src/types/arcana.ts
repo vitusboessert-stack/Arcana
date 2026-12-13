@@ -1089,7 +1089,7 @@ export const AVATAR_OPTIONS: Record<keyof AvatarConfig, string[]> = {
   ],
   hairColor: ['Raven', 'Chestnut', 'Honey', 'Silver', 'Rose', 'Violet', 'Cobalt', 'Blossom', 'Crimson', 'Moss'],
   beard: ['Clean-shaven', 'Stubble', 'Short beard', 'Goatee', 'Full beard'],
-  eyes: ['Heroic', 'Sharp', 'Bright', 'Calm', 'Sleepy'],
+  eyes: ['Heroic', 'Sharp', 'Bright', 'Calm', 'Sleepy', 'Closed', 'Soft'],
   eyeColor: ['Obsidian', 'Sapphire', 'Emerald', 'Amber', 'Amethyst', 'Ruby'],
   glasses: ['None', 'Round', 'Gold Rimmed', 'Shades', 'Cyber Shades', 'Amber Tint'],
   top: [

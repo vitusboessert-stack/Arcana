@@ -1,3 +1,4 @@
+import { PaintedHomeExterior } from './PaintedLocations';
 import { useMemo, useState } from 'react';
 import { Check, Crown, Eye, Lock, Sparkles, Tag, Trophy, X } from 'lucide-react';
 import { COSMETICS, getActiveSeason, HOME_FURNITURE, HOUSE_DECORATIONS, HOME_MASTERWORKS, HOME_ROOMS, HOME_TROPHIES, ITEMS,
@@ -232,16 +233,6 @@ function HomeMasterworkIcon({ id, className = '' }: { id: string; className?: st
   );
 }
 
-function PixelRoof({ tip, base, halfWidth, color }: { tip: number; base: number; halfWidth: number; color: string }) {
-  return <g fill={color}>
-    {Array.from({ length: Math.ceil((base - tip) / 3) }, (_, index) => {
-      const y = tip + index * 3;
-      const half = Math.max(3, Math.round(halfWidth * (y - tip + 3) / (base - tip) / 3) * 3);
-      return <rect key={y} x={176 - half} y={y} width={half * 2} height={Math.min(3, base - y)} />;
-    })}
-  </g>;
-}
-
 export function HomeSection({
   save,
   onUpgradeRoom,
@@ -431,228 +422,22 @@ export function HomeSection({
           </div>
         )}
 
-        {/* Terraria / Stardew-Inspired High-Detail Pixel Sanctuary Cross-Section */}
+        {/* Interactive cottage cutaway */}
         <div className="overflow-hidden rounded-xl border border-[#3a364d] bg-[#0e101c]">
           <svg
             viewBox="0 0 440 282"
-            className="pixel-svg h-auto w-full select-none"
-            shapeRendering="crispEdges"
-            aria-label="Detailed Personal Pixel Home"
+            className="painted-home-art h-auto w-full select-none"
+            aria-label={isDe ? 'Schnittansicht deines Hauses' : 'Cutaway of your home'}
           >
-            {/* Dynamic Layered Time & Weather Sky */}
-            <rect x="0" y="0" width="440" height="58" fill={atmos.skyBands[0]} />
-            <rect x="0" y="58" width="440" height="48" fill={atmos.skyBands[1]} />
-            <rect x="0" y="106" width="440" height="44" fill={atmos.skyBands[2]} />
-            <rect x="0" y="150" width="440" height="32" fill={atmos.skyBands[3]} />
-
-            {/* Subtle Storm Sky Lightning Flash */}
-            {atmos.lightningAccent && (
-              <rect
-                x="0"
-                y="0"
-                width="440"
-                height="182"
-                fill="#dbeafe"
-                className="animate-storm-sky"
-                pointerEvents="none"
-              />
-            )}
-
-            {/* Twinkling Stars (Night & Dusk) */}
-            {atmos.starsVisible &&
-              [
-                [24, 18], [52, 34], [84, 14], [136, 20], [282, 16], [322, 30], [412, 22], [356, 48], [18, 70],
-              ].map(([sx, sy], i) => (
-                <g key={i}>
-                  <rect x={sx} y={sy} width={2} height={2} fill={i % 2 === 0 ? '#eef2ff' : '#9fb4e8'} />
-                  {i % 3 === 0 && (
-                    <>
-                      <rect x={sx - 1} y={sy} width={1} height={2} fill="#7e94cc" />
-                      <rect x={sx + 2} y={sy} width={1} height={2} fill="#7e94cc" />
-                    </>
-                  )}
-                </g>
-              ))}
-
-            {/* Storm / Rain / Day Clouds */}
-            {atmos.cloudsVisible && (
-              <g opacity={atmos.weather === 'clear' ? 0.72 : 0.78}>
-                {[
-                  [34, 22],
-                  [294, 28],
-                  [374, 48],
-                ].map(([cx, cy], ci) => (
-                  <g key={ci}>
-                    <rect
-                      x={cx}
-                      y={cy}
-                      width="42"
-                      height="9"
-                      fill={atmos.weather === 'storm' ? '#21293b' : atmos.weather === 'rain' ? '#516078' : '#e0f2fe'}
-                    />
-                    <rect
-                      x={cx + 7}
-                      y={cy - 5}
-                      width="26"
-                      height="6"
-                      fill={atmos.weather === 'storm' ? '#323d54' : atmos.weather === 'rain' ? '#64748b' : '#ffffff'}
-                    />
-                  </g>
-                ))}
-              </g>
-            )}
-
-            {/* Animated Intermittent Pixel Lightning Bolt */}
-            {atmos.lightningAccent && (
-              <g className="animate-storm-lightning" pointerEvents="none">
-                <rect x="336" y="34" width="4" height="10" fill="#fef08a" />
-                <rect x="332" y="44" width="6" height="4" fill="#fde047" />
-                <rect x="334" y="48" width="4" height="10" fill="#fef08a" />
-                <rect x="330" y="58" width="5" height="4" fill="#fde047" />
-                <rect x="331" y="62" width="3" height="9" fill="#ffffff" />
-              </g>
-            )}
-
-            {/* Sun / Dawn Horizon Sun / Glowing Crescent Moon */}
-            {atmos.sunMoonKind === 'moon' && (
-              <>
-                <rect x="374" y="14" width="24" height="24" fill={atmos.skyBands[2]} opacity="0.45" />
-                <rect x="378" y="18" width="16" height="16" fill="#f7df94" />
-                <rect x="380" y="16" width="12" height="20" fill="#f7df94" />
-                <rect x="376" y="20" width="20" height="12" fill="#f7df94" />
-                <rect x="384" y="17" width="13" height="14" fill={atmos.skyBands[0]} />
-              </>
-            )}
-            {(atmos.sunMoonKind === 'sun' || atmos.sunMoonKind === 'dawn-sun') && (
-              <g>
-                <rect
-                  x={atmos.sunMoonKind === 'dawn-sun' ? 356 : 374}
-                  y={atmos.sunMoonKind === 'dawn-sun' ? 84 : 18}
-                  width="24"
-                  height="24"
-                  fill={atmos.sunMoonColor}
-                  opacity="0.24"
-                />
-                <rect
-                  x={atmos.sunMoonKind === 'dawn-sun' ? 360 : 378}
-                  y={atmos.sunMoonKind === 'dawn-sun' ? 88 : 22}
-                  width="16"
-                  height="16"
-                  fill={atmos.sunMoonColor}
-                />
-                <rect
-                  x={atmos.sunMoonKind === 'dawn-sun' ? 363 : 381}
-                  y={atmos.sunMoonKind === 'dawn-sun' ? 91 : 25}
-                  width="10"
-                  height="10"
-                  fill="#fef9c3"
-                />
-              </g>
-            )}
-
-            {/* Distant Mountain Ridge & Horizon Mist */}
-            <polygon points="0,178 46,120 98,178" fill="#161d34" />
-            <polygon points="280,178 344,114 416,178" fill="#18213a" />
-            <polygon points="366,178 424,126 440,148 440,178" fill="#1c2742" />
-            <rect x="0" y="166" width="440" height="14" fill={atmos.horizonMist} opacity="0.32" />
-
-            {/* Background Pine Trees (Left & Far Right) */}
-            {[16, 32, 418].map((tx, idx) => (
-              <g key={idx}>
-                <rect x={tx} y={142} width={4} height={38} fill="#3d2922" />
-                <polygon points={`${tx - 10},162 ${tx + 2},132 ${tx + 14},162`} fill="#1d3c30" />
-                <polygon points={`${tx - 8},148 ${tx + 2},120 ${tx + 12},148`} fill="#264e3d" />
-                <polygon points={`${tx - 6},134 ${tx + 2},112 ${tx + 10},134`} fill={atmos.weather === 'snow' ? '#cbd5e1' : '#2f614b'} />
-              </g>
-            ))}
-
-            {/* Grass, Cobble & Deep Subterranean Earth Strata */}
-            <rect x="0" y="178" width="440" height="104" fill="#2b5236" />
-            <rect x="0" y="178" width="440" height="4" fill={atmos.weather === 'snow' ? '#e2e8f0' : '#46804f'} />
-            <rect x="0" y="188" width="440" height="94" fill="#33221b" />
-            <rect x="0" y="206" width="440" height="76" fill="#261914" />
-            <rect x="0" y="246" width="440" height="36" fill="#1b1414" />
-            {/* Soil pebbles, stone fossils & grass tufts */}
-            {[14, 28, 304, 344, 396, 422].map((gx, i) => (
-              <rect key={i} x={gx} y={175} width={4} height={3} fill={atmos.weather === 'snow' ? '#f8fafc' : '#5ca361'} />
-            ))}
-            {[18, 328, 356, 394, 418, 12, 342, 382, 408].map((px, i) => (
-              <rect key={i} x={px} y={194 + (i % 5) * 14} width={7} height={3} fill="#4a3b38" />
-            ))}
-            {[64, 134, 212, 276, 348, 402].map((sx, i) => (
-              <rect key={`deep-${i}`} x={sx} y={258 + (i % 2) * 8} width={10} height={4} fill="#2e2b33" />
-            ))}
-
-            {/* Front Porch Cobble Path */}
-            <rect x="52" y="180" width="48" height="6" fill="#6b7280" />
-            <rect x="56" y="182" width="10" height="3" fill="#9ca3af" />
-            <rect x="72" y="181" width="12" height="3" fill="#9ca3af" />
-            <rect x="88" y="182" width="10" height="3" fill="#9ca3af" />
-
-            {/* Wooden House Signpost on Left Lawn */}
-            <rect x="22" y="156" width="3" height="24" fill="#5e3e2c" />
-            <rect x="8" y="150" width="30" height="12" fill="#261913" />
-            <rect x="10" y="152" width="26" height="8" fill="#8f6343" />
-            <rect x="13" y="155" width="20" height="2" fill="#f5dfb0" />
-
-            {/* ================== HOUSE ROOF & CHIMNEY ================== */}
-            {/* Stone Brick Chimney with Rising Pixel Smoke */}
-            <rect x="242" y="16" width="20" height="34" fill="#454859" />
-            <rect x="240" y="14" width="24" height="4" fill="#63687d" />
-            <rect x="245" y="20" width="6" height="3" fill="#5d6175" />
-            <rect x="253" y="25" width="6" height="3" fill="#5d6175" />
-            <rect x="245" y="30" width="6" height="3" fill="#5d6175" />
-            {/* Animated / Layered Smoke Puffs */}
-            <rect x="249" y="8" width="5" height="4" fill="#9da7c4" opacity="0.7" />
-            <rect x="253" y="3" width="6" height="4" fill="#c2cbe3" opacity="0.55" />
-            <rect x="258" y="0" width="4" height="3" fill="#dce3f5" opacity="0.4" />
-
-            {/* Shingled Gable Roof */}
-            <PixelRoof tip={12} base={56} halfWidth={144} color="#3a1e28" />
-            <PixelRoof tip={16} base={56} halfWidth={138} color="#592e3b" />
-            <PixelRoof tip={22} base={56} halfWidth={128} color="#733c4b" />
-            {atmos.weather === 'snow' && (
-              <polygon points="36,56 176,13 316,56 302,56 176,19 50,56" fill="#e2e8f0" opacity="0.88" />
-            )}
-            {/* Shingle Horizontal Stripes */}
-            <rect x="92" y="40" width="168" height="2" fill="#4a2531" />
-            <rect x="66" y="48" width="220" height="2" fill="#4a2531" />
-            {[33, 41, 49].flatMap((y, row) => Array.from({ length: 10 + row * 4 }, (_, column) => {
-              const x = 176 - (5 + row * 2) * 9 + column * 9;
-              return <rect key={`${x}-${y}`} x={x} y={y} width={6} height={2}
-                fill={column % 3 === 0 ? '#a06063' : '#532a37'} />;
-            }))}
-            {/* Attic Dormer Window (Warmly Lit at Night / Dusk / Storm) */}
-            {atmos.litWindows && (
-              <rect x="165" y="27" width="22" height="18" fill="#fb923c" opacity="0.28" />
-            )}
-            <rect x="164" y="26" width="24" height="20" fill="#3a2822" />
-            <rect
-              x="168"
-              y="30"
-              width="16"
-              height="12"
-              fill={atmos.litWindows ? '#fde047' : '#7ec2f2'}
-            />
-            {atmos.litWindows && (
-              <rect x="170" y="32" width="12" height="8" fill="#fef9c3" opacity="0.75" />
-            )}
-            <rect x="175" y="30" width="2" height="12" fill="#3a2822" />
-            <rect x="168" y="35" width="16" height="2" fill="#3a2822" />
-
-            {/* Exterior House Frame */}
-            <rect x="44" y="54" width="264" height="126" fill="#2e221d" />
-
+            <PaintedHomeExterior sky={atmos.skyBands} snow={atmos.weather === 'snow'} lit={atmos.litWindows} />
+            {atmos.lightningAccent && <path d="M383 22 367 54 379 51 363 76 389 46 376 49Z"
+              fill="#f3d9b8" className="animate-storm-lightning" pointerEvents="none" />}
             {/* ================== UPPER LEFT: STUDY LIBRARY ================== */}
             <g onClick={() => setFocusedRoom('library')} className="cursor-pointer">
-              <rect x="48" y="58" width="126" height="54" fill="#231d30" />
-              {/* Wallpaper vertical stripes & wood wainscot */}
-              {[58, 72, 86, 100, 114, 128, 142, 156].map((wx) => (
-                <rect key={wx} x={wx} y={58} width={2} height={40} fill="#2b243b" />
-              ))}
-              <rect x="48" y="96" width="126" height="16" fill="#3d2b24" />
-              <rect x="48" y="96" width="126" height="2" fill="#593f34" />
-
+              <rect x="48" y="58" width="126" height="54" fill="#44394c" />
+              <path d="M48 58H174L133 96H48Z" fill="#53465a" />
+              <path d="M48 96H174V112H48Z" fill="#634941" />
+              <path d="M48 96H174V98H48Z" fill="#8c695a" />
               {/* Arched Window Showing Live Weather & Warm Interior Glow */}
               {atmos.litWindows && (
                 <rect x="106" y="62" width="26" height="28" fill="#fbbf24" opacity="0.16" />
@@ -788,12 +573,11 @@ export function HomeSection({
             {/* ================== UPPER RIGHT: TROPHY ALCOVE & QUARTERS ================== */}
             <g onClick={() => setFocusedRoom('trophy')} className="cursor-pointer">
               <rect x="178" y="58" width="126" height="54" fill="#2b202e" />
-              {/* Warm wood wainscot & Crimson Wall Tapestry */}
-              <rect x="178" y="96" width="126" height="16" fill="#422c26" />
-              <rect x="184" y="62" width="16" height="26" fill="#7c2d3b" />
-              <rect x="186" y="64" width="12" height="20" fill="#a13d4f" />
-              <rect x="190" y="68" width="4" height="10" fill="#e8b84b" />
-
+              <path d="M178 58H304L250 96H178Z" fill="#514454" />
+              <path d="M178 96H304V112H178Z" fill="#58433e" />
+              <path d="M184 62H200V83L192 89 184 83Z" fill="#7e4c5c" />
+              <path d="M186 64H192V86L186 82Z" fill="#a16b78" />
+              <path d="M192 67 193.5 73 197 75 193.5 76 192 82 190.5 76 187 75 190.5 73Z" fill="#caa17b" />
               {/* Cozy Bedside Window with Warm Glow when Dusk / Night / Storm */}
               {atmos.litWindows && (
                 <rect x="280" y="60" width="22" height="22" fill="#fb923c" opacity="0.2" />
@@ -897,24 +681,17 @@ export function HomeSection({
 
             {/* ================== GROUND LEFT: LIVING HALL (+ HERO & PET!) ================== */}
             <g onClick={() => setFocusedRoom('living')} className="cursor-pointer">
-              <rect x="48" y="118" width="126" height="62" fill="#2c2330" />
-              {/* Brick lower stone wainscot */}
-              <rect x="48" y="156" width="126" height="24" fill="#3a2c29" />
-              <rect x="48" y="156" width="126" height="2" fill="#5e453b" />
-              {/* Wooden Floorboards */}
-              <rect x="48" y="176" width="126" height="4" fill="#6b4a36" />
-
-              {[160, 166, 172].flatMap((y, row) => Array.from({ length: 14 }, (_, column) => {
-                const x = 49 + column * 8 + row % 2 * 4;
-                return <rect key={`${x}-${y}`} x={x} y={y} width={6} height={2}
-                  fill={(column + row) % 3 === 0 ? '#63483f' : '#4a3834'} />;
-              }))}
+              <path d="M48 118H174V180H48Z" fill="#493b47" />
+              <path d="M48 118H154L122 153H48Z" fill="#594653" />
+              <path d="M48 155H174V180H48Z" fill="#57443e" />
+              <path d="M48 155H174V158H48ZM48 176H174V180H48Z" fill="#806052" />
+              <path d="M48 168H174M64 158 57 168M126 158 125 168M88 168 84 176M151 168 155 176" fill="none" stroke="#674f46" strokeWidth="1.25" />
               {/* Arched Oak Front Door with Iron Bands */}
-              <rect x="54" y="132" width="24" height="44" fill="#261914" />
-              <rect x="56" y="134" width="20" height="42" fill="#63402e" />
-              <rect x="56" y="144" width="20" height="2" fill="#3b3d4a" />
-              <rect x="56" y="162" width="20" height="2" fill="#3b3d4a" />
-              <rect x="70" y="152" width="3" height="3" fill="#fbbf24" />
+              <path d="M53 176V147Q53 131 66 131Q79 131 79 147V176Z" fill="#392f34" />
+              <path d="M56 176V147Q56 135 66 135Q76 135 76 147V176Z" fill="#755347" />
+              <path d="M56 176V147Q56 135 66 135V176Z" fill="#8b6553" />
+              <path d="M57 146H75M57 162H75" stroke="#53414a" strokeWidth="1.7" />
+              <circle cx="71" cy="153" r="1.65" fill="#cb9c66" />
 
               {/* Framed Landscape Painting on Wall */}
               <rect x="88" y="124" width="24" height="16" fill="#704b36" />
@@ -1009,21 +786,10 @@ export function HomeSection({
             {/* ================== GROUND RIGHT: TRAINING ROOM & ARMORY ================== */}
             <g onClick={() => setFocusedRoom('training')} className="cursor-pointer">
               <rect x="178" y="118" width="126" height="62" fill="#232530" />
-              {/* Ashlar Stone Wall Blocks */}
-              {[124, 138, 152, 166].map((by, row) =>
-                [184, 212, 240, 268].map((bx) => (
-                  <rect
-                    key={`${bx}-${by}`}
-                    x={bx + (row % 2 === 0 ? 0 : 8)}
-                    y={by}
-                    width={18}
-                    height={10}
-                    fill="#2b2e3d"
-                  />
-                ))
-              )}
-              <rect x="178" y="176" width="126" height="4" fill="#4f5466" />
-
+              <path d="M178 118H304L267 153H178Z" fill="#474653" />
+              <path d="M178 153H304V180H178Z" fill="#524953" />
+              <path d="M178 130H304M178 142H304M178 154H304M178 166H304M207 118V130M251 118V130M230 130V142M269 130V142M206 142V154M254 142V154M230 154V166M273 154V166" fill="none" stroke="#3b3947" strokeWidth="1" />
+              <path d="M178 176H304V180H178Z" fill="#746772" />
               {rooms.training > 0 ? (
                 <g>
                   {/* Wall Torch */}
@@ -1188,22 +954,10 @@ export function HomeSection({
               <rect x="44" y="186" width="264" height="62" fill="#1d1e29" />
               <rect x="48" y="186" width="256" height="58" fill="#171522" />
 
-              {/* Stone Ashlar Vault Wall */}
-              {[190, 204, 218, 232].map((by, row) =>
-                [52, 84, 116, 148, 180, 212, 244, 276].map((bx) => (
-                  <rect
-                    key={`cellar-${bx}-${by}`}
-                    x={bx + (row % 2 === 0 ? 0 : 10)}
-                    y={by}
-                    width={20}
-                    height={10}
-                    fill="#211f2e"
-                  />
-                ))
-              )}
-              {/* Flagstone Cellar Floor */}
-              <rect x="48" y="240" width="256" height="4" fill="#3a3d4d" />
-
+              <path d="M48 238V214Q72 185 112 186H242Q277 187 304 214V238Z" fill="#302b3a" />
+              <path d="M49 218Q72 194 113 192H241Q277 193 303 217M109 192 110 201M157 191V201M207 191V201M248 193 245 202" fill="none" stroke="#49404b" strokeWidth="2" />
+              <path d="M48 232H304V244H48Z" fill="#554951" />
+              <path d="M48 238H304M78 232 74 238M133 238 130 244M183 232V238M237 238 240 244M278 232 284 238" fill="none" stroke="#6b5b62" strokeWidth="1" />
               {/* Wooden Cellar Staircase on Left */}
               <rect x="54" y="186" width="3" height="54" fill="#5e3e2c" />
               {[192, 200, 208, 216, 224, 232].map((sy, idx) => (
@@ -1559,7 +1313,7 @@ export function HomeSection({
                 {Array.from({ length: atmos.snowFlakes }).map((_, idx) => {
                   const sx = 12 + ((idx * 41) % 416);
                   const sy = 8 + ((idx * 29) % 168);
-                  return <rect key={`hsnow-${idx}`} x={sx} y={sy} width="2.5" height="2.5" fill={idx % 2 === 0 ? '#ffffff' : '#dbeafe'} />;
+                  return <circle key={`hsnow-${idx}`} cx={sx} cy={sy} r="1.25" fill={idx % 2 === 0 ? '#ffffff' : '#dbeafe'} />;
                 })}
               </g>
             )}

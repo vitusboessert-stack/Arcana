@@ -3105,3 +3105,32 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   .game-scroll:has(.character-view) { padding-bottom: env(safe-area-inset-bottom); }
   .arcana-ui:has(.character-view) { padding-top: max(.45rem, env(safe-area-inset-top)); }
 }
+
+/* The interaction targets share the illustration's 360 × 420 coordinate space. */
+.camp-stage.painted-camp-stage { border-radius: 0; background: #0d0d0f; }
+.camp-scene-frame.painted-camp-frame {
+  display: block;
+  width: min(100%, 37rem);
+  height: auto;
+  aspect-ratio: 6 / 7;
+}
+.camp-view-fit .camp-scene-frame.painted-camp-frame { width: min(100%, calc(100cqh * 6 / 7)); }
+.painted-camp-art, .painted-camp-actions { position: absolute; inset: 0; width: 100%; height: 100%; }
+.painted-camp-art { display: block; }
+.painted-camp-actions .camp-avatar { left: 36%; bottom: 17.2%; width: 18%; height: 21%; }
+.painted-camp-actions .camp-merlin-seat { left: 63.5%; bottom: 17%; width: 17%; height: 22%; }
+.painted-camp-actions .camp-pet-seat { left: 65%; bottom: 12.5%; width: 11%; height: 11%; }
+.painted-camp-actions .camp-lantern-seat { left: 75%; top: 66.5%; width: 11%; height: 10%; }
+.painted-camp-actions .camp-fire-seat { left: 48.5%; bottom: 16%; width: 17%; height: 13%; }
+.painted-camp-actions .camp-chest-seat { left: 7%; bottom: 18%; width: 16%; height: 9%; }
+.painted-camp-weapon { position: absolute; inset: auto auto 15% 0; width: 54%; height: 30%; pointer-events: none; }
+.painted-camp-weapon .camp-weapon-layer { height: 100%; }
+.painted-home-art { filter: saturate(.72); }
+@media (prefers-reduced-motion: no-preference) {
+  .painted-camp-flame {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: painted-fire-breathe 2.3s ease-in-out infinite alternate;
+  }
+  @keyframes painted-fire-breathe { from { transform: scale(.96, .91); } to { transform: scale(1.02, 1.035); } }
+}

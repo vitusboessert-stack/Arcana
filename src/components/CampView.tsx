@@ -1,36 +1,16 @@
 import type { AtmosphereOverride } from '../types/arcana';
-import { CampEffects, CampForeground, CampLeaningWeapon, CampMoon, CampSkyExtension, CampUpperCanopy, type CampDayPhase } from './CampEffects';
+import { CampLeaningWeapon } from './CampEffects';
+import { PaintedCamp } from './PaintedLocations';
 import { getDomainLabel } from '../i18n/translations';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Check, ChevronRight, Pencil, Plus, X } from 'lucide-react';
 import { campQuestConflicts, campQuestKey, parseCampQuests, type CampQuest } from '../engine/camp';
 import { computeAnalytics, getCurrentBossDef, getCurrentBossMaxHp, isHabitDue, shiftDate, today } from '../engine/game';
-import { ATMOSPHERE_PRESETS, useAtmosphere, type TimePhase } from '../engine/atmosphere';
+import { ATMOSPHERE_PRESETS, useAtmosphere } from '../engine/atmosphere';
 import { LIFE_DOMAINS, WORLD_REGIONS, type CampReflection, type HeroSave, type RealmSection } from '../types/arcana';
 import { HeroAvatar, MerlinAvatar, PetSprite } from './PixelSprite';
 import { MerlinDialogue } from './MerlinDialogue';
-import { sceneUrl } from './sceneArt';
 import { displayBossName } from './RaidBossCard';
-
-const SCENES = {
-  'map-1': 'camp-eldoria',
-  'map-2': 'camp-frostfang',
-  'map-3': 'camp-aetherium',
-  'map-4': 'camp-ashen',
-  'map-5': 'camp-moonveil',
-  'map-6': 'camp-moonveil',
-  'map-7': 'camp-aetherium',
-  'map-8': 'camp-ashen',
-  'map-9': 'camp-eldoria',
-  'map-10': 'camp-frostfang',
-} as const;
-
-const PHASE_MAP: Record<TimePhase, CampDayPhase> = {
-  dawn: 'morning',
-  day: 'day',
-  dusk: 'evening',
-  night: 'night',
-};
 
 const PRIMARY = 'min-h-10 rounded-full bg-[#f5f5f7] px-4 py-2 text-sm font-bold text-[#15131a] disabled:opacity-40';
 const SECONDARY = 'min-h-10 rounded-full border border-white/12 bg-[#24212c] px-3 py-2 text-xs font-semibold text-[#eae3f5]';
@@ -113,8 +93,6 @@ function CampDay({
   const pet = save.pets.find((item) => item.id === save.activePetId) ?? null;
 
   const atmos = useAtmosphere(save.atmosphereMode || 'auto');
-  const dayPhase = PHASE_MAP[atmos.timePhase];
-  const isWinter = atmos.season === 'christmas' || atmos.weather === 'snow';
 
 
   const region = WORLD_REGIONS.find((item) => item.id === save.world.currentRegionId) ?? WORLD_REGIONS[0];
@@ -174,31 +152,17 @@ function CampDay({
   const activeGear = save.costumeMode ? save.costume : save.equipped;
   const campActivity = tasksAllDone ? 'fire' : 'read';
   const fitViewport = !planning && !showReview;
-  const sceneId = SCENES[region.mapId];
 
   return (
     <section className={fitViewport ? 'camp-view-fit' : 'space-y-4 pb-4'} aria-label="Camp">
       <div className="camp-hero">
-        <div className={`camp-stage camp-stage-${dayPhase}`}>
-          <div className="camp-scene-frame">
-            <CampSkyExtension dayPhase={dayPhase} sceneId={sceneId} weather={atmos.weather} isWinter={isWinter} />
-            <CampMoon dayPhase={dayPhase} sceneId={sceneId} weather={atmos.weather} />
-            <div className={`camp-landscape camp-${dayPhase}`}>
-              <CampForeground src={sceneUrl(sceneId)} />
-              <CampEffects
-                dayPhase={dayPhase}
-                weather={atmos.weather}
-                isWinter={isWinter}
-                tasksAllDone={tasksAllDone}
-              />
-
-          <button type="button" className="camp-lantern-seat camp-lantern-seat-left"
-            aria-haspopup="dialog" aria-label={de ? 'Musik und Atmosphäre öffnen' : 'Open music and atmosphere'}
-            onClick={() => atmosphereDialog.current?.showModal()} />
-          <button type="button" className="camp-lantern-seat camp-lantern-seat-right" tabIndex={-1}
-            aria-haspopup="dialog" aria-label={de ? 'Atmosphäre an der Laterne öffnen' : 'Open atmosphere at the lantern'}
-            onClick={() => atmosphereDialog.current?.showModal()} />
-
+        <div className="camp-stage painted-camp-stage">
+          <div className="camp-scene-frame painted-camp-frame">
+            <PaintedCamp phase={atmos.timePhase} weather={atmos.weather} />
+            <div className="painted-camp-actions">
+              <button type="button" className="camp-lantern-seat camp-lantern-seat-left"
+                aria-haspopup="dialog" aria-label={de ? 'Musik und Atmosphäre öffnen' : 'Open music and atmosphere'}
+                onClick={() => atmosphereDialog.current?.showModal()} />
           {/* 3. Charakter -> Ausrüstung ansehen */}
           {(
             <button
@@ -262,9 +226,10 @@ function CampDay({
             }}>
             <MerlinAvatar seated includeBackground={false} classNameWrapper="h-full w-full" />
           </button>}
+              <div className="painted-camp-weapon">
+                <CampLeaningWeapon className={save.className} equippedWeapon={activeGear?.Weapon} />
+              </div>
             </div>
-            <CampUpperCanopy dayPhase={dayPhase} sceneId={sceneId} isWinter={isWinter} />
-            <CampLeaningWeapon className={save.className} equippedWeapon={activeGear?.Weapon} />
           </div>
         </div>
         <div className="camp-greeting relative px-4 pb-1 pt-1 text-center">
