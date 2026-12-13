@@ -109,7 +109,7 @@
   background: repeating-radial-gradient(ellipse at center, #422654 0%, #9f61be 4%, #d29fea 6%, #594072 9%, #3b234e 15%);
   animation: focus-tunnel 1290ms cubic-bezier(.3,.08,.54,.99) both;
 }
-.focus-room[data-entering=true] .focus-scene { animation: focus-approach 750ms ease-in-out both; transform-origin: 58% 42%; }
+.focus-room[data-entering=true] .focus-scene { animation: focus-approach 750ms ease-in-out both; transform-origin: 58% 47%; }
 .focus-room[data-entering=true][data-active=true] .focus-scene { animation: none; }
 @keyframes focus-portal-pulse { from { opacity: .55; } to { opacity: 1; } }
 @keyframes focus-portal-current { to { stroke-dashoffset: -108; } }
