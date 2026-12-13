@@ -34,6 +34,9 @@ jobs:
       - name: Build ARCANA
         run: npm run build
 
+      - name: Exclude design references from the Pages artifact
+        run: rm -rf -- ./dist/assets/aistudio
+
       - name: Upload app
         uses: actions/upload-pages-artifact@v3
         with:
