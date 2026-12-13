@@ -1,3 +1,5 @@
+import { PaintedMarketWall } from './PaintedLocations';
+import { paintLandscape } from '../sprites/paintedArt';
 import { CharacterView } from './CharacterView';
 import { FilledIcon, type FilledIconName } from './FilledIcon';
 import { companionCards } from '../engine/companions';
@@ -1585,6 +1587,7 @@ function MarketSection({
 
       <div id="market-featured" className="scroll-mt-24 overflow-hidden rounded-[1.4rem] border border-[#a58bcd]/25 bg-[#191620] shadow-xl">
         <div className="market-stone-wall relative isolate flex min-h-44 items-end justify-center overflow-hidden">
+          <PaintedMarketWall />
           <MerlinAvatar includeBackground={false} classNameWrapper="relative z-10 mb-4 h-36 w-28" />
           <div className="market-counter absolute inset-x-0 bottom-0 z-10 h-8" aria-hidden="true" />
         </div>
@@ -1807,7 +1810,8 @@ function MarketSection({
               const name = de ? backdrop.nameDe : backdrop.name;
               return (
                 <article key={backdrop.id} className="overflow-hidden rounded-xl border border-[#a58bcd]/20 bg-[#211b29]">
-                  <img src={sceneUrl(backdrop.scene)} alt="" className="pixel-svg aspect-[5/3] w-full object-cover" />
+                  <svg viewBox="0 13 48 32" preserveAspectRatio="xMidYMid slice" aria-hidden="true"
+                    className="aspect-[5/3] w-full" dangerouslySetInnerHTML={{ __html: paintLandscape(LEGACY_BACKDROP_COUNT + AVATAR_BACKDROPS.indexOf(backdrop)) }} />
                   <div className="space-y-2 p-2.5">
                     <p className="text-xs font-semibold text-[#f3ecf7]">{name}</p>
                     <button type="button" onClick={() => onBuyQuestItem(backdrop.id)} disabled={active || (!owned && save.gold < cost)}

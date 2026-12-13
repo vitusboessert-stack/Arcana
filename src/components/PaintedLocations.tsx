@@ -115,3 +115,33 @@ export function PaintedHomeExterior({ sky, snow, lit }: { sky: readonly string[]
     <path d="M44 54H308V181H44Z" fill="#493733" />
   </g>;
 }
+
+export function PaintedMarketWall() {
+  const tones = ['#463b49', '#4e414c', '#55454f', '#3d3544', '#493e4a'];
+  return <svg viewBox="0 0 360 176" preserveAspectRatio="xMidYMid slice" className="market-wall-art" aria-hidden="true">
+    <path d="M0 0H360V176H0Z" fill="#302936" />
+    {Array.from({ length: 7 }, (_, row) => Array.from({ length: 9 }, (_, col) => {
+      const x = col * 48 - (row % 2 ? 31 : 9);
+      const y = row * 26 - 8;
+      const slope = (row * 3 + col * 7) % 4;
+      return <g key={`${row}-${col}`} transform={`translate(${x} ${y})`}>
+        <path d={`M2 3 ${41 + slope} 2 47 7 45 24 6 25 0 20Z`} fill={tones[(row * 3 + col) % tones.length]} />
+        <path d={`M2 3 ${41 + slope} 2 47 7 9 8 0 20Z`} fill="#75616d" opacity=".27" />
+        <path d="M6 22 45 20 45 24 6 25Z" fill="#302936" opacity=".52" />
+      </g>;
+    }))}
+    <path d="M108 176V78Q108 26 180 19Q252 26 252 78V176Z" fill="#28232f" />
+    <path d="M98 176V78Q98 25 175 13L180 18 179 28Q116 37 114 78V176ZM246 176V78Q242 37 181 28L180 18 185 13Q262 25 262 78V176Z" fill="#685666" />
+    <path d="M98 78 114 78M100 61 116 65M110 44 123 52M125 30 134 42M146 21 153 34M178 16 180 28M210 20 205 33M231 29 223 42M248 44 235 52M259 61 243 65M246 78 262 78M98 117H114M246 117H262" fill="none" stroke="#413846" strokeWidth="2" />
+    <path d="M132 100 149 79 174 72 201 78 225 98 225 176H132Z" fill="#352c3f" />
+    {[[21, 100], [270, 100]].map(([x, y], i) => <g key={x} transform={`translate(${x} ${y})`}>
+      <path d="M0 24 65 23 73 27 68 32 4 32Z" fill="#705047" />
+      <path d="M3 32H68L62 36H10Z" fill="#402e35" />
+      <path d="M9 10 16 10 17 14 21 18 20 24 7 24 5 18 9 14Z" fill={i ? '#8e7198' : '#b47770'} />
+      <path d="M30 7 34 7 34 13 40 17 41 22 26 23 27 17 30 13Z" fill={i ? '#789d91' : '#7b8fa8'} />
+      <path d="M51 4H59V23H50Z" fill="#9c7c53" />
+      <path d="M52 5H55V20H52Z" fill="#c6a378" />
+      <path d="M10 10h6v2h-6zM30 6h5v2h-5z" fill="#bf9d73" />
+    </g>)}
+  </svg>;
+}

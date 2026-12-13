@@ -1,7 +1,5 @@
 import { paintAppearanceEyewear, paintGear, paintHero, paintLandscape, paintMerlin, paintSupply } from '../sprites/paintedArt';
 import { buildChallengeMedallion } from '../sprites/challengeBadges';
-import { AVATAR_BACKDROPS, LEGACY_BACKDROP_COUNT } from '../types/arcana';
-import { sceneUrl } from './sceneArt';
 import { useMemo } from 'react';
 import {
   getPetRarityStyle,
@@ -95,7 +93,6 @@ export function HeroAvatar({
     [activePet]
   );
 
-  const backdrop = includeBackground && AVATAR_BACKDROPS[(avatar.bg ?? 0) - LEGACY_BACKDROP_COUNT];
   const frameClass = plainPortrait ? '' :
     activeCosmetics?.Frame === 'frame-gold'
       ? 'ring-2 ring-[#e8b84b]'
@@ -119,9 +116,7 @@ export function HeroAvatar({
         preserveAspectRatio={fullBody ? "xMidYMax meet" : "xMidYMid slice"}
         aria-hidden="true"
       >
-        {backdrop ? (
-          <image href={sceneUrl(backdrop.scene)} width="48" height="64" preserveAspectRatio="xMidYMid slice" />
-        ) : layers.bgRects && <g dangerouslySetInnerHTML={{ __html: layers.bgRects }} />}
+        {layers.bgRects && <g dangerouslySetInnerHTML={{ __html: layers.bgRects }} />}
         <g className="pixel-character-pop" data-painted-avatar="">
           <g className={layers.closed ? 'camp-eyes-open' : undefined} dangerouslySetInnerHTML={{ __html: layers.charRects }} />
           {layers.closed && <g className="camp-eyes-closed" dangerouslySetInnerHTML={{ __html: layers.closed }} />}
@@ -390,14 +385,9 @@ export function AvatarAttributeIcon({
   const illustration = attrKey === 'bg' ? paintLandscape(value) : attrKey === 'glasses' ? paintAppearanceEyewear(value) :
     paintHero({ avatar: { ...avatar, [attrKey]: value }, className: 'Mage', showGear: false });
   const crops: Partial<Record<keyof AvatarConfig, string>> = {
-    bg: '0 0 48 64', top: '9 26 30 22', pants: '11 43 26 18', hair: '12 10 24 16',
+    bg: '0 0 48 64', top: '9 26 30 22', pants: '11 43 26 18', hair: '10 9 28 29',
     beard: '15 22 18 13', eyes: '16 16 16 11', glasses: '0 8 32 19', accessory: '8 26 33 29',
   };
-
-  const backdrop = attrKey === 'bg' && AVATAR_BACKDROPS[value - LEGACY_BACKDROP_COUNT];
-  if (backdrop) {
-    return <img src={sceneUrl(backdrop.scene)} alt="" className={`pixel-svg h-full w-full object-cover ${className}`} />;
-  }
 
   if (empty) {
     return (

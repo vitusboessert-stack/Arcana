@@ -51,7 +51,7 @@ export function CharacterView({ save, onBack, onOpen, onEdit, onSwitch }: {
 
       <section className="character-stage" aria-label={de ? 'Charakterillustration' : 'Character illustration'}>
         <svg className="character-art" viewBox="0 0 48 72" aria-hidden="true">
-          <g transform="scale(1 1.125)" dangerouslySetInnerHTML={{ __html: paintLandscape() }} />
+          <g transform="scale(1 1.125)" dangerouslySetInnerHTML={{ __html: paintLandscape(save.avatar.bg) }} />
           <ellipse cx="22" cy="64" rx="9" ry="1.25" fill="#534c57" opacity=".48" />
           <g transform="translate(1 8) scale(.95 .91)" data-painted-avatar="" dangerouslySetInnerHTML={{ __html: figure }} />
         </svg>
