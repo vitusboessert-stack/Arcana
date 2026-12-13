@@ -42,6 +42,7 @@ interface HeroAvatarProps {
   plainPortrait?: boolean;
   fullBody?: boolean;
   seated?: boolean;
+  resting?: boolean;
   blink?: boolean;
   hideWeapon?: boolean;
   campActivity?: 'read' | 'fire';
@@ -63,6 +64,7 @@ export function HeroAvatar({
   plainPortrait = false,
   fullBody = false,
   seated = false,
+  resting = false,
   blink = false,
   hideWeapon = false,
   campActivity,
@@ -82,10 +84,11 @@ export function HeroAvatar({
         hideOffhand: hideWeapon,
         hideHalo: plainPortrait,
         seated,
+        resting,
       };
       return { ...buildHeroSpriteLayers(options), closed: blink ? buildHeroSpriteLayers({ ...options, eyesClosed: true }).charRects : null };
     },
-    [avatar, className, equipped, costume, costumeMode, activeCosmetics, showClassPreview, showGear, includeBackground, hideWeapon, plainPortrait, seated, blink]
+    [avatar, className, equipped, costume, costumeMode, activeCosmetics, showClassPreview, showGear, includeBackground, hideWeapon, plainPortrait, seated, resting, blink]
   );
 
   const petData = useMemo(

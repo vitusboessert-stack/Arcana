@@ -2963,15 +2963,26 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
 .camp-pet-seat { bottom: 13.5%; left: 52.5%; width: 14%; height: 21%; }
 
 .character-view {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   max-width: 39rem;
   margin-inline: auto;
   isolation: isolate;
   color: #f3edeb;
-  background: #1b181e;
+  background: #635b66;
+}
+.character-landscape { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
+.character-view::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, #17141e8a, #17141e26 18%, transparent 35%, transparent 76%, #17141e9c);
 }
 .character-header {
-  padding: .2rem .85rem .75rem;
-  background: linear-gradient(112deg, #1d1b20, #18161b);
+  padding: .45rem .85rem .75rem;
 }
 .character-brand {
   display: flex;
@@ -2992,24 +3003,17 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   height: 2.75rem;
   border: 1px solid #ffffff0a;
   border-radius: .8rem;
-  background: #ffffff10;
-  color: #d3c7c8;
+  background: #292333bf;
+  color: #f0e5e9;
 }
 .character-control:hover, .character-dock button:hover { color: #fff; background: #ffffff18; }
 .character-stage {
   position: relative;
+  flex: 1 1 auto;
+  min-height: 19rem;
   aspect-ratio: 2 / 3;
-  overflow: hidden;
-  background: #393643;
 }
 .character-art { position: absolute; inset: 0; width: 100%; height: 100%; }
-.character-stage::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(180deg, #16121b80, transparent 24%, transparent 80%, #1b181e);
-}
 .character-identity {
   position: absolute;
   z-index: 1;
@@ -3049,7 +3053,7 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   z-index: 1;
   display: grid;
   gap: .7rem;
-  margin: -1.4rem .8rem 0;
+  margin: 0 .8rem;
   padding-bottom: .85rem;
 }
 .character-loadout, .character-dock {
@@ -3099,8 +3103,12 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
 }
 @media (max-width: 1023px) {
   .game-shell:has(.character-view) > .pixel-dock { display: none; }
-  .game-scroll:has(.character-view) { padding-bottom: env(safe-area-inset-bottom); }
-  .arcana-ui:has(.character-view) { padding-top: max(.45rem, env(safe-area-inset-top)); }
+  .game-scroll:has(.character-view) { padding-bottom: 0; }
+  .arcana-ui:has(.character-view) { padding-top: 0; }
+  .character-view { min-height: var(--iphone-app-height, 100svh); }
+  .character-header { padding-top: calc(env(safe-area-inset-top) + .45rem); }
+  .character-stage { aspect-ratio: auto; }
+  .character-footer { padding-bottom: calc(.85rem + env(safe-area-inset-bottom)); }
 }
 
 /* The interaction targets share the illustration's 360 × 420 coordinate space. */

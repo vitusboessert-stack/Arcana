@@ -61,6 +61,7 @@ export interface HeroRenderOptions {
   hideOffhand?: boolean;
   hideHalo?: boolean;
   seated?: boolean;
+  resting?: boolean;
   eyesClosed?: boolean;
   outfitLayers?: CharacterOutfitLayers;
 }

@@ -136,7 +136,6 @@ function CampDay({
   const availableIds = new Set(available.map(({ id }) => id));
   const tasksTotal = habits.length + todosPlanned;
   const tasksDone = checkedHabits + todosDone;
-  const tasksAllDone = tasksTotal > 0 && tasksDone >= tasksTotal;
   const segmentCount = Math.max(1, Math.min(24, tasksTotal));
   const filledSegments = tasksTotal ? tasksDone * segmentCount / tasksTotal : 0;
   const bossHpPercent = Math.min(100, Math.max(0, Math.round(save.bossHp / Math.max(1, getCurrentBossMaxHp(save)) * 100)));
@@ -150,7 +149,6 @@ function CampDay({
     setQuests((items) => items?.map((item) => item.id === id ? { ...item, ...patch } : item) ?? null);
 
   const activeGear = save.costumeMode ? save.costume : save.equipped;
-  const campActivity = tasksAllDone ? 'fire' : 'read';
   const fitViewport = !planning && !showReview;
 
   return (
@@ -181,7 +179,7 @@ function CampDay({
                 activePet={null}
                 includeBackground={false}
                 hideWeapon
-                campActivity={campActivity}
+                resting
                 plainPortrait
                 seated
                 blink

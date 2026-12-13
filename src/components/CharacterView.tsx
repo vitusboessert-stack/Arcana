@@ -35,6 +35,8 @@ export function CharacterView({ save, onBack, onOpen, onEdit, onSwitch }: {
 
   return (
     <article className="character-view section-enter" style={{ '--character-accent': classColors[save.className] } as CSSProperties}>
+      <svg className="character-landscape" viewBox="0 0 48 64" preserveAspectRatio="none" aria-hidden="true"
+        dangerouslySetInnerHTML={{ __html: paintLandscape(save.avatar.bg) }} />
       <header className="character-header">
         <p className="character-brand"><Sparkles size={20} aria-hidden="true" /> Arcana</p>
         <div className="character-toolbar">
@@ -48,10 +50,11 @@ export function CharacterView({ save, onBack, onOpen, onEdit, onSwitch }: {
       </header>
 
       <section className="character-stage" aria-label={de ? 'Charakterillustration' : 'Character illustration'}>
-        <svg className="character-art" viewBox="0 0 48 72" aria-hidden="true">
-          <g transform="scale(1 1.125)" dangerouslySetInnerHTML={{ __html: paintLandscape(save.avatar.bg) }} />
-          <ellipse cx="22" cy="64" rx="9" ry="1.25" fill="#534c57" opacity=".48" />
-          <g transform="translate(1 8) scale(.95 .91)" data-painted-avatar="" dangerouslySetInnerHTML={{ __html: figure }} />
+        <svg className="character-art" viewBox="0 0 48 68" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+          <path d="M7.5 61 19 58.2 32.5 59.4 41 63.5 36 67 15 67.7 5.75 64Z" fill="#6c605f" />
+          <path d="M7.5 61 19 58.2 32.5 59.4 41 63.5 29 65 15 65.2 5.75 64Z" fill="#a28d7e" />
+          <ellipse cx="24" cy="62.6" rx="10" ry="1.4" fill="#534c57" opacity=".48" />
+          <g transform="translate(1.9 1.45) scale(.92 1)" data-painted-avatar="" dangerouslySetInnerHTML={{ __html: figure }} />
         </svg>
         <div className="character-identity">
           <span className="character-banner" aria-hidden="true"><Sparkles size={24} /></span>

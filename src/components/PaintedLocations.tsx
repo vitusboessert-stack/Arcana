@@ -65,6 +65,15 @@ export function PaintedCamp({ phase, weather }: { phase: TimePhase; weather: Wea
         <path d="M30 318 36 313 68 313 77 320 31 323Z" fill="#82604c" />
         <path d="M37 321h3v17h-3zm29 0h3v17h-3z" fill="#a87e5d" />
       </g>
+      <g data-camp-seat="" aria-hidden="true">
+        <ellipse cx="163" cy="340" rx="26" ry="5" fill="#584736" opacity=".35" />
+        <path d="M135 325Q155 321 177 320L184 326 182 335 175 339 136 341 131 335Z" fill="#62493f" />
+        <path d="M135 325Q159 321 177 320L183 325 177 329 135 333 131 331Z" fill="#8f6c55" />
+        <path d="M143 331Q156 328 171 329L175 331 143 335ZM153 337 173 334 178 335 168 338Z" fill="#493a37" />
+        <path d="M177 320 183 322 187 329 183 336 177 338 173 333 173 325Z" fill="#b08b65" />
+        <path d="M177 325 181 324 184 329 181 333 177 334 175 330Z" fill="none" stroke="#7f5e50" strokeWidth="1.1" />
+        <path d="M179 327 181 328 180 331 178 330Z" fill="#7f5e50" />
+      </g>
       <g>
         <ellipse cx="204" cy="342" rx="57" ry="25" fill={`url(#${id}fire)`} />
         <ellipse cx="204" cy="347" rx="28" ry="8" fill="#55443d" />
