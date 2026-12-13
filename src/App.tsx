@@ -358,7 +358,7 @@ export default function App() {
     notify(t.undone);
   };
 
-  if (screen === 'splash' || screen === 'start') {
+  if (screen === 'start') {
     const enter = () => {
       if (save) {
         mutate((draft) => resolveDays(draft));
@@ -620,14 +620,14 @@ export default function App() {
 
       <div className="game-scroll" ref={gameScrollRef}>
       <div
-        className={`arcana-ui ${tab === 'camp' ? 'camp-workspace' : ''} mx-auto max-w-4xl space-y-[var(--ui-section-gap)] px-4 sm:px-6 lg:pt-8 ${
+        className={`arcana-ui ${tab === 'camp' ? 'camp-workspace' : tab === 'focus' ? 'focus-workspace' : ''} mx-auto max-w-4xl space-y-[var(--ui-section-gap)] px-4 sm:px-6 lg:pt-8 ${
           tab === 'realm' && realmSection
             ? 'pt-[calc(env(safe-area-inset-top)+1.25rem)]'
             : 'pt-[max(1.25rem,env(safe-area-inset-top))]'
         }`}
       >
-        {(tab === 'camp' || tab === 'focus') && (
-          <header className={`page-top-bar task-workspace-header ${tab === 'camp' ? 'camp-overlay-header' : ''}`}>
+        {(tab === 'camp' || (tab === 'focus' && !save.focus.active)) && (
+          <header className={`page-top-bar task-workspace-header ${tab === 'camp' ? 'camp-overlay-header' : 'focus-overlay-header'}`}>
             <h1>{pageTitle}</h1>
             <div className="task-header-actions">
               <button type="button" aria-label={lang === 'de' ? 'Inventar' : 'Inventory'} onClick={() => setModal({ type: 'inventory' })}>
@@ -641,7 +641,7 @@ export default function App() {
         )}
 
         {/* Active Tab Workspace */}
-        <main key={tab} className={tab === 'realm' ? 'min-w-0' : tab === 'camp' ? 'relative z-[1] min-w-0' : 'min-w-0 section-enter'}>
+        <main key={tab} className={tab === 'realm' ? 'min-w-0' : tab === 'camp' || tab === 'focus' ? 'relative z-[1] min-w-0' : 'min-w-0 section-enter'}>
           {tab === 'camp' && (
             <CampView save={save}
               onSeen={(date) => mutate((draft) => {
@@ -1017,11 +1017,7 @@ export default function App() {
                 );
                 setFocusNowMs(Date.now());
                 playSfx('equip', save.soundEnabled);
-                notify(
-                  lang === 'de'
-                    ? `${pomodoroMode ? 'Pomodoro-' : ''}Dungeon-Run gestartet (${durationMin} Min)`
-                    : `Entered ${pomodoroMode ? 'Pomodoro ' : ''}Dungeon (${durationMin} min)`
-                );
+
               }}
               onCompleteFocus={() => {
                 const res = mutate((d) => completeFocusSession(d));
@@ -1047,6 +1043,26 @@ export default function App() {
                 mutate((d) => cancelFocusSession(d));
                 notify(lang === 'de' ? 'Dungeon-Run abgebrochen' : 'Dungeon run abandoned');
               }}
+              onTimerAction={(action) => {
+                const now = Date.now();
+                mutate(draft => {
+                  const active = draft.focus.active;
+                  if (!active) return;
+                  if (action === 'restart') {
+                    active.startedAt = now;
+                    if (active.pausedAt !== undefined) active.pausedAt = now;
+                  } else if (active.pausedAt === undefined) {
+                    active.pausedAt = now;
+                  } else {
+                    active.startedAt += Math.max(0, now - active.pausedAt);
+                    delete active.pausedAt;
+                  }
+                });
+                setFocusNowMs(now);
+              }}
+              onBack={() => handleTabSwitch('camp')}
+              onStats={() => openCampDestination('Analytics')}
+              onSettings={handleQuickAdd}
               onDismissResult={() => setLastFocusResult(null)}
               ambientEnabled={Boolean(save.ambientEnabled)}
               ambientTrackId={ambientTrackId}

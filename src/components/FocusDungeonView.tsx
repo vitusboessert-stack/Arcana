@@ -1,40 +1,12 @@
-import { classWeapon, paintGear } from '../sprites/paintedArt';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ChevronRight,
-  Flame,
-  Link2,
-  Timer,
-  PackageOpen,
-  Play,
-  ShieldAlert,
-  Sparkles,
-  X,
-} from 'lucide-react';
-import {
-  DOMAIN_META,
-  ITEMS,
-  type AmbientSoundscapeId,
-  type ClassName,
-  type HeroSave,
-  type LifeDomain,
-} from '../types/arcana';
-import {
-  getActivePet,
-  getClassSpecBonuses,
-  getCurrentBossDef,
-  getDungeonBiomeForRegion,
-  getHomeBonuses,
-  getRankBonuses,
-  getSkillTreeBonuses,
-  isHabitDue,
-  today,
-} from '../engine/game';
+import { ArrowLeft, BarChart3, ChevronRight, Link2, Music2, PackageOpen, Pause, Play, RotateCcw, Settings, Sparkles, Square, Timer, X } from 'lucide-react';
+import { getActivePet, getClassSpecBonuses, getCurrentBossDef, getHomeBonuses, getRankBonuses, getSkillTreeBonuses, isHabitDue, today } from '../engine/game';
 import { getDomainLabel } from '../i18n/translations';
-import { RewardList, RewardValue, type RewardChipItem } from './RewardIcons';
-import { buildHeroSpriteLayers } from '../sprites/heroSprite';
-import { buildPetSprite } from '../sprites/worldSprites';
+import type { AmbientSoundscapeId, HeroSave, LifeDomain } from '../types/arcana';
+import { RewardList, type RewardChipItem } from './RewardIcons';
 import { AmbientMiniPlayer } from './AmbientMiniPlayer';
+import { FocusScene } from './FocusScene';
+import './focusRoom.css';
 
 export interface FocusClaimResult {
   xp: number;
@@ -60,6 +32,10 @@ interface FocusDungeonViewProps {
   ) => void;
   onCompleteFocus: () => void;
   onCancelFocus: () => void;
+  onTimerAction: (action: 'toggle' | 'restart') => void;
+  onBack: () => void;
+  onStats: () => void;
+  onSettings: () => void;
   onDismissResult: () => void;
   ambientEnabled: boolean;
   ambientTrackId: AmbientSoundscapeId;
@@ -67,1003 +43,38 @@ interface FocusDungeonViewProps {
   onSelectAmbientTrack: (trackId: AmbientSoundscapeId) => void;
 }
 
-const DURATION_OPTIONS = [15, 25, 35, 50, 90, 120] as const;
-const POMODORO_OPTIONS = [30, 60, 90, 120] as const;
-
-/** Exact baseline of stone floor tiles in the 420x162 SVG stage. */
-const FLOOR_Y = 116;
-/** Combat exchange period (ms) for crisp, fluid rhythm. */
-const COMBAT_CYCLE_MS = 2200;
-
-function easeOutCubic(t: number): number {
-  const u = Math.max(0, Math.min(1, t));
-  return 1 - Math.pow(1 - u, 3);
-}
-
-function easeInOutCubic(t: number): number {
-  const u = Math.max(0, Math.min(1, t));
-  return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
-}
-
-interface ManualStrike {
-  id: number;
-  startedAt: number;
-  dmg: number;
-  crit: boolean;
-}
-
-interface DyingRoomFlash {
-  roomIdx: number;
-  kind: number;
-  startedAt: number;
-}
-
-function formatClock(totalSec: number): string {
-  const clamped = Math.max(0, Math.floor(totalSec));
-  const m = Math.floor(clamped / 60);
-  const s = clamped % 60;
-  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-}
-
-function getMonsterName(kind: number, de: boolean): string {
-  const v = kind % 4;
-  if (v === 0) return de ? 'Höhlenschleim' : 'Cave Slime';
-  if (v === 1) return de ? 'Gruft-Skelett' : 'Crypt Skeleton';
-  if (v === 2) return de ? 'Schattenfledermaus' : 'Shadow Bat';
-  return de ? 'Obsidian-Wächter' : 'Obsidian Sentinel';
-}
-
-function PixelDungeonMonster({
-  kind,
-  x,
-  floorY,
-  defeated,
-  recoilT,
-  attackWindup,
-  lungeX,
-  bobY,
-  hpRatio,
-  showHp,
-}: {
-  kind: number;
-  x: number;
-  floorY: number;
-  defeated: boolean;
-  /** 0 when resting, >0..1 during hit recoil */
-  recoilT: number;
-  attackWindup: boolean;
-  lungeX: number;
-  bobY: number;
-  hpRatio: number;
-  showHp: boolean;
-}) {
-  if (defeated) {
-    return (
-      <g transform={`translate(${x}, ${floorY - 6})`} opacity="0.6">
-        <rect x="4" y="3" width="12" height="3" fill="#52525b" />
-        <rect x="6" y="1" width="8" height="2" fill="#71717a" />
-        <rect x="3" y="4" width="2" height="2" fill="#3f3f46" />
-        <rect x="15" y="4" width="2" height="2" fill="#3f3f46" />
-      </g>
-    );
-  }
-
-  const variant = kind % 4;
-  const topY = variant === 0 ? floorY - 15 : variant === 2 ? floorY - 24 : floorY - 21;
-  const knockX = recoilT > 0 ? Math.sin(recoilT * Math.PI) * 5.5 : 0;
-  const tiltDeg = recoilT > 0 ? Math.sin(recoilT * Math.PI) * 10 : attackWindup ? -5 : 0;
-  const drawX = x + lungeX + knockX;
-  const drawY = topY + bobY;
-
-  return (
-    <g>
-      {/* Monster HP bar (shown in active combat room) */}
-      {showHp && (
-        <g transform={`translate(${drawX - 4}, ${drawY - 9})`}>
-          <rect x="0" y="0" width="28" height="4" fill="#09090d" stroke="#3f3f46" strokeWidth="0.7" />
-          <rect
-            x="1"
-            y="1"
-            width={Math.max(1, Math.round(26 * Math.max(0, Math.min(1, hpRatio))))}
-            height="2"
-            fill={hpRatio > 0.45 ? '#ef4444' : '#f97316'}
-          />
-        </g>
-      )}
-
-      {/* Ground shadow on floorY */}
-      <rect x={drawX + 3} y={floorY - 1} width="14" height="2" fill="#0b0912" opacity="0.65" />
-
-      <g transform={`translate(${drawX + 10}, ${floorY}) rotate(${tiltDeg}) translate(${-(drawX + 10)}, ${-floorY})`}>
-        {variant === 0 && (
-          // Emerald Cave Slime (15px tall -> bottom = floorY)
-          <g transform={`translate(${drawX}, ${drawY})`}>
-            <rect x="3" y="3" width="14" height="10" fill="#16a34a" />
-            <rect x="5" y="1" width="10" height="3" fill="#22c55e" />
-            <rect x="2" y="7" width="16" height="8" fill="#15803d" />
-            <rect x="6" y="6" width="2" height="3" fill={attackWindup ? '#ef4444' : '#090d16'} />
-            <rect x="12" y="6" width="2" height="3" fill={attackWindup ? '#ef4444' : '#090d16'} />
-            <rect x="5" y="4" width="3" height="1" fill="#dcfce7" />
-            <rect x="8" y="10" width="4" height="1" fill="#090d16" />
-          </g>
-        )}
-
-        {variant === 1 && (
-          // Crypt Skeleton (21px tall -> bottom = floorY)
-          <g transform={`translate(${drawX}, ${drawY})`}>
-            <rect x="5" y="0" width="10" height="8" fill="#e2e8f0" />
-            <rect x="7" y="3" width="2" height="2" fill={attackWindup ? '#ef4444' : '#0f172a'} />
-            <rect x="11" y="3" width="2" height="2" fill={attackWindup ? '#ef4444' : '#0f172a'} />
-            <rect x="6" y="8" width="8" height="7" fill="#94a3b8" />
-            <rect x="8" y="9" width="4" height="5" fill="#1e293b" />
-            <rect x="6" y="15" width="3" height="6" fill="#cbd5e1" />
-            <rect x="11" y="15" width="3" height="6" fill="#cbd5e1" />
-            <rect x="1" y="6" width="2" height="10" fill="#fca5a5" />
-            <rect x="0" y="5" width="4" height="3" fill="#fecaca" />
-          </g>
-        )}
-
-        {variant === 2 && (
-          // Shadow Bat (hovering above floorY)
-          <g transform={`translate(${drawX}, ${drawY})`}>
-            <rect x="0" y="3" width="5" height="6" fill="#581c87" />
-            <rect x="15" y="3" width="5" height="6" fill="#581c87" />
-            <rect x="6" y="2" width="8" height="10" fill="#7e22ce" />
-            <rect x="7" y="5" width="2" height="2" fill={attackWindup ? '#fde047' : '#f87171'} />
-            <rect x="11" y="5" width="2" height="2" fill={attackWindup ? '#fde047' : '#f87171'} />
-            <rect x="8" y="9" width="4" height="2" fill="#e9d5ff" />
-            <rect x="6" y="0" width="2" height="2" fill="#581c87" />
-            <rect x="12" y="0" width="2" height="2" fill="#581c87" />
-          </g>
-        )}
-
-        {variant === 3 && (
-          // Obsidian Sentinel (21px tall -> bottom = floorY)
-          <g transform={`translate(${drawX}, ${drawY})`}>
-            <rect x="5" y="0" width="10" height="7" fill="#3f3f46" />
-            <rect x="7" y="3" width="2" height="2" fill={attackWindup ? '#fef08a' : '#fb923c'} />
-            <rect x="11" y="3" width="2" height="2" fill={attackWindup ? '#fef08a' : '#fb923c'} />
-            <rect x="4" y="7" width="12" height="9" fill="#27272a" />
-            <rect x="7" y="9" width="6" height="4" fill={attackWindup ? '#facc15' : '#ea580c'} />
-            <rect x="5" y="16" width="4" height="5" fill="#52525b" />
-            <rect x="11" y="16" width="4" height="5" fill="#52525b" />
-            <rect x="1" y="7" width="3" height="8" fill="#52525b" />
-          </g>
-        )}
-      </g>
-    </g>
-  );
-}
-
-/** Articulated weapon held in hero's front hand so the hero actively swings/casts/draws. */
-function PixelHeroWeapon({
-  heroClass,
-  weaponId,
-  handX,
-  handY,
-  attacking,
-  attackPhase,
-  idleSway = 0,
-}: {
-  heroClass: ClassName;
-  weaponId?: string;
-  handX: number;
-  handY: number;
-  attacking: boolean;
-  /** 0..1 across attack cycle */
-  attackPhase: number;
-  idleSway?: number;
-}) {
-  // Smooth eased swing / cast / draw angles around hero hand pivot
-  let angleDeg = 18 + idleSway;
-  let thrustX = 0;
-
-  const sprite = ITEMS.find(item => item.id === weaponId)?.sprite ?? classWeapon[heroClass];
-  const art = paintGear(sprite);
-
-  if (heroClass === 'Knight') {
-    if (attacking) {
-      if (attackPhase < 0.28) {
-        const p = easeOutCubic(attackPhase / 0.28);
-        angleDeg = 18 - p * 86; // raise smoothly -> -68deg
-      } else if (attackPhase < 0.60) {
-        const p = easeInOutCubic((attackPhase - 0.28) / 0.32);
-        angleDeg = -68 + p * 152; // brisk cleave -> +84deg
-        thrustX = Math.sin(p * Math.PI) * 3.8;
-      } else {
-        const p = easeOutCubic((attackPhase - 0.60) / 0.40);
-        angleDeg = 84 - p * 66;
-      }
-    }
-    return (
-      <g transform={`translate(${handX + thrustX}, ${handY}) rotate(${angleDeg}) rotate(-39) translate(-9 -26)`}
-        dangerouslySetInnerHTML={{ __html: art }} />
-    );
-  }
-
-  if (heroClass === 'Mage' || heroClass === 'Healer') {
-    const isHealer = heroClass === 'Healer';
-    const isCastFlare = attacking && attackPhase >= 0.16 && attackPhase <= 0.66;
-    if (attacking) {
-      if (attackPhase < 0.26) {
-        angleDeg = 8 - easeOutCubic(attackPhase / 0.26) * 26; // tilt back -18deg
-      } else if (attackPhase < 0.64) {
-        const p = easeInOutCubic((attackPhase - 0.26) / 0.38);
-        angleDeg = -18 + p * 56; // thrust wand forward -> +38deg
-        thrustX = Math.sin(p * Math.PI * 0.6) * 3.5;
-      } else {
-        const p = easeOutCubic((attackPhase - 0.64) / 0.36);
-        angleDeg = 38 - p * 30;
-      }
-    } else {
-      angleDeg = 8 + idleSway * 0.7;
-    }
-
-    const orbCore = isHealer ? '#fef08a' : weaponId === 'ember-rod' ? '#fde047' : '#38bdf8';
-
-    return (
-      <g transform={`translate(${handX + thrustX}, ${handY}) rotate(${angleDeg})`}>
-        <g transform="translate(-4 -26) scale(.64 1.06)" dangerouslySetInnerHTML={{ __html: art }} />
-        {/* Casting Sigil Flare at Wand Tip */}
-        {isCastFlare && (
-          <g transform="translate(0, -21)">
-            <circle cx="0" cy="0" r="6" fill={orbCore} opacity="0.35" />
-            <rect x="-6" y="-0.6" width="12" height="1.2" fill="#ffffff" opacity="0.85" />
-            <rect x="-0.6" y="-6" width="1.2" height="12" fill={orbCore} opacity="0.9" />
-          </g>
-        )}
-      </g>
-    );
-  }
-
-  if (heroClass === 'Rogue') {
-    if (attacking) {
-      if (attackPhase < 0.24) {
-        angleDeg = 25 - easeOutCubic(attackPhase / 0.24) * 74;
-      } else if (attackPhase < 0.60) {
-        const p = easeInOutCubic((attackPhase - 0.24) / 0.36);
-        angleDeg = -49 + p * 132;
-        thrustX = Math.sin(p * Math.PI) * 5.5;
-      } else {
-        const p = easeOutCubic((attackPhase - 0.60) / 0.40);
-        angleDeg = 83 - p * 58;
-      }
-    } else {
-      angleDeg = 25 + idleSway;
-    }
-
-    return (
-      <g transform={`translate(${handX + thrustX}, ${handY}) rotate(${angleDeg})`}>
-        <g transform="rotate(-39) translate(-6 -16) scale(.74)" dangerouslySetInnerHTML={{ __html: art }} />
-      </g>
-    );
-  }
-
-  // Bowman: Smooth elastic Longbow draw & release
-  const isDrawing = attacking && attackPhase < 0.36;
-  const pullPx = isDrawing ? easeOutCubic(attackPhase / 0.36) * 4.5 : 0;
-  return (
-    <g transform={`translate(${handX + 2}, ${handY - 4}) rotate(${idleSway * 0.35})`}>
-      <g transform="translate(-9 -16)" dangerouslySetInnerHTML={{ __html: art }} />
-      {/* Bowstring flexing back when drawing */}
-      <polyline
-        points={`-1,-11 ${-1 - pullPx},2 -1,13`}
-        fill="none"
-        stroke="#e5e7eb"
-        strokeWidth="0.9"
-      />
-      {/* Nocked Arrow while drawing */}
-      {isDrawing && (
-        <g transform={`translate(${-pullPx}, 2)`}>
-          <rect x="-1" y="-0.6" width="11" height="1.2" fill="#fef08a" />
-          <rect x="10" y="-1.5" width="2.5" height="3" fill="#e2e8f0" />
-        </g>
-      )}
-    </g>
-  );
-}
-
-/** Projectile + Boss-style Multi-Frame Class Impact Art (NO boring gray box flash!). */
-function PixelClassAttackFx({
-  heroClass,
-  originX,
-  originY,
-  targetX,
-  targetY,
-  phase,
-}: {
-  heroClass: ClassName;
-  originX: number;
-  originY: number;
-  targetX: number;
-  targetY: number;
-  /** 0..1 across attack animation */
-  phase: number;
-}) {
-  const t = Math.max(0, Math.min(1, phase));
-
-  // Projectile flight happens 0.25..0.58; Impact Frames happen 0.48..1.00
-  const travelT = easeOutCubic((t - 0.25) / 0.33);
-  const impactT = t >= 0.48 ? Math.min(1, (t - 0.48) / 0.52) : null;
-  const px = originX + (targetX - originX) * travelT;
-  const py = originY + (targetY - originY) * travelT;
-
-  if (heroClass === 'Knight') {
-    return (
-      <g>
-        {/* Fast Crescent Sword Slash Sweep matching Boss Battle energy */}
-        {t >= 0.28 && t <= 0.72 && (
-          <g
-            transform={`translate(${targetX}, ${targetY}) scale(${0.85 + Math.sin(((t - 0.28) / 0.44) * Math.PI) * 0.28})`}
-            opacity={t > 0.58 ? (0.72 - t) / 0.14 : 1}
-          >
-            <path
-              d="M -16 14 L 16 -14 L 11 -16 L -12 8 Z"
-              fill="#fde047"
-              stroke="#ffffff"
-              strokeWidth="1.2"
-            />
-            <path
-              d="M -10 -10 L 12 10 L 14 7 L -7 -12 Z"
-              fill="#f8fafc"
-              opacity="0.8"
-            />
-          </g>
-        )}
-        {/* Impact Frame Burst & Shockwave */}
-        {impactT !== null && (
-          <g opacity={Math.max(0, 1 - impactT)}>
-            <circle
-              cx={targetX}
-              cy={targetY}
-              r={4 + impactT * 14}
-              fill="none"
-              stroke="#fde047"
-              strokeWidth={impactT < 0.35 ? '2' : '1'}
-            />
-            {impactT < 0.32 && (
-              <path
-                d={`M ${targetX - 14} ${targetY - 14} L ${targetX + 14} ${targetY + 14} M ${targetX + 14} ${targetY - 14} L ${targetX - 14} ${targetY + 14}`}
-                stroke="#ffffff"
-                strokeWidth="2"
-              />
-            )}
-            <rect x={targetX + Math.round(impactT * 12)} y={targetY - 8 - Math.round(impactT * 6)} width="3" height="3" fill="#fde047" />
-            <rect x={targetX + Math.round(impactT * 14)} y={targetY + 4 + Math.round(impactT * 5)} width="2.5" height="2.5" fill="#ffffff" />
-            <rect x={targetX - 4 - Math.round(impactT * 8)} y={targetY - 10 - Math.round(impactT * 5)} width="2" height="2" fill="#fb923c" />
-          </g>
-        )}
-      </g>
-    );
-  }
-
-  if (heroClass === 'Mage') {
-    return (
-      <g>
-        {/* Wand Tip Arcane Beam + Comet Bolt during flight */}
-        {t >= 0.25 && t <= 0.62 && (
-          <g>
-            <line
-              x1={originX}
-              y1={originY}
-              x2={px}
-              y2={py}
-              stroke="#a855f7"
-              strokeWidth="2.6"
-              opacity="0.55"
-            />
-            <line
-              x1={originX}
-              y1={originY}
-              x2={px}
-              y2={py}
-              stroke="#67e8f9"
-              strokeWidth="1.2"
-              opacity="0.9"
-            />
-            <rect x={px - 4} y={py - 4} width="8" height="8" fill="#7c3aed" />
-            <rect x={px - 3} y={py - 3} width="6" height="6" fill="#38bdf8" />
-            <rect x={px - 1} y={py - 1} width="3" height="3" fill="#ffffff" />
-          </g>
-        )}
-
-        {/* Crisp Arcane Shatter Impact Frames */}
-        {impactT !== null && (
-          <g opacity={Math.max(0, 1 - impactT)}>
-            {/* Frame 1 high-contrast rune starburst */}
-            {impactT < 0.35 && (
-              <g transform={`translate(${targetX}, ${targetY})`}>
-                <polygon
-                  points="0,-16 3,-4 15,-6 5,1 12,12 1,5 -6,15 -3,3 -15,-2 -3,-4"
-                  fill="#38bdf8"
-                  stroke="#090d16"
-                  strokeWidth="1"
-                />
-                <polygon points="0,-10 2,-2 10,0 2,2 0,10 -2,2 -10,0 -2,-2" fill="#ffffff" />
-              </g>
-            )}
-            <circle
-              cx={targetX}
-              cy={targetY}
-              r={5 + impactT * 15}
-              fill="none"
-              stroke="#c084fc"
-              strokeWidth="1.8"
-            />
-            <rect x={targetX - Math.round(impactT * 13)} y={targetY - Math.round(impactT * 11)} width="3" height="3" fill="#38bdf8" />
-            <rect x={targetX + Math.round(impactT * 13)} y={targetY - Math.round(impactT * 9)} width="3" height="3" fill="#e879f9" />
-            <rect x={targetX + Math.round(impactT * 10)} y={targetY + Math.round(impactT * 9)} width="2.5" height="2.5" fill="#67e8f9" />
-          </g>
-        )}
-      </g>
-    );
-  }
-
-  if (heroClass === 'Healer') {
-    return (
-      <g>
-        {t >= 0.25 && t <= 0.62 && (
-          <g>
-            <line x1={originX} y1={originY} x2={px} y2={py} stroke="#fde047" strokeWidth="3.2" opacity="0.7" />
-            <line x1={originX} y1={originY} x2={px} y2={py} stroke="#6ee7b7" strokeWidth="1.4" />
-            <rect x={px - 2} y={py - 5} width="4" height="10" fill="#fef08a" />
-            <rect x={px - 5} y={py - 2} width="10" height="4" fill="#34d399" />
-          </g>
-        )}
-        {impactT !== null && (
-          <g opacity={Math.max(0, 1 - impactT)}>
-            {impactT < 0.35 && (
-              <g transform={`translate(${targetX}, ${targetY})`}>
-                <rect x="-14" y="-2" width="28" height="4" fill="#fef08a" stroke="#090d16" strokeWidth="0.6" />
-                <rect x="-2" y="-14" width="4" height="28" fill="#34d399" stroke="#090d16" strokeWidth="0.6" />
-                <rect x="-3" y="-3" width="6" height="6" fill="#ffffff" />
-              </g>
-            )}
-            <circle cx={targetX} cy={targetY} r={5 + impactT * 14} fill="none" stroke="#fde047" strokeWidth="1.6" />
-            <rect x={targetX - 8} y={targetY - 8 - Math.round(impactT * 10)} width="2.5" height="2.5" fill="#6ee7b7" />
-            <rect x={targetX + 6} y={targetY - 6 - Math.round(impactT * 11)} width="2.5" height="2.5" fill="#fef08a" />
-          </g>
-        )}
-      </g>
-    );
-  }
-
-  if (heroClass === 'Rogue') {
-    const px2 = Math.round(originX + (targetX - originX) * Math.min(1, Math.max(0, (t - 0.32) / 0.28)));
-    return (
-      <g>
-        {t >= 0.25 && t <= 0.6 && (
-          <g>
-            <g transform={`translate(${px}, ${py - 3})`}>
-              <rect x="-5" y="0" width="8" height="2" fill="#f8fafc" />
-              <rect x="-7" y="-1" width="3" height="4" fill="#a855f7" />
-              <rect x="3" y="0" width="3" height="2" fill="#f43f5e" />
-            </g>
-            {t >= 0.32 && (
-              <g transform={`translate(${px2}, ${py + 3})`}>
-                <rect x="-5" y="0" width="8" height="2" fill="#cbd5e1" />
-                <rect x="-7" y="-1" width="3" height="4" fill="#f43f5e" />
-                <rect x="3" y="0" width="3" height="2" fill="#ffffff" />
-              </g>
-            )}
-          </g>
-        )}
-        {/* Twin Crimson X-Slash Impact Frames */}
-        {impactT !== null && (
-          <g opacity={Math.max(0, 1 - impactT)}>
-            {impactT < 0.45 && (
-              <g>
-                <path
-                  d={`M ${targetX - 14} ${targetY - 12} L ${targetX + 14} ${targetY + 12} L ${targetX + 11} ${targetY + 14} L ${targetX - 16} ${targetY - 9} Z`}
-                  fill="#f43f5e"
-                  stroke="#ffffff"
-                  strokeWidth="0.9"
-                />
-                <path
-                  d={`M ${targetX + 14} ${targetY - 12} L ${targetX - 14} ${targetY + 12} L ${targetX - 11} ${targetY + 14} L ${targetX + 16} ${targetY - 9} Z`}
-                  fill="#c084fc"
-                  stroke="#ffffff"
-                  strokeWidth="0.9"
-                />
-              </g>
-            )}
-            <circle cx={targetX} cy={targetY} r={3 + impactT * 13} fill="none" stroke="#f43f5e" strokeWidth="1.5" />
-            <rect x={targetX + Math.round(impactT * 11)} y={targetY - Math.round(impactT * 8)} width="2.5" height="2.5" fill="#fb7185" />
-            <rect x={targetX - Math.round(impactT * 9)} y={targetY + Math.round(impactT * 7)} width="2.5" height="2.5" fill="#c084fc" />
-          </g>
-        )}
-      </g>
-    );
-  }
-
-  // Bowman: High-speed arrow + piercing wind-burst impact frames
-  return (
-    <g>
-      {t >= 0.34 && t <= 0.62 && (
-        <g transform={`translate(${px}, ${py})`}>
-          <line x1="-14" y1="0" x2="2" y2="0" stroke="#86efac" strokeWidth="1.2" opacity="0.65" />
-          <rect x="-10" y="-1" width="12" height="2" fill="#fef08a" />
-          <rect x="-12" y="-2" width="3" height="1" fill="#4ade80" />
-          <rect x="-12" y="1" width="3" height="1" fill="#4ade80" />
-          <rect x="2" y="-2" width="3" height="4" fill="#e2e8f0" />
-          <rect x="5" y="-1" width="2" height="2" fill="#ffffff" />
-        </g>
-      )}
-      {impactT !== null && (
-        <g opacity={Math.max(0, 1 - impactT)}>
-          {impactT < 0.38 && (
-            <g transform={`translate(${targetX}, ${targetY})`}>
-              <polygon points="-4,-11 10,0 -4,11 -1,0" fill="#a3e635" stroke="#ffffff" strokeWidth="0.9" />
-            </g>
-          )}
-          <circle cx={targetX} cy={targetY} r={3 + impactT * 12} fill="none" stroke="#a3e635" strokeWidth="1.6" />
-          <rect x={targetX + Math.round(impactT * 14)} y={targetY - 2} width="3" height="2" fill="#fde047" />
-          <rect x={targetX + Math.round(impactT * 10)} y={targetY - 7} width="2" height="2" fill="#86efac" />
-          <rect x={targetX + Math.round(impactT * 10)} y={targetY + 5} width="2" height="2" fill="#86efac" />
-        </g>
-      )}
-    </g>
-  );
-}
-
-function PixelEnemyCounterFx({
-  kind,
-  originX,
-  originY,
-  targetX,
-  targetY,
-  phase,
-}: {
-  kind: number;
-  originX: number;
-  originY: number;
-  targetX: number;
-  targetY: number;
-  phase: number;
-}) {
-  const t = Math.max(0, Math.min(1, phase));
-  const flightT = easeOutCubic(Math.min(1, t * 1.15));
-  const px = originX + (targetX - originX) * flightT;
-  const arcLift = Math.sin(t * Math.PI) * -6;
-  const py = originY + (targetY - originY) * flightT + arcLift;
-  const v = kind % 4;
-
-  const projectileColor =
-    v === 0 ? '#4ade80' : v === 1 ? '#f87171' : v === 2 ? '#c084fc' : '#fb923c';
-
-  return (
-    <g>
-      {v === 0 && (
-        <g transform={`translate(${px}, ${py})`}>
-          <rect x="-3" y="-3" width="6" height="6" fill="#22c55e" />
-          <rect x="-1" y="-1" width="3" height="3" fill="#bbf7d0" />
-        </g>
-      )}
-      {v === 1 && (
-        <g transform={`translate(${px}, ${py})`}>
-          <rect x="-4" y="-1" width="8" height="2" fill="#e2e8f0" />
-          <rect x="-1" y="-4" width="2" height="8" fill="#f87171" />
-        </g>
-      )}
-      {v === 2 && (
-        <g transform={`translate(${px}, ${py})`}>
-          <rect x="-2" y="-5" width="2" height="10" fill="#a855f7" />
-          <rect x="-4" y="-3" width="2" height="6" fill="#e9d5ff" />
-        </g>
-      )}
-      {v === 3 && (
-        <g transform={`translate(${px}, ${py})`}>
-          <rect x="-4" y="-3" width="7" height="6" fill="#ea580c" />
-          <rect x="-2" y="-2" width="4" height="4" fill="#fde047" />
-        </g>
-      )}
-
-      {/* Hero Ward Shield Block Sparks */}
-      {t > 0.72 && (
-        <g opacity={(1 - t) * 3.5}>
-          <rect x={targetX - 2} y={targetY - 12} width="3" height="22" fill="#60a5fa" opacity="0.7" />
-          <rect x={targetX - 3} y={targetY - 9} width="2" height="16" fill="#93c5fd" />
-          <rect x={targetX + 2} y={targetY - 6} width="3" height="3" fill={projectileColor} />
-          <rect x={targetX + 3} y={targetY + 2} width="2" height="2" fill="#fef08a" />
-        </g>
-      )}
-    </g>
-  );
-}
-
-function PixelDeathBurst({
-  x,
-  floorY,
-  kind,
-  progress,
-}: {
-  x: number;
-  floorY: number;
-  kind: number;
-  progress: number;
-}) {
-  const color =
-    kind % 4 === 0
-      ? '#4ade80'
-      : kind % 4 === 1
-        ? '#e2e8f0'
-        : kind % 4 === 2
-          ? '#c084fc'
-          : '#fb923c';
-  const spread = progress * 18;
-  const fade = Math.max(0, 1 - progress);
-  const cx = x + 10;
-  const cy = floorY - 12;
-
-  return (
-    <g opacity={fade}>
-      <circle
-        cx={cx}
-        cy={cy}
-        r={4 + progress * 16}
-        fill="none"
-        stroke={color}
-        strokeWidth="1.5"
-        opacity={Math.max(0, 1 - progress * 1.4)}
-      />
-      <rect x={cx - spread} y={cy - spread * 0.8} width="3" height="3" fill={color} />
-      <rect x={cx + spread} y={cy - spread * 0.7} width="3" height="3" fill={color} />
-      <rect x={cx - spread * 0.6} y={cy - spread * 1.1} width="2" height="2" fill="#fde047" />
-      <rect x={cx + spread * 0.7} y={cy - spread * 1.2} width="2" height="2" fill="#ffffff" />
-      <rect x={cx - spread * 0.9} y={cy + spread * 0.3} width="2" height="2" fill={color} />
-      <rect x={cx + spread * 0.9} y={cy + spread * 0.25} width="2" height="2" fill={color} />
-      <g transform={`translate(${cx}, ${Math.round(cy - 14 - progress * 16)})`}>
-        <text
-          x="-4"
-          y="3"
-          textAnchor="middle"
-          fill="#fde047"
-          fontSize="7.5"
-          fontWeight="800"
-        >
-          +
-        </text>
-        <path
-          d="M3 -4.5 L4.6 -1.4 L7.7 0 L4.6 1.4 L3 4.5 L1.4 1.4 L-1.7 0 L1.4 -1.4 Z"
-          fill="#fde047"
-          stroke="#78460b"
-          strokeWidth="0.6"
-        />
-      </g>
-    </g>
-  );
-}
-
-function PixelDungeonChest({
-  x,
-  floorY,
-  opened,
-  chestAnimProgress,
-  canClick,
-  onClick,
-}: {
-  x: number;
-  floorY: number;
-  opened: boolean;
-  chestAnimProgress: number | null;
-  canClick: boolean;
-  onClick?: () => void;
-}) {
-  const isShaking = chestAnimProgress !== null && chestAnimProgress < 0.42;
-  const isBursting = chestAnimProgress !== null && chestAnimProgress >= 0.42;
-  const lidOpen = opened || isBursting;
-  const burstT = isBursting ? (chestAnimProgress! - 0.42) / 0.58 : 0;
-
-  const shakeX = isShaking ? Math.round(Math.sin(chestAnimProgress! * 95) * 2.5) : 0;
-  const shakeY = isShaking ? Math.round(Math.cos(chestAnimProgress! * 75) * 1.5) : 0;
-  const y = floorY - 20 + shakeY;
-
-  return (
-    <g
-      transform={`translate(${x + shakeX}, ${y})`}
-      onClick={canClick ? onClick : undefined}
-      style={{ cursor: canClick ? 'pointer' : 'default' }}
-    >
-      {(opened || isBursting) && (
-        <g opacity={isBursting ? 0.85 : 0.35}>
-          <polygon points="11,9 -6,-26 4,-26" fill="#fde047" opacity="0.28" />
-          <polygon points="11,9 8,-28 15,-28" fill="#fef08a" opacity="0.34" />
-          <polygon points="11,9 18,-26 28,-26" fill="#fde047" opacity="0.28" />
-          <circle cx="11" cy="7" r={isBursting ? 18 : 13} fill="#fbbf24" opacity="0.22" />
-        </g>
-      )}
-
-      {isBursting && (
-        <g>
-          <rect x={2 - Math.round(burstT * 10)} y={4 - Math.round(burstT * 24)} width="4" height="4" fill="#facc15" />
-          <rect x={10} y={2 - Math.round(burstT * 30)} width="4" height="4" fill="#67e8f9" />
-          <rect x={17 + Math.round(burstT * 10)} y={4 - Math.round(burstT * 22)} width="4" height="4" fill="#f43f5e" />
-          <rect x={5 - Math.round(burstT * 6)} y={0 - Math.round(burstT * 16)} width="3" height="3" fill="#fef08a" />
-          <rect x={14 + Math.round(burstT * 7)} y={1 - Math.round(burstT * 18)} width="3" height="3" fill="#fde047" />
-        </g>
-      )}
-
-      {opened && !isBursting && (
-        <>
-          <rect x="4" y="-2" width="2" height="2" fill="#fef08a" />
-          <rect x="16" y="-4" width="2" height="2" fill="#fde047" />
-          <rect x="10" y="-7" width="2" height="2" fill="#67e8f9" />
-        </>
-      )}
-
-      {canClick && chestAnimProgress === null && !opened && (
-        <g>
-          <rect x="9" y="-5" width="4" height="2" fill="#fde047" />
-          <rect x="10" y="-6" width="2" height="4" fill="#ffffff" />
-        </g>
-      )}
-
-      <rect x="1" y="19" width="20" height="2" fill="#0b0912" opacity="0.65" />
-      <rect x="2" y="9" width="18" height="11" fill="#78350f" />
-      <rect x="4" y="11" width="14" height="7" fill="#92400e" />
-      <rect x="2" y="10" width="18" height="2" fill="#eab308" />
-
-      {lidOpen ? (
-        <>
-          <rect x="2" y="1" width="18" height="5" fill="#b45309" />
-          <rect x="2" y="1" width="18" height="2" fill="#facc15" />
-          <rect x="4" y="6" width="14" height="4" fill="#fde047" />
-          <rect x="7" y="6" width="8" height="2" fill="#fef9c3" />
-        </>
-      ) : (
-        <>
-          <rect x="2" y="5" width="18" height="6" fill="#92400e" />
-          <rect x="2" y="5" width="18" height="2" fill="#facc15" />
-        </>
-      )}
-
-      <rect x="9" y="9" width="4" height="5" fill="#fef08a" />
-      <rect x="10" y="11" width="2" height="2" fill="#451a03" />
-    </g>
-  );
-}
-
-function PixelDungeonCampfire({
-  x,
-  floorY,
-  liveNow,
-}: {
-  x: number;
-  floorY: number;
-  liveNow: number;
-}) {
-  const flicker = Math.sin(liveNow / 110);
-  const sparkY = Math.round(((liveNow / 95) % 14));
-  const sparkY2 = Math.round((((liveNow + 520) / 115) % 12));
-
-  return (
-    <g transform={`translate(${x}, ${floorY - 22})`}>
-      {/* Warm firelight aura */}
-      <circle cx="10" cy="14" r={16 + flicker * 1.5} fill="#f97316" opacity="0.18" />
-      <circle cx="10" cy="15" r="9" fill="#facc15" opacity="0.16" />
-
-      {/* Ground shadow & stone ring */}
-      <rect x="1" y="20" width="18" height="2" fill="#0b0912" opacity="0.65" />
-      <rect x="2" y="18" width="4" height="3" fill="#52525b" />
-      <rect x="8" y="19" width="4" height="2" fill="#71717a" />
-      <rect x="14" y="18" width="4" height="3" fill="#52525b" />
-
-      {/* Crossed charred logs */}
-      <rect x="3" y="16" width="14" height="3" fill="#78350f" />
-      <rect x="5" y="15" width="10" height="3" fill="#92400e" />
-      <rect x="8" y="17" width="4" height="2" fill="#ea580c" />
-
-      {/* Animated Pixel Flames */}
-      <rect x="5" y={10 + (flicker > 0 ? 1 : 0)} width="10" height="6" fill="#ea580c" />
-      <rect x="6" y={7 + (flicker < 0 ? 1 : 0)} width="8" height="7" fill="#f97316" />
-      <rect x="8" y={4 + Math.round(flicker)} width="4" height="8" fill="#facc15" />
-      <rect x="9" y={8 + (flicker > 0.3 ? -1 : 0)} width="2" height="5" fill="#fef9c3" />
-
-      {/* Rising Embers */}
-      <rect x={6 + Math.round(flicker * 1.5)} y={8 - sparkY} width="2" height="2" fill="#fde047" opacity={Math.max(0, 1 - sparkY / 14)} />
-      <rect x={12 - Math.round(flicker)} y={9 - sparkY2} width="2" height="2" fill="#fb923c" opacity={Math.max(0, 1 - sparkY2 / 12)} />
-    </g>
-  );
-}
+const DURATIONS = { classic: [15, 25, 35, 50, 90, 120], pomodoro: [30, 60, 90, 120] };
 
 export function FocusDungeonView({
-  save,
-  nowMs,
-  lastResult,
-  onStartFocus,
-  onCompleteFocus,
-  onCancelFocus,
-  onDismissResult,
-  ambientEnabled,
-  ambientTrackId,
-  onToggleAmbient,
-  onSelectAmbientTrack,
+  save, nowMs, lastResult, onStartFocus, onCompleteFocus, onCancelFocus, onDismissResult,
+  onTimerAction, onBack, onStats, onSettings, ambientEnabled, ambientTrackId, onToggleAmbient, onSelectAmbientTrack,
 }: FocusDungeonViewProps) {
   const lang = save.language || 'en';
   const de = lang === 'de';
-  const [selectedDuration, setSelectedDuration] = useState<number>(25);
-  const [pomodoroSetup, setPomodoroSetup] = useState<boolean>(false);
-  const [selectedQuestKey, setSelectedQuestKey] = useState<string>('free');
+  const [selectedDuration, setSelectedDuration] = useState(25);
+  const [pomodoroSetup, setPomodoroSetup] = useState(false);
+  const [selectedQuestKey, setSelectedQuestKey] = useState('free');
   const [confirmAbandon, setConfirmAbandon] = useState(false);
-
-  const [animNowMs, setAnimNowMs] = useState<number>(() => Date.now());
-  const [manualStrikes, setManualStrikes] = useState<ManualStrike[]>([]);
-  const [dyingFlashes, setDyingFlashes] = useState<DyingRoomFlash[]>([]);
-  const [chestAnimStartMs, setChestAnimStartMs] = useState<number | null>(null);
-  const strikeCounterRef = useRef(0);
-  const prevRoomsClearedRef = useRef<number>(0);
+  const [showMusic, setShowMusic] = useState(false);
+  const [entering, setEntering] = useState(false);
+  const entranceTimer = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (entranceTimer.current !== null) window.clearTimeout(entranceTimer.current);
+  }, []);
 
   const active = save.focus.active;
-  const activePet = getActivePet(save);
-  const activeBoss = getCurrentBossDef(save);
-  const dungeonBiome = useMemo(
-    () => getDungeonBiomeForRegion(save.world?.currentRegionId, lang),
-    [save.world?.currentRegionId, lang]
-  );
-  const hasFocusWeakness = activeBoss.mechanic === 'focus-ward';
-
-  const openHabits = useMemo(
-    () =>
-      save.habits.filter(
-        (h) => h.kind === 'good' && isHabitDue(h) && !h.doneDates.includes(today())
-      ),
-    [save.habits]
-  );
-  const openTodos = useMemo(
-    () => save.todos.filter((td) => !td.done),
-    [save.todos]
-  );
-
-  // The encounter animates the weapon separately from the character.
-  const heroLayers = useMemo(
-    () =>
-      buildHeroSpriteLayers({
-        avatar: save.avatar,
-        className: save.className,
-        equipped: save.equipped,
-        costume: save.costume,
-        costumeMode: save.costumeMode,
-        activeCosmetics: save.activeCosmetics,
-        showGear: true,
-        includeBackground: false,
-        hideWeapon: true,
-        externalWeapon: true,
-      }),
-    [save.avatar, save.className, save.equipped, save.costume, save.costumeMode, save.activeCosmetics]
-  );
-
-  const petSpriteData = useMemo(
-    () =>
-      activePet
-        ? buildPetSprite({
-            sprite: activePet.sprite,
-            color: activePet.color,
-            level: activePet.level,
-          })
-        : null,
-    [activePet]
-  );
-
+  const pet = getActivePet(save);
   const isPomodoro = active ? Boolean(active.pomodoroMode) : pomodoroSetup;
-  const activeDuration = active ? active.durationMin : selectedDuration;
-  const totalRooms = isPomodoro
-    ? Math.max(5, Math.round((activeDuration / 30) * 5))
-    : Math.max(3, Math.floor(activeDuration / 5));
-  const totalSec = activeDuration * 60;
-  const liveNow = active || chestAnimStartMs !== null ? Math.max(nowMs, animNowMs) : nowMs;
-  const elapsedMs = active ? Math.min(totalSec * 1000, Math.max(0, liveNow - active.startedAt)) : 0;
-  const elapsedSec = Math.floor(elapsedMs / 1000);
-  const remainingSec = active ? Math.max(0, totalSec - elapsedSec) : totalSec;
-  const isComplete = Boolean(active && remainingSec === 0);
-
-  const completedPomCycles = Math.floor(elapsedSec / 1800);
-  const cycleElapsedSec = elapsedSec % 1800;
-  const isCampfireRest = Boolean(active && isPomodoro && !isComplete && cycleElapsedSec >= 1500);
-  const roomsInCurrentCycle = isCampfireRest ? 5 : Math.min(5, Math.floor(cycleElapsedSec / 300));
-  const roomsCleared = active
-    ? isComplete
-      ? totalRooms
-      : isPomodoro
-        ? Math.min(totalRooms, completedPomCycles * 5 + roomsInCurrentCycle)
-        : Math.min(totalRooms, Math.floor(elapsedSec / 300))
-    : 0;
-  const currentRoomIndex = active
-    ? isComplete
-      ? totalRooms - 1
-      : isCampfireRest
-        ? Math.max(0, roomsCleared - 1)
-        : Math.min(totalRooms - 1, roomsCleared)
-    : 0;
-  const secToNextRoom =
-    active && !isComplete
-      ? isCampfireRest
-        ? 1800 - cycleElapsedSec
-        : isPomodoro
-          ? 300 - (cycleElapsedSec % 300)
-          : 300 - (elapsedSec % 300)
-      : 0;
-  const overallPct = active
-    ? Math.min(100, Math.round((elapsedSec / Math.max(1, totalSec)) * 100))
-    : 0;
-
-  useEffect(() => {
-    if (!active && chestAnimStartMs === null) return;
-    const reduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      const id = window.setInterval(() => {
-        const t = Date.now();
-        setAnimNowMs(t);
-        setManualStrikes((prev) => (prev.length ? prev.filter((s) => t - s.startedAt < 900) : prev));
-        setDyingFlashes((prev) => (prev.length ? prev.filter((f) => t - f.startedAt < 1700) : prev));
-      }, 400);
-      return () => window.clearInterval(id);
-    }
-
-    let rafId = 0;
-    let lastTick = 0;
-    const step = (ts: number) => {
-      if (ts - lastTick >= 24) {
-        lastTick = ts;
-        const t = Date.now();
-        setAnimNowMs(t);
-        setManualStrikes((prev) => (prev.length ? prev.filter((s) => t - s.startedAt < 900) : prev));
-        setDyingFlashes((prev) => (prev.length ? prev.filter((f) => t - f.startedAt < 1700) : prev));
-      }
-      rafId = window.requestAnimationFrame(step);
-    };
-    rafId = window.requestAnimationFrame(step);
-    return () => window.cancelAnimationFrame(rafId);
-  }, [active, chestAnimStartMs]);
-
-  useEffect(() => {
-    if (!active) {
-      prevRoomsClearedRef.current = 0;
-      setDyingFlashes([]);
-      setManualStrikes([]);
-      return;
-    }
-    if (roomsCleared > prevRoomsClearedRef.current) {
-      const now = Date.now();
-      const newlyCleared: DyingRoomFlash[] = [];
-      for (let r = prevRoomsClearedRef.current; r < roomsCleared; r++) {
-        newlyCleared.push({ roomIdx: r, kind: r, startedAt: now });
-      }
-      setDyingFlashes((prev) => [...prev, ...newlyCleared]);
-    }
-    prevRoomsClearedRef.current = roomsCleared;
-  }, [active, roomsCleared]);
-
-  useEffect(() => {
-    if (chestAnimStartMs === null) return;
-    const timer = window.setTimeout(() => {
-      setChestAnimStartMs(null);
-      onCompleteFocus();
-    }, 950);
-    return () => window.clearTimeout(timer);
-  }, [chestAnimStartMs, onCompleteFocus]);
-
-  const chestAnimProgress =
-    chestAnimStartMs !== null ? Math.min(1, Math.max(0, (liveNow - chestAnimStartMs) / 950)) : null;
-
-  const triggerManualStrike = () => {
-    if (!active || isComplete || isCampfireRest) return;
-    const t = Date.now();
-    strikeCounterRef.current += 1;
-    const crit = strikeCounterRef.current % 3 === 0;
-    const baseDmg = 14 + (save.level % 6) * 2 + (strikeCounterRef.current % 7);
-    const dmg = crit ? Math.round(baseDmg * 1.6) : baseDmg;
-    setManualStrikes((prev) => [...prev.slice(-2), { id: strikeCounterRef.current, startedAt: t, dmg, crit }]);
-    setAnimNowMs(t);
-  };
-
-  const triggerChestOpening = () => {
-    if (!isComplete || chestAnimStartMs !== null) return;
-    const t = Date.now();
-    setAnimNowMs(t);
-    setChestAnimStartMs(t);
-  };
+  const activeDuration = active?.durationMin ?? selectedDuration;
+  const paused = active?.pausedAt !== undefined;
+  const elapsedSec = active ? Math.floor(Math.max(0, (active.pausedAt ?? nowMs) - active.startedAt) / 1000) : 0;
+  const remaining = Math.max(0, activeDuration * 60 - elapsedSec);
+  const complete = Boolean(active && remaining === 0);
+  const rest = Boolean(active && isPomodoro && !complete && elapsedSec % 1800 >= 1500);
+  const clock = `${String(Math.floor(remaining / 60)).padStart(2, '0')}:${String(remaining % 60).padStart(2, '0')}`;
+  const hasFocusWeakness = getCurrentBossDef(save).mechanic === 'focus-ward';
+  const openHabits = save.habits.filter(habit => habit.kind === 'good' && isHabitDue(habit) && !habit.doneDates.includes(today()));
+  const openTodos = save.todos.filter(todo => !todo.done);
 
   const previewRewards = useMemo(() => {
     const skillB = getSkillTreeBonuses(save);
@@ -1095,770 +106,85 @@ export function FocusDungeonView({
       Math.round(Math.max(5, Math.round(dur * 0.36)) * specB.focusDmgMult * specB.bossDmgMult);
     const dmg = hasFocusWeakness ? Math.round(dmgBase * 2.2) : dmgBase;
     return { rooms, xp, gold, dmg };
-  }, [save, activeDuration, hasFocusWeakness, isPomodoro, activePet]);
+  }, [save, activeDuration, hasFocusWeakness, isPomodoro]);
 
-  const visibleSlots = Math.min(4, totalRooms);
-  const windowStart = Math.max(
-    0,
-    Math.min(totalRooms - visibleSlots, currentRoomIndex - Math.floor(visibleSlots / 2))
-  );
-  const visibleRoomIndices = Array.from({ length: visibleSlots }, (_, idx) => windowStart + idx);
-  const chamberWidth = 396 / visibleSlots;
 
-  const isActiveRun = Boolean(active);
-  const chamberElapsedMs =
-    isActiveRun && !isComplete && !isCampfireRest
-      ? isPomodoro
-        ? (elapsedMs % 1800000) % 300000
-        : elapsedMs % 300000
-      : 0;
-  const chamberProgress = isActiveRun
-    ? isComplete || isCampfireRest
-      ? 1
-      : Math.min(1, chamberElapsedMs / 300000)
-    : 0;
-  const rawWalkIn =
-    isActiveRun && !isComplete && !isCampfireRest ? Math.min(1, chamberElapsedMs / 2200) : 1;
-  const walkInProgress = easeOutCubic(rawWalkIn);
-  const isWalkingIntoRoom = isActiveRun && !isComplete && !isCampfireRest && rawWalkIn < 1;
-
-  // Periodic combat exchange every 2.5s
-  const combatPhase =
-    isActiveRun && !isComplete && !isCampfireRest && !isWalkingIntoRoom
-      ? (elapsedMs % COMBAT_CYCLE_MS) / COMBAT_CYCLE_MS
-      : 0;
-  const combatCycleIndex = Math.floor(elapsedMs / COMBAT_CYCLE_MS);
-  const autoDmg = 12 + (combatCycleIndex % 7) + Math.min(12, save.level);
-  const autoCrit = combatCycleIndex % 4 === 2;
-
-  const isHeroAttacking =
-    isActiveRun && !isComplete && !isCampfireRest && !isWalkingIntoRoom && combatPhase >= 0.08 && combatPhase <= 0.56;
-  const heroAttackPhase = isHeroAttacking ? (combatPhase - 0.08) / 0.48 : 0;
-  const autoRecoilT =
-    isActiveRun && !isComplete && !isCampfireRest && !isWalkingIntoRoom && combatPhase >= 0.31 && combatPhase <= 0.54
-      ? (combatPhase - 0.31) / 0.23
-      : 0;
-
-  const isMonsterAttacking =
-    isActiveRun && !isComplete && !isCampfireRest && !isWalkingIntoRoom && combatPhase >= 0.60 && combatPhase <= 0.92;
-  const enemyAttackPhase = isMonsterAttacking ? (combatPhase - 0.60) / 0.32 : 0;
-  const isMonsterWindup =
-    isActiveRun && !isComplete && !isCampfireRest && !isWalkingIntoRoom && combatPhase >= 0.54 && combatPhase <= 0.72;
-
-  const latestManualStrike = manualStrikes[manualStrikes.length - 1] || null;
-  const manualActiveT = latestManualStrike ? Math.min(1, (liveNow - latestManualStrike.startedAt) / 680) : null;
-  const manualRecoilT =
-    manualActiveT !== null && manualActiveT >= 0.38 && manualActiveT <= 0.85
-      ? (manualActiveT - 0.38) / 0.47
-      : 0;
-
-  const combinedRecoilT = Math.max(autoRecoilT, manualRecoilT);
-  const combinedAttacking = !isCampfireRest && (isHeroAttacking || (manualActiveT !== null && manualActiveT < 0.85));
-  const combinedAttackPhase = manualActiveT !== null && manualActiveT < 0.85 ? manualActiveT / 0.85 : heroAttackPhase;
-
-  const handleBegin = () => {
+  function handleBegin() {
+    if (entranceTimer.current !== null || active) return;
     onDismissResult();
-    setConfirmAbandon(false);
-    setChestAnimStartMs(null);
-    if (selectedQuestKey.startsWith('habit:')) {
-      const id = selectedQuestKey.slice(6);
-      const h = openHabits.find((x) => x.id === id);
-      if (h) {
-        onStartFocus(selectedDuration, 'habit', h.id, h.title, h.domain || 'Discipline', pomodoroSetup);
-        return;
-      }
+    const [type, id] = selectedQuestKey.split(':');
+    const habit = type === 'habit' ? openHabits.find(item => item.id === id) : undefined;
+    const todo = type === 'todo' ? openTodos.find(item => item.id === id) : undefined;
+    const quest = habit ?? todo;
+    const begin = () => {
+      onStartFocus(selectedDuration, habit ? 'habit' : todo ? 'todo' : 'free', quest?.id ?? '',
+        quest?.title ?? (pomodoroSetup ? 'Pomodoro' : de ? 'Fokus-Sitzung' : 'Focus Session'),
+        quest?.domain ?? 'Discipline', pomodoroSetup);
+    };
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      begin();
+      return;
     }
-    if (selectedQuestKey.startsWith('todo:')) {
-      const id = selectedQuestKey.slice(5);
-      const td = openTodos.find((x) => x.id === id);
-      if (td) {
-        onStartFocus(selectedDuration, 'todo', td.id, td.title, td.domain || 'Discipline', pomodoroSetup);
-        return;
-      }
-    }
-    onStartFocus(
-      selectedDuration,
-      'free',
-      '',
-      pomodoroSetup
-        ? de
-          ? `Pomodoro-Run (${selectedDuration}m)`
-          : `Pomodoro Delve (${selectedDuration}m)`
-        : de
-          ? `Dungeon-Run (${selectedDuration}m)`
-          : `Dungeon Delve (${selectedDuration}m)`,
-      'Discipline',
-      pomodoroSetup
-    );
-  };
-
-  const currentMonsterName = getMonsterName(currentRoomIndex, de);
-  const activeWeaponId = save.costumeMode ? save.costume?.Weapon : save.equipped?.Weapon;
+    setEntering(true);
+    entranceTimer.current = window.setTimeout(() => {
+      begin();
+      entranceTimer.current = window.setTimeout(() => {
+        entranceTimer.current = null;
+        setEntering(false);
+      }, 540);
+    }, 750);
+  }
 
   return (
-    <section className="space-y-[var(--ui-section-gap)]">
-      {/* Claimed Treasure Chest Banner */}
-      {lastResult && !active && (
-        <div className="ui-card-radius border border-[#eab949]/40 bg-gradient-to-b from-[#272013] to-[#1a1711] p-4">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#eab949]/40 bg-[#eab949]/15 text-[#fde047]">
-                <PackageOpen className="h-5 w-5" />
-              </div>
-              <div>
-                <p className="text-sm font-bold text-[#fef08a]">
-                  {de ? 'Schatztruhe geöffnet!' : 'Dungeon Treasure Chest Opened!'}
-                </p>
-                <div className="font-mono-num mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-semibold text-[#f5f5f7]">
-                  <span>
-                    {lastResult.roomsCleared} {de ? 'Kammern geräumt' : 'chambers cleared'} ·
-                  </span>
-                  <RewardList
-                    iconClassName="h-3.5 w-3.5"
-                    items={[
-                      { kind: 'xp', value: `+${lastResult.xp}` },
-                      { kind: 'gold', value: `+${lastResult.gold}` },
-                      { kind: 'dmg', value: `+${lastResult.bossDmg}` },
-                    ]}
-                  />
-                </div>
-                {lastResult.questCompleted && (
-                  <p className="mt-1 text-[11px] font-semibold text-[#30d158]">
-                    {de ? 'Verknüpfte Quest ebenfalls abgeschlossen ✓' : 'Linked quest also completed ✓'}
-                  </p>
-                )}
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={onDismissResult}
-              aria-label="Close"
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#a1a1aa] hover:bg-white/[0.06] hover:text-[#f5f5f7]"
-            >
-              <X className="h-4 w-4" />
-            </button>
+    <section className="focus-room" data-active={Boolean(active)} data-entering={entering}>
+      <div className="focus-room-hero">
+        <FocusScene active={Boolean(active)} studying={Boolean(active && !paused && !rest && !complete && !entering)} save={save} pet={pet} />
+        {active && <div className="focus-room-actions">
+          <button type="button" onClick={onBack} aria-label={de ? 'Zum Camp' : 'Back to camp'}><ArrowLeft size={17} /></button>
+          <div>
+            <button type="button" onClick={() => setShowMusic(!showMusic)} aria-pressed={showMusic} aria-label={de ? 'Musik' : 'Music'}><Music2 size={17} /></button>
+            <button type="button" onClick={onStats} aria-label={de ? 'Statistik' : 'Statistics'}><BarChart3 size={17} /></button>
+            <button type="button" onClick={onSettings} aria-label={de ? 'Einstellungen' : 'Settings'}><Settings size={17} /></button>
           </div>
-        </div>
-      )}
-
-      {/* Pixel-Art Interactive Mini-Dungeon Stage */}
-      <div className="min-w-0">
-        <div className="mb-3 flex items-baseline justify-between gap-3">
-          <h2 className="ui-card-title tracking-tight text-[#f5f5f7]">
-            Dungeon
-          </h2>
-          <span className="ui-secondary-text text-right text-[#aaa9af]">{dungeonBiome.regionName}</span>
-        </div>
-
-        {/* Crisp Pixel Dungeon Corridor SVG */}
-        <div
-          className="overflow-hidden rounded-xl border"
-          style={{
-            borderColor: dungeonBiome.stageBorder,
-            backgroundColor: dungeonBiome.stageBg,
-          }}
-          onClick={active && !isComplete ? triggerManualStrike : undefined}
-        >
-          <svg
-            viewBox="0 0 420 162"
-            className="pixel-svg h-auto w-full select-none"
-            shapeRendering="crispEdges"
-            aria-label="ARCANA Focus Mini-Dungeon"
-          >
-            {/* Dungeon Ceiling & Masonry Wall */}
-            <rect x="0" y="0" width="420" height="162" fill={dungeonBiome.stageBg} />
-            <rect x="0" y="0" width="420" height="18" fill={dungeonBiome.ceilingFill} />
-            <rect x="0" y="18" width="420" height="4" fill={dungeonBiome.ceilingTrim} />
-
-            {/* Background Stone Bricks */}
-            {[26, 46, 66, 86].map((by, row) =>
-              [12, 54, 96, 138, 180, 222, 264, 306, 348, 390].map((bx) => (
-                <rect
-                  key={`db-${bx}-${by}`}
-                  x={bx + (row % 2 === 0 ? 0 : 14)}
-                  y={by}
-                  width="26"
-                  height="12"
-                  fill={dungeonBiome.brickFill}
-                />
-              ))
-            )}
-
-            {/* Stone Flagstone Floor starting cleanly at FLOOR_Y = 116 */}
-            <rect x="0" y={FLOOR_Y} width="420" height="46" fill={dungeonBiome.floorBase} />
-            <rect x="0" y={FLOOR_Y} width="420" height="3" fill={dungeonBiome.floorTrim} />
-            {[14, 62, 110, 158, 206, 254, 302, 350, 398].map((fx, fi) => (
-              <rect
-                key={`fl-${fi}`}
-                x={fx}
-                y={FLOOR_Y + 8 + (fi % 2) * 10}
-                width="34"
-                height="6"
-                fill={dungeonBiome.floorTile}
-              />
-            ))}
-
-            {/* Biome-specific Pixel Environment Accents */}
-            {dungeonBiome.id === 'frost-caverns' && (
-              <g>
-                {[28, 76, 128, 186, 242, 298, 352, 394].map((ix, idx) => (
-                  <g key={`ice-${ix}`}>
-                    <rect x={ix} y="22" width="4" height={6 + (idx % 3) * 3} fill="#38bdf8" />
-                    <rect x={ix + 1} y="22" width="2" height={8 + (idx % 3) * 3} fill="#bae6fd" />
-                  </g>
-                ))}
-                {[42, 174, 318].map((cx) => (
-                  <g key={`frost-shard-${cx}`}>
-                    <rect x={cx} y={FLOOR_Y - 5} width="2" height="5" fill="#38bdf8" />
-                    <rect x={cx + 2} y={FLOOR_Y - 8} width="2" height="8" fill="#bae6fd" />
-                    <rect x={cx + 4} y={FLOOR_Y - 4} width="2" height="4" fill="#0284c7" />
-                  </g>
-                ))}
-              </g>
-            )}
-
-            {dungeonBiome.id === 'ember-vault' && (
-              <g>
-                {[36, 146, 266, 368].map((lx, idx) => (
-                  <g key={`lava-${lx}`}>
-                    <rect x={lx} y={FLOOR_Y + 4} width="18" height="2" fill="#ea580c" />
-                    <rect x={lx + 4} y={FLOOR_Y + 4} width="8" height="2" fill="#facc15" />
-                    <rect
-                      x={lx + 6}
-                      y={Math.round(92 - ((liveNow / 90 + idx * 17) % 44))}
-                      width="2"
-                      height="2"
-                      fill="#fb923c"
-                      opacity="0.7"
-                    />
-                  </g>
-                ))}
-              </g>
-            )}
-
-            {dungeonBiome.id === 'moss-temple' && (
-              <g>
-                {[24, 92, 166, 232, 304, 378].map((vx, idx) => (
-                  <g key={`vine-${vx}`}>
-                    <rect x={vx} y="22" width="2" height={10 + (idx % 3) * 6} fill="#22c55e" />
-                    <rect x={vx + 2} y="26" width="2" height={6 + (idx % 2) * 5} fill="#4ade80" />
-                  </g>
-                ))}
-                {[48, 188, 326].map((mx) => (
-                  <g key={`moss-tuft-${mx}`}>
-                    <rect x={mx} y={FLOOR_Y - 2} width="8" height="2" fill="#22c55e" />
-                    <rect x={mx + 2} y={FLOOR_Y - 4} width="4" height="2" fill="#4ade80" />
-                  </g>
-                ))}
-              </g>
-            )}
-
-            {dungeonBiome.id === 'starlight-ruins' && (
-              <g>
-                {[
-                  [34, 30],
-                  [94, 42],
-                  [160, 28],
-                  [228, 38],
-                  [294, 32],
-                  [362, 44],
-                  [402, 28],
-                ].map(([sx, sy], idx) => (
-                  <rect
-                    key={`star-${sx}`}
-                    x={sx}
-                    y={sy}
-                    width="2"
-                    height="2"
-                    fill={idx % 2 === 0 ? '#e9d5ff' : '#c084fc'}
-                    opacity={Math.sin(liveNow / 420 + idx) > 0 ? '0.9' : '0.35'}
-                  />
-                ))}
-                {[68, 210, 344].map((rx) => (
-                  <rect key={`rune-${rx}`} x={rx} y={FLOOR_Y + 5} width="6" height="2" fill="#a855f7" opacity="0.6" />
-                ))}
-              </g>
-            )}
-
-            {/* Visible Chambers */}
-            {visibleRoomIndices.map((roomIdx, slotIdx) => {
-              const rx = 12 + slotIdx * chamberWidth;
-              const cx = Math.round(rx + chamberWidth / 2);
-              const isCleared = active ? roomIdx < roomsCleared || isComplete : false;
-              const isCurrent = active ? roomIdx === currentRoomIndex && !isComplete : roomIdx === 0;
-              const isFinalVault = roomIdx === totalRooms - 1;
-              const torchLit = isCleared || isCurrent || (isFinalVault && isComplete);
-
-              const dyingFlash = dyingFlashes.find((f) => f.roomIdx === roomIdx);
-              const dyingProgress = dyingFlash
-                ? Math.min(1, (liveNow - dyingFlash.startedAt) / 1400)
-                : null;
-
-              const baseHeroX = rx + 12;
-              const battleHeroX = cx - 34;
-              const walkStepOffset = isWalkingIntoRoom
-                ? baseHeroX + (battleHeroX - baseHeroX) * walkInProgress
-                : battleHeroX;
-
-              // Smooth subpixel attack lunges and idle breathing
-              const heroAttackLunge =
-                isCurrent && combinedAttacking
-                  ? save.className === 'Rogue'
-                    ? Math.sin(combinedAttackPhase * Math.PI) * 12
-                    : save.className === 'Knight'
-                      ? Math.sin(combinedAttackPhase * Math.PI) * 7.5
-                      : Math.sin(combinedAttackPhase * Math.PI) * 3.5
-                  : 0;
-              const heroWalkBob =
-                active && !isComplete && isWalkingIntoRoom
-                  ? Math.abs(Math.sin(liveNow / 115)) * -2.8
-                  : active && !isComplete
-                    ? Math.sin(liveNow / 340) * -0.9
-                    : 0;
-              const weaponIdleSway =
-                active && !isComplete ? Math.sin(liveNow / 420) * 3 : 0;
-
-              const heroDrawX =
-                isCampfireRest
-                  ? cx - 28
-                  : isFinalVault && isComplete
-                    ? cx - 36
-                    : walkStepOffset + heroAttackLunge;
-              const heroDrawY = FLOOR_Y - 44 + heroWalkBob;
-
-              // Active Pet companion trailing smoothly beside/behind hero
-              const petDrawX = heroDrawX - 18;
-              const petHop =
-                active && !isComplete && !isCampfireRest && isWalkingIntoRoom
-                  ? Math.abs(Math.sin((liveNow + 150) / 115)) * -2.8
-                  : active && !isComplete && !isCampfireRest && combinedAttacking
-                    ? Math.sin(combinedAttackPhase * Math.PI) * -2.2
-                    : Math.sin(liveNow / 310) * -0.8;
-              const petDrawY = FLOOR_Y - 19 + petHop;
-
-              // Hand & weapon tip anchor on front side of hero facing right toward monster
-              const heroHandX = heroDrawX + 34.8 * 0.72;
-              const heroHandY = heroDrawY + 25.65 * 0.72;
-              const spellOriginX =
-                save.className === 'Mage' || save.className === 'Healer'
-                  ? heroHandX + 10
-                  : heroHandX + 4;
-              const spellOriginY =
-                save.className === 'Mage' || save.className === 'Healer'
-                  ? heroHandY - 14
-                  : heroHandY - 4;
-
-              const monsterX = isCurrent || (!active && roomIdx === 0) ? cx + 12 : cx - 10;
-              const monsterLunge =
-                isCurrent && isMonsterAttacking ? Math.sin(enemyAttackPhase * Math.PI) * -6.5 : 0;
-              const monsterHoverBob =
-                roomIdx % 4 === 2 && !isCleared
-                  ? Math.sin(liveNow / 200 + roomIdx) * 2.2
-                  : !isCleared
-                    ? Math.sin(liveNow / 480 + roomIdx * 1.4) * 0.6
-                    : 0;
-
-              const monsterCenterX = monsterX + 10;
-              const monsterCenterY = FLOOR_Y - 11;
-
-              return (
-                <g key={roomIdx}>
-                  {/* Stepped masonry keeps the center of each chamber clear. */}
-                  <g aria-hidden="true">
-                    <path d={`M${rx} 45V31h7v-5h7v-5h${chamberWidth - 28}v5h7v5h7v14h-5V34h-6v-4h-7v-4h-${chamberWidth - 36}v4h-7v4h-6v11z`}
-                      fill={dungeonBiome.pillarBase} />
-                    <path d={`M${rx} 31h7v-5h7v-5h${chamberWidth - 28}v5h7v5h7`}
-                      stroke={dungeonBiome.pillarHighlight} strokeWidth="2" fill="none" />
-                    {[4, chamberWidth - 4].map((edge) => (
-                      <g key={edge} transform={`translate(${rx + edge} 0)`}>
-                        <rect x="-2" y="38" width="4" height={FLOOR_Y - 38} fill={dungeonBiome.pillarBase} />
-                        <rect x="-2" y="44" width="1" height={FLOOR_Y - 50} fill={dungeonBiome.pillarHighlight} />
-                        <path d={`M-4 36h8v4h-1v3h-6v-3h-1zM-4 ${FLOOR_Y - 3}h8v3h-8z`} fill={dungeonBiome.ceilingTrim} />
-                      </g>
-                    ))}
-                    {[0, 1, 2, 3].map((row) => {
-                      const y = 44 + row * 17;
-                      const x = rx + 11 + (row % 2) * 5;
-                      return <g key={row} opacity=".55">
-                        <path d={`M${x} ${y}h${chamberWidth - 27}v1h-${chamberWidth - 27}z`} fill={dungeonBiome.pillarHighlight} opacity=".28" />
-                        <path d={`M${Math.round(cx + (row % 2 ? 9 : -12))} ${y}v6h-1v-6z`} fill={dungeonBiome.pillarBase} />
-                      </g>;
-                    })}
-                    {slotIdx % 3 === 1 && <path d={`M${rx + 15} 26h8v3h-3v4h-2v5h-2v-8h-1z`} fill={dungeonBiome.id === 'frost-caverns' ? '#739fbe' : '#68723d'} opacity=".65" />}
-                  </g>
-
-                  {/* Subtle Floor Props per Chamber */}
-                  <g opacity="0.55">
-                    <rect x={rx + 10} y={FLOOR_Y - 2} width="3" height="2" fill={dungeonBiome.floorTrim} />
-                    <rect x={rx + chamberWidth - 18} y={FLOOR_Y - 2} width="4" height="2" fill={dungeonBiome.pillarBase} />
-                    {roomIdx % 2 === 1 && (
-                      <rect x={cx - 6} y={FLOOR_Y + 2} width="6" height="1.5" fill={dungeonBiome.accent} opacity="0.35" />
-                    )}
-                  </g>
-
-                  {/* Drifting Ambient Dust / Mana Motes */}
-                  {active && !isComplete && (
-                    <g opacity="0.45">
-                      <circle
-                        cx={cx - 16 + Math.sin(liveNow / 950 + roomIdx) * 8}
-                        cy={56 + ((liveNow / 75 + roomIdx * 19) % 42)}
-                        r="1"
-                        fill={dungeonBiome.accent}
-                      />
-                      <circle
-                        cx={cx + 18 + Math.cos(liveNow / 1100 + roomIdx) * 7}
-                        cy={48 + ((liveNow / 95 + roomIdx * 29) % 48)}
-                        r="0.9"
-                        fill="#ffffff"
-                      />
-                    </g>
-                  )}
-
-                  {/* Active Chamber Subtle Spotlight */}
-                  {(isCurrent || (isFinalVault && isComplete)) && (
-                    <rect
-                      x={rx + 2}
-                      y="22"
-                      width={chamberWidth - 4}
-                      height={FLOOR_Y - 22}
-                      fill={
-                        isCampfireRest
-                          ? '#f97316'
-                          : isFinalVault && isComplete
-                            ? '#facc15'
-                            : dungeonBiome.spotlightFill
-                      }
-                      opacity={isCampfireRest ? '0.09' : isFinalVault && isComplete ? '0.09' : '0.07'}
-                    />
-                  )}
-
-                  {/* Wall Torch with Iron Bracket & Dual Glow */}
-                  <rect x={cx - 3} y="37" width="6" height="2" fill="#52525b" />
-                  <rect x={cx - 1} y="34" width="2" height="10" fill={dungeonBiome.torchPole} />
-                  {torchLit ? (
-                    <>
-                      <circle cx={cx} cy="32" r="15" fill={dungeonBiome.torchOuter} opacity="0.11" />
-                      <circle cx={cx} cy="32" r="8" fill={dungeonBiome.torchInner} opacity="0.14" />
-                      <rect x={cx - 2} y="29" width="4" height="5" fill={dungeonBiome.torchOuter} />
-                      <rect
-                        x={cx - 1}
-                        y={30 + Math.sin(liveNow / 140 + roomIdx) * 0.7}
-                        width="2"
-                        height="3"
-                        fill={dungeonBiome.torchInner}
-                      />
-                    </>
-                  ) : (
-                    <rect x={cx - 2} y="32" width="4" height="2" fill="#3f3f46" />
-                  )}
-
-                  {/* Campfire Rest OR Monster OR Final Vault Treasure Chest */}
-                  {isCampfireRest && isCurrent ? (
-                    <PixelDungeonCampfire x={Math.round(cx + 4)} floorY={FLOOR_Y} liveNow={liveNow} />
-                  ) : isFinalVault ? (
-                    <PixelDungeonChest
-                      x={Math.round(cx + (isComplete ? 4 : -10))}
-                      floorY={FLOOR_Y}
-                      opened={Boolean(lastResult && !active)}
-                      chestAnimProgress={chestAnimProgress}
-                      canClick={isComplete && chestAnimStartMs === null}
-                      onClick={triggerChestOpening}
-                    />
-                  ) : (
-                    <PixelDungeonMonster
-                      kind={roomIdx}
-                      x={monsterX}
-                      floorY={FLOOR_Y}
-                      defeated={isCleared}
-                      recoilT={isCurrent ? combinedRecoilT : 0}
-                      attackWindup={isCurrent && isMonsterWindup}
-                      lungeX={monsterLunge}
-                      bobY={monsterHoverBob}
-                      hpRatio={isCurrent ? Math.max(0.05, 1 - chamberProgress) : 1}
-                      showHp={Boolean(active && isCurrent)}
-                    />
-                  )}
-
-                  {/* Monster Death Burst when room just got cleared */}
-                  {dyingProgress !== null && (
-                    <PixelDeathBurst
-                      x={cx - 8}
-                      floorY={FLOOR_Y}
-                      kind={dyingFlash!.kind}
-                      progress={dyingProgress}
-                    />
-                  )}
-
-                  {/* Hero Sprite + Active Pet Companion + Animated Equipped Weapon */}
-                  {((active && roomIdx === currentRoomIndex) || (!active && roomIdx === 0)) && (
-                    <g>
-                      {/* Active Pet Companion */}
-                      {petSpriteData && (
-                        <g>
-                          <rect
-                            x={petDrawX + 3}
-                            y={FLOOR_Y - 1}
-                            width="12"
-                            height="2"
-                            fill="#0b0912"
-                            opacity="0.55"
-                          />
-                          <g transform={`translate(${petDrawX}, ${petDrawY}) scale(0.8)`}>
-                            <g dangerouslySetInnerHTML={{ __html: petSpriteData.rects }} />
-                          </g>
-
-                        </g>
-                      )}
-
-                      {/* Rogue Shadow-Step Afterimages during dash */}
-                      {save.className === 'Rogue' && isCurrent && combinedAttacking && heroAttackLunge > 3 && (
-                        <g
-                          transform={`translate(${heroDrawX - 7}, ${heroDrawY}) scale(0.72)`}
-                          opacity="0.28"
-                        >
-                          <g dangerouslySetInnerHTML={{ __html: heroLayers.charRects }} />
-                        </g>
-                      )}
-
-                      {/* Floor Shadow */}
-                      <rect
-                        x={heroDrawX + 10}
-                        y={FLOOR_Y - 1}
-                        width="14"
-                        height="2"
-                        fill="#0b0912"
-                        opacity="0.7"
-                      />
-
-                      {/* Boot Dust Puffs when walking into chamber */}
-                      {isWalkingIntoRoom && (
-                        <g opacity="0.65">
-                          <rect x={heroDrawX + 4} y={FLOOR_Y - 3} width="2" height="2" fill="#9ca3af" />
-                          <rect x={heroDrawX + 1} y={FLOOR_Y - 5} width="2" height="2" fill="#6b7280" />
-                        </g>
-                      )}
-
-                      {/* Hero Body */}
-                      <g transform={`translate(${heroDrawX}, ${heroDrawY}) scale(0.72)`}>
-                        <g dangerouslySetInnerHTML={{ __html: heroLayers.charRects }} />
-                        {heroLayers.wispRects && (
-                          <g dangerouslySetInnerHTML={{ __html: heroLayers.wispRects }} />
-                        )}
-                      </g>
-
-                      {/* Dynamic Weapon Swing / Wand Cast / Bow Draw */}
-                      <PixelHeroWeapon
-                        heroClass={save.className}
-                        weaponId={activeWeaponId}
-                        handX={heroHandX}
-                        handY={heroHandY}
-                        attacking={isCurrent && combinedAttacking}
-                        attackPhase={combinedAttackPhase}
-                        idleSway={weaponIdleSway}
-                      />
-                    </g>
-                  )}
-
-                  {/* Active Chamber Class Attack + Boss-Style Impact Frames */}
-                  {active && isCurrent && !isFinalVault && !isCampfireRest && (
-                    <>
-                      {isHeroAttacking && (
-                        <PixelClassAttackFx
-                          heroClass={save.className}
-                          originX={spellOriginX}
-                          originY={spellOriginY}
-                          targetX={monsterCenterX}
-                          targetY={monsterCenterY}
-                          phase={heroAttackPhase}
-                        />
-                      )}
-
-                      {/* Tap-to-strike bonus spells */}
-                      {manualStrikes.map((st) => {
-                        const t = (liveNow - st.startedAt) / 680;
-                        if (t < 0 || t > 1.15) return null;
-                        return (
-                          <g key={st.id}>
-                            <PixelClassAttackFx
-                              heroClass={save.className}
-                              originX={spellOriginX}
-                              originY={spellOriginY}
-                              targetX={monsterCenterX}
-                              targetY={monsterCenterY}
-                              phase={Math.min(1, t)}
-                            />
-                            {t >= 0.48 && (
-                              <text
-                                x={monsterCenterX}
-                                y={Math.round(FLOOR_Y - 30 - (t - 0.48) * 20)}
-                                textAnchor="middle"
-                                fill={st.crit ? '#fde047' : '#f87171'}
-                                stroke="#09090d"
-                                strokeWidth="1.4"
-                                paintOrder="stroke"
-                                fontSize={st.crit ? '8.5' : '7.5'}
-                                fontWeight="800"
-                                opacity={Math.max(0, 1 - (t - 0.48) * 1.4)}
-                              >
-                                {st.crit ? `CRIT -${st.dmg}` : `-${st.dmg}`}
-                              </text>
-                            )}
-                          </g>
-                        );
-                      })}
-
-                      {/* Automatic Damage Number Popup */}
-                      {!isWalkingIntoRoom && combatPhase >= 0.32 && combatPhase <= 0.68 && (
-                        <text
-                          x={monsterCenterX}
-                          y={Math.round(FLOOR_Y - 28 - (combatPhase - 0.32) * 44)}
-                          textAnchor="middle"
-                          fill={autoCrit ? '#fde047' : '#fca5a5'}
-                          stroke="#09090d"
-                          strokeWidth="1.4"
-                          paintOrder="stroke"
-                          fontSize={autoCrit ? '8' : '7'}
-                          fontWeight="800"
-                          opacity={Math.max(0, 1 - (combatPhase - 0.32) * 2.7)}
-                        >
-                          {autoCrit ? `CRIT -${autoDmg}` : `-${autoDmg}`}
-                        </text>
-                      )}
-
-                      {/* Enemy Counterattack & Hero Shield Block */}
-                      {isMonsterAttacking && (
-                        <PixelEnemyCounterFx
-                          kind={roomIdx}
-                          originX={monsterX + monsterLunge + 2}
-                          originY={FLOOR_Y - 12}
-                          targetX={heroDrawX + 27}
-                          targetY={FLOOR_Y - 18}
-                          phase={enemyAttackPhase}
-                        />
-                      )}
-                    </>
-                  )}
-
-                  {/* Final Vault Lock Animation */}
-                  {active && isCurrent && isFinalVault && !isComplete && isHeroAttacking && (
-                    <PixelClassAttackFx
-                      heroClass={save.className}
-                      originX={spellOriginX}
-                      originY={spellOriginY}
-                      targetX={cx}
-                      targetY={FLOOR_Y - 11}
-                      phase={heroAttackPhase}
-                    />
-                  )}
-
-                  {/* Chamber Index & Status Plate */}
-                  <rect
-                    x={cx - 14}
-                    y="130"
-                    width="28"
-                    height="16"
-                    fill={isCleared ? '#152e20' : isCurrent ? '#2c2216' : '#181624'}
-                    stroke={isCleared ? '#30d158' : isCurrent ? '#eab949' : '#322d45'}
-                    strokeWidth="1"
-                  />
-                  <text
-                    x={cx}
-                    y="141"
-                    textAnchor="middle"
-                    fill={isCleared ? '#5ce09e' : isCurrent ? '#fde047' : '#8e8e93'}
-                    fontSize="8.5"
-                    fontWeight="700"
-                  >
-                    {isCleared ? '✓' : `#${roomIdx + 1}`}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
-        </div>
-
-        {/* Live countdown and run progress */}
-        <div className="mt-4 flex flex-col gap-3">
-          <div className="w-full text-center">
-            <p className="font-mono-num text-4xl font-bold tracking-tight text-[#f5f5f7]">
-              {formatClock(remainingSec)}
-            </p>
-            <p className="font-mono-num mt-1 text-xs text-[#8e8e93]">
-              {!active
-                ? isPomodoro
-                  ? de
-                    ? `${totalRooms} Kammern in 25+5m Blöcken · Truhe am Ziel`
-                    : `${totalRooms} Chambers in 25+5m blocks · Chest at goal`
-                  : de
-                    ? `${totalRooms} Kammern · Truhe am Ziel`
-                    : `${totalRooms} Chambers · Treasure Chest at goal`
-                : isComplete
-                  ? de
-                    ? 'Dungeon abgeschlossen — klicke auf die Truhe oder den Button!'
-                    : 'Dungeon cleared — tap the chest or button to open!'
-                  : isCampfireRest
-                    ? de
-                      ? `Lagerfeuer-Rast (Pause) · Weiter in ${formatClock(secToNextRoom)}`
-                      : `Campfire Rest (Break) · Next block in ${formatClock(secToNextRoom)}`
-                    : de
-                      ? `Kammer ${currentRoomIndex + 1}/${totalRooms} (${currentMonsterName}) · Nächste in ${formatClock(secToNextRoom)}`
-                      : `Chamber ${currentRoomIndex + 1}/${totalRooms} (${currentMonsterName}) · Next in ${formatClock(secToNextRoom)}`}
-            </p>
-          </div>
-
-          {active && (
-            <div className="w-full space-y-1.5">
-              <div className="flex items-center justify-between text-[11px] font-semibold text-[#a1a1aa]">
-                <span>{de ? 'Dungeon-Fortschritt' : 'Dungeon Progress'}</span>
-                <span className="font-mono-num text-[#5eead4]">{overallPct}%</span>
-              </div>
-              <div className="h-2 w-full overflow-hidden rounded-full border border-white/[0.06] bg-[#0e1015]">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#0ea5e9] via-[#2dd4bf] to-[#34d399] shadow-[0_0_12px_rgba(45,212,191,0.32)] transition-all duration-500"
-                  style={{ width: `${overallPct}%` }}
-                />
-              </div>
-            </div>
-          )}
-        </div>
+        </div>}
       </div>
-
-      {!active && (
-        <div className="focus-mode-options" role="group" aria-label={de ? 'Fokus-Rhythmus' : 'Focus rhythm'}>
-          <button
-            type="button"
-            onClick={() => {
-              setPomodoroSetup(false);
-              if (!DURATION_OPTIONS.includes(selectedDuration as (typeof DURATION_OPTIONS)[number])) {
-                setSelectedDuration(25);
-              }
-            }}
-            aria-pressed={!pomodoroSetup}
-            className="focus-mode-option"
-          >
-            {de ? 'Klassisch' : 'Classic'}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setPomodoroSetup(true);
-              if (!POMODORO_OPTIONS.includes(selectedDuration as (typeof POMODORO_OPTIONS)[number])) {
-                setSelectedDuration(30);
-              }
-            }}
-            aria-pressed={pomodoroSetup}
-            className="focus-mode-option"
-          >
-            Pomodoro
-          </button>
+      <div className="focus-room-panel">
+        <div className="focus-room-divider" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2.5C13.6 7.1 16.9 10.4 21.5 12C16.9 13.6 13.6 16.9 12 21.5C10.4 16.9 7.1 13.6 2.5 12C7.1 10.4 10.4 7.1 12 2.5Z" fill="none" stroke="currentColor" strokeWidth="1.7" /></svg>
         </div>
-      )}
-
-      <AmbientMiniPlayer lang={lang} enabled={ambientEnabled} trackId={ambientTrackId}
-        onToggle={onToggleAmbient} onSelectTrack={onSelectAmbientTrack} />
-
-      {/* Pre-Run Setup OR Active Run Action Panel */}
-      {!active ? (
+        <p className="focus-room-kicker">{active ? de ? 'Fokus-Sitzung' : 'Focus Session' : 'Focus Room'}</p>
+        <p className="focus-room-clock" role="timer">{clock}</p>
+        <p className="focus-room-caption">{complete ? (de ? 'Sitzung abgeschlossen' : 'Session complete') : paused ? (de ? 'Pausiert' : 'Paused') : rest ? (de ? 'Pomodoro-Pause' : 'Pomodoro break') : active?.questRefType !== 'free' && active ? active.questTitle : (de ? 'Zeit für konzentriertes Arbeiten' : 'Deep Work Session')}</p>
+        {active ? <>
+          {complete ? <button className="focus-enter w-full" type="button" onClick={onCompleteFocus}><Sparkles size={16} /> {de ? 'Belohnung abholen' : 'Claim rewards'}</button> :
+            <div className="focus-room-transport">
+              <button type="button" onClick={() => setConfirmAbandon(true)} aria-label={de ? 'Sitzung beenden' : 'End session'}><Square size={18} fill="currentColor" /></button>
+              <button type="button" onClick={() => onTimerAction('toggle')} aria-label={paused ? (de ? 'Fortsetzen' : 'Resume') : (de ? 'Pausieren' : 'Pause')}>{paused ? <Play size={24} fill="currentColor" /> : <Pause size={24} fill="currentColor" />}</button>
+              <button type="button" onClick={() => onTimerAction('restart')} aria-label={de ? 'Timer neu starten' : 'Restart timer'}><RotateCcw size={19} /></button>
+            </div>}
+          {confirmAbandon && <div className="focus-room-confirm">
+            <p>{de ? 'Fokus-Sitzung vorzeitig beenden?' : 'End this focus session early?'}</p>
+            <button type="button" onClick={() => setConfirmAbandon(false)}>{de ? 'Weiter' : 'Continue'}</button>
+            <button type="button" onClick={() => { setConfirmAbandon(false); onCancelFocus(); }}>{de ? 'Sitzung beenden' : 'End session'}</button>
+          </div>}
+          {showMusic && <AmbientMiniPlayer lang={lang} enabled={ambientEnabled} trackId={ambientTrackId} onToggle={onToggleAmbient} onSelectTrack={onSelectAmbientTrack} />}
+        </> : <>
+          <div className="focus-mode-options" role="group" aria-label={de ? 'Fokus-Rhythmus' : 'Focus rhythm'}>
+            {[false, true].map(mode => <button key={String(mode)} type="button" className="focus-mode-option" aria-pressed={pomodoroSetup === mode} onClick={() => {
+              setPomodoroSetup(mode);
+              if (!DURATIONS[mode ? 'pomodoro' : 'classic'].includes(selectedDuration)) setSelectedDuration(mode ? 30 : 25);
+            }}>{mode ? 'Pomodoro' : de ? 'Klassisch' : 'Classic'}</button>)}
+          </div>
+          <AmbientMiniPlayer lang={lang} enabled={ambientEnabled} trackId={ambientTrackId} onToggle={onToggleAmbient} onSelectTrack={onSelectAmbientTrack} />
+          <button
+            type="button"
+            onClick={handleBegin}
+            disabled={entering}
+            className="focus-enter flex w-full items-center justify-center gap-2"
+          >
+            <Play className="h-4 w-4 fill-current" />
+            {de ? 'Fokusraum betreten' : 'Enter Focus Room'}
+          </button>
         <div className="focus-settings focus-setup">
           <div className="focus-options-card">
             <details className="focus-duration">
@@ -1869,11 +195,11 @@ export function FocusDungeonView({
                 <ChevronRight className="focus-duration-chevron" size={15} aria-hidden="true" />
               </summary>
               <div className="focus-duration-detail">
-                <span>{totalRooms} {de ? 'Kammern' : 'rooms'}</span>
+                <span>{selectedDuration} min</span>
                 {pomodoroSetup && <span>{de ? '25 Min Fokus · 5 Min Pause' : '25m focus · 5m rest'}</span>}
               </div>
               <div className="focus-duration-options" role="group" aria-label={de ? 'Dauer' : 'Duration'}>
-                {(pomodoroSetup ? POMODORO_OPTIONS : DURATION_OPTIONS).map((min) => (
+                {(pomodoroSetup ? DURATIONS.pomodoro : DURATIONS.classic).map((min) => (
                   <button key={min} type="button" onClick={() => setSelectedDuration(min)}
                     aria-pressed={selectedDuration === min} className="focus-duration-option font-mono-num">
                     {min}m
@@ -1935,93 +261,55 @@ export function FocusDungeonView({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleBegin}
-            className="focus-enter flex w-full items-center justify-center gap-2"
-          >
-            <Play className="h-4 w-4 fill-current" />
-            {pomodoroSetup
-              ? de
-                ? 'Pomodoro-Dungeon starten'
-                : 'Start Pomodoro Dungeon'
-              : de
-                ? 'Dungeon betreten'
-                : 'Enter Dungeon'}
-          </button>
         </div>
-      ) : (
-        <div className="focus-settings space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="text-[#a1a1aa]">
-              {de ? 'Ziel:' : 'Target:'}{' '}
-              <strong className="text-[#f5f5f7]">{active.questTitle}</strong>
-            </span>
-            <span className="font-semibold" style={{ color: DOMAIN_META[active.domain].color }}>
-              {getDomainLabel(active.domain, lang)}
-            </span>
-          </div>
 
-          {isComplete ? (
-            <button
-              type="button"
-              disabled={chestAnimStartMs !== null}
-              onClick={triggerChestOpening}
-              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#eab949] to-[#f5c249] px-6 py-3 text-sm font-bold text-[#14110b] shadow-lg transition-transform hover:scale-[1.01] disabled:opacity-80"
-            >
-              <Sparkles className="h-4 w-4" />
-              {chestAnimStartMs !== null
-                ? de
-                  ? 'Schatztruhe wird geöffnet...'
-                  : 'Opening Treasure Chest...'
-                : de
-                  ? 'Schatztruhe öffnen & Belohnung sichern'
-                  : 'Open Treasure Chest & Claim Rewards'}
-            </button>
-          ) : !confirmAbandon ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <p className="text-xs text-[#8e8e93]">
-                {de
-                  ? 'Bleib fokussiert — Abbruch gewährt keine Truhe oder XP.'
-                  : 'Stay focused — abandoning grants no chest or XP.'}
-              </p>
-              <button
-                type="button"
-                onClick={() => setConfirmAbandon(true)}
-                className="min-h-[40px] shrink-0 whitespace-nowrap rounded-full border border-white/[0.1] bg-[#202026] px-4 py-2 text-xs font-semibold text-[#a1a1aa] transition-colors hover:text-[#ff6961]"
-              >
-                {de ? 'Run abbrechen' : 'Abandon Run'}
-              </button>
-            </div>
-          ) : (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#ff453a]/30 bg-[#261618] p-3">
-              <span className="flex items-center gap-2 text-xs font-semibold text-[#fca5a5]">
-                <ShieldAlert className="h-4 w-4 shrink-0" />
-                {de ? 'Dungeon wirklich vorzeitig verlassen?' : 'Leave the dungeon without loot?'}
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setConfirmAbandon(false)}
-                  className="min-h-[36px] rounded-full border border-white/[0.1] bg-[#18181b] px-3.5 py-1.5 text-xs font-semibold text-[#f5f5f7]"
-                >
-                  {de ? 'Weiterkämpfen' : 'Keep Delving'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setConfirmAbandon(false);
-                    onCancelFocus();
-                  }}
-                  className="min-h-[36px] rounded-full bg-[#ff453a] px-3.5 py-1.5 text-xs font-semibold text-white"
-                >
-                  {de ? 'Ja, abbrechen' : 'Yes, Abandon'}
-                </button>
+        </>}
+      {lastResult && !active && (
+        <div className="ui-card-radius border border-[#eab949]/40 bg-gradient-to-b from-[#272013] to-[#1a1711] p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#eab949]/40 bg-[#eab949]/15 text-[#fde047]">
+                <PackageOpen className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-[#fef08a]">
+                  {de ? 'Schatztruhe geöffnet!' : 'Dungeon Treasure Chest Opened!'}
+                </p>
+                <div className="font-mono-num mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-semibold text-[#f5f5f7]">
+                  <span>
+                    {lastResult.roomsCleared} {de ? 'Kammern geräumt' : 'chambers cleared'} ·
+                  </span>
+                  <RewardList
+                    iconClassName="h-3.5 w-3.5"
+                    items={[
+                      { kind: 'xp', value: `+${lastResult.xp}` },
+                      { kind: 'gold', value: `+${lastResult.gold}` },
+                      { kind: 'dmg', value: `+${lastResult.bossDmg}` },
+                    ]}
+                  />
+                </div>
+                {lastResult.questCompleted && (
+                  <p className="mt-1 text-[11px] font-semibold text-[#30d158]">
+                    {de ? 'Verknüpfte Quest ebenfalls abgeschlossen ✓' : 'Linked quest also completed ✓'}
+                  </p>
+                )}
               </div>
             </div>
-          )}
+            <button
+              type="button"
+              onClick={onDismissResult}
+              aria-label="Close"
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#a1a1aa] hover:bg-white/[0.06] hover:text-[#f5f5f7]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       )}
+
+
+      </div>
+      {entering && <div className="focus-portal-transition" aria-hidden="true"><div /></div>}
     </section>
   );
 }

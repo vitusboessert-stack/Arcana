@@ -1004,11 +1004,6 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
   ensureWeeklyBoss(merged);
   ensureRaidBossWeek(merged);
   if (merged.world.atlas) delete merged.world.atlas.expedition;
-  const savedFocus = merged.focus.active;
-  if (savedFocus?.pausedAt !== undefined) {
-    savedFocus.startedAt += Math.max(0, Date.now() - savedFocus.pausedAt);
-    delete savedFocus.pausedAt;
-  }
   merged.companionQuestChecks = Object.fromEntries(LIFE_DOMAINS.map((domain) => [domain, companionQuestCount(merged, domain)]));
   syncCompanions(merged);
   return merged;
@@ -2612,7 +2607,7 @@ export function completeFocusSession(s: HeroSave): {
       mechanicImpact: 'normal',
     };
   }
-  const elapsedMs = Date.now() - active.startedAt;
+  const elapsedMs = (active.pausedAt ?? Date.now()) - active.startedAt;
   const requiredMs = active.durationMin * 60 * 1000;
   if (elapsedMs < requiredMs - 1500) {
     return {

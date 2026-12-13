@@ -466,7 +466,6 @@ export interface HomeState {
 }
 
 export interface ActiveFocusSession {
-  pausedAt?: number;
   durationMin: number;
   startedAt: number;
   pausedAt?: number;
