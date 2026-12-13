@@ -682,7 +682,6 @@ function AvatarEditModal({
           costume={save.costume}
           costumeMode={save.costumeMode}
           activeCosmetics={save.activeCosmetics}
-          portraitPose
           showGear={previewGear}
           fullBody
           classNameWrapper="avatar-edit-preview ui-card-radius border border-white/[0.12]"

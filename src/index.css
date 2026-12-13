@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./design-tokens.css";
+@import "./sprites/characterIdle.css";
 
 @font-face {
   font-family: Inter;
@@ -2997,40 +2998,6 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   aspect-ratio: 2 / 3;
 }
 .character-art { position: absolute; inset: 0; width: 100%; height: 100%; }
-@media (prefers-reduced-motion: no-preference) {
-  :is(.character-art, .avatar-edit-preview) .character-idle-head {
-    transform-box: view-box;
-    transform-origin: 24px 28px;
-    animation: character-head-idle 7.2s ease-in-out infinite;
-  }
-  :is(.character-art, .avatar-edit-preview) .character-idle-arm {
-    transform-box: view-box;
-    transform-origin: 32.1px 37.8px;
-    animation: character-arm-idle 7.2s ease-in-out infinite;
-  }
-  :is(.character-art, .avatar-edit-preview) .character-idle-cloak {
-    transform-box: view-box;
-    transform-origin: 24px 29px;
-    animation: character-cloak-idle 7.2s ease-in-out infinite;
-  }
-}
-@keyframes character-head-idle {
-  0%, 12%, 100% { transform: rotate(0deg); }
-  32%, 53% { transform: rotate(-2.2deg); }
-  71% { transform: rotate(.95deg); }
-  86% { transform: rotate(0deg); }
-}
-@keyframes character-cloak-idle {
-  0%, 15%, 100% { transform: skewX(0deg); }
-  46%, 60% { transform: skewX(-1.6deg); }
-  83% { transform: skewX(.7deg); }
-}
-@keyframes character-arm-idle {
-  0%, 18%, 100% { transform: rotate(0deg); }
-  43% { transform: rotate(3deg); }
-  61% { transform: rotate(1.65deg); }
-  79% { transform: rotate(-.7deg); }
-}
 .character-footer {
   position: relative;
   z-index: 1;

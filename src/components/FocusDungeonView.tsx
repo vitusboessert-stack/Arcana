@@ -914,7 +914,7 @@ export function FocusDungeonView({
     [save.todos]
   );
 
-  // Build hero WITHOUT static back-held weapon so we can animate their held weapon dynamically!
+  // The encounter animates the weapon separately from the character.
   const heroLayers = useMemo(
     () =>
       buildHeroSpriteLayers({
@@ -927,6 +927,7 @@ export function FocusDungeonView({
         showGear: true,
         includeBackground: false,
         hideWeapon: true,
+        externalWeapon: true,
       }),
     [save.avatar, save.className, save.equipped, save.costume, save.costumeMode, save.activeCosmetics]
   );
@@ -1423,7 +1424,7 @@ export function FocusDungeonView({
                   : isFinalVault && isComplete
                     ? cx - 36
                     : walkStepOffset + heroAttackLunge;
-              const heroDrawY = FLOOR_Y - 43 + heroWalkBob;
+              const heroDrawY = FLOOR_Y - 44 + heroWalkBob;
 
               // Active Pet companion trailing smoothly beside/behind hero
               const petDrawX = heroDrawX - 18;
@@ -1436,8 +1437,8 @@ export function FocusDungeonView({
               const petDrawY = FLOOR_Y - 19 + petHop;
 
               // Hand & weapon tip anchor on front side of hero facing right toward monster
-              const heroHandX = heroDrawX + 24;
-              const heroHandY = heroDrawY + 29;
+              const heroHandX = heroDrawX + 34.8 * 0.72;
+              const heroHandY = heroDrawY + 25.65 * 0.72;
               const spellOriginX =
                 save.className === 'Mage' || save.className === 'Healer'
                   ? heroHandX + 10

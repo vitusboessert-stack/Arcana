@@ -286,208 +286,197 @@ function paintWornHead(sprite: GearSpriteId) {
   return `<g data-worn-head="${sprite}">${art}</g>`;
 }
 
-export function paintHero(opts: HeroRenderOptions, merlin = false) {
-  const portraitStance = (opts.showClassPreview || opts.portraitPose) && !opts.seated;
-  const avatar = { ...AVATAR_DEFAULT, ...opts.avatar };
-  const selected = opts.costumeMode ? opts.costume : opts.equipped;
-  const item = (slot: keyof NonNullable<typeof selected>) =>
-    opts.showGear === false ? undefined : ITEMS.find(i => i.id === selected?.[slot])?.sprite;
-  const skin = PALETTES.skin[avatar.skin] ?? PALETTES.skin[0];
-  const hair = PALETTES.hair[avatar.hairColor] ?? PALETTES.hair[0];
-  const hairCut = hairCuts[normalizeAvatarHair(avatar.hair)] ?? hairCuts[0];
-  const iris = PALETTES.eye[avatar.eyeColor] ?? PALETTES.eye[0];
-  const eyeStyle = opts.eyesClosed ? 5 : avatar.eyes;
-  const shapes = [
-    { lid: 'M1.5 22Q2.7 20.36 4.1 20.53Q5.4 20.57 6.05 21.55Q4.6 23.35 2.45 22.75Z', brow: 'M1.65 20.22 2.45 19.3 4.6 18.92 6.2 19.25 6.1 19.8 4.35 19.63 2.08 20.65Z', irisY: 21.58, radius: .79 },
-    { lid: 'M1.55 21.8 6.02 20.8Q5.2 22.85 3.13 22.68Z', brow: 'M1.5 20.95 2.13 20.01 5.85 18.98 6.1 19.5 2.02 21.14Z', irisY: 21.77, radius: .68 },
-    { lid: 'M1.66 22Q2.3 19.92 3.97 20.02Q5.8 20.12 5.94 21.95Q5.15 23.42 3.75 23.35Q2.3 23.4 1.66 22Z', brow: 'M1.8 19.6Q3.65 17.67 6.03 19.35L5.78 19.86Q3.72 18.71 2.05 20.03Z', irisY: 21.82, radius: .94 },
-    { lid: 'M1.65 22.06Q3.65 21.04 5.9 21.86Q4.05 23 2.71 22.69Z', brow: 'M1.65 20.1Q3.72 19.45 5.98 20L5.9 20.43Q3.57 19.98 1.75 20.55Z', irisY: 22.03, radius: .56 },
-    { lid: 'M1.6 22.25Q3.7 22.69 5.95 21.65Q5.13 23.1 3.6 23.25Q2.45 23.23 1.6 22.25Z', brow: 'M1.65 20.45Q3.85 19.75 5.94 20.63L5.79 21.12Q3.72 20.42 1.74 20.9Z', irisY: 22.55, radius: .54 },
-    { lid: 'M1.55 21.8Q3.72 23.56 6.05 21.82L5.8 22.56Q3.7 24.08 1.65 22.49Z', brow: 'M1.7 20.13Q3.85 19.24 5.94 20.16L5.81 20.6Q3.65 19.88 1.84 20.6Z', irisY: 0, radius: 0 },
-    { lid: 'M1.72 21.72Q3.48 20.24 5.95 22.05Q5.25 23.09 3.71 23.02Q2.06 22.95 1.72 21.72Z', brow: 'M1.67 19.85Q3.67 18.82 5.97 20.03L5.78 20.4Q3.62 19.57 1.84 20.46Z', irisY: 21.94, radius: .77 },
-  ];
-  const eye = shapes[eyeStyle] ?? shapes[0];
-  const lidLine = eye.lid.split(/Q|Z/).slice(0, eyeStyle === 1 ? 1 : 2).join('Q');
-  const eyeArt = facet(eye.brow, mixHex(hair, skin, .19)) +
-    facet(eye.lid, eye.radius ? mixHex(skin, '#f4e3d3', .63) : shadeHex(hair, .85)) +
-    (eye.radius ? `<circle cx="3.85" cy="${eye.irisY}" r="${eye.radius * .92}" fill="${iris}"/>` +
-      (portraitStance ? `<circle cx="4.04" cy="${eye.irisY - .22}" r=".21" fill="#f3dcce" opacity=".8"/>` : '') +
-      `<path d="${lidLine}" fill="none" stroke="${shadeHex(hair, .85)}" stroke-width=".26" stroke-linecap="round"/>` : '');
-  const eyes = `<g data-avatar-eye="left" transform="translate(24 7.56) scale(-.84 .65)">${eyeArt}</g>` +
-    `<g data-avatar-eye="right" transform="translate(24 7.56) scale(.84 .65)">${eyeArt}</g>`;
+type FaceStyle = { lid: string; brow: string; iris: number };
 
-  const pants = mixHex(PALETTES.pants[avatar.pants] ?? PALETTES.pants[0], dark, .4);
-  const tunic = avatar.top === 0 && opts.className === 'Mage' && opts.showClassPreview ? '#3e363d' :
-    mixHex(PALETTES.top[avatar.top] ?? PALETTES.top[0], dark, .48);
-  const garmentCut = avatar.top === 2 ? 'M17 33 23 30 29 32 31 39 28 42 20 42 16 39Z' :
-    [3, 5, 7, 11].includes(avatar.top) ? 'M18 29 24 33 29 29 30 35 27 38 25 46 20 46 21 38Z' :
-    [6, 8, 9, 10].includes(avatar.top) ? 'M18 30 24 34 29 30 28 36 25 39 24 46 20 46 21 38Z' :
-    'M18 29 24 33 22.8 37.9 20.2 39 20.8 35.6Z';
-  const mantle = classCloth[opts.className];
-  const head = item('Head');
-  const coversCrown = head && head !== 'halo' && head !== 'crown' && head !== 'helm';
-  const visibleHair = !merlin && hairCut.edge ? coversCrown
-    ? facet('M16.9 17.55 18.4 17.45 18.3 19.1 17.62 20.45 16.9 19.65ZM29.6 17.45 31.1 17.55 31.1 19.65 30.38 20.45 29.7 19.1Z', hair)
-    : facet(hairCut.edge, hair) + (hairCut.fold ? facet(hairCut.fold, mixHex(hair, '#ad8e80', portraitStance ? .15 : .23)) : '') +
-      (opts.showClassPreview && !portraitStance && [2, 4, 12].includes(avatar.hair) ? facet('M17.3 15.7Q19.2 13.5 22.25 13.7Q21.05 14.15 19.8 15.25ZM22.45 15.9Q25.15 13.35 27.3 13.73Q25.9 14.5 24.9 15.75ZM28.3 15.5Q29.85 14.9 31.25 16L30.1 16.9Z', mixHex(hair, '#9d8286', .18)) : '') : '';
+const faceStyles: FaceStyle[] = [
+  { lid: 'M0 .65Q.88 -.2 1.94 .36Q1.18 1.04 0 .65Z', brow: 'M0 .02Q.82 -.65 1.93 -.25', iris: .22 },
+  { lid: 'M0 .55Q.91 .36 1.94 .17Q1.27 .99 0 .55Z', brow: 'M0 .02Q.98 -.17 1.93 -.5', iris: .19 },
+  { lid: 'M0 .62Q.89 -.35 1.94 .33Q1.4 1.25 0 .62Z', brow: 'M0 -.07Q.82 -.78 1.93 -.37', iris: .26 },
+  { lid: 'M0 .65Q.93 .25 1.94 .53Q1.1 .96 0 .65Z', brow: 'M0 .03Q.82 -.4 1.93 -.18', iris: .17 },
+  { lid: 'M0 .67Q.85 .59 1.94 .37Q1.31 1.03 0 .67Z', brow: 'M0 .1Q.82 -.3 1.93 -.14', iris: .16 },
+  { lid: 'M0 .45Q.83 .92 1.94 .45', brow: 'M0 .02Q.82 -.4 1.93 -.24', iris: 0 },
+  { lid: 'M0 .51Q.87 -.18 1.94 .58Q.8 1.06 0 .51Z', brow: 'M0 -.02Q.82 -.62 1.93 -.23', iris: .22 },
+];
+
+export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = false) {
+  const avatar = { ...AVATAR_DEFAULT, ...opts.avatar };
+  const equipped = opts.costumeMode ? opts.costume : opts.equipped;
+  const item = (slot: keyof NonNullable<typeof equipped>) =>
+    opts.showGear === false ? undefined : ITEMS.find(entry => entry.id === equipped?.[slot])?.sprite;
+  const skin = PALETTES.skin[avatar.skin] ?? PALETTES.skin[0];
+  const skinShade = mixHex(skin, '#604951', .32);
+  const skinLight = mixHex(skin, '#eed5b5', .31);
+  const hair = PALETTES.hair[avatar.hairColor] ?? PALETTES.hair[0];
+  const cut = hairCuts[normalizeAvatarHair(avatar.hair)] ?? hairCuts[0];
+  const iris = PALETTES.eye[avatar.eyeColor] ?? PALETTES.eye[0];
+  const face = faceStyles[opts.eyesClosed ? 5 : avatar.eyes] ?? faceStyles[0];
+  const eye = facet(face.iris ? face.lid : '', mixHex(skin, '#f3e7d8', .63)) +
+    (face.iris ? `<circle cx="1.19" cy=".49" r="${face.iris}" fill="${iris}"/>` : '') +
+    `<path d="${face.iris ? face.lid.split(/Q|Z/).slice(0, 2).join('Q') : face.lid}" fill="none" stroke="#3b2b32" stroke-width=".115" stroke-linecap="round"/>` +
+    `<path d="${face.brow}" fill="none" stroke="${mixHex(hair, skin, .19)}" stroke-width=".22" stroke-linecap="round"/>`;
   const armor = item('Armor');
-  const weapon = opts.hideWeapon ? undefined : item('Weapon') ?? (opts.showClassPreview ? classWeapon[opts.className] : undefined);
-  const offhand = opts.hideOffhand ? undefined : item('Off-hand');
-  const wearable = (slot: keyof NonNullable<typeof selected>, transform: string) => {
-    const sprite = item(slot);
-    return sprite ? `<g transform="${transform}">${paintGear(sprite)}</g>` : '';
-  };
-  const relaxed = opts.seated && opts.resting;
-  const leg = relaxed ? 'M15 42Q22 40 31 43L34.6 46.5 31.7 56H27.2L27.9 48.9 24.7 48.4 21.3 49.5 18.8 56.9 14.1 56.7 15.1 49 12.9 46.75Z' : opts.seated ? 'M15 43 26 43 32 46 32 54 28 58 26 56 26 51 20 49 18 54 15 58 11 56 14 51Z' :
-    'M15 42H33L32 51 30 57 25.5 57 24 48.5 22.5 57H18L16 51Z';
-  const bigStaff = weapon && (gearFamilies.staff as readonly string[]).includes(weapon);
-  const shortStaff = weapon === 'wand' || weapon === 'oakwand' || weapon === 'mace';
-  const celestialStaff = weapon === 'wand';
-  const celestialHead = facet('M37.68 24.3Q37.6 22.55 36.1 21.22L35.35 19.5 35.8 16.65 36.7 18.5 36.5 19.55 38 21.45Q40.25 20.25 40.55 18.88L40.4 15.55 41.53 18.2 41.58 20.01Q40.92 21.65 39.05 22.67L38.87 24.55Z', wood) +
-    facet('M38.82 21.73Q40.48 21 41.6 20.35L42.18 19.45 42 21.28 40.15 22.4 38.85 22.65Z', '#80614d') +
-    facet('M38.69 16.03 40.35 18.72 38.74 21.02 37 18.92Z', '#bc9bd5') +
-    facet('M38.69 16.03 38.61 18.95 37 18.92Z', '#edcfec') +
-    facet('M38.61 18.95 40.35 18.72 38.74 21.02Z', '#856ca1');
-  const heldStaff = weapon && bigStaff ?
-    facet(shortStaff ? 'M31 43 33 44 38.4 23 36.8 22.5Z' : 'M31 60 32.7 60 38.2 23 36.6 22.8Z', wood) +
-    facet(shortStaff ? 'M32 43 32.5 43.1 37.6 24 37.1 23.8Z' : 'M31.8 59 32.5 59 37.6 24 37.1 23.8Z', '#9d795e') +
-    `<g transform="translate(29.5 ${shortStaff ? 12 : 9}) scale(.48)">${staffHead(weapon)}</g>` : '';
-  const portraitGrip = portraitStance && weapon && bigStaff ?
-    '<g class="character-idle-arm" data-avatar-grip="">' +
+  const top = PALETTES.top[avatar.top] ?? PALETTES.top[0];
+  const coat = mixHex(opts.outfit?.cloth ?? (armor ? gearColors[armor] ?? top : top), '#272834', merlin ? .46 : .34);
+  const coatShade = shadeHex(coat, .73);
+  const coatLight = mixHex(coat, '#a08a86', .24);
+  const trousers = mixHex(PALETTES.pants[avatar.pants] ?? PALETTES.pants[0], '#29272e', .58);
+  const cloak = opts.outfit?.cloth ?? (merlin ? '#604a67' : classCloth[opts.className]);
+  const cloakDeep = shadeHex(cloak, .63);
+  const cloakLight = mixHex(cloak, '#a4879b', .26);
+  const mantleCut = [3, 5, 6, 8, 9, 10, 11].includes(avatar.top);
+  const tailoring =
+    armor === 'armor' || armor === 'steelplate' ?
+      facet('M17.38 23.45 21.62 22.56 24.97 23.82 28.77 22.59 27.01 28.59 23.02 30.13 19.03 28.79Z', coatLight) +
+      facet('M19.03 28.79 23.02 29.79 27.01 28.59 26.81 30.21 22.93 31.32 19.73 30.41Z', coatShade) :
+    armor === 'obsidian-suit' || armor === 'gilded-tuxedo' || armor === 'crimson-tailcoat' || armor === 'cyber-trench' ?
+      facet('M19.85 20.86 23.34 24.4 26.52 20.18 25.73 25.26 23.28 29.72 21.04 25.1Z', mixHex(coat, '#d6c1ac', .58)) +
+      facet('M23.23 25.92h.47v.47h-.47zm-.28 1.65h.47v.47h-.47z', brass) :
+    armor === 'starrobe' || avatar.top === 3 ?
+      facet('M22.97 23.76 23.52 25.17 24.96 25.59 23.45 26.04 22.91 27.43 22.53 26.08 21.02 25.65 22.49 25.17Z', mixHex(coat, brass, .8)) :
+    armor === 'shadowleather' || avatar.top === 2 ?
+      facet('M17.68 25.7Q21.62 27.33 25.45 26.05L25.14 26.62Q21.47 28.06 17.76 26.21ZM18.06 28.1Q21.47 29.61 24.77 28.54L24.51 29.1Q21.15 30.32 18.12 28.63Z', coatShade) : '';
+
+  const head = merlin ? 'witchhat' : opts.outfit?.hood ?? item('Head');
+  const eyewear = opts.outfit?.eyewear ?? item('Eyewear');
+  const back = opts.outfit?.back ?? item('Back');
+  const accessory = opts.outfit?.accessory ?? item('Accessory');
+  const offhand = opts.hideOffhand ? undefined : opts.outfit?.offhand ?? item('Off-hand');
+  const weapon = opts.hideWeapon ? undefined : opts.outfit?.weapon ?? item('Weapon') ?? (merlin ? 'archstaff' :
+    opts.showClassPreview && opts.showGear !== false ? classWeapon[opts.className] : undefined);
+  const holdsWeapon = Boolean(weapon || opts.externalWeapon);
+  const staff = weapon && (gearFamilies.staff as readonly string[]).includes(weapon);
+  const short = weapon === 'oakwand' || weapon === 'mace';
+  const hood = head && head !== 'halo' && head !== 'crown' && head !== 'helm';
+  const gear = (sprite: GearSpriteId, transform: string) => `<g transform="${transform}">${paintGear(sprite)}</g>`;
+
+  const cloakLayers = '<g class="rpg-cloak">' +
+    facet(opts.seated ?
+      'M17.9 18Q22.2 14.8 28 17.5Q28.2 29.7 32.25 42.8Q26.2 47.15 12.35 44.1L8.7 42.4Q14.3 32.8 17.9 18Z' :
+      'M17.9 18Q22.2 14.8 28 17.5Q27.56 36.1 33.25 51.8Q28 58.2 21.3 55.65Q15 58.22 7.9 52.15Q13.4 42.5 14.62 31.7Z', cloakDeep) +
+    facet(opts.seated ? 'M17.9 18Q18 32.4 10.1 42.7Q12.4 44.2 16.4 43.9Q21.7 34.8 20.95 20.05Z' :
+      'M17.9 18Q19.1 30.1 15.58 39.92Q13.84 46.7 9 51.53Q11.1 53.82 15 54.45Q18.6 47.25 19.65 40L23 22Z', cloak) +
+    facet(opts.seated ? 'M17.3 26.1Q17.8 35.4 13.35 43.1L14.9 43.65Q18.55 36.02 18.9 30Z' :
+      'M17.1 32.4Q17.15 40.2 12.32 49.8L15.08 50.47Q16.94 46.4 17.76 42.04L19.45 33.12Z', cloakLight) +
+    facet(opts.seated ? 'M26.04 22Q27.55 36.34 30.4 42.02L27.42 43.7Q24.88 34.41 24.7 26.2Z' :
+      'M25.62 21.15Q26.8 36.2 31.6 51.55L29.02 53.6Q26.83 50.68 26.1 45.4Q24.16 34.6 24.25 26.5Z', cloak) +
+    (avatar.accessory === 1 ? facet('M17.9 23.8Q17.1 37.2 12.25 48.5L13.75 48.85Q18.4 38.05 19.3 25.9Z', mixHex(cloak, '#b29177', .39)) : '') +
+    '</g>';
+
+  const legs = opts.seated ?
+    facet('M16.4 38.55Q21.2 35.4 26.6 37.5L32.1 42.6Q32.5 44.12 31.6 46.6L28.6 55.53 24.95 54.87 26.85 44.85 23.8 44.4 19.3 45.78 17.36 54.8 13.53 54.95 14.46 45.26Q13.76 42.16 16.4 38.55Z', trousers) +
+    facet('M14.4 52.15 17.9 53.1 17.1 57.76Q16.86 58.55 15.02 58.75L10.9 58.48Q10.6 57.56 12.05 56.9L13.55 55.95ZM25.85 52.3 29.9 53.45 29.27 56.31 31.56 57.67Q32.33 58.76 31.25 59.13L24.86 58.7Q24.17 58.18 24.67 56.43Z', '#3b302f')
+    : facet('M23.35 35.22Q27.75 33.87 29.63 38.2Q29.12 43.14 29.62 48.53Q29.42 50.61 28.36 52L24.78 51.85Q23.03 49.37 23.18 45.58L21.77 39.8Z', shadeHex(trousers, .76)) +
+    facet('M26.7 37.46Q26.95 43.05 28.2 48.74L27.46 50.8 25.5 50.44Q24.3 48.96 24.2 46.31L23.15 41.3Z', trousers) +
+    facet('M16.52 35.8Q20.45 34.28 24.19 36.35Q23.45 41.2 21.77 45.72L20.21 51.13Q19.21 53.01 16.95 52.97Q14.61 52.76 14.61 50.64L15.34 44.63Q14.95 39.29 16.52 35.8Z', trousers) +
+    facet('M17.47 37.91 21.46 37.32Q19.15 42.07 18.57 45.5L17.23 49.95 15.47 50.54 16.04 45.25Z', mixHex(trousers, '#92827f', .23)) +
+    facet('M16.08 50.7Q17.6 51.65 20.21 50.15L19.32 53.85 18.18 58.4Q18.46 59.82 17.48 60.91Q14.4 61.57 12.58 60.88Q12.06 60.5 12.86 59.37L14.88 57.75ZM24.87 50.66Q26.56 51.78 28.62 50.75L28.25 56.92 30.35 58.21Q31.42 59.04 30.87 59.87Q28.08 60.26 25.21 59.72Q24.57 59.18 25.07 57.72Z', '#3b302f') +
+    facet('M16.06 52.81 18.87 52.62 18.08 55.16 15.51 56.66ZM25.37 52.48 27.97 52.32 27.55 55.67 25.63 55.01ZM14.84 58.67Q16.56 58.34 17.45 59.55Q16.35 60.38 13.29 60.13ZM27.6 57.66 29.53 58.52 30.31 59.45 26.98 58.95Z', '#584741');
+
+  const torso = facet('M19.31 16.85Q23.45 15.12 26.98 17.18Q30.22 18.65 30.37 22.4L27.62 28.04 27.52 33.62Q29.73 36.34 29.71 39.84Q27.1 41.3 25.21 39.84L22.82 36.3 20.48 40.68Q16.17 41.34 14.51 39.1L16.36 33.26 16.59 28 14.27 24.76Q14.11 20.93 16.4 18.86Z', coat) +
+    facet('M16.4 18.86 19.34 17.92Q17.4 22.52 18.47 26.4L17.59 31.45 18.9 34.95 17.64 39.45 14.51 39.1 16.36 33.26 16.59 28 14.27 24.76Q14.11 20.93 16.4 18.86Z', coatShade) +
+    facet('M18.5 24.2Q22.65 24.51 25.77 22.1L26.87 22.8 25.53 27.2 23.95 28.15Q22.74 30.55 21.52 33.13L19.4 32.9Q20.27 29.45 19.83 27.28Z', coatLight) +
+    facet('M27.04 24.02 28.45 21.95 28.72 25.43 27.62 28.04 27.52 33.62 29.71 39.84 27.57 40.44 25.95 37.4 25.53 33.25Z', coatShade) +
+    (mantleCut ? facet('M19.15 20.65 22.82 24.45 26.85 20.18 26.35 22.72 23.06 26.35 20.46 24.4Z', mixHex(coat, brass, .53)) : '') +
+    facet('M16.23 32.51Q21.9 33.75 27.49 32.59L27.81 34.53Q21.73 36.08 15.89 34.27Z', '#614a40') +
+    '<path d="M22.92 33.43l2.7-.16.16 1.55-2.67.22Z" fill="#382e33" stroke="#b48e65" stroke-width=".39"/>';
+
+  const mantle = facet('M17.21 17.96Q19.26 17.35 20.1 15.65Q22.62 16.65 25.7 15.86L27.47 17.43Q29.6 18.25 31.35 21.97L29.33 23.66Q26.66 22.38 23.33 22.21Q19.54 22.72 14.37 26.85L13.47 25.9Q14.6 22.18 16.12 20.5Z', cloak) +
+    facet('M14.15 25.13Q18.9 21.43 23.84 20.34Q27.55 20.83 30.05 19.83L31.35 21.97 29.33 23.66Q26.66 22.38 23.33 22.21Q19.54 22.72 14.37 26.85L13.47 25.9Z', cloakDeep) +
+    facet('M16.12 20.5 17.21 17.96Q19.26 17.35 20.1 15.65Q22.62 16.65 25.7 15.86L26.67 17.18Q24.74 18.44 22.28 17.8Q19.14 18.4 16.12 20.5Z', cloakLight) +
+    facet('M15.98 22Q19.22 19.3 22.31 19.07Q24.94 19.83 27.89 18.19L28.92 19.27Q26.55 21.15 23.2 20.12Q19.62 20.47 15.98 22Z', cloakLight) +
+    '<ellipse cx="27.48" cy="21.45" rx=".79" ry="1.03" transform="rotate(-27 27.48 21.45)" fill="#54414b" stroke="#c1a076" stroke-width=".4"/>';
+
+  const faceAndHair = '<g class="rpg-head">' +
+    facet('M21.09 14.3 25.12 14.52Q24.77 16.05 25.9 17.07Q23.68 18.35 20.8 16.68Z', skinShade) +
+    facet('M20.42 10.02Q22.14 8.67 25.16 9.13Q26.6 9.52 26.94 11.57L27.12 12.63 27.76 13.44Q27.87 13.65 27.53 13.77L27.12 14.03 26.78 15.43Q26.52 16.45 25.36 16.44L23.23 15.85Q21.72 15.28 21.29 14.03Q20.2 14.08 19.92 13.09Q19.64 12.17 20.42 11.96Z', skin) +
+    facet('M20.45 12.23Q21.08 12.11 21.48 13.14L22.45 12.95 22.61 14.57 24.08 15.99 23.23 15.85Q21.72 15.28 21.29 14.03Q20.2 14.08 19.92 13.09Q19.76 12.53 20.45 12.23Z', skinShade) +
+    facet('M23.98 12.48 25.04 12.17 26.14 12.72 26.4 13.53 25.45 13.49 24.95 13.89 23.42 13.71Z', skinLight) +
+    facet('M26.14 12.72 26.55 13.51 27.62 13.63 27.12 14.03 26.24 13.9 25.98 13.57Z', skinShade) +
+    `<g data-avatar-eye="near" transform="translate(23.33 11.86)">${eye}</g><g data-avatar-eye="far" transform="translate(26.19 11.83) scale(.43 .76)">${eye}</g>` +
+    (speaking && !opts.eyesClosed ? facet('M25.57 14.78Q26.13 14.4 26.72 14.73Q26.45 15.23 25.8 15.12Z', '#66474b') :
+      facet('M25.45 14.83Q25.94 14.61 26.67 14.74L26.53 14.94Q25.82 14.98 25.45 14.83Z', mixHex(skin, '#59434a', .53))) +
+    (hood || !cut.edge ? '' : '<g class="rpg-hair">' +
+      (avatar.hair === 1 ? facet('M20.9 13.44Q19.43 13.15 19.17 11.94L18.6 12.03Q18.96 11.44 19.05 10.94Q18.62 11.14 18.18 10.8Q19.03 10.73 19.45 9.75Q20.3 8.13 21.85 8.15Q22.78 7.39 24.29 7.8Q25.75 8.29 26.69 7.75Q26.72 8.13 26.35 8.57Q27.21 8.77 27.44 9.59Q27.65 10.46 27.19 11.17Q27.13 10.28 26.61 10.17Q26.33 10.03 26.02 9.65Q25.11 10.84 23.83 10.12Q23.56 11.28 22.3 11.49L22.13 12.67Q21.6 12.26 21.23 12.45Z', hair) +
+        facet('M19.62 10.37Q20.38 8.76 22.02 8.61Q23.55 7.93 24.91 8.76Q23.29 8.79 22.74 9.47Q21.71 10.27 20.26 10.1Z', mixHex(hair, '#af948b', .26)) :
+        `<g transform="matrix(.43 -.015 .08 .416 11.49 3.07)">${facet(cut.edge, hair)}${cut.fold ? facet(cut.fold, mixHex(hair, '#af948b', .25)) : ''}</g>`) + '</g>') +
+    (merlin ? facet('M21.55 13.43Q22.73 14.72 24.03 14.21Q25.08 13.92 25.92 14.37L27 14.25Q26.68 15.46 26.7 16.18Q26.25 18.91 24.06 19.32Q24.23 18.52 23.27 17.91Q21.72 16.48 21.55 13.43Z', '#d2c1b6') +
+      facet('M22.6 14.89Q23.65 15.65 24.52 14.95L24.17 18.34Q23.01 17.26 22.6 14.89Z', '#e9dbcc') :
+      `<g transform="matrix(.43 -.015 .08 .416 11.49 3.55)">${facet(beardEdges[avatar.beard] ?? '', avatar.beard === 1 ? mixHex(hair, skin, .55) : hair)}</g>`) +
+    (eyewear || avatar.glasses ? `<g transform="matrix(.183 0 .068 .186 19.94 9.31)">${eyewear ? paintGear(eyewear) : paintAppearanceEyewear(avatar.glasses)}</g>` : '') +
+    (head && !(head === 'halo' && opts.hideHalo) ? `<g transform="matrix(.47 -.033 .083 .47 11.39 2.67)">${paintWornHead(head)}</g>` : '') +
+    '</g>';
+
+  const branchHead =
+    facet('M34.53 19.31Q34.74 17.28 33.65 16.35L32.16 14.56 31.52 12.36 32.11 10.1 33.02 9.16 32.8 11.6 33.53 13.72 35.17 15.26Q36.51 14.38 37.29 12.99L37.02 10.11 37.24 8.82 37.86 10.93 38.67 13.05Q38.06 14.93 36.32 16.35L35.71 17.68 35.53 19.63Z', '#483831') +
+    facet('M35.51 17.62Q36.03 16.18 37.48 15.99L39.04 15.24 39.59 13.92Q39.9 15.46 39.04 16.35L37.43 16.65Z', '#594039') +
+    facet('M32.48 12.9 33.38 14.38 35.68 16.08 34.87 16.42 33.34 15.35ZM36.45 15.82Q37.62 14.96 38.15 13.38L38.32 13.88Q37.88 15.2 36.45 15.82Z', '#846455') +
+    facet('M35.3 9.25 36.71 12.56 35.38 14.75 33.84 12.66Z', weapon === 'staff' ? '#a695c4' : '#bf9cda') +
+    facet('M35.3 9.25 35.09 12.74 33.84 12.66Z', '#e3cae8') +
+    facet('M35.09 12.74 36.71 12.56 35.38 14.75Z', '#836b9c');
+  const staffArt = staff && weapon ?
+    facet(short ? 'M32.1 39.3 34.35 18.65 35.52 18.7 33.06 39.45Z' :
+      'M30.92 60.08Q32.06 46.04 33.18 35.8L34.6 18.56 35.7 18.6Q34.74 28.78 34.05 36.2Q32.84 48.43 31.69 60.14Z', '#493832') +
+    facet(short ? 'M32.43 38.68 34.74 18.75 34.97 18.8 32.71 38.75Z' :
+      'M31.21 59.7Q32.65 42.29 33.79 32.99L35 18.94 35.27 19Q34.71 29.15 34.03 33.29Q32.87 44.2 31.49 59.75Z', '#956f57') +
+    (weapon === 'wand' || weapon === 'staff' ? branchHead :
+      `<g transform="translate(28.14 ${short ? 8.93 : 8.43}) scale(.42)">${staffHead(weapon)}</g>`) +
+    facet('M34.46 21.01 35.53 21.15 35.41 22.1 34.35 22.02Z', '#a17c5e')
+    : weapon ? gear(weapon,
+      (gearFamilies.bow as readonly string[]).includes(weapon) || (gearFamilies.crossbow as readonly string[]).includes(weapon)
+        ? 'translate(21.4 12.5) scale(.63)' : 'translate(30.42 11.6) scale(.54)') : '';
+
+  const loweredArm = opts.seated ?
+    facet('M27.17 22.4Q30.39 22.35 30.41 26.27L29.75 29.98Q28.46 32.39 26.38 33.55L25.21 32.82 26.86 28.72Z', coatShade) +
+    facet('M26.09 32.54Q26.82 31.85 27.87 32.17L28.15 33Q26.77 34.04 25.27 34.05L24.72 33.29Z', skin) :
+    facet('M27.17 22.4Q30.39 22.35 30.89 26.8L30.61 32.39 28.49 33 27.68 28.5Z', coatShade) +
+    facet('M28.52 31.85 30.59 31.31 30.1 35.41 30.51 37.08Q29.95 37.94 28.81 37.43L28.31 36.12Z', skinShade);
+
+  const armAndStaff = !holdsWeapon ? loweredArm : '<g class="rpg-grip"' + (staff ? ' data-avatar-grip=""' : '') + '>' +
     '<g data-grip-part="palm">' +
-    facet('M31.8 36.3Q33.5 36.45 35 35.4Q35.7 34.8 36.8 35.5L37.5 36.05 36.9 38.9Q35.9 40 34.2 39.5L32.55 40.1Z', shadeHex(skin, .82)) +
-    '</g><g data-grip-part="shaft">' +
-    facet(celestialStaff ? 'M33.15 62.55Q33.2 53.15 33.65 43.45L35.38 34.92Q36.65 29.46 37.76 23.62L39.13 23.84Q37.6 30.5 36.49 35.22L34.57 44.07Q34.02 53.46 34.07 62.57Z' :
-      shortStaff ? 'M33.23 45.1Q34.32 39.9 35.33 35L37.8 23.35 39.11 23.7 36.63 35.22Q35.65 40.4 34.52 45.22Z' :
-      'M30.85 61.85 32.25 61.95 39.05 23 37.7 22.75Z', wood) +
-    facet(celestialStaff ? 'M33.38 62.4Q33.4 53.25 33.9 43.48L35.61 34.97Q37 28.63 38.13 23.98L38.49 24.04Q37.28 29.3 36.04 35.03L34.3 43.77Q33.74 53.81 33.73 62.4Z' :
-      shortStaff ? 'M33.65 44.8Q34.53 40.8 35.65 35L38.12 23.94 38.49 24.03 36.03 35.13Q34.91 40.72 34.02 44.85Z' :
-      'M31.2 61.6 31.6 61.65 38.48 23 38.08 22.94Z', '#9d795e') +
-    (celestialStaff ? celestialHead +
-      facet('M37.7 24.29 38.88 24.57 38.57 25.72 37.5 25.48Z', '#997857') +
-      facet('M37.57 25.14 38.66 25.37 38.56 25.66 37.48 25.43ZM33.18 61.27 34.1 61.34 34.07 62.44 33.15 62.39Z', '#51413d') +
-      facet('M34.12 45.01 33.72 50.07 33.88 47.15ZM36.48 29.95 36 32.84 36.51 31.06Z', '#49372f') : `<g transform="translate(30.65 ${shortStaff ? 12.35 : 10.95}) scale(.48)">${staffHead(weapon)}</g>`) +
-    '</g><g data-grip-part="fingers">' +
-    facet('M34.35 36.7Q35.05 35.55 36.37 35.24L37.48 35.5Q38.05 35.7 37.85 36.32L37.55 36.62Q38.04 36.85 37.73 37.48L37.35 37.78Q37.57 38.19 37.04 38.65L36.55 38.95Q36.32 39.43 35.55 39.45L34.25 39.15Q33.47 38.45 34.35 36.7Z', skin) +
-    `<path d="M37.55 36.62Q36.68 36.38 35.83 36.94M37.35 37.78Q36.62 37.4 35.82 37.86M36.55 38.95Q36.05 38.62 35.52 38.85" fill="none" stroke="${shadeHex(skin, .77)}" stroke-width=".23" stroke-linecap="round"/>` +
-    facet('M33.85 37.66Q33.9 36.2 34.95 35.35L35.8 34.98Q36.45 35.2 36.17 35.85L35.38 36.47Q35.44 37.25 34.72 37.84Z', mixHex(skin, '#ffe4ba', .18)) +
-    '</g></g>' : '';
-  const torsoColor = armor ? gearColors[armor] ?? tunic : tunic;
-  const arm = facet('M14.4 34.4Q16.2 34.4 18 35.4L16.4 39.9Q15.1 41.3 14.9 43.5L15.7 45.4Q16.6 46.7 15.3 47.15L14.1 45.8 14.2 47.65Q13.1 48.4 12.4 46.9L11.4 45.2Q10.9 44.65 11.45 43.3L12.9 39.5Z', skin) +
-    facet('M14.3 38.1 16.9 38.8 16.3 40.2Q15.3 41.6 15 43.4L13.5 43.8 12 43.2Z', shadeHex(skin,.82)) +
-    facet('M12.1 42.2 15.1 43.1 14.9 44.45 11.6 43.85Z', wood);
-  const restingHands = facet('M14.2 34.05Q16.4 33.65 17.45 35.05L16.75 39.05 18.8 42.35 20.25 42.75 21.05 44.25 19.8 45.25 17.55 44.75Q13.25 41.9 13.35 39.55Z', skin) +
-    facet('M29.5 34.25Q31.8 33.35 32.65 35.55L34.1 39.95 32.8 43.1 30.1 45.1 28.5 44.35 28.7 43.05 30.6 42.1 31.5 39.85Z', skin) +
-    facet('M14.1 38.85 16.8 38.9 17.3 40.2 14.45 40.5ZM31 39.2 33.8 39.15 34.05 40.45 31.35 40.85Z', wood);
-  const raisedArm = opts.seated || Boolean(weapon || (opts.hideWeapon && item('Weapon')));
-  return (
-    '<g shape-rendering="geometricPrecision">' +
-    (portraitStance ?
-      '<g class="character-idle-cloak">' +
-      facet('M19.2 26.4Q25.2 24.1 30.15 28.9Q30.47 40.2 34.6 52.05Q31.9 55.8 27.1 55.4Q21.7 58.55 16 56.95Q15 56.5 14.1 55.52Q9.9 55.5 6.85 52.1Q11.82 44.25 14.5 34.3Z', mantle) +
-      facet('M19.25 28.3Q17.45 39.95 12.2 48.88Q10.98 50.82 9.92 51.6Q12.45 53.56 16.23 53.95Q13.25 54.2 14.1 55.52Q9.9 55.5 6.85 52.1Q11.82 44.25 14.5 34.3Z', shadeHex(mantle, .72)) +
-      facet('M29.3 32.8Q29.85 43.8 32.6 51.57Q30.6 54.02 28.7 53.6Q30.65 49.44 28.4 39.6Z', mixHex(mantle, '#a28ba6', .18)) +
-      facet('M18.5 36.9Q16.94 45.45 13.72 50.76Q15.48 51.7 17.96 51.44Q15.79 54.87 15.95 56.88Q18.3 57.65 20.86 57.04Q19.59 52.26 21.02 48.04Q18.35 49.92 16.53 49.82Q18.13 45.73 18.5 36.9Z', mixHex(mantle, '#a28ba6', .24)) + '</g>' :
-      facet('M17 29 27 26 33.5 34Q33 41 36 51L30 55 25 52 19 55 12 56 6 52Q10 47 12 41Z', mantle) +
-    facet('M17 29 22 31 18 44 14 53 6 52 12 43Z', shadeHex(mantle, .72)) +
-    facet('M24 30 31 33 32 49 29 53 27 47Z', mixHex(mantle, '#bc9cad', .22))) +
-    (avatar.accessory === 1 ? facet('M15 29 22 28 26 33 15 53 7 52 12 42Z', '#70586b') : '') +
-    wearable('Back', 'translate(3 23) scale(1.13)') +
-    (portraitStance ? '<g transform="translate(3.84 -13.42) scale(.84 1.22)">' : '') +
-    facet(portraitStance ? 'M15.5 42.3Q24 41.3 32.5 42.4Q32.6 47.55 31.6 51.15Q31.45 54.9 29.5 56.1L26 56.2Q24.85 54.95 24.15 47.08Q23 50.1 22.43 54.95Q21.42 56.65 18.8 56.15Q16.45 55.91 16.6 53.85Q15.33 50.95 15.5 42.3Z' : leg, pants) +
-    (relaxed ? facet('M14.9 46.3 21.6 46.7 18.5 53.8 15.15 53.65ZM26 46.7 32.65 45.8 32.2 52.15 28.1 53.25Z', mixHex(pants, '#9b8176', .22)) :
-      opts.seated ? facet('M19 44 26 45 30 47 28 49 24 48 19 47Z', mixHex(pants, '#9b8176', .22)) :
-      facet(portraitStance ? 'M15.9 44.8 19.5 44.05Q18.55 49.5 20.2 54.45L18.35 55Q16.63 51.4 15.9 44.8ZM28.3 44.6 32 44.25Q31.5 51.45 29.8 54.75L27.4 54.9Q29.25 49.85 28.3 44.6Z' : 'M16 44 21 43 22 48 19 54 17 52ZM27 43 32 44 31 52 29 54 26 48Z', mixHex(pants, '#9b8176', .22))) +
-    facet(relaxed ? 'M14.35 54.2 19.3 54.6 18.4 59 16.65 60.2 10.9 59.8 11.6 58.55 13.8 57.65ZM27.6 54.1 32.1 53.9 31.9 58.05 33.5 59.35 34 60.55 27.1 60.7 26.65 59.2Z' :
-      opts.seated ? 'M14 51 19 51 17 56 14 59 10 57ZM26 51 32 51 32 55 29 59 26 56Z' :
-      portraitStance ? 'M17.38 54.45Q19.75 55.14 22.05 54.42L21.77 58.8Q22.2 59.81 21.45 60.96Q17.42 61.27 14.35 61.02Q13.65 60.55 14.04 59.88L16.75 58.25ZM26.33 54.48Q28.37 55.13 30.6 54.4L31.17 58.25Q33.73 59.24 34.2 59.99Q34.55 60.87 33.77 61.05Q30.72 61.26 26.5 60.94Q25.77 60.04 26.22 58.5Z' :
-      'M17 54.5 22 54 22.4 59 21.8 61H13.4L13.7 59 16.8 57ZM31 54.5 26 54 25.6 59 26.2 61H34.6L34.3 59 31.2 57Z', '#3e332f') +
-    (portraitStance ? facet('M17.38 55.8 20.25 55.2 21.72 55.95 20.9 57.1 17.1 57.35ZM27.3 55.75 29.97 55.2 31.3 56.15 31.1 57.25 27.1 56.98Z', '#655047') +
-      facet('M14.1 59.4 17.5 58.55 20 59.25 18.95 60.17 14.12 60.3ZM28.6 59.5 30.95 58.85 33.73 59.65 33.78 60.32 29.25 60.12Z', '#524244') +
-      facet('M19.2 53.6Q20.75 54.35 22.95 53.45L22.5 55.5Q20.1 56.2 18.55 55.15ZM25 53.4Q27.35 54.35 29.9 53.65L29.5 55.35Q27.5 56.2 25.45 55.2Z', shadeHex(pants, .8)) : '') +
-    (portraitStance ? '</g><g transform="translate(2.4 -3.4) scale(.9 1.01)">' : '') +
-    facet(portraitStance ? 'M20.35 25.9Q24.03 25.06 27.75 25.9Q32.3 27.85 34.8 33.18Q33.27 35.77 30.62 35.77Q29 39.22 30.8 42.55L29.05 45.33Q26.2 46.48 24.13 45.05Q21.83 46.42 18.95 45.44L17 42.46Q18.6 39.24 17.24 35.85Q14.31 35.83 13.42 33.5Q15.38 28.28 20.35 25.9Z' : 'M20 26.5H28L30.7 28.6 33 30.4 35 34 31 36.2 31.6 42.8 28.8 47H19.2L16.4 42.8 17 36.2 13 34 15 30.4 17.3 28.6Z', torsoColor) +
-    (portraitStance ?
-      facet('M16.9 30.2 20.25 28.5Q19 35.4 19 39Q19.1 43.85 21.3 45.5L19 45.45 17 42.46Q18.6 39.24 17.24 35.85Q14.31 35.83 13.42 33.5Z', shadeHex(torsoColor, .73)) +
-      facet(armor ? 'M21 33.65 24.1 35.65 28.3 32.7 29.45 33.55 24.8 37.2 21.7 39.15 22.65 36.55Z' : garmentCut, mixHex(torsoColor, '#ac9291', .17)) +
-      facet('M27.3 37.2 29.9 35.75Q29.75 40.65 28.25 43.75Q27.35 44.8 26 45.07Q27 42.48 27.3 37.2Z', shadeHex(torsoColor, .82)) :
-      facet('M20 27 21.5 35 19.3 43.5 16.6 42 17 36.2 13 34 15 30.4Z', shadeHex(tunic, .7)) +
-      (armor ? `<g transform="translate(11 27) scale(.73 .7)">${paintGear(armor)}</g>` : '') +
-      facet(garmentCut, mixHex(tunic, '#9d8286', .23)) +
-      facet('M28.4 34 30.1 35.1 28.3 39.3 27.4 43.1 25.75 44.7 26.85 40Z', shadeHex(tunic,.81))) +
-    facet('M26 32 28 31 29.5 32.6 22 42 20.8 40.2Z', '#70574c') +
-    facet('M25.45 34.15 26.75 32.85 28.35 33.75 27.1 35.2ZM25.95 34.12 26.8 34.64 27.65 33.8 26.75 33.37Z', brass) +
-    (portraitStance ?
-      facet('M15.9 40.1Q23.8 40.4 30.78 39.35L31.15 41.62Q24.3 42.55 15.4 42.3Z', wood) +
-      '<rect x="22.2" y="39.55" width="4.25" height="3" rx=".45" fill="#362c32" stroke="#b48b5f" stroke-width=".58"/>' :
-      facet('M15 40 30 39 31 42 15 43Z', wood) + facet('M23 39 27 39 27 43 22 43Z', brass) +
-      facet('M23 40 26 40 26 42 23 42Z', dark)) +
-    (relaxed ? restingHands : arm + (raisedArm ?
-      facet('M28.7 31.7Q31.3 32 32.9 34.3L33.6 36.2 34.1 38.9 32.4 40.1Q31 40.5 30.4 39.2L28.5 36.4Z', shadeHex(tunic,.74)) +
-      (portraitGrip || ((portraitStance ? '<g class="character-idle-arm">' : '') +
-      facet('M31.75 36.35Q33.7 36.3 35.1 35.7L35.9 38.1 33.25 39.75Q31.55 40.2 31.3 38.65Z', shadeHex(tunic,.74)) +
-      (weapon ? (bigStaff ? heldStaff : `<g transform="translate(25 27) scale(.67)">${paintGear(weapon)}</g>`) : '') +
-      facet('M32.8 36.9 34.8 35.9 35.3 34.9Q36.1 34.4 36.9 35.1L38.2 35.8 37.9 37 37.4 38.6 36.3 39.6 34.7 39.4 33.1 40.3Z', skin) +
-      facet('M35 36.6 38 35.8 37.8 36.45 35.3 37.15ZM35.3 37.8 37.7 37 37.5 37.6 35.7 38.35Z', shadeHex(skin,.76)) +
-      (portraitStance ? '</g>' : ''))) :
-      `<g transform="translate(48) scale(-1 1)">${arm}</g>`)) +
-    (offhand ? `<g transform="translate(4 33) scale(.52)">${paintGear(offhand)}</g>` : '') +
-    facet(portraitStance ? 'M21 20.95 27.1 21.6Q26.85 25.85 28.15 27.35L24.86 29.4 19.7 27.4Q21 25.65 21 20.95Z' : 'M21 22 28 23 28 29 25 31 20 28Z', shadeHex(skin,.79)) +
-    (portraitStance ? '<g transform="translate(8.16 2.45) scale(.66 .79)"><g class="character-idle-head">' :
-      relaxed ? '<g transform="rotate(4 24 27)">' : '') +
-    facet(portraitStance ? 'M18.1 15.35Q23.32 12.65 29.22 15.16Q30.52 16.37 30.84 20.08Q32.2 19.73 32.02 21.1Q31.87 22.45 30.48 23.1Q29.92 25.55 27.3 27.75Q25.92 29.08 24.24 29.47Q22.37 29.43 20.61 27.86Q18.48 26.12 17.46 23.15Q15.8 22.44 15.93 21.13Q15.93 19.93 17.28 20.08Q17.21 17.61 18.1 15.35Z' : 'M18 15.7Q24 11.4 30 15.7L30.9 19.9Q32.5 19.7 31.9 22.2L30.9 23Q30.05 26.95 26 29L24 29.4 22 29 19.1 26.4 17.1 23Q15.6 22.3 16.1 20.7Q16.4 19.9 17.35 20.05Z', skin) +
-    facet(portraitStance ? 'M17.4 18.6 19 17.8Q18.55 21.2 19.9 24.1Q21.4 27.25 24 29.4L22 29 19.1 26.4 17.1 23Z' : 'M17.4 18.6 19.5 17 19.65 22.45 21.35 25.6 24 29.4 22 29 19.1 26.4 17.1 23Z', shadeHex(skin, .8)) +
-    facet(portraitStance ? 'M28 22.8Q29.85 22.55 30.75 21.6L30.7 23.05Q29.55 24.75 27.25 24.5Z' : 'M28.7 18.4 30.6 19.2 30.9 22.7 29.3 24 27 23.8Z', mixHex(skin, '#ffe4ba', portraitStance ? .14 : .23)) +
-    (visibleHair ? `<g data-avatar-hair="${avatar.hair}">${visibleHair}</g>` : '') +
-    eyes +
-    facet(portraitStance ? 'M24.06 21.9Q23.86 23.36 23.15 24.02Q22.93 24.35 23.41 24.55Q24.32 24.86 25.01 24.31L24.9 24.07 24.01 24.18Z' : 'M24 22.35 22.9 24.1 23.55 24.6 24.75 24.55 25.1 24.14 24 24.18Z', shadeHex(skin, .84)) +
-    facet(portraitStance ? 'M22.25 26.24Q23.25 26.3 23.8 26.06Q24.1 25.96 24.38 26.09Q24.89 26.31 25.6 26.22Q24.47 26.66 23.94 26.65Q23.16 26.64 22.25 26.24Z' : 'M22.4 26.2Q24 25.83 25.6 26.2Q24 26.81 22.4 26.2Z', shadeHex(skin, .72)) +
-    facet(beardEdges[avatar.beard] ?? '', avatar.beard === 1 ? mixHex(skin, hair, .47) : hair) +
-    (!item('Eyewear') && avatar.glasses ? `<g transform="translate(17.12 14.45) scale(.43)">${paintAppearanceEyewear(avatar.glasses)}</g>` : '') +
-    wearable('Eyewear', 'translate(17.12 14.45) scale(.43)') +
-    (head ? paintWornHead(head) : '') +
-    (portraitStance ? '</g></g>' : relaxed ? '</g>' : '') +
-    (portraitStance ?
-      facet('M13.95 32.15Q15.51 29.45 19.1 27.3L19.58 25.77Q23.38 27.35 27.86 25.8L28.57 27.65Q31.8 29.03 34.25 32.23Q32.76 32.48 31.2 34.1Q26.34 33.72 22.92 32.98Q17.59 33.35 14.57 35.37Z', mantle) +
-      facet('M14.22 33.19Q20.8 29.63 26.65 31.42Q29.65 31.93 32.27 30.53L34.25 32.23Q32.48 32.73 31.2 34.1Q26.46 33.9 22.92 32.98Q17.59 33.35 14.57 35.37Z', shadeHex(mantle, .75)) +
-      facet('M15.05 32.08Q17.1 29.87 19.74 28.48Q23.26 29.54 26.48 29.38L28.85 28.05 30.05 28.69Q26.63 30.92 24.17 30.59Q20.5 30.01 15.05 32.08Z', mixHex(mantle, '#a38aa3', .17)) :
-      facet('M14 32 20 27 24 29.9 28 27 34 32 31 34 24 32.3 17 34Z', mantle) +
-      facet('M16 29 23 32 29 33 27 35 21 34 14 33Z', shadeHex(mantle,.72))) +
-    '<circle cx="29.6" cy="31.75" r="1.15" fill="#6f546b" stroke="#bb9464" stroke-width=".52"/>' +
-    (opts.showClassPreview && opts.className === 'Mage' && avatar.accessory === 0 && !item('Accessory') ?
-      facet('M15 42 21 41 23 43 22 48 16 49 13 47Z', '#665044') +
-      facet('M15 42 21 41 22 43 20 45 14 45Z', '#94745c') +
-      facet('M17 43 18.5 42.6 18 43.8 19 44 17.5 44.6 16.8 44Z', brass) : '') +
-    ([2,3,4,5,6,7,8].includes(avatar.accessory) ? (avatar.accessory === 5 ?
-      facet('M25 33 27 34 21 42 20 47 12 47 12 42 19 41Z', wood) + facet('M13 42 19 41 21 43 18 45 13 45Z', brass) :
-      `<g transform="translate(19 32) scale(.24)">${paintGear(avatar.accessory === 6 ? 'halo' : avatar.accessory === 7 ? 'clover' : 'gem')}</g>`) : '') +
-    wearable('Accessory', portraitStance ? 'translate(24.5 38.8) scale(.21)' : 'translate(24 37) scale(.28)') + (portraitStance ? '</g>' : '') + '</g>'
-  );
+    facet('M27.15 21.83Q28.83 20.04 30.48 22.62L31 26.46 33.61 25.05 34.38 27.62Q31.71 30.79 30.03 30.13Q28.02 29.5 27.18 27.35Z', coatShade) +
+    facet('M31.2 26.35 33.61 25.05 34.38 27.62Q33.37 28.91 31.88 29.57L32.24 27.79Z', coatLight) +
+    (holdsWeapon ? facet('M33.06 25.29Q33.27 24.46 34.05 24.43L35.35 24.61 35.66 26.43Q34.86 27.58 33.64 27.51Z', skinShade) : '') +
+    '</g><g data-grip-part="shaft">' + staffArt + '</g><g data-grip-part="fingers">' +
+    (holdsWeapon ? facet('M33.5 25.61Q33.73 24.57 34.53 24.27L35.42 24.38Q36.17 24.49 36.19 24.96L35.96 25.35Q36.16 25.62 35.89 25.93L35.67 26.21Q35.75 26.58 35.25 26.84L34.36 27.14Q33.49 26.93 33.5 25.61Z', skin) +
+      facet('M33.48 25.65Q33.23 24.97 33.76 24.25Q34.33 23.74 34.57 24.05Q34.64 24.24 34.38 24.65L34.43 25.11Z', skinLight) +
+      `<path d="M35.96 25.35q-.68-.04-1.11.27m.82.59q-.54-.04-1.04.28" fill="none" stroke="${skinShade}" stroke-width=".14" stroke-linecap="round"/>` :
+      facet('M33.06 25.29Q34.04 24.42 35.08 24.75L35.82 25.93Q35.89 26.36 35.29 26.75L34.1 27.43 33.64 27.51Z', skin)) +
+    '</g></g>';
+
+  const nearArm = opts.seated && opts.resting ?
+    facet('M15.05 24.05 18.23 25.4 17.4 29.4Q18 31.46 20.76 32.12L22.31 32.17 22.84 33.11Q22.46 34.16 20.25 34.02Q16.57 33.41 14.89 31.3Q14.04 28.69 15.05 24.05Z', skin) : opts.seated ?
+    facet('M15.01 24.2 18.12 25.43 17.77 29.38Q18.43 31.55 20.66 33.31L22.13 33.87 21.7 35.45Q19.97 36.06 18.86 34.98L14.98 31.5Q13.92 30.09 14.7 27.94Z', skin) :
+    facet('M15.63 24.14 18.23 25.4Q17.5 27.78 16.59 29.22L15.2 33.78 15.68 35.75Q16.05 36.48 15.51 36.8L14.78 36.11 14.5 37.55Q13.86 38.2 13.32 37.41L12.88 36.58Q12.5 35.84 12.87 34.78L13.93 31.95Q14.15 27.46 15.63 24.14Z', skin) +
+    facet('M15.58 27.91 17.24 28.13 16.59 29.22 15.2 33.78 13.47 33.85Q14.54 31.29 14.5 30.2Z', skinShade) +
+    facet('M13.52 32.87 15.53 33.31 15.17 34.6 13.08 34.3Z', '#614a40');
+
+  const bag = facet('M16.05 34.67Q18.54 33.34 21.08 34.08L21.67 36.38 20.95 39.87Q18.42 41.38 15.28 40.08L14.87 37.84Z', '#745442') +
+    facet('M16.05 34.67Q18.54 33.34 21.08 34.08L21.67 36.38 20.22 37.65Q18.03 37.04 15.01 37.57Z', '#98745b') +
+    facet('M18.24 35.01Q17.84 35.92 18.45 36.39Q18.98 36.8 19.64 36.22Q19.32 37.18 18.36 37Q17.4 36.8 17.5 35.82Q17.58 35.19 18.24 35.01Z', '#ccab72');
+
+  return '<g data-rpg-character="" shape-rendering="geometricPrecision">' +
+    `<g transform="translate(0 ${opts.seated ? 9 : 0})">${cloakLayers}</g>` +
+    '<g data-rpg-grounded="">' + legs + '</g>' +
+    `<g transform="translate(0 ${opts.seated ? 9 : 0})"><g class="rpg-breath">` +
+    (back ? gear(back, 'translate(7.7 15.1) scale(.64)') : '') +
+    torso + tailoring +
+    (opts.outfit?.apron ? facet('M19.86 24.7 24.57 24.46 26.1 39.96Q21.87 41.4 17.66 39.73Z', '#745343') +
+      facet('M19.89 25.82 21.02 25.91 19.72 39.25 18.42 39.15Z', '#97715a') : '') +
+    facet('M27.2 21.72 28.35 22.19Q24.6 28.49 19.77 35.68L18.18 35.47Q23.62 27.23 27.2 21.72Z', '#805f4d') +
+    '<path d="M24.08 26.74l1.18.6-.81 1.32-1.16-.58Z" fill="none" stroke="#b99068" stroke-width=".24"/>' +
+    ((opts.className === 'Mage' && opts.showClassPreview && !accessory && !avatar.accessory) || avatar.accessory === 5 ? bag : '') +
+    ([2, 3, 4, 6, 7, 8].includes(avatar.accessory) ? gear(avatar.accessory === 6 ? 'halo' : avatar.accessory === 7 ? 'clover' : 'gem', 'translate(19.2 21) scale(.17)') : '') +
+    (accessory ? gear(accessory, 'translate(22.7 30) scale(.23)') : '') +
+    nearArm + (offhand ? gear(offhand, 'translate(5.2 29) scale(.52)') : '') +
+    armAndStaff + faceAndHair + mantle +
+    '</g></g></g>';
 }
 
 export function paintMerlin(seated: boolean, sleeping = false, speaking = false) {
-  return `<g data-merlin-painted="">` +
-    paintHero({ avatar: { skin: 1, hairColor: 3, top: 3, pants: 5 }, className: 'Mage', seated, eyesClosed: sleeping }, true) +
-    facet(seated ? 'M14 34 32 33 34 47 26 54 20 50 12 55 8 52Z' :
-      'M15 32 31 32 34 42 36 56 31 57 25 55 18 58 11 57 9 54Z', '#51405c') +
-    facet('M15 32 21 34 18 48 13 55 10 54 13 43Z', '#67506e') +
-    facet('M29 33 32 37 34 48 32 55 29 50 28 41Z', '#3c314e') +
-    facet('M19 36 21 38 20 49 16 53 18 45ZM25 38 27 37 28 50 26 53Z', '#755b7b') +
-    facet('M14 39Q24 40 33 38L34 40.5Q24 43 14 41.5Z', wood) +
-    '<rect x="22.4" y="39.4" width="4.3" height="3.1" rx=".45" fill="#56414d" stroke="#bb9464" stroke-width=".65"/>' +
-    facet('M19 31 25 34 31 29 34 32 30 35 24 37 17 34Z', '#7b5c78') +
-    facet('M18.5 24.9Q21.2 26.2 23.8 24.9Q26.5 26.2 29.6 24.9L30.2 28.6Q28.9 32.1 27.1 33.3L24.2 37 21.6 34.5Q18.9 32.5 17.6 29L17.6 26.1Z', '#d2c2b9') +
-    facet('M24 26.6 24.6 29.6 23.8 34.4 21.6 32.6 20.5 29 21.2 27.3Z', '#ece0cf') +
-    facet('M25.5 28 28.6 26.5 28.2 29.7 24.4 35.6 25.2 32.3Z', '#aa9e9d') +
-    (speaking && !sleeping ? facet('M22.2 27.65Q24 26.9 25.8 27.65Q24 28.9 22.2 27.65Z', '#605052') : '') +
-    facet('M9 19.9Q13 17.3 18.6 15.1L20.3 9.2 17.2 7.8 14.3 10.1 12.6 10 14.7 6.7 19.5 4.2 25.1 5.2 29.8 9.9 32.2 14.9Q37.25 14.45 40 15.9Q40.2 18.1 35.2 19.9Q29.5 21.4 19.5 20.7Z', '#4d3a59') +
-    facet('M14.7 6.7 19.5 4.2 25.1 5.2 29.8 9.9 30.4 11.3 25.75 10.4 22.5 6.8 19.1 6.2 15.8 8.3Z', '#755777') +
-    facet('M18.9 15.55 20 12.5Q25.5 11.2 31.27 12.8L32.1 14.9Q25.65 14.1 18.9 16.7Z', brass) +
-    facet('M9 19.9Q21 17.6 32.6 16.8Q38.5 16.2 40 15.9Q40.2 18.1 35.2 19.9Q23 21.7 9 19.9Z', '#302637') +
-    facet('M9 19.9Q15 18.1 21.1 17.5Q29.3 16.65 39 16.1L35.8 17.15Q21.6 17.9 12.1 20.1Z', '#927287') +
-    '<circle cx="28.85" cy="33.2" r="1.4" fill="#533f58" stroke="#bb9464" stroke-width=".65"/>' +
-    facet('M9.6 58 10.4 46 11.4 27 10.5 21 12.4 20 13 26.4 11.25 58Z', wood) +
-    `<g transform="translate(3 10.5) scale(.55)">${staffHead('archstaff')}</g></g>`;
+  return `<g data-merlin-painted="">${paintHero({
+    avatar: { skin: 1, hairColor: 3, top: 3, pants: 5 },
+    className: 'Mage', seated, eyesClosed: sleeping, hideWeapon: seated,
+  }, true, speaking)}</g>`;
 }
 
 export function paintLandscape(backdrop = 0) {

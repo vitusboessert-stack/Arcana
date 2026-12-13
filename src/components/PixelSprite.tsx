@@ -35,7 +35,6 @@ interface HeroAvatarProps {
   costumeMode?: boolean;
   activeCosmetics?: Partial<Record<'Frame' | 'Badge', string>>;
   showClassPreview?: boolean;
-  portraitPose?: boolean;
   showGear?: boolean;
   includeBackground?: boolean;
   activePet?: OwnedPet | null;
@@ -58,7 +57,6 @@ export function HeroAvatar({
   costumeMode,
   activeCosmetics,
   showClassPreview = false,
-  portraitPose = false,
   showGear = true,
   includeBackground = true,
   activePet = null,
@@ -80,7 +78,6 @@ export function HeroAvatar({
         costumeMode,
         activeCosmetics,
         showClassPreview,
-        portraitPose,
         showGear,
         includeBackground,
         hideWeapon,
@@ -91,7 +88,7 @@ export function HeroAvatar({
       };
       return { ...buildHeroSpriteLayers(options), closed: blink ? buildHeroSpriteLayers({ ...options, eyesClosed: true }).charRects : null };
     },
-    [avatar, className, equipped, costume, costumeMode, activeCosmetics, showClassPreview, portraitPose, showGear, includeBackground, hideWeapon, plainPortrait, seated, resting, blink]
+    [avatar, className, equipped, costume, costumeMode, activeCosmetics, showClassPreview, showGear, includeBackground, hideWeapon, plainPortrait, seated, resting, blink]
   );
 
   const petData = useMemo(
@@ -391,8 +388,9 @@ export function AvatarAttributeIcon({
   const illustration = attrKey === 'bg' ? paintLandscape(value) : attrKey === 'glasses' ? paintAppearanceEyewear(value) :
     paintHero({ avatar: { ...avatar, [attrKey]: value }, className: 'Mage', showGear: false });
   const crops: Partial<Record<keyof AvatarConfig, string>> = {
-    bg: '0 0 48 64', top: '9 26 30 22', pants: '11 43 26 18', hair: '10 9 28 29',
-    beard: '15 22 18 13', eyes: '16 16 16 11', glasses: '0 8 32 19', accessory: '8 26 33 29',
+    bg: '0 0 48 64', top: '10 15 24 26', pants: '10 37 24 25', hair: '17 6 13 14',
+    hairColor: '17 6 13 14', skin: '18 8 12 11', beard: '19 11 11 11', eyes: '21 9 8 8',
+    eyeColor: '21 9 8 8', glasses: '0 8 32 19', accessory: '10 19 25 25',
   };
 
   if (empty) {
