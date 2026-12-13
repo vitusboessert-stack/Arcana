@@ -32,40 +32,53 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
   const longHair = [5, 7, 16, 17, 18].includes(style);
   return <g className="focus-traveller">
     {!seated && <ellipse cx="16" cy="61" rx="14" ry="3" fill="#251a28" opacity=".4" />}
-    <path d={seated ? 'M9 34L22 35 34 44 31 73 34 79 29 81 25 78 25 60 27 47 16 47 8 42Z' : 'M11 34L23 36 23 49 24 58 27 60 21 62 17 58 16 46 14 54 13 61 8 61 9 55Z'} fill="#353039" />
-    <path d={seated ? 'M15 42L24 44 28 49 24 70 24 79 29 82 28 85 20 85 17 82 18 70 20 51 12 48Z' : 'M17 53L22 53 24 58 27 60 22 62 18 59ZM8 54L14 54 13 61 8 61 7 59Z'} fill="#4a3935" />
-    <path d={seated ? 'M12 14L21 14 26 18 27 25 23 35 24 40 16 45 4 42 2 37 5 26 8 19Z' : 'M11 15L22 14 24 20 25 30 23 37 25 47 17 52 6 54-3 49 3 35 7 23Z'} fill={cloak} />
-    <path d={seated ? 'M22 18L25 22 22 34 23 39 15 44 8 42 15 35 18 27Z' : 'M14 22L17 31 13 46 6 53-3 49 4 42Z'} fill={shade} />
-    <path d={seated ? 'M9 21L16 23 14 32 8 39 4 38 6 29Z' : 'M19 25L22 34 19 43 23 47 17 51 15 43Z'} fill={light} />
-    <path d="M16 28L17 32 21 33 17 34 16 38 15 34 11 33 15 32Z" fill="#b68e64" opacity=".7" />
-    <path d="M13 11L23 10 23 15 20 18 14 16Z" fill={shadeHex(skin, .82)} />
-    <g transform={seated ? 'rotate(11 18 14)' : undefined}>
-      <path d="M11 7Q11 2 17 1Q23 0 25 6L25 11 22 15 16 15 12 12Z" fill={skin} />
-      {style !== 14 && <>
-        <path d={longHair
-          ? 'M10 8L11 4 15 1 21 0 25 3 26 7 24 11 22 13 22 18 17 21 11 18 9 14Z'
-          : 'M10 8L11 4 15 1 21 0 25 3 26 7 24 11 21 12 19 15 14 14 11 12Z'} fill={hair} />
-        <path d="M11 8L13 4 17 2 22 2 19 4 15 6Z" fill={mixHex(hair, '#a08a7f', .24)} />
-        <path d="M23 10Q25 9 24 12L22 13Z" fill={shadeHex(skin, .88)} />
+    {seated ? <g>
+      <path d="M13 40L23 40 34 47Q37 49 35 54L32 71 27 72 26 68 28 54 19 51 10 47Z" fill="#353039" />
+      <path d="M11 43L20 43 29 49Q32 51 29 57L26 74 20 75 19 70 21 55 12 52 8 48Z" fill="#433b46" />
+      <path d="M21 53L27 52 26 59 23 69 21 68Z" fill="#554952" />
+      <path d="M27 68L32 69 32 74 36 77 35 79 28 79 25 77Z" fill="#473437" />
+      <path d="M20 70L26 71 25 77 30 80 29 82 21 82 17 80Z" fill="#513b3a" />
+      <path d="M18 79L23 78 28 80 25 81 20 81Z" fill="#68504a" />
+    </g> : <>
+      <path d="M10 34L22 35 23 46 22 53 24 59 17 59 16 53 16 45 13 53 12 60 6 59 7 52Z" fill="#353039" />
+      <path d="M17 53L22 53 24 58 27 60 22 62 18 59ZM7 54L13 54 12 61 6 61 5 59Z" fill="#4a3935" />
+    </>}
+    <g className={seated ? undefined : 'focus-portal-stance'}>
+      <g className={seated ? undefined : 'focus-portal-cape'}>
+        <path d={seated ? 'M12 14L21 14 26 18 27 25 23 35 24 40 16 45 4 42 2 37 5 26 8 19Z' : 'M11 15L22 14 24 20 25 30 23 37 25 47 17 52 6 54-3 49 3 35 7 23Z'} fill={cloak} />
+        <path d={seated ? 'M22 18L25 22 22 34 23 39 15 44 8 42 15 35 18 27Z' : 'M14 22L17 31 13 46 6 53-3 49 4 42Z'} fill={shade} />
+        <path d={seated ? 'M9 21L16 23 14 32 8 39 4 38 6 29Z' : 'M19 25L22 34 19 43 23 47 17 51 15 43Z'} fill={light} />
+      </g>
+      <path d="M16 28L17 32 21 33 17 34 16 38 15 34 11 33 15 32Z" fill="#b68e64" opacity=".7" />
+      <path d="M13 11L23 10 23 15 20 18 14 16Z" fill={shadeHex(skin, .82)} />
+      <g transform={seated ? 'rotate(11 18 14)' : undefined}>
+        <path d="M11 7Q11 2 17 1Q23 0 25 6L25 11 22 15 16 15 12 12Z" fill={skin} />
+        {style !== 14 && <>
+          <path d={longHair
+            ? 'M10 8L11 4 15 1 21 0 25 3 26 7 24 11 22 13 22 18 17 21 11 18 9 14Z'
+            : 'M10 8L11 4 15 1 21 0 25 3 26 7 24 11 21 12 19 15 14 14 11 12Z'} fill={hair} />
+          <path d="M11 8L13 4 17 2 22 2 19 4 15 6Z" fill={mixHex(hair, '#a08a7f', .24)} />
+          <path d="M23 10Q25 9 24 12L22 13Z" fill={shadeHex(skin, .88)} />
+        </>}
+      </g>
+      {head === 'halo' ? <ellipse cx="18" cy="-2" rx="8" ry="2.2" fill="none" stroke="#dac097" strokeWidth="1.1" /> :
+        head && ['hood', 'helm', 'paladinhelm', 'witchhat', 'rangerhat'].includes(head) &&
+        <path d={head.endsWith('hat') ? 'M7 6L12 4 16-5 21-4 25 4 29 6 22 8 10 8Z' : 'M10 11L9 6 12 1 19-1 24 3 26 7 24 12 19 15 13 14Z'} fill={shade} />}
+      <path d="M8 16L13 13 18 16 23 14 25 18 22 23 16 24 9 21 5 20Z" fill={shade} />
+      <path d="M8 16L13 14 19 17 24 15 23 19 17 21 10 19Z" fill={light} />
+      {seated ? <g className="focus-writing-arm">
+        <path d="M22 22L25 20 29 25 28 29 32 29 33 32 28 34 24 31Z" fill={shade} />
+        <path d="M31 29L34 28 37 29 36 31 33 33 31 32Z" fill={skin} />
+        <path d="M34 31L40 19" stroke="#c3a382" strokeWidth="1" strokeLinecap="round" />
+        <path d="M36 26L37 21 42 17 41 21 38 25Z" fill="#c6a9d8" />
+      </g> : <>
+        <path d="M22 20L25 20 28 26 27 33 28 38 26 40 24 37 23 30Z" fill={shade} />
+        <path d="M25 35L27 34 28 38 26 40 24 37Z" fill={skin} />
+        <path d="M10 18L12 17 23 37 21 38Z" fill="#927359" />
+        <path d="M18 33L26 32 28 40 26 43 18 42 16 38Z" fill="#715142" />
+        <path d="M18 33L26 32 27 37 23 39 17 37Z" fill="#a17a5d" />
       </>}
     </g>
-    {head === 'halo' ? <ellipse cx="18" cy="-2" rx="8" ry="2.2" fill="none" stroke="#dac097" strokeWidth="1.1" /> :
-      head && ['hood', 'helm', 'paladinhelm', 'witchhat', 'rangerhat'].includes(head) &&
-      <path d={head.endsWith('hat') ? 'M7 6L12 4 16-5 21-4 25 4 29 6 22 8 10 8Z' : 'M10 11L9 6 12 1 19-1 24 3 26 7 24 12 19 15 13 14Z'} fill={shade} />}
-    <path d="M8 16L13 13 18 16 23 14 25 18 22 23 16 24 9 21 5 20Z" fill={shade} />
-    <path d="M8 16L13 14 19 17 24 15 23 19 17 21 10 19Z" fill={light} />
-    {seated ? <g className="focus-writing-arm">
-      <path d="M22 22L25 20 29 25 28 29 32 29 33 32 28 34 24 31Z" fill={shade} />
-      <path d="M31 29L34 28 37 29 36 31 33 33 31 32Z" fill={skin} />
-      <path d="M34 31L40 19" stroke="#c3a382" strokeWidth="1" strokeLinecap="round" />
-      <path d="M36 26L37 21 42 17 41 21 38 25Z" fill="#c6a9d8" />
-    </g> : <>
-      <path d="M22 20L25 20 28 26 27 33 28 38 26 40 24 37 23 30Z" fill={shade} />
-      <path d="M25 35L27 34 28 38 26 40 24 37Z" fill={skin} />
-      <path d="M10 18L12 17 23 37 21 38Z" fill="#927359" />
-      <path d="M18 33L26 32 28 40 26 43 18 42 16 38Z" fill="#715142" />
-      <path d="M18 33L26 32 27 37 23 39 17 37Z" fill="#a17a5d" />
-    </>}
   </g>;
 }
 

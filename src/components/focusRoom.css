@@ -136,3 +136,22 @@
 @media (prefers-reduced-motion: reduce) {
   .focus-scene *, .focus-portal-transition, .focus-portal-transition div { animation: none !important; }
 }
+
+.focus-portal-stance {
+  transform-origin: 16px 38px;
+  animation: focus-stance-sway 4.8s ease-in-out infinite;
+}
+.focus-portal-cape {
+  transform-origin: 16px 17px;
+  animation: focus-cape-sway 4.8s ease-in-out .55s infinite both;
+}
+@keyframes focus-stance-sway {
+  0%, 100% { transform: rotate(-1.2deg); }
+  37% { transform: rotate(1.7deg); }
+  69% { transform: rotate(.1deg); }
+}
+@keyframes focus-cape-sway {
+  0%, 100% { transform: skewX(-4deg) rotate(-1deg); }
+  48% { transform: skewX(5deg) rotate(2deg); }
+  74% { transform: skewX(1deg); }
+}
