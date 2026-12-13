@@ -40,11 +40,11 @@ export function CharacterView({ save, onBack, onOpen, onEdit, onSwitch }: {
       <header className="character-header">
         <div className="character-toolbar">
           <button type="button" className="character-control" onClick={onBack} aria-label={de ? 'Zurück' : 'Back'}>
-            <ChevronLeft size={22} />
+            <ChevronLeft />
           </button>
           <h1>{character}</h1>
-          <button type="button" className="character-control" onClick={() => onOpen('Equipment')} aria-label={inventory}><Backpack size={19} /></button>
-          <button type="button" className="character-control" onClick={onEdit} aria-label={de ? 'Avatar anpassen' : 'Customize character'}><Menu size={21} /></button>
+          <button type="button" className="character-control" onClick={() => onOpen('Equipment')} aria-label={inventory}><Backpack /></button>
+          <button type="button" className="character-control" onClick={onEdit} aria-label={de ? 'Avatar anpassen' : 'Customize character'}><Menu /></button>
         </div>
       </header>
 
@@ -92,9 +92,9 @@ export function CharacterView({ save, onBack, onOpen, onEdit, onSwitch }: {
           <ChevronRight className="character-loadout-arrow" size={18} aria-hidden="true" />
         </button>
         <nav className="character-dock" aria-label={de ? 'Charaktermenü' : 'Character menu'}>
-          <span aria-current="page"><UserRound size={20} />{character}</span>
-          <button type="button" onClick={() => onOpen('Equipment')}><Backpack size={20} />{inventory}</button>
-          <button type="button" onClick={() => onOpen('Skills')}><Sparkles size={20} />{de ? 'Magie' : 'Magic'}</button>
+          <span aria-current="page"><UserRound className="ui-dock-icon" />{character}</span>
+          <button type="button" onClick={() => onOpen('Equipment')}><Backpack className="ui-dock-icon" />{inventory}</button>
+          <button type="button" onClick={() => onOpen('Skills')}><Sparkles className="ui-dock-icon" />{de ? 'Magie' : 'Magic'}</button>
         </nav>
       </footer>
     </article>

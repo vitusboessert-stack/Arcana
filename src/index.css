@@ -2998,6 +2998,7 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   background: #292333bf;
   color: #f0e5e9;
 }
+.character-control svg { width: var(--ui-icon); height: var(--ui-icon); }
 .character-control:hover, .character-dock button:hover { color: #fff; background: #ffffff18; }
 .character-stage {
   position: relative;
@@ -3015,16 +3016,24 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   gap: .75rem;
 }
 .character-banner {
+  position: relative;
   display: grid;
-  place-items: center;
+  place-items: start center;
   flex: none;
   width: 2.45rem;
-  height: 2.75rem;
-  border-radius: .7rem;
-  border: 1px solid color-mix(in srgb, var(--character-accent) 56%, transparent);
+  height: 3.65rem;
+  padding-top: .65rem;
   color: #f0dfef;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--character-accent) 52%, #20192d), #30263d);
-  box-shadow: inset 0 1px #ffffff20, 0 3px 8px #19142148;
+  background: linear-gradient(90deg, #1d142c44, transparent 25% 80%, #1d142c55),
+    linear-gradient(180deg, #362841, color-mix(in srgb, var(--character-accent) 69%, #35253e));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 81%, 0 100%);
+}
+.character-banner::after {
+  content: '';
+  position: absolute;
+  inset: .13rem .18rem auto;
+  height: 1px;
+  background: color-mix(in srgb, var(--character-accent) 62%, transparent);
 }
 .character-identity h2 {
   margin-top: .13rem;
