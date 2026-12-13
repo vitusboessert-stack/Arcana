@@ -227,10 +227,14 @@ const hairCuts: Record<number, { edge: string; fold?: string }> = {
   17: { edge: 'M14.35 33.75Q15.6 29.1 14.8 24.4Q13.95 19.5 16.6 15.25Q19.3 11.3 24 12Q28.85 11.4 31.65 15.4Q34.05 19.1 33.15 24.7Q32.7 29.5 34 33.75L29.7 34.2Q30.85 28.55 29.95 22.15Q29.45 18.6 24.1 15.25Q19.55 16.95 18.35 21Q17.55 26.35 19.15 34.05Z', fold: 'M16.4 30.9Q16.9 26.35 16.65 22.1Q16.7 18.4 20.45 15.45Q18.6 18.4 18.15 21.15Q17.6 25.7 18.25 31.95Z' },
   18: { edge: 'M11.5 34.35Q15.1 31.6 14.45 28.3Q13.5 26.5 14.75 23.5Q14 19.3 16.4 15.2Q19.1 11.4 23.85 12Q28.95 11.3 31.75 15.3Q33.7 17.85 33.05 22.85Q34.2 26.35 33.65 28.35Q33.6 31.9 36.6 34.3Q34 35.1 31.6 34.45Q32.05 36 29.55 36.65Q30.8 30.05 29.9 26.9Q30.45 23.95 29.5 20.1Q27.45 17.1 24.1 15.45Q20.35 17.15 18.6 20.2Q17.6 22.75 18.45 26.7Q17.1 29.6 18.95 36.6Q16 36.35 15.75 34.8Q13.55 35.8 11.5 34.35Z', fold: 'M15.65 33.95Q16.8 30.5 16.1 28.1Q15.8 25.55 16.65 23Q16.2 19 20.5 15.4Q18.3 18.9 18.25 22.5Q18.4 26.45 17.35 28.45Q17.1 31.6 18.1 34.8Z' },
 };
-const beardEdges = ['', 'M18.5 25 21 27 24 28 27 27 29.5 25 28.5 28 24 30 19.5 28Z',
-  'M18 24.7 21 27 24 26.4 27 27 30 24.7 29 28.6 26.25 31 21.75 31 19 28.6Z',
-  'M21 27.1 24 26.39 27 27.1 26.4 30.3 24 32 21.6 30.3Z',
-  'M17.9 24.3 21 26.4 24 25.8 27 26.4 30.1 24.3 29.5 30 27 33 24 35 21 33 18.5 30Z'];
+const beardEdges: Record<number, string> = {
+  2: 'M21.52 13.93Q22.25 14.51 23.12 14.94Q23.84 15.33 24.79 15.28Q25.91 15.24 26.65 14.84L26.54 15.57Q26.36 16.09 25.82 16.23Q24.3 16.32 23.06 15.61Q22.12 15.13 21.52 13.93Z',
+  3: 'M24.81 15.23Q25.67 15.31 26.52 14.98Q26.55 15.76 26.01 16.37Q25.41 16.58 24.91 16.12Z',
+  4: 'M21.2 13.39Q22.38 14.53 23.78 14.97Q24.67 14.83 25.21 14.27Q26.1 14.11 26.78 14.41Q26.82 15.69 26.15 16.58Q25.75 17.12 24.66 17.28Q22.39 16.43 21.7 14.95Z',
+};
+
+// Break light stubble into short marks along the lower jaw, clear of the cheek.
+const stubble = 'M22.01 14.55l.04 .02m.29 .25l.05 .02m.31 .26l.05 .02m.31 .07l.07 .04m.29 .18l.05 .02m.34 -.04l.06 .02m.25 .14l.05 .01m.31 -.02h.07m.28 -.1l.06 -.01m.22 .14l.06 -.01m.28 -.25l.06 -.03m.2 .12l.06 -.03m.1 -.27l.05 -.04';
 
 // These shapes use the avatar's head coordinates. Inventory art uses its own crop.
 function paintWornHead(sprite: GearSpriteId) {
@@ -311,7 +315,7 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
   const face = faceStyles[opts.eyesClosed ? 5 : avatar.eyes] ?? faceStyles[0];
   const lid = `M0 .18Q.57 ${face.arch} 1.25 ${face.corner}`;
   const eye = (face.depth ?
-    facet(`${lid}Q.68 ${.24 + face.depth} 0 .18Z`, mixHex(skin, '#e9ded1', .4)) +
+    facet(`${lid}Q.68 ${.24 + face.depth} 0 .18Z`, mixHex(skin, '#e9ded1', .52)) +
     `<ellipse cx=".81" cy="${(face.corner + .14) / 2}" rx=".135" ry="${face.depth + .045}" fill="${iris}"/>` : '') +
     `<path d="${lid}" fill="none" stroke="#413238" stroke-width=".11" stroke-linecap="round"/>` +
     facet(`M.04 -.15Q.55 ${face.brow - .14} 1.21 ${face.brow}L1.23 ${face.brow + .11}Q.61 ${face.brow + .045} .04 -.065Z`, mixHex(hair, skin, .46));
@@ -405,7 +409,9 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
         `<g transform="matrix(.43 -.015 .08 .416 11.49 3.07)">${facet(cut.edge, hair)}${cut.fold ? facet(cut.fold, mixHex(hair, '#a08b82', .2)) : ''}</g>`) + '</g>') +
     (merlin ? facet('M21.55 13.43Q22.73 14.72 24.03 14.21Q25.08 13.92 25.92 14.37L27 14.25Q26.68 15.46 26.7 16.18Q26.25 18.91 24.06 19.32Q24.23 18.52 23.27 17.91Q21.72 16.48 21.55 13.43Z', '#d2c1b6') +
       facet('M22.6 14.89Q23.65 15.65 24.52 14.95L24.17 18.34Q23.01 17.26 22.6 14.89Z', '#e9dbcc') :
-      `<g transform="matrix(.43 -.015 .08 .416 11.49 3.55)">${facet(beardEdges[avatar.beard] ?? '', avatar.beard === 1 ? mixHex(hair, skin, .55) : hair)}</g>`) +
+      avatar.beard === 1 ?
+        `<path data-avatar-stubble="" d="${stubble}" fill="none" stroke="${mixHex(skin, hair, .36)}" stroke-width=".095" stroke-linecap="round"/>` :
+        beardEdges[avatar.beard] ? facet(beardEdges[avatar.beard], hair) : '') +
     (eyewear || avatar.glasses ? `<g transform="matrix(.183 0 .068 .186 19.94 9.31)">${eyewear ? paintGear(eyewear) : paintAppearanceEyewear(avatar.glasses)}</g>` : '') +
     (head && !(head === 'halo' && opts.hideHalo) ? `<g transform="matrix(.47 -.033 .083 .47 11.39 2.67)">${paintWornHead(head)}</g>` : '') +
     '</g>';
