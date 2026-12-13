@@ -35,6 +35,7 @@ interface HeroAvatarProps {
   costumeMode?: boolean;
   activeCosmetics?: Partial<Record<'Frame' | 'Badge', string>>;
   showClassPreview?: boolean;
+  portraitPose?: boolean;
   showGear?: boolean;
   includeBackground?: boolean;
   activePet?: OwnedPet | null;
@@ -57,6 +58,7 @@ export function HeroAvatar({
   costumeMode,
   activeCosmetics,
   showClassPreview = false,
+  portraitPose = false,
   showGear = true,
   includeBackground = true,
   activePet = null,
@@ -78,6 +80,7 @@ export function HeroAvatar({
         costumeMode,
         activeCosmetics,
         showClassPreview,
+        portraitPose,
         showGear,
         includeBackground,
         hideWeapon,
@@ -88,7 +91,7 @@ export function HeroAvatar({
       };
       return { ...buildHeroSpriteLayers(options), closed: blink ? buildHeroSpriteLayers({ ...options, eyesClosed: true }).charRects : null };
     },
-    [avatar, className, equipped, costume, costumeMode, activeCosmetics, showClassPreview, showGear, includeBackground, hideWeapon, plainPortrait, seated, resting, blink]
+    [avatar, className, equipped, costume, costumeMode, activeCosmetics, showClassPreview, portraitPose, showGear, includeBackground, hideWeapon, plainPortrait, seated, resting, blink]
   );
 
   const petData = useMemo(

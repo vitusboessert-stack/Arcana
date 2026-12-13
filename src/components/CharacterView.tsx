@@ -1,6 +1,5 @@
 import type { CSSProperties } from 'react';
 import { Backpack, ChevronLeft, ChevronRight, Menu, Sparkles, UserRound } from 'lucide-react';
-import { getActiveClassSpec } from '../engine/game';
 import { ITEMS, type ClassName, type EquipSlot, type HeroSave, type RealmSection } from '../types/arcana';
 import { GearIcon } from './PixelSprite';
 
@@ -15,16 +14,13 @@ const classColors: Record<ClassName, string> = {
 };
 
 const loadoutSlots = ['Weapon', 'Armor', 'Accessory'] satisfies EquipSlot[];
-export function CharacterView({ save, onBack, onOpen, onEdit, onSwitch }: {
+export function CharacterView({ save, onBack, onOpen, onEdit }: {
   save: HeroSave;
   onBack: () => void;
   onOpen: (section: RealmSection) => void;
   onEdit: () => void;
-  onSwitch: () => void;
 }) {
   const de = save.language === 'de';
-  const spec = getActiveClassSpec(save);
-  const title = spec ? (de ? spec.nameDe : spec.nameEn) : save.className;
   const figure = paintHero({
     avatar: save.avatar, className: save.className, equipped: save.equipped,
     costume: save.costume, costumeMode: save.costumeMode, showClassPreview: true,
@@ -62,21 +58,6 @@ export function CharacterView({ save, onBack, onOpen, onEdit, onSwitch }: {
           <ellipse cx="24" cy="62.6" rx="10" ry="1.4" fill="#534c57" opacity=".48" />
           <g transform="translate(1.9 1.45) scale(.92 1)" data-painted-avatar="" dangerouslySetInnerHTML={{ __html: figure }} />
         </svg>
-        <div className="character-identity">
-          <span className="character-banner" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor">
-              <path d="M12 1.5 14.25 9.75 22.5 12 14.25 14.25 12 22.5 9.75 14.25 1.5 12 9.75 9.75Z" />
-              <circle cx="18.7" cy="5.3" r="1" opacity=".65" />
-              <circle cx="5.4" cy="18.3" r=".8" opacity=".65" />
-            </svg>
-          </span>
-          <div className="min-w-0">
-            <h2>{save.name}</h2>
-            <button type="button" onClick={onSwitch} aria-label={de ? 'Klasse wechseln' : 'Switch class'}>
-              {title} · Lv. {save.level}
-            </button>
-          </div>
-        </div>
       </section>
 
       <footer className="character-footer">

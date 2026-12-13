@@ -55,6 +55,7 @@ export interface HeroRenderOptions {
   costumeMode?: boolean;
   activeCosmetics?: Partial<Record<'Frame' | 'Badge', string>>;
   showClassPreview?: boolean;
+  portraitPose?: boolean;
   showGear?: boolean;
   includeBackground?: boolean;
   hideWeapon?: boolean;

@@ -179,7 +179,7 @@ export function RealmViews(props: RealmViewsProps) {
   const lang = save.language || 'en';
   const t = getT(lang);
   if (section === 'Profile') {
-    return <CharacterView save={save} onBack={onBack} onOpen={props.onOpenSection} onEdit={props.onOpenAvatarEdit} onSwitch={props.onOpenClassSwitch} />;
+    return <CharacterView save={save} onBack={onBack} onOpen={props.onOpenSection} onEdit={props.onOpenAvatarEdit} />;
   }
 
   if (!section || section === 'Pets') {

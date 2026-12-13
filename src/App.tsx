@@ -336,7 +336,7 @@ export default function App() {
     const previousColor = themeColor.content;
     const updateColor = () => {
       if (screen === 'start' || screen === 'splash') themeColor.content = '#000000';
-      else if (screen === 'game' && mobile.matches) themeColor.content = '#101015';
+      else if (screen === 'game' && mobile.matches) themeColor.content = getComputedStyle(document.documentElement).getPropertyValue('--app-bottom-surface').trim();
       else themeColor.content = previousColor;
     };
     updateColor();
@@ -345,7 +345,7 @@ export default function App() {
       mobile.removeEventListener('change', updateColor);
       themeColor.content = previousColor;
     };
-  }, [screen]);
+  }, [screen, tab, realmSection, modal?.type]);
 
   useEffect(() => {
     if (screen !== 'splash') return;
@@ -364,19 +364,8 @@ export default function App() {
       || window.matchMedia('(display-mode: standalone)').matches;
     if (!shell || !standalone || !/iPhone/.test(navigator.userAgent)) return;
 
-    const fitAppViewport = () => {
-      const height = document.documentElement.clientHeight;
-      if (height > 0) shell.style.setProperty('--iphone-app-height', `${height}px`);
-    };
-
     shell.setAttribute('data-iphone-standalone', '');
-    fitAppViewport();
-    window.addEventListener('resize', fitAppViewport);
-    window.addEventListener('pageshow', fitAppViewport);
-    return () => {
-      window.removeEventListener('resize', fitAppViewport);
-      window.removeEventListener('pageshow', fitAppViewport);
-    };
+    return () => shell.removeAttribute('data-iphone-standalone');
   }, [screen]);
 
   const lang = save?.language || 'en';
@@ -1389,7 +1378,7 @@ export default function App() {
       </div>
       </div>
 
-      <nav className="pixel-dock z-30 border-t border-white/[0.1] bg-[#151419] px-3 pt-1.5 shadow-[0_-8px_24px_#0d0d0f66] lg:hidden">
+      <nav className="pixel-dock z-30 border-t border-white/[0.1] px-3 pt-1.5 shadow-[0_-8px_24px_#0d0d0f66] lg:hidden">
         <div className="mx-auto grid max-w-md grid-cols-5 items-center gap-1">
           {navItems.map((item) => {
             const active = tab === item.id;

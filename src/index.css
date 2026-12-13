@@ -27,6 +27,9 @@
     --accent-primary: #a78bfa;
     --accent-gold: #eab949;
     --dock-surface: #101015;
+    --character-dock-surface: #1b181f;
+    --avatar-edit-backdrop: #09090c;
+    --app-bottom-surface: var(--dock-surface);
     --accent-success: #30d158;
     --accent-danger: #ff453a;
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
@@ -903,7 +906,7 @@ body:has(.welcome-scene) {
 }
 @media (max-width: 1023px) {
   .camp-view-fit {
-    height: calc(var(--iphone-app-height, 100svh) - 4.5rem - env(safe-area-inset-bottom));
+    height: calc(100dvh - 4.5rem - env(safe-area-inset-bottom));
     min-height: 500px;
   }
 }
@@ -1499,24 +1502,20 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
 .quest-board-header::-webkit-details-marker { display: none; }
 @media (prefers-reduced-motion: reduce) { .quest-card-chevron { transition: none; } }
 @media (max-width: 1023px) {
+  :root:has(.character-view) { --app-bottom-surface: var(--character-dock-surface); }
+  :root:has(.avatar-edit-overlay) { --app-bottom-surface: var(--avatar-edit-backdrop); }
+
   html:has(.game-shell),
   body:has(.game-shell),
   .game-shell {
-    background: var(--dock-surface);
+    background: var(--app-bottom-surface);
   }
   html:has(.game-shell), body:has(.game-shell) { overflow: hidden; }
   .game-shell {
     display: flex;
     flex-direction: column;
     height: 100vh;
-    height: 100svh;
-    overflow: hidden;
-  }
-  .game-shell[data-iphone-standalone] {
-    height: var(--iphone-app-height, 100dvh);
-  }
-  html:has(.game-shell[data-iphone-standalone]),
-  body:has(.game-shell[data-iphone-standalone]) {
+    height: 100dvh;
     overflow: hidden;
   }
   .game-scroll {
@@ -1539,16 +1538,10 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
 @media (max-width: 1023px) {
   .game-shell[data-iphone-standalone] .pixel-dock {
     padding-top: .25rem;
-    padding-bottom: 0;
   }
   .game-shell[data-iphone-standalone] .pixel-dock button {
     padding-top: .375rem;
     padding-bottom: .125rem;
-  }
-}
-@media (max-width: 1023px) and (display-mode: standalone) {
-  @supports (-webkit-touch-callout: none) {
-    .pixel-dock { padding-bottom: 0; }
   }
 }
 .pixel-dock button { touch-action: manipulation; }
@@ -3003,15 +2996,20 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
 }
 .character-art { position: absolute; inset: 0; width: 100%; height: 100%; }
 @media (prefers-reduced-motion: no-preference) {
-  .character-art .character-idle-head {
+  :is(.character-art, .avatar-edit-preview) .character-idle-head {
     transform-box: view-box;
     transform-origin: 24px 28px;
     animation: character-head-idle 7.2s ease-in-out infinite;
   }
-  .character-art .character-idle-arm {
+  :is(.character-art, .avatar-edit-preview) .character-idle-arm {
     transform-box: view-box;
     transform-origin: 32.1px 37.8px;
     animation: character-arm-idle 7.2s ease-in-out infinite;
+  }
+  :is(.character-art, .avatar-edit-preview) .character-idle-cloak {
+    transform-box: view-box;
+    transform-origin: 24px 29px;
+    animation: character-cloak-idle 7.2s ease-in-out infinite;
   }
 }
 @keyframes character-head-idle {
@@ -3020,55 +3018,17 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   71% { transform: rotate(.95deg); }
   86% { transform: rotate(0deg); }
 }
+@keyframes character-cloak-idle {
+  0%, 15%, 100% { transform: skewX(0deg); }
+  46%, 60% { transform: skewX(-1.6deg); }
+  83% { transform: skewX(.7deg); }
+}
 @keyframes character-arm-idle {
   0%, 18%, 100% { transform: rotate(0deg); }
   43% { transform: rotate(3deg); }
   61% { transform: rotate(1.65deg); }
   79% { transform: rotate(-.7deg); }
 }
-.character-identity {
-  position: absolute;
-  z-index: 1;
-  inset: 0 .85rem auto;
-  display: flex;
-  align-items: flex-start;
-  gap: .75rem;
-}
-.character-banner {
-  position: relative;
-  display: grid;
-  place-items: start center;
-  flex: none;
-  width: 2.45rem;
-  height: 3.65rem;
-  padding-top: .65rem;
-  color: #f0dfef;
-  background: linear-gradient(90deg, #1d142c44, transparent 25% 80%, #1d142c55),
-    linear-gradient(180deg, #362841, color-mix(in srgb, var(--character-accent) 69%, #35253e));
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 81%, 0 100%);
-}
-.character-banner::after {
-  content: '';
-  position: absolute;
-  inset: .13rem .18rem auto;
-  height: 1px;
-  background: color-mix(in srgb, var(--character-accent) 62%, transparent);
-}
-.character-identity h2 {
-  margin-top: .13rem;
-  font-size: clamp(1.48rem, 5.7vw, 2.55rem);
-  line-height: 1.04;
-  overflow-wrap: anywhere;
-  text-shadow: 0 2px 8px #170e1b;
-}
-.character-identity button {
-  min-height: 2rem;
-  font: italic 700 clamp(.87rem, 3.8vw, 1.25rem) / 1.1 var(--font-display);
-  color: #ead9d4;
-  text-align: left;
-  text-shadow: 0 1px 5px #170e1b;
-}
-.character-identity button:hover { text-decoration: underline; }
 .character-footer {
   position: relative;
   z-index: 1;
@@ -3124,11 +3084,11 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   .game-shell:has(.character-view) > .pixel-dock { display: none; }
   .game-scroll:has(.character-view) { padding-bottom: 0; }
   .arcana-ui:has(.character-view) { padding-top: 0; }
-  .character-view { min-height: var(--iphone-app-height, 100svh); }
+  .character-view { min-height: 100dvh; }
   .character-header { padding-top: calc(env(safe-area-inset-top) + .45rem); }
   .character-stage { aspect-ratio: auto; }
   .character-footer { margin-top: auto; padding-bottom: 0; gap: .48rem; }
-  .character-dock { margin-inline: -.8rem; border-radius: 0; border-inline: 0; border-bottom: 0; }
+  .character-dock { background: var(--character-dock-surface); margin-inline: -.8rem; border-radius: 0; border-inline: 0; border-bottom: 0; }
   .game-shell[data-iphone-standalone] .character-dock > span { padding-top: .375rem; padding-bottom: .125rem; }
 }
 
@@ -3193,6 +3153,7 @@ button.gear-slot-row:hover { background: #31293d; border-color: #ba9ad74d; }
 .gear-stats dd { color: #d7bdeb; font-weight: 700; }
 .gear-picker { display: grid; gap: .48rem; }
 .avatar-edit-overlay {
+  background: var(--avatar-edit-backdrop);
   place-items: start center;
   grid-template-rows: minmax(0, 1fr);
   padding: calc(env(safe-area-inset-top) + 1.25rem) 1rem calc(env(safe-area-inset-bottom) + 1rem);
