@@ -24,7 +24,14 @@ import {
   Home,
   Lock,
   Map as MapIcon,
-  Package,
+  BarChart3,
+  Glasses,
+  Gem,
+  Shirt,
+  Shield,
+  Sword,
+  VenetianMask,
+  Wind,
   Pause,
   Play,
   Settings,
@@ -46,7 +53,6 @@ import {
   CLASS_SPECIALIZATIONS,
   COSMETICS,
   DAILY_CHALLENGE_POOL,
-  EQUIP_SLOTS,
   getActiveSeason,
   HOME_TROPHIES,
   ITEMS,
@@ -678,6 +684,12 @@ function SkillsSection({
   );
 }
 
+const equipmentGroups = [
+  { title: ['Weapons', 'Waffen'], slots: [{ id: 'Weapon', icon: Sword, label: ['Main hand', 'Haupthand'] }, { id: 'Off-hand', icon: Shield, label: ['Off hand', 'Nebenhand'] }] },
+  { title: ['Armor', 'Rüstung'], slots: [{ id: 'Head', icon: VenetianMask, label: ['Head', 'Kopf'] }, { id: 'Armor', icon: Shirt, label: ['Chest', 'Brust'] }] },
+  { title: ['Accessories', 'Accessoires'], slots: [{ id: 'Back', icon: Wind, label: ['Back', 'Rücken'] }, { id: 'Eyewear', icon: Glasses, label: ['Eyewear', 'Brille'] }, { id: 'Accessory', icon: Gem, label: ['Trinket', 'Schmuck'] }] },
+] as const;
+
 function EquipmentSection({
   save,
   onToggleCostume,
@@ -687,79 +699,57 @@ function EquipmentSection({
   onToggleCostume: (enabled: boolean) => void;
   onOpenSlot: (slot: EquipSlot) => void;
 }) {
+  const [view, setView] = useState<'gear' | 'stats'>('gear');
   const st = calcStats(save);
   const de = save.language === 'de';
+  const lang = de ? 1 : 0;
   const activeMap = save.costumeMode ? save.costume : save.equipped;
+  const equippedCount = equipmentGroups.flatMap(group => [...group.slots]).filter(slot => Boolean(activeMap[slot.id])).length;
 
   return (
-    <div className="space-y-5">
-      <div className="ui-card-radius border border-white/[0.07] bg-[#18181b] ui-card-padding sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <HeroAvatar
-              avatar={save.avatar}
-              className={save.className}
-              equipped={save.equipped}
-              costume={save.costume}
-              costumeMode={save.costumeMode}
-              activeCosmetics={save.activeCosmetics}
-              classNameWrapper="h-24 w-[72px] shrink-0 rounded-xl border border-white/[0.1]"
-            />
-            <div>
-              <p className="text-sm font-semibold text-[#f5f5f7]">
-                Costume Mode {save.costumeMode ? '(Vanity Active)' : '(Battle Gear Visible)'}
-              </p>
-              <p className="mt-0.5 text-xs text-[#8e8e93]">
-                {de
-                  ? `Tippe auf ein Slot-Feld, um ${save.className}-Ausrüstung zu wählen.`
-                  : `Tap any slot below to equip your ${save.className} gear.`}
-              </p>
-              <p className="font-mono-num mt-2 text-xs font-semibold text-[#d1d1d6]">
-                STR {st.str} · DEF {st.def} · INT {st.int} · AGI {st.agi}
-              </p>
+    <section className="gear-panel">
+      <div className="gear-panel-heading">
+        <h2>{de ? 'Ausrüstung' : 'Equipment'}</h2>
+        <span>{equippedCount} / {equipmentGroups.reduce((count, group) => count + group.slots.length, 0)}</span>
+      </div>
+      <div className="gear-segmented" role="group" aria-label={de ? 'Ansicht' : 'View'}>
+        <button type="button" aria-pressed={view === 'gear'} onClick={() => setView('gear')}><Shirt size={15} /> Gear</button>
+        <button type="button" aria-pressed={view === 'stats'} onClick={() => setView('stats')}><BarChart3 size={15} /> Stats</button>
+      </div>
+      {view === 'gear' ? <>
+        <button type="button" className="gear-costume" aria-pressed={save.costumeMode} onClick={() => onToggleCostume(!save.costumeMode)}>
+          {de ? 'Kostüm' : 'Costume'} · {save.costumeMode ? (de ? 'An' : 'On') : (de ? 'Aus' : 'Off')}
+        </button>
+        {equipmentGroups.map(group => (
+          <section className="gear-group" key={group.title[0]}>
+            <h3>{group.title[lang]}</h3>
+            <div className="gear-slot-grid">
+              {group.slots.map(({ id, icon: Icon, label }) => {
+                const item = ITEMS.find(candidate => candidate.id === activeMap[id]);
+                return (
+                  <button type="button" className="gear-slot-row" key={id} onClick={() => onOpenSlot(id)}>
+                    <span className="gear-slot-art">{item ? <GearIcon sprite={item.sprite} className="h-full w-full" /> : <Icon size={19} aria-hidden="true" />}</span>
+                    <span className="gear-slot-copy">
+                      <span className="gear-slot-label">{label[lang]}</span>
+                      <span className="gear-slot-name" data-empty={!item}>{item?.name ?? (de ? 'Leer' : 'Empty')}</span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onToggleCostume(!save.costumeMode)}
-            className={`min-h-[38px] rounded-full px-4 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
-              save.costumeMode
-                ? 'bg-[#30d158] text-[#0b2312]'
-                : 'border border-white/[0.08] bg-[#202024] text-[#f5f5f7] hover:bg-[#2a2a30]'
-            }`}
-          >
-            {save.costumeMode ? 'Costume: On' : 'Costume: Off'}
-          </button>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {EQUIP_SLOTS.map((slot) => {
-          const item = ITEMS.find((i) => i.id === activeMap[slot]);
-          return (
-            <button
-              key={slot}
-              type="button"
-              onClick={() => onOpenSlot(slot)}
-              className="flex min-h-[120px] flex-col items-center justify-center gap-2 ui-card-radius border border-white/[0.07] bg-[#18181b] p-3 text-center transition-colors hover:bg-[#202024]"
-            >
-              <div className="grid h-12 w-12 place-items-center rounded-xl bg-[#111114] p-1.5">
-                {item ? (
-                  <GearIcon sprite={item.sprite} className="h-full w-full" />
-                ) : (
-                  <Package className="h-5 w-5 text-[#636369]" />
-                )}
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-[#f5f5f7]">{slot}</p>
-                <p className="mt-0.5 text-[11px] text-[#8e8e93]">{item ? item.name : 'Empty'}</p>
-              </div>
-            </button>
-          );
-        })}
-      </div>
-    </div>
+          </section>
+        ))}
+      </> : (
+        <dl className="gear-slot-grid gear-stats">
+          {([['strength', de ? 'Stärke' : 'Strength', st.str], ['defense', de ? 'Verteidigung' : 'Defense', st.def],
+            ['intelligence', de ? 'Intelligenz' : 'Intelligence', st.int], ['agility', de ? 'Beweglichkeit' : 'Agility', st.agi]] as const).map(([glyph, label, value]) => (
+            <div className="gear-slot-row" key={glyph}>
+              <dt>{label}</dt><dd className="font-mono-num">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </section>
   );
 }
 

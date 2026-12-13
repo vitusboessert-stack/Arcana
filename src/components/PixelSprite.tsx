@@ -1,4 +1,4 @@
-import { paintGear, paintHero, paintLandscape, paintMerlin, paintSupply } from '../sprites/paintedArt';
+import { paintAppearanceEyewear, paintGear, paintHero, paintLandscape, paintMerlin, paintSupply } from '../sprites/paintedArt';
 import { buildChallengeMedallion } from '../sprites/challengeBadges';
 import { AVATAR_BACKDROPS, LEGACY_BACKDROP_COUNT } from '../types/arcana';
 import { sceneUrl } from './sceneArt';
@@ -387,9 +387,12 @@ export function AvatarAttributeIcon({
   className?: string;
 }) {
   const empty = (attrKey === 'glasses' || attrKey === 'accessory') && value === 0;
-  const full = attrKey === 'bg' || attrKey === 'top' || attrKey === 'pants' || attrKey === 'accessory';
-  const illustration = attrKey === 'bg' ? paintLandscape(value) :
+  const illustration = attrKey === 'bg' ? paintLandscape(value) : attrKey === 'glasses' ? paintAppearanceEyewear(value) :
     paintHero({ avatar: { ...avatar, [attrKey]: value }, className: 'Mage', showGear: false });
+  const crops: Partial<Record<keyof AvatarConfig, string>> = {
+    bg: '0 0 48 64', top: '9 26 30 22', pants: '11 43 26 18', hair: '12 10 24 16',
+    beard: '15 22 18 13', eyes: '16 16 16 11', glasses: '0 8 32 19', accessory: '8 26 33 29',
+  };
 
   const backdrop = attrKey === 'bg' && AVATAR_BACKDROPS[value - LEGACY_BACKDROP_COUNT];
   if (backdrop) {
@@ -410,7 +413,7 @@ export function AvatarAttributeIcon({
   return (
     <svg
       className={`h-full w-full ${className}`}
-      viewBox={attrKey === 'bg' ? '0 0 48 64' : attrKey === 'eyes' ? '16 16 16 11' : full ? '6 10 34 52' : '12 9 23 25'}
+      viewBox={crops[attrKey] ?? '12 9 23 25'}
       preserveAspectRatio="xMidYMid meet"
       aria-hidden="true"
     >

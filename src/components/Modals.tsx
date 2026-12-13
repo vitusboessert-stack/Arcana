@@ -6,7 +6,7 @@ import { effortLabels } from './TodoWorkspace';
 import { MerlinDialogue } from './MerlinDialogue';
 import { ClassSeal } from './ClassSeal';
 import { useState, type CSSProperties } from 'react';
-import { Check, ChevronLeft, Dices, X } from 'lucide-react';
+import { Check, ChevronLeft, Dices, Eye, Gem, Glasses, Image, Palette, Scissors, Shirt, UserRound, X } from 'lucide-react';
 import {
   AVATAR_DEFAULT,
   AVATAR_OPTIONS,
@@ -586,18 +586,26 @@ function TodoFormModal({
   );
 }
 
-const GRID_ATTRIBUTES: { key: keyof AvatarConfig; label: string; isSwatch?: boolean }[] = [
-  { key: 'top', label: 'Shirt / Suit' },
-  { key: 'skin', label: 'Skin' },
-  { key: 'hairColor', label: 'Hair Color', isSwatch: true },
-  { key: 'hair', label: 'Hair Style' },
-  { key: 'beard', label: 'Beard' },
-  { key: 'eyes', label: 'Eye Style' },
-  { key: 'eyeColor', label: 'Eye Color', isSwatch: true },
-  { key: 'pants', label: 'Pants' },
-  { key: 'glasses', label: 'Eyewear' },
-  { key: 'accessory', label: 'Extras' },
-  { key: 'bg', label: 'Background' },
+type AppearanceAttribute = { key: keyof AvatarConfig; label: string; icon: typeof Eye; isSwatch?: boolean };
+
+const GRID_ATTRIBUTES: { title: string; attrs: AppearanceAttribute[] }[] = [
+  { title: 'Face', attrs: [
+    { key: 'skin', label: 'Skin', icon: UserRound, isSwatch: true },
+    { key: 'eyes', label: 'Eye Style', icon: Eye },
+    { key: 'eyeColor', label: 'Eye Color', icon: Palette, isSwatch: true },
+    { key: 'glasses', label: 'Eyewear', icon: Glasses },
+  ] },
+  { title: 'Hair', attrs: [
+    { key: 'hair', label: 'Hair Style', icon: Scissors },
+    { key: 'hairColor', label: 'Hair Color', icon: Palette, isSwatch: true },
+    { key: 'beard', label: 'Beard', icon: UserRound },
+  ] },
+  { title: 'Outfit', attrs: [
+    { key: 'top', label: 'Shirt / Suit', icon: Shirt },
+    { key: 'pants', label: 'Pants', icon: Shirt },
+    { key: 'accessory', label: 'Extras', icon: Gem },
+    { key: 'bg', label: 'Background', icon: Image },
+  ] },
 ];
 
 function getGridSwatchHex(key: keyof AvatarConfig, idx: number): string {
@@ -632,7 +640,7 @@ function AvatarEditModal({
     setDraft(next);
   };
 
-  const activeAttrMeta = selectedAttr ? GRID_ATTRIBUTES.find((a) => a.key === selectedAttr) : null;
+  const activeAttrMeta = selectedAttr ? GRID_ATTRIBUTES.flatMap(group => group.attrs).find((a) => a.key === selectedAttr) : null;
 
   return (
     <div>
@@ -668,14 +676,15 @@ function AvatarEditModal({
       {/* Centered Hero Preview Card */}
       <div className="flex justify-center">
         <HeroAvatar
-          avatar={draft}
+          avatar={selectedAttr === 'eyes' || selectedAttr === 'eyeColor' ? { ...draft, glasses: 0 } : draft}
           className={save.className}
           equipped={save.equipped}
           costume={save.costume}
           costumeMode={save.costumeMode}
           activeCosmetics={save.activeCosmetics}
           showGear={previewGear}
-          classNameWrapper="h-36 w-36 ui-card-radius border border-white/[0.12] shadow-2xl"
+          fullBody
+          classNameWrapper="avatar-edit-preview ui-card-radius border border-white/[0.12]"
         />
       </div>
 
@@ -707,27 +716,25 @@ function AvatarEditModal({
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
-              {GRID_ATTRIBUTES.map((attr) => (
-                <button
-                  key={attr.key}
-                  type="button"
-                  onClick={() => setSelectedAttr(attr.key)}
-                  className="group flex flex-col items-center gap-1.5 text-center"
-                >
-                  <div className="aspect-square w-full overflow-hidden ui-card-radius border border-white/[0.05] bg-[#2a2933] p-2 transition-colors group-hover:border-white/20 group-hover:bg-[#33323e]">
-                    <AvatarAttributeIcon
-                      attrKey={attr.key}
-                      value={draft[attr.key]}
-                      avatar={draft}
-                    />
-                  </div>
-                  <span className="w-full truncate text-[11px] font-medium text-[#d1d1d6]">
-                    {attr.label}
-                  </span>
-                </button>
-              ))}
-            </div>
+            {GRID_ATTRIBUTES.map(group => (
+              <section key={group.title} className="gear-group">
+                <h3>{group.title}</h3>
+                <div className="gear-slot-grid">
+                  {group.attrs.map(({ key, label, icon: Icon }) => (
+                    <button className="gear-slot-row" key={key} type="button" onClick={() => {
+                      setSelectedAttr(key);
+                      if (key === 'glasses' || key === 'eyes' || key === 'eyeColor') setPreviewGear(false);
+                    }}>
+                      <span className="gear-slot-art"><Icon size={18} aria-hidden="true" /></span>
+                      <span className="gear-slot-copy">
+                        <span className="gear-slot-label">{label}</span>
+                        <span className="gear-slot-name">{AVATAR_OPTIONS[key][draft[key]]}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ))}
           </>
         ) : (
           <>
@@ -761,7 +768,7 @@ function AvatarEditModal({
                         : 'bg-[#2a2933] hover:bg-[#33323e]'
                     }`}
                   >
-                    <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-[#18171e] p-1.5">
+                    <div className="avatar-option-art flex w-full items-center justify-center overflow-hidden rounded-xl bg-[#18171e] p-1.5">
                       {activeAttrMeta?.isSwatch ? (
                         <span
                           className="h-9 w-9 rounded-full border border-white/20 shadow-inner"
@@ -836,7 +843,7 @@ function EquipSelectModal({
             : `Only ${save.className} weapons can be equipped.`}
         </p>
       )}
-      <div className="space-y-2.5">
+      <div className="gear-picker">
         {candidates.length > 0 ? (
           candidates.map((item) => {
             const isEquipped = activeId === item.id;
@@ -845,10 +852,11 @@ function EquipSelectModal({
                 key={item.id}
                 type="button"
                 onClick={() => onEquip(item.id)}
-                className={`flex w-full items-center gap-4 rounded-xl border p-3 text-left transition-colors ${
+                aria-pressed={isEquipped}
+                className={`gear-picker-option flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-colors ${
                   isEquipped
-                    ? 'border-white/30 bg-[#27272c]'
-                    : 'border-white/[0.07] bg-[#202024] hover:bg-[#27272c]'
+                    ? 'border-[#a58bc8]/50 bg-[#342944]'
+                    : 'border-white/[0.07] bg-[#22202b] hover:bg-[#2b2736]'
                 }`}
               >
                 <div className="grid h-12 w-12 shrink-0 place-items-center rounded-lg border border-white/[0.08] bg-[#111114] p-1">

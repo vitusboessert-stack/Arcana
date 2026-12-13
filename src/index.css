@@ -3134,3 +3134,37 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   }
   @keyframes painted-fire-breathe { from { transform: scale(.96, .91); } to { transform: scale(1.02, 1.035); } }
 }
+
+.gear-panel {
+  padding: clamp(.85rem, 3.2vw, 1.4rem);
+  border: 1px solid #ffffff13;
+  border-radius: 1.35rem;
+  background: #1c1922;
+}
+.gear-panel-heading { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; margin-bottom: .85rem; }
+.gear-panel-heading h2 { font-size: clamp(1.35rem, 5vw, 1.75rem); color: #d7bdeb; }
+.gear-panel-heading > span { font-size: .79rem; color: #b5a7bb; white-space: nowrap; }
+.gear-segmented { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; padding: .24rem; border-radius: .85rem; background: #15131b; }
+.gear-segmented button { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.45rem; border-radius: .65rem; color: #bfb0c6; font-size: .83rem; font-weight: 650; }
+.gear-segmented button[aria-pressed=true] { background: #352b43; color: #f3e8fa; }
+.gear-costume { margin-top: .75rem; padding: .5rem .75rem; min-height: 2.3rem; border-radius: .65rem; border: 1px solid #ffffff16; color: #d4bfdc; font-size: .77rem; }
+.gear-costume[aria-pressed=true] { background: #352b43; }
+.gear-group { margin-top: 1rem; }
+.gear-group h3 { margin-bottom: .45rem; font-size: 1rem; color: #d5beda; }
+.gear-slot-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.gear-slot-row {
+  display: flex; align-items: center; gap: .52rem; min-width: 0; min-height: 3.7rem;
+  padding: .47rem; border-radius: .82rem; border: 1px solid #ffffff0f; background: #25212e; text-align: left;
+}
+button.gear-slot-row:hover { background: #31293d; border-color: #ba9ad74d; }
+.gear-slot-art { display: grid; place-items: center; flex: none; width: clamp(1.65rem, 8.6vw, 2.3rem); aspect-ratio: 1; padding: .17rem; border-radius: .55rem; background: #17141e; color: #b495ca; }
+.gear-slot-copy { display: grid; gap: .14rem; min-width: 0; }
+.gear-slot-label { font-size: .61rem; letter-spacing: .075em; text-transform: uppercase; color: #b6a8c0; }
+.gear-slot-name { font-size: .76rem; font-weight: 650; color: #f1e9f4; overflow-wrap: anywhere; }
+.gear-slot-name[data-empty=true] { color: #9689a4; font-weight: 500; }
+.gear-stats { margin-top: .8rem; }
+.gear-stats .gear-slot-row { justify-content: space-between; padding-inline: .75rem; font-size: .8rem; }
+.gear-stats dd { color: #d7bdeb; font-weight: 700; }
+.gear-picker { display: grid; gap: .48rem; }
+.avatar-edit-preview { width: min(45vw, 10rem); aspect-ratio: 3 / 4; }
+.avatar-option-art { aspect-ratio: 5 / 4; }
