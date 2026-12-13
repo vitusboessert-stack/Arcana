@@ -229,11 +229,9 @@ function CampDay({
         </div>
         <div className="camp-greeting relative px-4 pb-1 pt-1 text-center">
           <div className="camp-region-divider" aria-hidden="true">
-            <svg viewBox="0 0 16 16" shapeRendering="crispEdges">
-              <path d="M7 0h2v2h2v2h2v2h2v4h-2v2h-2v2H9v2H7v-2H5v-2H3v-2H1V6h2V4h2V2h2z" fill="#806391" />
-              <path d="M7 3h2v2h2v2h2v2h-2v2H9v2H7v-2H5V9H3V7h2V5h2z" fill="#241b31" />
-              <path d="M7 5h2v2h2v2H9v2H7V9H5V7h2z" fill="#b68ed1" />
-              <path d="M7 5h2v2H7z" fill="#e1c4ef" />
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 2.5C13.6 7.1 16.9 10.4 21.5 12C16.9 13.6 13.6 16.9 12 21.5C10.4 16.9 7.1 13.6 2.5 12C7.1 10.4 10.4 7.1 12 2.5Z"
+                stroke="currentColor" strokeWidth="1.7" />
             </svg>
           </div>
           <p className="camp-region-label">{region.name}</p>
@@ -339,17 +337,15 @@ function CampDay({
       </section>
 
       <button type="button" onClick={() => onOpenRealm('Boss')} className="camp-boss-card">
-        <svg className="camp-boss-banner" viewBox="0 0 32 64" preserveAspectRatio="none" shapeRendering="crispEdges" aria-hidden="true">
-          <path fill="#26151f" d="M3 0h26v2h2v60h-6v-4h-4v-4h-4v-3h-2v3h-4v4H7v4H1V2h2z" />
-          <path fill="var(--pennant-trim)" d="M4 2h24v2h1v55h-3v-4h-4v-4h-4v-3h-4v3h-4v4H6v4H3V4h1z" />
-          <path fill="var(--pennant)" d="M6 4h20v48h-2v-3h-4v-3h-8v3H8v3H6z" />
-          <path fill="#150e21" opacity=".27" d="M6 4h20v5h-3v2h-4V9h-5V8H9v2H6zM6 13h2v29H6zM24 13h2v29h-2z" />
-          <path fill="var(--pennant-trim)" opacity=".74" d="M6 4h20v2h-3v1h-4V6H9v1H6zM4 8h1v4H4zM27 8h1v4h-1zM4 48h1v4H4zM27 48h1v4h-1z" />
-          <g fill="#f9d29d">
-            <path d="M7 16h4v2h2v2h2v2h2v2h2v2h2v-2h2v4h-2v2h2v2h2v2h-3v-2h-2v-2h-2v2h-4v-2h2v-2h-2v-2h-2v-2h-2v-2H8v-2H7z" />
-            <path d="M25 16h-4v2h-2v2h-2v2h-2v2h-2v2h-2v-2H9v4h2v2H9v2H7v2h3v-2h2v-2h2v2h4v-2h-2v-2h2v-2h2v-2h2v-2h2v-2h1z" />
+        <svg className="camp-boss-banner" viewBox="0 0 32 64" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M3 4H29V59L16 50L3 59Z" fill="var(--pennant)" stroke="var(--pennant-trim)" strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M6.5 8H25.5V52L16 45.5L6.5 52Z" fill="none" stroke="var(--pennant-trim)" strokeOpacity=".38" />
+          <path d="M2 4H30" stroke="#dac2e5" strokeWidth="2" strokeLinecap="round" />
+          <g fill="#f3d9b2">
+            <path d="M9 17L13 19L23 33L21.5 34L10.5 21Z" />
+            <path d="M23 17L19 19L9 33L10.5 34L21.5 21Z" />
           </g>
-          <path fill="#fff2cb" d="M8 17h2v2H8zM22 17h2v2h-2zM13 22h2v2h-2zM17 22h2v2h-2z" />
+          <path d="M18.5 32L22.5 29M9.5 29L13.5 32M16 12.5V15M16 37V40" stroke="#f3d9b2" strokeWidth="1.2" strokeLinecap="round" />
         </svg>
         <span className="camp-boss-meta">
           <span className="camp-boss-tag">Boss</span>
