@@ -86,12 +86,12 @@
 .focus-room-transport button:nth-child(2) { width: 4.1rem; height: 4.1rem; background: #c09bd2; color: #271d2f; }
 .focus-room-confirm { border: 1px solid #ffffff20; border-radius: 1rem; padding: .8rem; background: #302734; font-size: .85rem; }
 .focus-room-confirm button { padding: .65rem; text-decoration: underline; }
-.focus-portal-glow { filter: drop-shadow(0 0 7px #c46bef); animation: focus-portal-pulse 3s ease-in-out infinite alternate; }
-.focus-portal-current { filter: drop-shadow(0 0 3px #f4b7ff); animation: focus-portal-current 6s linear infinite; }
+.focus-portal-glow { filter: drop-shadow(0 0 4px #a77ac4); animation: focus-portal-pulse 3s ease-in-out infinite alternate; }
+.focus-portal-current { filter: drop-shadow(0 0 2px #c996dd); animation: focus-portal-current 6s linear infinite; }
 .focus-portal-motes { animation: focus-portal-motes 3.5s ease-in-out infinite alternate; }
 .focus-lamp-light { animation: focus-portal-pulse 2.3s ease-in-out infinite alternate; }
 .focus-writing-arm { transform-origin: 24px 23px; animation: focus-writing 8s ease-in-out infinite; }
-.focus-book-page { transform-origin: 148px 244px; animation: focus-page 8s ease-in-out infinite; opacity: 0; }
+.focus-book-page { transform-origin: 28px 11px; animation: focus-page 8s ease-in-out infinite; opacity: 0; }
 .focus-scene[data-studying=false] :is(.focus-writing-arm, .focus-book-page) { animation: none; }
 .focus-portal-transition {
   position: fixed;
@@ -109,7 +109,7 @@
   background: repeating-radial-gradient(ellipse at center, #422654 0%, #9f61be 4%, #d29fea 6%, #594072 9%, #3b234e 15%);
   animation: focus-tunnel 1290ms cubic-bezier(.3,.08,.54,.99) both;
 }
-.focus-room[data-entering=true] .focus-scene { animation: focus-approach 750ms ease-in-out both; transform-origin: 58% 47%; }
+.focus-room[data-entering=true] .focus-scene { animation: focus-approach 750ms ease-in-out both; transform-origin: 58% 42%; }
 .focus-room[data-entering=true][data-active=true] .focus-scene { animation: none; }
 @keyframes focus-portal-pulse { from { opacity: .55; } to { opacity: 1; } }
 @keyframes focus-portal-current { to { stroke-dashoffset: -108; } }

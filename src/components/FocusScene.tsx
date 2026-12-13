@@ -5,7 +5,7 @@ import { paintPet } from '../sprites/paintedPets';
 import portalArt from '../assets/focus/portal.webp';
 import libraryArt from '../assets/focus/library.webp';
 
-const portalShape = 'M170 125C204 125 228 162 226 207C225 258 201 285 169 288C135 289 111 257 113 209C114 162 134 126 170 125Z';
+const portalShape = 'M151 286C129 273 116 242 116 209C116 162 141 124 171 124C200 124 226 162 226 209C226 242 212 273 191 286';
 const cloaks = { Mage: '#564262', Knight: '#62444d', Healer: '#75806b', Rogue: '#494452', Bowman: '#606749' };
 
 function FoxFromBehind({ color }: { color: string }) {
@@ -32,8 +32,8 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
   const longHair = [5, 7, 16, 17, 18].includes(style);
   return <g className="focus-traveller">
     {!seated && <ellipse cx="16" cy="61" rx="14" ry="3" fill="#251a28" opacity=".4" />}
-    <path d={seated ? 'M9 34L22 35 33 43 31 56 26 57 25 46 16 45 8 42Z' : 'M11 34L23 36 23 49 24 58 27 60 21 62 17 58 16 46 14 54 13 61 8 61 9 55Z'} fill="#353039" />
-    <path d={seated ? 'M18 45L24 45 25 54 29 57 27 59 22 58 20 53Z' : 'M17 53L22 53 24 58 27 60 22 62 18 59ZM8 54L14 54 13 61 8 61 7 59Z'} fill="#4a3935" />
+    <path d={seated ? 'M9 34L22 35 34 44 31 61 34 67 29 69 25 66 25 55 27 47 16 47 8 42Z' : 'M11 34L23 36 23 49 24 58 27 60 21 62 17 58 16 46 14 54 13 61 8 61 9 55Z'} fill="#353039" />
+    <path d={seated ? 'M15 42L24 44 28 49 24 61 24 68 29 71 28 74 20 74 17 71 18 61 20 51 12 48Z' : 'M17 53L22 53 24 58 27 60 22 62 18 59ZM8 54L14 54 13 61 8 61 7 59Z'} fill="#4a3935" />
     <path d={seated ? 'M10 15L22 14 26 23 24 35 17 43 4 41 2 37 6 26Z' : 'M11 15L22 14 24 20 25 30 23 37 25 47 17 52 6 54-3 49 3 35 7 23Z'} fill={cloak} />
     <path d={seated ? 'M18 21L19 33 16 41 5 41 9 32Z' : 'M14 22L17 31 13 46 6 53-3 49 4 42Z'} fill={shade} />
     <path d={seated ? 'M13 24L16 28 11 38 6 40 9 32Z' : 'M19 25L22 34 19 43 23 47 17 51 15 43Z'} fill={light} />
@@ -77,9 +77,9 @@ export const FocusScene = memo(function FocusScene({ active, studying, save, pet
     </defs>
     <image href={active ? libraryArt : portalArt} width="294" height="441" />
     {!active ? <>
-      <path d={portalShape} fill={`url(#${id}-portal)`} stroke="#b869eb" strokeWidth="4" className="focus-portal-glow" />
-      <path d={portalShape} pathLength="100" fill="none" stroke="#f1bbff" strokeLinecap="round" strokeWidth="2" strokeDasharray="9 3 2 13" className="focus-portal-current" />
-      <path d="M157 128Q196 116 218 172M224 227Q212 278 171 286M128 272Q103 247 113 198" fill="none" stroke="#df9dee" strokeWidth="2.5" strokeLinecap="round" className="focus-portal-glow" />
+      <path d={portalShape} fill={`url(#${id}-portal)`} stroke="#aa7ac5" strokeWidth="1.8" className="focus-portal-glow" />
+      <path d={portalShape} pathLength="100" fill="none" stroke="#e0b9ec" strokeLinecap="round" strokeWidth="1.2" strokeDasharray="12 28 5 55" className="focus-portal-current" />
+      <path d="M145 136Q165 119 189 131M224 226Q219 253 205 270M131 263Q120 244 117 221" fill="none" stroke="#df9dee" strokeWidth="1.2" strokeLinecap="round" className="focus-portal-glow" />
       <g fill="#e6bbfc" className="focus-portal-motes">
         <circle cx="127" cy="164" r="1.3" /><circle cx="204" cy="161" r=".9" /><circle cx="212" cy="239" r="1.2" /><circle cx="145" cy="274" r="1.3" /><circle cx="176" cy="259" r=".8" />
       </g>
@@ -89,14 +89,24 @@ export const FocusScene = memo(function FocusScene({ active, studying, save, pet
         : <g transform="translate(115 290)" dangerouslySetInnerHTML={{ __html: paintPet(pet, false) }} />)}
     </> : <>
       <ellipse cx="248" cy="233" rx="64" ry="49" fill={`url(#${id}-lamp)`} className="focus-lamp-light" />
-      <path d="M116 241L131 235 151 234 164 228 178 231 167 250 148 254 128 253Z" fill="#634637" />
-      <path d="M118 239Q132 234 150 237L144 250Q128 246 113 249ZM150 237Q166 225 176 231L165 247Q153 245 144 250Z" fill="#d9b788" stroke="#91684d" strokeWidth=".7" />
-      <path d="M122 240Q133 237 144 240M120 243Q132 240 141 243M151 240Q162 233 171 233M150 243Q160 237 168 236" fill="none" stroke="#997550" strokeWidth=".65" />
-      <path className="focus-book-page" d="M147 248L151 237Q166 225 176 231L166 245Q158 245 147 248Z" fill="#f3d9ac" stroke="#ac805a" strokeWidth=".65" />
-      <g transform="translate(69 194) scale(1.45)"><Traveller save={save} seated /></g>
-      <path d="M66 239Q78 235 96 242L100 281 126 272 127 280 118 283 116 311H111L112 286 89 292 86 320 79 319 82 287 72 278Z" fill="#593e3c" stroke="#392c36" strokeWidth="1" />
-      <path d="M68 240Q80 238 92 243L95 281 83 283 74 275Z" fill="#76534a" /><path d="M96 283L122 276 120 281 96 289Z" fill="#99715b" />
-      {pet && <g transform="translate(119 306) scale(1.4)" dangerouslySetInnerHTML={{ __html: paintPet(pet, true) }} />}
+      <ellipse cx="100" cy="325" rx="39" ry="5" fill="#302435" opacity=".27" />
+      <path d="M92 271L123 264 119 309 114 310 116 283 91 291Z" fill="#4a343a" />
+      <path d="M69 273L95 279 119 269 122 276 94 288 72 283Z" fill="#765048" />
+      <g transform="translate(120 231)">
+        <path d="M2 5Q17 0 29 5Q42-2 57 0L52 17Q39 17 27 21Q14 17 0 19Z" fill="#5b4141" />
+        <path d="M3 4Q17 0 29 5Q42-2 56 0L51 15Q39 15 27 19Q13 15 1 17Z" fill="#b89570" />
+        <path d="M4 3Q17-1 29 4L27 17Q14 13 3 15ZM29 4Q42-3 54-1L50 13Q39 13 27 17Z" fill="#e1c49b" />
+        <path d="M29 4L27 17M8 6Q16 4 25 7M7 10Q15 8 24 11M33 6Q41 2 49 2M33 9Q41 5 47 5" fill="none" stroke="#a2856b" strokeWidth=".65" strokeLinecap="round" />
+        <path className="focus-book-page" d="M29 4Q42-3 54-1L50 13Q39 13 27 17Z" fill="#e8cda4" stroke="#b89976" strokeWidth=".65" />
+      </g>
+      <g transform="translate(62 183) scale(1.82)"><Traveller save={save} seated /></g>
+      <path d="M62 237L72 234 95 240 99 274 117 267 122 270 121 277 95 287 89 323 83 325 80 322 83 287 69 279Z" fill="#593e40" />
+      <path d="M62 237L70 235 77 275 89 282 83 322 80 322 83 287 69 279Z" fill="#453239" />
+      <path d="M67 239L73 237 91 242 95 273 88 278 73 270Z" fill="#805b50" />
+      <path d="M72 242L76 240 88 244 91 266 84 273 77 267Z" fill="#886356" />
+      <path d="M90 280L117 269 120 271 119 275 90 286Z" fill="#9b6e55" />
+      <path d="M89 288L95 287 89 323 83 325Z" fill="#6d4b44" />
+      {pet && <g transform="translate(126 319) scale(1.45)" dangerouslySetInnerHTML={{ __html: paintPet(pet, true) }} />}
     </>}
   </svg>;
 });
