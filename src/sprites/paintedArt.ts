@@ -307,12 +307,12 @@ export function paintHero(opts: HeroRenderOptions, merlin = false) {
   ];
   const eye = shapes[eyeStyle] ?? shapes[0];
   const lidLine = eye.lid.split(/Q|Z/).slice(0, eyeStyle === 1 ? 1 : 2).join('Q');
-  const eyeArt = facet(eye.brow, shadeHex(hair, .88)) +
-    facet(eye.lid, eye.radius ? '#ecd6bc' : shadeHex(hair, .85)) +
-    (eye.radius ? `<circle cx="3.85" cy="${eye.irisY}" r="${eye.radius}" fill="${iris}"/>` +
-      `<path d="${lidLine}" fill="none" stroke="${shadeHex(hair, .85)}" stroke-width=".34" stroke-linecap="round"/>` : '');
-  const eyes = `<g data-avatar-eye="left" transform="translate(24) scale(-1 1)">${eyeArt}</g>` +
-    `<g data-avatar-eye="right" transform="translate(24)">${eyeArt}</g>`;
+  const eyeArt = facet(eye.brow, mixHex(hair, skin, .19)) +
+    facet(eye.lid, eye.radius ? mixHex(skin, '#f4e3d3', .63) : shadeHex(hair, .85)) +
+    (eye.radius ? `<circle cx="3.85" cy="${eye.irisY}" r="${eye.radius * .92}" fill="${iris}"/>` +
+      `<path d="${lidLine}" fill="none" stroke="${shadeHex(hair, .85)}" stroke-width=".26" stroke-linecap="round"/>` : '');
+  const eyes = `<g data-avatar-eye="left" transform="translate(24 7.56) scale(-.84 .65)">${eyeArt}</g>` +
+    `<g data-avatar-eye="right" transform="translate(24 7.56) scale(.84 .65)">${eyeArt}</g>`;
 
   const pants = mixHex(PALETTES.pants[avatar.pants] ?? PALETTES.pants[0], dark, .4);
   const tunic = avatar.top === 0 && opts.className === 'Mage' && opts.showClassPreview ? '#3e363d' :

@@ -3007,6 +3007,18 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   aspect-ratio: 2 / 3;
 }
 .character-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .character-idle-sway {
+    transform-box: view-box;
+    transform-origin: 50% 62.5px;
+    animation: character-weight-shift 5.2s ease-in-out infinite;
+  }
+}
+@keyframes character-weight-shift {
+  0%, 100% { transform: skewX(-.72deg) scaleY(.997); }
+  46% { transform: skewX(.93deg) scaleY(1.007); }
+  68% { transform: skewX(.63deg) scaleY(1.004); }
+}
 .character-identity {
   position: absolute;
   z-index: 1;
