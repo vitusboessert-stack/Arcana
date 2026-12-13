@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { Backpack, BookOpen, ChevronLeft, ChevronRight, Menu, Sparkles, UserRound } from 'lucide-react';
+import { Backpack, ChevronLeft, ChevronRight, Menu, Sparkles, UserRound } from 'lucide-react';
 import { getActiveClassSpec } from '../engine/game';
 import { ITEMS, type ClassName, type EquipSlot, type HeroSave, type RealmSection } from '../types/arcana';
 import { GearIcon } from './PixelSprite';
@@ -31,7 +31,6 @@ export function CharacterView({ save, onBack, onOpen, onEdit, onSwitch }: {
   });
   const character = de ? 'Charakter' : 'Character';
   const inventory = de ? 'Inventar' : 'Inventory';
-  const journal = de ? 'Reisetagebuch' : 'Journal';
   const loadout = de ? 'Aktuelle Ausrüstung' : 'Current Loadout';
 
   return (
@@ -44,7 +43,6 @@ export function CharacterView({ save, onBack, onOpen, onEdit, onSwitch }: {
           </button>
           <h1>{character}</h1>
           <button type="button" className="character-control" onClick={() => onOpen('Equipment')} aria-label={inventory}><Backpack size={19} /></button>
-          <button type="button" className="character-control" onClick={() => onOpen('Travel Album')} aria-label={journal}><BookOpen size={19} /></button>
           <button type="button" className="character-control" onClick={onEdit} aria-label={de ? 'Avatar anpassen' : 'Customize character'}><Menu size={21} /></button>
         </div>
       </header>
@@ -86,7 +84,6 @@ export function CharacterView({ save, onBack, onOpen, onEdit, onSwitch }: {
           <span aria-current="page"><UserRound size={20} />{character}</span>
           <button type="button" onClick={() => onOpen('Equipment')}><Backpack size={20} />{inventory}</button>
           <button type="button" onClick={() => onOpen('Skills')}><Sparkles size={20} />{de ? 'Magie' : 'Magic'}</button>
-          <button type="button" onClick={() => onOpen('Travel Album')}><BookOpen size={20} />{journal}</button>
         </nav>
       </footer>
     </article>

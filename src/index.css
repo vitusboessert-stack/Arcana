@@ -903,7 +903,6 @@ body:has(.welcome-scene) {
 }
 @media (max-width: 1023px) {
   .camp-view-fit {
-    margin-top: calc(-1 * (max(1.25rem, env(safe-area-inset-top)) + 44px + var(--ui-section-gap)));
     height: calc(var(--iphone-app-height, 100svh) - 4.5rem - env(safe-area-inset-bottom));
     min-height: 500px;
   }
@@ -3080,7 +3079,7 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   color: #9c909d;
 }
 .character-loadout-arrow, .character-accent-icon { flex: none; }
-.character-dock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: .2rem .25rem; }
+.character-dock { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: .2rem .25rem; }
 .character-dock > * {
   position: relative;
   display: grid;
@@ -3166,3 +3165,28 @@ button.gear-slot-row:hover { background: #31293d; border-color: #ba9ad74d; }
 .gear-picker { display: grid; gap: .48rem; }
 .avatar-edit-preview { width: min(45vw, 10rem); aspect-ratio: 3 / 4; }
 .avatar-option-art { aspect-ratio: 5 / 4; }
+
+@media (max-width: 1023px) {
+  .arcana-ui.camp-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 0;
+  }
+  .camp-workspace > .camp-overlay-header,
+  .camp-workspace > main {
+    grid-area: 1 / 1;
+    margin-block: 0;
+  }
+  .camp-workspace > .camp-overlay-header {
+    align-self: start;
+    --top-bar-surface: linear-gradient(180deg, #17142138, #17142117 75%, transparent);
+  }
+  .camp-workspace > .camp-overlay-header::before {
+    inset-block: calc(-1 * var(--top-bar-offset)) -.6rem;
+  }
+  .camp-workspace .camp-scene-frame.painted-camp-frame { width: 100%; }
+  .camp-workspace .camp-view-fit .camp-scene-frame.painted-camp-frame {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+}

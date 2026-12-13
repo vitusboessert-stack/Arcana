@@ -658,7 +658,7 @@ export default function App() {
 
       <div className="game-scroll" ref={gameScrollRef}>
       <div
-        className={`arcana-ui mx-auto max-w-4xl space-y-[var(--ui-section-gap)] px-4 sm:px-6 lg:pt-8 ${
+        className={`arcana-ui ${tab === 'camp' ? 'camp-workspace' : ''} mx-auto max-w-4xl space-y-[var(--ui-section-gap)] px-4 sm:px-6 lg:pt-8 ${
           tab === 'realm' && realmSection
             ? 'pt-[calc(env(safe-area-inset-top)+1.25rem)]'
             : 'pt-[max(1.25rem,env(safe-area-inset-top))]'

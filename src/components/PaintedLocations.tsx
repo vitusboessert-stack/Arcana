@@ -14,7 +14,7 @@ export function PaintedCamp({ phase, weather }: { phase: TimePhase; weather: Wea
   const storm = weather === 'storm';
   const snow = weather === 'snow';
   return (
-    <svg viewBox="0 0 360 420" className="painted-camp-art" aria-hidden="true">
+    <svg viewBox="0 0 360 420" preserveAspectRatio="none" className="painted-camp-art" aria-hidden="true">
       <defs>
         <linearGradient id={id + 'sky'} x2="0" y2="1">
           <stop stopColor={storm ? '#484757' : upper} />
