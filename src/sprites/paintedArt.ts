@@ -178,6 +178,15 @@ export function paintHero(opts: HeroRenderOptions) {
     'M24.6 21.7Q26.8 19.9 29.6 21.3Q28.6 23.2 25.8 23Z',
   ][eyeStyle] ?? 'M24.6 21.6Q27 20.4 29.6 21.6Q28.1 23.4 25.4 22.7Z';
   const openEyes = eyeStyle !== 4 && eyeStyle !== 5;
+  const drawEye = (side: 'near' | 'far') => {
+    const transform = side === 'far' ? 'translate(3.35 4.65) scale(.71 .78)' : '';
+    return `<g data-avatar-eye="${side}" transform="${transform}">` +
+      facet('M24.6 20.1Q27 19 29.8 20.45L29.5 20.9Q27 19.95 24.5 20.55Z', shadeHex(hair, .88)) +
+      facet(eye, openEyes ? '#f0d7bc' : shadeHex(hair, .85)) +
+      (openEyes ? `<circle cx="27.9" cy="21.65" r=".72" fill="${iris}"/>` +
+        facet('M24.6 21.6Q27.1 20.5 29.6 21.55L29.4 21.99Q27.2 21.13 24.8 21.97Z', shadeHex(hair, .85)) : '') +
+      '</g>';
+  };
 
   const pants = mixHex(PALETTES.pants[avatar.pants] ?? PALETTES.pants[0], dark, .4);
   const tunic = avatar.top === 0 && opts.className === 'Mage' && opts.showClassPreview ? '#3e363d' :
@@ -231,10 +240,8 @@ export function paintHero(opts: HeroRenderOptions) {
     facet('M27 18 30 19 32 23 30 24Z', mixHex(skin, '#ffe4ba', .23)) +
     facet(hairEdges[hairStyle[avatar.hair] ?? 2], hair) +
     facet('M16.8 18.8Q18.7 16.7 20.2 14.7Q21.9 13.4 24.1 13.5Q21.4 15.3 20.9 16.9Q19.3 17.7 16.8 18.8ZM23.9 16.7Q25.4 14.1 29.7 14.1Q27.3 14.9 26.4 16.1Z', mixHex(hair, '#ad8e80', .22)) +
-    facet('M24.6 20.1Q27 19 29.8 20.45L29.5 20.9Q27 19.95 24.5 20.55Z', shadeHex(hair, .88)) +
-    facet(eye, openEyes ? '#f0d7bc' : shadeHex(hair, .85)) +
-    (openEyes ? `<circle cx="27.9" cy="21.65" r=".72" fill="${iris}"/>` +
-      facet('M24.6 21.6Q27.1 20.5 29.6 21.55L29.4 21.99Q27.2 21.13 24.8 21.97Z', shadeHex(hair, .85)) : '') +
+    drawEye('far') + drawEye('near') +
+    facet('M24.8 22.25 24.2 24.25 25.55 24.65 26.4 24.13 25.28 24.15Z', shadeHex(skin, .82)) +
     facet(beardEdges[avatar.beard] ?? '', avatar.beard === 1 ? mixHex(skin, hair, .47) : hair) +
     (avatar.glasses ? `<g transform="translate(20 16) scale(.43)">${paintGear('glasses')}</g>` : '') +
     wearable('Eyewear', 'translate(20 16) scale(.43)') +

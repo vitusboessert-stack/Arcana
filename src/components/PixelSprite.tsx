@@ -242,9 +242,8 @@ export function PetSprite({
 
   return (
     <svg
-      className={`pixel-svg ${className}`}
+      className={className}
       viewBox={sleeping ? '-1 -9 30 33' : `0 0 ${sprite.width} ${sprite.height}`}
-      shapeRendering="crispEdges"
       aria-hidden="true"
     >
       <g
@@ -260,14 +259,12 @@ export function PetSprite({
         }
       >
         <g dangerouslySetInnerHTML={{ __html: sprite.rects }} />
-        {sleeping && sprite.blinkRects && <g dangerouslySetInnerHTML={{ __html: sprite.blinkRects }} />}
       </g>
       {sleeping && (
-        <g shapeRendering="crispEdges" transform="translate(0 5)">
-          {/* Three animated floating pixel Zs above sleeping pet */}
-          <path d="M13 -2h3v1h-1v1h-1v1h2v1h-3v-1h1v-1h1v-1h-2z" fill="#f3ecff" className="camp-zzz-1" />
-          <path d="M17 -7h4v1h-1v1h-1v1h2v1h-4v-1h1v-1h1v-1h-2z" fill="#e2d4fa" className="camp-zzz-2" />
-          <path d="M20 -12h4v1h-1v1h-1v1h2v1h-4v-1h1v-1h1v-1h-2z" fill="#c7b5ed" className="camp-zzz-3" />
+        <g fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth=".8">
+          <path d="M13 5h3l-3 3h3" stroke="#f3ecff" className="camp-zzz-1" />
+          <path d="M17 0h3.5L17 3.5h3.5" stroke="#e2d4fa" className="camp-zzz-2" />
+          <path d="M21-5h4l-4 4h4" stroke="#c7b5ed" className="camp-zzz-3" />
         </g>
       )}
     </svg>
