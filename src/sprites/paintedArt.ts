@@ -313,12 +313,12 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
   const cut = hairCuts[normalizeAvatarHair(avatar.hair)] ?? hairCuts[0];
   const iris = PALETTES.eye[avatar.eyeColor] ?? PALETTES.eye[0];
   const face = faceStyles[opts.eyesClosed ? 5 : avatar.eyes] ?? faceStyles[0];
-  const lid = `M0 .18Q.57 ${face.arch} 1.25 ${face.corner}`;
+  const lid = `M0 .16Q.53 ${face.arch * .6} 1.28 ${face.corner + .065}`;
   const eye = (face.depth ?
-    facet(`${lid}Q.68 ${.36 + face.depth} 0 .18Z`, mixHex(skin, '#e9ded1', .52)) +
-    `<ellipse cx=".81" cy="${(face.corner + .23) / 2}" rx=".18" ry="${face.depth + .075}" fill="${iris}"/>` : '') +
-    `<path d="${lid}" fill="none" stroke="#413238" stroke-width=".11" stroke-linecap="round"/>` +
-    facet(`M.04 -.15Q.55 ${face.brow - .14} 1.21 ${face.brow}L1.23 ${face.brow + .11}Q.61 ${face.brow + .045} .04 -.065Z`, mixHex(hair, skin, .46));
+    facet(`${lid}Q.65 ${.24 + face.depth * .65} 0 .16Z`, mixHex(skin, '#eee1cd', .57)) +
+    `<ellipse cx=".79" cy="${(face.corner + .23) / 2}" rx=".165" ry="${face.depth * .49 + .045}" fill="${iris}"/>` : '') +
+    `<path d="${lid}" fill="none" stroke="#413238" stroke-width=".13" stroke-linecap="round"/>` +
+    facet(`M.04 -.155Q.52 ${face.brow - .115} 1.2 ${face.brow}L1.23 ${face.brow + .105}Q.58 ${face.brow + .035} .04 -.065Z`, mixHex(hair, skin, .39));
   const armor = item('Armor');
   const top = PALETTES.top[avatar.top] ?? PALETTES.top[0];
   const coat = mixHex(opts.outfit?.cloth ?? (armor ? gearColors[armor] ?? top : top), '#272834', merlin ? .46 : .34);
@@ -372,10 +372,10 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
     facet('M14.4 52.15 17.9 53.1 17.1 57.76Q16.86 58.55 15.02 58.75L10.9 58.48Q10.6 57.56 12.05 56.9L13.55 55.95ZM25.85 52.3 29.9 53.45 29.27 56.31 31.56 57.67Q32.33 58.76 31.25 59.13L24.86 58.7Q24.17 58.18 24.67 56.43Z', '#3b302f')
     : facet('M23.35 35.22Q27.75 33.87 29.63 38.2Q29.12 43.14 29.62 48.53Q29.42 50.61 28.36 52L24.78 51.85Q23.03 49.37 23.18 45.58L21.77 39.8Z', shadeHex(trousers, .76)) +
     facet('M26.7 37.46Q26.95 43.05 28.2 48.74L27.46 50.8 25.5 50.44Q24.3 48.96 24.2 46.31L23.15 41.3Z', trousers) +
-    facet('M16.52 35.8Q20.45 34.28 24.19 36.35Q23.45 41.2 21.77 45.72L20.21 51.13Q19.21 53.01 16.95 52.97Q14.61 52.76 14.61 50.64L15.34 44.63Q14.95 39.29 16.52 35.8Z', trousers) +
-    facet('M17.47 37.91 21.46 37.32Q19.15 42.07 18.57 45.5L17.23 49.95 15.47 50.54 16.04 45.25Z', mixHex(trousers, '#92827f', .23)) +
-    facet('M16.08 50.7Q17.6 51.65 20.21 50.15L19.32 53.85 18.18 58.4Q18.46 59.82 17.48 60.91Q14.4 61.57 12.58 60.88Q12.06 60.5 12.86 59.37L14.88 57.75ZM24.87 50.66Q26.56 51.78 28.62 50.75L28.25 56.92 30.35 58.21Q31.42 59.04 30.87 59.87Q28.08 60.26 25.21 59.72Q24.57 59.18 25.07 57.72Z', '#3b302f') +
-    facet('M16.06 52.81 18.87 52.62 18.08 55.16 15.51 56.66ZM25.37 52.48 27.97 52.32 27.55 55.67 25.63 55.01ZM14.84 58.67Q16.56 58.34 17.45 59.55Q16.35 60.38 13.29 60.13ZM27.6 57.66 29.53 58.52 30.31 59.45 26.98 58.95Z', '#584741');
+    facet('M16.52 35.8Q20.45 34.28 24.19 36.35Q23.37 41.22 22.1 45.72L20.45 51.11Q19.42 52.98 17.28 52.9Q15.19 52.73 15.1 50.65L15.61 44.63Q15.1 39.29 16.52 35.8Z', trousers) +
+    facet('M17.47 37.91 21.46 37.32Q19.38 42.07 18.87 45.51L17.76 50 15.94 50.54 16.35 45.25Z', mixHex(trousers, '#92827f', .23)) +
+    facet('M16.08 50.7Q17.6 51.65 20.21 50.15L19.47 54.16 18.91 58.43Q19.21 59.94 18.34 60.83Q15.89 61.32 14.36 60.88Q13.63 60.4 14.26 59.27L15.6 57.68ZM24.87 50.66Q26.56 51.78 28.62 50.75L28.25 56.92 30.35 58.21Q31.42 59.04 30.87 59.87Q28.08 60.26 25.21 59.72Q24.57 59.18 25.07 57.72Z', '#3b302f') +
+    facet('M16.06 52.81 18.87 52.62 18.08 55.16 15.51 56.66ZM25.37 52.48 27.97 52.32 27.55 55.67 25.63 55.01ZM15.49 58.69Q16.97 58.43 18.18 59.49Q17.43 60.18 14.64 60.07ZM27.6 57.66 29.53 58.52 30.31 59.45 26.98 58.95Z', '#584741');
 
   const torso = facet('M19.31 16.85Q23.45 15.12 26.98 17.18Q30.22 18.65 30.37 22.4L27.62 28.04 27.52 33.62Q29.73 36.34 29.71 39.84Q27.1 41.3 25.21 39.84L22.82 36.3 20.48 40.68Q16.17 41.34 14.51 39.1L16.36 33.26 16.59 28 14.27 24.76Q14.11 20.93 16.4 18.86Z', coat) +
     facet('M16.4 18.86 19.34 17.92Q17.4 22.52 18.47 26.4L17.59 31.45 18.9 34.95 17.64 39.45 14.51 39.1 16.36 33.26 16.59 28 14.27 24.76Q14.11 20.93 16.4 18.86Z', coatShade) +
@@ -395,10 +395,10 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
   const organicHair = hairStyle === 1 || hairStyle === 2 || hairStyle === 4;
   const faceAndHair = '<g class="rpg-head">' +
     facet('M21.5 13.69Q23.26 14.32 25.39 14.78Q24.77 16.02 25.56 16.9Q23.33 17.68 20.86 16.7Q21.7 15.58 21.5 13.69Z', mixHex(skin, '#735551', .2)) +
-    facet('M20.87 10.1Q21.94 8.86 24.44 9.02Q26.15 9.17 26.84 10.39Q27.49 11.46 27.3 13.42Q27.17 14.88 26.48 15.73Q25.89 16.35 25.04 16.33Q23.63 16.24 22.65 15.34Q21.71 14.57 21.44 13.66Q20.75 13.85 20.35 13.32Q19.83 12.63 20.23 12.14Q20.49 11.86 20.94 12.1Z', skin) +
+    facet('M20.86 10.09Q22.14 8.84 24.53 9.02Q26.23 9.1 26.92 10.36Q27.39 11.26 27.34 12.46L27.52 13.02Q27.61 13.31 27.29 13.44Q27.17 14.67 26.49 15.58Q25.88 16.24 24.87 16.16Q23.34 16.08 22.44 15.16Q21.65 14.43 21.44 13.62Q20.72 13.83 20.32 13.26Q19.87 12.63 20.23 12.14Q20.49 11.86 20.94 12.1Z', skin) +
     `<path d="M20.54 12.49Q20.95 12.31 21.17 12.87" fill="none" stroke="${mixHex(skin, '#73514a', .32)}" stroke-linecap="round" stroke-width=".13"/>` +
-    `<g data-avatar-eye="near" transform="translate(22.39 11.94) scale(1.38 1.26)">${eye}</g><g data-avatar-eye="far" transform="translate(25.83 11.88) scale(.96 1.03)">${eye}</g>` +
-    facet('M25.12 12.28Q25.26 12.77 25.7 13.24Q25.93 13.55 25.55 13.72Q25.12 13.92 24.72 13.65Q25.07 13.64 25.21 13.44Q25.03 12.96 25.12 12.28Z', mixHex(skin, '#73514a', .38)) +
+    `<g data-avatar-eye="near" transform="translate(22.58 11.92) scale(1.26 1.07)">${eye}</g><g data-avatar-eye="far" transform="translate(25.67 11.91) scale(1.06 .98)">${eye}</g>` +
+    facet('M25.11 12.24Q25.26 12.78 25.71 13.25Q25.86 13.47 25.54 13.62Q25.18 13.74 24.89 13.59Q25.27 13.5 25.27 13.36Z', mixHex(skin, '#73514a', .38)) +
     (speaking && !opts.eyesClosed ? facet('M24.46 14.72Q25.11 14.43 25.94 14.58Q25.57 15.03 24.99 15.02Z', '#66474b') :
       `<path d="M24.37 14.67Q24.74 14.7 25.13 14.56Q25.34 14.51 25.56 14.55L26.05 14.47" fill="none" stroke="${mixHex(skin, '#59434a', .54)}" stroke-width=".14" stroke-linecap="round"/>`) +
     (hood || !cut.edge ? '' : '<g class="rpg-hair">' +
