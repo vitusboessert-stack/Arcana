@@ -32,22 +32,26 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
   const longHair = [5, 7, 16, 17, 18].includes(style);
   return <g className="focus-traveller">
     {!seated && <ellipse cx="16" cy="61" rx="14" ry="3" fill="#251a28" opacity=".4" />}
-    <path d={seated ? 'M9 34L22 35 34 44 31 61 34 67 29 69 25 66 25 55 27 47 16 47 8 42Z' : 'M11 34L23 36 23 49 24 58 27 60 21 62 17 58 16 46 14 54 13 61 8 61 9 55Z'} fill="#353039" />
-    <path d={seated ? 'M15 42L24 44 28 49 24 61 24 68 29 71 28 74 20 74 17 71 18 61 20 51 12 48Z' : 'M17 53L22 53 24 58 27 60 22 62 18 59ZM8 54L14 54 13 61 8 61 7 59Z'} fill="#4a3935" />
+    <path d={seated ? 'M9 34L22 35 34 44 31 73 34 79 29 81 25 78 25 60 27 47 16 47 8 42Z' : 'M11 34L23 36 23 49 24 58 27 60 21 62 17 58 16 46 14 54 13 61 8 61 9 55Z'} fill="#353039" />
+    <path d={seated ? 'M15 42L24 44 28 49 24 70 24 79 29 82 28 85 20 85 17 82 18 70 20 51 12 48Z' : 'M17 53L22 53 24 58 27 60 22 62 18 59ZM8 54L14 54 13 61 8 61 7 59Z'} fill="#4a3935" />
     <path d={seated ? 'M12 14L21 14 26 18 27 25 23 35 24 40 16 45 4 42 2 37 5 26 8 19Z' : 'M11 15L22 14 24 20 25 30 23 37 25 47 17 52 6 54-3 49 3 35 7 23Z'} fill={cloak} />
     <path d={seated ? 'M22 18L25 22 22 34 23 39 15 44 8 42 15 35 18 27Z' : 'M14 22L17 31 13 46 6 53-3 49 4 42Z'} fill={shade} />
     <path d={seated ? 'M9 21L16 23 14 32 8 39 4 38 6 29Z' : 'M19 25L22 34 19 43 23 47 17 51 15 43Z'} fill={light} />
     <path d="M16 28L17 32 21 33 17 34 16 38 15 34 11 33 15 32Z" fill="#b68e64" opacity=".7" />
-    <path d={seated ? "M15 9L24 9 24 15 20 18 13 15Z" : "M15 10L22 9 22 16 18 19 13 16Z"} fill={shadeHex(skin, .82)} />
-    <path d={seated ? "M14 4L21 2 25 6 25 10 26 12 24 13 23 15 20 16 15 13 12 10Z" : "M13 4L20 2 25 6 25 9 27 11 24 12 23 15 19 16 15 13 12 10Z"} fill={skin} />
-    {style !== 14 && <path d={seated ? (longHair
-      ? 'M10 9L11 5 15 1 21 0 25 3 26 7 24 10 21 11 21 16 17 20 11 18 9 15Z'
-      : 'M10 9L11 5 15 1 21 0 25 3 26 7 24 10 22 10 21 13 18 15 13 14 10 12Z')
-      : longHair ? 'M10 9L11 4 15 1 21 0 25 4 26 7 21 6 21 10 18 13 18 17 13 19 10 16Z' : 'M10 9L11 4 14 2 16 0 22 1 25 4 26 7 22 6 21 10 18 11 18 14 14 14 12 11Z'} fill={hair} />}
-    {style !== 14 && <path d="M11 8L13 4 17 2 22 2 18 4 15 6Z" fill={mixHex(hair, '#a08a7f', .24)} />}
+    <path d="M13 11L23 10 23 15 20 18 14 16Z" fill={shadeHex(skin, .82)} />
+    <g transform={seated ? 'rotate(11 18 14)' : undefined}>
+      <path d="M11 7Q11 2 17 1Q23 0 25 6L25 11 22 15 16 15 12 12Z" fill={skin} />
+      {style !== 14 && <>
+        <path d={longHair
+          ? 'M10 8L11 4 15 1 21 0 25 3 26 7 24 11 22 13 22 18 17 21 11 18 9 14Z'
+          : 'M10 8L11 4 15 1 21 0 25 3 26 7 24 11 21 12 19 15 14 14 11 12Z'} fill={hair} />
+        <path d="M11 8L13 4 17 2 22 2 19 4 15 6Z" fill={mixHex(hair, '#a08a7f', .24)} />
+        <path d="M23 10Q25 9 24 12L22 13Z" fill={shadeHex(skin, .88)} />
+      </>}
+    </g>
     {head === 'halo' ? <ellipse cx="18" cy="-2" rx="8" ry="2.2" fill="none" stroke="#dac097" strokeWidth="1.1" /> :
       head && ['hood', 'helm', 'paladinhelm', 'witchhat', 'rangerhat'].includes(head) &&
-      <path d={head.endsWith('hat') ? 'M7 6L12 4 16-5 21-4 25 4 29 6 22 8 10 8Z' : 'M10 11L9 6 12 1 19-1 24 3 25 7 21 6 21 12 17 15Z'} fill={shade} />}
+      <path d={head.endsWith('hat') ? 'M7 6L12 4 16-5 21-4 25 4 29 6 22 8 10 8Z' : 'M10 11L9 6 12 1 19-1 24 3 26 7 24 12 19 15 13 14Z'} fill={shade} />}
     <path d="M8 16L13 13 18 16 23 14 25 18 22 23 16 24 9 21 5 20Z" fill={shade} />
     <path d="M8 16L13 14 19 17 24 15 23 19 17 21 10 19Z" fill={light} />
     {seated ? <g className="focus-writing-arm">
@@ -92,9 +96,10 @@ export const FocusScene = memo(function FocusScene({ active, studying, save, pet
         : <g transform="translate(115 290)" dangerouslySetInnerHTML={{ __html: paintPet(pet, false) }} />)}
     </> : <>
       <ellipse cx="248" cy="233" rx="64" ry="49" fill={`url(#${id}-lamp)`} className="focus-lamp-light" />
-      <ellipse cx="100" cy="325" rx="39" ry="5" fill="#302435" opacity=".27" />
-      <path d="M108 273L118 268 116 315 111 318 108 315 110 282 91 291 87 287Z" fill="#4a3439" />
-      <path d="M67 274L96 279 119 269 122 274 120 280 95 290 68 282Z" fill="#6e483d" />
+      <ellipse cx="94" cy="348" rx="36" ry="7" fill="#312331" opacity=".36" />
+      <path d="M78 279L84 278 82 329 77 332 74 330ZM116 279L122 277 119 329 115 333 111 331Z" fill="#503439" />
+      <path d="M70 291L91 276 120 277 123 287 105 301 73 301Z" fill="#774c43" />
+      <path d="M70 291L91 276 120 277 105 291Z" fill="#a16b52" />
       <g transform="translate(120 231)">
         <path d="M2 5Q17 0 29 5Q42-2 57 0L52 17Q39 17 27 21Q14 17 0 19Z" fill="#5b4141" />
         <path d="M3 4Q17 0 29 5Q42-2 56 0L51 15Q39 15 27 19Q13 15 1 17Z" fill="#b89570" />
@@ -103,15 +108,17 @@ export const FocusScene = memo(function FocusScene({ active, studying, save, pet
         <path className="focus-book-page" d="M29 4Q42-3 54-1L50 13Q39 13 27 17Z" fill="#e8cda4" stroke="#b89976" strokeWidth=".65" />
       </g>
       <g transform="translate(62 183) scale(1.82)"><Traveller save={save} seated /></g>
-      <path d="M65 241L69 239 77 277 73 314 68 317 65 314 70 280Z" fill="#523537" />
-      <path d="M68 242Q76 235 96 239L100 273 94 281 72 275Z" fill="#68443c" />
-      <path d="M68 242Q77 233 96 237L98 243Q82 240 71 247Z" fill="#a16b4e" />
-      <path d="M73 248Q83 243 93 245L96 270 91 275 77 270Z" fill="#85553f" />
-      <path d="M74 249L82 246 82 271 77 270ZM92 246L93 245 96 270 91 275Z" fill="#a36d50" opacity=".55" />
-      <path d="M92 239L96 237 101 274 96 286 91 324 85 327 82 324 88 284 96 274Z" fill="#6e473e" />
-      <path d="M85 324L91 287 96 285 91 324 85 327Z" fill="#925e47" />
-      <path d="M93 279L116 270 121 271 120 277 94 287 91 285Z" fill="#a57153" />
-      <path d="M94 284L120 275 120 278 94 289Z" fill="#754b3d" />
+      <path d="M67 255Q79 248 99 252L106 287 101 299 98 352 93 356 88 353 92 303 73 298 69 344 64 349 59 346 65 291Z" fill="#624039" />
+      <path d="M67 255Q79 248 99 252L100 258Q82 254 68 262Z" fill="#a67456" />
+      <path d="M72 264Q83 258 96 261L100 282 95 289 73 285Z" fill="#8d5b49" />
+      <path d="M72 264L77 262 78 281 95 289 73 285Z" fill="#71483f" />
+      <path d="M67 257L72 260 74 293 69 344 64 349 65 294Z" fill="#815644" />
+      <path d="M98 254L102 253 109 286 104 300 101 352 93 356 97 299 102 287Z" fill="#99654c" />
+      <path d="M72 289L99 293 96 303 72 298Z" fill="#765044" />
+      <path d="M71 289L99 292 98 295 71 293Z" fill="#a37055" />
+      <path d="M71 321L94 326 94 331 70 327Z" fill="#67443d" />
+      <ellipse cx="64" cy="348" rx="6" ry="1.7" fill="#302330" opacity=".55" />
+      <ellipse cx="95" cy="355" rx="7" ry="1.7" fill="#302330" opacity=".55" />
       {pet && <g transform="translate(126 319) scale(1.45)" dangerouslySetInnerHTML={{ __html: paintPet(pet, true) }} />}
     </>}
   </svg>;
