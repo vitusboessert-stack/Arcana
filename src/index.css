@@ -3192,6 +3192,14 @@ button.gear-slot-row:hover { background: #31293d; border-color: #ba9ad74d; }
 .gear-stats .gear-slot-row { justify-content: space-between; padding-inline: .75rem; font-size: .8rem; }
 .gear-stats dd { color: #d7bdeb; font-weight: 700; }
 .gear-picker { display: grid; gap: .48rem; }
+.avatar-edit-overlay {
+  place-items: start center;
+  grid-template-rows: minmax(0, 1fr);
+  padding: calc(env(safe-area-inset-top) + 1.25rem) 1rem calc(env(safe-area-inset-bottom) + 1rem);
+}
+
+.avatar-edit-overlay .avatar-edit-sheet { max-height: 100%; }
+
 .avatar-edit-preview { width: min(45vw, 10rem); aspect-ratio: 3 / 4; }
 .avatar-option-art { aspect-ratio: 5 / 4; }
 

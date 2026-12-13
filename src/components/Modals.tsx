@@ -142,6 +142,7 @@ function ModalContent(props: ModalsProps) {
   const lang = save.language || 'en';
   const t = getT(lang);
   const isTaskCreate = modal.type === 'habit-add' || modal.type === 'todo-add' || modal.type === 'habit-edit' || modal.type === 'todo-edit';
+  const isAvatarEdit = modal.type === 'avatar-edit';
   const isRankView = modal.type === 'rank-detail' || modal.type === 'rank-up' || modal.type === 'story-cutscene';
 
   return (
@@ -151,7 +152,7 @@ function ModalContent(props: ModalsProps) {
       animate={animateSheet ? { opacity: 1 } : undefined}
       exit={animateSheet ? { opacity: 0, transition: { duration: .19 } } : undefined}
       transition={animateSheet ? { duration: .24 } : undefined}
-      className={`fixed inset-0 z-50 grid bg-black/80 backdrop-blur-md ${isTaskCreate ? 'task-create-overlay' : 'place-items-center p-3 sm:p-4'}`}
+      className={`fixed inset-0 z-50 grid bg-black/80 backdrop-blur-md ${isTaskCreate ? 'task-create-overlay' : isAvatarEdit ? 'avatar-edit-overlay' : 'place-items-center p-3 sm:p-4'}`}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -163,7 +164,7 @@ function ModalContent(props: ModalsProps) {
         transition={animateSheet ? { duration: .3, ease: [.22, .82, .32, 1] } : undefined}
         role="dialog"
         aria-modal="true"
-        className={`arcana-modal arcana-scroll max-h-[92dvh] w-full overflow-y-auto ui-card-radius border shadow-2xl ${
+        className={`arcana-modal arcana-scroll ${isAvatarEdit ? 'avatar-edit-sheet' : 'max-h-[92dvh]'} w-full overflow-y-auto ui-card-radius border shadow-2xl ${
           isTaskCreate
             ? 'task-create-sheet'
             : isRankView
@@ -645,7 +646,7 @@ function AvatarEditModal({
   return (
     <div>
       {/* Top Bar: Back Button + Randomize */}
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-5 grid grid-cols-[auto_1fr_auto] items-center gap-3">
         <button
           type="button"
           onClick={() => {
@@ -653,12 +654,12 @@ function AvatarEditModal({
             else onClose();
           }}
           aria-label={selectedAttr ? 'Back to attribute grid' : 'Close'}
-          className="grid h-10 w-10 place-items-center rounded-full border border-white/[0.1] bg-[#222229] text-[#f5f5f7] transition-colors hover:bg-[#2c2b35]"
+          className="grid h-9 w-9 place-items-center rounded-xl bg-white/[0.05] text-[#f5f5f7] transition-colors hover:bg-white/[0.09]"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
 
-        <h2 className="text-sm font-semibold text-[#f5f5f7]">
+        <h2 className="min-w-0 text-lg leading-tight text-[#f5f5f7]">
           {activeAttrMeta ? activeAttrMeta.label : 'Avatar Customization'}
         </h2>
 
@@ -666,10 +667,9 @@ function AvatarEditModal({
           type="button"
           onClick={handleRandomize}
           aria-label="Randomize avatar"
-          className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/[0.1] bg-[#222229] px-3.5 text-xs font-semibold text-[#f5f5f7] transition-colors hover:bg-[#2c2b35]"
+          className="grid h-9 w-9 place-items-center rounded-xl bg-white/[0.05] transition-colors hover:bg-white/[0.09]"
         >
           <Dices className="h-4 w-4 text-[#9b7bf0]" />
-          <span className="hidden sm:inline">Random</span>
         </button>
       </div>
 
