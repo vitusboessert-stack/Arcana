@@ -349,7 +349,15 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
     (avatar.accessory === 1 ? facet('M17.9 23.8Q17.1 37.2 12.25 48.5L13.75 48.85Q18.4 38.05 19.3 25.9Z', mixHex(cloak, '#b29177', .39)) : '') +
     '</g>';
 
-  const legs = opts.seated ?
+  const legs = warmCamp ?
+    '<ellipse cx="28.4" cy="58.8" rx="6.8" ry="1.25" fill="#231c1f" opacity=".39"/>' +
+    facet('M20.4 38.6Q23.2 36.3 26.4 38.3L30.8 41.3Q32.5 42.6 32 44.8L30.7 53.9 27.1 53.7 27.4 45.7 23.8 44.6Z', trousersShade) +
+    facet('M18.5 38.3Q20.8 36.6 24.7 38.7L29.1 42.1Q30.15 43.4 29.55 45.2L28.05 54.5 24.25 54.2 24.4 45.95 20.25 44.7Q17.45 42.7 18.5 38.3Z', `url(#${gid}tr)`) +
+    facet('M18.95 39.05Q20.65 38 23.65 39.7L28.2 42.8 27.3 44.8 24.75 44.95 21.3 43.55Z', trousersLight) +
+    facet('M27.15 51.45 31.0 51.7 30.55 55.65 33.25 57.15Q34.25 57.95 33.4 58.55L27.0 58.35Q26.5 57.78 26.85 56.45Z', '#312729') +
+    facet('M24.1 51.95 28.5 52.3 27.95 56.25 30.4 57.82Q31.25 58.55 30.45 59.05L24.0 58.9Q23.55 58.4 23.85 56.92Z', `url(#${gid}bt)`) +
+    facet('M24.42 52.4 27.92 52.7 27.7 53.47 24.32 53.18ZM27.52 57.13 29.71 58.06 28.64 58.26 25.85 58.1Z', '#64493d') :
+    opts.seated ?
     // Relaxed cozy 3/4 campfire seated pose angled right: knees bent forward, boots grounded cleanly on lit grass
     '<ellipse cx="25.2" cy="59.0" rx="6.8" ry="1.35" fill="#231c1f" opacity=".46"/>' +
     facet('M18.0 37.6Q22.4 35.2 26.6 37.4L30.8 42.4Q31.5 44.1 30.3 46.3L28.9 54.6 25.4 54.3 26.4 45.6 23.6 45.0 23.8 54.1 20.2 54.4 19.5 45.8Q17.0 42.4 18.0 37.6Z', `url(#${gid}tr)`) +
@@ -462,7 +470,7 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
     ([2, 3, 4, 6, 7, 8].includes(avatar.accessory) ? gear(avatar.accessory === 6 ? 'halo' : avatar.accessory === 7 ? 'clover' : 'gem', 'translate(19.2 21) scale(.17)') : '') +
     (accessory ? gear(accessory, 'translate(22.7 30) scale(.23)') : '') +
     nearArm + (offhand ? gear(offhand, 'translate(5.2 29) scale(.52)') : '') +
-    armAndStaff + faceAndHair + mantle +
+    armAndStaff + (warmCamp ? `<g transform="translate(4.05 0) scale(.84 1)">${faceAndHair}</g>` : faceAndHair) + mantle +
     '</g></g></g>';
 }
 

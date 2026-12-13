@@ -180,6 +180,7 @@ function CampDay({
                 resting
                 plainPortrait
                 seated
+                fullBody
                 blink
                 campActivity="fire"
                 classNameWrapper="h-full w-full"
