@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import campPlaceholder from '../assets/images/camp-scene-placeholder.webp?inline';
 import campDuskBg from '../assets/images/arcana_camp_dusk_1797179056761.jpg';
 import type { TimePhase, WeatherKind } from '../engine/atmosphere';
 
@@ -21,12 +22,9 @@ export function PaintedCamp({ phase, weather }: { phase: TimePhase; weather: Wea
 
   return (
     <div className="painted-camp-art relative overflow-hidden bg-[#0d0d10]" aria-hidden="true">
-      <img
-        src={campDuskBg}
-        alt=""
-        referrerPolicy="no-referrer"
-        className="block h-full w-full object-cover object-center transition-[filter] duration-500"
-        style={{ filter }}
+      <div
+        className="absolute inset-0 bg-cover bg-center transition-[filter] duration-500"
+        style={{ filter, backgroundImage: `url("${campDuskBg}"), url("${campPlaceholder}")` }}
       />
       <svg viewBox="0 0 360 480" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">
         <defs>

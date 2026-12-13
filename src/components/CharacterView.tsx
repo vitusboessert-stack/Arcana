@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Backpack, ChevronLeft, ChevronRight, Menu, Sparkles, UserRound } from 'lucide-react';
+import meadowPlaceholder from '../assets/images/profile-scene-placeholder.webp?inline';
 import characterMeadowBg from '../assets/images/arcana_character_meadow_1797179056363.jpg';
 import { ITEMS, type ClassName, type EquipSlot, type HeroSave, type RealmSection } from '../types/arcana';
 import { GearIcon } from './PixelSprite';
@@ -32,13 +33,11 @@ export function CharacterView({ save, onBack, onOpen, onEdit }: {
   const useMeadowArt = !save.avatar.bg;
 
   return (
-    <article className="character-view section-enter" style={{ '--character-accent': classColors[save.className] } as CSSProperties}>
+    <article className="character-view" style={{ '--character-accent': classColors[save.className] } as CSSProperties}>
       {useMeadowArt ? (
-        <img
-          src={characterMeadowBg}
-          alt=""
-          referrerPolicy="no-referrer"
-          className="character-landscape object-cover object-bottom"
+        <div
+          className="character-landscape bg-cover bg-bottom"
+          style={{ backgroundImage: `url("${characterMeadowBg}"), url("${meadowPlaceholder}")` }}
           aria-hidden="true"
         />
       ) : (
