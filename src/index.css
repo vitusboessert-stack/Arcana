@@ -2982,17 +2982,9 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   background: linear-gradient(180deg, #17141e8a, #17141e26 18%, transparent 35%, transparent 76%, #17141e9c);
 }
 .character-header {
-  padding: .45rem .85rem .75rem;
+  padding: .45rem .85rem .42rem;
 }
-.character-brand {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .45rem;
-  margin-block-end: .65rem;
-  font: 700 1.35rem / 1.2 var(--font-display);
-}
-.character-brand svg, .character-accent-icon { color: var(--character-accent); }
+.character-accent-icon { color: var(--character-accent); }
 .character-toolbar { display: flex; align-items: center; gap: .55rem; }
 .character-toolbar h1 { flex: 1; font-size: clamp(1.35rem, 5.2vw, 2rem); }
 .character-control {
@@ -3026,16 +3018,17 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   display: grid;
   place-items: center;
   flex: none;
-  width: 2.6rem;
-  height: 4.1rem;
-  padding-bottom: .6rem;
-  color: #fbebff;
-  background: linear-gradient(180deg, #1d152c, var(--character-accent));
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+  width: 2.45rem;
+  height: 2.75rem;
+  border-radius: .7rem;
+  border: 1px solid color-mix(in srgb, var(--character-accent) 56%, transparent);
+  color: #f0dfef;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--character-accent) 52%, #20192d), #30263d);
+  box-shadow: inset 0 1px #ffffff20, 0 3px 8px #19142148;
 }
 .character-identity h2 {
-  margin-top: .55rem;
-  font-size: clamp(1.55rem, 6vw, 2.7rem);
+  margin-top: .13rem;
+  font-size: clamp(1.48rem, 5.7vw, 2.55rem);
   line-height: 1.04;
   overflow-wrap: anywhere;
   text-shadow: 0 2px 8px #170e1b;
