@@ -1533,11 +1533,13 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
 }
 .pixel-dock {
   background: var(--dock-surface);
-  padding-bottom: calc(.375rem + env(safe-area-inset-bottom));
+  padding-bottom: max(.375rem, env(safe-area-inset-bottom));
 }
 @media (max-width: 1023px) {
   .game-shell[data-iphone-standalone] .pixel-dock {
     padding-top: .25rem;
+    /* Keep the home indicator clear while bringing the controls down. */
+    padding-bottom: max(.375rem, calc(env(safe-area-inset-bottom) - 1.25rem));
   }
   .game-shell[data-iphone-standalone] .pixel-dock button {
     padding-top: .375rem;
