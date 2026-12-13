@@ -2067,7 +2067,7 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
 }
 
 :root { --arcana-lavender: #A58BC8; --arcana-lavender-surface: #2A2234; }
-.habit-workspace-header h1 { font-size: clamp(1.38rem, 6.35vw, 2.15rem); }
+.habit-workspace-header h1, .character-toolbar h1 { font-size: clamp(1.38rem, 6.35vw, 2.15rem); }
 .task-header-actions button { color: var(--arcana-lavender); }
 .task-header-actions button::before { border-color: transparent; background: var(--arcana-lavender-surface); }
 .task-header-actions button:is(:hover,:focus-visible)::before { background: #392e46; }
@@ -2985,21 +2985,16 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   padding: .45rem .85rem .42rem;
 }
 .character-accent-icon { color: var(--character-accent); }
-.character-toolbar { display: flex; align-items: center; gap: .55rem; }
-.character-toolbar h1 { flex: 1; font-size: clamp(1.35rem, 5.2vw, 2rem); }
-.character-control {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 1px solid #ffffff0a;
-  border-radius: .8rem;
+.character-toolbar h1 { flex: 1; }
+.character-back { margin-left: 0; }
+.character-control { color: #f0e5e9; }
+.character-control::before, .task-header-actions button.character-control::before {
+  border-color: #ffffff15;
   background: #292333bf;
-  color: #f0e5e9;
 }
 .character-control svg { width: var(--ui-icon); height: var(--ui-icon); }
-.character-control:hover, .character-dock button:hover { color: #fff; background: #ffffff18; }
+.character-control:hover::before { background: #40364bcc; }
+.character-dock button:hover { color: #fff; background: #ffffff18; }
 .character-stage {
   position: relative;
   flex: 1 1 auto;
@@ -3008,16 +3003,28 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
 }
 .character-art { position: absolute; inset: 0; width: 100%; height: 100%; }
 @media (prefers-reduced-motion: no-preference) {
-  .character-idle-sway {
+  .character-art .character-idle-head {
     transform-box: view-box;
-    transform-origin: 50% 62.5px;
-    animation: character-weight-shift 5.2s ease-in-out infinite;
+    transform-origin: 24px 28px;
+    animation: character-head-idle 7.2s ease-in-out infinite;
+  }
+  .character-art .character-idle-arm {
+    transform-box: view-box;
+    transform-origin: 32.1px 37.8px;
+    animation: character-arm-idle 7.2s ease-in-out infinite;
   }
 }
-@keyframes character-weight-shift {
-  0%, 100% { transform: skewX(-.72deg) scaleY(.997); }
-  46% { transform: skewX(.93deg) scaleY(1.007); }
-  68% { transform: skewX(.63deg) scaleY(1.004); }
+@keyframes character-head-idle {
+  0%, 12%, 100% { transform: rotate(0deg); }
+  32%, 53% { transform: rotate(-2.2deg); }
+  71% { transform: rotate(.95deg); }
+  86% { transform: rotate(0deg); }
+}
+@keyframes character-arm-idle {
+  0%, 18%, 100% { transform: rotate(0deg); }
+  43% { transform: rotate(3deg); }
+  61% { transform: rotate(1.65deg); }
+  79% { transform: rotate(-.7deg); }
 }
 .character-identity {
   position: absolute;
@@ -3097,18 +3104,16 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   color: #9c909d;
 }
 .character-loadout-arrow, .character-accent-icon { flex: none; }
-.character-dock { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: .2rem .25rem; }
+.character-dock { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-inline: .25rem; padding-top: .375rem; }
 .character-dock > * {
-  position: relative;
   display: grid;
   justify-items: center;
   align-content: center;
   gap: .25rem;
-  min-height: 3.25rem;
-  padding: .2rem .05rem;
+  min-height: var(--ui-touch);
+  padding: .25rem .05rem;
   border-radius: .65rem;
   color: #c1b6bb;
-  font: 700 clamp(.68rem, 3vw, .95rem) / 1.1 var(--font-display);
 }
 .character-dock [aria-current] { color: var(--character-accent); }
 
@@ -3122,7 +3127,9 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
   .character-view { min-height: var(--iphone-app-height, 100svh); }
   .character-header { padding-top: calc(env(safe-area-inset-top) + .45rem); }
   .character-stage { aspect-ratio: auto; }
-  .character-footer { padding-bottom: calc(.85rem + env(safe-area-inset-bottom)); }
+  .character-footer { margin-top: auto; padding-bottom: 0; gap: .48rem; }
+  .character-dock { margin-inline: -.8rem; border-radius: 0; border-inline: 0; border-bottom: 0; }
+  .game-shell[data-iphone-standalone] .character-dock > span { padding-top: .375rem; padding-bottom: .125rem; }
 }
 
 /* The interaction targets share the illustration's 360 × 420 coordinate space. */

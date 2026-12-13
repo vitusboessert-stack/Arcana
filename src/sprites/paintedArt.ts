@@ -386,14 +386,17 @@ export function paintHero(opts: HeroRenderOptions, merlin = false) {
     facet('M15 40 30 39 31 42 15 43Z', wood) + facet('M23 39 27 39 27 43 22 43Z', brass) +
     facet('M23 40 26 40 26 42 23 42Z', dark) +
     (relaxed ? restingHands : arm + (raisedArm ?
-      facet('M28.7 31.7Q31.3 32 32.9 34.3L33.6 36.2 35.1 35.7 35.9 38.1 32.4 40.1Q31 40.5 30.4 39.2L28.5 36.4Z', shadeHex(tunic,.74)) +
-    (weapon ? (bigStaff ? (portraitStance && !shortStaff ? `<g transform="translate(0 -.5) scale(1 1.066)">${heldStaff}</g>` : heldStaff) : `<g transform="translate(25 27) scale(.67)">${paintGear(weapon)}</g>`) : '') +
-    facet('M32.8 36.9 34.8 35.9 35.3 34.9Q36.1 34.4 36.9 35.1L38.2 35.8 37.9 37 37.4 38.6 36.3 39.6 34.7 39.4 33.1 40.3Z', skin) +
-    facet('M35 36.6 38 35.8 37.8 36.45 35.3 37.15ZM35.3 37.8 37.7 37 37.5 37.6 35.7 38.35Z', shadeHex(skin,.76)) :
+      facet('M28.7 31.7Q31.3 32 32.9 34.3L33.6 36.2 34.1 38.9 32.4 40.1Q31 40.5 30.4 39.2L28.5 36.4Z', shadeHex(tunic,.74)) +
+      (portraitStance ? '<g class="character-idle-arm">' : '') +
+      facet('M31.75 36.35Q33.7 36.3 35.1 35.7L35.9 38.1 33.25 39.75Q31.55 40.2 31.3 38.65Z', shadeHex(tunic,.74)) +
+      (weapon ? (bigStaff ? (portraitStance && !shortStaff ? `<g transform="translate(0 -.5) scale(1 1.066)">${heldStaff}</g>` : heldStaff) : `<g transform="translate(25 27) scale(.67)">${paintGear(weapon)}</g>`) : '') +
+      facet('M32.8 36.9 34.8 35.9 35.3 34.9Q36.1 34.4 36.9 35.1L38.2 35.8 37.9 37 37.4 38.6 36.3 39.6 34.7 39.4 33.1 40.3Z', skin) +
+      facet('M35 36.6 38 35.8 37.8 36.45 35.3 37.15ZM35.3 37.8 37.7 37 37.5 37.6 35.7 38.35Z', shadeHex(skin,.76)) +
+      (portraitStance ? '</g>' : '') :
       `<g transform="translate(48) scale(-1 1)">${arm}</g>`)) +
     (offhand ? `<g transform="translate(4 33) scale(.52)">${paintGear(offhand)}</g>` : '') +
     facet('M21 22 28 23 28 29 25 31 20 28Z', shadeHex(skin,.79)) +
-    (portraitStance ? '<g transform="translate(5.52 5.85) scale(.77 .79)">' :
+    (portraitStance ? '<g transform="translate(5.52 5.85) scale(.77 .79)"><g class="character-idle-head">' :
       relaxed ? '<g transform="rotate(4 24 27)">' : '') +
     facet('M18 15.7Q24 11.4 30 15.7L30.9 19.9Q32.5 19.7 31.9 22.2L30.9 23Q30.05 26.95 26 29L24 29.4 22 29 19.1 26.4 17.1 23Q15.6 22.3 16.1 20.7Q16.4 19.9 17.35 20.05Z', skin) +
     facet('M17.4 18.6 19.5 17 19.65 22.45 21.35 25.6 24 29.4 22 29 19.1 26.4 17.1 23Z', shadeHex(skin,.8)) +
@@ -406,7 +409,7 @@ export function paintHero(opts: HeroRenderOptions, merlin = false) {
     (!item('Eyewear') && avatar.glasses ? `<g transform="translate(17.12 14.45) scale(.43)">${paintAppearanceEyewear(avatar.glasses)}</g>` : '') +
     wearable('Eyewear', 'translate(17.12 14.45) scale(.43)') +
     (head ? paintWornHead(head) : '') +
-    (portraitStance || relaxed ? '</g>' : '') +
+    (portraitStance ? '</g></g>' : relaxed ? '</g>' : '') +
     facet('M14 32 20 27 24 29.9 28 27 34 32 31 34 24 32.3 17 34Z', mantle) +
     facet('M16 29 23 32 29 33 27 35 21 34 14 33Z', shadeHex(mantle,.72)) +
     (portraitStance ? facet('M15.2 31.85 20.1 27.65 24 30.75 27.95 28.3 31.6 30.35 27.9 30.55 24 32.3 20.4 30.65Z', mixHex(mantle, '#a38aa3', .26)) +

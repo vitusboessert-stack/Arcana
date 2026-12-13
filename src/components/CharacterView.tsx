@@ -38,13 +38,17 @@ export function CharacterView({ save, onBack, onOpen, onEdit, onSwitch }: {
       <svg className="character-landscape" viewBox="0 0 48 64" preserveAspectRatio="none" aria-hidden="true"
         dangerouslySetInnerHTML={{ __html: paintLandscape(save.avatar.bg) }} />
       <header className="character-header">
-        <div className="character-toolbar">
-          <button type="button" className="character-control" onClick={onBack} aria-label={de ? 'Zurück' : 'Back'}>
-            <ChevronLeft />
-          </button>
+        <div className="character-toolbar task-workspace-header">
+          <div className="task-header-actions character-back">
+            <button type="button" className="character-control" onClick={onBack} aria-label={de ? 'Zurück' : 'Back'}>
+              <ChevronLeft />
+            </button>
+          </div>
           <h1>{character}</h1>
-          <button type="button" className="character-control" onClick={() => onOpen('Equipment')} aria-label={inventory}><Backpack /></button>
-          <button type="button" className="character-control" onClick={onEdit} aria-label={de ? 'Avatar anpassen' : 'Customize character'}><Menu /></button>
+          <div className="task-header-actions">
+            <button type="button" className="character-control" onClick={() => onOpen('Equipment')} aria-label={inventory}><Backpack /></button>
+            <button type="button" className="character-control" onClick={onEdit} aria-label={de ? 'Avatar anpassen' : 'Customize character'}><Menu /></button>
+          </div>
         </div>
       </header>
 
@@ -56,9 +60,7 @@ export function CharacterView({ save, onBack, onOpen, onEdit, onSwitch }: {
           <path d="M9 61.1 15.1 60.2 19.2 60.55 14.1 61.65ZM31.85 60.5 35.6 61.45 33.2 62.15 29.8 61.38Z" fill="#b9a190" />
           <path d="M11 64.35 14.3 63.9 18.3 64.15M30.2 63.85 32.7 63.25 36.6 63.15" fill="none" stroke="#7f6d69" strokeWidth=".27" />
           <ellipse cx="24" cy="62.6" rx="10" ry="1.4" fill="#534c57" opacity=".48" />
-          <g className="character-idle-sway">
-            <g transform="translate(1.9 1.45) scale(.92 1)" data-painted-avatar="" dangerouslySetInnerHTML={{ __html: figure }} />
-          </g>
+          <g transform="translate(1.9 1.45) scale(.92 1)" data-painted-avatar="" dangerouslySetInnerHTML={{ __html: figure }} />
         </svg>
         <div className="character-identity">
           <span className="character-banner" aria-hidden="true">
@@ -93,10 +95,10 @@ export function CharacterView({ save, onBack, onOpen, onEdit, onSwitch }: {
           </span>
           <ChevronRight className="character-loadout-arrow" size={18} aria-hidden="true" />
         </button>
-        <nav className="character-dock" aria-label={de ? 'Charaktermenü' : 'Character menu'}>
-          <span aria-current="page"><UserRound className="ui-dock-icon" />{character}</span>
-          <button type="button" onClick={() => onOpen('Equipment')}><Backpack className="ui-dock-icon" />{inventory}</button>
-          <button type="button" onClick={() => onOpen('Skills')}><Sparkles className="ui-dock-icon" />{de ? 'Magie' : 'Magic'}</button>
+        <nav className="pixel-dock character-dock" aria-label={de ? 'Charaktermenü' : 'Character menu'}>
+          <span aria-current="page"><UserRound className="ui-dock-icon" /><span className="ui-dock-label">{character}</span></span>
+          <button type="button" onClick={() => onOpen('Equipment')}><Backpack className="ui-dock-icon" /><span className="ui-dock-label">{inventory}</span></button>
+          <button type="button" onClick={() => onOpen('Skills')}><Sparkles className="ui-dock-icon" /><span className="ui-dock-label">{de ? 'Magie' : 'Magic'}</span></button>
         </nav>
       </footer>
     </article>
