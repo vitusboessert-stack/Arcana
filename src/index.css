@@ -442,17 +442,10 @@ body:has(.welcome-scene) {
 }
 @media (prefers-reduced-motion: no-preference) {
   .welcome-mark { animation: arcana-logo-appear 480ms cubic-bezier(.2, .75, .3, 1) both; }
-  .welcome-scene[data-splash=true] .welcome-mark {
-    animation: arcana-logo-appear 320ms cubic-bezier(.2, .75, .3, 1) both,
-      arcana-logo-depart 240ms ease-in 660ms forwards;
-  }
 }
 @keyframes arcana-logo-appear {
   from { opacity: 0; transform: scale(.92); }
   to { opacity: 1; transform: scale(1); }
-}
-@keyframes arcana-logo-depart {
-  to { opacity: 0; transform: scale(1.08); }
 }
 .market-stone-wall { background: #302936; }
 .market-wall-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }

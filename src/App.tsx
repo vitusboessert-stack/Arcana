@@ -94,7 +94,6 @@ import {
   unlockSkillNode,
   updateHabit,
   useClassSkill,
-  type DayResolutionSummary,
 } from './engine/game';
 import { useAtmosphere } from './engine/atmosphere';
 import { generateMerlinSpeech, type MerlinSpeech } from './engine/merlin';
@@ -113,26 +112,22 @@ import {
   RewardValue,
 } from './components/RewardIcons';
 
-type AppScreen = 'splash' | 'start' | 'onboarding' | 'game';
+type AppScreen = 'start' | 'onboarding' | 'game';
 
 const TIME_SLOT_ORDER: TimeOfDay[] = ['morning', 'day', 'evening', 'any'];
 
 export default function App() {
-  const pendingRolloverRef = useRef<DayResolutionSummary | null>(null);
   const [save, setSave] = useState<HeroSave | null>(() => {
     const loaded = loadSave();
     if (loaded) {
-      const summary = resolveDays(loaded);
-      if (summary) {
-        pendingRolloverRef.current = summary;
-      }
+      resolveDays(loaded);
       persistSave(loaded);
     }
     return loaded;
   });
   const gameShellRef = useRef<HTMLDivElement>(null);
   const gameScrollRef = useRef<HTMLDivElement>(null);
-  const [screen, setScreen] = useState<AppScreen>(() => (save ? 'splash' : 'start'));
+  const [screen, setScreen] = useState<AppScreen>(() => (save ? 'game' : 'start'));
   const [tab, setTab] = useState<TabId>('camp');
   const [realmSection, setRealmSection] = useState<RealmSection>('');
   const [centerWorldOnHero, setCenterWorldOnHero] = useState(false);
@@ -321,21 +316,13 @@ export default function App() {
     return result;
   };
 
-  const finishSplash = () => {
-    setScreen('game');
-    if (pendingRolloverRef.current) {
-      pendingRolloverRef.current = null;
-    }
-  };
-
-  const hasSave = Boolean(save);
   useEffect(() => {
     const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     if (!themeColor) return;
     const mobile = window.matchMedia('(max-width: 1023px)');
     const previousColor = themeColor.content;
     const updateColor = () => {
-      if (screen === 'start' || screen === 'splash') themeColor.content = '#000000';
+      if (screen === 'start') themeColor.content = '#000000';
       else if (screen === 'game' && mobile.matches) themeColor.content = getComputedStyle(document.documentElement).getPropertyValue('--app-bottom-surface').trim();
       else themeColor.content = previousColor;
     };
@@ -346,17 +333,6 @@ export default function App() {
       themeColor.content = previousColor;
     };
   }, [screen, tab, realmSection, modal?.type]);
-
-  useEffect(() => {
-    if (screen !== 'splash') return;
-    if (!hasSave) {
-      setScreen('start');
-      return;
-    }
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const timer = window.setTimeout(finishSplash, reduced ? 250 : 900);
-    return () => window.clearTimeout(timer);
-  }, [screen, hasSave]);
 
   useLayoutEffect(() => {
     const shell = gameShellRef.current;
@@ -383,21 +359,18 @@ export default function App() {
   };
 
   if (screen === 'splash' || screen === 'start') {
-    const isSplash = screen === 'splash';
     const enter = () => {
-      if (isSplash && save) {
-        finishSplash();
-      } else if (save) {
-        pendingRolloverRef.current = mutate((draft) => resolveDays(draft)) || pendingRolloverRef.current;
+      if (save) {
+        mutate((draft) => resolveDays(draft));
         setTab('camp');
-        setScreen('splash');
+        setScreen('game');
       } else {
         setScreen('onboarding');
       }
     };
     return (
-      <button type="button" onClick={enter} className="welcome-scene" data-splash={isSplash}
-        aria-label={isSplash || save
+      <button type="button" onClick={enter} className="welcome-scene"
+        aria-label={save
           ? (lang === 'de' ? 'Arcana öffnen' : 'Open Arcana')
           : (lang === 'de' ? 'Abenteuer beginnen' : 'Begin Your Journey')}>
         <span className="welcome-mark" aria-hidden="true" />
@@ -429,7 +402,7 @@ export default function App() {
               setSave(fresh);
             }
             setTab('camp');
-            setScreen('splash');
+            setScreen('game');
             setRealmSection('');
             notify(lang === 'de' ? 'Dein Abenteuer beginnt!' : 'Your adventure begins!');
           }}
