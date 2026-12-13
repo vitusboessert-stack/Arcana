@@ -1,3 +1,4 @@
+import { paintPortraitFace, paintPortraitHair } from './portraitArt';
 import { paintRegionalBackdrop } from './paintedBackdrops';
 import { AVATAR_DEFAULT, ITEMS, normalizeAvatarHair, PALETTES, type GearSpriteId } from '../types/arcana';
 import { mixHex, shadeHex } from './PixelGrid';
@@ -208,25 +209,6 @@ export function paintSupply(id: string) {
 const classCloth = { Mage: '#564262', Knight: '#62444d', Healer: '#75806b', Rogue: '#494452', Bowman: '#606749' };
 export const classWeapon = { Mage: 'staff', Knight: 'sword', Healer: 'lumenstaff', Rogue: 'dagger', Bowman: 'bow' } as const;
 
-// Keep these keys aligned with saved hair choices, including retired styles.
-const hairCuts: Record<number, { edge: string; fold?: string }> = {
-  0: { edge: 'M17.0 22.8Q14.9 20.6 15.6 17.2Q16.2 13.0 21.4 12.1Q27.5 11.2 31.1 14.1Q33.3 15.8 32.0 21.4L30.8 21.7 30.2 18.0Q29.0 16.5 27.6 15.9Q25.4 17.5 23.6 16.4Q21.2 18.2 18.8 18.0L17.9 21.8Z', fold: 'M17.2 17.0Q20.5 13.3 26.2 13.2Q24.0 14.3 21.2 15.3Z' },
-  1: { edge: 'M17.2 22.8Q15.4 21.7 16 18.5L14.9 18.8Q16.5 14.2 19.7 13.9Q21.7 11 25.9 12.1Q28.8 10.7 31.4 13Q28.9 12.45 30.2 13.8Q33.2 15.5 32.2 21.5L30.8 22.2Q31.1 18.3 28.8 16.4Q26 19.9 22.25 17.9Q20.6 19.15 18.5 18.65L17.8 21.9Z', fold: 'M17.9 16.95Q20.2 14.55 22.7 13.6Q24.75 13.15 27.1 13.7Q23.1 14.55 20.9 16.15Z' },
-  2: { edge: 'M17.5 24Q14.3 23.1 15.4 20.4Q13.4 19.7 14.85 17.7Q16 18.3 17.2 16.35L15.75 16.25Q17.85 15.4 19.7 12.8Q20.9 11.4 24.5 12.35Q27.1 9.9 28.3 11.25L27.3 12.2Q31.8 11.55 32.4 15Q34.25 16.5 32.2 20.55L30.8 22.25Q30.6 19 28.95 17.5Q26.2 19.05 24.4 17.2Q22.2 19.05 19 18.5L18.3 21.7Z' },
-  3: { edge: 'M17.5 22.9 15.7 20.3 16 17.6 14.8 15.8 19.25 15.45 20.65 11.85 24.15 13.65 28.75 11.5 29.5 14.8 33.25 15.8 31.9 18.55 32.15 21.25 30.6 22.1 29.7 17.45Q27.65 18.8 25.95 17.3Q23.6 18.9 19.1 18.25Z' },
-  4: { edge: 'M17.8 22.9Q14.5 23 15.25 19.65Q12.95 17.5 15.9 15.95Q15.35 13 19.25 13.1Q20.5 10.8 23.55 12.05Q26.55 10.05 28.65 12.35Q32 11.9 32.35 15.2Q34.9 16.9 32.8 19.25Q33.1 21.95 30.7 22.1L30.1 18.6Q27.2 19.4 25.8 17.4Q24.4 19.7 21.5 18.3Q19.9 19.3 18.35 18.6Z' },
-  5: { edge: 'M18 22.8Q19.2 26 15.35 29.6Q13.9 31.05 11.3 31.25Q12.8 29.5 12.7 27.3Q12.2 23.35 16 20.2Q14.8 14.2 20.9 12.6Q28.2 10.5 31.4 15Q32.6 17 31.4 21.1L30.6 21.9Q30.3 18.2 28.4 16.65Q24.5 19.15 18.9 18.5Z' },
-  6: { edge: 'M17.45 22.5Q15.6 20.65 16.15 17.15Q16.5 13.45 22.15 12.4Q27.9 11.2 31.3 14.8Q32.1 17.15 31.75 21.15L30.55 22.1 30.05 18.5Q29.05 16.4 28 16.1Q24.15 18.4 19.15 18.4Z', fold: 'M18.5 16.3Q22.4 12.95 27.3 13.45L26.3 14.55Q21.55 14.85 18.5 16.3Z' },
-  7: { edge: 'M15.05 30.25Q14.4 26.9 15.25 23Q14.15 18.3 16.7 15.1Q19.25 11.6 24.2 12.35Q28.8 11.6 31.45 15.6Q33.7 19 32.55 23.4Q32.4 27.65 33.8 31.1Q32.15 32.5 29.85 32.65Q30.5 27.5 29.85 22.25Q29.4 18.65 26.1 15.65Q23.3 18.5 18.8 18.9Q17.25 21.7 18.1 25.6L19.05 31.75Q16.6 32 15.05 30.25Z' },
-  9: { edge: 'M17.1 22.6Q14.85 20.1 16.1 16.65Q18.2 12.4 23.85 12.35Q30.45 11.75 32.2 16.75Q32.95 19.7 31.4 22.15L30.25 20.05 27.65 20.7 27.15 19.15 24.15 20.15 23.4 18.85 20.3 19.6 18.5 18.7Z' },
-  12: { edge: 'M17.5 22.75Q14.45 23.3 13.95 20.85Q11.4 18.8 13.45 16.4Q12.8 13.85 15.9 12.65Q16.75 10.45 19.85 11.2Q22.55 8.95 25.35 10.35Q28.9 9.55 31.25 12.1Q34.9 12.55 34.05 15.7Q36.15 18.1 33.65 20.25Q33.4 22.4 30.55 22.6L29.85 18.7Q27.75 19.95 25.8 17.85Q23.5 20.05 21.4 18.5Q19.9 19.75 18.4 18.95Z' },
-  13: { edge: 'M17.5 22.3Q16.2 20.2 16.85 16.5Q17.75 12.85 22.8 12.2Q28.45 11.7 31.2 13.95Q33.85 16.2 31.5 18.05Q29.7 18.9 27.9 17.1Q24.4 18.3 19.65 18.25L18.45 22Z', fold: 'M17.15 18.1 19.7 17.45 18.4 21.75 17.5 22.3Z' },
-  14: { edge: '' },
-  15: { edge: 'M17.25 21.25Q16.9 18.2 18.05 15.45Q19.55 13.1 24 12.8Q28.8 13 30.2 15.7Q31.4 18.2 30.75 21.35L30 20.55 29.75 17.8Q24 16.55 18.5 18.3L18.1 20.65Z', fold: 'M18.6 15.8Q22.3 13.5 27.65 14.5L26.2 15.1Q22 14.8 18.6 15.8Z' },
-  16: { edge: 'M14.75 27.15Q14 24.35 15 21.6Q13.9 17.2 17.5 13.9Q20.1 11.8 24.8 12.1Q30.3 11.5 32.45 16.65Q34 20.15 32.8 24.7L33.2 27.7 29.6 28.2Q30.8 25.45 30 20.95Q29.8 18.5 28 16.7Q25.9 18.6 23.3 18.7L18.85 18.6Q17.8 23.65 18.9 27.5Z' },
-  17: { edge: 'M14.35 33.75Q15.6 29.1 14.8 24.4Q13.95 19.5 16.6 15.25Q19.3 11.3 24 12Q28.85 11.4 31.65 15.4Q34.05 19.1 33.15 24.7Q32.7 29.5 34 33.75L29.7 34.2Q30.85 28.55 29.95 22.15Q29.45 18.6 24.1 15.25Q19.55 16.95 18.35 21Q17.55 26.35 19.15 34.05Z', fold: 'M16.4 30.9Q16.9 26.35 16.65 22.1Q16.7 18.4 20.45 15.45Q18.6 18.4 18.15 21.15Q17.6 25.7 18.25 31.95Z' },
-  18: { edge: 'M11.5 34.35Q15.1 31.6 14.45 28.3Q13.5 26.5 14.75 23.5Q14 19.3 16.4 15.2Q19.1 11.4 23.85 12Q28.95 11.3 31.75 15.3Q33.7 17.85 33.05 22.85Q34.2 26.35 33.65 28.35Q33.6 31.9 36.6 34.3Q34 35.1 31.6 34.45Q32.05 36 29.55 36.65Q30.8 30.05 29.9 26.9Q30.45 23.95 29.5 20.1Q27.45 17.1 24.1 15.45Q20.35 17.15 18.6 20.2Q17.6 22.75 18.45 26.7Q17.1 29.6 18.95 36.6Q16 36.35 15.75 34.8Q13.55 35.8 11.5 34.35Z', fold: 'M15.65 33.95Q16.8 30.5 16.1 28.1Q15.8 25.55 16.65 23Q16.2 19 20.5 15.4Q18.3 18.9 18.25 22.5Q18.4 26.45 17.35 28.45Q17.1 31.6 18.1 34.8Z' },
-};
 const beardEdges: Record<number, string> = {
   2: 'M21.1 13.7Q22.1 14.75 23.9 15.0Q25.4 14.75 26.15 13.65L25.95 14.95Q25.1 16.05 23.9 16.25Q22.3 16.05 21.35 14.95Z',
   3: 'M23.0 14.9Q23.9 15.2 24.8 14.9L24.6 16.15Q23.95 16.55 23.25 16.15Z',
@@ -290,17 +272,6 @@ function paintWornHead(sprite: GearSpriteId) {
   return `<g data-worn-head="${sprite}">${art}</g>`;
 }
 
-// Eye styles preserve saved expressions with real painterly sclera, iris, pupil, catchlight, and lashes.
-const faceStyles = [
-  { arch: -.04, corner: .01, depth: .17, brow: -.24 },
-  { arch: .02, corner: -.06, depth: .15, brow: -.23 },
-  { arch: -.09, corner: .01, depth: .2, brow: -.28 },
-  { arch: .02, corner: .03, depth: .14, brow: -.21 },
-  { arch: .06, corner: .02, depth: .12, brow: -.2 },
-  { arch: .14, corner: .02, depth: 0, brow: -.22 },
-  { arch: -.03, corner: .04, depth: .17, brow: -.25 },
-];
-
 export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = false) {
   const avatar = { ...AVATAR_DEFAULT, ...opts.avatar };
   const equipped = opts.costumeMode ? opts.costume : opts.equipped;
@@ -308,29 +279,11 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
     opts.showGear === false ? undefined : ITEMS.find(entry => entry.id === equipped?.[slot])?.sprite;
   const skin = PALETTES.skin[avatar.skin] ?? PALETTES.skin[0];
   const skinShade = mixHex(skin, '#6a484c', .3);
-  const skinDeep = mixHex(skin, '#593b42', .44);
   const skinLight = mixHex(skin, '#fde2c8', .28);
   const hair = PALETTES.hair[avatar.hairColor] ?? PALETTES.hair[0];
-  const hairLight = mixHex(hair, '#9c8682', .22);
-  const hairShade = shadeHex(hair, .72);
-  const cut = hairCuts[normalizeAvatarHair(avatar.hair)] ?? hairCuts[0];
   const iris = PALETTES.eye[avatar.eyeColor] ?? PALETTES.eye[0];
-  const face = faceStyles[opts.eyesClosed ? 5 : avatar.eyes] ?? faceStyles[0];
-  const browColor = mixHex(hair, '#1e161c', .5);
   const warmCamp = Boolean(opts.seated && opts.resting);
   const gid = `h${[avatar.skin, avatar.hairColor, avatar.hair, avatar.top, avatar.pants, avatar.eyeColor, opts.className, merlin ? 1 : 0, opts.seated ? 1 : 0, warmCamp ? 1 : 0].join('')}_`;
-
-  const lidCurve = `M-.02 .21Q.42 ${-.01 + face.arch * .45} .94 ${.01 + face.arch * .4}L1.25 ${.18 + face.corner * .55}`;
-  const eye = (face.depth ?
-    // Painterly cel-shaded eye: warm crease, parchment sclera, colored iris, crisp dark pupil, catchlight, upper lash
-    `<path d="M.08 .04Q.55 ${-.11 + face.arch * .45} 1.14 .03" fill="none" stroke="${mixHex(skin, '#6a4745', .35)}" stroke-width=".075" stroke-linecap="round"/>` +
-    facet(`M.03 .21Q.44 ${.01 + face.arch * .45} .92 ${.03 + face.arch * .4}L1.21 ${.18 + face.corner * .5}Q.82 ${.38 + face.depth * 1.1} .24 ${.37 + face.depth * 1.05}Z`, '#f2ebe3') +
-    `<ellipse cx=".66" cy="${(.21 + face.depth * .36).toFixed(2)}" rx=".27" ry="${(.16 + face.depth * .33).toFixed(2)}" fill="${iris}"/>` +
-    `<circle cx=".67" cy="${(.21 + face.depth * .36).toFixed(2)}" r=".135" fill="#18131d"/>` +
-    `<circle cx=".75" cy="${(.15 + face.depth * .24).toFixed(2)}" r=".062" fill="#fffaf3" opacity=".92"/>` +
-    `<path d="${lidCurve}" fill="none" stroke="#221822" stroke-width=".115" stroke-linecap="round"/>` :
-    `<path d="M-.02 .19Q.60 .30 1.24 .19" fill="none" stroke="#261b25" stroke-width=".135" stroke-linecap="round"/>`) +
-    facet(`M-.06 ${face.brow + .05}Q.45 ${face.brow - .1} 1.02 ${face.brow - .04}L1.26 ${face.brow + .06}Q.78 ${face.brow + .04} .34 ${face.brow + .05}Z`, browColor);
 
   const armor = item('Armor');
   const top = PALETTES.top[avatar.top] ?? PALETTES.top[0];
@@ -349,7 +302,6 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
 
   const defs = `<defs>` +
     `<linearGradient id="${gid}sk" x1="0" y1=".15" x2="1" y2=".75"><stop offset="0" stop-color="${skinLight}"/><stop offset=".55" stop-color="${skin}"/><stop offset="1" stop-color="${skinShade}"/></linearGradient>` +
-    `<linearGradient id="${gid}hr" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="${hairLight}"/><stop offset=".45" stop-color="${hair}"/><stop offset="1" stop-color="${hairShade}"/></linearGradient>` +
     `<linearGradient id="${gid}ck" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="${cloakLight}"/><stop offset=".42" stop-color="${cloak}"/><stop offset="1" stop-color="${cloakDeep}"/></linearGradient>` +
     `<linearGradient id="${gid}ct" x1="0" y1="0" x2="1" y2=".9"><stop offset="0" stop-color="${coatLight}"/><stop offset=".48" stop-color="${coat}"/><stop offset="1" stop-color="${coatShade}"/></linearGradient>` +
     `<linearGradient id="${gid}tr" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="${trousersLight}"/><stop offset=".5" stop-color="${trousers}"/><stop offset="1" stop-color="${trousersShade}"/></linearGradient>` +
@@ -430,41 +382,9 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
     (warmCamp ? `<path d="M27.6 17.5Q29.6 18.8 31.1 21.8" fill="none" stroke="${rimTint}" stroke-opacity=".35" stroke-width=".32" stroke-linecap="round"/>` : '') +
     '<ellipse cx="27.48" cy="21.45" rx=".79" ry="1.03" transform="rotate(-27 27.48 21.45)" fill="#54414b" stroke="#c1a076" stroke-width=".4"/>';
 
-  const hairStyle = normalizeAvatarHair(avatar.hair);
-  const organicHair = hairStyle === 0 || hairStyle === 1 || hairStyle === 2 || hairStyle === 4;
   const faceAndHair = '<g class="rpg-head">' +
-    // Neck with soft cylindrical gradient + chin shadow
-    facet('M21.55 13.7L24.9 13.7L25.05 16.95Q23.3 17.75 21.3 16.85Z', skinShade) +
-    facet('M21.6 14.25L24.9 14.3L24.65 15.75L23.75 16.15L21.75 15.3Z', skinDeep) +
-    // Sculpted left ear
-    facet('M20.42 11.4Q19.65 11.38 19.72 12.38Q19.78 13.28 20.68 13.4Z', skin) +
-    `<path d="M20.0 11.95Q20.32 12.1 20.4 12.82" fill="none" stroke="${mixHex(skin, '#73514a', .34)}" stroke-linecap="round" stroke-width=".12"/>` +
-    // Soft cel-shaded Levla 3/4 head silhouette with gradient shading
-    facet('M20.55 10.1Q21.2 8.7 22.85 8.5Q24.8 8.35 25.85 9.25Q26.55 10.2 26.6 11.9Q26.55 13.4 26.2 14.15Q25.4 15.35 24.05 15.92Q22.3 15.45 20.9 13.9Q20.45 12.3 20.55 10.1Z', `url(#${gid}sk)`) +
-    // Crisp right-edge rim light at campfire / sky highlight
-    (warmCamp ? `<path d="M25.6 9.35Q26.5 10.45 26.45 12.35Q26.25 14.1 24.6 15.55" fill="none" stroke="${rimTint}" stroke-opacity=".35" stroke-width=".26" stroke-linecap="round"/>` : '') +
-    // Expressive painterly eyes with sclera, iris, pupil & brows
-    `<g data-avatar-eye="near" transform="translate(21.45 11.42) scale(1.22 1.05)">${eye}</g><g data-avatar-eye="far" transform="translate(24.52 11.36) scale(1.08 1.0)">${eye}</g>` +
-    // Soft painterly nose ridge + under-tip shadow
-    `<path d="M23.74 11.65 23.94 12.98" fill="none" stroke="${skinLight}" stroke-opacity=".55" stroke-width=".12" stroke-linecap="round"/>` +
-    facet('M23.96 11.75 24.28 13.28 23.56 13.54Q23.75 13.15 23.92 12.6Z', mixHex(skin, '#6e4948', .25)) +
-    // Clear natural mouth + soft lower-lip shadow
-    (speaking && !opts.eyesClosed ? facet('M23.15 14.45Q23.9 14.24 24.6 14.45Q24.2 14.95 23.45 14.95Z', '#66474b') :
-      `<path d="M23.12 14.44Q23.9 14.58 24.6 14.4" fill="none" stroke="${mixHex(skin, '#59373f', .58)}" stroke-width=".16" stroke-linecap="round"/>` +
-      `<path d="M23.5 14.78Q23.9 14.94 24.28 14.78" fill="none" stroke="${mixHex(skin, '#6e494a', .28)}" stroke-width=".12" stroke-linecap="round"/>`) +
-    // Lush windswept hair locks
-    (hood || !cut.edge ? '' : '<g class="rpg-hair">' +
-      (organicHair ?
-        facet(hairStyle === 4 ?
-          'M20.5 13.0Q19.15 12.65 19.2 11.45Q18.55 11.35 18.75 10.6Q18.45 9.85 19.3 9.4Q19.5 8.35 20.65 8.15Q21.3 7.35 22.65 7.55Q23.65 7.1 24.85 7.5Q25.95 7.45 26.8 8.25Q27.7 8.55 27.65 9.5Q28.15 10.1 27.55 10.75Q27.4 11.35 26.75 11.65Q26.65 10.6 25.9 10.15Q24.8 10.6 23.85 10.1Q23.05 10.95 21.85 11.0L21.3 12.0Q20.75 11.75 20.5 13.0Z' :
-          hairStyle === 0 ?
-          'M20.45 12.8Q19.2 12.4 19.35 11.2Q18.65 10.9 19.0 9.85Q19.35 8.35 21.15 7.85Q22.55 7.15 24.35 7.5Q26.1 7.6 27.05 8.55Q27.7 9.4 27.25 10.65Q26.95 11.2 26.6 11.55Q26.55 10.45 25.85 9.95Q24.85 10.4 23.8 10.0Q22.9 10.8 21.6 10.95L21.15 11.9Q20.75 11.75 20.45 12.8Z' :
-          'M20.55 13.1Q19.15 12.85 19.5 11.85Q18.8 12.05 18.55 11.45Q19.0 11.4 19.1 11.05Q18.55 11.1 18.3 10.55Q19.15 10.65 19.5 9.8Q20.0 8.45 21.55 8.2Q22.65 7.4 24.15 7.65Q25.95 8.1 26.95 7.65Q27.1 8.1 26.65 8.5Q27.5 8.9 27.55 9.65Q27.6 10.6 26.85 11.4Q27.0 10.5 26.45 10.1Q26.0 9.9 25.7 9.6Q24.95 10.45 23.65 10.2Q23.1 11.05 21.85 11.2L21.45 12.15Q20.95 11.85 20.55 13.1Z', `url(#${gid}hr)`) +
-        facet('M19.35 10.55Q20.15 9.0 21.95 8.45Q23.25 7.9 24.85 8.45Q23.55 8.45 22.65 9.1Q21.4 10.05 19.35 10.55Z', hairLight) +
-        facet('M20.15 11.35Q21.5 11.0 22.65 10.0Q24.1 8.85 25.65 9.1Q24.55 9.25 23.85 9.9Q22.75 11.05 20.15 11.35ZM26.1 9.0Q27.0 9.25 26.95 10.3Q26.75 9.65 26.1 9.0Z', mixHex(hair, '#ae9387', .15)) +
-        (warmCamp ? `<path d="M24.8 7.65Q26.7 8.15 27.15 9.9" fill="none" stroke="${rimTint}" stroke-opacity=".28" stroke-width=".22" stroke-linecap="round"/>` : '') +
-        facet(hairStyle === 2 ? 'M19.15 10.45Q19.25 9.55 20.3 9.1Q19.55 9.85 19.6 10.55Z' : '', hair) :
-        `<g transform="matrix(.435 0 .025 .44 12.9 2.95)">${facet(cut.edge, `url(#${gid}hr)`)}${cut.fold ? facet(cut.fold, hairLight) : ''}</g>`) + '</g>') +
+    paintPortraitFace(skin, hair, mixHex(iris, '#2e251f', .38), opts.eyesClosed ? 5 : avatar.eyes, speaking && !opts.eyesClosed) +
+    (hood ? '' : paintPortraitHair(normalizeAvatarHair(avatar.hair), hair)) +
     (merlin ? facet('M21.25 13.4Q22.4 14.55 23.75 14.15Q24.8 13.9 25.65 14.35L26.25 14.2Q26.1 15.5 26.05 16.2Q25.6 18.85 23.7 19.3Q23.9 18.5 22.95 17.85Q21.45 16.45 21.25 13.4Z', '#d2c1b6') +
       facet('M22.3 14.85Q23.35 15.55 24.2 14.9L23.85 18.25Q22.7 17.2 22.3 14.85Z', '#e9dbcc') :
       avatar.beard === 1 ?
