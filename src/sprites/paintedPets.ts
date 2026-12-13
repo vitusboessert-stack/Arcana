@@ -110,5 +110,10 @@ export function paintPet({ sprite, color }: Pet, resting: boolean) {
       body = path('M3 19Q5 12 9 11Q13 8 17 11Q22 11 25 19Q24 23 14 23Q5 23 3 19Z', mid) +
         path('M7 16Q10 11 15 12L20 14 12 16Z', light) + eye(10, 17) + eye(17, 16.5);
   }
-  return `<g shape-rendering="geometricPrecision" data-painted-pet="${sprite}"><ellipse cx="14" cy="22.5" rx="11" ry="1.6" fill="${ink}" opacity=".28"/>${body}</g>`;
+  const gid = `pt${sprite}${resting ? 'r' : 'w'}_`;
+  const defs = `<defs>` +
+    `<linearGradient id="${gid}fur" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${light}"/><stop offset=".55" stop-color="${mid}"/><stop offset="1" stop-color="${shade}"/></linearGradient>` +
+    `<radialGradient id="${gid}sh" cx="50%" cy="50%" r="50%"><stop stop-color="#1d1620" stop-opacity=".42"/><stop offset="1" stop-color="#1d1620" stop-opacity="0"/></radialGradient>` +
+    `</defs>`;
+  return `${defs}<g shape-rendering="geometricPrecision" data-painted-pet="${sprite}"><ellipse cx="14" cy="22.8" rx="11.5" ry="2.0" fill="url(#${gid}sh)"/>${body.replaceAll(`fill="${mid}"`, `fill="url(#${gid}fur)"`)}</g>`;
 }

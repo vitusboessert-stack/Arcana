@@ -1,5 +1,6 @@
 import { useId, type CSSProperties } from 'react';
 import type { AtmosphereState } from '../engine/atmosphere';
+import { usePixelatedSrc } from './PixelatedImage';
 
 const windPatches = [
   { x: 25, y: 1, width: 140, height: 45, kind: 'tree' },
@@ -32,17 +33,18 @@ function bounds(x: number, y: number, width: number, height: number): CSSPropert
 
 export function EstateAmbience({ art, atmosphere }: { art: string; atmosphere: AtmosphereState }) {
   const id = useId();
+  const pixArt = usePixelatedSrc(art, 98, 147);
   const winter = atmosphere.season === 'christmas' || atmosphere.weather === 'snow';
 
   return (
     <div className="estate-map-image" data-phase={atmosphere.timePhase} aria-hidden="true">
-      <img className="estate-terrain" src={art} alt="" draggable={false} />
+      <img className="estate-terrain" src={pixArt} alt="" draggable={false} style={{ imageRendering: 'pixelated' }} />
       {windPatches.map(({ x, y, width, height, kind }, index) => (
         <div className="estate-wind-patch" key={x} style={bounds(x, y, width, height)}>
           <div className={`estate-wind-sprite estate-${kind}-sway`} style={{ inset: `${-200 / height}% ${-300 / width}%`, animationDelay: `-${index * .83}s` }}>
             <svg className="estate-terrain" viewBox={`${x - 3} ${y - 2} ${width + 6} ${height + 4}`}
-              preserveAspectRatio="none">
-              <image href={art} width="390" height="585" />
+              preserveAspectRatio="none" shapeRendering="crispEdges">
+              <image href={pixArt} width="390" height="585" style={{ imageRendering: 'pixelated' }} />
             </svg>
           </div>
         </div>

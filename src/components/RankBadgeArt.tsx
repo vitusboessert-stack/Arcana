@@ -7,7 +7,7 @@ const SIZE_CLASSES: Record<RankEmblemSize, string> = {
   xs: 'h-7 w-7',
   sm: 'h-9 w-9',
   md: 'h-13 w-13',
-  lg: 'h-20 w-20',
+  lg: 'h-24 w-24',
   xl: 'h-44 w-44 sm:h-48 sm:w-48',
 };
 
@@ -16,82 +16,113 @@ interface ShieldPaths {
   inner: string;
   leftFacet: string;
   rightFacet: string;
-  extras?: string[];
+  innerLeft: string;
+  rivets: [number, number][];
+  crest?: string;
+  crestHighlight?: string;
+  sideGuards?: string[];
 }
 
 function getShieldPaths(shape: RankShieldShape): ShieldPaths {
   switch (shape) {
     case 'classic':
       return {
-        outer: 'M60 14 L96 26 L94 64 C93 84 77 100 60 109 C43 100 27 84 26 64 L24 26 Z',
-        inner: 'M60 23 L87 32 L85 63 C84 79 72 91 60 98 C48 91 36 79 35 63 L33 32 Z',
-        leftFacet: 'M60 14 L24 26 L26 64 C27 84 43 100 60 109 L60 98 C48 91 36 79 35 63 L33 32 L60 23 Z',
-        rightFacet: 'M60 14 L96 26 L94 64 C93 84 77 100 60 109 L60 98 C72 91 84 79 85 63 L87 32 L60 23 Z',
+        outer: 'M60 14 L96 22 L95 57 C94 82 78 100 60 110 C42 100 26 82 25 57 L24 22 Z',
+        inner: 'M60 23 L87 29 L86 56 C85 77 73 91 60 99 C47 91 35 77 34 56 L33 29 Z',
+        leftFacet: 'M60 14 L24 22 L25 57 C26 82 42 100 60 110 L60 99 C47 91 35 77 34 56 L33 29 L60 23 Z',
+        rightFacet: 'M60 14 L96 22 L95 57 C94 82 78 100 60 110 L60 99 C73 91 85 77 86 56 L87 29 L60 23 Z',
+        innerLeft: 'M60 23 L33 29 L34 56 C35 77 47 91 60 99 Z',
+        rivets: [[30, 26], [90, 26], [30, 56], [90, 56], [60, 104]],
       };
     case 'notched':
       return {
-        outer: 'M48 14 L60 10 L72 14 L97 25 L99 36 L94 42 L93 66 C91 85 76 101 60 110 C44 101 29 85 27 66 L26 42 L21 36 L23 25 Z',
-        inner: 'M60 21 L88 31 L86 64 C84 79 73 91 60 98 C47 91 36 79 34 64 L32 31 Z',
-        leftFacet: 'M60 10 L48 14 L23 25 L21 36 L26 42 L27 66 C29 85 44 101 60 110 L60 98 C47 91 36 79 34 64 L32 31 L60 21 Z',
-        rightFacet: 'M60 10 L72 14 L97 25 L99 36 L94 42 L93 66 C91 85 76 101 60 110 L60 98 C73 91 84 79 86 64 L88 31 L60 21 Z',
+        outer: 'M60 12 L74 17 L96 21 L96 34 L91 40 L92 61 C90 83 76 100 60 110 C44 100 30 83 28 61 L29 40 L24 34 L24 21 L46 17 Z',
+        inner: 'M60 22 L86 28 L85 59 C84 78 72 91 60 99 C48 91 36 78 35 59 L34 28 Z',
+        leftFacet: 'M60 12 L46 17 L24 21 L24 34 L29 40 L28 61 C30 83 44 100 60 110 L60 99 C48 91 36 78 35 59 L34 28 L60 22 Z',
+        rightFacet: 'M60 12 L74 17 L96 21 L96 34 L91 40 L92 61 C90 83 76 100 60 110 L60 99 C72 91 84 78 85 59 L86 28 L60 22 Z',
+        innerLeft: 'M60 22 L34 28 L35 59 C36 78 48 91 60 99 Z',
+        rivets: [[29, 25], [91, 25], [33, 60], [87, 60], [60, 104]],
       };
     case 'faceted':
       return {
-        outer: 'M45 14 L60 10 L75 14 L96 27 L98 46 L94 68 L78 96 L60 110 L42 96 L26 68 L22 46 L24 27 Z',
-        inner: 'M60 21 L88 32 L89 48 L85 66 L73 88 L60 98 L47 88 L35 66 L31 48 L32 32 Z',
-        leftFacet: 'M60 10 L45 14 L24 27 L22 46 L26 68 L42 96 L60 110 L60 98 L47 88 L35 66 L31 48 L32 32 L60 21 Z',
-        rightFacet: 'M60 10 L75 14 L96 27 L98 46 L94 68 L78 96 L60 110 L60 98 L73 88 L85 66 L89 48 L88 32 L60 21 Z',
+        outer: 'M60 12 L96 22 L98 44 L93 69 L77 95 L60 111 L43 95 L27 69 L22 44 L24 22 Z',
+        inner: 'M60 21 L88 29 L89 45 L85 66 L72 88 L60 99 L48 88 L35 66 L31 45 L32 29 Z',
+        leftFacet: 'M60 12 L24 22 L22 44 L27 69 L43 95 L60 111 L60 99 L48 88 L35 66 L31 45 L32 29 L60 21 Z',
+        rightFacet: 'M60 12 L96 22 L98 44 L93 69 L77 95 L60 111 L60 99 L72 88 L85 66 L89 45 L88 29 L60 21 Z',
+        innerLeft: 'M60 21 L32 29 L31 45 L35 66 L48 88 L60 99 Z',
+        rivets: [[29, 25], [91, 25], [27, 45], [93, 45], [60, 105]],
       };
     case 'winged':
       return {
-        outer: 'M46 15 L60 10 L74 15 L93 24 L106 18 L100 38 L105 48 L95 54 L92 72 L76 97 L60 110 L44 97 L28 72 L25 54 L15 48 L20 38 L14 18 L27 24 Z',
-        inner: 'M60 21 L86 31 L85 66 L72 89 L60 98 L48 89 L35 66 L34 31 Z',
-        leftFacet: 'M60 10 L46 15 L27 24 L14 18 L20 38 L15 48 L25 54 L28 72 L44 97 L60 110 L60 98 L48 89 L35 66 L34 31 L60 21 Z',
-        rightFacet: 'M60 10 L74 15 L93 24 L106 18 L100 38 L105 48 L95 54 L92 72 L76 97 L60 110 L60 98 L72 89 L85 66 L86 31 L60 21 Z',
+        outer: 'M60 14 L94 22 L93 58 C92 83 76 100 60 110 C44 100 28 83 27 58 L26 22 Z',
+        inner: 'M60 23 L85 30 L84 57 C83 78 72 91 60 99 C48 91 37 78 36 57 L35 30 Z',
+        leftFacet: 'M60 14 L26 22 L27 58 C28 83 44 100 60 110 L60 99 C48 91 37 78 36 57 L35 30 L60 23 Z',
+        rightFacet: 'M60 14 L94 22 L93 58 C92 83 76 100 60 110 L60 99 C72 91 83 78 84 57 L85 30 L60 23 Z',
+        innerLeft: 'M60 23 L35 30 L36 57 C37 78 48 91 60 99 Z',
+        rivets: [[31, 26], [89, 26], [31, 58], [89, 58], [60, 104]],
+        sideGuards: [
+          'M27 28 L12 20 L16 36 L11 45 L20 52 L17 62 L27 65 Z',
+          'M93 28 L108 20 L104 36 L109 45 L100 52 L103 62 L93 65 Z',
+        ],
       };
     case 'crowned':
       return {
-        outer: 'M42 20 L48 8 L60 15 L72 8 L78 20 L97 26 L98 45 L93 70 L76 97 L60 111 L44 97 L27 70 L22 45 L23 26 Z',
-        inner: 'M60 23 L87 33 L85 67 L72 89 L60 98 L48 89 L35 67 L33 33 Z',
-        leftFacet: 'M60 15 L48 8 L42 20 L23 26 L22 45 L27 70 L44 97 L60 111 L60 98 L48 89 L35 67 L33 33 L60 23 Z',
-        rightFacet: 'M60 15 L72 8 L78 20 L97 26 L98 45 L93 70 L76 97 L60 111 L60 98 L72 89 L85 67 L87 33 L60 23 Z',
+        outer: 'M60 15 L95 23 L94 59 C93 83 77 101 60 111 C43 101 27 83 26 59 L25 23 Z',
+        inner: 'M60 24 L86 30 L85 58 C84 78 72 92 60 100 C48 92 36 78 35 58 L34 30 Z',
+        leftFacet: 'M60 15 L25 23 L26 59 C27 83 43 101 60 111 L60 100 C48 92 36 78 35 58 L34 30 L60 24 Z',
+        rightFacet: 'M60 15 L95 23 L94 59 C93 83 77 101 60 111 L60 100 C72 92 84 78 85 58 L86 30 L60 24 Z',
+        innerLeft: 'M60 24 L34 30 L35 58 C36 78 48 92 60 100 Z',
+        rivets: [[30, 27], [90, 27], [31, 59], [89, 59], [60, 105]],
+        crest: 'M36 20 L40 9 L51 15 L60 6 L69 15 L80 9 L84 20 Z',
+        crestHighlight: 'M38 19 L41 11 L51 16 L60 8 L60 17 Z',
       };
     case 'spired':
       return {
-        outer: 'M60 6 L68 18 L84 14 L88 26 L104 26 L98 46 L102 62 L90 78 L75 100 L60 113 L45 100 L30 78 L18 62 L22 46 L16 26 L32 26 L36 14 L52 18 Z',
-        inner: 'M60 21 L86 33 L86 66 L72 89 L60 99 L48 89 L34 66 L34 33 Z',
-        leftFacet: 'M60 6 L52 18 L36 14 L32 26 L16 26 L22 46 L18 62 L30 78 L45 100 L60 113 L60 99 L48 89 L34 66 L34 33 L60 21 Z',
-        rightFacet: 'M60 6 L68 18 L84 14 L88 26 L104 26 L98 46 L102 62 L90 78 L75 100 L60 113 L60 99 L72 89 L86 66 L86 33 L60 21 Z',
+        outer: 'M60 13 L95 22 L95 57 C94 83 78 101 60 111 C42 101 26 83 25 57 L25 22 Z',
+        inner: 'M60 22 L87 29 L86 56 C85 77 73 91 60 99 C47 91 35 77 34 56 L33 29 Z',
+        leftFacet: 'M60 13 L25 22 L25 57 C26 83 42 101 60 111 L60 99 C47 91 35 77 34 56 L33 29 L60 22 Z',
+        rightFacet: 'M60 13 L95 22 L95 57 C94 83 78 101 60 111 L60 99 C73 91 85 77 86 56 L87 29 L60 22 Z',
+        innerLeft: 'M60 22 L33 29 L34 56 C35 77 47 91 60 99 Z',
+        rivets: [[30, 26], [90, 26], [30, 57], [90, 57], [60, 105]],
+        crest: 'M46 17 L60 5 L74 17 Z',
+        crestHighlight: 'M48 16 L60 7 L60 15 Z',
+        sideGuards: [
+          'M26 24 L15 28 L19 46 L25 52 Z',
+          'M94 24 L105 28 L101 46 L95 52 Z',
+        ],
       };
     case 'imperial':
       return {
-        outer: 'M60 7 L70 16 L86 11 L91 25 L108 24 L102 44 L108 56 L96 68 L91 84 L74 103 L60 113 L46 103 L29 84 L24 68 L12 56 L18 44 L12 24 L29 25 L34 11 L50 16 Z',
-        inner: 'M60 22 L87 32 L87 65 L73 89 L60 99 L47 89 L33 65 L33 32 Z',
-        leftFacet: 'M60 7 L50 16 L34 11 L29 25 L12 24 L18 44 L12 56 L24 68 L29 84 L46 103 L60 113 L60 99 L47 89 L33 65 L33 32 L60 22 Z',
-        rightFacet: 'M60 7 L70 16 L86 11 L91 25 L108 24 L102 44 L108 56 L96 68 L91 84 L74 103 L60 113 L60 99 L73 89 L87 65 L87 32 L60 22 Z',
+        outer: 'M60 14 L94 23 L93 60 C91 84 76 101 60 111 C44 101 29 84 27 60 L26 23 Z',
+        inner: 'M60 23 L85 30 L84 59 C83 78 72 91 60 99 C48 91 37 78 36 59 L35 30 Z',
+        leftFacet: 'M60 14 L26 23 L27 60 C29 84 44 101 60 111 L60 99 C48 91 37 78 36 59 L35 30 L60 23 Z',
+        rightFacet: 'M60 14 L94 23 L93 60 C91 84 76 101 60 111 L60 99 C72 91 83 78 84 59 L85 30 L60 23 Z',
+        innerLeft: 'M60 23 L35 30 L36 59 C37 78 48 91 60 99 Z',
+        rivets: [[31, 27], [89, 27], [31, 60], [89, 60], [60, 105]],
+        crest: 'M34 20 L38 10 L49 16 L60 6 L71 16 L82 10 L86 20 Z',
+        crestHighlight: 'M36 19 L39 12 L49 17 L60 8 L60 18 Z',
+        sideGuards: [
+          'M26 26 L11 22 L15 38 L10 51 L21 59 L18 72 L28 76 Z',
+          'M94 26 L109 22 L105 38 L110 51 L99 59 L102 72 L92 76 Z',
+        ],
       };
     case 'cosmic':
       return {
-        outer: 'M60 5 L67 16 L84 9 L90 23 L110 18 L103 40 L112 54 L99 66 L94 84 L76 103 L60 115 L44 103 L26 84 L21 66 L8 54 L17 40 L10 18 L30 23 L36 9 L53 16 Z',
-        inner: 'M60 21 L88 32 L87 66 L73 90 L60 100 L47 90 L33 66 L32 32 Z',
-        leftFacet: 'M60 5 L53 16 L36 9 L30 23 L10 18 L17 40 L8 54 L21 66 L26 84 L44 103 L60 115 L60 100 L47 90 L33 66 L32 32 L60 21 Z',
-        rightFacet: 'M60 5 L67 16 L84 9 L90 23 L110 18 L103 40 L112 54 L99 66 L94 84 L76 103 L60 115 L60 100 L73 90 L87 66 L88 32 L60 21 Z',
+        outer: 'M60 14 L94 23 L93 60 C91 84 76 102 60 112 C44 102 29 84 27 60 L26 23 Z',
+        inner: 'M60 23 L86 30 L85 59 C84 79 72 92 60 100 C48 92 36 79 35 59 L34 30 Z',
+        leftFacet: 'M60 14 L26 23 L27 60 C29 84 44 102 60 112 L60 100 C48 92 36 79 35 59 L34 30 L60 23 Z',
+        rightFacet: 'M60 14 L94 23 L93 60 C91 84 76 102 60 112 L60 100 C72 92 84 79 85 59 L86 30 L60 23 Z',
+        innerLeft: 'M60 23 L34 30 L35 59 C36 79 48 92 60 100 Z',
+        rivets: [[31, 27], [89, 27], [31, 60], [89, 60], [60, 106]],
+        crest: 'M33 20 L37 9 L49 15 L60 4 L71 15 L83 9 L87 20 Z',
+        crestHighlight: 'M35 19 L38 11 L49 16 L60 6 L60 18 Z',
+        sideGuards: [
+          'M27 25 L9 18 L15 36 L8 49 L19 58 L15 73 L28 79 Z',
+          'M93 25 L111 18 L105 36 L112 49 L101 58 L105 73 L92 79 Z',
+        ],
       };
   }
 }
-
-const SHARD_SLOTS: { d: string; glowDot?: [number, number] }[] = [
-  { d: 'M14 48 L20 44 L22 52 L17 57 L12 53 Z', glowDot: [17, 51] },
-  { d: 'M101 44 L108 48 L107 56 L101 58 L98 51 Z', glowDot: [103, 51] },
-  { d: 'M24 13 L33 9 L36 16 L28 20 Z', glowDot: [30, 14] },
-  { d: 'M87 9 L96 13 L92 20 L84 16 Z', glowDot: [90, 14] },
-  { d: 'M16 74 L23 72 L24 81 L18 83 L14 78 Z' },
-  { d: 'M97 72 L104 74 L106 79 L101 84 L96 80 Z' },
-  { d: 'M8 31 L15 28 L17 35 L11 38 Z' },
-  { d: 'M105 28 L112 31 L109 38 L103 35 Z' },
-  { d: 'M36 102 L43 105 L40 111 L33 108 Z' },
-  { d: 'M77 105 L84 102 L87 108 L80 111 Z' },
-];
 
 export function RankEmblem({
   rank,
@@ -109,7 +140,6 @@ export function RankEmblem({
   const rawId = useId();
   const uid = rawId.replace(/[^a-zA-Z0-9_-]/g, '');
   const shield = getShieldPaths(rank.shape);
-  const shards = SHARD_SLOTS.slice(0, Math.min(rank.shardCount, SHARD_SLOTS.length));
   const showDetail = size === 'md' || size === 'lg' || size === 'xl';
 
   return (
@@ -146,14 +176,14 @@ export function RankEmblem({
             <stop offset="65%" stopColor="#262831" />
             <stop offset="100%" stopColor="#121318" />
           </linearGradient>
-          <radialGradient id={`rBg-${uid}`} cx="50%" cy="48%" r="54%">
-            <stop offset="0%" stopColor={rank.coreHex} stopOpacity="0.48" />
-            <stop offset="45%" stopColor={rank.innerBg} stopOpacity="0.98" />
+          <radialGradient id={`rBg-${uid}`} cx="50%" cy="46%" r="55%">
+            <stop offset="0%" stopColor={rank.coreHex} stopOpacity="0.46" />
+            <stop offset="48%" stopColor={rank.innerBg} stopOpacity="0.98" />
             <stop offset="100%" stopColor="#090a0e" stopOpacity="1" />
           </radialGradient>
           <radialGradient id={`rGlow-${uid}`} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor={rank.coreBright} stopOpacity="0.98" />
-            <stop offset="45%" stopColor={rank.coreHex} stopOpacity="0.72" />
+            <stop offset="0%" stopColor={rank.coreBright} stopOpacity="0.85" />
+            <stop offset="50%" stopColor={rank.coreHex} stopOpacity="0.45" />
             <stop offset="100%" stopColor={rank.coreHex} stopOpacity="0" />
           </radialGradient>
           <linearGradient id={`rCore-${uid}`} x1="42" y1="34" x2="78" y2="82" gradientUnits="userSpaceOnUse">
@@ -163,40 +193,51 @@ export function RankEmblem({
           </linearGradient>
         </defs>
 
-        {/* Cosmic Outer Halo for Top Ranks */}
+        {/* Celestial Halo behind Top Tier Shields */}
         {(rank.core === 'eternal' || rank.core === 'aurora') && (
-          <ellipse
+          <circle
             cx="60"
             cy="58"
-            rx="49"
-            ry="44"
+            r="49"
             stroke={rank.accentHex}
-            strokeOpacity="0.32"
+            strokeOpacity="0.28"
             strokeWidth="1.2"
-            strokeDasharray="5 4"
+            strokeDasharray="4 4"
           />
         )}
 
-        {/* Orbiting Stone / Crystal Shards */}
-        {shards.map((shard, idx) => (
-          <g key={idx}>
-            <path
-              d={shard.d}
-              fill={idx % 2 === 0 ? rank.frameLight : rank.frameDark}
-              stroke="#0c0d12"
-              strokeWidth="1"
-              strokeLinejoin="round"
-            />
-            {shard.glowDot && showDetail && (
-              <circle cx={shard.glowDot[0]} cy={shard.glowDot[1]} r="1.4" fill={rank.coreBright} fillOpacity="0.75" />
-            )}
-          </g>
+        {/* Integrated Heraldic Side Guards / Shield Wings */}
+        {shield.sideGuards?.map((guardPath, idx) => (
+          <path
+            key={guardPath}
+            d={guardPath}
+            fill={idx === 0 ? `url(#rfL-${uid})` : `url(#rfR-${uid})`}
+            stroke="#08090c"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
         ))}
 
-        {/* Shield Outer Shadow Silhouette */}
-        <path d={shield.outer} fill="#0b0c10" stroke="#08090c" strokeWidth="2.2" strokeLinejoin="round" />
+        {/* Integrated Top Heraldic Crown / Shield Crest */}
+        {shield.crest && (
+          <g>
+            <path
+              d={shield.crest}
+              fill={rank.frameDark}
+              stroke="#08090c"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+            {shield.crestHighlight && (
+              <path d={shield.crestHighlight} fill={rank.frameLight} fillOpacity="0.82" />
+            )}
+          </g>
+        )}
 
-        {/* 3D Left & Right Beveled Rim */}
+        {/* Shield Outer Shadow Silhouette */}
+        <path d={shield.outer} fill="#0b0c10" stroke="#08090c" strokeWidth="2.4" strokeLinejoin="round" />
+
+        {/* 3D Left & Right Beveled Shield Rim */}
         <path d={shield.leftFacet} fill={`url(#rfL-${uid})`} strokeLinejoin="round" />
         <path d={shield.rightFacet} fill={`url(#rfR-${uid})`} strokeLinejoin="round" />
 
@@ -204,67 +245,57 @@ export function RankEmblem({
         <path
           d={shield.outer}
           stroke={rank.frameLight}
-          strokeOpacity="0.45"
-          strokeWidth="1"
+          strokeOpacity="0.52"
+          strokeWidth="1.1"
           strokeLinejoin="round"
         />
 
-        {/* Shield Rim Notch / Chisel Lines for Textured Stone Look */}
-        {showDetail && (
-          <g stroke="#0e1015" strokeWidth="1.1" strokeOpacity="0.65">
-            <path d="M29 31 L34 34" />
-            <path d="M91 31 L86 34" />
-            <path d="M28 71 L35 67" />
-            <path d="M92 71 L85 67" />
-          </g>
-        )}
+        {/* Forged Shield Corner & Point Rivets */}
+        {showDetail &&
+          shield.rivets.map(([rx, ry], idx) => (
+            <g key={`${rx}-${ry}-${idx}`}>
+              <circle cx={rx} cy={ry} r="2.1" fill="#0d0e13" />
+              <circle cx={rx} cy={ry} r="1.4" fill={rank.frameLight} fillOpacity="0.88" />
+            </g>
+          ))}
 
         {/* Inner Shield Field */}
         <path
           d={shield.inner}
           fill={`url(#rBg-${uid})`}
-          stroke={rank.coreHex}
-          strokeOpacity="0.72"
-          strokeWidth="1.4"
+          stroke={rank.frameLight}
+          strokeOpacity="0.45"
+          strokeWidth="1.3"
           strokeLinejoin="round"
         />
 
-        {/* Subtle Inner Rim Highlight */}
+        {/* Heraldic Halved Shield Plane (Dimidiation Depth) */}
+        <path d={shield.innerLeft} fill="#ffffff" fillOpacity="0.04" />
+        {showDetail && (
+          <line
+            x1="60"
+            y1="24"
+            x2="60"
+            y2="98"
+            stroke={rank.accentHex}
+            strokeOpacity="0.18"
+            strokeWidth="0.9"
+          />
+        )}
+
+        {/* Crisp Inner Heraldic Trim Line */}
         <path
           d={shield.inner}
-          stroke={rank.coreBright}
-          strokeOpacity="0.28"
-          strokeWidth="0.6"
+          stroke={rank.coreHex}
+          strokeOpacity="0.55"
+          strokeWidth="0.8"
           strokeLinejoin="round"
         />
 
-        {/* Ambient Inner Core Glow */}
-        <circle cx="60" cy="57" r="22" fill={`url(#rGlow-${uid})`} />
+        {/* Ambient Inner Boss Glow */}
+        <circle cx="60" cy="57" r="21" fill={`url(#rGlow-${uid})`} />
 
-        {/* Fractured Energy Cracks radiating from Core */}
-        <g
-          stroke={rank.coreBright}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeOpacity={showDetail ? 0.85 : 0.7}
-        >
-          <path d="M60 57 L47 46 L42 38" strokeWidth="1.3" />
-          <path d="M60 57 L74 47 L80 39" strokeWidth="1.2" />
-          <path d="M60 57 L44 58 L37 63" strokeWidth="1.15" />
-          <path d="M60 57 L76 59 L82 65" strokeWidth="1.15" />
-          <path d="M60 57 L52 74 L48 84" strokeWidth="1.25" />
-          <path d="M60 57 L68 74 L73 83" strokeWidth="1.2" />
-          {showDetail && (
-            <>
-              <path d="M47 46 L41 48" strokeWidth="0.9" stroke={rank.accentHex} />
-              <path d="M74 47 L79 50" strokeWidth="0.9" stroke={rank.accentHex} />
-              <path d="M52 74 L45 73" strokeWidth="0.9" stroke={rank.accentHex} />
-              <path d="M68 74 L75 74" strokeWidth="0.9" stroke={rank.accentHex} />
-            </>
-          )}
-        </g>
-
-        {/* Bespoke Rank Core Motif */}
+        {/* Bespoke Heraldic Charge / Emblem */}
         {renderRankCore(rank, `url(#rCore-${uid})`, showDetail)}
       </svg>
     </div>
@@ -276,25 +307,25 @@ function renderRankCore(rank: RankDef, coreFill: string, showDetail: boolean) {
     case 'ember':
       return (
         <g>
-          <path d="M60 43 L70 57 L60 72 L50 57 Z" fill={coreFill} stroke={rank.coreBright} strokeWidth="1" />
-          <path d="M60 43 L60 72 L50 57 Z" fill="#ffffff" fillOpacity="0.22" />
+          <path d="M60 41 L71 57 L60 73 L49 57 Z" fill={coreFill} stroke={rank.coreBright} strokeWidth="1.1" />
+          <path d="M60 41 L60 73 L49 57 Z" fill="#ffffff" fillOpacity="0.24" />
         </g>
       );
     case 'rune':
       return (
         <g>
-          <path d="M60 39 L73 57 L60 76 L47 57 Z" fill={coreFill} stroke={rank.coreBright} strokeWidth="1.1" />
-          <path d="M60 43 L60 72 M52 54 L68 60" stroke="#1f140a" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M60 38 L74 57 L60 77 L46 57 Z" fill={coreFill} stroke={rank.coreBright} strokeWidth="1.1" />
+          <path d="M60 43 L60 72 M52 54 L68 60" stroke="#1f140a" strokeWidth="1.7" strokeLinecap="round" />
         </g>
       );
     case 'spark':
       return (
         <g>
           <path
-            d="M60 38 L65 52 L78 57 L65 62 L60 77 L55 62 L42 57 L55 52 Z"
+            d="M60 37 L65 52 L79 57 L65 62 L60 78 L55 62 L41 57 L55 52 Z"
             fill={coreFill}
             stroke={rank.coreBright}
-            strokeWidth="1"
+            strokeWidth="1.1"
           />
           <circle cx="60" cy="57" r="4" fill={rank.coreBright} />
         </g>
@@ -302,20 +333,19 @@ function renderRankCore(rank: RankDef, coreFill: string, showDetail: boolean) {
     case 'fissure':
       return (
         <g>
-          <path d="M60 37 L74 53 L68 74 L52 74 L46 53 Z" fill={coreFill} stroke={rank.coreBright} strokeWidth="1.1" />
-          <path d="M60 37 L57 55 L64 60 L59 74" stroke="#0b2416" strokeWidth="1.5" strokeLinecap="round" />
+          <path d="M60 37 L74 53 L68 75 L52 75 L46 53 Z" fill={coreFill} stroke={rank.coreBright} strokeWidth="1.1" />
+          <path d="M60 37 L57 55 L64 60 L59 75" stroke="#0b2416" strokeWidth="1.6" strokeLinecap="round" />
         </g>
       );
     case 'crystal':
-      // Direct homage to the glowing fractured cobalt crystal shield
       return (
         <g>
-          <path d="M60 37 L74 56 L60 78 L46 56 Z" fill={coreFill} stroke={rank.coreBright} strokeWidth="1.2" />
-          <path d="M60 37 L60 78 L46 56 Z" fill="#ffffff" fillOpacity="0.25" />
+          <path d="M60 36 L75 56 L60 79 L45 56 Z" fill={coreFill} stroke={rank.coreBright} strokeWidth="1.2" />
+          <path d="M60 36 L60 79 L45 56 Z" fill="#ffffff" fillOpacity="0.25" />
           {showDetail && (
             <>
-              <path d="M46 56 L74 56" stroke={rank.coreBright} strokeWidth="0.9" strokeOpacity="0.8" />
-              <path d="M53 47 L60 56 L66 66" stroke={rank.coreBright} strokeWidth="0.9" strokeOpacity="0.7" />
+              <path d="M45 56 L75 56" stroke={rank.coreBright} strokeWidth="0.9" strokeOpacity="0.8" />
+              <path d="M53 46 L60 56 L66 67" stroke={rank.coreBright} strokeWidth="0.9" strokeOpacity="0.7" />
             </>
           )}
         </g>
@@ -332,7 +362,7 @@ function renderRankCore(rank: RankDef, coreFill: string, showDetail: boolean) {
       return (
         <g>
           <path
-            d="M60 36 L65 49 L78 49 L68 58 L73 72 L60 65 L47 72 L52 58 L42 49 L55 49 Z"
+            d="M60 35 L65 49 L79 49 L68 58 L73 73 L60 65 L47 73 L52 58 L41 49 L55 49 Z"
             fill={coreFill}
             stroke={rank.coreBright}
             strokeWidth="1.1"
@@ -343,8 +373,8 @@ function renderRankCore(rank: RankDef, coreFill: string, showDetail: boolean) {
     case 'prism':
       return (
         <g>
-          <path d="M60 36 L75 48 L75 66 L60 78 L45 66 L45 48 Z" fill={coreFill} stroke={rank.coreBright} strokeWidth="1.2" />
-          <path d="M60 36 L60 78 L45 66 L45 48 Z" fill="#ffffff" fillOpacity="0.24" />
+          <path d="M60 35 L76 48 L76 66 L60 79 L44 66 L44 48 Z" fill={coreFill} stroke={rank.coreBright} strokeWidth="1.2" />
+          <path d="M60 35 L60 79 L44 66 L44 48 Z" fill="#ffffff" fillOpacity="0.24" />
           <path d="M60 44 L67 57 L60 70 L53 57 Z" fill={rank.coreBright} fillOpacity="0.85" />
         </g>
       );

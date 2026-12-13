@@ -469,6 +469,8 @@ export interface ActiveFocusSession {
   pausedAt?: number;
   durationMin: number;
   startedAt: number;
+  pausedAt?: number;
+  pausedTotalMs?: number;
   questRefType: 'habit' | 'todo' | 'free';
   questRefId: string;
   questTitle: string;

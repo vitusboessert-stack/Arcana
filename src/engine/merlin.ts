@@ -609,3 +609,50 @@ export function generateMerlinSpeech(
     tip: lang === 'de' ? chosen.tipDe : chosen.tipEn,
   };
 }
+
+export function getMerlinCampHint(s: HeroSave, lang: 'en' | 'de' = 'en'): string {
+  const de = lang === 'de';
+  const now = new Date();
+  const d = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const weekday = now.getDay();
+
+  const dueGoodHabits = s.habits.filter((h) => {
+    if (h.kind !== 'good') return false;
+    if (h.rhythm === 'weekdays') return h.weekdays.includes(weekday);
+    if (h.rhythm === 'every') {
+      const step = Math.max(2, h.everyDays || 2);
+      const diff = Math.round(
+        (new Date(`${d}T12:00:00`).getTime() - new Date(`${h.createdDate}T12:00:00`).getTime()) / 86400000
+      );
+      return diff >= 0 && diff % step === 0;
+    }
+    if (h.rhythm === 'monthly') {
+      return Number(d.slice(8, 10)) === Number((h.createdDate || d).slice(8, 10));
+    }
+    return true;
+  });
+
+  const openHabits = dueGoodHabits.filter((h) => !h.doneDates.includes(d));
+  const openTodos = s.todos.filter((td) => !td.done);
+  const topPriorityTodo = openTodos.find((td) => td.priority === 'A') || openTodos[0];
+  const topHabit = openHabits.find((h) => h.priority === 'A') || openHabits[0];
+
+  if (openHabits.length === 0 && openTodos.length === 0) {
+    return de
+      ? 'Alle Aufgaben für heute geschafft – genieße die Ruhe am Lagerfeuer.'
+      : 'Everything planned for today is complete—enjoy a quiet moment by the fire.';
+  }
+  if (topPriorityTodo && (topPriorityTodo.priority === 'A' || openHabits.length === 0)) {
+    return de
+      ? `Beginne mit „${topPriorityTodo.title}“, dann wird der Tag spürbar leichter.`
+      : `Start with "${topPriorityTodo.title}" to clear your biggest step first.`;
+  }
+  if (topHabit) {
+    return de
+      ? `Ein Haken bei „${topHabit.title}“ hält deinen Schwung heute lebendig.`
+      : `Checking off "${topHabit.title}" keeps your daily rhythm moving forward.`;
+  }
+  return de
+    ? 'Kurze, ruhige Fokus-Blöcke bringen oft mehr als lange To-Do-Listen.'
+    : 'A calm focus block often moves more than an endless list.';
+}

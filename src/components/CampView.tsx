@@ -1,5 +1,4 @@
 import type { AtmosphereOverride } from '../types/arcana';
-import { CampLeaningWeapon } from './CampEffects';
 import { PaintedCamp } from './PaintedLocations';
 import { getDomainLabel } from '../i18n/translations';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -148,7 +147,6 @@ function CampDay({
   const updateQuest = (id: number, patch: Partial<CampQuest>) =>
     setQuests((items) => items?.map((item) => item.id === id ? { ...item, ...patch } : item) ?? null);
 
-  const activeGear = save.costumeMode ? save.costume : save.equipped;
   const fitViewport = !planning && !showReview;
 
   return (
@@ -158,7 +156,7 @@ function CampDay({
           <div className="camp-scene-frame painted-camp-frame">
             <PaintedCamp phase={atmos.timePhase} weather={atmos.weather} />
             <div className="painted-camp-actions">
-              <button type="button" className="camp-lantern-seat camp-lantern-seat-left"
+              <button type="button" className="camp-lantern-seat"
                 aria-haspopup="dialog" aria-label={de ? 'Musik und Atmosphäre öffnen' : 'Open music and atmosphere'}
                 onClick={() => atmosphereDialog.current?.showModal()} />
           {/* 3. Charakter -> Ausrüstung ansehen */}
@@ -183,6 +181,7 @@ function CampDay({
                 plainPortrait
                 seated
                 blink
+                campActivity="fire"
                 classNameWrapper="h-full w-full"
               />
             </button>
@@ -224,9 +223,6 @@ function CampDay({
             }}>
             <MerlinAvatar seated includeBackground={false} classNameWrapper="h-full w-full" />
           </button>}
-              <div className="painted-camp-weapon">
-                <CampLeaningWeapon className={save.className} equippedWeapon={activeGear?.Weapon} />
-              </div>
             </div>
           </div>
         </div>

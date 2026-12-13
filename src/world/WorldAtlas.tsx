@@ -335,7 +335,7 @@ function PlacePanel({ place, props, encounter, setEncounter, close, showRegion, 
       {mechanic && <p className="atlas-detail">{mechanic.title} · {mechanic.shortHint}</p>}
       <div className="atlas-actions">
         {visitable && <Action onClick={showRegion}>{de ? 'Schauplatz erkunden' : 'Explore the location'}</Action>}
-        {activeStage && <Action primary onClick={() => realm('Boss')}>{de ? 'Bossbegegnung öffnen' : 'Open boss encounter'}</Action>}
+        {activeStage && <Action primary onClick={() => realm('World Map')}>{de ? 'Bossbegegnung öffnen' : 'Open boss encounter'}</Action>}
         {!activeStage && !stageDone && onSelectStoryArc && <Action primary onClick={() => { close(); onSelectStoryArc(region.mapId); }}>{de ? 'Kapitel aktivieren' : 'Activate chapter'}</Action>}
         {onOpenStoryCutscene && <Action onClick={() => { close(); onOpenStoryCutscene(region.mapId,stage.id,'stage'); }}>{de ? 'Merlins Geschichte' : 'Merlin’s story'}</Action>}
         {stageDone && onOpenStoryCutscene && save.storyArc?.completedArcs?.includes(region.mapId) && <Action onClick={() => { close(); onOpenStoryCutscene(region.mapId,undefined,'victory'); }}>{de ? 'Kapitelabschluss' : 'Chapter ending'}</Action>}
@@ -382,7 +382,7 @@ function PlacePanel({ place, props, encounter, setEncounter, close, showRegion, 
       </div>
       {showCamp && <details className="atlas-camp-details">
         <summary>{local(CAMP_QUESTS[region.mapId].title,de)}</summary>
-        <CampAdventure save={save} mapId={region.mapId} onChoose={onChooseCommission} onPlace={onPlaceCamp} showCamp={isHere} onAlbum={() => realm('Travel Album')} />
+        <CampAdventure save={save} mapId={region.mapId} onChoose={onChooseCommission} onPlace={onPlaceCamp} showCamp={isHere} onAlbum={() => realm('World Map')} />
       </details>}
     </>}
   </div>;

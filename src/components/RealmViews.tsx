@@ -394,7 +394,7 @@ export function RealmViews(props: RealmViewsProps) {
       {section === 'Equipment' && <EquipmentSection save={save} onToggleCostume={props.onToggleCostumeMode} onOpenSlot={props.onOpenEquipSelect} />}
       {section === 'Achievements' && <AchievementsSection save={save} />}
       {section === 'Settings' && (
-        <div className="grid gap-[var(--ui-section-gap)]">
+        <div className="grid min-w-0 max-w-full gap-[var(--ui-section-gap)] overflow-x-hidden">
           <SettingsSection
             save={save}
             onToggleSound={props.onToggleSound}
@@ -434,12 +434,14 @@ function StatsSection({ save }: { save: HeroSave }) {
   return (
     <div className="space-y-4">
       <section className="relative isolate mx-auto w-full max-w-sm overflow-hidden rounded-3xl px-6 py-6 text-center">
-        <div className="pointer-events-none absolute left-1/2 top-1 -z-10 h-40 w-40 -translate-x-1/2 rounded-full border" style={{
-          borderColor: `${rankProg.rank.coreHex}70`,
-          background: `radial-gradient(circle at 50% 5%, ${rankProg.rank.coreHex}45, transparent 70%)`,
-        }} />
+        <div
+          className="pointer-events-none absolute left-1/2 top-2 -z-10 h-36 w-36 -translate-x-1/2 blur-2xl"
+          style={{
+            background: `radial-gradient(circle, ${rankProg.rank.coreHex}3a 0%, transparent 72%)`,
+          }}
+        />
         <RankEmblem rank={rankProg.rank} size="lg" className="mx-auto" />
-        <h2 className="mt-2 text-xl font-bold text-[#f5f5f7]">{rankName} · {rankProg.rank.tierNumeral}</h2>
+        <h2 className="mt-2.5 text-xl font-bold text-[#f5f5f7]">{rankName} · {rankProg.rank.tierNumeral}</h2>
         <p className="font-mono-num mt-2 text-xs text-[#c5bdcc]">
           {rankProg.currentXp.toLocaleString()} · {rankProg.isMax
             ? (lang === 'de' ? 'Höchster Rang' : 'Highest rank')
@@ -1185,7 +1187,7 @@ export function AmbientPlayerCard({
       onTouchEnd={handleTouchEnd}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
-      className="cursor-grab select-none ui-card-radius border border-white/[0.08] bg-[#151519] px-4 py-3.5 active:cursor-grabbing"
+      className="min-w-0 max-w-full cursor-grab select-none overflow-hidden ui-card-radius border border-white/[0.08] bg-[#151519] px-4 py-3.5 touch-pan-y active:cursor-grabbing"
     >
       {/* Top Row: Cover + Track Name (Top-Left) & Volume Slider (Top-Right) */}
       <div className="flex items-center justify-between gap-3">
@@ -2704,17 +2706,17 @@ function SettingsSection({
   };
 
   return (
-    <div className="settings-row-group ui-card-radius border border-white/[0.07] bg-[#18181b]">
+    <div className="settings-row-group min-w-0 max-w-full overflow-x-hidden ui-card-radius border border-white/[0.07] bg-[#18181b]">
       {/* Language Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-4 p-5">
-        <div className="flex items-start gap-3">
+        <div className="flex min-w-0 flex-1 items-start gap-3">
           <Globe className="mt-0.5 h-4 w-4 shrink-0 text-[#8e8e93]" />
-          <div>
+          <div className="min-w-0">
             <p className="text-sm font-semibold text-[#f5f5f7]">{t.languageLabel}</p>
             <p className="text-xs text-[#8e8e93]">{t.languageDesc}</p>
           </div>
         </div>
-        <div className="flex rounded-full border border-white/[0.08] bg-[#111114] p-0.5">
+        <div className="flex shrink-0 rounded-full border border-white/[0.08] bg-[#111114] p-0.5">
           {(['en', 'de'] as const).map((code) => {
             const active = lang === code;
             return (
@@ -2735,9 +2737,9 @@ function SettingsSection({
 
       {/* Offline PWA Install */}
       <div className="flex flex-wrap items-center justify-between gap-4 p-5">
-        <div className="flex items-start gap-3">
+        <div className="flex min-w-0 flex-1 items-start gap-3">
           <Smartphone className="mt-0.5 h-4 w-4 shrink-0 text-[#8e8e93]" />
-          <div>
+          <div className="min-w-0">
             <p className="text-sm font-semibold text-[#f5f5f7]">{t.pwaSectionTitle}</p>
             <p className="text-xs text-[#8e8e93]">{t.pwaSectionDesc}</p>
           </div>
@@ -2746,7 +2748,7 @@ function SettingsSection({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-4 p-5">
-        <div>
+        <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-[#f5f5f7]">{t.soundLabel}</p>
           <p className="text-xs text-[#8e8e93]">{t.soundDesc}</p>
         </div>

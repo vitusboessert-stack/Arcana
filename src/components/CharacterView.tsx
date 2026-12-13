@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Backpack, ChevronLeft, ChevronRight, Menu, Sparkles, UserRound } from 'lucide-react';
+import characterMeadowBg from '../assets/images/arcana_character_meadow_1797179056363.jpg';
 import { ITEMS, type ClassName, type EquipSlot, type HeroSave, type RealmSection } from '../types/arcana';
 import { GearIcon } from './PixelSprite';
 
@@ -28,11 +29,22 @@ export function CharacterView({ save, onBack, onOpen, onEdit }: {
   const character = de ? 'Charakter' : 'Character';
   const inventory = de ? 'Inventar' : 'Inventory';
   const loadout = de ? 'Aktuelle Ausrüstung' : 'Current Loadout';
+  const useMeadowArt = !save.avatar.bg;
 
   return (
     <article className="character-view section-enter" style={{ '--character-accent': classColors[save.className] } as CSSProperties}>
-      <svg className="character-landscape" viewBox="0 0 48 64" preserveAspectRatio="none" aria-hidden="true"
-        dangerouslySetInnerHTML={{ __html: paintLandscape(save.avatar.bg) }} />
+      {useMeadowArt ? (
+        <img
+          src={characterMeadowBg}
+          alt=""
+          referrerPolicy="no-referrer"
+          className="character-landscape object-cover object-bottom"
+          aria-hidden="true"
+        />
+      ) : (
+        <svg className="character-landscape" viewBox="0 0 48 64" preserveAspectRatio="none" aria-hidden="true"
+          dangerouslySetInnerHTML={{ __html: paintLandscape(save.avatar.bg) }} />
+      )}
       <header className="character-header">
         <div className="character-toolbar task-workspace-header">
           <div className="task-header-actions character-back">
@@ -50,13 +62,18 @@ export function CharacterView({ save, onBack, onOpen, onEdit }: {
 
       <section className="character-stage" aria-label={de ? 'Charakterillustration' : 'Character illustration'}>
         <svg className="character-art" viewBox="0 0 48 68" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-          <path d="M7.5 61 19 58.2 32.5 59.4 41 63.5 36 67 15 67.7 5.75 64Z" fill="#6c605f" />
-          <path d="M7.5 61 19 58.2 32.5 59.4 41 63.5 29 65 15 65.2 5.75 64Z" fill="#a28d7e" />
-          <path d="M5.75 64 15 65.2 18.5 67.6 15 67.7 8.7 65.9ZM29 65 41 63.5 38 66.15 34.6 66.85Z" fill="#514953" />
-          <path d="M9 61.1 15.1 60.2 19.2 60.55 14.1 61.65ZM31.85 60.5 35.6 61.45 33.2 62.15 29.8 61.38Z" fill="#b9a190" />
-          <path d="M11 64.35 14.3 63.9 18.3 64.15M30.2 63.85 32.7 63.25 36.6 63.15" fill="none" stroke="#7f6d69" strokeWidth=".27" />
-          <ellipse cx="24" cy="62.6" rx="10" ry="1.4" fill="#534c57" opacity=".48" />
-          <g transform="translate(1.9 1.45) scale(.92 1)" data-painted-avatar="" dangerouslySetInnerHTML={{ __html: figure }} />
+          {!useMeadowArt && (
+            <>
+              <path d="M6.5 61.2 19 58.0 33 59.2 42 63.4 36.5 67.1 14.5 67.8 4.8 64.1Z" fill="#685c5d" />
+              <path d="M6.5 61.2 19 58.0 33 59.2 42 63.4 29 65.1 14.5 65.3 4.8 64.1Z" fill="#a89383" />
+              <path d="M4.8 64.1 14.5 65.3 18.5 67.6 14.5 67.8 8.3 66.0ZM29 65.1 42 63.4 38.4 66.2 34.8 66.9Z" fill="#4f4752" />
+              <path d="M8.5 61.3 15.2 60.1 19.6 60.5 14.2 61.8ZM31.8 60.5 36.2 61.5 33.4 62.3 29.7 61.4Z" fill="#c0a997" />
+              <path d="M11 64.35 14.3 63.9 18.3 64.15M30.2 63.85 32.7 63.25 36.6 63.15" fill="none" stroke="#7f6d69" strokeWidth=".27" />
+              <path d="M37.8 61.6 38.5 59.8 39.0 61.5 40.1 60.3 39.6 61.8Z" fill="#707853" />
+            </>
+          )}
+          <ellipse cx="22.8" cy="62.4" rx="11.2" ry="1.65" fill="#2d2332" opacity=".46" />
+          <g transform="translate(1.4 1.45) scale(.94 1)" data-painted-avatar="" dangerouslySetInnerHTML={{ __html: figure }} />
         </svg>
       </section>
 

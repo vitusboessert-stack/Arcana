@@ -377,24 +377,19 @@ export function getTimeOfDayLabel(slot: TimeOfDay, lang?: AppLanguage): string {
 
 export function getRealmSectionTitle(section: RealmSection, lang?: AppLanguage): string {
   if (lang !== 'de') {
-    if (section === 'Pets') return 'Pets & Companions';
-    if (section === 'Boss') return 'Raid Boss';
+    if (section === 'Pets') return 'Companions';
+    if (section === 'World Map') return 'Regions';
+    if (section === 'My Home') return 'Oakage Estates';
+    if (section === 'Equipment') return 'Outfits';
     return section;
   }
   const map: Record<Exclude<RealmSection, ''>, string> = {
     Profile: 'Heldenprofil',
-    Stats: 'Attribute & Werte',
-    Skills: 'Klassenfähigkeiten',
-    'Skill Tree': 'Talentbaum',
-    'World Map': 'Weltkarte',
-    'Travel Album': 'Reisealbum',
-    'My Home': 'Mein Zuhause',
+    'World Map': 'Regionen',
+    'My Home': 'Oakage Estates',
     Analytics: 'Statistiken',
-    'Weekly Review': 'Wochenrückblick',
-    Equipment: 'Ausrüstung',
-    Pets: 'Gefährten & Pets',
-    Boss: 'Raid-Boss',
-    Challenges: 'Herausforderungen',
+    Equipment: 'Outfits',
+    Pets: 'Begleiter',
     Market: 'Marktplatz',
     Achievements: 'Erfolge',
     Settings: 'Einstellungen',

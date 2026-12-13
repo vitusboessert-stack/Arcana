@@ -2,8 +2,9 @@ import { useState, type CSSProperties, type ReactNode } from 'react';
 import { BookOpen } from 'lucide-react';
 import type { ClassName, EstatePlaceId, HeroSave } from '../types/arcana';
 import {
-  estateGrid, estateInventory, estateLevel, estateProgress, estateSceneLayout, type EstateSprite,
+  estateGrid, estateInventory, estateProgress, estateSceneLayout, type EstateSprite,
 } from '../engine/estate';
+import { usePixelatedSrc } from './PixelatedImage';
 import { HeroAvatar } from './PixelSprite';
 
 import cottageRoom from '../assets/scenes/estate-room-cottage.webp';
@@ -16,7 +17,7 @@ import furnitureAtlas from '../assets/scenes/estate-furniture.webp';
 const ROOMS = {
   living: { targets: ['fire'], art: cottageRoom, floor: [12, 35, 78, 51], light: '#e2a264', activity: ['Rest by the hearth', 'Am Kamin ausruhen'] },
   library: { targets: ['desk', 'chair'], art: libraryRoom, floor: [12, 36, 76, 51], light: '#c4a6f1', activity: ['Read a book', 'Ein Buch lesen'] },
-  garden: { targets: ['vegetables', 'plant'], art: greenhouseRoom, floor: [11, 33, 78, 53], light: '#a1d1bc', activity: ['Water the plants', 'Pflanzen gießen'] },
+  garden: { targets: ['vegetables', 'plant'], art: greenhouseRoom, floor: [11, 33, 78, 53], light: '#a1d1bc', activity: ['Automated greenhouse care', 'Automatische Pflege aktiv'] },
   training: { targets: ['dummy', 'target'], art: trainingRoom, floor: [10, 28, 80, 46], light: '#d8a46e', activity: ['Practice at the target', 'Am Ziel trainieren'] },
   basement: { targets: ['crystal'], art: sanctuaryRoom, floor: [12, 40, 76, 41], light: '#d0a6ff', activity: ['Meditate', 'Meditieren'] },
 } as const;
@@ -43,7 +44,7 @@ const TRAINING_ATTACKS: Record<ClassName, { kind: string; color: string; shape: 
   Rogue: { kind: 'dash', color: '#79e9c0', shape: 'M-8 1h5v-3h4v-3h7v3H3v3h-4v3h-7zm4 5h5V4h5v2H3v2h-7z', reach: 1 },
 };
 
-function FurnitureSprite({ kind, id, growth = 0 }: { kind: EstateSprite; id: string; growth?: number }) {
+function FurnitureSprite({ kind, id, growth = 0, atlasSrc }: { kind: EstateSprite; id: string; growth?: number; atlasSrc: string }) {
   const variant = id === 'estate-fireplace' || id === 'oak-hearth' || id === 'estate-candle' || id === 'estate-yard-brazier'
     ? <><path fill="#241925" d="M7 16h18v7h-3v4h-3v3h-6v-3h-3v-4H7z"/><path fill="#827176" d="M8 16h16v4H8zm4 6h8v3h-8zm2 4h4v2h-4z"/><path fill="#bd5534" d="M11 16V9h3V4h3v6h3v6z"/><path fill="#ffc365" d="M13 16v-4h2V8h2v5h2v3z"/><path fill="#fff0a5" d="M15 13h2v3h-2z"/></>
     : id === 'cottage-hearth-armchair' ? <><path fill="#241923" d="M7 5h18v10h4v11h-3v4h-4v-3H10v3H6v-4H3V15h4z"/><path fill="#805471" d="M8 6h16v13H8zm-3 11h4v7H5zm18 0h4v7h-4z"/><path fill="#b37c89" d="M10 19h12v5H10zm3-10h6v2h-6zm2 2h2v5h-2z"/><path fill="#af7952" d="M6 24h20v2H6zm1 3h2v2H7zm16 0h2v2h-2z"/></>
@@ -56,8 +57,8 @@ function FurnitureSprite({ kind, id, growth = 0 }: { kind: EstateSprite; id: str
   return <svg viewBox={frame === undefined ? "0 0 32 32" : "1 1 30 30"} shapeRendering="crispEdges" aria-hidden="true">
     {frame === undefined ? (variant ?? FURNITURE_ART[kind]) : (
       <svg width="32" height="32" overflow="hidden">
-        <image href={furnitureAtlas} width="128" height="128"
-          x={-(frame % 4) * 32} y={-Math.floor(frame / 4) * 32} />
+        <image href={atlasSrc} width="128" height="128"
+          x={-(frame % 4) * 32} y={-Math.floor(frame / 4) * 32} style={{ imageRendering: 'pixelated' }} />
       </svg>
     )}
     {(kind === 'plant' || kind === 'vegetables') && growth >= 4 &&
@@ -77,8 +78,10 @@ export function EstateRoom({ save, place }: RoomProps) {
   const progress = estateProgress(save, place);
   const inventory = estateInventory(save, place);
   const layout = estateSceneLayout(save, place);
-  const { columns, rows } = estateGrid(estateLevel(save, place));
+  const { columns, rows } = estateGrid();
   const style = ROOMS[place];
+  const pixRoomArt = usePixelatedSrc(style.art, 96, 96);
+  const pixAtlas = usePixelatedSrc(furnitureAtlas, 64, 64);
   const [floorX, floorY, floorWidth, floorHeight] = style.floor;
   const idleTarget = style.targets.flatMap((sprite) =>
     layout.filter(({ id }) => inventory.find((item) => item.id === id)?.sprite === sprite),
@@ -129,7 +132,7 @@ export function EstateRoom({ save, place }: RoomProps) {
     <div className="estate-room-stage" data-place={place} style={{
       '--room-columns': columns, '--room-rows': rows, '--room-light': style.light,
     } as CSSProperties}>
-      <img className="estate-room-structure" src={style.art} alt="" draggable={false} />
+      <img className="estate-room-structure" src={pixRoomArt} alt="" draggable={false} style={{ imageRendering: 'pixelated' }} />
       <div className="estate-room-floor"
         style={{ left: `${floorX}%`, top: `${floorY}%`, width: `${floorWidth}%`, height: `${floorHeight}%` }}>
         {layout.map(({ id, x, y, rotation }) => {
@@ -139,7 +142,7 @@ export function EstateRoom({ save, place }: RoomProps) {
             data-hit={striking && id === activeId} aria-label={de ? item.de : item.en} aria-pressed={activity === id}
             onClick={() => setActivity(activity === id ? null : id)}>
             <span style={{ transform: `rotate(${rotation}deg)` }}>
-              <FurnitureSprite id={item.id} kind={item.sprite} growth={place === 'garden' ? progress.unlocked.length * 4 : 0} />
+              <FurnitureSprite id={item.id} kind={item.sprite} growth={place === 'garden' ? progress.unlocked.length * 4 : 0} atlasSrc={pixAtlas} />
             </span>
           </button>;
         })}
@@ -151,10 +154,6 @@ export function EstateRoom({ save, place }: RoomProps) {
             seated={place === 'living' || place === 'library' || place === 'basement'}
             campActivity={place === 'library' ? 'read' : place === 'living' ? 'fire' : undefined}
             classNameWrapper="h-full w-full" />
-          {place === 'garden' && targetInUse && <svg className="estate-room-watering-can" viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden="true">
-            <path fill="#8fafbd" d="M4 5h2V3h5v2h2v3h3v2h-4v3H4V9H1V6h3zm1 1H3v2h2z" fillRule="evenodd"/>
-            <path fill="#d0dedb" d="M6 6h5v1H6z"/>
-          </svg>}
           <span aria-hidden="true" className="estate-room-activity-pixels" />
         </div>
         {striking && (() => {
@@ -181,6 +180,9 @@ export function EstateRoom({ save, place }: RoomProps) {
 
     <div className="estate-room-inventory">
       <h2>{progress.label}: {progress.value}</h2>
+      {place === 'garden' && (
+        <p>{de ? 'Automatische Pflanzenpflege aktiv · wächst passiv mit deinen Gewohnheiten.' : 'Automated greenhouse care active · plants grow passively with your habits.'}</p>
+      )}
       {progress.reward && <p>{de ? 'Nächste Dekoration' : 'Next decoration'} · {de ? progress.reward.de : progress.reward.en} · {progress.nextGoal}</p>}
     </div>
     {activity && <p className="estate-room-feedback" role="status">{actions}</p>}

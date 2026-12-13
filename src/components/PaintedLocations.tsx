@@ -1,100 +1,75 @@
 import { useId } from 'react';
+import campDuskBg from '../assets/images/arcana_camp_dusk_1797179056761.jpg';
 import type { TimePhase, WeatherKind } from '../engine/atmosphere';
 
-const skies: Record<TimePhase, [string, string, string]> = {
-  dawn: ['#6b6594', '#d4a0ab', '#edbf9a'],
-  day: ['#777eaa', '#b6adc4', '#d5baa4'],
-  dusk: ['#61598b', '#a28bbc', '#efb49c'],
-  night: ['#24233f', '#555179', '#8e748e'],
+const phaseTint: Record<TimePhase, string> = {
+  dawn: 'brightness(1.03) saturate(1.02) sepia(.08) hue-rotate(-6deg)',
+  day: 'brightness(1.08) saturate(1.05)',
+  dusk: 'brightness(1) saturate(1)',
+  night: 'brightness(.76) saturate(.9) hue-rotate(12deg)',
 };
 
 export function PaintedCamp({ phase, weather }: { phase: TimePhase; weather: WeatherKind }) {
   const id = useId();
-  const [upper, middle, horizon] = skies[phase];
   const storm = weather === 'storm';
   const snow = weather === 'snow';
-  return (
-    <svg viewBox="0 0 360 420" preserveAspectRatio="none" className="painted-camp-art" aria-hidden="true">
-      <defs>
-        <linearGradient id={id + 'sky'} x2="0" y2="1">
-          <stop stopColor={storm ? '#484757' : upper} />
-          <stop offset=".62" stopColor={storm ? '#74707e' : middle} />
-          <stop offset="1" stopColor={storm ? '#9a8991' : horizon} />
-        </linearGradient>
-        <radialGradient id={id + 'fire'}><stop stopColor="#edaa62" stopOpacity=".52" /><stop offset="1" stopColor="#edaa62" stopOpacity="0" /></radialGradient>
-      </defs>
-      <rect width="360" height="420" fill={`url(#${id}sky)`} />
-      <path d="M239 67Q262 56 280 55Q293 41 319 39L360 30V53Q317 65 239 67ZM200 109Q216 103 230 104Q244 92 268 93L292 86 283 97Q263 104 200 109ZM16 168Q42 152 58 154Q72 159 84 158L117 171Q68 174 16 168Z" fill="#dbb9c3" opacity=".58" />
-      {phase === 'night'
-        ? <path d="M253 52A12 12 0 1 0 266 65A10 10 0 0 1 253 52Z" fill="#e1cfbf" />
-        : <circle cx="181" cy="236" r="15" fill="#f3c595" />}
-      <path d="M0 235 39 230 91 238 150 232 202 220 257 211 303 190 360 188V420H0Z" fill="#827b96" />
-      <path d="M281 211 292 195 300 193 304 178 310 180 311 148 316 139 320 147 322 178 327 178 328 189 338 197 360 204Z" fill="#716b89" />
-      <path d="M316 145 318 153 319 179 315 182Z" fill="#898099" />
-      <g fill="none" stroke="#e0bfc4" opacity=".65"><circle cx="316" cy="153" r="23" /><circle cx="316" cy="153" r="16" /><path d="M287 153h58m-29-30v16" /></g>
-      <circle cx="316" cy="153" r="1.8" fill="#f7d8b3" />
-      <path d="M0 241 56 251 117 253 175 241 236 231 280 214 360 205V420H0Z" fill="#8b8977" />
-      <path d="M137 270 146 248 251 248 262 267H251Q251 250 242 253Q237 254 236 267H226Q225 251 216 253Q209 253 208 267H198Q197 252 188 254Q181 255 180 270H169Q168 255 160 257Q153 258 152 270Z" fill="#767281" />
-      <path d="M0 235Q41 229 76 255L121 281 187 280 247 266 360 253V420H0Z" fill={snow ? '#989aab' : '#777957'} />
-      <path d="M356 213Q314 218 275 227Q246 234 286 238Q314 242 273 252L205 268Q190 273 231 279Q311 292 286 302Q257 316 185 323L203 308Q270 300 262 295Q248 288 208 283Q178 278 197 272L266 252Q304 242 280 240Q235 236 263 228Z" fill="#bd9b7a" />
-      <path d="M0 318Q66 297 122 313Q195 324 249 312Q313 303 360 297V420H0Z" fill={snow ? '#b9b9c1' : '#77734e'} />
-      <path d="M0 0H271Q263 17 239 16Q236 31 208 30Q204 44 179 43Q175 56 155 56Q152 73 128 72Q119 90 91 90Q74 109 52 102Q33 115 0 106Z" fill="#414237" />
-      <path d="M0 0H224Q205 17 190 14Q183 32 156 26Q143 47 122 40Q110 61 85 51Q68 69 44 62Q20 78 0 71Z" fill="#505043" />
-      <path d="M0 174V28L14 38 16 80 37 63 48 28 59 30 55 58 103 41 126 36 109 51 67 72 43 90 25 122Z" fill="#403733" />
-      <path d="M0 173 24 118 48 80 66 66 108 49 55 73 28 97 0 130Z" fill="#59443b" />
-      <g data-camp-tent="">
-        <path d="M5 331Q51 318 96 320L177 329 167 341 67 345 13 339Z" fill="#534638" opacity=".39" />
-        <path d="M39 272 33 263 36 261 42 268 46 260 49 262 45 273Z" fill="#675049" />
-        <path d="M4 326Q24 306 42 272L111 247Q87 294 70 336Q54 332 43 335Q25 333 4 326Z" fill="#57405f" />
-        <path d="M5 325Q24 308 42 272L60 266Q47 289 30 314L21 331Z" fill="#684b6a" />
-        <path d="M42 272 111 247 103 262Q73 266 46 280Z" fill="#775776" />
-        <path d="M63 265Q54 305 31 332M87 256Q79 294 59 331" stroke="#48374e" strokeWidth="1.15" fill="none" opacity=".71" />
-        <path d="M56 272 78 264Q73 290 65 305L57 297 47 305Q54 289 56 272Z" fill="#896690" />
-        <path d="M61 276 62.7 283 69 284 62 285.5 58.5 293 59.4 285.1 53.9 283.8 60 282.3Z" fill="#c6a9c8" />
-        <path d="M68 336 110 247Q127 275 169 331L154 336 102 337Z" fill="#63463e" />
-        <path d="M97 334Q109 312 114 269Q122 299 149 331L139 334Z" fill="#473533" />
-        <path d="M109 250Q100 278 78 311L67 333 82 336 94 334Q107 303 112 256Z" fill="#cba17d" />
-        <path d="M108 257Q97 290 77 315L70 332 77 333Q92 310 102 287Z" fill="#e1b695" />
-        <path d="M113 253Q124 285 146 301Q149 313 155 333L163 331Q153 311 148 298Q126 273 113 253Z" fill="#d4aa87" />
-        <path d="M114 255Q130 290 146 301L141 304Q123 293 114 255ZM146 305Q150 313 156 332L151 330Z" fill="#e4ba96" />
-        <path d="M144 301 149 298 151 299.8 148 303.4 143.5 304Z" fill="#a77f68" />
-        <path d="M109 247 100 235 104 232 112 243 118 232 123 235 114 248 168 331 164 333 111 252 71 334 67 333Z" fill="#684d42" />
-        <path d="M105 245 112 242 115 245 108 249ZM107 249 114 246 115 248 109 251Z" fill="#b68e70" />
-        <path d="M149 302 174 329M174 326 171 333" stroke="#987665" strokeWidth="1.3" strokeLinecap="round" />
-        <path d="M30 318 70 318 78 325 76 338 30 338Z" fill="#574240" />
-        <path d="M30 318 36 313 68 313 77 320 31 323Z" fill="#82604c" />
-        <path d="M37 321h3v17h-3zm29 0h3v17h-3z" fill="#a87e5d" />
-      </g>
-      <g data-camp-seat="" aria-hidden="true">
-        <ellipse cx="163" cy="340" rx="26" ry="5" fill="#584736" opacity=".35" />
-        <path d="M135 325Q155 321 177 320L184 326 182 335 175 339 136 341 131 335Z" fill="#62493f" />
-        <path d="M135 325Q159 321 177 320L183 325 177 329 135 333 131 331Z" fill="#8f6c55" />
-        <path d="M143 331Q156 328 171 329L175 331 143 335ZM153 337 173 334 178 335 168 338Z" fill="#493a37" />
-        <path d="M177 320 183 322 187 329 183 336 177 338 173 333 173 325Z" fill="#b08b65" />
-        <path d="M177 325 181 324 184 329 181 333 177 334 175 330Z" fill="none" stroke="#7f5e50" strokeWidth="1.1" />
-        <path d="M179 327 181 328 180 331 178 330Z" fill="#7f5e50" />
-      </g>
-      <g>
-        <ellipse cx="204" cy="342" rx="57" ry="25" fill={`url(#${id}fire)`} />
-        <ellipse cx="204" cy="347" rx="28" ry="8" fill="#55443d" />
-        <path d="M181 343 192 337 222 343 226 348 185 349Z" fill="#98674b" />
-        <g className="painted-camp-flame">
-          <path d="M201 341Q181 338 190 319Q192 326 195 326Q192 314 200 306Q203 300 201 293Q217 304 213 316Q211 323 217 327Q217 321 222 317Q230 334 215 341Z" fill="#efaa58" />
-          <path d="M201 340Q190 333 198 325Q202 330 204 331Q201 321 207 315Q208 325 214 329Q221 336 210 341Z" fill="#ffd38d" />
-        </g>
-        <path d="M175 345 180 340 187 341 189 347 184 350 175 349ZM188 347 194 342 201 343 202 350 197 352 189 351ZM202 349 207 343 215 343 220 348 216 353 204 353ZM220 346 226 341 231 343 234 348 227 351 220 350Z" fill="#655261" />
-      </g>
-      <g><path d="M313 270 321 266 319 331 312 334Z M279 275 332 278 332 283 279 281Z M304 280 318 298 314 301 299 281Z" fill="#694d43" /><path d="M287 279v9" stroke="#4d3c3b" strokeWidth="2" /><path d="M279 292 287 287 295 291 296 309 291 312 280 310Z" fill="#594341" /><path d="M282 294 292 293 293 307 282 308Z" fill="#e9b172" /><path d="M285 295 290 295 290 306 285 307Z" fill="#ffdb9d" /></g>
-      <path d="M0 400 21 372 52 369 80 390 99 400 112 420H0ZM309 349 316 333 331 327 348 332 360 342V352Z" fill="#605264" />
-      <path d="M21 372 52 369 79 390 51 386 30 390 12 383ZM316 333 331 327 348 332 335 340 316 341Z" fill="#8b6d74" />
-      <path d="M0 399 12 395 24 404 36 397 50 404 72 399 86 409 111 404 137 410 173 402 200 411 232 404 269 412 305 401 332 405 360 395V420H0Z" fill="#4a4939" />
-      {[[26,377],[321,389]].map(([x,y]) => <g key={x} transform={`translate(${x} ${y})`}><path d="M-5 25Q-4 9 2-4Q3 10-1 24ZM-3 15Q-16 13-16 2Q-8 5-3 15ZM-1 17Q7 6 14 9Q10 19-1 17Z" fill="#4c5440" /><path d="M0 0Q-7-8-3-11Q0-12 3-6Q6-15 10-13Q13-10 8-4Q15-4 15 0Q13 4 7 3Q9 11 4 10Q0 8 1 4Q-7 6-7 2Z" fill="#926c9d" /></g>)}
-      {snow && <path d="M8 326 43 271 68 260 107 249 101 257 54 273 43 286 29 302ZM308 346 317 332 331 326 346 330 334 335Z" fill="#cfccd5" opacity=".86" />}
-      {(weather === 'rain' || storm) && <g stroke="#cdd4e4" strokeWidth=".55" opacity=".49">
-        {Array.from({ length: 28 }, (_, i) => <path key={i} d={`M${(i * 47) % 359} ${(i * 31) % 390}l-2 7`} />)}
-      </g>}
+  const filter = storm
+    ? 'brightness(.78) saturate(.75) contrast(1.04)'
+    : snow
+      ? 'brightness(.96) saturate(.72) hue-rotate(-8deg)'
+      : phaseTint[phase];
 
-    </svg>
+  return (
+    <div className="painted-camp-art relative overflow-hidden bg-[#0d0d10]" aria-hidden="true">
+      <img
+        src={campDuskBg}
+        alt=""
+        referrerPolicy="no-referrer"
+        className="block h-full w-full object-cover object-center transition-[filter] duration-500"
+        style={{ filter }}
+      />
+      <svg viewBox="0 0 360 480" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">
+        <defs>
+          <radialGradient id={`${id}fireGlow`} cx="50%" cy="50%" r="50%">
+            <stop stopColor="#ffca7a" stopOpacity=".46" />
+            <stop offset=".48" stopColor="#ed9248" stopOpacity=".18" />
+            <stop offset="1" stopColor="#ed9248" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id={`${id}lanternGlow`} cx="50%" cy="50%" r="50%">
+            <stop stopColor="#ffd78c" stopOpacity=".44" />
+            <stop offset=".55" stopColor="#e89b4d" stopOpacity=".12" />
+            <stop offset="1" stopColor="#e89b4d" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id={`${id}bottomFade`} x2="0" y2="1">
+            <stop offset="0" stopColor="#0d0d10" stopOpacity="0" />
+            <stop offset=".6" stopColor="#0d0d10" stopOpacity=".62" />
+            <stop offset="1" stopColor="#0d0d10" stopOpacity="1" />
+          </linearGradient>
+        </defs>
+
+        {/* Living firelight & lantern atmosphere over the painted scene */}
+        <ellipse cx="222" cy="304" rx="76" ry="52" fill={`url(#${id}fireGlow)`} className="painted-camp-flame" />
+        <circle cx="51" cy="218" r="28" fill={`url(#${id}lanternGlow)`} />
+
+        {(weather === 'rain' || storm) && (
+          <g stroke="#cdd4e4" strokeWidth=".65" opacity=".45">
+            {Array.from({ length: 30 }, (_, i) => (
+              <path key={i} d={`M${(i * 47) % 359} ${(i * 37) % 440}l-2.2 8`} />
+            ))}
+          </g>
+        )}
+        {snow && (
+          <g fill="#ebe8f5" opacity=".72">
+            {Array.from({ length: 24 }, (_, i) => (
+              <circle key={i} cx={(i * 53 + 17) % 352} cy={(i * 41 + 23) % 410} r={(i % 3) * 0.45 + 0.7} />
+            ))}
+          </g>
+        )}
+
+        {/* Seamless Obsidian fade at the base */}
+        <rect y="418" width="360" height="62" fill={`url(#${id}bottomFade)`} />
+      </svg>
+    </div>
   );
 }
 

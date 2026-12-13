@@ -2,7 +2,6 @@ import { paintAppearanceEyewear, paintGear, paintHero, paintLandscape, paintMerl
 import { buildChallengeMedallion } from '../sprites/challengeBadges';
 import { useMemo } from 'react';
 import {
-  getPetRarityStyle,
   type AvatarConfig,
   type ClassName,
   type EquipSlot,
@@ -129,15 +128,17 @@ export function HeroAvatar({
           <g transform="translate(11 34) scale(.5)" dangerouslySetInnerHTML={{ __html: paintGear('book') }} />
         )}
         {campActivity === 'fire' && (
-          <path d="M32 36h5l-.5 5h-4Zm4.8.8h1.7v2.8h-2.1v-.8h1.3v-1.2h-1Z" fill="#ad7c60" />
+          <g data-camp-mug="">
+            <path d="M25.0 39.15h2.75l-.24 3.15q-1.14.42-2.26 0Z" fill="#7c523f" />
+            <path d="M25.0 39.15h1.15l-.1 3.25q-.62-.05-.8-.15Z" fill="#a87458" />
+            <path d="M27.65 39.8q1.15.05 1.05 1.08-.1.8-1.05.75" fill="none" stroke="#8b5e49" strokeWidth=".5" strokeLinecap="round" />
+            <ellipse cx="26.38" cy="39.2" rx="1.38" ry=".4" fill="#b98667" />
+            <ellipse cx="26.38" cy="39.2" rx="1.08" ry=".26" fill="#3b261e" />
+            <path d="M25.92 38.35q-.32-.7.24-1.28m.8 1.14q.32-.62-.14-1.12" fill="none" stroke="#e9dacb" strokeOpacity=".58" strokeWidth=".26" strokeLinecap="round" />
+          </g>
         )}
         {petData && activePet && (
-          <g
-            transform="translate(1, 38)"
-            style={{
-              filter: `${getPetRarityStyle(activePet.rarity).spriteGlow} drop-shadow(0 2px 3px rgba(8, 6, 15, 0.72))`,
-            }}
-          >
+          <g transform="translate(1, 38)">
             <g dangerouslySetInnerHTML={{ __html: petData.rects }} />
           </g>
         )}
@@ -219,7 +220,6 @@ export function BossSprite({
 
 export function PetSprite({
   pet,
-  rarity,
   silhouette = false,
   sleeping = false,
   className = '',
@@ -235,8 +235,6 @@ export function PetSprite({
     () => sleeping ? buildRestingPetSprite(pet) : buildPetSprite(pet),
     [pet, sleeping]
   );
-  const resolvedRarity = rarity ?? pet.rarity;
-  const rarityStyle = resolvedRarity ? getPetRarityStyle(resolvedRarity) : null;
 
   return (
     <svg
@@ -249,11 +247,7 @@ export function PetSprite({
         style={
           silhouette
             ? { filter: 'brightness(0) invert(0.85) opacity(0.18)' }
-            : rarityStyle
-              ? {
-                  filter: `${rarityStyle.spriteGlow} drop-shadow(0 2px 2px rgba(8, 6, 15, 0.65))`,
-                }
-              : undefined
+            : undefined
         }
       >
         <g dangerouslySetInnerHTML={{ __html: sprite.rects }} />
@@ -388,9 +382,9 @@ export function AvatarAttributeIcon({
   const illustration = attrKey === 'bg' ? paintLandscape(value) : attrKey === 'glasses' ? paintAppearanceEyewear(value) :
     paintHero({ avatar: { ...avatar, [attrKey]: value }, className: 'Mage', showGear: false });
   const crops: Partial<Record<keyof AvatarConfig, string>> = {
-    bg: '0 0 48 64', top: '10 15 24 26', pants: '10 37 24 25', hair: '17 6 13 14',
-    hairColor: '17 6 13 14', skin: '18 8 12 11', beard: '19 11 11 11', eyes: '21 9 8 8',
-    eyeColor: '21 9 8 8', glasses: '0 8 32 19', accessory: '10 19 25 25',
+    bg: '0 0 48 64', top: '10 15 24 26', pants: '10 37 24 25', hair: '17 6 13 13',
+    hairColor: '17 6 13 13', skin: '18.5 8 10.5 10', beard: '19.5 10.5 9.5 8.5', eyes: '20.5 9.2 7.5 6.8',
+    eyeColor: '20.5 9.2 7.5 6.8', glasses: '0 8 32 19', accessory: '10 19 25 25',
   };
 
   if (empty) {
