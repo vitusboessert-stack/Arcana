@@ -410,7 +410,7 @@ export function AvatarAttributeIcon({
   return (
     <svg
       className={`h-full w-full ${className}`}
-      viewBox={attrKey === 'bg' ? '0 0 48 64' : attrKey === 'eyes' ? '20 16 14 12' : full ? '6 10 34 52' : '12 9 23 25'}
+      viewBox={attrKey === 'bg' ? '0 0 48 64' : attrKey === 'eyes' ? '16 16 16 11' : full ? '6 10 34 52' : '12 9 23 25'}
       preserveAspectRatio="xMidYMid meet"
       aria-hidden="true"
     >
