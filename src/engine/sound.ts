@@ -94,58 +94,80 @@ function getCtx(): AudioContext | null {
 export type UiSound = 'select' | 'back' | 'tab';
 type GameSound = 'quest' | 'level' | 'hit' | 'hatch' | 'slip' | 'equip';
 
-interface StringCue {
-  duration: number;
-  spacing: number;
-  damping: number;
-  level: number;
-  pitches: readonly number[];
-}
+const PAGE_CUES: Record<UiSound, readonly [number, number, number]> = {
+  select: [.11, 2250, 900],
+  back: [.13, 1350, 630],
+  tab: [.085, 1650, 2350],
+};
 
-const SOUND_CUES: Record<UiSound | GameSound, StringCue> = {
-  select: { duration: .115, spacing: 0, damping: .94, level: .071, pitches: [220] },
-  back: { duration: .13, spacing: 0, damping: .92, level: .067, pitches: [164.81] },
-  tab: { duration: .115, spacing: .013, damping: .94, level: .052, pitches: [196, 293.66] },
-  quest: { duration: .48, spacing: .034, damping: .981, level: .098, pitches: [196, 293.66, 369.99] },
-  level: { duration: .68, spacing: .045, damping: .989, level: .102, pitches: [146.83, 220, 293.66, 369.99, 440] },
-  hit: { duration: .155, spacing: .009, damping: .91, level: .103, pitches: [110, 155.56] },
-  hatch: { duration: .43, spacing: .052, damping: .982, level: .086, pitches: [261.63, 329.63, 440] },
-  slip: { duration: .28, spacing: .042, damping: .963, level: .079, pitches: [196, 155.56] },
-  equip: { duration: .195, spacing: .017, damping: .96, level: .075, pitches: [293.66, 329.63] },
+const ORCHESTRAL_CUES = {
+  quest: [
+    ['harp', 69, 0, .34, .05], ['strings', 50, 0, .52, .059],
+    ['strings', 57, .035, .48, .045], ['flute', 74, .11, .33, .058],
+  ],
+  level: [
+    ['strings', 50, 0, .85, .065], ['strings', 57, 0, .83, .052],
+    ['harp', 66, 0, .42, .049], ['horn', 62, .025, .24, .056],
+    ['horn', 69, .21, .22, .06], ['horn', 74, .39, .48, .078],
+    ['strings', 66, .39, .46, .06],
+  ],
+  hit: [['horn', 38, 0, .16, .08], ['strings', 43, .012, .15, .043]],
+  hatch: [['harp', 72, 0, .35, .044], ['flute', 76, .07, .27, .046], ['flute', 79, .22, .40, .055]],
+  slip: [['strings', 48, 0, .36, .053], ['strings', 55, .025, .33, .045]],
+  equip: [['harp', 62, 0, .24, .054], ['harp', 69, .028, .25, .040]],
+} satisfies Record<GameSound, readonly (readonly [keyof typeof INSTRUMENTS, number, number, number, number])[]>;
+
+const INSTRUMENTS = {
+  strings: { harmonics: [1, .52, .36, .22, .18, .13, .07], attack: .09, cutoff: 1650 },
+  horn: { harmonics: [1, .55, .27, .095, .06], attack: .044, cutoff: 1300 },
+  harp: { harmonics: [1, .43, .15, .055], attack: .009, cutoff: 2300 },
+  flute: { harmonics: [1, .12, .055], attack: .058, cutoff: 2100 },
 };
 
 let effectsBus: GainNode | null = null;
-const effectBuffers = new Map<UiSound | GameSound, AudioBuffer>();
+const instrumentWaves = new Map<string, PeriodicWave>();
 
-function renderStringCue(ctx: AudioContext, { duration, spacing, damping, pitches, level }: StringCue) {
-  const rate = ctx.sampleRate;
-  const length = Math.ceil((duration + spacing * (pitches.length - 1)) * rate);
-  const buffer = ctx.createBuffer(1, length, rate);
-  const samples = buffer.getChannelData(0);
+function playPageTurn(ctx: AudioContext, dest: AudioNode, kind: UiSound) {
+  const [duration, from, to] = PAGE_CUES[kind];
+  const now = ctx.currentTime;
+  const paper = ctx.createBufferSource();
+  const filter = ctx.createBiquadFilter();
+  const envelope = ctx.createGain();
+  paper.buffer = getPinkNoiseBuffer(ctx);
+  filter.type = 'bandpass';
+  filter.Q.value = .55;
+  filter.frequency.setValueAtTime(from, now);
+  filter.frequency.exponentialRampToValueAtTime(to, now + duration);
+  envelope.gain.setValueCurveAtTime(new Float32Array([0, .055, .38, .16, .025, 0]), now, duration);
+  paper.connect(filter).connect(envelope).connect(dest);
+  paper.start(now, Math.random() * 3, duration);
+}
 
-  for (const [index, pitch] of pitches.entries()) {
-    // A displaced string starts at rest. Averaging the delay line damps
-    // the upper harmonics as the string rings.
-    const string = new Float32Array(Math.round(rate / pitch - .5));
-    const pluck = index % 2 ? .28 : .34;
-    for (let i = 0; i < string.length; i++) {
-      const phase = i / string.length;
-      string[i] = Math.min(phase / pluck, (1 - phase) / (1 - pluck)) - .5;
+function playOrchestralCue(ctx: AudioContext, dest: AudioNode, kind: GameSound) {
+  const now = ctx.currentTime;
+  for (const [instrument, note, offset, duration, level] of ORCHESTRAL_CUES[kind]) {
+    const { harmonics, attack, cutoff } = INSTRUMENTS[instrument];
+    const start = now + offset;
+    let wave = instrumentWaves.get(instrument);
+    if (!wave) {
+      wave = ctx.createPeriodicWave(new Float32Array(harmonics.length + 1), Float32Array.from([0, ...harmonics]));
+      instrumentWaves.set(instrument, wave);
     }
-    const offset = Math.round(index * spacing * rate);
-    const count = Math.floor(duration * rate);
-    const gain = level / Math.sqrt(pitches.length);
-    let cursor = 0;
-    for (let i = 0; i < count; i++) {
-      const next = (cursor + 1) % string.length;
-      const envelope = Math.min(1, i / (rate * .004), (count - 1 - i) / (rate * .055));
-      samples[offset + i] += string[cursor] * gain * envelope;
-      string[cursor] = (string[cursor] + string[next]) * .5 * damping;
-      cursor = next;
-    }
+    const oscillator = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const envelope = ctx.createGain();
+    oscillator.setPeriodicWave(wave);
+    oscillator.frequency.value = 440 * 2 ** ((note - 69) / 12);
+    filter.type = 'lowpass';
+    filter.frequency.value = cutoff;
+    envelope.gain.setValueAtTime(.0001, start);
+    envelope.gain.linearRampToValueAtTime(level, start + Math.min(attack, duration * .4));
+    envelope.gain.setTargetAtTime(.0001, start + duration * .58, duration * .10);
+    envelope.gain.linearRampToValueAtTime(0, start + duration);
+    oscillator.connect(filter).connect(envelope).connect(dest);
+    oscillator.start(start);
+    oscillator.stop(start + duration);
   }
-
-  return buffer;
 }
 
 function getEffectsBus(ctx: AudioContext) {
@@ -176,15 +198,12 @@ function playCue(kind: UiSound | GameSound) {
   try {
     const ctx = getCtx();
     if (!ctx) return;
-    let buffer = effectBuffers.get(kind);
-    if (!buffer) {
-      buffer = renderStringCue(ctx, SOUND_CUES[kind]);
-      effectBuffers.set(kind, buffer);
+    const dest = getEffectsBus(ctx);
+    if (kind === 'select' || kind === 'back' || kind === 'tab') {
+      playPageTurn(ctx, dest, kind);
+    } else {
+      playOrchestralCue(ctx, dest, kind);
     }
-    const source = ctx.createBufferSource();
-    source.buffer = buffer;
-    source.connect(getEffectsBus(ctx));
-    source.start();
   } catch {
     // Web Audio is optional when the browser has no available output device.
   }
