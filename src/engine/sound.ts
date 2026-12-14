@@ -94,35 +94,59 @@ function getCtx(): AudioContext | null {
 export type UiSound = 'select' | 'back' | 'tab';
 type GameSound = 'quest' | 'level' | 'hit' | 'hatch' | 'slip' | 'equip';
 
-const EFFECT_HARMONICS = {
-  seal: [0, 1, .32, .09, .055],
-  choir: [0, .74, .46, .14, .22, .09, .04],
-  blade: [0, .4, .65, .21, .08, .27, .12, .04],
-};
-
-interface SoundCue {
-  voice: keyof typeof EFFECT_HARMONICS;
+interface StringCue {
   duration: number;
-  attack: number;
+  spacing: number;
+  damping: number;
   level: number;
   pitches: readonly number[];
-  drift?: number;
 }
 
-const SOUND_CUES: Record<UiSound | GameSound, SoundCue> = {
-  select: { voice: 'seal', duration: .115, attack: .017, level: .049, pitches: [330], drift: 65 },
-  back: { voice: 'seal', duration: .15, attack: .021, level: .043, pitches: [294], drift: -175 },
-  tab: { voice: 'seal', duration: .107, attack: .014, level: .047, pitches: [392], drift: 95 },
-  quest: { voice: 'choir', duration: .46, attack: .071, level: .088, pitches: [293.66, 369.99, 440], drift: 25 },
-  level: { voice: 'choir', duration: .71, attack: .112, level: .096, pitches: [196, 293.66, 392, 493.88], drift: 35 },
-  hit: { voice: 'blade', duration: .16, attack: .014, level: .083, pitches: [231, 327], drift: -395 },
-  hatch: { voice: 'choir', duration: .43, attack: .084, level: .070, pitches: [349.23, 523.25], drift: 100 },
-  slip: { voice: 'choir', duration: .31, attack: .058, level: .056, pitches: [220, 261.63], drift: -100 },
-  equip: { voice: 'blade', duration: .18, attack: .017, level: .064, pitches: [440, 622.25], drift: -80 },
+const SOUND_CUES: Record<UiSound | GameSound, StringCue> = {
+  select: { duration: .115, spacing: 0, damping: .94, level: .071, pitches: [220] },
+  back: { duration: .13, spacing: 0, damping: .92, level: .067, pitches: [164.81] },
+  tab: { duration: .115, spacing: .013, damping: .94, level: .052, pitches: [196, 293.66] },
+  quest: { duration: .48, spacing: .034, damping: .981, level: .098, pitches: [196, 293.66, 369.99] },
+  level: { duration: .68, spacing: .045, damping: .989, level: .102, pitches: [146.83, 220, 293.66, 369.99, 440] },
+  hit: { duration: .155, spacing: .009, damping: .91, level: .103, pitches: [110, 155.56] },
+  hatch: { duration: .43, spacing: .052, damping: .982, level: .086, pitches: [261.63, 329.63, 440] },
+  slip: { duration: .28, spacing: .042, damping: .963, level: .079, pitches: [196, 155.56] },
+  equip: { duration: .195, spacing: .017, damping: .96, level: .075, pitches: [293.66, 329.63] },
 };
 
 let effectsBus: GainNode | null = null;
-const effectWaves = new Map<SoundCue['voice'], PeriodicWave>();
+const effectBuffers = new Map<UiSound | GameSound, AudioBuffer>();
+
+function renderStringCue(ctx: AudioContext, { duration, spacing, damping, pitches, level }: StringCue) {
+  const rate = ctx.sampleRate;
+  const length = Math.ceil((duration + spacing * (pitches.length - 1)) * rate);
+  const buffer = ctx.createBuffer(1, length, rate);
+  const samples = buffer.getChannelData(0);
+
+  for (const [index, pitch] of pitches.entries()) {
+    // A displaced string starts at rest. Averaging the delay line damps
+    // the upper harmonics as the string rings.
+    const string = new Float32Array(Math.round(rate / pitch - .5));
+    const pluck = index % 2 ? .28 : .34;
+    for (let i = 0; i < string.length; i++) {
+      const phase = i / string.length;
+      string[i] = Math.min(phase / pluck, (1 - phase) / (1 - pluck)) - .5;
+    }
+    const offset = Math.round(index * spacing * rate);
+    const count = Math.floor(duration * rate);
+    const gain = level / Math.sqrt(pitches.length);
+    let cursor = 0;
+    for (let i = 0; i < count; i++) {
+      const next = (cursor + 1) % string.length;
+      const envelope = Math.min(1, i / (rate * .004), (count - 1 - i) / (rate * .055));
+      samples[offset + i] += string[cursor] * gain * envelope;
+      string[cursor] = (string[cursor] + string[next]) * .5 * damping;
+      cursor = next;
+    }
+  }
+
+  return buffer;
+}
 
 function getEffectsBus(ctx: AudioContext) {
   if (effectsBus) return effectsBus;
@@ -152,34 +176,15 @@ function playCue(kind: UiSound | GameSound) {
   try {
     const ctx = getCtx();
     if (!ctx) return;
-    const dest = getEffectsBus(ctx);
-    const now = ctx.currentTime;
-    const { voice, duration, attack, level, pitches, drift = 0 } = SOUND_CUES[kind];
-    const envelope = ctx.createGain();
-    envelope.gain.setValueAtTime(0, now);
-    envelope.gain.linearRampToValueAtTime(level / Math.sqrt(pitches.length), now + attack);
-    envelope.gain.exponentialRampToValueAtTime(.0001, now + duration);
-    envelope.connect(dest);
-
-    let wave = effectWaves.get(voice);
-    if (!wave) {
-      const harmonics = EFFECT_HARMONICS[voice];
-      wave = ctx.createPeriodicWave(new Float32Array(harmonics.length), Float32Array.from(harmonics));
-      effectWaves.set(voice, wave);
+    let buffer = effectBuffers.get(kind);
+    if (!buffer) {
+      buffer = renderStringCue(ctx, SOUND_CUES[kind]);
+      effectBuffers.set(kind, buffer);
     }
-
-    // One envelope lets the voices bloom together like a small chord.
-    for (const [index, pitch] of pitches.entries()) {
-      const oscillator = ctx.createOscillator();
-      oscillator.setPeriodicWave(wave);
-      oscillator.frequency.value = pitch;
-      const detune = index % 2 ? 4 : -4;
-      oscillator.detune.setValueAtTime(detune, now);
-      oscillator.detune.setTargetAtTime(detune + drift, now + attack * .4, duration * .23);
-      oscillator.connect(envelope);
-      oscillator.start(now);
-      oscillator.stop(now + duration);
-    }
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(getEffectsBus(ctx));
+    source.start();
   } catch {
     // Web Audio is optional when the browser has no available output device.
   }
