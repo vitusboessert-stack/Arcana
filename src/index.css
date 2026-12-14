@@ -3190,7 +3190,7 @@ button.gear-slot-row:hover { background: #31293d; border-color: #ba9ad74d; }
 .game-shell:has(.realm-navigation-shell) > .desktop-top-bar { flex: none; }
 .game-scroll:has(.realm-navigation-shell) { flex: 1; min-height: 0; overflow: clip; padding: 0; }
 .realm-navigation-shell, .realm-navigation-shell > main, .navigation-viewport { height: 100%; }
-.navigation-viewport { position: relative; overflow: hidden; isolation: isolate; background: var(--bg-canvas); }
+.navigation-viewport { position: relative; overflow: hidden; clip-path: inset(0); isolation: isolate; background: var(--bg-canvas); }
 .navigation-track { position: absolute; inset: 0; }
 .navigation-page {
   position: absolute;
@@ -3208,7 +3208,7 @@ button.gear-slot-row:hover { background: #31293d; border-color: #ba9ad74d; }
 
 @media (prefers-reduced-motion: no-preference) {
   .game-shell:has(.realm-navigation-shell) .avatar-edit-overlay {
-    animation: settings-editor-enter 420ms cubic-bezier(.25,.8,.25,1) both;
+    animation: settings-editor-enter 460ms cubic-bezier(.25,.8,.25,1) both;
   }
 }
 @keyframes settings-editor-enter {

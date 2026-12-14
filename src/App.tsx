@@ -1403,7 +1403,7 @@ export default function App() {
             editor.inert = true;
             const start = getComputedStyle(editor).transform;
             const exit = editor.animate([{ transform: start }, { transform: 'translate3d(100%,0,0)' }], {
-              duration: 380, easing: 'cubic-bezier(0.25, 0.8, 0.25, 1)', fill: 'forwards',
+              duration: 420, easing: 'cubic-bezier(0.25, 0.8, 0.25, 1)', fill: 'forwards',
             });
             const finish = () => {
               editor.style.visibility = 'hidden';
