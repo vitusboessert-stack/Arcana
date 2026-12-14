@@ -45,7 +45,7 @@ export function RaidBossCard({
     <article className="raid-encounter raid-backdrop mx-auto w-full max-w-[32rem]" style={{ '--boss-color': boss.color } as CSSProperties}>
       <header className={`flex min-h-11 items-center gap-3 ${onBack && !fullFigure ? "page-top-bar" : "relative z-10"}`}>
         {onBack && (
-          <button type="button" onClick={onBack} aria-label={getT(save.language ?? 'en').backToRealm}
+          <button type="button" onClick={onBack} data-ui-sound={fullFigure ? "off" : undefined} aria-label={getT(save.language ?? 'en').backToRealm}
             className="raid-round-action shrink-0 text-[#f5f5f7]">
             <ArrowLeft className="h-[18px] w-[18px]" aria-hidden="true" />
           </button>

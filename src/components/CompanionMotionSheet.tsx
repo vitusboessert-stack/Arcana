@@ -1,9 +1,10 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
-export function CompanionMotionSheet({ label, labelledBy, className = '', onClose, children }: {
+export function CompanionMotionSheet({ label, labelledBy, className = '', silentClose = false, onClose, children }: {
   label?: string;
   labelledBy?: string;
   className?: string;
+  silentClose?: boolean;
   onClose: () => void;
   children: (dismiss: (afterClose?: () => void) => void) => ReactNode;
 }) {
@@ -26,6 +27,7 @@ export function CompanionMotionSheet({ label, labelledBy, className = '', onClos
   }
 
   return <dialog ref={panel} className={`motion-sheet ${className}`} aria-label={label} aria-labelledby={labelledBy}
+    data-ui-close-sound={silentClose ? "off" : undefined}
     onCancel={(event) => { event.preventDefault(); dismiss(); }}
     onClick={(event) => { if (event.target === event.currentTarget) dismiss(); }}>
     {children(dismiss)}

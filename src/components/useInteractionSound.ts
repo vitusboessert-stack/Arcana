@@ -21,9 +21,15 @@ export function useInteractionSound(enabled: boolean) {
         playUiFeedback('select',true);
       }
     }
-    const close=()=>playUiFeedback('back',true);
+    function close(event: Event) {
+      if (event.target instanceof Element && event.target.matches('[data-ui-close-sound="off"]')) return;
+      playUiFeedback('back', true);
+    }
     function escape(event: KeyboardEvent) {
-      if (event.key === 'Escape' && document.querySelector('dialog[open], [role="dialog"]')) close();
+      if (event.key !== 'Escape') return;
+      const dialogs = document.querySelectorAll('dialog[open], [role="dialog"]');
+      const dialog = dialogs[dialogs.length - 1];
+      if (dialog && !dialog.matches('[data-ui-close-sound="off"]')) playUiFeedback('back', true);
     }
     document.addEventListener('click',click,true);
     document.addEventListener('change',change,true);
