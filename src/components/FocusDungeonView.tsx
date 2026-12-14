@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, BarChart3, ChevronRight, Crosshair, Link2, Music2, PackageOpen, Pause, Play, RotateCcw, Settings, SkipBack, SkipForward, Sparkles, Square, Timer, X } from 'lucide-react';
+import { ArrowLeft, BarChart3, ChevronRight, Crosshair, Link2, Music2, PackageOpen, Pause, Play, RotateCcw, Settings, Sparkles, Square, Timer, X } from 'lucide-react';
 import { getActivePet, getClassSpecBonuses, getCurrentBossDef, getHomeBonuses, getRankBonuses, getSkillTreeBonuses, isHabitDue, today } from '../engine/game';
-import { AMBIENT_SOUNDSCAPES, unlockAudio } from '../engine/sound';
 import { getDomainLabel } from '../i18n/translations';
 import type { AmbientSoundscapeId, HeroSave, LifeDomain } from '../types/arcana';
 import { RewardList, type RewardChipItem } from './RewardIcons';
@@ -136,14 +135,6 @@ export function FocusDungeonView({
     }, 500);
   }
 
-  const soundtrackIndex = Math.max(0, AMBIENT_SOUNDSCAPES.findIndex(track => track.id === ambientTrackId));
-  const soundtrack = AMBIENT_SOUNDSCAPES[soundtrackIndex];
-  function stepSoundtrack(offset: number) {
-    unlockAudio();
-    const tracks = AMBIENT_SOUNDSCAPES;
-    onSelectAmbientTrack(tracks[(soundtrackIndex + offset + tracks.length) % tracks.length].id);
-  }
-
   return (
     <section className="focus-room" data-active={Boolean(active)} data-entering={entering}>
       <div className="focus-room-hero">
@@ -179,9 +170,7 @@ export function FocusDungeonView({
           {showMusic && <AmbientMiniPlayer lang={lang} enabled={ambientEnabled} trackId={ambientTrackId} onToggle={onToggleAmbient} onSelectTrack={onSelectAmbientTrack} />}
         </> : <>
           <div className="focus-setup-transport">
-            <button type="button" onClick={() => stepSoundtrack(-1)} aria-label={de ? 'Vorheriger Track' : 'Previous track'}><SkipBack size={20} fill="currentColor" /></button>
             <button type="button" className="focus-setup-start" onClick={handleBegin} disabled={entering} aria-label={de ? 'Fokusraum betreten' : 'Enter Focus Room'}><Play size={26} fill="currentColor" /></button>
-            <button type="button" onClick={() => stepSoundtrack(1)} aria-label={de ? 'Nächster Track' : 'Next track'}><SkipForward size={20} fill="currentColor" /></button>
           </div>
         <div className="focus-settings focus-setup">
           <div className="focus-options-card">
@@ -192,10 +181,9 @@ export function FocusDungeonView({
                 <span className="focus-option-value">{selectedDuration} min</span>
                 <ChevronRight className="focus-duration-chevron" size={15} aria-hidden="true" />
               </summary>
-              <div className="focus-duration-detail">
-                <span>{selectedDuration} min</span>
-                {pomodoroSetup && <span>{de ? '25 Min Fokus · 5 Min Pause' : '25m focus · 5m rest'}</span>}
-              </div>
+              {pomodoroSetup && <div className="focus-duration-detail">
+                <span>{de ? '25 Min Fokus · 5 Min Pause' : '25m focus · 5m rest'}</span>
+              </div>}
               <div className="focus-duration-options" role="group" aria-label={de ? 'Dauer' : 'Duration'}>
                 {(pomodoroSetup ? DURATIONS.pomodoro : DURATIONS.classic).map((min) => (
                   <button key={min} type="button" onClick={() => setSelectedDuration(min)}
@@ -218,15 +206,6 @@ export function FocusDungeonView({
                   if (!DURATIONS[mode ? 'pomodoro' : 'classic'].includes(selectedDuration)) setSelectedDuration(mode ? 30 : 25);
                 }}>{mode ? 'Pomodoro' : 'Focus'}</button>)}
               </div>
-            </details>
-            <details className="focus-duration">
-              <summary className="focus-option-row">
-                <Music2 size={16} aria-hidden="true" />
-                <span>{de ? 'Musik' : 'Music'}</span>
-                <span className="focus-option-value">{de ? soundtrack.nameDe : soundtrack.name}</span>
-                <ChevronRight className="focus-duration-chevron" size={15} aria-hidden="true" />
-              </summary>
-              <AmbientMiniPlayer lang={lang} enabled={ambientEnabled} trackId={ambientTrackId} onToggle={onToggleAmbient} onSelectTrack={onSelectAmbientTrack} />
             </details>
             <div className="focus-option-row focus-quest-row">
               <Link2 size={16} aria-hidden="true" />

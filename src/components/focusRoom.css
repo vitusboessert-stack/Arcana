@@ -1,5 +1,10 @@
-.focus-workspace {
+.game-shell:has(.focus-workspace) {
   --room-ink: #211d27;
+  background: var(--room-ink);
+}
+.game-scroll:has(.focus-workspace) { background: var(--room-ink); }
+.game-shell:has(.focus-workspace) > .pixel-dock { box-shadow: none; }
+.focus-workspace {
   --room-accent: #bb9acb;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -160,7 +165,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(.85rem, 5vw, 2rem);
   margin: .25rem 0 .45rem;
 }
 .focus-setup-transport button {
@@ -204,4 +208,3 @@
   white-space: nowrap;
   color: #e6d3e8;
 }
-.focus-room .focus-setup .ambient-mini-player { margin: 0 .45rem .45rem; }
