@@ -1098,6 +1098,7 @@ function ResolutionSummaryModal({
                   portrait
                   wins={summary.bossRotationBefore}
                   art={summary.bossArtBefore}
+                  name={summary.bossNameBefore}
                   className={`h-full w-full ${summary.damageDealt > 0 ? 'boss-hit-flash' : ''}`}
                 />
                 {summary.damageDealt > 0 && (
@@ -1862,7 +1863,7 @@ function MerlinCutsceneModal({
         }}
       >
         <div className="h-32 w-40">
-          <BossSprite wins={stageIdx} art={stage.art} className="h-full w-full" />
+          <BossSprite wins={stageIdx} art={stage.art} name={stage.bossName} className="h-full w-full" />
         </div>
         <p className="mt-2 text-sm font-extrabold tracking-wide text-[#f5f5f7]">{stage.bossName}</p>
         <p className="text-xs text-[#9c9cb0]">

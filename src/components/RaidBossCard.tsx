@@ -55,8 +55,8 @@ export function RaidBossCard({
       </header>
 
       <div className="raid-hero">
-        <div className="raid-hero-art" aria-hidden="true">
-          <BossSprite portrait wins={save.bossRotationIndex ?? save.bossWins} art={boss.art} className="block h-auto w-full" />
+        <div className="raid-hero-art" data-archivist={boss.regionId === 'mirrorfen-archive' || undefined} aria-hidden="true">
+          <BossSprite portrait wins={save.bossRotationIndex ?? save.bossWins} art={boss.art} name={boss.name} className="block h-auto w-full" />
         </div>
         <div className="raid-hero-copy">
           <h2 className="text-[21px] leading-tight font-semibold tracking-[-.01em] text-[#f5f5f7]">

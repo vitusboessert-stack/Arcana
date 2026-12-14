@@ -324,7 +324,7 @@ function PlacePanel({ place, props, encounter, setEncounter, close, showRegion, 
   return <div className="atlas-sheet-copy">
     {stage && <>
       <div className="atlas-boss">
-        <BossSprite wins={save.bossWins} art={stage.art} glow={false} className="atlas-boss-sprite" />
+        <BossSprite wins={save.bossWins} art={stage.art} name={stage.bossName} glow={false} className="atlas-boss-sprite" />
         <div className="min-w-0 flex-1">
           <p className="atlas-eyebrow">{stageDone ? de ? 'Besiegt' : 'Defeated' : activeStage ? de ? 'Aktueller Boss' : 'Current boss' : de ? 'Kampagnenboss' : 'Campaign boss'}</p>
           <p className="atlas-hp-label">{hp.toLocaleString()} / {maxHp.toLocaleString()} HP</p>

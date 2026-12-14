@@ -748,6 +748,12 @@ body:has(.welcome-scene) {
   pointer-events: none;
   mask-image: linear-gradient(to bottom, black 44%, #0008 58%, transparent 76%);
 }
+.raid-hero-art[data-archivist=true] {
+  right: 0;
+  width: min(100%, 23rem);
+  image-rendering: auto;
+  mask-image: linear-gradient(to bottom, black 33%, #0008 46%, transparent 60%);
+}
 .raid-hero-copy {
   position: relative;
   min-width: 0;
