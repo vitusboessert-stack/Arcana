@@ -3198,15 +3198,13 @@ button.gear-slot-row:hover { background: #31293d; border-color: #ba9ad74d; }
 .navigation-track { position: absolute; inset: 0; }
 .navigation-page {
   position: absolute;
-  inset-block: 0;
-  width: 100%;
+  inset: 0;
   overflow: auto;
   overscroll-behavior: contain;
   padding-bottom: 1rem;
   background: var(--bg-canvas);
 }
 .navigation-page:has(.character-view, .estate-overview) { padding-bottom: 0; }
-.navigation-page[data-current=false] { pointer-events: none; }
 .navigation-page > .arcana-ui:has(.estate-overview) { min-height: 100%; }
 
 @media (prefers-reduced-motion: no-preference) {
