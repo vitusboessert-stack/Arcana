@@ -36,8 +36,8 @@ export function NavigationPages({ id, children }: { id: string; children: ReactE
         { transform: 'translate3d(0, 0, 0)', opacity: 1 },
       ],
       back
-        ? { duration: 800, easing: 'cubic-bezier(.25, .8, .25, 1)' }
-        : { duration: 800, easing: 'cubic-bezier(.2, .8, .2, 1)' },
+        ? { duration: 1000, easing: 'cubic-bezier(.25, .8, .25, 1)' }
+        : { duration: 1000, easing: 'cubic-bezier(.2, .8, .2, 1)' },
     );
     void animation.finished.then(() => setFrame({ ...frame, motion: undefined }), () => {});
     return () => animation.cancel();
