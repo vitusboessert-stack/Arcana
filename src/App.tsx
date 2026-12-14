@@ -139,7 +139,8 @@ export default function App() {
   const habitDate = selectedHabitDate ?? today();
   const [modal, setModal] = useState<ActiveModal>(null);
   const [merlinSpeech, setMerlinSpeech] = useState<MerlinSpeech | null>(null);
-  const [toast, setToast] = useState<string>('');
+  const [toast, setToast] = useState<{ message: string; undo: boolean; id: number } | null>(null);
+  const toastId = useRef(0);
   const [completedTask, setCompletedTask] = useState<CompletedTask | null>(null);
   const [undoSnapshot, setUndoSnapshot] = useState<HeroSave | null>(null);
   const [focusNowMs, setFocusNowMs] = useState(() => Date.now());
@@ -152,17 +153,18 @@ export default function App() {
 
   const atmos = useAtmosphere(save?.atmosphereMode || 'auto');
 
-  const notify = (msg: string) => {
-    setToast(msg);
+  const notify = (msg: string, undo = false) => {
+    setToast({ message: msg, undo, id: ++toastId.current });
     setCompletedTask(null);
     setUndoSnapshot(null);
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToast(''), 2800);
+    const animateExit = undo && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    toastTimer.current = window.setTimeout(() => setToast(null), animateExit ? 3100 : 2800);
   };
 
   const showCompletion = (task: CompletedTask, snapshot: HeroSave) => {
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
-    setToast('');
+    setToast(null);
     toastTimer.current = null;
     setUndoSnapshot(snapshot);
     setCompletedTask(task);
@@ -377,7 +379,7 @@ export default function App() {
     setUndoSnapshot(null);
     setMerlinSpeech(null);
     setModal((current) => current?.type === 'rank-up' ? null : current);
-    notify(t.undone);
+    notify(t.undone, true);
   };
 
   if (screen === 'start') {
@@ -429,7 +431,7 @@ export default function App() {
             notify(lang === 'de' ? 'Dein Abenteuer beginnt!' : 'Your adventure begins!');
           }}
         />
-        <ToastBanner message={toast} />
+        {toast && <ToastBanner key={toast.id} message={toast.message} undo={toast.undo} />}
       </>
     );
   }
@@ -1610,7 +1612,7 @@ export default function App() {
       />
 
 
-      <ToastBanner message={toast} />
+      {toast && <ToastBanner key={toast.id} message={toast.message} undo={toast.undo} />}
       {completedTask && undoSnapshot && (celebrateCompletion ? <CompletionSheet task={completedTask} lang={lang} undoLabel={t.undo}
         progress={{ before: save.level === undoSnapshot.level ? undoSnapshot.xp : 0, after: save.xp, max: xpNeeded(save.level) }}
         onUndo={handleUndo} onClose={dismissCompletion} />
@@ -1626,11 +1628,10 @@ export default function App() {
   );
 }
 
-function ToastBanner({ message }: { message: string }) {
-  if (!message) return null;
+function ToastBanner({ message, undo }: { message: string; undo: boolean }) {
   return (
     <div role="status" aria-live="polite"
-      className="action-feedback-position">
+      className={`action-feedback-position${undo ? ' undo-feedback-banner' : ''}`}>
       <div className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-[#30d158]/30 bg-[#183322]">
         <span className="grid h-5 w-5 place-items-center rounded-full bg-white text-[#153620]">
           <Check className="h-3 w-3 stroke-[3]" />

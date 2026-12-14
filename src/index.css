@@ -1568,6 +1568,15 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
 @media (min-width: 640px) {
   .action-feedback-position { --feedback-gutter: 1.5rem; }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .undo-feedback-banner {
+    animation: undo-feedback-exit 220ms cubic-bezier(.4, 0, 1, 1) 2800ms forwards;
+  }
+}
+@keyframes undo-feedback-exit {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(-80%); opacity: 0; }
+}
 .task-reward-banner {
   padding-inline-end: .4rem;
   border-color: #4d405b;
