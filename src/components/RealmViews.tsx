@@ -813,12 +813,14 @@ export function BossSection({
   onOpenResolve,
   onOpenCutscene,
   onOpenWorldMap,
+  fullFigure = false,
 }: {
   save: HeroSave;
   onBack: () => void;
   onOpenResolve: () => void;
   onOpenCutscene?: (arcId: WorldMapId, stageId?: string, mode?: 'stage' | 'victory') => void;
   onOpenWorldMap?: () => void;
+  fullFigure?: boolean;
 }) {
   const briefing = useRef<HTMLDialogElement>(null);
   const [briefingOpen, setBriefingOpen] = useState(false);
@@ -837,6 +839,7 @@ export function BossSection({
   return (
     <div>
       <RaidBossCard
+        fullFigure={fullFigure}
         save={save}
         onBack={onBack}
         onStrike={onOpenResolve}

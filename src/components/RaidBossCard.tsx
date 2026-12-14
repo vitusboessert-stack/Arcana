@@ -18,12 +18,14 @@ export function RaidBossCard({
   onBack,
   onOpenRaid,
   onBriefing,
+  fullFigure = false,
 }: {
   save: HeroSave;
   onStrike: () => void;
   onBack?: () => void;
   onOpenRaid?: () => void;
   onBriefing?: () => void;
+  fullFigure?: boolean;
 }) {
   const boss = getCurrentBossDef(save);
   const maxHp = getCurrentBossMaxHp(save);
@@ -41,7 +43,7 @@ export function RaidBossCard({
 
   return (
     <article className="raid-encounter raid-backdrop mx-auto w-full max-w-[32rem]" style={{ '--boss-color': boss.color } as CSSProperties}>
-      <header className={`flex min-h-11 items-center gap-3 ${onBack ? "page-top-bar" : "relative z-10"}`}>
+      <header className={`flex min-h-11 items-center gap-3 ${onBack && !fullFigure ? "page-top-bar" : "relative z-10"}`}>
         {onBack && (
           <button type="button" onClick={onBack} aria-label={getT(save.language ?? 'en').backToRealm}
             className="raid-round-action shrink-0 text-[#f5f5f7]">
@@ -56,7 +58,7 @@ export function RaidBossCard({
 
       <div className="raid-hero">
         <div className="raid-hero-art" aria-hidden="true">
-          <BossSprite portrait wins={save.bossRotationIndex ?? save.bossWins} art={boss.art} name={boss.name} className="block h-auto w-full" />
+          <BossSprite portrait={!fullFigure} wins={save.bossRotationIndex ?? save.bossWins} art={boss.art} name={boss.name} className="block h-auto w-full" />
         </div>
         <div className="raid-hero-copy">
           <h2 className="text-[21px] leading-tight font-semibold tracking-[-.01em] text-[#f5f5f7]">
@@ -90,7 +92,7 @@ export function RaidBossCard({
         </dl>
       )}
 
-      <div className="mt-7 flex items-center gap-2.5">
+      <div className="raid-actions mt-7 flex items-center gap-2.5">
         {(onBriefing || onOpenRaid) && (
           <button type="button" onClick={onBriefing ?? onOpenRaid}
             aria-label={onBriefing ? (de ? 'Merlins Briefing' : "Merlin's Briefing") : (de ? 'Begegnungsdetails' : 'Encounter details')}
