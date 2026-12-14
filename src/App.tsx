@@ -1,4 +1,4 @@
-import { flushSync } from 'react-dom';
+import { NavigationPages } from './components/NavigationPages';
 import { FilledIcon } from './components/FilledIcon';
 import { syncCompanions } from './engine/companions';
 import { CompletionSheet, type CompletedTask } from './components/CompletionSheet';
@@ -131,8 +131,6 @@ export default function App() {
   const [screen, setScreen] = useState<AppScreen>(() => (save ? 'game' : 'start'));
   const [tab, setTab] = useState<TabId>('camp');
   const [realmSection, setRealmSection] = useState<RealmSection>('');
-  const settingsScrollTop = useRef(0);
-  const settingsTransition = useRef<{ skipTransition: () => void } | null>(null);
   const [centerWorldOnHero, setCenterWorldOnHero] = useState(false);
   const [selectedHabitDate, setSelectedHabitDate] = useState<string>();
   const habitDate = selectedHabitDate ?? today();
@@ -523,44 +521,9 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
-  const transitionSettings = (direction: 'forward' | 'back' | 'open-editor' | 'close-editor', update: () => void, afterCommit?: () => void) => {
-    settingsTransition.current?.skipTransition();
-    const commit = () => {
-      flushSync(update);
-      afterCommit?.();
-    };
-    if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      commit();
-      return;
-    }
-    const root = document.documentElement;
-    root.dataset.settingsTransition = direction;
-    const transition = document.startViewTransition(commit);
-    settingsTransition.current = transition;
-    const clear = () => {
-      if (settingsTransition.current !== transition) return;
-      settingsTransition.current = null;
-      delete root.dataset.settingsTransition;
-    };
-    void transition.finished.then(clear, clear);
-  };
-
   const openRealmSection = (section: RealmSection) => {
-    const update = () => {
-      setCenterWorldOnHero(false);
-      setRealmSection(section);
-    };
-    if (tab !== 'realm' || section === realmSection) {
-      update();
-      resetGameScroll();
-      return;
-    }
-    if (!realmSection) settingsScrollTop.current = gameScrollRef.current?.scrollTop ?? 0;
-    transitionSettings(section ? 'forward' : 'back', update, () => {
-      const scroller = gameScrollRef.current;
-      if (scroller) scroller.scrollTop = section ? 0 : settingsScrollTop.current;
-      if (window.scrollY !== 0) window.scrollTo({ top: 0, behavior: 'instant' });
-    });
+    setCenterWorldOnHero(false);
+    setRealmSection(section);
   };
 
   const handleTabSwitch = (nextTab: TabId) => {
@@ -656,11 +619,8 @@ export default function App() {
 
       <div className="game-scroll" ref={gameScrollRef}>
       <div
-        className={`arcana-ui ${tab === 'camp' ? 'camp-workspace' : tab === 'focus' ? 'focus-workspace' : ''} mx-auto max-w-4xl space-y-[var(--ui-section-gap)] px-4 sm:px-6 lg:pt-8 ${
-          tab === 'realm' && realmSection
-            ? 'pt-[calc(env(safe-area-inset-top)+1.25rem)]'
-            : 'pt-[max(1.25rem,env(safe-area-inset-top))]'
-        }`}
+        className={tab === 'realm' ? 'realm-navigation-shell' :
+          `arcana-ui ${tab === 'camp' ? 'camp-workspace' : tab === 'focus' ? 'focus-workspace' : ''} mx-auto max-w-4xl space-y-[var(--ui-section-gap)] px-4 sm:px-6 lg:pt-8 pt-[max(1.25rem,env(safe-area-inset-top))]`}
       >
         {(tab === 'camp' || (tab === 'focus' && !save.focus.active)) && (
           <header className={`page-top-bar task-workspace-header ${tab === 'camp' ? 'camp-overlay-header' : 'focus-overlay-header'}`}>
@@ -1105,6 +1065,10 @@ export default function App() {
           )}
 
           {tab === 'realm' && (
+            <NavigationPages id={realmSection === 'Pets' ? '' : realmSection}>
+              <div className={`arcana-ui mx-auto max-w-4xl px-4 sm:px-6 lg:pt-8 ${realmSection && realmSection !== 'Pets'
+                ? 'pt-[calc(env(safe-area-inset-top)+1.25rem)]'
+                : 'pt-[max(1.25rem,env(safe-area-inset-top))]'}`}>
             <RealmViews
               centerWorldOnHero={centerWorldOnHero}
               save={save}
@@ -1114,7 +1078,7 @@ export default function App() {
                 onSelectTrack={selectAmbientTrack} onChangeVolume={changeAmbientVolume} /> : undefined}
               onBack={() => openRealmSection('')}
               onOpenSection={openRealmSection}
-              onOpenAvatarEdit={() => transitionSettings('open-editor', () => setModal({ type: 'avatar-edit' }))}
+              onOpenAvatarEdit={() => setModal({ type: 'avatar-edit' })}
               onOpenClassSwitch={() => setModal({ type: 'class-switch' })}
               onSelectClassSpec={(specId) => {
                 const res = mutate((d) => selectClassSpecialization(d, specId));
@@ -1395,6 +1359,8 @@ export default function App() {
                 });
               }}
             />
+              </div>
+            </NavigationPages>
           )}
         </main>
       </div>
@@ -1429,9 +1395,22 @@ export default function App() {
         modal={modal}
         save={save}
         onClose={() => {
-          if (tab === 'realm' && modal?.type === 'avatar-edit') {
-            transitionSettings('close-editor', () => setModal(null));
-          } else setModal(null);
+          const editor = tab === 'realm' && modal?.type === 'avatar-edit'
+            ? document.querySelector<HTMLElement>('.avatar-edit-overlay') : null;
+          if (!editor?.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            setModal(null);
+          } else if (!editor.inert) {
+            editor.inert = true;
+            const start = getComputedStyle(editor).transform;
+            const exit = editor.animate([{ transform: start }, { transform: 'translate3d(100%,0,0)' }], {
+              duration: 380, easing: 'cubic-bezier(0.25, 0.8, 0.25, 1)', fill: 'forwards',
+            });
+            const finish = () => {
+              editor.style.visibility = 'hidden';
+              setModal(current => current === modal ? null : current);
+            };
+            void exit.finished.then(finish, finish);
+          }
         }}
         onCreateHabit={(title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal, extras) => {
           const created = mutate(d => {

@@ -3180,43 +3180,39 @@ button.gear-slot-row:hover { background: #31293d; border-color: #ba9ad74d; }
   }
 }
 
-/* Move the Settings content while keeping the tab bar and outer shell in place. */
-html[data-settings-transition="forward"] .game-scroll,
-html[data-settings-transition="back"] .game-scroll {
-  view-transition-name: settings-page;
-  overflow-anchor: none;
+.game-shell:has(.realm-navigation-shell) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: clip;
+  padding-bottom: 0;
 }
-html[data-settings-transition]::view-transition-old(root) { animation: none; visibility: hidden; opacity: 0; }
-html[data-settings-transition]::view-transition-new(root) { animation: none; }
-/* Let the page images slide without interpolating the scroll viewport's geometry. */
-::view-transition-group(settings-page) {
-  overflow: hidden;
-  clip-path: inset(0);
-  animation: none;
+.game-shell:has(.realm-navigation-shell) > .desktop-top-bar { flex: none; }
+.game-scroll:has(.realm-navigation-shell) { flex: 1; min-height: 0; overflow: clip; padding: 0; }
+.realm-navigation-shell, .realm-navigation-shell > main, .navigation-viewport { height: 100%; }
+.navigation-viewport { position: relative; overflow: hidden; isolation: isolate; background: var(--bg-canvas); }
+.navigation-page {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 1rem;
+  background: var(--bg-canvas);
 }
-::view-transition-old(settings-page),
-::view-transition-new(settings-page) {
-  animation-duration: 360ms;
-  animation-timing-function: cubic-bezier(.22, .72, .24, 1);
-  animation-fill-mode: both;
-  mix-blend-mode: normal;
+.navigation-page[data-front=true] { z-index: 1; }
+.navigation-page:has(.character-view, .estate-overview) { padding-bottom: 0; }
+.navigation-page[data-current=false] { pointer-events: none; }
+.navigation-page > .arcana-ui:has(.estate-overview) { min-height: 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .game-shell:has(.realm-navigation-shell) .avatar-edit-overlay {
+    animation: settings-editor-enter 420ms cubic-bezier(.25,.8,.25,1) both;
+  }
 }
-html[data-settings-transition="forward"]::view-transition-old(settings-page) { animation-name: settings-recede; }
-html[data-settings-transition="forward"]::view-transition-new(settings-page) { animation-name: settings-enter; }
-html[data-settings-transition="back"]::view-transition-old(settings-page) { animation-name: settings-leave; }
-html[data-settings-transition="back"]::view-transition-new(settings-page) { animation-name: settings-return; }
-html[data-settings-transition] .avatar-edit-overlay { view-transition-name: settings-editor; }
-html[data-settings-transition]::view-transition-new(settings-editor) { animation: settings-enter 360ms cubic-bezier(.22, .72, .24, 1) both; }
-html[data-settings-transition]::view-transition-old(settings-editor) { animation: settings-leave 360ms cubic-bezier(.22, .72, .24, 1) both; }
-@keyframes settings-enter { from { transform: translateX(100%); } to { transform: translateX(0); } }
-@keyframes settings-leave {
-  from { transform: translateX(0); opacity: 1; }
-  48% { opacity: 1; }
-  78%, 100% { opacity: 0; visibility: hidden; }
-  to { transform: translateX(calc(100% + 4px)); }
+@keyframes settings-editor-enter {
+  from { transform: translate3d(100%,0,0); }
+  to { transform: translate3d(0,0,0); }
 }
-@keyframes settings-recede {
-  65% { opacity: .8; }
-  to { transform: translateX(-24%); opacity: 0; visibility: hidden; }
+@media (min-width: 1024px) {
+  .navigation-page > .arcana-ui { --top-bar-offset: 0px; }
 }
-@keyframes settings-return { from { transform: translateX(-24%); opacity: .8; } }
