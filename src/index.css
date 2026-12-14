@@ -3083,11 +3083,11 @@ body:has(.completion-sheet[open]) { overflow: hidden; overscroll-behavior: none;
 .painted-camp-actions .camp-avatar {
   /* Place the hip on the log in the centered, cover-cropped 896 × 1200 scene. */
   --camp-art-width: max(100cqw, calc(100cqh * 896 / 1200));
-  left: calc(50% - var(--camp-art-width) * .287);
-  top: calc(50% + var(--camp-art-width) * .111);
+  left: calc(50% - var(--camp-art-width) * .263);
+  top: calc(50% + var(--camp-art-width) * .109);
   width: calc(var(--camp-art-width) * .246);
   height: calc(var(--camp-art-width) * .328);
-  filter: drop-shadow(0 3px 6px rgb(16 11 20 / .42));
+  filter: drop-shadow(0 1px 2px rgb(16 11 20 / .34));
 }
 .painted-camp-actions .camp-merlin-seat {
   left: 65%; bottom: 25%; width: 20%; height: 20%;

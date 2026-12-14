@@ -57,6 +57,9 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
         {seated && <>
           <path d="M24 19Q20 21 18 26L14 39 10 46M3 42Q0 55-2 64" fill="none" stroke="#b18665" strokeWidth=".65" />
           <path d="M17 25Q15 34 11 39L8 42Q12 36 12 30Z" fill={mixHex(cloak, '#806782', .25)} />
+          <path d="M7 25Q11 25 14 26Q8 38 6 48L4 57 3 48Q3 35 7 25Z" fill={mixHex(cloak, '#97809d', .18)} />
+          <path d="M15 28Q14 36 11 42L7 46Q10 38 10 34Z" fill={mixHex(cloak, shade, .55)} />
+          <path d="M-3.5 70Q.5 72.8 4.7 73.8" fill="none" stroke="#bc9676" strokeWidth=".45" strokeDasharray="1.1 1.2" />
           <path d="M9 49Q5 60 4 72L2 71Q2 58 9 49Z" fill={mixHex(cloak, '#2e263c', .42)} />
         </>}
         {seated && <path d="M-5 69Q-1 73 5 75L5 77Q-1 75-5 71Z" fill="#aa805f" />}
@@ -76,6 +79,7 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
           {seated && <path d="M9 6Q12 4 13 2Q17-2 21-1Q24-1 26 3L27 4Q24 3 23 2Q18-1 14 3Q12 6 9 6Z" fill={hairRim} />}
           {seated && <path d="M10 10Q14 8 17 4Q20 2 23 4Q21 4 19 7Q16 10 13 11ZM15 13Q19 11 21 8L24 6Q23 9 20 11L18 13Z" fill={mixHex(hair, '#807081', .17)} />}
           <path d="M23 10Q25 9 24 12L22 13Z" fill={shadeHex(skin, .88)} />
+          {seated && <path d="M11 7Q15 6 17 3Q19 2 21 3M14 11Q18 9 20 6M18 12Q21 10 22 8" fill="none" stroke={hairRim} strokeOpacity=".44" strokeWidth=".46" strokeLinecap="round" />}
           {seated && <path d="M23 10.5Q24.3 9.5 24.3 11Q23.8 12 23 12Z" fill={mixHex(skin, '#ebbb92', .24)} />}
         </>}
       </g>
@@ -85,6 +89,7 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
       <path d={seated ? "M7 17Q10 13 14 13Q18 16 22 14Q26 15 26 19Q21 20 17 25Q11 24 6 20Z" : "M8 16L13 13 18 16 23 14 25 18 22 23 16 24 9 21 5 20Z"} fill={shade} />
       <path d={seated ? "M7 17Q10 14 14 14Q19 17 23 15L25 17Q21 17 17 21Q12 21 7 18Z" : "M8 16L13 14 19 17 24 15 23 19 17 21 10 19Z"} fill={light} />
       {seated && <path d="M8 17Q10 14 14 14Q19 16 22 15M9 20Q13 23 17 23Q21 19 25 18" fill="none" stroke={mixHex(cloak, '#ba8b79', .38)} strokeWidth=".55" strokeLinecap="round" />}
+      {seated && <path d="M7 18Q12 22 16 22Q20 19 24 18M22 20Q21 24 18 27" fill="none" stroke={mixHex(light, '#d4a686', .27)} strokeWidth=".53" strokeLinecap="round" />}
       {seated ? <g className="focus-writing-arm">
         <path d="M22 21Q24 19 27 21L29 25 28 31 32 28 35 31 30 36Q27 38 25 35L23 32 22 26Z" fill={shade} />
         <path d="M23 22Q25 20 27 22L27 27 25 31 24 28Z" fill={cloak} />

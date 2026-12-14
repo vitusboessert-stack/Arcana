@@ -351,16 +351,9 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
     '</g>';
 
   const legs = warmCamp ?
-    '<ellipse cx="25.2" cy="59.1" rx="4.3" ry=".82" fill="#241b25" opacity=".47"/>' +
-    '<ellipse cx="34.2" cy="57.7" rx="4.3" ry=".72" fill="#241b25" opacity=".36"/>' +
-    facet('M21.3 39Q24 38 27 40L33.6 43Q35 44 34.6 46.3L33.2 52.9 29.8 52.5 30.3 46.8 24.3 45.6Z', trousersShade) +
-    facet('M25.3 40.3Q30.8 41.8 33.9 44.2L33.7 46 31.7 46.2 28.9 44.7Z', mixHex(trousersShade, rimTint, .12)) +
-    facet('M17.9 40.6Q21.7 39 24.9 41.3L29.1 44.9Q30.3 46 29.2 48.2L26.6 54.7 22.8 54.1 24.3 47.8Q20.3 47.2 18.4 45.4Q17.1 44.1 17.9 40.6Z', `url(#${gid}tr)`) +
-    facet('M19 41.4Q22.2 40.9 24.6 42.8L28.3 46 26.4 47.5 24.4 47.1 21.3 45.5Z', trousersLight) +
-    facet('M27.8 47.5L28.9 47 26.2 53.8 24.5 53.6Z', mixHex(trousersLight, rimTint, .14)) +
-    facet('M29.8 51.3L33.5 51.7 33.1 55.2 36.5 56.4Q37.6 57.1 36.7 57.8L30.2 57.7Q29.4 57.5 29.6 56.4Z', '#392d30') +
-    facet('M23.1 52.5L27.4 53.1 26.2 56.5 28.8 57.9Q29.8 58.6 28.7 59.2L22.4 59Q21.6 58.7 22 57.2Z', `url(#${gid}bt)`) +
-    facet('M23.2 53L27 53.6 26.6 54.3 23 53.8ZM25.8 57.1L28.1 58.2 26.9 58.5 23.8 58.3ZM32.8 55.5L35.8 56.6 35.1 57 32.4 56.5Z', mixHex('#64493d', rimTint, .16)) :
+    facet('M22 39Q25 37 29.8 35.1Q33.2 34.6 34.8 37.2Q36.1 39.7 34.1 43.1L32.1 47.2 26.4 45.4 28 41.3 23.7 43.2Z', trousersShade) +
+    facet('M25.4 39.3Q28.9 36.3 32.2 36.1Q34.4 36.5 34.9 38.8L31.4 39.1 28.1 41.7Z', trousersLight) +
+    facet('M34.8 38.4L34.1 42.6 32 46.5 28.7 45.5 31.7 41.2Z', mixHex(trousersShade, rimTint, .13)) :
     opts.seated ?
     // Relaxed cozy 3/4 campfire seated pose angled right: knees bent forward, boots grounded cleanly on lit grass
     '<ellipse cx="25.2" cy="59.0" rx="6.8" ry="1.35" fill="#231c1f" opacity=".46"/>' +
@@ -368,8 +361,7 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
     facet('M20.2 39.8Q23.8 38.8 27.1 40.9L28.6 45.1 25.1 45.4 22.8 43.0Z', trousersLight) +
     // Boot cuffs + warm cel-shaded tall boots
     facet('M19.8 51.2 23.9 51.6 23.7 53.0 19.6 52.5ZM25.1 51.5 29.2 52.0 28.9 53.4 24.9 52.9Z', '#56413b') +
-    facet('M19.8 52.2 23.8 52.7 23.5 56.4 25.8 57.6Q26.5 58.6 25.2 59.0L19.6 58.6Q19.0 58.0 19.4 56.2ZM25.0 52.5 29.0 53.0 28.7 56.6 31.3 57.9Q32.0 58.8 30.7 59.2L24.8 58.8Q24.2 58.2 24.6 56.4Z', `url(#${gid}bt)`) +
-    (warmCamp ? facet('M29.3 52.8 29.9 56.5 31.4 58.0 30.7 58.5 28.9 56.8Z', rimTint) : '') :
+    facet('M19.8 52.2 23.8 52.7 23.5 56.4 25.8 57.6Q26.5 58.6 25.2 59.0L19.6 58.6Q19.0 58.0 19.4 56.2ZM25.0 52.5 29.0 53.0 28.7 56.6 31.3 57.9Q32.0 58.8 30.7 59.2L24.8 58.8Q24.2 58.2 24.6 56.4Z', `url(#${gid}bt)`) :
     // Heroic standing wide-legged stance with baggy cuffed breeches & tall structured boots
     facet('M22.2 35.0Q26.2 33.8 29.4 35.8Q30.9 40.6 30.7 45.4L29.6 49.4Q28.6 50.8 26.2 50.8L24.4 50.2Q23.8 47.4 23.4 43.2Z', trousersShade) +
     facet('M26.5 36.4Q28.9 39.6 29.5 45.4L28.7 48.8Q27.5 49.8 25.8 49.4L25.0 48.2 25.5 45.6 24.6 40.0Z', `url(#${gid}tr)`) +
@@ -403,11 +395,15 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
       paintPortraitHair(rearHair, hair) +
       facet('M20.15 11.1Q21.6 11.6 23.05 10.9L24.25 10.6Q23.8 12.6 22.25 13.5L21.1 13.2Z', shadeHex(hair, .82)));
   const campMantle =
-    facet('M16 20Q18 17 21.4 16.3Q24.25 16.8 26.2 16.4Q29.5 17.4 30.1 20.5L28 24.7 25.5 26.7Q23.2 29.5 22.15 34.8L17.15 37.6 14.7 35.6Q15.8 30.1 15.1 25.6Z', cloakDeep) +
-    facet('M16.4 20.7Q18.1 17.9 21.5 16.9L25.8 17.05Q28.3 17.25 29.75 20.4Q26 21.5 22.85 25.2Q19.2 25 16.4 22.75Z', cloak) +
-    facet('M16.55 20.8Q18.4 18.4 21.8 17.1L25.8 17.2 28.6 18.5Q24.35 18.4 22.45 21.4Q19.65 22.4 16.55 20.8Z', cloakLight) +
-    facet('M16.4 24.5Q19 25.8 22.1 26.05Q19.6 30.25 18.2 35.6L15.45 36.2Z', cloak) +
-    `<path d="M25.9 17.1Q28.5 17.4 29.5 20.1" fill="none" stroke="${rimTint}" stroke-opacity=".5" stroke-width=".34" stroke-linecap="round"/>`;
+    facet('M15.5 20.8Q18 17 22 16.4Q26 16.2 29.9 19.7Q32.5 23 30 28.8Q27.2 34.4 27.1 42.9L28 46.5Q25 47.4 21.3 45.9Q15.6 50 9.5 47.3L6.8 44Q11.4 41.7 13 36Q14.3 30 15.5 20.8Z', cloakDeep) +
+    facet('M16.5 21.5Q19 19.7 24.7 20.2L28.3 22.1Q25.6 30 25.7 39.7L27 45.3 23.3 45.1Q18.4 48 13.2 47.5L9.1 44.6Q13.4 40.2 14.6 33.6Z', cloak) +
+    facet('M18.5 24.2Q18.8 32.4 15.2 40.2L10.5 45.6 13.3 46.7Q17.5 42.2 19.3 35.9L21.3 27.3Z', cloakLight) +
+    facet('M25.1 24.2Q23.8 33.2 23.5 38.8L24.1 44.9 21.1 45.9Q20.8 41.7 21.7 34.9Z', mixHex(cloakDeep, cloak, .37)) +
+    facet('M17 18.3Q18.6 15.9 22.3 16.2Q26.1 16.4 29.35 19.4Q26.7 19.9 24.4 22.1L21.5 25Q17.4 24.3 15.7 21.3Z', cloakDeep) +
+    facet('M17.3 18.4Q19.2 16.35 22.25 16.6Q26.15 16.75 28.7 19.35Q25.2 19.9 21.25 23.35Q17.95 22.85 16 21.15Z', cloakLight) +
+    facet('M17.7 18.1Q19.6 16.55 22 17Q25.05 17.1 27.25 18.65Q23.4 18.05 20.65 20.45Z', cloak) +
+    facet('M20.2 27.2L20.65 29.45 22.8 30.15 20.56 30.55 19.8 33 19.4 30.7 17.35 30.05 19.58 29.6Z', mixHex(brass, cloak, .25)) +
+    `<path d="M27.8 18.5Q31.25 20.9 30.6 24.1L28.5 30.5M7.8 44.2Q12 50.2 21.1 45.35Q24.3 46.65 27.45 45.9" fill="none" stroke="${mixHex(brass, cloak, .21)}" stroke-width=".58" stroke-linecap="round"/>`;
   const faceAndHair = '<g class="rpg-head">' +
     (warmCamp ? campHead : paintPortraitFace(skin, hair, mixHex(iris, '#2e251f', .38), opts.eyesClosed ? 5 : avatar.eyes, speaking && !opts.eyesClosed) +
     (hood ? '' : paintPortraitHair(normalizeAvatarHair(avatar.hair), hair)) +
@@ -441,10 +437,7 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
       (gearFamilies.bow as readonly string[]).includes(weapon) || (gearFamilies.crossbow as readonly string[]).includes(weapon)
         ? 'translate(21.4 12.5) scale(.63)' : 'translate(30.42 11.6) scale(.54)') : '';
 
-  const loweredArm = warmCamp ?
-    facet('M26.6 22Q29.4 22.2 29.6 26.1L28.7 30.5 31.1 33.3 29.7 35 26 32.2Q25.6 31.6 26 29.7Z', coatShade) +
-    facet('M29.9 33.8L31.2 33.3 33.2 34.4Q33.7 35.4 32.7 35.8L30.3 35.3Z', skinShade) :
-    opts.seated ?
+  const loweredArm = opts.seated ?
     // Back arm resting forward toward the campfire/mug in 3/4 seated pose
     facet('M26.6 22.0Q29.4 22.2 29.6 26.1L29.1 29.8Q28.2 31.8 26.8 32.8L25.6 32.2 26.6 28.4Z', coatShade) +
     facet('M26.2 31.8Q27.2 31.4 28.3 31.8L28.5 32.8Q27.4 33.6 26.0 33.5L25.5 32.6Z', `url(#${gid}sk)`) :
@@ -464,10 +457,7 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
       facet('M33.06 25.29Q34.04 24.42 35.08 24.75L35.82 25.93Q35.89 26.36 35.29 26.75L34.1 27.43 33.64 27.51Z', skin)) +
     '</g></g>';
 
-  const nearArm = opts.seated && opts.resting ?
-    facet('M16.4 24.1L19.6 25.2 18.8 29.9Q19 31 20.1 31.9L24.8 34.6 26.8 34.7Q27.9 35.1 28.3 36.1L27.7 36.8 25.7 36.6 24.6 36.1 19 34.5Q16.6 33.6 16.3 31.4Z', `url(#${gid}sk)`) +
-    facet('M16.4 24.1L19.6 25.2 19.1 28.7Q17.7 28.9 16.4 28.2Z', coatShade) +
-    facet('M19 32L24.9 34.7 26.8 34.8 27.5 35.4 25.1 35.4Z', mixHex(skin, rimTint, .28)) : opts.seated ?
+  const nearArm = opts.seated ?
     facet('M15.01 24.2 18.12 25.43 17.77 29.38Q18.43 31.55 20.66 33.31L22.13 33.87 21.7 35.45Q19.97 36.06 18.86 34.98L14.98 31.5Q13.92 30.09 14.7 27.94Z', `url(#${gid}sk)`) :
     facet('M15.63 24.14 18.23 25.4Q17.5 27.78 16.59 29.22L15.2 33.78 15.68 35.75Q16.05 36.48 15.51 36.8L14.78 36.11 14.5 37.55Q13.86 38.2 13.32 37.41L12.88 36.58Q12.5 35.84 12.87 34.78L13.93 31.95Q14.15 27.46 15.63 24.14Z', `url(#${gid}sk)`) +
     facet('M15.58 27.91 17.24 28.13 16.59 29.22 15.2 33.78 13.47 33.85Q14.54 31.29 14.5 30.2Z', skinShade) +
@@ -479,12 +469,12 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
 
   const upperPose = warmCamp ? 'matrix(1 0 -.105 1 4.25 8.5)' : `translate(0 ${opts.seated ? 8.5 : 0})`;
   return defs + '<g data-rpg-character="" shape-rendering="geometricPrecision">' +
-    (warmCamp ? '<ellipse cx="20" cy="43" rx="6.8" ry="1.25" transform="rotate(15 20 43)" fill="#30232b" opacity=".42"/>' : '') +
+    (warmCamp ? '<ellipse cx="20" cy="48.1" rx="12" ry="1.45" transform="rotate(17 20 48.1)" fill="#30232b" opacity=".42"/>' : '') +
     `<g transform="translate(0 ${opts.seated ? 8.5 : 0})"><g class="rpg-breath">${cloakLayers}</g></g>` +
-    (warmCamp ? '<g data-rpg-grounded="" transform="matrix(1 0 0 1.16 0 -6.4)">' : '<g data-rpg-grounded="">') + legs + '</g>' +
+    '<g data-rpg-grounded="">' + legs + '</g>' +
     `<g transform="${upperPose}"><g class="rpg-breath">` +
     (back ? gear(back, 'translate(7.7 15.1) scale(.64)') : '') +
-    torso + tailoring + (warmCamp ? campMantle : '') +
+    torso + tailoring +
     (opts.outfit?.apron ? facet('M19.86 24.7 24.57 24.46 26.1 39.96Q21.87 41.4 17.66 39.73Z', '#745343') +
       facet('M19.89 25.82 21.02 25.91 19.72 39.25 18.42 39.15Z', '#97715a') : '') +
     facet(warmCamp ? 'M20.5 22L21.7 22.45Q20.8 30.2 17.5 35.7L16.3 35.25Q19.2 29.8 20.5 22Z' :
@@ -493,8 +483,12 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
     ((opts.className === 'Mage' && opts.showClassPreview && !accessory && !avatar.accessory) || avatar.accessory === 5 || opts.seated ? bag : '') +
     ([2, 3, 4, 6, 7, 8].includes(avatar.accessory) ? gear(avatar.accessory === 6 ? 'halo' : avatar.accessory === 7 ? 'clover' : 'gem', 'translate(19.2 21) scale(.17)') : '') +
     (accessory ? gear(accessory, 'translate(22.7 30) scale(.23)') : '') +
-    nearArm + (offhand ? gear(offhand, 'translate(5.2 29) scale(.52)') : '') +
-    armAndStaff + (warmCamp ? `<g transform="translate(4.05 0) scale(.84 1)">${faceAndHair}</g>` : faceAndHair + mantle) +
+    (warmCamp ? '' : nearArm) + (offhand ? gear(offhand, 'translate(5.2 29) scale(.52)') : '') +
+    (warmCamp ? campMantle +
+      facet('M27.8 21Q30.2 21.5 30.3 24L29.6 30.55 32.8 33.5 31.35 35.7 27 33.05Q26.1 32.35 26.45 30.45Z', coatShade) +
+      facet('M28.2 21.8Q29.65 23.2 29.6 25.3L28.9 30.05 30.3 32.6 28.2 31.8 27.5 29.75Z', mixHex(coatLight, rimTint, .15)) +
+      facet('M31.75 33.25L33.05 33.05 34.6 34.4 34.2 35.45 32.1 35.4 31.4 34.6Z', skinShade) +
+      `<g transform="translate(1.7 .3) scale(.94 1)">${faceAndHair}</g>` : armAndStaff + faceAndHair + mantle) +
     '</g></g></g>';
 }
 
