@@ -327,3 +327,54 @@ body:has(.focus-workspace),
 @media (prefers-reduced-motion: reduce) {
   .focus-abandon-sheet, .focus-abandon-sheet::backdrop { transition: none; }
 }
+
+.game-scroll:has(.focus-room[data-active=true]) {
+  overflow: clip;
+  padding-bottom: 0;
+}
+.focus-workspace:has(.focus-room[data-active=true]) {
+  height: 100%;
+  grid-template-rows: minmax(0, 1fr);
+}
+.focus-workspace:has(.focus-room[data-active=true]) > main { height: 100%; }
+.focus-room[data-active=true] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+  min-height: 0;
+}
+.focus-room[data-active=true] .focus-room-hero { height: auto; min-height: 0; }
+.focus-room[data-active=true] .focus-room-panel {
+  gap: clamp(.35rem, 1.3svh, .72rem);
+  padding-bottom: clamp(.5rem, 2svh, 1.65rem);
+}
+@media (min-width: 1024px) {
+  .game-shell:has(.focus-room[data-active=true]) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: clip;
+    padding-bottom: 0;
+  }
+  .game-shell:has(.focus-room[data-active=true]) > .desktop-top-bar { flex: none; }
+  .game-scroll:has(.focus-room[data-active=true]) { flex: 1; min-height: 0; }
+  .focus-workspace:has(.focus-room[data-active=true]) { padding-block: 0; }
+}
+.focus-pet-tail {
+  transform-origin: 17px 17px;
+  animation: focus-pet-wag 3.8s ease-in-out infinite;
+}
+.focus-pet-idle {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: focus-pet-breathe 3.1s ease-in-out infinite;
+}
+@keyframes focus-pet-wag {
+  0%, 55%, 100% { transform: rotate(0); }
+  18%, 43% { transform: rotate(9deg); }
+  30% { transform: rotate(-6deg); }
+}
+@keyframes focus-pet-breathe {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(.95); }
+}

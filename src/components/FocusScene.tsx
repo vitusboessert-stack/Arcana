@@ -11,11 +11,15 @@ const cloaks = { Mage: '#564262', Knight: '#62444d', Healer: '#75806b', Rogue: '
 function FoxFromBehind({ color }: { color: string }) {
   return <g>
     <ellipse cx="14" cy="23" rx="13" ry="2" fill="#211622" opacity=".32" />
-    <path d="M17 16Q13 24 6 24Q.3 24 1 19Q2 16 6 19Q10 20 13 14Z" fill={mixHex(color, '#7b4b3b', .32)} />
-    <path d="M7 23Q.8 25 1 19Q2 16 6 19L8 20Z" fill="#e1cfb1" />
-    <path d="M11 20Q8 16 11 12L11 7L10 3L15 7L19 7L23 3L23 10Q25 12 21 15L22 21L20 23H14Z" fill={color} />
-    <path d="M13 16Q12 11 15 10L21 10Q22 14 19 16L20 21L17 23H14Z" fill={mixHex(color, '#eab881', .28)} />
-    <path d="M11 5L15 8L12 8ZM22 5L21 8H19Z" fill="#8e594f" />
+    <g className="focus-pet-tail">
+      <path d="M17 16Q13 24 6 24Q.3 24 1 19Q2 16 6 19Q10 20 13 14Z" fill={mixHex(color, '#7b4b3b', .32)} />
+      <path d="M7 23Q.8 25 1 19Q2 16 6 19L8 20Z" fill="#e1cfb1" />
+    </g>
+    <g className="focus-pet-idle">
+      <path d="M11 20Q8 16 11 12L11 7L10 3L15 7L19 7L23 3L23 10Q25 12 21 15L22 21L20 23H14Z" fill={color} />
+      <path d="M13 16Q12 11 15 10L21 10Q22 14 19 16L20 21L17 23H14Z" fill={mixHex(color, '#eab881', .28)} />
+      <path d="M11 5L15 8L12 8ZM22 5L21 8H19Z" fill="#8e594f" />
+    </g>
   </g>;
 }
 
@@ -109,7 +113,7 @@ export const FocusScene = memo(function FocusScene({ active, studying, save, pet
     const nextScene = new Image();
     nextScene.src = active ? portalArt : libraryArt;
   }, [active]);
-  return <svg className="focus-scene" viewBox={active ? "0 0 294 441" : "0 -20 294 441"} preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-studying={studying}>
+  return <svg className="focus-scene" viewBox={active ? "0 14 294 441" : "0 -20 294 441"} preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-studying={studying}>
     <defs>
       <radialGradient id={`${id}-portal`}><stop stopColor="#3c215b" stopOpacity=".16" /><stop offset=".76" stopColor="#ad6bde" stopOpacity=".04" /><stop offset="1" stopColor="#df9cf9" stopOpacity=".55" /></radialGradient>
       <radialGradient id={`${id}-lamp`}><stop stopColor="#ffc27e" stopOpacity=".31" /><stop offset="1" stopColor="#ffc27e" stopOpacity="0" /></radialGradient>
@@ -125,7 +129,7 @@ export const FocusScene = memo(function FocusScene({ active, studying, save, pet
       <g transform="translate(78 246) scale(1.13)"><Traveller save={save} seated={false} /></g>
       {pet && (pet.sprite === 'fox'
         ? <g transform="translate(115 290)"><FoxFromBehind color={pet.color} /></g>
-        : <g transform="translate(115 290)" dangerouslySetInnerHTML={{ __html: paintPet(pet, false) }} />)}
+        : <g transform="translate(115 290)"><g className="focus-pet-idle" dangerouslySetInnerHTML={{ __html: paintPet(pet, false) }} /></g>)}
     </> : <>
       <ellipse cx="248" cy="233" rx="64" ry="49" fill={`url(#${id}-lamp)`} className="focus-lamp-light" />
       <ellipse cx="92" cy="345" rx="33" ry="7" fill="#302338" opacity=".37" />
@@ -134,11 +138,15 @@ export const FocusScene = memo(function FocusScene({ active, studying, save, pet
       <path d="M67 291L91 276L126 273 128 283 102 303 68 298Z" fill="#70483f" />
       <path d="M67 291L91 276 126 273 102 293Z" fill="#99674f" />
       <path d="M81 284Q97 278 108 281L102 288 77 290Z" fill="#543941" opacity=".51" />
-      <g transform="translate(120 231)">
-        <path d="M2 5Q17 0 29 5Q42-2 57 0L52 17Q39 17 27 21Q14 17 0 19Z" fill="#5b4141" />
+      <g transform="translate(112 231)">
+        <path d="M2 5Q17 0 29 5Q42-2 57 0L52 17Q39 17 27 21Q14 17 0 19Z" fill="#614052" />
         <path d="M3 4Q17 0 29 5Q42-2 56 0L51 15Q39 15 27 19Q13 15 1 17Z" fill="#b89570" />
         <path d="M4 3Q17-1 29 4L27 17Q14 13 3 15ZM29 4Q42-3 54-1L50 13Q39 13 27 17Z" fill="#e1c49b" />
         <path d="M29 4L27 17M8 6Q16 4 25 7M7 10Q15 8 24 11M33 6Q41 2 49 2M33 9Q41 5 47 5" fill="none" stroke="#a2856b" strokeWidth=".65" strokeLinecap="round" />
+        <path d="M2 17Q15 15 27 19Q39 15 51 15M28 18L29 5" fill="none" stroke="#997256" strokeWidth=".55" />
+        <path d="M28 17L31 16L30 22L28 21L26 22Z" fill="#9c657e" />
+        <path d="M7 5L8 4L9 5L8 6ZM47 9L48 8L49 9L48 10Z" fill="#a97a58" />
+        <path d="M7 12Q14 10 21 12M32 12Q38 9 43 9M12 14Q16 13 19 14" fill="none" stroke="#aa8a6c" strokeWidth=".48" />
         <path className="focus-book-page" d="M29 4Q42-3 54-1L50 13Q39 13 27 17Z" fill="#e8cda4" stroke="#b89976" strokeWidth=".65" />
       </g>
       <ellipse cx="110" cy="331" rx="13" ry="2" fill="#302330" opacity=".27" />
@@ -163,11 +171,13 @@ export const FocusScene = memo(function FocusScene({ active, studying, save, pet
         <path d="M67 290L100 294 98 301 67 296Z" fill="#855743" />
         <path d="M68 291L100 294 99 296 68 293Z" fill="#ab7456" />
         <path d="M67 321L94 325 94 330 67 326Z" fill="#735043" />
+        <path d="M70 255Q83 250 95 255M76 263L77 281M92 264L95 283M105 295L123 284M124 295L123 323M65 307L62 335" fill="none" stroke="#c18b64" strokeOpacity=".65" strokeWidth=".6" strokeLinecap="round" />
+        <path d="M80 267L81 272M89 280L90 284M107 293L116 288M71 323L87 326" fill="none" stroke="#644137" strokeWidth=".55" strokeLinecap="round" />
         <circle cx="69" cy="294" r=".9" fill="#563a38" /><circle cx="96" cy="297" r=".9" fill="#563a38" />
         <ellipse cx="63" cy="345" rx="5" ry="1.5" fill="#302330" opacity=".55" />
         <ellipse cx="93" cy="350" rx="6" ry="1.5" fill="#302330" opacity=".55" />
       </g>
-      {pet && <g transform="translate(126 319) scale(1.45)" dangerouslySetInnerHTML={{ __html: paintPet(pet, true) }} />}
+      {pet && <g transform="translate(133 311) scale(1.87)" dangerouslySetInnerHTML={{ __html: paintPet(pet, true) }} />}
     </>}
   </svg>;
 });
