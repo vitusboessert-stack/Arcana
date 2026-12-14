@@ -3191,6 +3191,7 @@ button.gear-slot-row:hover { background: #31293d; border-color: #ba9ad74d; }
 .game-scroll:has(.realm-navigation-shell) { flex: 1; min-height: 0; overflow: clip; padding: 0; }
 .realm-navigation-shell, .realm-navigation-shell > main, .navigation-viewport { height: 100%; }
 .navigation-viewport { position: relative; overflow: hidden; isolation: isolate; background: var(--bg-canvas); }
+.navigation-track { position: absolute; inset: 0; }
 .navigation-page {
   position: absolute;
   inset: 0;
@@ -3199,7 +3200,8 @@ button.gear-slot-row:hover { background: #31293d; border-color: #ba9ad74d; }
   padding-bottom: 1rem;
   background: var(--bg-canvas);
 }
-.navigation-page[data-front=true] { z-index: 1; }
+.navigation-page[data-side=left] { left: -100%; right: 100%; }
+.navigation-page[data-side=right] { left: 100%; right: -100%; }
 .navigation-page:has(.character-view, .estate-overview) { padding-bottom: 0; }
 .navigation-page[data-current=false] { pointer-events: none; }
 .navigation-page > .arcana-ui:has(.estate-overview) { min-height: 100%; }

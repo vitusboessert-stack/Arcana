@@ -16,6 +16,7 @@ interface NavigationFrame {
 export function NavigationPages({ id, children }: { id: string; children: ReactElement }) {
   const [frame, setFrame] = useState<NavigationFrame>(() => ({ current: { id, content: children } }));
   const committedPage = useRef(frame.current);
+  const track = useRef<HTMLDivElement>(null);
   const pages = useRef(new Map<string, HTMLDivElement>());
   const scrollPositions = useRef(new Map<string, number>());
 
@@ -28,7 +29,7 @@ export function NavigationPages({ id, children }: { id: string; children: ReactE
       const currentScroller = pages.current.get(frame.current.id);
       if (currentScroller) scrollPositions.current.set(frame.current.id, currentScroller.scrollTop);
       const current = { id, content: children };
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !currentScroller?.animate) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !track.current?.animate) {
         setFrame({ current });
       } else {
         setFrame({ current, previous: committedPage.current, back: id === '' });
@@ -43,23 +44,20 @@ export function NavigationPages({ id, children }: { id: string; children: ReactE
   }, [frame.current.id]);
 
   useLayoutEffect(() => {
-    if (!frame.previous) return;
+    if (!frame.previous || !track.current) return;
 
-    const moving = frame.back ? pages.current.get(frame.previous.id) : pages.current.get(frame.current.id);
-    if (!moving) {
-      setFrame({ current: frame.current });
-      return;
-    }
-    const animation = moving.animate(
-      frame.back
-        ? [{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(100%,0,0)' }]
-        : [{ transform: 'translate3d(100%,0,0)' }, { transform: 'translate3d(0,0,0)' }],
+    // Both complete surfaces are neighbors on one clipped track. A single
+    // transform moves the shared boundary, including the sticky headers.
+    const animation = track.current.animate(
+      [
+        { transform: 'translate3d(0,0,0)' },
+        { transform: frame.back ? 'translate3d(100%,0,0)' : 'translate3d(-100%,0,0)' },
+      ],
       { duration: frame.back ? 380 : 420, easing: EASING, fill: 'both' },
     );
     let disposed = false;
     const finish = () => {
       if (disposed) return;
-      if (frame.back) moving.style.visibility = 'hidden';
       setFrame({ current: frame.current });
     };
     void animation.finished.then(finish, finish);
@@ -71,7 +69,7 @@ export function NavigationPages({ id, children }: { id: string; children: ReactE
 
   function renderPage(page: Page, current: boolean) {
     return <div key={page.id} className="navigation-page" data-current={current}
-      data-front={frame.previous ? current !== Boolean(frame.back) : true}
+      data-side={frame.previous && current ? (frame.back ? 'left' : 'right') : undefined}
       inert={!current} aria-hidden={!current || undefined}
       ref={element => {
         if (element) pages.current.set(page.id, element);
@@ -82,7 +80,9 @@ export function NavigationPages({ id, children }: { id: string; children: ReactE
   }
 
   return <div className="navigation-viewport">
-    {frame.previous && renderPage(frame.previous, false)}
-    {renderPage(frame.current, true)}
+    <div className="navigation-track" ref={track}>
+      {frame.previous && renderPage(frame.previous, false)}
+      {renderPage(frame.current, true)}
+    </div>
   </div>;
 }

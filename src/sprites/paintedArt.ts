@@ -1,4 +1,4 @@
-import { paintPortraitFace, paintPortraitHair } from './portraitArt';
+import { paintPortraitFace, paintPortraitHair, rearHeadProfile, rearHairCap, rearHairLight } from './portraitArt';
 import { paintRegionalBackdrop } from './paintedBackdrops';
 import { AVATAR_DEFAULT, ITEMS, normalizeAvatarHair, PALETTES, type GearSpriteId } from '../types/arcana';
 import { mixHex, shadeHex } from './PixelGrid';
@@ -391,23 +391,25 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
     '<ellipse cx="27.48" cy="21.45" rx=".79" ry="1.03" transform="rotate(-27 27.48 21.45)" fill="#54414b" stroke="#c1a076" stroke-width=".4"/>';
 
   const rearHair = normalizeAvatarHair(avatar.hair);
+  const rearProfile = (shape: string, color: string) =>
+    `<g transform="translate(14.55 7.25) scale(.48 .46)">${facet(shape, color)}</g>`;
   const campHead =
-    facet('M19.7 10.4Q19.5 8.3 22 7.55Q24.8 6.95 26.3 8.8Q27.2 9.95 26.85 12.1L26.05 13.13Q25.6 14.4 24.45 14.8L24.1 16.65 21.25 16.15 21.45 14.1Q19.95 12.8 19.7 10.4Z', skinShade) +
-    facet('M25.2 10.8Q26.1 10.4 26.2 11.4Q26 12.7 25.3 13Z', skinLight) +
+    facet('M21.5 12.35L25.4 12.2Q24.3 14.8 24.9 16.4L21.25 16.25Z', skinShade) +
+    rearProfile(rearHeadProfile, skinShade) +
     (hood || rearHair === 14 ? '' :
-      facet('M19.3 10.4Q19.4 8.9 21.05 8.25Q23.8 7.25 25.85 8.55Q26.65 9.05 26.75 10.15L26.2 10.65 25.45 11.05Q24.42 10.83 24.35 12.4L23.85 13.55 22.85 14.2 22.55 13.85 21.55 14.24 20.25 13.45 20.1 12.85 19.5 12.55 19.65 11.85 19.05 11.8Z', hair) +
+      rearProfile(rearHairCap, hair) +
       paintPortraitHair(rearHair, hair) +
-      facet('M19.7 10.55Q20.75 9.75 22.45 9.65L24.5 8.85Q24.1 10.1 22.65 10.65Q21.1 11.25 20.7 12.3L20.45 11.55 19.65 11.5Z', mixHex(hair, '#89727c', .21)) +
-      facet('M20.15 11.1Q21.6 11.6 23.05 10.9L24.25 10.6Q23.8 12.6 22.25 13.5L21.1 13.2Z', shadeHex(hair, .82)) +
-      `<path d="M21.1 9.4Q22.2 8.6 23.4 8.65M21 10.75Q22.45 10.55 23.45 9.65M23.25 12.35Q23.8 11.8 24 11.2" fill="none" stroke="${mixHex(hair, rimTint, .25)}" stroke-width=".25" stroke-linecap="round"/>` +
-      `<path d="M24.7 8.18Q26 8.5 26.48 9.46" fill="none" stroke="${rimTint}" stroke-opacity=".62" stroke-width=".31" stroke-linecap="round"/>`);
+      rearProfile(rearHairLight, mixHex(hair, '#a08a7f', .26)) +
+      facet('M20.2 11Q21.7 11.6 23.1 10.85L24.2 10.55Q23.85 12.6 22.25 13.45L21.15 13.1Z', shadeHex(hair, .82)) +
+      `<path d="M24.7 8.15Q26.1 8.6 26.65 9.65" fill="none" stroke="${rimTint}" stroke-opacity=".62" stroke-width=".28" stroke-linecap="round"/>`) +
+    facet('M25.45 11.1Q26.1 10.6 26.35 11.35Q26.07 12.6 25.32 12.93Z', skinLight);
   const campMantle =
     facet('M15.5 20.8Q18 17 22 16.4Q26 16.2 29.9 19.7Q32.5 23 30 28.8Q27.2 34.4 27.1 42.9L28 46.5Q25 47.4 21.3 45.9Q15.6 50 9.5 47.3L6.8 44Q11.4 41.7 13 36Q14.3 30 15.5 20.8Z', cloakDeep) +
     facet('M16.5 21.5Q19 19.7 24.7 20.2L28.3 22.1Q25.6 30 25.7 39.7L27 45.3 23.3 45.1Q18.4 48 13.2 47.5L9.1 44.6Q13.4 40.2 14.6 33.6Z', cloak) +
     facet('M18.5 24.2Q18.8 32.4 15.2 40.2L10.5 45.6 13.3 46.7Q17.5 42.2 19.3 35.9L21.3 27.3Z', cloakLight) +
     facet('M25.1 24.2Q23.8 33.2 23.5 38.8L24.1 44.9 21.1 45.9Q20.8 41.7 21.7 34.9Z', mixHex(cloakDeep, cloak, .37)) +
     facet('M17 18.3Q18.6 15.9 22.3 16.2Q26.1 16.4 29.35 19.4Q26.7 19.9 24.4 22.1L21.5 25Q17.4 24.3 15.7 21.3Z', cloakDeep) +
-    facet('M17.3 18.4Q19.2 16.35 22.25 16.6Q26.15 16.75 28.7 19.35Q25.2 19.9 21.25 23.35Q17.95 22.85 16 21.15Z', cloakLight) +
+    facet('M16.15 19.45L20.45 16.3 23.85 17.45 27.1 16.95 29.05 19.65Q26.3 20.25 22.25 23.2Q18.6 22.7 16.15 20.4Z', cloakLight) +
     facet('M17.7 18.1Q19.6 16.55 22 17Q25.05 17.1 27.25 18.65Q23.4 18.05 20.65 20.45Z', cloak) +
     facet('M20.2 27.2L20.65 29.45 22.8 30.15 20.56 30.55 19.8 33 19.4 30.7 17.35 30.05 19.58 29.6Z', mixHex(brass, cloak, .25)) +
     facet('M18.8 26.1Q17.85 32.8 15.8 38.25Q14.3 42.5 10.8 45.15L13 46.2Q17.3 43.85 18.8 37.2L20.1 29.15Z', mixHex(cloak, cloakLight, .45)) +

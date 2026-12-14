@@ -1,5 +1,10 @@
 import { mixHex, shadeHex } from './PixelGrid';
 
+// Rear head geometry in Focus-scene coordinates. Camp scales it around its seated collar.
+export const rearHeadProfile = 'M11 7Q11 2 17 1Q23 0 25 6L25 11 22 15 16 15 12 12Z';
+export const rearHairCap = 'M10 8L11 4 15 1 21 0 25 3 26 7 24 11 21 12 19 15 14 14 11 12Z';
+export const rearHairLight = 'M11 8L13 4 17 2 22 2 19 4 15 6Z';
+
 type Haircut = { silhouette: string; light?: string; dark?: string };
 const haircuts: Record<number, Haircut> = {
   0: { silhouette: '20,12 19.8,10.1 20.25,8.9 21.7,8 23.8,7.8 25.55,8.25 26.65,9.3 26.86,10.42 26.05,9.67 24.9,9.17 23.7,9.58 21.65,9.93 21.14,10.65 20.95,12', light: '20.35,9.18 21.76,8.22 23.77,8.06 25.38,8.5 22.97,8.69 21.2,9.47' },

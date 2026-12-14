@@ -1,6 +1,7 @@
 import { memo, useEffect, useId } from 'react';
 import { ITEMS, PALETTES, normalizeAvatarHair, type HeroSave, type OwnedPet } from '../types/arcana';
 import { mixHex, shadeHex } from '../sprites/PixelGrid';
+import { rearHeadProfile, rearHairCap, rearHairLight } from '../sprites/portraitArt';
 import { paintPet } from '../sprites/paintedPets';
 import portalArt from '../assets/focus/portal.webp';
 import libraryArt from '../assets/focus/library.webp';
@@ -67,15 +68,15 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
       <path d="M16 28L17 32 21 33 17 34 16 38 15 34 11 33 15 32Z" fill="#b68e64" opacity=".7" />
       <path d={seated ? "M15 10L23 11 23 15 20 18 13 16Q15 13 15 10Z" : "M13 11L23 10 23 15 20 18 14 16Z"} fill={shadeHex(skin, .82)} />
       <g transform={seated ? 'rotate(11 18 14)' : undefined}>
-        <path d={seated ? "M10 7C10 3 14 0 19 0C24 0 26 4 26 8L25 11Q25 14 22 15L18 15Q13 14 11 11Z" : "M11 7Q11 2 17 1Q23 0 25 6L25 11 22 15 16 15 12 12Z"} fill={skin} />
+        <path d={seated ? "M10 7C10 3 14 0 19 0C24 0 26 4 26 8L25 11Q25 14 22 15L18 15Q13 14 11 11Z" : rearHeadProfile} fill={skin} />
         {style !== 14 && <>
           <path d={seated ? (longHair
             ? 'M9 8Q10 5 8 5Q11 4 12 2Q14-1 20-1Q24-1 25 2L27 4 26 6Q27 8 24 11L22 12Q23 18 20 21L18 18Q16 23 11 20L12 17Q8 17 8 13Z'
             : 'M9 8Q11 6 8 5Q12 5 13 2Q16-2 21-1Q24-1 26 3L28 5 26 6Q27 8 25 10L23 9Q22 12 20 13L20 11Q18 15 14 15L14 13Q11 14 10 12L11 10 8 10Z')
             : longHair
             ? 'M10 8L11 4 15 1 21 0 25 3 26 7 24 11 22 13 22 18 17 21 11 18 9 14Z'
-            : 'M10 8L11 4 15 1 21 0 25 3 26 7 24 11 21 12 19 15 14 14 11 12Z'} fill={hair} />
-          <path d={seated ? "M9 6Q12 5 13 3Q16-1 21 0Q24 0 26 4L24 3Q21 2 19 4Q16 8 12 9L13 6Z" : "M11 8L13 4 17 2 22 2 19 4 15 6Z"} fill={seated ? hairLight : mixHex(hair, '#a08a7f', .24)} />
+            : rearHairCap} fill={hair} />
+          <path d={seated ? "M9 6Q12 5 13 3Q16-1 21 0Q24 0 26 4L24 3Q21 2 19 4Q16 8 12 9L13 6Z" : rearHairLight} fill={seated ? hairLight : mixHex(hair, '#a08a7f', .24)} />
           {seated && <path d="M9 6Q12 4 13 2Q17-2 21-1Q24-1 26 3L27 4Q24 3 23 2Q18-1 14 3Q12 6 9 6Z" fill={hairRim} />}
           {seated && <path d="M10 10Q14 8 17 4Q20 2 23 4Q21 4 19 7Q16 10 13 11ZM15 13Q19 11 21 8L24 6Q23 9 20 11L18 13Z" fill={mixHex(hair, '#807081', .17)} />}
           <path d="M23 10Q25 9 24 12L22 13Z" fill={shadeHex(skin, .88)} />
