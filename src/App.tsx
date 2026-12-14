@@ -677,7 +677,7 @@ export default function App() {
         )}
 
         {/* Active Tab Workspace */}
-        <main key={tab} className={tab === 'realm' ? 'min-w-0' : tab === 'camp' || tab === 'focus' ? 'relative z-[1] min-w-0' : 'min-w-0 section-enter'}>
+        <main key={tab} className={`min-w-0 section-enter${tab === 'camp' || tab === 'focus' ? ' relative z-[1]' : ''}`}>
           {tab === 'camp' && (
             <CampView save={save}
               onSeen={(date) => mutate((draft) => {
