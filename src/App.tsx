@@ -1389,7 +1389,7 @@ export default function App() {
       </div>
       </div>
 
-      <nav className="pixel-dock z-30 border-t border-white/[0.1] px-3 pt-1.5 shadow-[0_-8px_24px_#0d0d0f66] lg:hidden">
+      <nav className="pixel-dock z-30 px-3 pt-1.5 shadow-[0_-8px_24px_#0d0d0f66] lg:hidden">
         <div className="mx-auto grid max-w-md grid-cols-5 items-center gap-1">
           {navItems.map((item) => {
             const active = tab === item.id;
