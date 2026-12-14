@@ -1,7 +1,7 @@
 import { memo, useEffect, useId } from 'react';
 import { ITEMS, PALETTES, normalizeAvatarHair, type HeroSave, type OwnedPet } from '../types/arcana';
 import { mixHex, shadeHex } from '../sprites/PixelGrid';
-import { rearHeadProfile, rearHairCap, rearHairLight } from '../sprites/portraitArt';
+import { rearHeadProfile, rearHairCap, rearHairLight, rearCollar, rearCollarLight } from '../sprites/portraitArt';
 import { paintPet } from '../sprites/paintedPets';
 import portalArt from '../assets/focus/portal.webp';
 import libraryArt from '../assets/focus/library.webp';
@@ -87,8 +87,8 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
       {head === 'halo' ? <ellipse cx="18" cy="-2" rx="8" ry="2.2" fill="none" stroke="#dac097" strokeWidth="1.1" /> :
         head && ['hood', 'helm', 'paladinhelm', 'witchhat', 'rangerhat'].includes(head) &&
         <path d={head.endsWith('hat') ? 'M7 6L12 4 16-5 21-4 25 4 29 6 22 8 10 8Z' : 'M10 11L9 6 12 1 19-1 24 3 26 7 24 12 19 15 13 14Z'} fill={shade} />}
-      <path d={seated ? "M7 17Q10 13 14 13Q18 16 22 14Q26 15 26 19Q21 20 17 25Q11 24 6 20Z" : "M8 16L13 13 18 16 23 14 25 18 22 23 16 24 9 21 5 20Z"} fill={shade} />
-      <path d={seated ? "M7 17Q10 14 14 14Q19 17 23 15L25 17Q21 17 17 21Q12 21 7 18Z" : "M8 16L13 14 19 17 24 15 23 19 17 21 10 19Z"} fill={light} />
+      <path d={seated ? "M7 17Q10 13 14 13Q18 16 22 14Q26 15 26 19Q21 20 17 25Q11 24 6 20Z" : rearCollar} fill={shade} />
+      <path d={seated ? "M7 17Q10 14 14 14Q19 17 23 15L25 17Q21 17 17 21Q12 21 7 18Z" : rearCollarLight} fill={light} />
       {seated && <path d="M8 17Q10 14 14 14Q19 16 22 15M9 20Q13 23 17 23Q21 19 25 18" fill="none" stroke={mixHex(cloak, '#ba8b79', .38)} strokeWidth=".55" strokeLinecap="round" />}
       {seated && <path d="M7 18Q12 22 16 22Q20 19 24 18M22 20Q21 24 18 27" fill="none" stroke={mixHex(light, '#d4a686', .27)} strokeWidth=".53" strokeLinecap="round" />}
       {seated ? <g className="focus-writing-arm">

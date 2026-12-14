@@ -87,7 +87,7 @@ export function HeroAvatar({
         includeBackground: includeBackground && !showProfileLandscape,
         hideWeapon,
         hideOffhand: hideWeapon,
-        hideHalo: plainPortrait,
+        hideHalo: plainPortrait && !resting,
         seated,
         resting,
       };
