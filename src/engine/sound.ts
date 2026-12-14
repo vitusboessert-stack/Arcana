@@ -91,14 +91,7 @@ function getCtx(): AudioContext | null {
   return audioCtx;
 }
 
-export type UiSound = 'select' | 'back' | 'tab';
 type GameSound = 'quest' | 'level' | 'hit' | 'hatch' | 'slip' | 'equip';
-
-const LATCH_CUES: Record<UiSound, readonly [number, number, number]> = {
-  select: [485, 0, .068],
-  back: [355, .012, .064],
-  tab: [580, .007, .057],
-};
 
 const ORCHESTRAL_CUES = {
   quest: [
@@ -128,27 +121,6 @@ const INSTRUMENTS = {
 
 let effectsBus: GainNode | null = null;
 const instrumentWaves = new Map<string, PeriodicWave>();
-
-function playLatch(ctx: AudioContext, kind: UiSound) {
-  const [fundamental, secondContact, level] = LATCH_CUES[kind];
-  const contacts = secondContact ? [0, secondContact] : [0];
-  const now = ctx.currentTime;
-  for (const [index, offset] of contacts.entries()) {
-    // Inharmonic resonances decay independently, as in a damped wooden latch.
-    for (const [ratio, length, weight] of [[1, .027, .8], [1.73, .017, .38], [3.19, .009, .22]]) {
-      const start = now + offset;
-      const oscillator = ctx.createOscillator();
-      const envelope = ctx.createGain();
-      oscillator.frequency.value = fundamental * ratio * (index ? .84 : 1);
-      envelope.gain.setValueAtTime(0, start);
-      envelope.gain.linearRampToValueAtTime(level * weight * (index ? .48 : 1), start + .002);
-      envelope.gain.exponentialRampToValueAtTime(.0001, start + length);
-      oscillator.connect(envelope).connect(ctx.destination);
-      oscillator.start(start);
-      oscillator.stop(start + length);
-    }
-  }
-}
 
 function playOrchestralCue(ctx: AudioContext, dest: AudioNode, kind: GameSound) {
   const now = ctx.currentTime;
@@ -201,31 +173,14 @@ function getEffectsBus(ctx: AudioContext) {
   return bus;
 }
 
-function playCue(kind: UiSound | GameSound) {
+export function playSfx(kind: GameSound, enabled: boolean) {
+  if (!enabled) return;
   try {
     const ctx = getCtx();
-    if (!ctx) return;
-    if (kind === 'select' || kind === 'back' || kind === 'tab') {
-      playLatch(ctx, kind);
-    } else {
-      playOrchestralCue(ctx, getEffectsBus(ctx), kind);
-    }
+    if (ctx) playOrchestralCue(ctx, getEffectsBus(ctx), kind);
   } catch {
     // Web Audio is optional when the browser has no available output device.
   }
-}
-
-let lastUiSound = -Infinity;
-export function playUiFeedback(kind: UiSound, enabled: boolean) {
-  if (!enabled) return;
-  const now = performance.now();
-  if (now - lastUiSound < 55) return;
-  lastUiSound = now;
-  playCue(kind);
-}
-
-export function playSfx(kind: GameSound, enabled: boolean) {
-  if (enabled) playCue(kind);
 }
 
 // ============================================================

@@ -6,7 +6,6 @@ import { CompletionSheet, type CompletedTask } from './components/CompletionShee
 import { awardCompletionEvent } from './engine/completionEvents';
 import { HabitCalendar } from './components/HabitCalendar';
 import { TodoWorkspace } from './components/TodoWorkspace';
-import { useInteractionSound } from './components/useInteractionSound';
 import { acceptAtlasContract, discoverAtlasPlace, reportAtlasContract } from './world/progress';
 import { TaskPriorityBadge } from './components/PixelWorkspace';
 import { merlinRevealDuration, MerlinDialogue } from './components/MerlinDialogue';
@@ -256,7 +255,6 @@ export default function App() {
     prevSlotCompleteRef.current = nextStatus;
   }, [save]);
 
-  useInteractionSound(screen === 'game' && Boolean(save?.soundEnabled));
 
   useEffect(() => {
     if (!save || screen !== 'game') {
