@@ -158,7 +158,7 @@ export function FocusDungeonView({
           {!complete && <FocusAbandonSheet key={active.startedAt} dialog={abandonSheet} de={de} onConfirm={onCancelFocus} />}
         </> : <>
           <div className="focus-setup-transport">
-            <button type="button" className="focus-setup-start" onClick={handleBegin} disabled={entering} aria-label={de ? 'Fokusraum betreten' : 'Enter Focus Room'}><Play size={22} fill="currentColor" /></button>
+            <button type="button" className="focus-setup-start" onClick={handleBegin} disabled={entering} aria-label={de ? 'Fokusraum betreten' : 'Enter Focus Room'}><Play size={19} fill="currentColor" /></button>
           </div>
         <div className="focus-settings focus-setup">
           <div className="focus-options-card">

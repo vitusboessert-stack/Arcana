@@ -163,7 +163,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: .45rem 0 .7rem;
+  margin: .25rem 0 .45rem;
 }
 .focus-setup-transport button {
   display: grid;
@@ -173,8 +173,8 @@
   color: #d6badc;
 }
 .focus-setup-transport .focus-setup-start {
-  width: 3.125rem;
-  height: 3.125rem;
+  width: 2.75rem;
+  height: 2.75rem;
   border: 1px solid #bf94cc;
   border-radius: .9rem;
   background: #815d91;
