@@ -789,7 +789,7 @@ body:has(.welcome-scene) {
   }
   .section-trigger:active { scale: .99; }
   .section-enter {
-    animation: section-enter 220ms cubic-bezier(.22, 1, .36, 1) 20ms backwards;
+    animation: section-enter 260ms cubic-bezier(.22, 1, .36, 1) 20ms backwards;
   }
 }
 @keyframes section-enter {
@@ -3196,7 +3196,7 @@ html[data-settings-transition]::view-transition-new(root) { animation: none; }
 }
 ::view-transition-old(settings-page),
 ::view-transition-new(settings-page) {
-  animation-duration: 275ms;
+  animation-duration: 315ms;
   animation-timing-function: cubic-bezier(.22, .72, .24, 1);
   animation-fill-mode: both;
   mix-blend-mode: normal;
@@ -3206,8 +3206,8 @@ html[data-settings-transition="forward"]::view-transition-new(settings-page) { a
 html[data-settings-transition="back"]::view-transition-old(settings-page) { animation-name: settings-leave; }
 html[data-settings-transition="back"]::view-transition-new(settings-page) { animation-name: settings-return; }
 html[data-settings-transition] .avatar-edit-overlay { view-transition-name: settings-editor; }
-html[data-settings-transition]::view-transition-new(settings-editor) { animation: settings-enter 275ms cubic-bezier(.22, .72, .24, 1) both; }
-html[data-settings-transition]::view-transition-old(settings-editor) { animation: settings-leave 275ms cubic-bezier(.22, .72, .24, 1) both; }
+html[data-settings-transition]::view-transition-new(settings-editor) { animation: settings-enter 315ms cubic-bezier(.22, .72, .24, 1) both; }
+html[data-settings-transition]::view-transition-old(settings-editor) { animation: settings-leave 315ms cubic-bezier(.22, .72, .24, 1) both; }
 @keyframes settings-enter { from { transform: translateX(100%); } to { transform: translateX(0); } }
 @keyframes settings-leave {
   from { transform: translateX(0); opacity: 1; }

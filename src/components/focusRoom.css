@@ -89,8 +89,6 @@
 .focus-room-transport { justify-content: center; align-items: center; gap: 1.05rem; margin: .65rem 0; }
 .focus-room-transport button { width: 3.1rem; height: 3.1rem; border-radius: 50%; border: 1px solid #f4e3f417; }
 .focus-room-transport button:nth-child(2) { width: 4.1rem; height: 4.1rem; background: #c09bd2; color: #271d2f; }
-.focus-room-confirm { border: 1px solid #ffffff20; border-radius: 1rem; padding: .8rem; background: #302734; font-size: .85rem; }
-.focus-room-confirm button { padding: .65rem; text-decoration: underline; }
 .focus-portal-glow { filter: drop-shadow(0 0 4px #a77ac4); animation: focus-portal-pulse 3s ease-in-out infinite alternate; }
 .focus-portal-current { filter: drop-shadow(0 0 2px #c996dd); animation: focus-portal-current 6s linear infinite; }
 .focus-portal-motes { animation: focus-portal-motes 3.5s ease-in-out infinite alternate; }
@@ -105,16 +103,16 @@
   overflow: hidden;
   pointer-events: auto;
   background: #241d2d;
-  animation: focus-veil 960ms ease-in-out both;
+  animation: focus-veil 1080ms ease-in-out both;
 }
 .focus-portal-transition div {
   position: absolute;
   inset: -15%;
   border-radius: 50%;
   background: radial-gradient(ellipse at 56% 45%, #9b77b0 0%, #654978 26%, #241d2d 63%);
-  animation: focus-tunnel 960ms cubic-bezier(.3,.08,.54,.99) both;
+  animation: focus-tunnel 1080ms cubic-bezier(.3,.08,.54,.99) both;
 }
-.focus-room[data-entering=true] .focus-scene { animation: focus-approach 500ms cubic-bezier(.42,0,.65,1) both; transform-origin: 58% 47%; }
+.focus-room[data-entering=true] .focus-scene { animation: focus-approach 560ms cubic-bezier(.42,0,.65,1) both; transform-origin: 58% 47%; }
 .focus-room[data-entering=true][data-active=true] .focus-scene { animation: none; }
 @keyframes focus-portal-pulse { from { opacity: .55; } to { opacity: 1; } }
 @keyframes focus-portal-current { to { stroke-dashoffset: -108; } }
@@ -233,4 +231,99 @@
   .focus-room .focus-setup .focus-duration-options:has(> :nth-child(4)) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+
+html:has(.focus-workspace),
+body:has(.focus-workspace),
+.game-scroll:has(.focus-workspace) {
+  overscroll-behavior-y: none;
+}
+
+.focus-abandon-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: min(100%, 34rem);
+  max-width: none;
+  max-height: calc(100dvh - env(safe-area-inset-top) - 1rem);
+  margin: 0 auto;
+  padding: 1rem 1.25rem max(1.15rem, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #55455f;
+  border-bottom: 0;
+  border-radius: 1.75rem 1.75rem 0 0;
+  background: #221d29;
+  color: #eee0d5;
+  text-align: center;
+  transform: translateY(100%);
+  opacity: 0;
+  transition: transform 340ms cubic-bezier(.22,.72,.24,1), opacity 340ms ease,
+    display 340ms allow-discrete, overlay 340ms allow-discrete;
+}
+.focus-abandon-sheet[open] { transform: translateY(0); opacity: 1; }
+.focus-abandon-sheet::backdrop {
+  background: transparent;
+  transition: background-color 340ms ease, display 340ms allow-discrete, overlay 340ms allow-discrete;
+}
+.focus-abandon-sheet[open]::backdrop { background: #0e0a14a6; }
+@starting-style {
+  .focus-abandon-sheet[open] { transform: translateY(100%); opacity: 0; }
+  .focus-abandon-sheet[open]::backdrop { background: transparent; }
+}
+.focus-abandon-handle {
+  display: block;
+  width: 2.5rem;
+  height: .25rem;
+  margin: 0 auto .8rem;
+  border-radius: 1rem;
+  background: #7e688a;
+}
+.focus-abandon-close {
+  position: absolute;
+  top: 1.2rem;
+  right: 1.15rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: .8rem;
+  background: #332a3c;
+}
+.focus-abandon-portal { display: block; margin: .25rem auto .5rem; }
+.focus-abandon-sheet h2 { font: 700 1.55rem var(--font-display); }
+.focus-abandon-sheet p { color: #c8b7c8; margin: .55rem auto 1.5rem; max-width: 24rem; }
+.focus-abandon-keep,
+.focus-abandon-hold {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: .6rem;
+  border-radius: .9rem;
+  font: 700 1rem var(--font-display);
+}
+.focus-abandon-keep { color: #231a2a; background: #bb9acb; }
+.focus-abandon-hold {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  margin-top: .55rem;
+  color: #f0ad9d;
+  border: 1px solid #694553;
+}
+.focus-abandon-hold::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: #623e50;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+.focus-abandon-hold[data-holding=true]::before { animation: focus-abandon-progress 10s linear forwards; }
+@keyframes focus-abandon-progress { to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .focus-abandon-sheet, .focus-abandon-sheet::backdrop { transition: none; }
 }

@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, BarChart3, ChevronRight, Crosshair, Link2, Music2, PackageOpen, Pause, Play, RotateCcw, Settings, Sparkles, Square, Timer, X } from 'lucide-react';
+import { ArrowLeft, ChartNoAxesCombined, ChevronRight, Crosshair, Link2, PackageOpen, Pause, Play, RotateCcw, Settings, Sparkles, Square, Timer, X } from 'lucide-react';
 import { getActivePet, getClassSpecBonuses, getCurrentBossDef, getHomeBonuses, getRankBonuses, getSkillTreeBonuses, isHabitDue, today } from '../engine/game';
 import { getDomainLabel } from '../i18n/translations';
-import type { AmbientSoundscapeId, HeroSave, LifeDomain } from '../types/arcana';
+import type { HeroSave, LifeDomain } from '../types/arcana';
 import { RewardList, type RewardChipItem } from './RewardIcons';
-import { AmbientMiniPlayer } from './AmbientMiniPlayer';
 import { FocusScene } from './FocusScene';
 import './focusRoom.css';
 
@@ -37,25 +36,20 @@ interface FocusDungeonViewProps {
   onStats: () => void;
   onSettings: () => void;
   onDismissResult: () => void;
-  ambientEnabled: boolean;
-  ambientTrackId: AmbientSoundscapeId;
-  onToggleAmbient: (enabled: boolean) => void;
-  onSelectAmbientTrack: (trackId: AmbientSoundscapeId) => void;
 }
 
 const DURATIONS = { classic: [15, 25, 35, 50, 90, 120], pomodoro: [30, 60, 90, 120] };
 
 export function FocusDungeonView({
   save, nowMs, lastResult, onStartFocus, onCompleteFocus, onCancelFocus, onDismissResult,
-  onTimerAction, onBack, onStats, onSettings, ambientEnabled, ambientTrackId, onToggleAmbient, onSelectAmbientTrack,
+  onTimerAction, onBack, onStats, onSettings,
 }: FocusDungeonViewProps) {
   const lang = save.language || 'en';
   const de = lang === 'de';
   const [selectedDuration, setSelectedDuration] = useState(25);
   const [pomodoroSetup, setPomodoroSetup] = useState(false);
   const [selectedQuestKey, setSelectedQuestKey] = useState('free');
-  const [confirmAbandon, setConfirmAbandon] = useState(false);
-  const [showMusic, setShowMusic] = useState(false);
+  const abandonSheet = useRef<HTMLDialogElement>(null);
   const [entering, setEntering] = useState(false);
   const entranceTimer = useRef<number | null>(null);
   useEffect(() => () => {
@@ -131,8 +125,8 @@ export function FocusDungeonView({
       entranceTimer.current = window.setTimeout(() => {
         entranceTimer.current = null;
         setEntering(false);
-      }, 460);
-    }, 500);
+      }, 520);
+    }, 560);
   }
 
   return (
@@ -142,8 +136,7 @@ export function FocusDungeonView({
         {active && <div className="focus-room-actions">
           <button type="button" onClick={onBack} aria-label={de ? 'Zum Camp' : 'Back to camp'}><ArrowLeft size={17} /></button>
           <div>
-            <button type="button" onClick={() => setShowMusic(!showMusic)} aria-pressed={showMusic} aria-label={de ? 'Musik' : 'Music'}><Music2 size={17} /></button>
-            <button type="button" onClick={onStats} aria-label={de ? 'Statistik' : 'Statistics'}><BarChart3 size={17} /></button>
+            <button type="button" onClick={onStats} aria-label={de ? 'Statistik' : 'Statistics'}><ChartNoAxesCombined size={17} /></button>
             <button type="button" onClick={onSettings} aria-label={de ? 'Einstellungen' : 'Settings'}><Settings size={17} /></button>
           </div>
         </div>}
@@ -158,16 +151,11 @@ export function FocusDungeonView({
         {active ? <>
           {complete ? <button className="focus-enter w-full" type="button" onClick={onCompleteFocus}><Sparkles size={16} /> {de ? 'Belohnung abholen' : 'Claim rewards'}</button> :
             <div className="focus-room-transport">
-              <button type="button" onClick={() => setConfirmAbandon(true)} aria-label={de ? 'Sitzung beenden' : 'End session'}><Square size={18} fill="currentColor" /></button>
+              <button type="button" onClick={() => abandonSheet.current?.showModal()} aria-label={de ? 'Sitzung beenden' : 'End session'}><Square size={18} fill="currentColor" /></button>
               <button type="button" onClick={() => onTimerAction('toggle')} aria-label={paused ? (de ? 'Fortsetzen' : 'Resume') : (de ? 'Pausieren' : 'Pause')}>{paused ? <Play size={24} fill="currentColor" /> : <Pause size={24} fill="currentColor" />}</button>
               <button type="button" onClick={() => onTimerAction('restart')} aria-label={de ? 'Timer neu starten' : 'Restart timer'}><RotateCcw size={19} /></button>
             </div>}
-          {confirmAbandon && <div className="focus-room-confirm">
-            <p>{de ? 'Fokus-Sitzung vorzeitig beenden?' : 'End this focus session early?'}</p>
-            <button type="button" onClick={() => setConfirmAbandon(false)}>{de ? 'Weiter' : 'Continue'}</button>
-            <button type="button" onClick={() => { setConfirmAbandon(false); onCancelFocus(); }}>{de ? 'Sitzung beenden' : 'End session'}</button>
-          </div>}
-          {showMusic && <AmbientMiniPlayer lang={lang} enabled={ambientEnabled} trackId={ambientTrackId} onToggle={onToggleAmbient} onSelectTrack={onSelectAmbientTrack} />}
+          {!complete && <FocusAbandonSheet key={active.startedAt} dialog={abandonSheet} de={de} onConfirm={onCancelFocus} />}
         </> : <>
           <div className="focus-setup-transport">
             <button type="button" className="focus-setup-start" onClick={handleBegin} disabled={entering} aria-label={de ? 'Fokusraum betreten' : 'Enter Focus Room'}><Play size={26} fill="currentColor" /></button>
@@ -312,4 +300,92 @@ export function FocusDungeonView({
       {entering && <div className="focus-portal-transition" aria-hidden="true"><div /></div>}
     </section>
   );
+}
+
+const ABANDON_HOLD_MS = 10_000;
+
+function FocusAbandonSheet({ dialog, de, onConfirm }: {
+  dialog: React.RefObject<HTMLDialogElement | null>;
+  de: boolean;
+  onConfirm: () => void;
+}) {
+  const [holding, setHolding] = useState(false);
+  const timeout = useRef<number | null>(null);
+  const latestConfirm = useRef(onConfirm);
+  useEffect(() => { latestConfirm.current = onConfirm; }, [onConfirm]);
+  const stop = () => {
+    if (timeout.current === null) return;
+    window.clearTimeout(timeout.current);
+    timeout.current = null;
+    setHolding(false);
+  };
+  useEffect(() => {
+    const cancelWhenHidden = () => { if (document.hidden) stop(); };
+    window.addEventListener('blur', stop);
+    document.addEventListener('visibilitychange', cancelWhenHidden);
+    return () => {
+      window.removeEventListener('blur', stop);
+      document.removeEventListener('visibilitychange', cancelWhenHidden);
+      if (timeout.current !== null) window.clearTimeout(timeout.current);
+    };
+  }, []);
+  const close = () => {
+    stop();
+    dialog.current?.close();
+  };
+  const start = () => {
+    if (timeout.current !== null || !dialog.current?.open) return;
+    setHolding(true);
+    timeout.current = window.setTimeout(() => {
+      stop();
+      if (!dialog.current?.open || document.hidden) return;
+      close();
+      latestConfirm.current();
+    }, ABANDON_HOLD_MS);
+  };
+  const isHoldKey = (key: string) => key === ' ' || key === 'Enter';
+
+  return <dialog ref={dialog} className="focus-abandon-sheet" aria-labelledby="focus-abandon-title"
+    aria-describedby="focus-abandon-description" onClose={stop} onCancel={stop} onClick={event => {
+      if (event.target !== event.currentTarget) return;
+      const bounds = event.currentTarget.getBoundingClientRect();
+      if (event.clientY < bounds.top || event.clientX < bounds.left || event.clientX > bounds.right) close();
+    }}>
+    <span className="focus-abandon-handle" aria-hidden="true" />
+    <button type="button" className="focus-abandon-close" onClick={close} aria-label={de ? 'Schließen' : 'Close'}><X size={20} /></button>
+    <svg className="focus-abandon-portal" width="72" height="58" viewBox="0 0 72 58" aria-hidden="true">
+      <path d="M17 53V29a19 19 0 0 1 38 0v24H17Z" fill="#655173" stroke="#9983aa" strokeWidth="1.5" />
+      <path d="M23 53V29a13 13 0 0 1 26 0v24H23Z" fill="#382449" />
+      <path d="M29 53V32q7-15 14 0v21H29Z" fill="#79558e" />
+      <path d="M18 42h5m-5-9h5m26 9h5m-5-9h5M24 15l4 5m20-5-4 5M36 10v6" stroke="#ae96bb" strokeWidth="1.3" />
+      <path d="m36 34 1.5 4.5L42 40l-4.5 1.5L36 46l-1.5-4.5L30 40l4.5-1.5ZM8 27l1 3 3 1-3 1-1 3-1-3-3-1 3-1ZM64 27l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z" fill="#c6a4d5" />
+    </svg>
+    <h2 id="focus-abandon-title">{de ? 'Den Fokusraum verlassen?' : 'Leave the focus room?'}</h2>
+    <p id="focus-abandon-description">{de ? 'Die Sitzung vorzeitig beenden und zum Camp zurückkehren?' : 'End your focus session early and return to Camp?'}</p>
+    <button type="button" className="focus-abandon-keep" autoFocus onClick={close}>{de ? 'Weiter fokussieren' : 'Keep focusing'}</button>
+    <button type="button" className="focus-abandon-hold" data-holding={holding}
+      onPointerDown={event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        start();
+      }}
+      onPointerMove={event => {
+        const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) stop();
+      }}
+      onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop} onBlur={stop}
+      onContextMenu={event => event.preventDefault()}
+      onKeyDown={event => {
+        if (!isHoldKey(event.key)) return;
+        event.preventDefault();
+        if (!event.repeat) start();
+      }}
+      onKeyUp={event => {
+        if (!isHoldKey(event.key)) return;
+        event.preventDefault();
+        stop();
+      }}>
+      <span>{de ? '10 Sek. halten zum Beenden' : 'Hold 10 seconds to end session'}</span>
+    </button>
+  </dialog>;
 }

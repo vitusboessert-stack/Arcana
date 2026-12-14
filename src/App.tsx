@@ -1077,6 +1077,7 @@ export default function App() {
               }}
               onCancelFocus={() => {
                 mutate((d) => cancelFocusSession(d));
+                handleTabSwitch('camp');
                 notify(lang === 'de' ? 'Dungeon-Run abgebrochen' : 'Dungeon run abandoned');
               }}
               onTimerAction={(action) => {
@@ -1100,10 +1101,6 @@ export default function App() {
               onStats={() => openCampDestination('Analytics')}
               onSettings={handleQuickAdd}
               onDismissResult={() => setLastFocusResult(null)}
-              ambientEnabled={Boolean(save.ambientEnabled)}
-              ambientTrackId={ambientTrackId}
-              onToggleAmbient={toggleAmbient}
-              onSelectAmbientTrack={selectAmbientTrack}
             />
           )}
 
