@@ -155,3 +155,53 @@
   48% { transform: skewX(5deg) rotate(2deg); }
   74% { transform: skewX(1deg); }
 }
+
+.focus-setup-transport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(.85rem, 5vw, 2rem);
+  margin: .25rem 0 .45rem;
+}
+.focus-setup-transport button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: #d6badc;
+}
+.focus-setup-transport .focus-setup-start {
+  width: 3.65rem;
+  height: 3.3rem;
+  border: 1px solid #bf94cc;
+  border-radius: .9rem;
+  background: #815d91;
+  color: #fff1fb;
+}
+.focus-setup-start:disabled { opacity: .7; }
+.focus-room .focus-setup .focus-options-card {
+  display: grid;
+  gap: .38rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.focus-room .focus-setup :is(.focus-duration, .focus-quest-row) {
+  border: 1px solid #66566d;
+  border-radius: .8rem;
+  background: #28212d;
+}
+.focus-room .focus-setup .focus-option-row {
+  padding: .65rem .8rem;
+  min-height: 3rem;
+  font: 500 .95rem var(--font-display);
+}
+.focus-room .focus-setup .focus-option-row svg { color: #c49acd; }
+.focus-room .focus-setup .focus-option-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #e6d3e8;
+}
+.focus-room .focus-setup .ambient-mini-player { margin: 0 .45rem .45rem; }

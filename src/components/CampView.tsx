@@ -2,7 +2,7 @@ import type { AtmosphereOverride } from '../types/arcana';
 import { PaintedCamp } from './PaintedLocations';
 import { getDomainLabel } from '../i18n/translations';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Check, ChevronRight, ListChecks, Pencil, Plus, X } from 'lucide-react';
+import { Check, ChevronRight, Pencil, Plus, X } from 'lucide-react';
 import { campQuestConflicts, campQuestKey, parseCampQuests, type CampQuest } from '../engine/camp';
 import { computeAnalytics, getCurrentBossDef, getCurrentBossMaxHp, isHabitDue, shiftDate, today } from '../engine/game';
 import { ATMOSPHERE_PRESETS, useAtmosphere } from '../engine/atmosphere';
@@ -321,48 +321,44 @@ function CampDay({
       )}
       {feedback && <p role="status" className="text-sm text-[#e5ca9f]">{feedback}</p>}
 
-      <div className="camp-summary-rows">
-        <section className="camp-today" aria-labelledby="camp-today-title">
-          <div className="camp-today-row">
-            <ListChecks size={20} aria-hidden="true" />
-            <h2 id="camp-today-title">{de ? 'Heute' : 'Today'}</h2>
-            <span className="font-mono-num camp-today-count">{tasksDone} / {tasksTotal}</span>
-          </div>
-          <div role="progressbar" aria-labelledby="camp-today-title" aria-valuemin={0} aria-valuemax={tasksTotal || 1}
-            aria-valuenow={tasksDone} aria-valuetext={`${tasksDone} / ${tasksTotal}`} className="camp-progress">
-            {Array.from({ length: segmentCount }, (_, index) => (
-              <span key={index} aria-hidden="true">
-                <i style={{ width: `${100 * Math.max(0, Math.min(1, filledSegments - index))}%` }} />
-              </span>
-            ))}
-          </div>
-        </section>
+      <section className="camp-today" aria-labelledby="camp-today-title">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="camp-today-title">{de ? 'Heute' : 'Today'}</h2>
+          <span className="font-mono-num camp-today-count">{tasksDone} / {tasksTotal}</span>
+        </div>
+        <div role="progressbar" aria-labelledby="camp-today-title" aria-valuemin={0} aria-valuemax={tasksTotal || 1}
+          aria-valuenow={tasksDone} aria-valuetext={`${tasksDone} / ${tasksTotal}`} className="camp-progress">
+          {Array.from({ length: segmentCount }, (_, index) => (
+            <span key={index} aria-hidden="true">
+              <i style={{ width: `${100 * Math.max(0, Math.min(1, filledSegments - index))}%` }} />
+            </span>
+          ))}
+        </div>
+      </section>
 
-        <button type="button" onClick={() => onOpenRealm('Boss')} className="camp-boss-card">
-          <svg className="camp-boss-banner" viewBox="0 0 32 64" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M3 4H29V59L16 50L3 59Z" fill="var(--pennant)" stroke="var(--pennant-trim)" strokeWidth="1.6" strokeLinejoin="round" />
-            <path d="M6.5 8H25.5V52L16 45.5L6.5 52Z" fill="none" stroke="var(--pennant-trim)" strokeOpacity=".38" />
-            <path d="M2 4H30" stroke="#dac2e5" strokeWidth="2" strokeLinecap="round" />
-            <g fill="#f3d9b2">
-              <path d="M9 17L13 19L23 33L21.5 34L10.5 21Z" />
-              <path d="M23 17L19 19L9 33L10.5 34L21.5 21Z" />
-            </g>
-            <path d="M18.5 32L22.5 29M9.5 29L13.5 32M16 12.5V15M16 37V40" stroke="#f3d9b2" strokeWidth="1.2" strokeLinecap="round" />
-          </svg>
-          <span className="camp-boss-meta">
-            <span className="camp-boss-tag">Boss</span>
-            <span className="camp-boss-row">
-              <strong>{displayBossName(boss.name)}</strong>
-              <span className="camp-boss-pct font-mono-num">{bossHpPercent}%</span>
-            </span>
-            <span className="camp-boss-track" role="progressbar" aria-label={de ? 'Boss-Lebenspunkte' : 'Boss HP'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={bossHpPercent}>
-              <span className="camp-boss-fill" style={{ width: `${bossHpPercent}%` }} />
-            </span>
+      <button type="button" onClick={() => onOpenRealm('Boss')} className="camp-boss-card">
+        <svg className="camp-boss-banner" viewBox="0 0 32 64" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M3 4H29V59L16 50L3 59Z" fill="var(--pennant)" stroke="var(--pennant-trim)" strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M6.5 8H25.5V52L16 45.5L6.5 52Z" fill="none" stroke="var(--pennant-trim)" strokeOpacity=".38" />
+          <path d="M2 4H30" stroke="#dac2e5" strokeWidth="2" strokeLinecap="round" />
+          <g fill="#f3d9b2">
+            <path d="M9 17L13 19L23 33L21.5 34L10.5 21Z" />
+            <path d="M23 17L19 19L9 33L10.5 34L21.5 21Z" />
+          </g>
+          <path d="M18.5 32L22.5 29M9.5 29L13.5 32M16 12.5V15M16 37V40" stroke="#f3d9b2" strokeWidth="1.2" strokeLinecap="round" />
+        </svg>
+        <span className="camp-boss-meta">
+          <span className="camp-boss-tag">Boss</span>
+          <span className="camp-boss-row">
+            <strong>{displayBossName(boss.name)}</strong>
+            <span className="camp-boss-pct font-mono-num">{bossHpPercent}%</span>
           </span>
-          <ChevronRight size={16} className="camp-boss-chevron" aria-hidden="true" />
-        </button>
-
-      </div>
+          <span className="camp-boss-track" role="progressbar" aria-label={de ? 'Boss-Lebenspunkte' : 'Boss HP'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={bossHpPercent}>
+            <span className="camp-boss-fill" style={{ width: `${bossHpPercent}%` }} />
+          </span>
+        </span>
+        <ChevronRight size={16} className="camp-boss-chevron" aria-hidden="true" />
+      </button>
 
       {/* Laterne -> Musik & Atmosphäre */}
       <dialog

@@ -129,10 +129,10 @@ export const FocusScene = memo(function FocusScene({ active, studying, save, pet
     </> : <>
       <ellipse cx="248" cy="233" rx="64" ry="49" fill={`url(#${id}-lamp)`} className="focus-lamp-light" />
       <ellipse cx="92" cy="345" rx="33" ry="7" fill="#302338" opacity=".37" />
-      <path d="M75 286L81 285 77 327Q74 330 70 328ZM112 282L118 280 118 326 113 330 111 328Z" fill="#51353a" />
+      <path d="M75 286L81 285 77 327Q74 330 70 328Z" fill="#51353a" />
       <path d="M75 312L114 308V312L75 316Z" fill="#604039" />
-      <path d="M67 291L85 277Q103 275 120 279L121 285 102 301 68 298Z" fill="#70483f" />
-      <path d="M67 291L85 277Q103 275 120 279L102 293Z" fill="#99674f" />
+      <path d="M67 291L91 276L126 273 128 283 102 303 68 298Z" fill="#70483f" />
+      <path d="M67 291L91 276 126 273 102 293Z" fill="#99674f" />
       <path d="M81 284Q97 278 108 281L102 288 77 290Z" fill="#543941" opacity=".51" />
       <g transform="translate(120 231)">
         <path d="M2 5Q17 0 29 5Q42-2 57 0L52 17Q39 17 27 21Q14 17 0 19Z" fill="#5b4141" />
@@ -144,6 +144,12 @@ export const FocusScene = memo(function FocusScene({ active, studying, save, pet
       <ellipse cx="110" cy="331" rx="13" ry="2" fill="#302330" opacity=".27" />
       <g transform="translate(62 183) scale(1.82)"><Traveller save={save} seated /></g>
       <g>
+        <path d="M96 295L128 278 128 285 103 305Z" fill="#90604b" />
+        <path d="M100 295L127 278 127 281 102 298Z" fill="#b78160" />
+        <path d="M123 286L128 283 128 335 123 338 119 336Z" fill="#79503f" />
+        <path d="M125 286L128 283 128 335 125 337Z" fill="#a06c51" />
+        <path d="M98 326L124 311 124 317 98 332Z" fill="#704a3e" />
+        <ellipse cx="124" cy="337" rx="6" ry="1.5" fill="#302330" opacity=".5" />
         <path d="M67 254Q81 248 97 253L103 294 100 298 97 349 91 351 88 348 92 299 71 295 67 344 62 346 59 343 64 291Z" fill="#69453d" />
         <path d="M67 254Q81 247 97 253L98 257Q81 252 67 259Z" fill="#ad7a5a" />
         <path d="M71 261Q82 256 94 259L98 286 94 291 72 287Z" fill="#53373a" />
