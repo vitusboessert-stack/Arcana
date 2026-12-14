@@ -1,3 +1,4 @@
+import { CompanionMotionSheet } from './CompanionMotionSheet';
 import { PaintedMarketWall } from './PaintedLocations';
 import { paintLandscape } from '../sprites/paintedArt';
 import { CharacterView } from './CharacterView';
@@ -760,38 +761,15 @@ function EquipmentSection({
 function CompanionSheet({ save, onClose, onSetActivePet }: {
   save: HeroSave; onClose: () => void; onSetActivePet: (id: string | null) => void;
 }) {
-  const panel = useRef<HTMLDialogElement>(null);
-  useEffect(() => { panel.current?.showModal(); }, []);
-
-  function dismiss() {
-    const dialog = panel.current;
-    if (!dialog || dialog.dataset.closing) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !dialog.animate) {
-      onClose();
-      return;
-    }
-
-    const start = getComputedStyle(dialog).transform;
-    dialog.dataset.closing = 'true';
-    const animation = dialog.animate(
-      [{ transform: start }, { transform: 'translateY(100%)' }],
-      { duration: 440, easing: 'cubic-bezier(.4, 0, .6, 1)', fill: 'forwards' },
-    );
-    const close = () => { if (panel.current === dialog) onClose(); };
-    void animation.finished.then(close, close);
-  }
-
-  return <dialog ref={panel} className="companion-sheet" aria-labelledby="companion-title"
-    onCancel={(event) => { event.preventDefault(); dismiss(); }}
-    onClick={(event) => { if (event.target === event.currentTarget) dismiss(); }}>
+  return <CompanionMotionSheet labelledBy="companion-title" onClose={onClose}>{dismiss => (
     <div className="companion-sheet-body">
       <header className="companion-heading">
         <h1 id="companion-title">{save.language === 'de' ? 'Gefährten' : 'Companions'}</h1>
-        <button type="button" className="ui-icon-control ui-touch" aria-label={save.language === 'de' ? 'Schließen' : 'Close'} onClick={dismiss}>×</button>
+        <button type="button" className="ui-icon-control ui-touch" aria-label={save.language === 'de' ? 'Schließen' : 'Close'} onClick={() => dismiss()}>×</button>
       </header>
       <PetsSection save={save} onSetActivePet={onSetActivePet} />
     </div>
-  </dialog>;
+  )}</CompanionMotionSheet>;
 }
 
 function PetsSection({ save, onSetActivePet }: { save: HeroSave; onSetActivePet: (id: string | null) => void }) {
@@ -829,7 +807,7 @@ function PetsSection({ save, onSetActivePet }: { save: HeroSave; onSetActivePet:
   </section>;
 }
 
-function BossSection({
+export function BossSection({
   save,
   onBack,
   onOpenResolve,

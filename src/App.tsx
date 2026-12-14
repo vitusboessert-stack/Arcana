@@ -1,3 +1,4 @@
+import { CompanionMotionSheet } from './components/CompanionMotionSheet';
 import { NavigationPages } from './components/NavigationPages';
 import { FilledIcon } from './components/FilledIcon';
 import { syncCompanions } from './engine/companions';
@@ -105,7 +106,7 @@ import { FocusDungeonView, type FocusClaimResult } from './components/FocusDunge
 import { Modals, type ActiveModal } from './components/Modals';
 import { OnboardingFlow } from './components/OnboardingFlow';
 import { OfflineIndicator, PWAInstallButton } from './components/PwaControls';
-import { AmbientPlayerCard, RealmViews } from './components/RealmViews';
+import { BossSection, AmbientPlayerCard, RealmViews } from './components/RealmViews';
 import {
   DomainBadgeIcon,
   FormattedRewardText,
@@ -131,6 +132,7 @@ export default function App() {
   const [screen, setScreen] = useState<AppScreen>(() => (save ? 'game' : 'start'));
   const [tab, setTab] = useState<TabId>('camp');
   const [realmSection, setRealmSection] = useState<RealmSection>('');
+  const [campBossOpen, setCampBossOpen] = useState(false);
   const [centerWorldOnHero, setCenterWorldOnHero] = useState(false);
   const [selectedHabitDate, setSelectedHabitDate] = useState<string>();
   const habitDate = selectedHabitDate ?? today();
@@ -535,8 +537,18 @@ export default function App() {
   const pageTitle = navItems.find((item) => item.id === tab)?.label;
 
   const openCampDestination = (section: RealmSection) => {
+    if (section === 'Boss' && tab === 'camp') {
+      setCampBossOpen(true);
+      return;
+    }
     handleTabSwitch('realm');
     openRealmSection(section);
+  };
+
+  const openStoryCutscene: NonNullable<Parameters<typeof BossSection>[0]['onOpenCutscene']> = (arcId, stageId, mode = 'stage') => {
+    const seenId = mode === 'victory' ? `victory:${arcId}` : stageId || '';
+    if (seenId) mutate((draft) => markCutsceneSeen(draft, seenId));
+    setModal({ type: 'story-cutscene', arcId, stageId, mode });
   };
 
   const ambientTrackId = save.ambientAutoWeather ? atmos.recommendedTrack : save.ambientTrack || 'guild-hall';
@@ -678,6 +690,17 @@ export default function App() {
                 trackId={ambientTrackId} volume={ambientVolume} onToggle={toggleAmbient}
                 onSelectTrack={selectAmbientTrack} onChangeVolume={changeAmbientVolume} />}
             />
+          )}
+
+          {tab === 'camp' && campBossOpen && (
+            <CompanionMotionSheet label={lang === 'de' ? 'Boss-Begegnung' : 'Boss encounter'}
+              className="camp-boss-sheet" onClose={() => setCampBossOpen(false)}>
+              {dismiss => (
+                <BossSection save={save} onBack={() => dismiss()}
+                  onOpenResolve={() => dismiss(() => setModal({ type: 'resolve-preview' }))}
+                  onOpenCutscene={(...args) => dismiss(() => openStoryCutscene(...args))} />
+              )}
+            </CompanionMotionSheet>
           )}
 
           {tab === 'habits' && (
@@ -1346,13 +1369,7 @@ export default function App() {
                   notify(res.msg);
                 }
               }}
-              onOpenStoryCutscene={(arcId, stageId, mode = 'stage') => {
-                const seenId = mode === 'victory' ? `victory:${arcId}` : stageId || '';
-                if (seenId) {
-                  mutate((d) => markCutsceneSeen(d, seenId));
-                }
-                setModal({ type: 'story-cutscene', arcId, stageId, mode });
-              }}
+              onOpenStoryCutscene={openStoryCutscene}
               onChangeAtmosphere={(mode) => {
                 mutate((d) => {
                   d.atmosphereMode = mode;

@@ -2934,8 +2934,10 @@ body:has(:is(.completion-sheet, .companion-sheet)[open]) { overflow: hidden; ove
 .companion-sheet { overflow-y: auto; overscroll-behavior: contain; }
 .companion-sheet::backdrop { background: #08060bc0; touch-action: none; transition: background-color 440ms ease; }
 .companion-sheet[data-closing]::backdrop { background-color: transparent; }
-.companion-sheet[data-closing] .companion-sheet-body { pointer-events: none; }
-.navigation-page:has(.companion-sheet[open]) { overflow: hidden; }
+.companion-sheet[data-closing] > * { pointer-events: none; }
+.navigation-page:has(.companion-sheet[open]),
+.game-scroll:has(.camp-boss-sheet[open]) { overflow: hidden; }
+.camp-boss-sheet { width: min(100%, 32rem); padding-bottom: env(safe-area-inset-bottom); }
 .companion-sheet-body { display: grid; gap: .9rem; padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom)); }
 .companion-sheet-body > header { align-items: center; }
 .cosmetic-collection { display: grid; gap: .8rem; }
