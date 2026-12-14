@@ -2376,8 +2376,8 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
 .realm-profile-avatar {
   width: 4.2rem;
   aspect-ratio: 1;
-  border: 1px solid #ffffff20;
-  border-radius: .95rem;
+  border: 1px solid var(--arcana-lavender);
+  border-radius: 50%;
   background: var(--arcana-lavender-surface);
 }
 .realm-profile-identity { min-width: 0; max-width: 100%; }

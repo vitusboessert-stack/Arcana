@@ -280,6 +280,8 @@ export function RealmViews(props: RealmViewsProps) {
             activeCosmetics={save.activeCosmetics}
             activePet={null}
             plainPortrait
+            headAndShoulders
+            hideWeapon
             classNameWrapper="realm-profile-avatar"
           />
           <div className="task-header-actions">

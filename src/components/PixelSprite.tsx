@@ -39,6 +39,7 @@ interface HeroAvatarProps {
   activePet?: OwnedPet | null;
   animatePet?: boolean;
   plainPortrait?: boolean;
+  headAndShoulders?: boolean;
   fullBody?: boolean;
   seated?: boolean;
   resting?: boolean;
@@ -61,6 +62,7 @@ export function HeroAvatar({
   activePet = null,
   classNameWrapper = '',
   plainPortrait = false,
+  headAndShoulders = false,
   fullBody = false,
   seated = false,
   resting = false,
@@ -114,7 +116,7 @@ export function HeroAvatar({
     <div className={`relative select-none overflow-hidden ${frameClass} ${classNameWrapper}`}>
       <svg
         className="h-full w-full"
-        viewBox="0 0 48 64"
+        viewBox={headAndShoulders ? "12 1 24 24" : "0 0 48 64"}
         preserveAspectRatio={fullBody ? "xMidYMax meet" : "xMidYMid slice"}
         aria-hidden="true"
       >
