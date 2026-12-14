@@ -3205,13 +3205,13 @@ html:has(.motion-sheet[open]) .game-scroll { overflow: hidden; }
   height: calc(var(--camp-art-width) * .28 * 405 / 333);
   filter: drop-shadow(0 1px 2px rgb(16 11 20 / .34));
 }
-.camp-seated-sway { transform-box: view-box; transform-origin: 58% 61%; }
+.camp-seated-sway { transform-box: view-box; transform-origin: 74% 48%; }
 @media (prefers-reduced-motion: no-preference) {
   .camp-seated-sway { animation: camp-seated-sway 5.2s ease-in-out infinite; }
 }
 @keyframes camp-seated-sway {
-  0%, 100% { transform: rotate(-.65deg); }
-  50% { transform: rotate(.7deg) translateY(-1px); }
+  0%, 100% { transform: skewX(-.32deg) scaleY(1); }
+  50% { transform: skewX(.38deg) scaleY(1.005); }
 }
 .painted-camp-actions .camp-merlin-seat {
   left: 65%; bottom: 25%; width: 20%; height: 20%;
