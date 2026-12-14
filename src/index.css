@@ -1535,7 +1535,7 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
 @media (max-width: 1023px) {
   .game-shell[data-iphone-standalone] .pixel-dock {
     padding-top: .25rem;
-    padding-bottom: max(.5rem, calc(env(safe-area-inset-bottom) - 1.625rem));
+    padding-bottom: max(.25rem, calc(env(safe-area-inset-bottom) - 1.875rem));
   }
   .game-shell[data-iphone-standalone] .pixel-dock button {
     padding-top: .375rem;
