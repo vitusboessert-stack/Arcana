@@ -94,22 +94,23 @@ function getCtx(): AudioContext | null {
 export type UiSound = 'select' | 'back' | 'tab';
 type GameSound = 'quest' | 'level' | 'hit' | 'hatch' | 'slip' | 'equip';
 
-const PAGE_CUES: Record<UiSound, readonly [number, number, number]> = {
-  select: [.11, 2250, 900],
-  back: [.13, 1350, 630],
-  tab: [.085, 1650, 2350],
+const LATCH_CUES: Record<UiSound, readonly [number, number, number]> = {
+  select: [485, 0, .068],
+  back: [355, .012, .064],
+  tab: [580, .007, .057],
 };
 
 const ORCHESTRAL_CUES = {
   quest: [
-    ['harp', 69, 0, .34, .05], ['strings', 50, 0, .52, .059],
-    ['strings', 57, .035, .48, .045], ['flute', 74, .11, .33, .058],
+    ['oboe', 64, 0, .14, .065], ['oboe', 67, .13, .14, .06], ['oboe', 72, .26, .34, .075],
+    ['harp', 48, 0, .29, .062], ['harp', 55, .13, .24, .047],
+    ['strings', 52, .26, .38, .048], ['strings', 55, .26, .38, .039],
   ],
   level: [
-    ['strings', 50, 0, .85, .065], ['strings', 57, 0, .83, .052],
-    ['harp', 66, 0, .42, .049], ['horn', 62, .025, .24, .056],
-    ['horn', 69, .21, .22, .06], ['horn', 74, .39, .48, .078],
-    ['strings', 66, .39, .46, .06],
+    ['horn', 60, 0, .19, .072], ['horn', 64, .16, .19, .063], ['horn', 67, .32, .20, .068],
+    ['horn', 76, .50, .46, .080], ['oboe', 72, .50, .43, .051],
+    ['harp', 48, 0, .36, .061], ['harp', 55, .32, .32, .047],
+    ['strings', 48, .50, .51, .060], ['strings', 55, .50, .48, .051], ['strings', 64, .50, .48, .043],
   ],
   hit: [['horn', 38, 0, .16, .08], ['strings', 43, .012, .15, .043]],
   hatch: [['harp', 72, 0, .35, .044], ['flute', 76, .07, .27, .046], ['flute', 79, .22, .40, .055]],
@@ -121,26 +122,32 @@ const INSTRUMENTS = {
   strings: { harmonics: [1, .52, .36, .22, .18, .13, .07], attack: .09, cutoff: 1650 },
   horn: { harmonics: [1, .55, .27, .095, .06], attack: .044, cutoff: 1300 },
   harp: { harmonics: [1, .43, .15, .055], attack: .009, cutoff: 2300 },
+  oboe: { harmonics: [1, .63, .40, .25, .31, .18, .07], attack: .028, cutoff: 2950 },
   flute: { harmonics: [1, .12, .055], attack: .058, cutoff: 2100 },
 };
 
 let effectsBus: GainNode | null = null;
 const instrumentWaves = new Map<string, PeriodicWave>();
 
-function playPageTurn(ctx: AudioContext, dest: AudioNode, kind: UiSound) {
-  const [duration, from, to] = PAGE_CUES[kind];
+function playLatch(ctx: AudioContext, kind: UiSound) {
+  const [fundamental, secondContact, level] = LATCH_CUES[kind];
+  const contacts = secondContact ? [0, secondContact] : [0];
   const now = ctx.currentTime;
-  const paper = ctx.createBufferSource();
-  const filter = ctx.createBiquadFilter();
-  const envelope = ctx.createGain();
-  paper.buffer = getPinkNoiseBuffer(ctx);
-  filter.type = 'bandpass';
-  filter.Q.value = .55;
-  filter.frequency.setValueAtTime(from, now);
-  filter.frequency.exponentialRampToValueAtTime(to, now + duration);
-  envelope.gain.setValueCurveAtTime(new Float32Array([0, .055, .38, .16, .025, 0]), now, duration);
-  paper.connect(filter).connect(envelope).connect(dest);
-  paper.start(now, Math.random() * 3, duration);
+  for (const [index, offset] of contacts.entries()) {
+    // Inharmonic resonances decay independently, as in a damped wooden latch.
+    for (const [ratio, length, weight] of [[1, .027, .8], [1.73, .017, .38], [3.19, .009, .22]]) {
+      const start = now + offset;
+      const oscillator = ctx.createOscillator();
+      const envelope = ctx.createGain();
+      oscillator.frequency.value = fundamental * ratio * (index ? .84 : 1);
+      envelope.gain.setValueAtTime(0, start);
+      envelope.gain.linearRampToValueAtTime(level * weight * (index ? .48 : 1), start + .002);
+      envelope.gain.exponentialRampToValueAtTime(.0001, start + length);
+      oscillator.connect(envelope).connect(ctx.destination);
+      oscillator.start(start);
+      oscillator.stop(start + length);
+    }
+  }
 }
 
 function playOrchestralCue(ctx: AudioContext, dest: AudioNode, kind: GameSound) {
@@ -198,11 +205,10 @@ function playCue(kind: UiSound | GameSound) {
   try {
     const ctx = getCtx();
     if (!ctx) return;
-    const dest = getEffectsBus(ctx);
     if (kind === 'select' || kind === 'back' || kind === 'tab') {
-      playPageTurn(ctx, dest, kind);
+      playLatch(ctx, kind);
     } else {
-      playOrchestralCue(ctx, dest, kind);
+      playOrchestralCue(ctx, getEffectsBus(ctx), kind);
     }
   } catch {
     // Web Audio is optional when the browser has no available output device.
