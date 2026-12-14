@@ -75,7 +75,7 @@ export function RaidBossCard({
           <span>Boss HP</span><span className="font-mono-num">{save.bossHp} / {maxHp}</span>
         </div>
         <div className="h-[7px] overflow-hidden rounded-full bg-[#2c2024]" role="meter" aria-label="Boss HP" aria-valuemin={0} aria-valuemax={maxHp} aria-valuenow={hp}>
-          <div className="h-full rounded-full bg-[#fa666d] transition-[width]" style={{ width: `${hpPercent}%` }} />
+          <div className="h-full rounded-full bg-[var(--boss-hp-fill)] transition-[width]" style={{ width: `${hpPercent}%` }} />
         </div>
       </div>
 

@@ -118,6 +118,7 @@ export const FocusScene = memo(function FocusScene({ active, studying, save, pet
   useEffect(() => {
     const nextScene = new Image();
     nextScene.src = active ? portalArt : libraryArt;
+    void nextScene.decode().catch(() => {});
   }, [active]);
   return <svg className="focus-scene" viewBox={active ? "0 14 294 441" : "0 -20 294 441"} preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-studying={studying}>
     <defs>

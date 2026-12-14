@@ -241,7 +241,10 @@ export function RealmViews(props: RealmViewsProps) {
             <button
               key={row.name}
               type="button"
-              onClick={() => handleRowClick(row.name)}
+              onClick={event => {
+                if (row.name === 'Pets') event.currentTarget.focus({ preventScroll: true });
+                handleRowClick(row.name);
+              }}
               className="section-trigger flex min-h-[var(--ui-habit-height)] w-full items-center gap-3 px-[var(--ui-card-padding)] py-2 text-left transition-colors first:rounded-t-2xl last:rounded-b-2xl hover:bg-[#202024]"
             >
               <FilledIcon name={row.icon} className="h-3.5 w-3.5 shrink-0 text-[#8e8e93]" />
@@ -761,7 +764,7 @@ function EquipmentSection({
 function CompanionSheet({ save, onClose, onSetActivePet }: {
   save: HeroSave; onClose: () => void; onSetActivePet: (id: string | null) => void;
 }) {
-  return <CompanionMotionSheet labelledBy="companion-title" onClose={onClose}>{dismiss => (
+  return <CompanionMotionSheet className="companion-sheet" labelledBy="companion-title" onClose={onClose}>{dismiss => (
     <div className="companion-sheet-body">
       <header className="companion-heading">
         <h1 id="companion-title">{save.language === 'de' ? 'Gefährten' : 'Companions'}</h1>

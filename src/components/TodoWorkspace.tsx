@@ -21,11 +21,13 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
   const [searchOpen,setSearchOpen]=useState(false);
   const [query,setQuery]=useState('');
   const [stack,setStack]=useState(false);
+  const [recentlyChecked, setRecentlyChecked] = useState<string[]>([]);
   const allClear = status === 'unfinished' && range === 'all' && effort === 'all' &&
-    !query.trim() && save.todos.every(todo => todo.done);
+    !query.trim() && save.todos.every(todo => todo.done && !recentlyChecked.includes(todo.id));
   const date=today();
   const todos=save.todos.filter(todo => {
-    if (status!=='all' && todo.done!==(status==='done')) return false;
+    const justChecked = status === 'unfinished' && recentlyChecked.includes(todo.id);
+    if (!justChecked && status !== 'all' && todo.done !== (status === 'done')) return false;
     if (effort!=='all' && (todo.effort ?? 'varies')!==effort) return false;
     if (range==='today' && todo.dueDate!==date || range==='week' && (!todo.dueDate || todo.dueDate<date || todo.dueDate>shiftDate(date,6))
       || range==='undated' && todo.dueDate || range==='overdue' && (!todo.dueDate || todo.dueDate>=date)) return false;
@@ -47,7 +49,7 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
     {searchOpen && <input className="todo-search" type="search" autoFocus aria-label={de?'Aufgaben suchen':'Search tasks'}
       placeholder={de?'Aufgaben suchen':'Search tasks'} value={query} onChange={event=>setQuery(event.target.value)} />}
     <div className="todo-filter-strip" role="group" aria-label={de?'Aufgabenfilter':'Task filters'}>
-      <label><span aria-hidden="true">●</span><select aria-label={de?'Status':'Status'} value={status} onChange={event=>setStatus(event.target.value)}>
+      <label><span aria-hidden="true">●</span><select aria-label={de?'Status':'Status'} value={status} onChange={event=>{ setRecentlyChecked([]); setStatus(event.target.value); }}>
         <option value="unfinished">{de?'Offen':'Unfinished'}</option><option value="all">{de?'Alle Aufgaben':'All tasks'}</option><option value="done">{de?'Erledigt':'Completed'}</option>
       </select></label>
       <label><FilledIcon name="calendar" size={15} /><select aria-label={de?'Sortierung':'Sort by'} value={sort} onChange={event=>setSort(event.target.value)}>
@@ -63,7 +65,10 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
     {stack && settings}
     {todos.length ? <ul className="todo-flat-list">{todos.map(todo=><li key={todo.id}><div className="todo-flat-row" data-done={todo.done}>
       <button type="button" className="todo-row-check" disabled={todo.done} aria-label={todo.done ? (de?`${todo.title} erledigt`:`${todo.title} completed`) : (de?`${todo.title} erledigen`:`Complete ${todo.title}`)}
-        onClick={()=>onComplete(todo.id)}><span>{todo.done && <Check size={12}/>}</span></button>
+        onClick={() => {
+          setRecentlyChecked(current => current.includes(todo.id) ? current : [...current, todo.id]);
+          onComplete(todo.id);
+        }}><span>{todo.done && <Check size={12} className={recentlyChecked.includes(todo.id) ? 'animate-check-pop' : undefined}/>}</span></button>
       <button type="button" className="todo-row-edit" onClick={()=>onEdit(todo)}>
         <span className="todo-row-title compact-task-title">{todo.title}</span>
         <span className="task-row-meta">

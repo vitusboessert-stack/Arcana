@@ -27,6 +27,7 @@
     --text-muted: #636369;
     --accent-primary: #a78bfa;
     --accent-gold: #eab949;
+    --boss-hp-fill: #fa666d;
     --dock-surface: #101015;
     --character-dock-surface: #1b181f;
     --avatar-edit-backdrop: #09090c;
@@ -127,7 +128,7 @@
 }
 
 .animate-check-pop {
-  animation: checkPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: checkPop 150ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes boss-hit-flash {
@@ -789,12 +790,12 @@ body:has(.welcome-scene) {
   }
   .section-trigger:active { scale: .99; }
   .section-enter {
-    animation: section-enter 260ms cubic-bezier(.22, 1, .36, 1) 20ms backwards;
+    animation: section-enter 220ms cubic-bezier(.22, 1, .36, 1) backwards;
   }
 }
 @keyframes section-enter {
-  from { opacity: .8; transform: translateY(3px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: .88; }
+  to { opacity: 1; }
 }
 
 .level-up-burst {
@@ -1092,7 +1093,9 @@ body:has(.welcome-scene) {
 .camp-today-count { color: #aaa7af; font-size: .86rem; }
 .camp-progress { display: flex; gap: .22rem; width: 100%; margin-top: .45rem; }
 .camp-progress span { height: .3rem; flex: 1; background: #282432; }
-.camp-progress i { display: block; height: 100%; background: #ac90d0; }
+.camp-progress i { display: block; height: 100%; background: #ac90d0; transform-origin: left center; }
+.camp-next-action { display: inline-flex; min-height: 44px; align-items: center; gap: .45rem; color: #dbc8ef; font-size: .85rem; font-weight: 600; }
+.camp-next-action:active { color: #f9f1ff; }
 
 .camp-greeting {
   margin-top: -6px;
@@ -1347,8 +1350,8 @@ body:has(.welcome-scene) {
   display: block;
   height: 100%;
   border-radius: .1rem;
-  background: linear-gradient(90deg, #a678d6, #c89df2);
-  transition: width .24s ease;
+  background: var(--boss-hp-fill);
+  transform-origin: left center;
 }
 .camp-boss-chevron {
   flex: none;
@@ -1542,6 +1545,33 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
 }
 .pixel-dock button { touch-action: manipulation; }
 .pixel-dock button[aria-current=page] { background:#222129; }
+.task-reward-banner {
+  position: fixed;
+  inset: auto .75rem calc(env(safe-area-inset-bottom) + 3.75rem);
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  max-width: 32rem;
+  margin-inline: auto;
+  padding: .25rem .4rem .25rem .65rem;
+  border: 1px solid #4d405b;
+  border-radius: .85rem;
+  background: #201a29;
+  color: #f2e7fb;
+  box-shadow: 0 .4rem 1rem #0005;
+  font-size: .8rem;
+  pointer-events: none;
+}
+.task-reward-copy { display: flex; flex: 1; min-width: 0; align-items: center; gap: .4rem; pointer-events: none; }
+.task-reward-copy svg { flex: none; color: #c9aedf; }
+.task-reward-values { flex: none; color: #e6ca9a; font-size: .72rem; white-space: nowrap; }
+@media (min-width: 1024px) { .task-reward-banner { bottom: 1.25rem; } }
+.task-reward-banner button { pointer-events: auto; min-height: 44px; padding-inline: .45rem; color: #e1c6f4; font-weight: 650; }
+@media (prefers-reduced-motion: no-preference) {
+  .task-reward-banner { animation: section-enter 150ms ease-out; }
+  .camp-progress i, .camp-boss-fill { transition: transform 230ms ease-out; }
+}
 
 .focus-setup { display: grid; gap: .78rem; }
 .focus-mode-options {
@@ -1856,8 +1886,8 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
 .habit-calendar-reveal > div { min-height: 0; overflow: clip; }
 .habit-calendar-reveal button:focus-visible { outline-offset: -2px; }
 
-html:has(:is(.completion-sheet, .companion-sheet)[open]),
-body:has(:is(.completion-sheet, .companion-sheet)[open]) { overflow: hidden; overscroll-behavior: none; }
+html:has(.motion-sheet[open]),
+body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
 .completion-sheet {
   position: fixed;
   inset: auto 0 0;
@@ -1873,7 +1903,7 @@ body:has(:is(.completion-sheet, .companion-sheet)[open]) { overflow: hidden; ove
   background: #101013;
   color: #f5f3f6;
 }
-:is(.completion-sheet, .companion-sheet)[open] { animation: completion-enter 280ms cubic-bezier(.2,.8,.2,1) both; }
+.motion-sheet[open] { animation: completion-enter 280ms cubic-bezier(.2,.8,.2,1) both; }
 .completion-sheet::backdrop { background: #08080bd6; touch-action: none; }
 .completion-sheet-content {
   display: grid;
@@ -2009,7 +2039,7 @@ body:has(:is(.completion-sheet, .companion-sheet)[open]) { overflow: hidden; ove
 }
 @media (prefers-reduced-motion: reduce) {
   .habit-calendar,.habit-calendar-reveal { transition: none; }
-  :is(.completion-sheet, .companion-sheet)[open] { animation: none; }
+  .motion-sheet[open] { animation: none; }
 }
 @media (max-height: 450px) {
   .completion-sheet { padding-top: 1rem; }
@@ -2932,11 +2962,12 @@ body:has(:is(.completion-sheet, .companion-sheet)[open]) { overflow: hidden; ove
 .companion-sheet { position: fixed; inset: auto 0 0; width: min(100%, 36rem); max-width: none; max-height: 85dvh;
   margin: 0 auto; padding: 0; color: #f5f0f9; background: #151219; border: 1px solid #53445f; border-radius: 1rem 1rem 0 0; }
 .companion-sheet { overflow-y: auto; overscroll-behavior: contain; }
-.companion-sheet::backdrop { background: #08060bc0; touch-action: none; transition: background-color 440ms ease; }
-.companion-sheet[data-closing]::backdrop { background-color: transparent; }
-.companion-sheet[data-closing] > * { pointer-events: none; }
+.companion-sheet::backdrop { background: #08060bc0; touch-action: none; }
+.motion-sheet::backdrop { transition: background-color 440ms ease; }
+.motion-sheet[data-closing]::backdrop { background-color: transparent; }
+.motion-sheet[data-closing] > * { pointer-events: none; }
 .navigation-page:has(.companion-sheet[open]),
-.game-scroll:has(.camp-boss-sheet[open]) { overflow: hidden; }
+html:has(.motion-sheet[open]) .game-scroll { overflow: hidden; }
 .camp-boss-sheet {
   width: min(100%, 32rem);
   padding-bottom: env(safe-area-inset-bottom);

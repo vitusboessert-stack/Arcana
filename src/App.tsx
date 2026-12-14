@@ -131,6 +131,7 @@ export default function App() {
   const gameScrollRef = useRef<HTMLDivElement>(null);
   const [screen, setScreen] = useState<AppScreen>(() => (save ? 'game' : 'start'));
   const [tab, setTab] = useState<TabId>('camp');
+  const tabScrollPositions = useRef(new Map<TabId, number>());
   const [realmSection, setRealmSection] = useState<RealmSection>('');
   const [campBossOpen, setCampBossOpen] = useState(false);
   const [centerWorldOnHero, setCenterWorldOnHero] = useState(false);
@@ -162,6 +163,7 @@ export default function App() {
   const showCompletion = (task: CompletedTask, snapshot: HeroSave) => {
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
     setToast('');
+    toastTimer.current = null;
     setUndoSnapshot(snapshot);
     setCompletedTask(task);
   };
@@ -170,6 +172,23 @@ export default function App() {
     setCompletedTask(null);
     setUndoSnapshot(null);
   };
+
+  const celebrateCompletion = Boolean(completedTask && undoSnapshot && save && (
+    completedTask.event || save.level > undoSnapshot.level || (completedTask.streak && completedTask.streak % 7 === 0)
+  ));
+
+  useEffect(() => {
+    if (!completedTask || celebrateCompletion) return;
+    const timeout = window.setTimeout(() => {
+      setCompletedTask(null);
+      setUndoSnapshot(null);
+    }, 6500);
+    return () => window.clearTimeout(timeout);
+  }, [completedTask, celebrateCompletion]);
+
+  useLayoutEffect(() => {
+    if (gameScrollRef.current) gameScrollRef.current.scrollTop = tabScrollPositions.current.get(tab) ?? 0;
+  }, [tab]);
 
   useEffect(() => {
     return () => {
@@ -439,7 +458,7 @@ export default function App() {
     });
     if (out) {
       const { res, speech, streak, event } = out;
-      setMerlinSpeech(speech);
+      if (res.leveledUp || event || (streak && streak % 7 === 0)) setMerlinSpeech(speech);
       playSfx(res.leveledUp ? 'level' : 'quest', save.soundEnabled);
       const extras = [
         res.specialStrike ? (lang === 'de' ? 'Spezialangriff!' : 'Special Attack!') : '',
@@ -517,21 +536,18 @@ export default function App() {
     { id: 'realm', label: t.navRealm },
   ];
 
-  const resetGameScroll = () => {
-    const scroller = gameScrollRef.current;
-    if (scroller) scroller.scrollTop = 0;
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  };
-
   const openRealmSection = (section: RealmSection) => {
     setCenterWorldOnHero(false);
     setRealmSection(section);
   };
 
   const handleTabSwitch = (nextTab: TabId) => {
-    setTab(nextTab);
+    if (tab !== nextTab) {
+      if (gameScrollRef.current) tabScrollPositions.current.set(tab, gameScrollRef.current.scrollTop);
+      setTab(nextTab);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
     setRealmSection('');
-    resetGameScroll();
   };
 
   const pageTitle = navItems.find((item) => item.id === tab)?.label;
@@ -679,6 +695,7 @@ export default function App() {
                 (camp.reflections ??= {})[date] = reflection;
               })}
               onOpenRealm={openCampDestination}
+              onOpenTasks={(destination) => handleTabSwitch(destination)}
               onOpenInventory={() => setModal({ type: 'inventory' })}
               onChangeAtmosphere={(mode) => {
                 mutate((draft) => {
@@ -694,7 +711,7 @@ export default function App() {
 
           {tab === 'camp' && campBossOpen && (
             <CompanionMotionSheet label={lang === 'de' ? 'Boss-Begegnung' : 'Boss encounter'}
-              className="camp-boss-sheet" onClose={() => setCampBossOpen(false)}>
+              className="companion-sheet camp-boss-sheet" onClose={() => setCampBossOpen(false)}>
               {dismiss => (
                 <BossSection fullFigure save={save} onBack={() => dismiss()}
                   onOpenResolve={() => dismiss(() => setModal({ type: 'resolve-preview' }))}
@@ -1594,9 +1611,17 @@ export default function App() {
 
 
       <ToastBanner message={toast} />
-      {completedTask && undoSnapshot && <CompletionSheet task={completedTask} lang={lang} undoLabel={t.undo}
+      {completedTask && undoSnapshot && (celebrateCompletion ? <CompletionSheet task={completedTask} lang={lang} undoLabel={t.undo}
         progress={{ before: save.level === undoSnapshot.level ? undoSnapshot.xp : 0, after: save.xp, max: xpNeeded(save.level) }}
-        onUndo={handleUndo} onClose={dismissCompletion} />}
+        onUndo={handleUndo} onClose={dismissCompletion} />
+        : <div className="task-reward-banner">
+          <div className="task-reward-copy" role="status">
+            <Check size={17} aria-hidden="true" />
+            <span className="truncate">{completedTask.title}</span>
+            <span className="task-reward-values">+{completedTask.xp} XP · +{completedTask.gold} Gold</span>
+          </div>
+          <button type="button" onClick={handleUndo}>{t.undo}</button>
+        </div>)}
     </div>
   );
 }

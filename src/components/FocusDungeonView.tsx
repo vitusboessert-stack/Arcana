@@ -4,6 +4,7 @@ import { getActivePet, getClassSpecBonuses, getCurrentBossDef, getHomeBonuses, g
 import { getDomainLabel } from '../i18n/translations';
 import type { HeroSave, LifeDomain } from '../types/arcana';
 import { RewardList, type RewardChipItem } from './RewardIcons';
+import { dismissMotionSheet, openMotionSheet } from './CompanionMotionSheet';
 import { FocusScene } from './FocusScene';
 import './focusRoom.css';
 
@@ -151,14 +152,14 @@ export function FocusDungeonView({
         {active ? <>
           {complete ? <button className="focus-enter w-full" type="button" onClick={onCompleteFocus}><Sparkles size={16} /> {de ? 'Belohnung abholen' : 'Claim rewards'}</button> :
             <div className="focus-room-transport">
-              <button type="button" onClick={() => abandonSheet.current?.showModal()} aria-label={de ? 'Sitzung beenden' : 'End session'}><Square size={18} fill="currentColor" /></button>
-              <button type="button" onClick={() => onTimerAction('toggle')} aria-label={paused ? (de ? 'Fortsetzen' : 'Resume') : (de ? 'Pausieren' : 'Pause')}>{paused ? <Play size={24} fill="currentColor" /> : <Pause size={24} fill="currentColor" />}</button>
+              <button type="button" onClick={event => { if (abandonSheet.current) openMotionSheet(abandonSheet.current, event.currentTarget); }} aria-label={de ? 'Sitzung beenden' : 'End session'}><Square size={18} fill="currentColor" /></button>
+              <button type="button" className="focus-timer-toggle" onClick={() => onTimerAction('toggle')} aria-label={paused ? (de ? 'Fortsetzen' : 'Resume') : (de ? 'Pausieren' : 'Pause')}>{paused ? <Play size={24} fill="currentColor" /> : <Pause size={24} fill="currentColor" />}</button>
               <button type="button" onClick={() => onTimerAction('restart')} aria-label={de ? 'Timer neu starten' : 'Restart timer'}><RotateCcw size={19} /></button>
             </div>}
           {!complete && <FocusAbandonSheet key={active.startedAt} dialog={abandonSheet} de={de} onConfirm={onCancelFocus} />}
         </> : <>
           <div className="focus-setup-transport">
-            <button type="button" className="focus-setup-start" onClick={handleBegin} disabled={entering} aria-label={de ? 'Fokusraum betreten' : 'Enter Focus Room'}><Play size={19} fill="currentColor" /></button>
+            <button type="button" className="focus-setup-start" onClick={handleBegin} disabled={entering} aria-busy={entering} aria-label={de ? 'Fokusraum betreten' : 'Enter Focus Room'}><Play size={19} fill="currentColor" /></button>
           </div>
         <div className="focus-settings focus-setup">
           <div className="focus-options-card">
@@ -325,22 +326,21 @@ function FocusAbandonSheet({ dialog, de, onConfirm }: {
   }, []);
   const close = () => {
     stop();
-    dialog.current?.close();
+    if (dialog.current) dismissMotionSheet(dialog.current);
   };
   const start = () => {
-    if (timeout.current !== null || !dialog.current?.open) return;
+    if (timeout.current !== null || !dialog.current?.open || dialog.current.dataset.closing) return;
     setHolding(true);
     timeout.current = window.setTimeout(() => {
       stop();
       if (!dialog.current?.open || document.hidden) return;
-      close();
-      latestConfirm.current();
+      dismissMotionSheet(dialog.current, () => latestConfirm.current());
     }, ABANDON_HOLD_MS);
   };
   const isHoldKey = (key: string) => key === ' ' || key === 'Enter';
 
-  return <dialog ref={dialog} className="focus-abandon-sheet" aria-labelledby="focus-abandon-title"
-    aria-describedby="focus-abandon-description" onClose={stop} onCancel={stop} onClick={event => {
+  return <dialog ref={dialog} className="motion-sheet focus-abandon-sheet" aria-labelledby="focus-abandon-title"
+    aria-describedby="focus-abandon-description" onClose={stop} onCancel={event => { event.preventDefault(); close(); }} onClick={event => {
       if (event.target !== event.currentTarget) return;
       const bounds = event.currentTarget.getBoundingClientRect();
       if (event.clientY < bounds.top || event.clientX < bounds.left || event.clientX > bounds.right) close();

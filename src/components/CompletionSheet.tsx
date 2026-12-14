@@ -1,4 +1,5 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
+import { CompanionMotionSheet } from './CompanionMotionSheet';
 import { ArrowRight, Check, Coins, Flame, Sparkles, Undo2, X } from 'lucide-react';
 import { getDomainLabel } from '../i18n/translations';
 import type { LifeDomain } from '../types/arcana';
@@ -24,27 +25,15 @@ export function CompletionSheet({ task, lang, undoLabel, progress, onUndo, onClo
   onUndo: () => void;
   onClose: () => void;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const continueButton = useRef<HTMLButtonElement>(null);
   const de = lang === 'de';
   const domainLabel = task.domainReward ? getDomainLabel(task.domainReward.domain, lang) : '';
 
-  useEffect(() => {
-    const dialog = ref.current;
-    dialog?.showModal();
-    continueButton.current?.focus({ preventScroll: true });
-    return () => dialog?.close();
-  }, []);
-
-  return (
-    <dialog ref={ref} className="completion-sheet" aria-labelledby="completion-title"
-      onCancel={(event) => { event.preventDefault(); onClose(); }}
-      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+  return <CompanionMotionSheet className="completion-sheet" labelledBy="completion-title" onClose={onClose}>{dismiss => (
       <div className="completion-sheet-content">
         <div className="completion-toolbar">
-          <button type="button" onClick={onUndo}><Undo2 size={16} aria-hidden="true" />{undoLabel}</button>
+          <button type="button" onClick={() => dismiss(onUndo)}><Undo2 size={16} aria-hidden="true" />{undoLabel}</button>
           <div className="completion-emblem" aria-hidden="true"><Check size={33} strokeWidth={2.25} /></div>
-          <button type="button" onClick={onClose} aria-label={de ? 'Schließen' : 'Close'}><X size={19} aria-hidden="true" /></button>
+          <button type="button" onClick={() => dismiss()} aria-label={de ? 'Schließen' : 'Close'}><X size={19} aria-hidden="true" /></button>
         </div>
         <p className="completion-divider">{task.key.startsWith('habit:')
           ? (de ? 'Gewohnheit erledigt' : 'Habit completed')
@@ -78,10 +67,9 @@ export function CompletionSheet({ task, lang, undoLabel, progress, onUndo, onClo
             <p>{task.event.description[lang]} · +{task.event.gold} Gold</p>
           </div>
         </div>}
-        <button type="button" ref={continueButton} className="completion-continue" onClick={onClose}>
+        <button type="button" data-sheet-autofocus className="completion-continue" onClick={() => dismiss()}>
           {de ? 'Weiter' : 'Continue'} <ArrowRight size={19} aria-hidden="true" />
         </button>
       </div>
-    </dialog>
-  );
+  )}</CompanionMotionSheet>;
 }

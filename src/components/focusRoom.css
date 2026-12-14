@@ -52,7 +52,7 @@
 .focus-room-divider::after { transform: scaleX(-1); }
 .focus-room-kicker { font-size: .73rem; font-weight: 650; letter-spacing: .24em; text-transform: uppercase; color: #c9b8cb; }
 .focus-room-clock { font: 700 clamp(3.1rem, 12vw, 5rem) / .95 var(--font-display); color: #f3e2cf; font-variant-numeric: tabular-nums; }
-.focus-room-caption { color: #bcadbf; font-size: .8rem; }
+.focus-room-caption { width: 100%; min-height: 1.3em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #bcadbf; font-size: .8rem; }
 .focus-room :is(.focus-mode-options, .focus-mode-option, .focus-enter)::before { content: none; }
 .focus-room .focus-mode-options { margin: .25rem auto 0; width: min(100%, 19rem); border-radius: 2rem; background: #2c2632; }
 .focus-room .focus-mode-option[aria-pressed=true] { border-radius: 2rem; background: #83698c; color: #fff3f4; }
@@ -88,7 +88,8 @@
 }
 .focus-room-transport { justify-content: center; align-items: center; gap: 1.05rem; margin: .65rem 0; }
 .focus-room-transport button { width: 3.1rem; height: 3.1rem; border-radius: 50%; border: 1px solid #f4e3f417; }
-.focus-room-transport button:nth-child(2) { width: 4.1rem; height: 4.1rem; background: #c09bd2; color: #271d2f; }
+.focus-room-transport button:not(.focus-timer-toggle) { color: #bda9c9; }
+.focus-room-transport .focus-timer-toggle { width: 4.1rem; height: 4.1rem; background: #c09bd2; color: #271d2f; }
 .focus-portal-glow { filter: drop-shadow(0 0 4px #a77ac4); animation: focus-portal-pulse 3s ease-in-out infinite alternate; }
 .focus-portal-current { filter: drop-shadow(0 0 2px #c996dd); animation: focus-portal-current 6s linear infinite; }
 .focus-portal-motes { animation: focus-portal-motes 3.5s ease-in-out infinite alternate; }
@@ -286,21 +287,8 @@ body:has(.focus-workspace),
   background: #221d29;
   color: #eee0d5;
   text-align: center;
-  transform: translateY(100%);
-  opacity: 0;
-  transition: transform 340ms cubic-bezier(.22,.72,.24,1), opacity 340ms ease,
-    display 340ms allow-discrete, overlay 340ms allow-discrete;
 }
-.focus-abandon-sheet[open] { transform: translateY(0); opacity: 1; }
-.focus-abandon-sheet::backdrop {
-  background: transparent;
-  transition: background-color 340ms ease, display 340ms allow-discrete, overlay 340ms allow-discrete;
-}
-.focus-abandon-sheet[open]::backdrop { background: #0e0a14a6; }
-@starting-style {
-  .focus-abandon-sheet[open] { transform: translateY(100%); opacity: 0; }
-  .focus-abandon-sheet[open]::backdrop { background: transparent; }
-}
+.focus-abandon-sheet::backdrop { background: #0e0a14a6; touch-action: none; }
 .focus-abandon-handle {
   display: block;
   width: 2.5rem;

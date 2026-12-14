@@ -24,6 +24,7 @@ interface CampProps {
   onMerlinReviewDismissed: (date: string) => void;
   onReflection: (date: string, reflection: CampReflection) => void;
   onOpenRealm: (section: RealmSection) => void;
+  onOpenTasks: (destination: 'habits' | 'todos') => void;
   onOpenInventory: () => void;
   onChangeAtmosphere: (mode: AtmosphereOverride) => void;
   onStrike: () => void;
@@ -60,6 +61,7 @@ function CampDay({
   onMerlinReviewDismissed,
   onReflection,
   onOpenRealm,
+  onOpenTasks,
   onOpenInventory,
   onChangeAtmosphere,
   onStrike,
@@ -137,6 +139,7 @@ function CampDay({
   const tasksDone = checkedHabits + todosDone;
   const segmentCount = Math.max(1, Math.min(24, tasksTotal));
   const filledSegments = tasksTotal ? tasksDone * segmentCount / tasksTotal : 0;
+  const hasOpenHabits = habits.some(habit => habit.kind === 'good' && !habit.doneDates.includes(date));
   const bossHpPercent = Math.min(100, Math.max(0, Math.round(save.bossHp / Math.max(1, getCurrentBossMaxHp(save)) * 100)));
   const journey = [
     [de ? 'Gewohnheiten' : 'Habits', `${checkedHabits}/${habits.length}`],
@@ -329,13 +332,19 @@ function CampDay({
           aria-valuenow={tasksDone} aria-valuetext={`${tasksDone} / ${tasksTotal}`} className="camp-progress">
           {Array.from({ length: segmentCount }, (_, index) => (
             <span key={index} aria-hidden="true">
-              <i style={{ width: `${100 * Math.max(0, Math.min(1, filledSegments - index))}%` }} />
+              <i style={{ transform: `scaleX(${Math.max(0, Math.min(1, filledSegments - index))})` }} />
             </span>
           ))}
         </div>
+        {(hasOpenHabits || pending.length > 0) && (
+          <button type="button" className="camp-next-action" onClick={() => onOpenTasks(hasOpenHabits ? 'habits' : 'todos')}>
+            {hasOpenHabits ? (de ? 'Offene Gewohnheiten' : 'Open habits') : (de ? 'Offene To-Dos' : 'Open to-dos')}
+            <ChevronRight size={16} aria-hidden="true" />
+          </button>
+        )}
       </section>
 
-      <button type="button" onClick={() => onOpenRealm('Boss')} className="camp-boss-card" aria-haspopup="dialog">
+      <button type="button" onClick={event => { event.currentTarget.focus({ preventScroll: true }); onOpenRealm('Boss'); }} className="camp-boss-card" aria-haspopup="dialog">
         <svg className="camp-boss-banner" viewBox="0 0 32 64" preserveAspectRatio="none" aria-hidden="true">
           <path d="M3 4H29V59L16 50L3 59Z" fill="var(--pennant)" stroke="var(--pennant-trim)" strokeWidth="1.6" strokeLinejoin="round" />
           <path d="M6.5 8H25.5V52L16 45.5L6.5 52Z" fill="none" stroke="var(--pennant-trim)" strokeOpacity=".38" />
@@ -353,7 +362,7 @@ function CampDay({
             <span className="camp-boss-pct font-mono-num">{bossHpPercent}%</span>
           </span>
           <span className="camp-boss-track" role="progressbar" aria-label={de ? 'Boss-Lebenspunkte' : 'Boss HP'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={bossHpPercent}>
-            <span className="camp-boss-fill" style={{ width: `${bossHpPercent}%` }} />
+            <span className="camp-boss-fill" style={{ transform: `scaleX(${bossHpPercent / 100})` }} />
           </span>
         </span>
         <ChevronRight size={16} className="camp-boss-chevron" aria-hidden="true" />
