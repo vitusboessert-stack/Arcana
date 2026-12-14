@@ -3186,11 +3186,15 @@ button.gear-slot-row:hover { background: #31293d; border-color: #ba9ad74d; }
 html[data-settings-transition="forward"] .game-scroll,
 html[data-settings-transition="back"] .game-scroll {
   view-transition-name: settings-page;
+  overflow-anchor: none;
 }
-html[data-settings-transition] .game-scroll .section-enter { animation: none; }
 html[data-settings-transition]::view-transition-old(root) { animation: none; opacity: 0; }
 html[data-settings-transition]::view-transition-new(root) { animation: none; }
-::view-transition-group(settings-page) { overflow: clip; animation-duration: 225ms; }
+/* Let the page images slide without interpolating the scroll viewport's geometry. */
+::view-transition-group(settings-page) {
+  overflow: clip;
+  animation: none;
+}
 ::view-transition-old(settings-page),
 ::view-transition-new(settings-page) {
   animation-duration: 225ms;

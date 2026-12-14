@@ -264,7 +264,7 @@ export function RealmViews(props: RealmViewsProps) {
     );
 
     return (
-      <div key="realm-home" className="section-enter space-y-[var(--ui-section-gap)]">
+      <div key="realm-home" className="space-y-[var(--ui-section-gap)]">
         <header className="page-top-bar task-workspace-header realm-profile-header">
           <h1>{t.realmTitle}</h1>
           <HeroAvatar
@@ -312,7 +312,7 @@ export function RealmViews(props: RealmViewsProps) {
 
 
   return (
-    <div key={section} className="realm-section section-enter">
+    <div key={section} className="realm-section">
       {section !== 'Boss' && <div className="page-top-bar mb-5 flex items-center gap-3">
         <button
           type="button"

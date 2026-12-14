@@ -549,15 +549,17 @@ export default function App() {
     const update = () => {
       setCenterWorldOnHero(false);
       setRealmSection(section);
-      resetGameScroll();
     };
     if (tab !== 'realm' || section === realmSection) {
       update();
+      resetGameScroll();
       return;
     }
     if (!realmSection) settingsScrollTop.current = gameScrollRef.current?.scrollTop ?? 0;
     transitionSettings(section ? 'forward' : 'back', update, () => {
-      if (!section && gameScrollRef.current) gameScrollRef.current.scrollTop = settingsScrollTop.current;
+      const scroller = gameScrollRef.current;
+      if (scroller) scroller.scrollTop = section ? 0 : settingsScrollTop.current;
+      if (window.scrollY !== 0) window.scrollTo({ top: 0, behavior: 'instant' });
     });
   };
 
