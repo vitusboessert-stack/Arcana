@@ -394,23 +394,23 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
   const rearProfile = (shape: string, color: string) =>
     `<g transform="translate(14.55 7.25) scale(.48 .46)">${facet(shape, color)}</g>`;
   const campHead =
-    facet('M21.5 12.35L25.4 12.2Q24.3 14.8 24.9 16.4L21.25 16.25Z', skinShade) +
+    facet('M21.35 12.35L25.05 12.2Q24.3 14.8 24.7 16.4L21.4 16.25Z', skinShade) +
     rearProfile(rearHeadProfile, skinShade) +
     (hood || rearHair === 14 ? '' :
-      rearProfile(rearHairCap, hair) +
       paintPortraitHair(rearHair, hair) +
-      rearProfile(rearHairLight, mixHex(hair, '#a08a7f', .26)) +
-      facet('M20.2 11Q21.7 11.6 23.1 10.85L24.2 10.55Q23.85 12.6 22.25 13.45L21.15 13.1Z', shadeHex(hair, .82)) +
-      `<path d="M24.7 8.15Q26.1 8.6 26.65 9.65" fill="none" stroke="${rimTint}" stroke-opacity=".62" stroke-width=".28" stroke-linecap="round"/>`) +
-    facet('M25.45 11.1Q26.1 10.6 26.35 11.35Q26.07 12.6 25.32 12.93Z', skinLight);
+      rearProfile(rearHairCap, hair) +
+      rearProfile(rearHairLight, mixHex(hair, '#a08a7f', .18)) +
+      facet('M19.7 10.25Q21.1 11.6 23.45 10.65L25.45 9.7Q25.15 12.2 23.4 13.55Q21.6 14.95 20.25 13.2Z', shadeHex(hair, .82)) +
+      `<path d="M24.7 8.15Q26.1 8.6 26.65 9.65" fill="none" stroke="${rimTint}" stroke-opacity=".5" stroke-width=".28" stroke-linecap="round"/>`) +
+    facet('M25.98 11.25Q26.54 10.92 26.58 11.53Q26.39 12.34 25.92 12.47Z', mixHex(skinShade, skinLight, .28));
   const campMantle =
     facet('M15.5 20.8Q18 17 22 16.4Q26 16.2 29.9 19.7Q32.5 23 30 28.8Q27.2 34.4 27.1 42.9L28 46.5Q25 47.4 21.3 45.9Q15.6 50 9.5 47.3L6.8 44Q11.4 41.7 13 36Q14.3 30 15.5 20.8Z', cloakDeep) +
     facet('M16.5 21.5Q19 19.7 24.7 20.2L28.3 22.1Q25.6 30 25.7 39.7L27 45.3 23.3 45.1Q18.4 48 13.2 47.5L9.1 44.6Q13.4 40.2 14.6 33.6Z', cloak) +
     facet('M18.5 24.2Q18.8 32.4 15.2 40.2L10.5 45.6 13.3 46.7Q17.5 42.2 19.3 35.9L21.3 27.3Z', cloakLight) +
     facet('M25.1 24.2Q23.8 33.2 23.5 38.8L24.1 44.9 21.1 45.9Q20.8 41.7 21.7 34.9Z', mixHex(cloakDeep, cloak, .37)) +
-    facet('M17 18.3Q18.6 15.9 22.3 16.2Q26.1 16.4 29.35 19.4Q26.7 19.9 24.4 22.1L21.5 25Q17.4 24.3 15.7 21.3Z', cloakDeep) +
-    facet('M16.15 19.45L20.45 16.3 23.85 17.45 27.1 16.95 29.05 19.65Q26.3 20.25 22.25 23.2Q18.6 22.7 16.15 20.4Z', cloakLight) +
-    facet('M17.7 18.1Q19.6 16.55 22 17Q25.05 17.1 27.25 18.65Q23.4 18.05 20.65 20.45Z', cloak) +
+    facet('M17 18.3Q18.6 15.5 22.3 15.3Q26.1 15.4 29.35 19.4Q26.7 19.9 24.4 22.1L21.5 25Q17.4 24.3 15.7 21.3Z', cloakDeep) +
+    facet('M16.15 19.45L20.45 15.6 23.85 16.5 27.1 16.35 29.05 19.65Q26.3 20.25 22.25 23.2Q18.6 22.7 16.15 20.4Z', cloakLight) +
+    facet('M17.7 18.1Q19.6 15.95 22 16.2Q25.05 16.35 27.25 18.65Q23.4 18.05 20.65 20.45Z', cloak) +
     facet('M20.2 27.2L20.65 29.45 22.8 30.15 20.56 30.55 19.8 33 19.4 30.7 17.35 30.05 19.58 29.6Z', mixHex(brass, cloak, .25)) +
     facet('M18.8 26.1Q17.85 32.8 15.8 38.25Q14.3 42.5 10.8 45.15L13 46.2Q17.3 43.85 18.8 37.2L20.1 29.15Z', mixHex(cloak, cloakLight, .45)) +
     facet('M17 25.4Q16.7 31.7 14.25 37.5Q12.75 41.45 9.05 44.55L8.1 44.02Q12.6 39.7 13.3 35.8L15.75 24.3Z', mixHex(cloakDeep, cloak, .31)) +
@@ -511,8 +511,8 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
     ([2, 3, 4, 6, 7, 8].includes(avatar.accessory) ? gear(avatar.accessory === 6 ? 'halo' : avatar.accessory === 7 ? 'clover' : 'gem', 'translate(19.2 21) scale(.17)') : '') +
     (accessory ? gear(accessory, 'translate(22.7 30) scale(.23)') : '') +
     (warmCamp ? '' : nearArm) + (offhand ? gear(offhand, 'translate(5.2 29) scale(.52)') : '') +
-    (warmCamp ? campMantle + campSleeve +
-      `<g transform="translate(23 16) scale(1.23 1.17) translate(-23 -16)">${faceAndHair}</g>` : armAndStaff + faceAndHair + mantle) +
+    (warmCamp ? `<g transform="translate(.1 -1.1)">${campSleeve}</g>` + campMantle +
+      `<g transform="translate(23.55 16) scale(1.23 1.17) translate(-23 -16)">${faceAndHair}</g>` : armAndStaff + faceAndHair + mantle) +
     '</g></g></g>';
 }
 
