@@ -1,0 +1,39 @@
+import { useEffect } from 'react';
+import { playUiFeedback } from '../engine/sound';
+
+const backLabel=/^(close|back|cancel|farewell|dismiss|schließen|zurück|abbrechen|verabschieden)(\b|\s|$)/i;
+
+export function useInteractionSound(enabled: boolean) {
+  useEffect(()=>{
+    if (!enabled) return;
+    function click(event: MouseEvent) {
+      if (!(event.target instanceof Element)) return;
+      const button=event.target.closest('button:not(:disabled), summary, a[href], [role="button"]');
+      if (!button || button.getAttribute('aria-disabled')==='true') return;
+      const label=button.getAttribute('aria-label') ?? button.textContent?.trim() ?? '';
+      const kind=button.closest('nav') ? 'tab'
+        : backLabel.test(label) || button.matches('summary') && button.closest('details')?.open ? 'back' : 'select';
+      playUiFeedback(kind,true);
+    }
+    function change(event: Event) {
+      const field=event.target;
+      if (field instanceof HTMLSelectElement || field instanceof HTMLInputElement && ['checkbox','radio'].includes(field.type)) {
+        playUiFeedback('select',true);
+      }
+    }
+    const close=()=>playUiFeedback('back',true);
+    function escape(event: KeyboardEvent) {
+      if (event.key === 'Escape' && document.querySelector('dialog[open], [role="dialog"]')) close();
+    }
+    document.addEventListener('click',click,true);
+    document.addEventListener('change',change,true);
+    document.addEventListener('close',close,true);
+    document.addEventListener('keydown',escape,true);
+    return ()=>{
+      document.removeEventListener('click',click,true);
+      document.removeEventListener('change',change,true);
+      document.removeEventListener('close',close,true);
+      document.removeEventListener('keydown',escape,true);
+    };
+  },[enabled]);
+}

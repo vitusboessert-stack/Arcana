@@ -91,6 +91,50 @@ function getCtx(): AudioContext | null {
   return audioCtx;
 }
 
+export type UiSound = 'select' | 'back' | 'tab';
+
+const UI_SWELLS: Record<UiSound, readonly [number, number, number]> = {
+  select: [350, 392, .15],
+  back: [349, 294, .17],
+  tab: [415, 440, .12],
+};
+
+let lastUiSound = -Infinity;
+
+export function playUiFeedback(kind: UiSound, enabled: boolean) {
+  if (!enabled) return;
+  const time = performance.now();
+  if (time - lastUiSound < 55) return;
+  lastUiSound = time;
+
+  try {
+    const ctx = getCtx();
+    if (!ctx) return;
+    const [from, to, duration] = UI_SWELLS[kind];
+    const start = ctx.currentTime;
+    const peak = start + duration * .60;
+    const end = start + duration;
+    const envelope = ctx.createGain();
+    envelope.gain.setValueAtTime(.0001, start);
+    envelope.gain.exponentialRampToValueAtTime(.053, peak);
+    envelope.gain.exponentialRampToValueAtTime(.0001, end);
+    envelope.connect(ctx.destination);
+
+    for (const [ratio, level] of [[1, 1], [2, .22], [3, .075]]) {
+      const oscillator = ctx.createOscillator();
+      const harmonic = ctx.createGain();
+      oscillator.frequency.setValueAtTime(from * ratio, start);
+      oscillator.frequency.exponentialRampToValueAtTime(to * ratio, peak);
+      harmonic.gain.value = level;
+      oscillator.connect(harmonic).connect(envelope);
+      oscillator.start(start);
+      oscillator.stop(end);
+    }
+  } catch {
+    // Web Audio is optional when the browser has no available output device.
+  }
+}
+
 type GameSound = 'quest' | 'level' | 'hit' | 'hatch' | 'slip' | 'equip';
 
 const ORCHESTRAL_CUES = {
