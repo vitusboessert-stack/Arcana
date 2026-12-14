@@ -684,6 +684,7 @@ function AvatarEditModal({
           activeCosmetics={save.activeCosmetics}
           showGear={previewGear}
           fullBody
+          useProfileLandscape
           classNameWrapper="avatar-edit-preview ui-card-radius border border-white/[0.12]"
         />
       </div>

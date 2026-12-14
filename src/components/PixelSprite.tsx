@@ -1,3 +1,4 @@
+import characterMeadowBg from '../assets/images/arcana_character_meadow_1797179056363.jpg';
 import { getBossPortrait } from '../sprites/bossPortraits';
 import { buildPaintedBoss } from '../sprites/paintedBosses';
 import { paintAppearanceEyewear, paintGear, paintHero, paintLandscape, paintMerlin, paintSupply } from '../sprites/paintedArt';
@@ -36,6 +37,7 @@ interface HeroAvatarProps {
   showClassPreview?: boolean;
   showGear?: boolean;
   includeBackground?: boolean;
+  useProfileLandscape?: boolean;
   activePet?: OwnedPet | null;
   animatePet?: boolean;
   plainPortrait?: boolean;
@@ -59,6 +61,7 @@ export function HeroAvatar({
   showClassPreview = false,
   showGear = true,
   includeBackground = true,
+  useProfileLandscape = false,
   activePet = null,
   classNameWrapper = '',
   plainPortrait = false,
@@ -70,6 +73,7 @@ export function HeroAvatar({
   hideWeapon = false,
   campActivity,
 }: HeroAvatarProps) {
+  const showProfileLandscape = includeBackground && useProfileLandscape && !avatar.bg;
   const layers = useMemo(() => {
       const options = {
         avatar,
@@ -80,7 +84,7 @@ export function HeroAvatar({
         activeCosmetics,
         showClassPreview,
         showGear,
-        includeBackground,
+        includeBackground: includeBackground && !showProfileLandscape,
         hideWeapon,
         hideOffhand: hideWeapon,
         hideHalo: plainPortrait,
@@ -89,7 +93,7 @@ export function HeroAvatar({
       };
       return { ...buildHeroSpriteLayers(options), closed: blink ? buildHeroSpriteLayers({ ...options, eyesClosed: true }).charRects : null };
     },
-    [avatar, className, equipped, costume, costumeMode, activeCosmetics, showClassPreview, showGear, includeBackground, hideWeapon, plainPortrait, seated, resting, blink]
+    [avatar, className, equipped, costume, costumeMode, activeCosmetics, showClassPreview, showGear, includeBackground, showProfileLandscape, hideWeapon, plainPortrait, seated, resting, blink]
   );
 
   const petData = useMemo(
@@ -120,6 +124,7 @@ export function HeroAvatar({
         preserveAspectRatio={fullBody ? "xMidYMax meet" : "xMidYMid slice"}
         aria-hidden="true"
       >
+        {showProfileLandscape && <image href={characterMeadowBg} width="48" height="64" preserveAspectRatio="xMidYMin slice" />}
         {layers.bgRects && <g dangerouslySetInnerHTML={{ __html: layers.bgRects }} />}
         <g className="pixel-character-pop" data-painted-avatar="">
           <g className={layers.closed ? 'camp-eyes-open' : undefined} dangerouslySetInnerHTML={{ __html: layers.charRects }} />
