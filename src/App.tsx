@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom';
 import { FilledIcon } from './components/FilledIcon';
 import { syncCompanions } from './engine/companions';
 import { CompletionSheet, type CompletedTask } from './components/CompletionSheet';
@@ -130,6 +131,8 @@ export default function App() {
   const [screen, setScreen] = useState<AppScreen>(() => (save ? 'game' : 'start'));
   const [tab, setTab] = useState<TabId>('camp');
   const [realmSection, setRealmSection] = useState<RealmSection>('');
+  const settingsScrollTop = useRef(0);
+  const settingsTransition = useRef<{ skipTransition: () => void } | null>(null);
   const [centerWorldOnHero, setCenterWorldOnHero] = useState(false);
   const [selectedHabitDate, setSelectedHabitDate] = useState<string>();
   const habitDate = selectedHabitDate ?? today();
@@ -520,12 +523,43 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
-  const openRealmSection = (section: RealmSection) => {
-    setCenterWorldOnHero(false);
-    setRealmSection(section);
-    resetGameScroll();
+  const transitionSettings = (direction: 'forward' | 'back' | 'open-editor' | 'close-editor', update: () => void, afterCommit?: () => void) => {
+    settingsTransition.current?.skipTransition();
+    const commit = () => {
+      flushSync(update);
+      afterCommit?.();
+    };
+    if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      commit();
+      return;
+    }
+    const root = document.documentElement;
+    root.dataset.settingsTransition = direction;
+    const transition = document.startViewTransition(commit);
+    settingsTransition.current = transition;
+    const clear = () => {
+      if (settingsTransition.current !== transition) return;
+      settingsTransition.current = null;
+      delete root.dataset.settingsTransition;
+    };
+    void transition.finished.then(clear, clear);
   };
 
+  const openRealmSection = (section: RealmSection) => {
+    const update = () => {
+      setCenterWorldOnHero(false);
+      setRealmSection(section);
+      resetGameScroll();
+    };
+    if (tab !== 'realm' || section === realmSection) {
+      update();
+      return;
+    }
+    if (!realmSection) settingsScrollTop.current = gameScrollRef.current?.scrollTop ?? 0;
+    transitionSettings(section ? 'forward' : 'back', update, () => {
+      if (!section && gameScrollRef.current) gameScrollRef.current.scrollTop = settingsScrollTop.current;
+    });
+  };
 
   const handleTabSwitch = (nextTab: TabId) => {
     setTab(nextTab);
@@ -1081,7 +1115,7 @@ export default function App() {
                 onSelectTrack={selectAmbientTrack} onChangeVolume={changeAmbientVolume} /> : undefined}
               onBack={() => openRealmSection('')}
               onOpenSection={openRealmSection}
-              onOpenAvatarEdit={() => setModal({ type: 'avatar-edit' })}
+              onOpenAvatarEdit={() => transitionSettings('open-editor', () => setModal({ type: 'avatar-edit' }))}
               onOpenClassSwitch={() => setModal({ type: 'class-switch' })}
               onSelectClassSpec={(specId) => {
                 const res = mutate((d) => selectClassSpecialization(d, specId));
@@ -1395,7 +1429,11 @@ export default function App() {
       <Modals
         modal={modal}
         save={save}
-        onClose={() => setModal(null)}
+        onClose={() => {
+          if (tab === 'realm' && modal?.type === 'avatar-edit') {
+            transitionSettings('close-editor', () => setModal(null));
+          } else setModal(null);
+        }}
         onCreateHabit={(title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal, extras) => {
           const created = mutate(d => {
             const taskExtras: TaskExtras = { description: extras.description, steps: extras.steps };
