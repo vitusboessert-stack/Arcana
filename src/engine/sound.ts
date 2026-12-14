@@ -2,7 +2,7 @@ import type { AmbientSoundscapeId } from '../types/arcana';
 
 import { NEW_SOUNDSCAPES, type SoundscapeArrangement, type SoundscapeVoice } from './soundscapeTracks';
 
-// Gentle 16-bit style Web Audio API sound effects + looping lo-fi fantasy soundscapes
+// Web Audio feedback and looping fantasy ambience
 let audioCtx: AudioContext | null = null;
 let desiredAmbient: { enabled: boolean; trackId: AmbientSoundscapeId; volume: number } = {
   enabled: false,
@@ -91,88 +91,87 @@ function getCtx(): AudioContext | null {
   return audioCtx;
 }
 
-function playTone(
-  freq: number,
-  duration: number,
-  type: OscillatorType = 'triangle',
-  gainVal = 0.06,
-  delay = 0
-) {
-  const ctx = getCtx();
-  if (!ctx) return;
-  const now = ctx.currentTime + delay;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, now);
-  gain.gain.setValueAtTime(0.001, now);
-  gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.012);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start(now);
-  osc.stop(now + duration + 0.02);
+export type UiSound = 'select' | 'back' | 'tab';
+type GameSound = 'quest' | 'level' | 'hit' | 'hatch' | 'slip' | 'equip';
+
+interface SoundCue {
+  // Frequency (Hz), onset (s), ring time (s), level.
+  notes?: (readonly [number, number, number, number])[];
+  // Center frequency (Hz), onset (s), duration (s), resonance, level.
+  texture: readonly [number, number, number, number, number];
 }
 
-export type UiSound = 'select' | 'back' | 'tab';
+const SOUND_CUES: Record<UiSound | GameSound, SoundCue> = {
+  select: { texture: [1700, 0, .05, .75, .21], notes: [[566, 0, .10, .032]] },
+  back: { texture: [790, 0, .08, .68, .25], notes: [[280, 0, .12, .028]] },
+  tab: { texture: [1150, 0, .045, .72, .23], notes: [[400, 0, .085, .035]] },
+  quest: { texture: [2100, 0, .08, .9, .20], notes: [[392, 0, .32, .062], [587.33, .036, .37, .045], [783.99, .07, .42, .031]] },
+  level: { texture: [820, 0, .18, .65, .34], notes: [[196, 0, .56, .075], [392, .042, .57, .058], [493.88, .082, .59, .049], [587.33, .12, .68, .05], [783.99, .17, .72, .036]] },
+  hit: { texture: [580, 0, .18, .82, .60], notes: [[87, 0, .23, .15], [153, .008, .16, .052]] },
+  hatch: { texture: [2300, 0, .12, .88, .31], notes: [[440, .04, .26, .045], [659.25, .085, .39, .041], [880, .13, .48, .026]] },
+  slip: { texture: [530, 0, .17, .65, .32], notes: [[196, 0, .26, .06], [164.81, .075, .27, .034]] },
+  equip: { texture: [2700, 0, .075, 1.15, .34], notes: [[330, 0, .13, .047], [748, .022, .18, .027]] },
+};
 
-let lastUiSound = -Infinity;
-export function playUiFeedback(kind: UiSound, enabled: boolean) {
-  if (!enabled) return;
-  const now=performance.now();
-  if (now-lastUiSound<55) return;
-  lastUiSound=now;
+let effectsBus: GainNode | null = null;
+
+function getEffectsBus(ctx: AudioContext) {
+  if (effectsBus) return effectsBus;
+  const bus = ctx.createGain();
+  const room = ctx.createConvolver();
+  const tail = ctx.createGain();
+  const length = Math.floor(ctx.sampleRate * .24);
+  const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
+  for (let channel = 0; channel < impulse.numberOfChannels; channel++) {
+    const samples = impulse.getChannelData(channel);
+    let filtered = 0;
+    for (let i = 0; i < length; i++) {
+      filtered = .68 * filtered + .32 * (Math.random() * 2 - 1);
+      const time = i / length;
+      samples[i] = filtered * Math.min(1, time * 25) * (1 - time) ** 3;
+    }
+  }
+  room.buffer = impulse;
+  tail.gain.value = .17;
+  bus.connect(ctx.destination);
+  bus.connect(room).connect(tail).connect(ctx.destination);
+  effectsBus = bus;
+  return bus;
+}
+
+function playCue(kind: UiSound | GameSound) {
   try {
-    // A soft low transient gives each action weight. The upper notes
-    // distinguish opening, changing tabs, and dismissing a surface.
-    playTone(kind === 'back' ? 196 : 246.94,.04,'sine',.018);
-    if (kind === 'select') {
-      playTone(659.25,.085,'sine',.033);
-      playTone(987.77,.115,'sine',.015,.026);
-    } else if (kind === 'tab') {
-      playTone(440,.105,'triangle',.023,.008);
-      playTone(659.25,.13,'sine',.019,.03);
-      playTone(880,.11,'sine',.008,.07);
-    } else {
-      playTone(587.33,.08,'sine',.024);
-      playTone(392,.12,'sine',.018,.032);
+    const ctx = getCtx();
+    if (!ctx) return;
+    const dest = getEffectsBus(ctx);
+    const now = ctx.currentTime;
+    const { notes, texture: [center, offset, length, resonance, level] } = SOUND_CUES[kind];
+    scheduleNoiseBurst(ctx, dest, now + offset, length, center, resonance, level);
+    for (const [freq, onset, duration, gain] of notes ?? []) {
+      const startTime = now + onset;
+      scheduleLofiVoice(ctx, dest, { freq, startTime, duration, gain, attack: .005, type: 'sine' });
+      // A short inharmonic partial adds a struck-wood or metal attack.
+      scheduleLofiVoice(ctx, dest, {
+        freq: freq * (kind === 'equip' ? 3.21 : 2.76),
+        startTime, duration: duration * .38, gain: gain * .26, attack: .003, type: 'sine', cutoff: 3800,
+      });
     }
   } catch {
     // Web Audio is optional when the browser has no available output device.
   }
 }
 
-export function playSfx(
-  kind: 'quest' | 'level' | 'hit' | 'hatch' | 'slip' | 'equip',
-  enabled: boolean
-) {
+let lastUiSound = -Infinity;
+export function playUiFeedback(kind: UiSound, enabled: boolean) {
   if (!enabled) return;
-  try {
-    if (kind === 'quest') {
-      playTone(523.25, 0.1, 'triangle', 0.06, 0);
-      playTone(659.25, 0.14, 'triangle', 0.06, 0.07);
-    } else if (kind === 'level') {
-      playTone(523.25, 0.1, 'square', 0.04, 0);
-      playTone(659.25, 0.1, 'square', 0.04, 0.08);
-      playTone(783.99, 0.12, 'square', 0.04, 0.16);
-      playTone(1046.5, 0.25, 'triangle', 0.06, 0.24);
-    } else if (kind === 'hit') {
-      playTone(220, 0.09, 'sawtooth', 0.05, 0);
-      playTone(146.83, 0.15, 'sawtooth', 0.05, 0.06);
-    } else if (kind === 'hatch') {
-      playTone(440, 0.1, 'triangle', 0.05, 0);
-      playTone(554.37, 0.1, 'triangle', 0.05, 0.08);
-      playTone(880, 0.2, 'triangle', 0.06, 0.16);
-    } else if (kind === 'slip') {
-      playTone(260, 0.12, 'sawtooth', 0.04, 0);
-      playTone(196, 0.18, 'sawtooth', 0.04, 0.09);
-    } else if (kind === 'equip') {
-      playTone(392, 0.08, 'triangle', 0.04, 0);
-      playTone(587.33, 0.1, 'triangle', 0.05, 0.05);
-    }
-  } catch {
-    // Ignore audio context restriction errors
-  }
+  const now = performance.now();
+  if (now - lastUiSound < 55) return;
+  lastUiSound = now;
+  playCue(kind);
+}
+
+export function playSfx(kind: GameSound, enabled: boolean) {
+  if (enabled) playCue(kind);
 }
 
 // ============================================================
