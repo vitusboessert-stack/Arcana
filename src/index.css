@@ -1545,10 +1545,14 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
 }
 .pixel-dock button { touch-action: manipulation; }
 .pixel-dock button[aria-current=page] { background:#222129; }
-.task-reward-banner {
+.action-feedback-position {
   position: fixed;
-  inset: auto .75rem calc(env(safe-area-inset-bottom) + 3.75rem);
+  inset: max(.5rem, env(safe-area-inset-top)) 0 auto;
   z-index: 70;
+  min-height: 3.625rem;
+}
+.task-reward-banner {
+  inset-inline: .75rem;
   display: flex;
   align-items: center;
   gap: .5rem;
@@ -1566,10 +1570,8 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
 .task-reward-copy { display: flex; flex: 1; min-width: 0; align-items: center; gap: .4rem; pointer-events: none; }
 .task-reward-copy svg { flex: none; color: #c9aedf; }
 .task-reward-values { flex: none; color: #e6ca9a; font-size: .72rem; white-space: nowrap; }
-@media (min-width: 1024px) { .task-reward-banner { bottom: 1.25rem; } }
 .task-reward-banner button { pointer-events: auto; min-height: 44px; padding-inline: .45rem; color: #e1c6f4; font-weight: 650; }
 @media (prefers-reduced-motion: no-preference) {
-  .task-reward-banner { animation: section-enter 150ms ease-out; }
   .camp-progress i, .camp-boss-fill { transition: transform 230ms ease-out; }
 }
 
