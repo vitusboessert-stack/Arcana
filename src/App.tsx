@@ -175,19 +175,6 @@ export default function App() {
     setUndoSnapshot(null);
   };
 
-  const celebrateCompletion = Boolean(completedTask && undoSnapshot && save && (
-    completedTask.event || save.level > undoSnapshot.level || (completedTask.streak && completedTask.streak % 7 === 0)
-  ));
-
-  useEffect(() => {
-    if (!completedTask || celebrateCompletion) return;
-    const timeout = window.setTimeout(() => {
-      setCompletedTask(null);
-      setUndoSnapshot(null);
-    }, 6500);
-    return () => window.clearTimeout(timeout);
-  }, [completedTask, celebrateCompletion]);
-
   useLayoutEffect(() => {
     if (gameScrollRef.current) gameScrollRef.current.scrollTop = tabScrollPositions.current.get(tab) ?? 0;
   }, [tab]);
@@ -1613,17 +1600,9 @@ export default function App() {
 
 
       {toast && <ToastBanner key={toast.id} message={toast.message} undo={toast.undo} />}
-      {completedTask && undoSnapshot && (celebrateCompletion ? <CompletionSheet task={completedTask} lang={lang} undoLabel={t.undo}
+      {completedTask && undoSnapshot && <CompletionSheet task={completedTask} lang={lang} undoLabel={t.undo}
         progress={{ before: save.level === undoSnapshot.level ? undoSnapshot.xp : 0, after: save.xp, max: xpNeeded(save.level) }}
-        onUndo={handleUndo} onClose={dismissCompletion} />
-        : <div className="action-feedback-position task-reward-banner">
-          <div className="task-reward-copy" role="status">
-            <Check size={17} aria-hidden="true" />
-            <span className="truncate">{completedTask.title}</span>
-            <span className="task-reward-values">+{completedTask.xp} XP · +{completedTask.gold} Gold</span>
-          </div>
-          <button type="button" onClick={handleUndo}>{t.undo}</button>
-        </div>)}
+        onUndo={handleUndo} onClose={dismissCompletion} />}
     </div>
   );
 }

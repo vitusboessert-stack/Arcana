@@ -1577,17 +1577,6 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
   from { transform: translateY(0); opacity: 1; }
   to { transform: translateY(-80%); opacity: 0; }
 }
-.task-reward-banner {
-  padding-inline-end: .4rem;
-  border-color: #4d405b;
-  background: #201a29;
-  color: #f2e7fb;
-  font-size: .8rem;
-}
-.task-reward-copy { display: flex; flex: 1; min-width: 0; align-items: center; gap: .4rem; pointer-events: none; }
-.task-reward-copy svg { flex: none; color: #c9aedf; }
-.task-reward-values { flex: none; color: #e6ca9a; font-size: .72rem; white-space: nowrap; }
-.task-reward-banner button { pointer-events: auto; min-height: 44px; padding-inline: .45rem; color: #e1c6f4; font-weight: 650; }
 @media (prefers-reduced-motion: no-preference) {
   .camp-progress i, .camp-boss-fill { transition: transform 230ms ease-out; }
 }
@@ -1910,31 +1899,53 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
 .completion-sheet {
   position: fixed;
   inset: auto 0 0;
-  width: 100%;
+  width: min(88%, 29rem);
   max-width: none;
-  max-height: 100dvh;
-  margin: 0;
-  padding: clamp(1.4rem, 3.5dvh, 2rem) .9rem max(.9rem, env(safe-area-inset-bottom));
+  max-height: calc(100dvh - env(safe-area-inset-top) - .5rem);
+  margin: 0 auto;
+  padding: 1rem 0 calc(env(safe-area-inset-bottom) + 1rem);
   overflow: auto;
   overscroll-behavior: contain;
   border: 0;
-  border-radius: 1.4rem 1.4rem 0 0;
-  background: #101013;
+  background: transparent;
   color: #f5f3f6;
 }
 .motion-sheet[open] { animation: completion-enter 280ms cubic-bezier(.2,.8,.2,1) both; }
-.completion-sheet::backdrop { background: #08080bd6; touch-action: none; }
+.completion-sheet::backdrop {
+  background: #08080ba6;
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  touch-action: none;
+}
 .completion-sheet-content {
   display: grid;
   justify-items: center;
   gap: clamp(.44rem, 1.35dvh, .85rem);
-  max-width: 29rem;
-  margin-inline: auto;
-  padding: 0 .85rem .9rem;
+  padding: 0 clamp(.85rem, 3.5vw, 1.25rem) 1rem;
   border: 1px solid #343138;
-  border-radius: 1rem;
+  border-radius: 1.15rem;
   background: #151518;
   text-align: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .completion-sheet[open] :is(.completion-divider, .completion-task-name, .completion-streak,
+    .completion-rewards > div, .completion-meter, .completion-details, .completion-event, .completion-continue) {
+    animation: completion-content-enter 240ms cubic-bezier(.2,.8,.2,1) var(--completion-delay, 100ms) both;
+  }
+  .completion-task-name { --completion-delay: 180ms; }
+  .completion-streak { --completion-delay: 255ms; }
+  .completion-streak + .completion-divider,
+  .completion-task-name + .completion-divider { --completion-delay: 325ms; }
+  .completion-rewards > div { --completion-delay: 390ms; }
+  .completion-rewards > div:nth-child(2) { --completion-delay: 450ms; }
+  .completion-rewards > div:nth-child(3) { --completion-delay: 510ms; }
+  .completion-meter { --completion-delay: 545ms; }
+  .completion-details, .completion-event { --completion-delay: 580ms; }
+  .completion-continue { --completion-delay: 650ms; }
+}
+@keyframes completion-content-enter {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 .completion-toolbar {
   width: 100%;
