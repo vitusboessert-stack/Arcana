@@ -3023,14 +3023,16 @@ html:has(.motion-sheet[open]) .game-scroll { overflow: hidden; }
 .camp-boss-sheet {
   width: min(100%, 32rem);
   padding-bottom: env(safe-area-inset-bottom);
-  background: #111015;
+  border: 0;
+  background: linear-gradient(to bottom, rgb(24 24 27 / .94) 0%,
+    rgb(24 24 27 / .94) calc(100% - max(24px, env(safe-area-inset-bottom))),
+    rgb(24 24 27 / 0) 100%);
 }
 .camp-boss-sheet .raid-encounter {
   padding: clamp(14px, 4vw, 22px);
   border: 0;
   border-radius: 0;
-  background: radial-gradient(ellipse 75% 55% at 50% 23%,
-    color-mix(in srgb, var(--boss-color) 20%, transparent), transparent 82%), #111015;
+  background: transparent;
 }
 .camp-boss-sheet .raid-hero {
   min-height: 0;
