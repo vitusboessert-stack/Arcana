@@ -37,7 +37,7 @@ export function NavigationPages({ id, children }: { id: string; children: ReactE
       ],
       back
         ? { duration: 540, easing: 'cubic-bezier(.25, .8, .25, 1)' }
-        : { duration: 280, easing: 'cubic-bezier(.2, .8, .2, 1)' },
+        : { duration: 560, easing: 'cubic-bezier(.2, .8, .2, 1)' },
     );
     void animation.finished.then(() => setFrame({ ...frame, motion: undefined }), () => {});
     return () => animation.cancel();
