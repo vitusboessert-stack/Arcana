@@ -241,6 +241,7 @@ export function RealmViews(props: RealmViewsProps) {
             <button
               key={row.name}
               type="button"
+              data-ui-sound="off"
               onClick={event => {
                 if (row.name === 'Pets') event.currentTarget.focus({ preventScroll: true });
                 handleRowClick(row.name);
@@ -286,7 +287,7 @@ export function RealmViews(props: RealmViewsProps) {
             classNameWrapper="realm-profile-avatar"
           />
           <div className="task-header-actions">
-            <button type="button" onClick={() => props.onOpenSection('Settings')} aria-label={t.settings}>
+            <button type="button" data-ui-sound="off" onClick={() => props.onOpenSection('Settings')} aria-label={t.settings}>
               <FilledIcon name="realm" size={17} />
             </button>
           </div>
@@ -297,11 +298,11 @@ export function RealmViews(props: RealmViewsProps) {
             <p>Level {save.level}</p>
           </div>
           <div className="realm-profile-actions">
-            <button type="button" onClick={() => props.onOpenSection('Profile')}>
+            <button type="button" data-ui-sound="off" onClick={() => props.onOpenSection('Profile')}>
               <FilledIcon name="eye" size={14} />
               {lang === 'de' ? 'Profil ansehen' : 'View Profile'}
             </button>
-            <button type="button" onClick={props.onOpenAvatarEdit}>
+            <button type="button" data-ui-sound="off" onClick={props.onOpenAvatarEdit}>
               <FilledIcon name="edit" size={14} />
               {lang === 'de' ? 'Profil bearbeiten' : 'Edit Profile'}
             </button>
@@ -324,6 +325,7 @@ export function RealmViews(props: RealmViewsProps) {
         <button
           type="button"
           onClick={onBack}
+          data-ui-sound="off"
           aria-label={t.backToRealm}
           className="section-trigger ui-icon-control ui-touch grid shrink-0 place-items-center text-[#f5f5f7] transition-colors hover:bg-[#242429]"
         >
@@ -767,11 +769,11 @@ function EquipmentSection({
 function CompanionSheet({ save, onClose, onSetActivePet }: {
   save: HeroSave; onClose: () => void; onSetActivePet: (id: string | null) => void;
 }) {
-  return <CompanionMotionSheet className="companion-sheet" labelledBy="companion-title" onClose={onClose}>{dismiss => (
+  return <CompanionMotionSheet className="companion-sheet" labelledBy="companion-title" silentClose onClose={onClose}>{dismiss => (
     <div className="companion-sheet-body">
       <header className="companion-heading">
         <h1 id="companion-title">{save.language === 'de' ? 'Gefährten' : 'Companions'}</h1>
-        <button type="button" className="ui-icon-control ui-touch" aria-label={save.language === 'de' ? 'Schließen' : 'Close'} onClick={() => dismiss()}>×</button>
+        <button type="button" className="ui-icon-control ui-touch" data-ui-sound="off" aria-label={save.language === 'de' ? 'Schließen' : 'Close'} onClick={() => dismiss()}>×</button>
       </header>
       <PetsSection save={save} onSetActivePet={onSetActivePet} />
     </div>
