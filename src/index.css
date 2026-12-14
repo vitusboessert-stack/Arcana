@@ -2946,12 +2946,14 @@ body:has(:is(.completion-sheet, .companion-sheet)[open]) { overflow: hidden; ove
   padding: clamp(14px, 4vw, 22px);
   border: 0;
   border-radius: 0;
+  background: radial-gradient(ellipse 75% 55% at 50% 23%,
+    color-mix(in srgb, var(--boss-color) 20%, transparent), transparent 82%), #111015;
 }
 .camp-boss-sheet .raid-hero {
   min-height: 0;
   margin: .25rem 0 0;
   overflow: visible;
-  background: radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--boss-color) 20%, transparent), transparent 68%);
+  background: none;
 }
 .camp-boss-sheet .raid-hero-art {
   position: static;
