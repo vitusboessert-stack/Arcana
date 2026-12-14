@@ -93,16 +93,15 @@ function getCtx(): AudioContext | null {
 
 export type UiSound = 'select' | 'back' | 'tab';
 
-const UI_SWELLS: Record<UiSound, readonly [number, number, number]> = {
+const UI_SWELLS: Record<Exclude<UiSound, 'tab'>, readonly [number, number, number]> = {
   select: [350, 392, .15],
   back: [349, 294, .17],
-  tab: [415, 440, .12],
 };
 
 let lastUiSound = -Infinity;
 
 export function playUiFeedback(kind: UiSound, enabled: boolean) {
-  if (!enabled) return;
+  if (!enabled || kind === 'tab') return;
   const time = performance.now();
   if (time - lastUiSound < 55) return;
   lastUiSound = time;
