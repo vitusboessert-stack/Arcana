@@ -15,13 +15,13 @@ export function NavigationPages({ id, children }: { id: string; children: ReactE
   useLayoutEffect(() => {
     if (frame.id === id) {
       committedContent.current = children;
-    } else if (!frame.motion) {
+    } else {
       if (page.current) scrollPositions.current.set(frame.id, page.current.scrollTop);
       const animate = track.current?.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       // Replace the source before painting, so neither edge can reveal it.
       setFrame({ id, motion: animate ? (id === '' ? 'back' : 'open') : undefined });
     }
-  }, [children, frame.id, frame.motion, id]);
+  }, [children, frame.id, id]);
 
   useLayoutEffect(() => {
     if (page.current) page.current.scrollTop = scrollPositions.current.get(frame.id) ?? 0;
@@ -41,7 +41,10 @@ export function NavigationPages({ id, children }: { id: string; children: ReactE
         ? { duration: 1000, easing: 'cubic-bezier(.25, .8, .25, 1)' }
         : { duration: 1000, easing: 'cubic-bezier(.2, .8, .2, 1)' },
     );
-    void animation.finished.then(() => setFrame({ ...frame, motion: undefined }), () => {});
+    void animation.finished.then(
+      () => setFrame(current => current === frame ? { id: frame.id } : current),
+      () => {},
+    );
     return () => animation.cancel();
   }, [frame]);
 
