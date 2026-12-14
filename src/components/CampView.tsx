@@ -329,7 +329,7 @@ function CampDay({
         )}
       </section>
 
-      <button type="button" onClick={event => { event.currentTarget.focus({ preventScroll: true }); onOpenRealm('Boss'); }} className="camp-boss-card" aria-haspopup="dialog">
+      <button type="button" onClick={event => { event.currentTarget.focus({ preventScroll: true }); onOpenRealm('Boss'); }} className="camp-boss-card" aria-haspopup="dialog" data-ui-sound="off">
         <svg className="camp-boss-banner" viewBox="0 0 32 64" preserveAspectRatio="none" aria-hidden="true">
           <path d="M3 4H29V59L16 50L3 59Z" fill="var(--pennant)" stroke="var(--pennant-trim)" strokeWidth="1.6" strokeLinejoin="round" />
           <path d="M6.5 8H25.5V52L16 45.5L6.5 52Z" fill="none" stroke="var(--pennant-trim)" strokeOpacity=".38" />
