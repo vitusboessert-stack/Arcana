@@ -94,9 +94,10 @@
 .focus-portal-current { filter: drop-shadow(0 0 2px #c996dd); animation: focus-portal-current 6s linear infinite; }
 .focus-portal-motes { animation: focus-portal-motes 3.5s ease-in-out infinite alternate; }
 .focus-lamp-light { animation: focus-portal-pulse 2.3s ease-in-out infinite alternate; }
-.focus-writing-arm { transform-origin: 24px 23px; animation: focus-writing 8s ease-in-out infinite; }
+.focus-writing-forearm { transform-origin: 26.5px 34.5px; animation: focus-writing 8s ease-in-out infinite; }
+.focus-writing-hand { transform-origin: 34.5px 30px; animation: focus-writing-hand 8s ease-in-out infinite; }
 .focus-book-page { transform-origin: 28px 11px; animation: focus-page 8s ease-in-out infinite; opacity: 0; }
-.focus-scene[data-studying=false] :is(.focus-writing-arm, .focus-book-page) { animation: none; }
+.focus-scene[data-studying=false] :is(.focus-writing-forearm, .focus-writing-hand, .focus-book-page) { animation: none; }
 .focus-portal-transition {
   position: fixed;
   inset: 0;
@@ -123,10 +124,16 @@
 @keyframes focus-tunnel { from { transform: scale(.78); } to { transform: scale(1.35); } }
 @keyframes focus-writing {
   0%, 30%, 59%, 100% { transform: rotate(0); }
-  8%, 44% { transform: rotate(-4deg); }
-  16%, 51% { transform: rotate(2deg); }
-  73% { transform: translate(2px, -2px) rotate(-13deg); }
-  86% { transform: translate(-2px, 0) rotate(-3deg); }
+  8%, 44% { transform: rotate(-2.5deg); }
+  16%, 51% { transform: rotate(1.5deg); }
+  73% { transform: rotate(-7deg); }
+  86% { transform: rotate(-2deg); }
+}
+@keyframes focus-writing-hand {
+  0%, 30%, 59%, 100% { transform: rotate(0); }
+  8%, 44% { transform: rotate(3deg); }
+  16%, 51% { transform: rotate(-3deg); }
+  73% { transform: rotate(-4deg); }
 }
 @keyframes focus-page {
   0%, 67%, 90%, 100% { opacity: 0; transform: skewY(0) scaleX(1); }
