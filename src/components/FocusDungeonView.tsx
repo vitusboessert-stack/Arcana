@@ -158,7 +158,7 @@ export function FocusDungeonView({
           {!complete && <FocusAbandonSheet key={active.startedAt} dialog={abandonSheet} de={de} onConfirm={onCancelFocus} />}
         </> : <>
           <div className="focus-setup-transport">
-            <button type="button" className="focus-setup-start" onClick={handleBegin} disabled={entering} aria-label={de ? 'Fokusraum betreten' : 'Enter Focus Room'}><Play size={26} fill="currentColor" /></button>
+            <button type="button" className="focus-setup-start" onClick={handleBegin} disabled={entering} aria-label={de ? 'Fokusraum betreten' : 'Enter Focus Room'}><Play size={22} fill="currentColor" /></button>
           </div>
         <div className="focus-settings focus-setup">
           <div className="focus-options-card">
@@ -230,23 +230,17 @@ export function FocusDungeonView({
           </div>
 
           <div className="focus-reward-row">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="flex items-center gap-1.5 text-[#a1a1aa]">
-                {de ? 'Belohnungen' : 'Rewards'}
-              </span>
-              <span className="font-mono-num font-semibold text-[#f5f5f7]">
-                <RewardList
-                  iconClassName="h-3.5 w-3.5"
-                  items={
-                    [
-                      { kind: 'xp', value: `+${previewRewards.xp}` },
-                      { kind: 'gold', value: `+${previewRewards.gold}` },
-                      { kind: 'dmg', value: `+${previewRewards.dmg}` },
-                    ] as RewardChipItem[]
-                  }
-                />
-              </span>
-            </div>
+            <p className="focus-reward-title">{de ? 'Belohnungen' : 'Rewards'}</p>
+            <RewardList
+              className="focus-reward-values"
+              separator=""
+              iconClassName="h-5 w-5"
+              items={[
+                { kind: 'xp', value: `+${previewRewards.xp}` },
+                { kind: 'gold', value: `+${previewRewards.gold}` },
+                { kind: 'dmg', value: `+${previewRewards.dmg}` },
+              ]}
+            />
           </div>
 
         </div>

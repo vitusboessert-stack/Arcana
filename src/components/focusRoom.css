@@ -163,7 +163,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: .25rem 0 .45rem;
+  margin: .45rem 0 .7rem;
 }
 .focus-setup-transport button {
   display: grid;
@@ -173,25 +173,56 @@
   color: #d6badc;
 }
 .focus-setup-transport .focus-setup-start {
-  width: 3.65rem;
-  height: 3.3rem;
+  width: 3.125rem;
+  height: 3.125rem;
   border: 1px solid #bf94cc;
   border-radius: .9rem;
   background: #815d91;
   color: #fff1fb;
 }
 .focus-setup-start:disabled { opacity: .7; }
-.focus-room .focus-setup .focus-options-card {
-  display: grid;
-  gap: .38rem;
-  padding: 0;
-  border: 0;
-  background: transparent;
+.focus-room[data-active=false] .focus-room-clock {
+  font-size: clamp(2.65rem, 10.25vw, 4.25rem);
+  margin-block: .3rem .15rem;
 }
-.focus-room .focus-setup :is(.focus-duration, .focus-quest-row) {
+.focus-room .focus-setup .focus-options-card {
+  padding: 0;
   border: 1px solid #66566d;
-  border-radius: .8rem;
+  border-radius: .9rem;
   background: #28212d;
+}
+.focus-room .focus-setup .focus-options-card > * + * {
+  border-top: 1px solid #66566d60;
+}
+.focus-room .focus-setup .focus-quest-row { border-radius: 0 0 .9rem .9rem; }
+.focus-room .focus-setup .focus-reward-row {
+  display: grid;
+  justify-items: center;
+  gap: .55rem;
+  margin-top: 1rem;
+}
+.focus-reward-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  width: min(100%, 17rem);
+  color: #b6a4bb;
+  font: italic 600 .95rem var(--font-display);
+}
+.focus-reward-title::before, .focus-reward-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #84688d);
+}
+.focus-reward-title::after { transform: scaleX(-1); }
+.focus-reward-values { justify-content: center; column-gap: 1.05rem; }
+.focus-reward-values > span {
+  flex-direction: row-reverse;
+  gap: .38rem;
+  color: #efe1d2;
+  font: 600 1rem var(--font-display);
 }
 .focus-room .focus-setup .focus-option-row {
   padding: .65rem .8rem;

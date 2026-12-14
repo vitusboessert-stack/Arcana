@@ -388,10 +388,10 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
 
   const rearHair = normalizeAvatarHair(avatar.hair);
   const campHead =
-    facet('M20.1 10Q20.3 7.8 23.1 7.6Q26.3 7.8 26.65 10.1L26.8 12.2 25.85 13.15 24.9 14.55 24.35 16.8 21.3 16.1 21.65 13.9Q20.05 12.5 20.1 10Z', skinShade) +
+    facet('M19.7 10.4Q19.5 8.3 22 7.55Q24.8 6.95 26.3 8.8Q27.2 9.95 26.85 12.1L26.05 13.13Q25.6 14.4 24.45 14.8L24.1 16.65 21.25 16.15 21.45 14.1Q19.95 12.8 19.7 10.4Z', skinShade) +
     facet('M25.2 10.8Q26.1 10.4 26.2 11.4Q26 12.7 25.3 13Z', skinLight) +
     (hood || rearHair === 14 ? '' :
-      facet('M20 9.55Q21.05 8.15 23.25 8.2Q25.6 8.4 26.35 10.1L25.4 11.05Q24.3 11.2 24.45 12.75L23.75 14L21.4 14.2 20.2 12.95 19.8 11.3Z', hair) +
+      facet('M19.4 10.2Q19.6 8.75 21.5 8.2Q24.7 7.35 26.55 9.5L26.65 10.35 25.45 11.1Q24.45 10.9 24.35 12.45L23.9 13.45 22.8 14.25 22.7 13.7 21.45 14.15Q19.55 13.1 19.4 10.2Z', hair) +
       paintPortraitHair(rearHair, hair) +
       facet('M20.15 11.1Q21.6 11.6 23.05 10.9L24.25 10.6Q23.8 12.6 22.25 13.5L21.1 13.2Z', shadeHex(hair, .82)));
   const campMantle =
@@ -488,7 +488,7 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
       facet('M27.8 21Q30.2 21.5 30.3 24L29.6 30.55 32.8 33.5 31.35 35.7 27 33.05Q26.1 32.35 26.45 30.45Z', coatShade) +
       facet('M28.2 21.8Q29.65 23.2 29.6 25.3L28.9 30.05 30.3 32.6 28.2 31.8 27.5 29.75Z', mixHex(coatLight, rimTint, .15)) +
       facet('M31.75 33.25L33.05 33.05 34.6 34.4 34.2 35.45 32.1 35.4 31.4 34.6Z', skinShade) +
-      `<g transform="translate(1.7 .3) scale(.94 1)">${faceAndHair}</g>` : armAndStaff + faceAndHair + mantle) +
+      `<g transform="translate(23 16) scale(1.23 1.17) translate(-23 -16)">${faceAndHair}</g>` : armAndStaff + faceAndHair + mantle) +
     '</g></g></g>';
 }
 
