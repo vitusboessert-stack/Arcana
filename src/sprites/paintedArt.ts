@@ -219,7 +219,7 @@ const beardEdges: Record<number, string> = {
 const stubble = 'M21.6 14.2l.04 .05m.34 .34l.05 .04m.36 .3l.05 .03m.36 .2l.05 .03m.36 .14h.06m.4 .06h.06m.4 .02h.06m.38 -.06h.06m.36 -.14l.05 -.03m.32 -.22l.05 -.04m.3 -.3l.04 -.04';
 
 // These shapes use the avatar's head coordinates. Inventory art uses its own crop.
-function paintWornHead(sprite: GearSpriteId) {
+export function paintWornHead(sprite: GearSpriteId) {
   let art: string;
   switch (sprite) {
     case 'witchhat':

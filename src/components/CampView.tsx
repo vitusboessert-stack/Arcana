@@ -7,7 +7,8 @@ import { campQuestConflicts, campQuestKey, parseCampQuests, type CampQuest } fro
 import { computeAnalytics, getCurrentBossDef, getCurrentBossMaxHp, isHabitDue, shiftDate, today } from '../engine/game';
 import { ATMOSPHERE_PRESETS, useAtmosphere } from '../engine/atmosphere';
 import { LIFE_DOMAINS, WORLD_REGIONS, type CampReflection, type HeroSave, type RealmSection } from '../types/arcana';
-import { HeroAvatar, MerlinAvatar, PetSprite } from './PixelSprite';
+import { CampSeatedAvatar } from './CampSeatedAvatar';
+import { MerlinAvatar, PetSprite } from './PixelSprite';
 import { MerlinDialogue } from './MerlinDialogue';
 import { displayBossName } from './RaidBossCard';
 
@@ -170,23 +171,7 @@ function CampDay({
               aria-label={de ? 'Ausrüstung ansehen' : 'View equipment'}
               onClick={() => onOpenRealm('Equipment')}
             >
-              <HeroAvatar
-                avatar={save.avatar}
-                className={save.className}
-                equipped={save.equipped}
-                costume={save.costume}
-                costumeMode={save.costumeMode}
-                activeCosmetics={save.activeCosmetics}
-                activePet={null}
-                includeBackground={false}
-                hideWeapon
-                resting
-                plainPortrait
-                seated
-                fullBody
-                blink
-                classNameWrapper="h-full w-full"
-              />
+              <CampSeatedAvatar save={save} />
             </button>
           )}
 
