@@ -1546,26 +1546,34 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
 .pixel-dock button { touch-action: manipulation; }
 .pixel-dock button[aria-current=page] { background:#222129; }
 .action-feedback-position {
+  --feedback-gutter: 1rem;
+  --feedback-height: var(--ui-habit-height);
   position: fixed;
   inset: max(.5rem, env(safe-area-inset-top)) 0 auto;
   z-index: 70;
-  min-height: 3.625rem;
-}
-.task-reward-banner {
-  inset-inline: .75rem;
   display: flex;
   align-items: center;
   gap: .5rem;
-  max-width: 32rem;
+  width: calc(min(100%, 56rem) - 2 * var(--feedback-gutter));
+  min-height: var(--feedback-height);
   margin-inline: auto;
-  padding: .25rem .4rem .25rem .65rem;
-  border: 1px solid #4d405b;
-  border-radius: .85rem;
+  padding-inline: var(--ui-card-padding);
+  border: 1px solid #ffffff1a;
+  border-radius: var(--ui-card-radius);
+  background: #18181b;
+  box-shadow: 0 .4rem 1rem #0005;
+  pointer-events: none;
+}
+.game-shell:has(.todo-workspace) .action-feedback-position { --feedback-height: var(--ui-todo-height); }
+@media (min-width: 640px) {
+  .action-feedback-position { --feedback-gutter: 1.5rem; }
+}
+.task-reward-banner {
+  padding-inline-end: .4rem;
+  border-color: #4d405b;
   background: #201a29;
   color: #f2e7fb;
-  box-shadow: 0 .4rem 1rem #0005;
   font-size: .8rem;
-  pointer-events: none;
 }
 .task-reward-copy { display: flex; flex: 1; min-width: 0; align-items: center; gap: .4rem; pointer-events: none; }
 .task-reward-copy svg { flex: none; color: #c9aedf; }
@@ -1735,7 +1743,7 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
   background: var(--top-bar-surface, var(--bg-canvas));
   pointer-events: none;
 }
-.habit-workspace > .habit-workspace-header { margin-block-end: .55rem; }
+.habit-workspace > .habit-workspace-header { margin-block-end: 1.05rem; }
 .habit-workspace > .habit-calendar { margin-block-start: 0; }
 @media (min-width: 640px) {
   .page-top-bar::before { inset-inline: -1.5rem; }

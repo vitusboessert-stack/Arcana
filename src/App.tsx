@@ -1630,16 +1630,14 @@ function ToastBanner({ message }: { message: string }) {
   if (!message) return null;
   return (
     <div role="status" aria-live="polite"
-      className="action-feedback-position pointer-events-none flex justify-center px-3">
-      <div className="flex w-full max-w-md items-center gap-3 rounded-2xl border border-white/10 bg-[#18181b] px-3.5 py-2.5 shadow-2xl">
-        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#30d158]/30 bg-[#183322]">
-          <span className="grid h-5 w-5 place-items-center rounded-full bg-white text-[#153620]">
-            <Check className="h-3 w-3 stroke-[3]" />
-          </span>
-        </div>
-        <div className="min-w-0 flex-1 truncate text-[13px] font-bold text-[#f5f5f7]">
-          <FormattedRewardText text={message} iconClassName="h-3.5 w-3.5" />
-        </div>
+      className="action-feedback-position">
+      <div className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-[#30d158]/30 bg-[#183322]">
+        <span className="grid h-5 w-5 place-items-center rounded-full bg-white text-[#153620]">
+          <Check className="h-3 w-3 stroke-[3]" />
+        </span>
+      </div>
+      <div className="min-w-0 flex-1 truncate text-[13px] font-bold text-[#f5f5f7]">
+        <FormattedRewardText text={message} iconClassName="h-3.5 w-3.5" />
       </div>
     </div>
   );
