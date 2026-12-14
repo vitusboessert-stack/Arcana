@@ -2932,7 +2932,9 @@ body:has(:is(.completion-sheet, .companion-sheet)[open]) { overflow: hidden; ove
 .companion-sheet { position: fixed; inset: auto 0 0; width: min(100%, 36rem); max-width: none; max-height: 85dvh;
   margin: 0 auto; padding: 0; color: #f5f0f9; background: #151219; border: 1px solid #53445f; border-radius: 1rem 1rem 0 0; }
 .companion-sheet { overflow-y: auto; overscroll-behavior: contain; }
-.companion-sheet::backdrop { background: #08060bc0; touch-action: none; }
+.companion-sheet::backdrop { background: #08060bc0; touch-action: none; transition: background-color 440ms ease; }
+.companion-sheet[data-closing]::backdrop { background-color: transparent; }
+.companion-sheet[data-closing] .companion-sheet-body { pointer-events: none; }
 .navigation-page:has(.companion-sheet[open]) { overflow: hidden; }
 .companion-sheet-body { display: grid; gap: .9rem; padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom)); }
 .companion-sheet-body > header { align-items: center; }

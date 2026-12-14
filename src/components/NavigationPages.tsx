@@ -58,7 +58,7 @@ export function NavigationPages({ id, children }: { id: string; children: ReactE
       const animation = track.current.animate(
         [{ transform: 'translate3d(-16px, 0, 0)', opacity: 0.85 },
           { transform: trackPosition(frame.current.offset), opacity: 1 }],
-        { duration: 420, easing: EASING },
+        { duration: 540, easing: EASING },
       );
       void animation.finished.then(() => setFrame({ current: frame.current }), () => {});
       return () => animation.cancel();

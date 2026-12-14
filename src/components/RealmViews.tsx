@@ -762,13 +762,32 @@ function CompanionSheet({ save, onClose, onSetActivePet }: {
 }) {
   const panel = useRef<HTMLDialogElement>(null);
   useEffect(() => { panel.current?.showModal(); }, []);
+
+  function dismiss() {
+    const dialog = panel.current;
+    if (!dialog || dialog.dataset.closing) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !dialog.animate) {
+      onClose();
+      return;
+    }
+
+    const start = getComputedStyle(dialog).transform;
+    dialog.dataset.closing = 'true';
+    const animation = dialog.animate(
+      [{ transform: start }, { transform: 'translateY(100%)' }],
+      { duration: 440, easing: 'cubic-bezier(.4, 0, .6, 1)', fill: 'forwards' },
+    );
+    const close = () => { if (panel.current === dialog) onClose(); };
+    void animation.finished.then(close, close);
+  }
+
   return <dialog ref={panel} className="companion-sheet" aria-labelledby="companion-title"
-    onCancel={(event) => { event.preventDefault(); onClose(); }}
-    onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    onCancel={(event) => { event.preventDefault(); dismiss(); }}
+    onClick={(event) => { if (event.target === event.currentTarget) dismiss(); }}>
     <div className="companion-sheet-body">
       <header className="companion-heading">
         <h1 id="companion-title">{save.language === 'de' ? 'Gefährten' : 'Companions'}</h1>
-        <button type="button" className="ui-icon-control ui-touch" aria-label={save.language === 'de' ? 'Schließen' : 'Close'} onClick={onClose}>×</button>
+        <button type="button" className="ui-icon-control ui-touch" aria-label={save.language === 'de' ? 'Schließen' : 'Close'} onClick={dismiss}>×</button>
       </header>
       <PetsSection save={save} onSetActivePet={onSetActivePet} />
     </div>
