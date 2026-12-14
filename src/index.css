@@ -432,16 +432,14 @@ body:has(.welcome-scene) {
 }
 .welcome-mark,
 .onboarding-mark {
-  background: url('./assets/scenes/welcome-mark.png') center / contain no-repeat;
-  filter: brightness(0) invert(1);
-  image-rendering: pixelated;
+  background: url('./assets/scenes/arcana-mark.svg') center / contain no-repeat;
 }
 .welcome-mark {
   width: 6rem;
-  aspect-ratio: 38 / 32;
+  aspect-ratio: 272 / 242;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .welcome-mark { animation: arcana-logo-appear 480ms cubic-bezier(.2, .75, .3, 1) both; }
+  .welcome-mark { animation: arcana-logo-appear 650ms cubic-bezier(.2, .75, .3, 1) both; }
 }
 @keyframes arcana-logo-appear {
   from { opacity: 0; transform: scale(.92); }
@@ -3197,7 +3195,7 @@ html[data-settings-transition]::view-transition-new(root) { animation: none; }
 }
 ::view-transition-old(settings-page),
 ::view-transition-new(settings-page) {
-  animation-duration: 225ms;
+  animation-duration: 275ms;
   animation-timing-function: cubic-bezier(.22, .72, .24, 1);
   animation-fill-mode: both;
   mix-blend-mode: normal;
@@ -3207,8 +3205,8 @@ html[data-settings-transition="forward"]::view-transition-new(settings-page) { a
 html[data-settings-transition="back"]::view-transition-old(settings-page) { animation-name: settings-leave; }
 html[data-settings-transition="back"]::view-transition-new(settings-page) { animation-name: settings-return; }
 html[data-settings-transition] .avatar-edit-overlay { view-transition-name: settings-editor; }
-html[data-settings-transition]::view-transition-new(settings-editor) { animation: settings-enter 225ms cubic-bezier(.22, .72, .24, 1) both; }
-html[data-settings-transition]::view-transition-old(settings-editor) { animation: settings-leave 225ms cubic-bezier(.22, .72, .24, 1) both; }
+html[data-settings-transition]::view-transition-new(settings-editor) { animation: settings-enter 275ms cubic-bezier(.22, .72, .24, 1) both; }
+html[data-settings-transition]::view-transition-old(settings-editor) { animation: settings-leave 275ms cubic-bezier(.22, .72, .24, 1) both; }
 @keyframes settings-enter { from { transform: translateX(100%); } to { transform: translateX(0); } }
 @keyframes settings-leave { from { transform: translateX(0); } to { transform: translateX(100%); } }
 @keyframes settings-recede { to { transform: translateX(-24%); opacity: .8; } }
