@@ -182,7 +182,6 @@ function CampDay({
                 seated
                 fullBody
                 blink
-                campActivity="fire"
                 classNameWrapper="h-full w-full"
               />
             </button>
