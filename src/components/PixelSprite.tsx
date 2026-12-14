@@ -1,4 +1,4 @@
-import mirrorArchivistArt from '../assets/bosses/mirror-archivist.webp';
+import { getBossPortrait } from '../sprites/bossPortraits';
 import { buildPaintedBoss } from '../sprites/paintedBosses';
 import { paintAppearanceEyewear, paintGear, paintHero, paintLandscape, paintMerlin, paintSupply } from '../sprites/paintedArt';
 import { buildChallengeMedallion } from '../sprites/challengeBadges';
@@ -190,10 +190,11 @@ export function BossSprite({
   glow?: boolean;
   portrait?: boolean;
 }) {
-  const illustration = useMemo(() => buildPaintedBoss(wins, art), [wins, art]);
-  if (name === 'The Mirror Archivist') {
+  const artwork = getBossPortrait(name, art);
+  const illustration = useMemo(() => artwork ? '' : buildPaintedBoss(wins, art), [wins, art, artwork]);
+  if (artwork) {
     return <svg className={className} viewBox="0 0 80 68" aria-hidden="true">
-      <image href={mirrorArchivistArt} x="2" y="1" width="76" height="65" preserveAspectRatio="xMidYMin meet" />
+      <image href={artwork} x="2" y="1" width="76" height={portrait && name !== "The Mirror Archivist" ? 43 : 65} preserveAspectRatio="xMidYMin meet" />
     </svg>;
   }
   return (

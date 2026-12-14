@@ -44,7 +44,7 @@ import {
   isSunday,
   today,
 } from '../engine/game';
-import { MerlinAvatar } from './PixelSprite';
+import { BossSprite, MerlinAvatar } from './PixelSprite';
 import { buildHeroSpriteLayers } from '../sprites/heroSprite';
 import { mixHex } from '../sprites/PixelGrid';
 import { RewardList, RewardValue } from './RewardIcons';
@@ -928,7 +928,7 @@ export function WeeklyReviewSection({
         {summary.bossNeedsEvaluation && (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#fb923c]/30 bg-[#231d19] p-3.5">
             <div className="flex items-center gap-2.5 text-xs">
-              <Flame className="h-4 w-4 shrink-0 text-[#fb923c]" />
+              <BossSprite wins={save.weeklyBoss.bossIndex} art={bossTemplate.art} name={bossTemplate.name} glow={false} className="h-9 w-12 shrink-0" />
               <span className="text-[#ffe8d6]">
                 <strong>{bossTemplate.name}</strong> {de ? 'ist bereit für die Wochenauswertung!' : 'is ready for weekly evaluation!'}
               </span>

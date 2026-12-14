@@ -742,16 +742,9 @@ body:has(.welcome-scene) {
 .raid-hero-art {
   position: absolute;
   top: 0;
-  right: max(-14%, -54px);
-  width: clamp(248px, 89%, 405px);
-  image-rendering: pixelated;
-  pointer-events: none;
-  mask-image: linear-gradient(to bottom, black 44%, #0008 58%, transparent 76%);
-}
-.raid-hero-art[data-archivist=true] {
   right: 0;
   width: min(100%, 23rem);
-  image-rendering: auto;
+  pointer-events: none;
   mask-image: linear-gradient(to bottom, black 33%, #0008 46%, transparent 60%);
 }
 .raid-hero-copy {
