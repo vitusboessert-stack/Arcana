@@ -3031,7 +3031,10 @@ html:has(.motion-sheet[open]) .game-scroll { overflow: hidden; }
   padding: clamp(14px, 4vw, 22px);
   border: 0;
   border-radius: 0;
-  background: transparent;
+  background: radial-gradient(ellipse 75% 55% at 50% 23%,
+    color-mix(in srgb, var(--boss-color) 20%, transparent),
+    color-mix(in srgb, var(--boss-color) 9%, transparent) 55%,
+    transparent 94%);
 }
 .camp-boss-sheet .raid-hero {
   min-height: 0;
