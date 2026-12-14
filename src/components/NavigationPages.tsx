@@ -30,23 +30,21 @@ export function NavigationPages({ id, children }: { id: string; children: ReactE
   useLayoutEffect(() => {
     if (frame.current.id === id) {
       committedPage.current = { ...frame.current, content: children };
-    } else if (!frame.previous) {
+    } else if (!frame.previous && !frame.back) {
       const currentScroller = pages.current.get(frame.current.id);
       if (currentScroller) scrollPositions.current.set(frame.current.id, currentScroller.scrollTop);
       const offset = frame.current.offset;
       const current = { id, content: children, offset };
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !track.current?.animate) {
         setFrame({ current });
+      } else if (id === '') {
+        // On back, only the destination is rendered from the first frame.
+        setFrame({ current: { ...current, offset: 0 }, back: true });
       } else {
-        const back = id === '';
-        setFrame({
-          current: { ...current, offset: offset + (back ? -1 : 1) },
-          previous: committedPage.current,
-          back,
-        });
+        setFrame({ current: { ...current, offset: offset + 1 }, previous: committedPage.current });
       }
     }
-  }, [children, frame.current, frame.previous, id]);
+  }, [children, frame.current, frame.previous, frame.back, id]);
 
   useLayoutEffect(() => {
     const current = pages.current.get(frame.current.id);
@@ -55,7 +53,17 @@ export function NavigationPages({ id, children }: { id: string; children: ReactE
   }, [frame.current.id]);
 
   useLayoutEffect(() => {
-    if (!frame.previous || !track.current) return;
+    if (!track.current) return;
+    if (frame.back) {
+      const animation = track.current.animate(
+        [{ transform: 'translate3d(-16px, 0, 0)', opacity: 0.85 },
+          { transform: trackPosition(frame.current.offset), opacity: 1 }],
+        { duration: 420, easing: EASING },
+      );
+      void animation.finished.then(() => setFrame({ current: frame.current }), () => {});
+      return () => animation.cancel();
+    }
+    if (!frame.previous) return;
 
     // Both complete surfaces are neighbors on one clipped track. A single
     // transform moves the shared boundary, including the sticky headers.
@@ -65,7 +73,7 @@ export function NavigationPages({ id, children }: { id: string; children: ReactE
         { transform: trackPosition(frame.previous.offset) },
         { transform: trackPosition(frame.current.offset) },
       ],
-      { duration: frame.back ? 420 : 460, easing: EASING, fill: 'both' },
+      { duration: 460, easing: EASING, fill: 'both' },
     );
     let disposed = false;
     const finish = () => {
