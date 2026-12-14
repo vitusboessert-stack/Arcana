@@ -124,7 +124,9 @@ export function HeroAvatar({
         preserveAspectRatio={fullBody ? "xMidYMax meet" : "xMidYMid slice"}
         aria-hidden="true"
       >
-        {showProfileLandscape && <image href={characterMeadowBg} width="48" height="64" preserveAspectRatio="xMidYMin slice" />}
+        {showProfileLandscape && (headAndShoulders
+          ? <image href={characterMeadowBg} x="10" y="1" width="32" height="43" preserveAspectRatio="xMidYMin slice" />
+          : <image href={characterMeadowBg} width="48" height="64" preserveAspectRatio="xMidYMin slice" />)}
         {layers.bgRects && <g dangerouslySetInnerHTML={{ __html: layers.bgRects }} />}
         <g className="pixel-character-pop" data-painted-avatar="">
           <g className={layers.closed ? 'camp-eyes-open' : undefined} dangerouslySetInnerHTML={{ __html: layers.charRects }} />

@@ -281,6 +281,7 @@ export function RealmViews(props: RealmViewsProps) {
             activePet={null}
             plainPortrait
             headAndShoulders
+            useProfileLandscape
             hideWeapon
             classNameWrapper="realm-profile-avatar"
           />
