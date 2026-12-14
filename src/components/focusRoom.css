@@ -99,24 +99,24 @@
   z-index: 35;
   overflow: hidden;
   pointer-events: auto;
-  background: #422654;
-  animation: focus-veil 1290ms ease-in-out both;
+  background: #241d2d;
+  animation: focus-veil 960ms ease-in-out both;
 }
 .focus-portal-transition div {
   position: absolute;
-  inset: -44%;
+  inset: -15%;
   border-radius: 50%;
-  background: repeating-radial-gradient(ellipse at center, #422654 0%, #9f61be 4%, #d29fea 6%, #594072 9%, #3b234e 15%);
-  animation: focus-tunnel 1290ms cubic-bezier(.3,.08,.54,.99) both;
+  background: radial-gradient(ellipse at 56% 45%, #9b77b0 0%, #654978 26%, #241d2d 63%);
+  animation: focus-tunnel 960ms cubic-bezier(.3,.08,.54,.99) both;
 }
-.focus-room[data-entering=true] .focus-scene { animation: focus-approach 750ms ease-in-out both; transform-origin: 58% 47%; }
+.focus-room[data-entering=true] .focus-scene { animation: focus-approach 500ms cubic-bezier(.42,0,.65,1) both; transform-origin: 58% 47%; }
 .focus-room[data-entering=true][data-active=true] .focus-scene { animation: none; }
 @keyframes focus-portal-pulse { from { opacity: .55; } to { opacity: 1; } }
 @keyframes focus-portal-current { to { stroke-dashoffset: -108; } }
 @keyframes focus-portal-motes { from { transform: translateY(3px); opacity: .38; } to { transform: translateY(-4px); opacity: .9; } }
-@keyframes focus-approach { to { transform: scale(1.65); } }
-@keyframes focus-veil { 0%, 15% { opacity: 0; } 55%, 67% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes focus-tunnel { from { transform: scale(.2) rotate(-12deg); } to { transform: scale(2.4) rotate(24deg); } }
+@keyframes focus-approach { to { transform: scale(1.48); } }
+@keyframes focus-veil { 0%, 8% { opacity: 0; } 49%, 56% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes focus-tunnel { from { transform: scale(.78); } to { transform: scale(1.35); } }
 @keyframes focus-writing {
   0%, 30%, 59%, 100% { transform: rotate(0); }
   8%, 44% { transform: rotate(-4deg); }

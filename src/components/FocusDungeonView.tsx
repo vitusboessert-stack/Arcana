@@ -131,8 +131,8 @@ export function FocusDungeonView({
       entranceTimer.current = window.setTimeout(() => {
         entranceTimer.current = null;
         setEntering(false);
-      }, 540);
-    }, 750);
+      }, 460);
+    }, 500);
   }
 
   return (
