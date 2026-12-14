@@ -94,28 +94,35 @@ function getCtx(): AudioContext | null {
 export type UiSound = 'select' | 'back' | 'tab';
 type GameSound = 'quest' | 'level' | 'hit' | 'hatch' | 'slip' | 'equip';
 
+const EFFECT_HARMONICS = {
+  seal: [0, 1, .32, .09, .055],
+  choir: [0, .74, .46, .14, .22, .09, .04],
+  blade: [0, .4, .65, .21, .08, .27, .12, .04],
+};
+
 interface SoundCue {
+  voice: keyof typeof EFFECT_HARMONICS;
   duration: number;
   attack: number;
-  // Start and end frequencies of the moving texture filter, resonance, level.
-  texture: readonly [number, number, number, number];
-  // Continuous tonal layer for game events.
-  tone?: readonly [number, number, number];
+  level: number;
+  pitches: readonly number[];
+  drift?: number;
 }
 
 const SOUND_CUES: Record<UiSound | GameSound, SoundCue> = {
-  select: { duration: .115, attack: .023, texture: [960, 1940, .8, .88] },
-  back: { duration: .14, attack: .027, texture: [1740, 620, .9, .92] },
-  tab: { duration: .095, attack: .019, texture: [1480, 2150, .75, .87] },
-  quest: { duration: .39, attack: .075, texture: [850, 3300, .8, .52], tone: [290, 420, .065] },
-  level: { duration: .61, attack: .125, texture: [760, 4200, .9, .56], tone: [220, 395, .068] },
-  hit: { duration: .16, attack: .021, texture: [3650, 1100, 1.1, 1.18] },
-  hatch: { duration: .44, attack: .093, texture: [1200, 4300, 1.2, .66], tone: [380, 625, .046] },
-  slip: { duration: .29, attack: .066, texture: [1500, 525, .85, .58], tone: [300, 203, .041] },
-  equip: { duration: .19, attack: .028, texture: [3900, 1900, 1.65, 1.10] },
+  select: { voice: 'seal', duration: .115, attack: .017, level: .049, pitches: [330], drift: 65 },
+  back: { voice: 'seal', duration: .15, attack: .021, level: .043, pitches: [294], drift: -175 },
+  tab: { voice: 'seal', duration: .107, attack: .014, level: .047, pitches: [392], drift: 95 },
+  quest: { voice: 'choir', duration: .46, attack: .071, level: .088, pitches: [293.66, 369.99, 440], drift: 25 },
+  level: { voice: 'choir', duration: .71, attack: .112, level: .096, pitches: [196, 293.66, 392, 493.88], drift: 35 },
+  hit: { voice: 'blade', duration: .16, attack: .014, level: .083, pitches: [231, 327], drift: -395 },
+  hatch: { voice: 'choir', duration: .43, attack: .084, level: .070, pitches: [349.23, 523.25], drift: 100 },
+  slip: { voice: 'choir', duration: .31, attack: .058, level: .056, pitches: [220, 261.63], drift: -100 },
+  equip: { voice: 'blade', duration: .18, attack: .017, level: .064, pitches: [440, 622.25], drift: -80 },
 };
 
 let effectsBus: GainNode | null = null;
+const effectWaves = new Map<SoundCue['voice'], PeriodicWave>();
 
 function getEffectsBus(ctx: AudioContext) {
   if (effectsBus) return effectsBus;
@@ -147,38 +154,31 @@ function playCue(kind: UiSound | GameSound) {
     if (!ctx) return;
     const dest = getEffectsBus(ctx);
     const now = ctx.currentTime;
-    const { duration, attack, texture: [start, end, resonance, level], tone } = SOUND_CUES[kind];
+    const { voice, duration, attack, level, pitches, drift = 0 } = SOUND_CUES[kind];
     const envelope = ctx.createGain();
     envelope.gain.setValueAtTime(0, now);
-    envelope.gain.linearRampToValueAtTime(1, now + attack);
+    envelope.gain.linearRampToValueAtTime(level / Math.sqrt(pitches.length), now + attack);
     envelope.gain.exponentialRampToValueAtTime(.0001, now + duration);
     envelope.connect(dest);
 
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.Q.value = resonance;
-    filter.frequency.setValueAtTime(start, now);
-    filter.frequency.exponentialRampToValueAtTime(end, now + duration * .85);
+    let wave = effectWaves.get(voice);
+    if (!wave) {
+      const harmonics = EFFECT_HARMONICS[voice];
+      wave = ctx.createPeriodicWave(new Float32Array(harmonics.length), Float32Array.from(harmonics));
+      effectWaves.set(voice, wave);
+    }
 
-    const texture = ctx.createBufferSource();
-    texture.buffer = getPinkNoiseBuffer(ctx);
-    const textureGain = ctx.createGain();
-    textureGain.gain.value = level;
-    texture.connect(filter).connect(textureGain).connect(envelope);
-    texture.start(now, Math.random() * 3);
-    texture.stop(now + duration);
-
-    if (tone) {
-      const [from, to, gain] = tone;
-      const voice = ctx.createOscillator();
-      const toneGain = ctx.createGain();
-      voice.type = 'sine';
-      voice.frequency.setValueAtTime(from, now);
-      voice.frequency.exponentialRampToValueAtTime(to, now + duration * .78);
-      toneGain.gain.value = gain;
-      voice.connect(toneGain).connect(envelope);
-      voice.start(now);
-      voice.stop(now + duration);
+    // One envelope lets the voices bloom together like a small chord.
+    for (const [index, pitch] of pitches.entries()) {
+      const oscillator = ctx.createOscillator();
+      oscillator.setPeriodicWave(wave);
+      oscillator.frequency.value = pitch;
+      const detune = index % 2 ? 4 : -4;
+      oscillator.detune.setValueAtTime(detune, now);
+      oscillator.detune.setTargetAtTime(detune + drift, now + attack * .4, duration * .23);
+      oscillator.connect(envelope);
+      oscillator.start(now);
+      oscillator.stop(now + duration);
     }
   } catch {
     // Web Audio is optional when the browser has no available output device.
