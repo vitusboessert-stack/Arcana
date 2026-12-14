@@ -95,21 +95,24 @@ export type UiSound = 'select' | 'back' | 'tab';
 type GameSound = 'quest' | 'level' | 'hit' | 'hatch' | 'slip' | 'equip';
 
 interface SoundCue {
-  // Frequency (Hz), onset (s), ring time (s), level.
-  notes: (readonly [number, number, number, number])[];
-  partial: number;
+  duration: number;
+  attack: number;
+  // Start and end frequencies of the moving texture filter, resonance, level.
+  texture: readonly [number, number, number, number];
+  // Continuous tonal layer for game events.
+  tone?: readonly [number, number, number];
 }
 
 const SOUND_CUES: Record<UiSound | GameSound, SoundCue> = {
-  select: { notes: [[740, 0, .13, .036]], partial: 2.01 },
-  back: { notes: [[622, 0, .14, .032], [466, .032, .17, .013]], partial: 2.39 },
-  tab: { notes: [[554, 0, .13, .029], [740, .018, .15, .019]], partial: 2.01 },
-  quest: { notes: [[466, 0, .34, .040], [698, .045, .36, .038], [831, .096, .48, .028]], partial: 2.39 },
-  level: { notes: [[349, 0, .62, .043], [523, .052, .57, .034], [698, .108, .66, .032], [932, .17, .73, .024]], partial: 2.01 },
-  hit: { notes: [[678, 0, .09, .044], [973, 0, .14, .029], [1493, .006, .19, .019]], partial: 1.71 },
-  hatch: { notes: [[523, 0, .27, .034], [659, .065, .32, .032], [1047, .125, .45, .020]], partial: 2.76 },
-  slip: { notes: [[523, 0, .22, .034], [392, .074, .31, .026]], partial: 2.01 },
-  equip: { notes: [[884, 0, .12, .035], [1327, .028, .22, .023]], partial: 2.39 },
+  select: { duration: .115, attack: .023, texture: [960, 1940, .8, .88] },
+  back: { duration: .14, attack: .027, texture: [1740, 620, .9, .92] },
+  tab: { duration: .095, attack: .019, texture: [1480, 2150, .75, .87] },
+  quest: { duration: .39, attack: .075, texture: [850, 3300, .8, .52], tone: [290, 420, .065] },
+  level: { duration: .61, attack: .125, texture: [760, 4200, .9, .56], tone: [220, 395, .068] },
+  hit: { duration: .16, attack: .021, texture: [3650, 1100, 1.1, 1.18] },
+  hatch: { duration: .44, attack: .093, texture: [1200, 4300, 1.2, .66], tone: [380, 625, .046] },
+  slip: { duration: .29, attack: .066, texture: [1500, 525, .85, .58], tone: [300, 203, .041] },
+  equip: { duration: .19, attack: .028, texture: [3900, 1900, 1.65, 1.10] },
 };
 
 let effectsBus: GainNode | null = null;
@@ -144,15 +147,38 @@ function playCue(kind: UiSound | GameSound) {
     if (!ctx) return;
     const dest = getEffectsBus(ctx);
     const now = ctx.currentTime;
-    const { notes, partial } = SOUND_CUES[kind];
-    for (const [freq, onset, duration, gain] of notes) {
-      const startTime = now + onset;
-      scheduleLofiVoice(ctx, dest, { freq, startTime, duration, gain, attack: .014, type: 'sine' });
-      // A quiet overtone gives each cue a glass, string, or metal color.
-      scheduleLofiVoice(ctx, dest, {
-        freq: freq * partial,
-        startTime, duration: duration * .63, gain: gain * .24, attack: .010, type: 'sine', cutoff: 3800,
-      });
+    const { duration, attack, texture: [start, end, resonance, level], tone } = SOUND_CUES[kind];
+    const envelope = ctx.createGain();
+    envelope.gain.setValueAtTime(0, now);
+    envelope.gain.linearRampToValueAtTime(1, now + attack);
+    envelope.gain.exponentialRampToValueAtTime(.0001, now + duration);
+    envelope.connect(dest);
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = resonance;
+    filter.frequency.setValueAtTime(start, now);
+    filter.frequency.exponentialRampToValueAtTime(end, now + duration * .85);
+
+    const texture = ctx.createBufferSource();
+    texture.buffer = getPinkNoiseBuffer(ctx);
+    const textureGain = ctx.createGain();
+    textureGain.gain.value = level;
+    texture.connect(filter).connect(textureGain).connect(envelope);
+    texture.start(now, Math.random() * 3);
+    texture.stop(now + duration);
+
+    if (tone) {
+      const [from, to, gain] = tone;
+      const voice = ctx.createOscillator();
+      const toneGain = ctx.createGain();
+      voice.type = 'sine';
+      voice.frequency.setValueAtTime(from, now);
+      voice.frequency.exponentialRampToValueAtTime(to, now + duration * .78);
+      toneGain.gain.value = gain;
+      voice.connect(toneGain).connect(envelope);
+      voice.start(now);
+      voice.stop(now + duration);
     }
   } catch {
     // Web Audio is optional when the browser has no available output device.
