@@ -96,21 +96,20 @@ type GameSound = 'quest' | 'level' | 'hit' | 'hatch' | 'slip' | 'equip';
 
 interface SoundCue {
   // Frequency (Hz), onset (s), ring time (s), level.
-  notes?: (readonly [number, number, number, number])[];
-  // Center frequency (Hz), onset (s), duration (s), resonance, level.
-  texture: readonly [number, number, number, number, number];
+  notes: (readonly [number, number, number, number])[];
+  partial: number;
 }
 
 const SOUND_CUES: Record<UiSound | GameSound, SoundCue> = {
-  select: { texture: [1700, 0, .05, .75, .21], notes: [[566, 0, .10, .032]] },
-  back: { texture: [790, 0, .08, .68, .25], notes: [[280, 0, .12, .028]] },
-  tab: { texture: [1150, 0, .045, .72, .23], notes: [[400, 0, .085, .035]] },
-  quest: { texture: [2100, 0, .08, .9, .20], notes: [[392, 0, .32, .062], [587.33, .036, .37, .045], [783.99, .07, .42, .031]] },
-  level: { texture: [820, 0, .18, .65, .34], notes: [[196, 0, .56, .075], [392, .042, .57, .058], [493.88, .082, .59, .049], [587.33, .12, .68, .05], [783.99, .17, .72, .036]] },
-  hit: { texture: [580, 0, .18, .82, .60], notes: [[87, 0, .23, .15], [153, .008, .16, .052]] },
-  hatch: { texture: [2300, 0, .12, .88, .31], notes: [[440, .04, .26, .045], [659.25, .085, .39, .041], [880, .13, .48, .026]] },
-  slip: { texture: [530, 0, .17, .65, .32], notes: [[196, 0, .26, .06], [164.81, .075, .27, .034]] },
-  equip: { texture: [2700, 0, .075, 1.15, .34], notes: [[330, 0, .13, .047], [748, .022, .18, .027]] },
+  select: { notes: [[740, 0, .13, .036]], partial: 2.01 },
+  back: { notes: [[622, 0, .14, .032], [466, .032, .17, .013]], partial: 2.39 },
+  tab: { notes: [[554, 0, .13, .029], [740, .018, .15, .019]], partial: 2.01 },
+  quest: { notes: [[466, 0, .34, .040], [698, .045, .36, .038], [831, .096, .48, .028]], partial: 2.39 },
+  level: { notes: [[349, 0, .62, .043], [523, .052, .57, .034], [698, .108, .66, .032], [932, .17, .73, .024]], partial: 2.01 },
+  hit: { notes: [[678, 0, .09, .044], [973, 0, .14, .029], [1493, .006, .19, .019]], partial: 1.71 },
+  hatch: { notes: [[523, 0, .27, .034], [659, .065, .32, .032], [1047, .125, .45, .020]], partial: 2.76 },
+  slip: { notes: [[523, 0, .22, .034], [392, .074, .31, .026]], partial: 2.01 },
+  equip: { notes: [[884, 0, .12, .035], [1327, .028, .22, .023]], partial: 2.39 },
 };
 
 let effectsBus: GainNode | null = null;
@@ -145,15 +144,14 @@ function playCue(kind: UiSound | GameSound) {
     if (!ctx) return;
     const dest = getEffectsBus(ctx);
     const now = ctx.currentTime;
-    const { notes, texture: [center, offset, length, resonance, level] } = SOUND_CUES[kind];
-    scheduleNoiseBurst(ctx, dest, now + offset, length, center, resonance, level);
-    for (const [freq, onset, duration, gain] of notes ?? []) {
+    const { notes, partial } = SOUND_CUES[kind];
+    for (const [freq, onset, duration, gain] of notes) {
       const startTime = now + onset;
-      scheduleLofiVoice(ctx, dest, { freq, startTime, duration, gain, attack: .005, type: 'sine' });
-      // A short inharmonic partial adds a struck-wood or metal attack.
+      scheduleLofiVoice(ctx, dest, { freq, startTime, duration, gain, attack: .014, type: 'sine' });
+      // A quiet overtone gives each cue a glass, string, or metal color.
       scheduleLofiVoice(ctx, dest, {
-        freq: freq * (kind === 'equip' ? 3.21 : 2.76),
-        startTime, duration: duration * .38, gain: gain * .26, attack: .003, type: 'sine', cutoff: 3800,
+        freq: freq * partial,
+        startTime, duration: duration * .63, gain: gain * .24, attack: .010, type: 'sine', cutoff: 3800,
       });
     }
   } catch {
