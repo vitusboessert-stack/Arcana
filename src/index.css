@@ -3296,6 +3296,15 @@ button.gear-slot-row:hover { background: #31293d; border-color: #ba9ad74d; }
   overflow: clip;
   padding-bottom: 0;
 }
+@media (max-width: 1023px) {
+  /* Anchor the installed iPhone app to its viewport edges instead of sizing it
+     from a dynamic viewport height that can differ in standalone WebKit. */
+  .game-shell[data-iphone-standalone] {
+    position: fixed;
+    inset: 0;
+    height: auto;
+  }
+}
 .game-shell:has(.realm-navigation-shell) > .desktop-top-bar { flex: none; }
 .game-scroll:has(.realm-navigation-shell) { flex: 1; min-height: 0; overflow: clip; padding: 0; }
 .realm-navigation-shell, .realm-navigation-shell > main, .navigation-viewport { height: 100%; }
