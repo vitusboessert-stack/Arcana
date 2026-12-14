@@ -1,3 +1,4 @@
+import { buildPaintedBoss } from '../sprites/paintedBosses';
 import { paintAppearanceEyewear, paintGear, paintHero, paintLandscape, paintMerlin, paintSupply } from '../sprites/paintedArt';
 import { buildChallengeMedallion } from '../sprites/challengeBadges';
 import { useMemo } from 'react';
@@ -14,14 +15,12 @@ import {
 import type { AchievementTier } from '../types/arcana';
 import {
   buildAchievementBadge,
-  buildBossSprite,
   buildHomeFurnitureIcon,
   buildHomeRoomIcon,
   buildPetEggSprite,
   buildPetSprite,
   buildRestingPetSprite,
   buildSkillBadge,
-  getBossGlowColor,
   type AchievementBadgeId,
   type BossArtKind,
 } from '../sprites/worldSprites';
@@ -188,32 +187,17 @@ export function BossSprite({
   glow?: boolean;
   portrait?: boolean;
 }) {
-  const sprite = useMemo(() => buildBossSprite(wins, art), [wins, art]);
-  const auraHex = getBossGlowColor(art);
-  if (portrait) {
-    return (
-      <svg className={`pixel-svg ${className}`} viewBox="0 0 80 68" shapeRendering="crispEdges" aria-hidden="true">
-        <g transform="translate(0 3) skewY(-4)"
-          style={{ filter: 'brightness(.92) saturate(.83)' }}
-          dangerouslySetInnerHTML={{ __html: sprite.rects }} />
-      </svg>
-    );
-  }
-
+  const illustration = useMemo(() => buildPaintedBoss(wins, art), [wins, art]);
   return (
     <svg
-      className={`pixel-svg ${className}`}
-      viewBox={`0 0 ${sprite.width} ${sprite.height}`}
-      style={
-        glow
-          ? {
-              filter: `drop-shadow(0 0 10px ${auraHex}55) drop-shadow(0 4px 10px rgba(0,0,0,0.75))`,
-            }
-          : undefined
-      }
+      className={className}
+      viewBox="0 0 80 68"
+      shapeRendering="geometricPrecision"
+      style={glow ? { filter: 'drop-shadow(0 3px 5px #17121c99)' } : undefined}
       aria-hidden="true"
     >
-      <g dangerouslySetInnerHTML={{ __html: sprite.rects }} />
+      <g transform={portrait ? 'translate(-1 -2) scale(1.025)' : undefined}
+        dangerouslySetInnerHTML={{ __html: illustration }} />
     </svg>
   );
 }
