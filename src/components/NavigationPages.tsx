@@ -34,7 +34,7 @@ export function NavigationPages({ id, children }: { id: string; children: ReactE
       back
         ? [{ opacity: 0.85 }, { opacity: 1 }]
         : [
-            { transform: 'translate3d(32px, 0, 0)', opacity: 0.85 },
+            { transform: 'translate3d(8px, 0, 0)', opacity: 0.85 },
             { transform: 'translate3d(0, 0, 0)', opacity: 1 },
           ],
       back
