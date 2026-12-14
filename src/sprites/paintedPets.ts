@@ -117,3 +117,82 @@ export function paintPet({ sprite, color }: Pet, resting: boolean) {
     `</defs>`;
   return `${defs}<g shape-rendering="geometricPrecision" data-painted-pet="${sprite}"><ellipse cx="14" cy="22.8" rx="11.5" ry="2.0" fill="url(#${gid}sh)"/>${body.replaceAll(`fill="${mid}"`, `fill="url(#${gid}fur)"`)}</g>`;
 }
+
+// Portal poses show the back of the head and put tails and folded wings in the foreground.
+export function paintPetFromBehind({ sprite, color }: Pet) {
+  const base = color || '#a98b78';
+  const shade = shadeHex(base, .69);
+  const light = mixHex(base, '#ead1b1', .32);
+  let body: string;
+
+  switch (shapes[sprite]) {
+    case 'mammal': {
+      const ears = sprite === 'bunny'
+        ? 'M10 10Q6 1 9 1Q12 0 13 9Q14 0 17 1Q20 2 17 10Z'
+        : sprite === 'bear' || sprite === 'pup'
+          ? 'M9 10Q4 6 8 4Q11 3 12 7H16Q19 3 21 5Q24 7 19 10Z'
+          : 'M9 11 8 4 13 8 16 8 21 4 20 11Z';
+      const antlers = sprite === 'deer'
+        ? '<path d="M11 9 8 5 7 1M8 5 5 3M17 9 20 5 21 1M20 5 23 3" fill="none" stroke="#99765e" stroke-width="1.15" stroke-linecap="round"/>'
+        : '';
+      const tail = sprite === 'squirrel' || sprite === 'cat' || sprite === 'wolf'
+        ? path(sprite === 'squirrel'
+          ? 'M17 22Q27 21 25 12Q24 7 20 10Q17 12 21 15Q22 18 17 19Z'
+          : 'M15 22Q22 25 25 19Q27 14 24 13Q22 13 23 16Q24 21 18 20Z', shade)
+        : sprite === 'bunny' ? dot(14, 20, 2.4, light) : '';
+      body = antlers + path(ears, shade) +
+        path('M7 21Q6 17 10 14Q7 11 11 8Q15 6 19 9Q22 12 18 15Q23 19 20 22Q14 24 7 21Z', base) +
+        path('M10 17Q14 15 18 16L20 21Q14 23 9 21Z', light) +
+        (sprite === 'deer' ? dot(11, 18, .65, '#ead1b1') + dot(15, 17.5, .65, '#ead1b1') + dot(18, 19, .65, '#ead1b1') : '') + tail;
+      break;
+    }
+    case 'bird':
+      body = path(sprite === 'owl' ? 'M8 12 8 5 12 8Q15 6 18 8L22 5 21 13Z' : 'M8 13Q8 7 14 7Q20 7 21 12L19 15Z', base) +
+        path('M10 12Q15 10 19 12Q23 16 21 20L17 21 16 24 12 23 10 20Q7 18 10 12Z', shade) +
+        path('M10 13Q13 13 14 16L12 21Q8 19 10 13ZM19 13Q16 13 15 16L17 21Q22 19 19 13Z', light) +
+        (sprite === 'phoenix' ? path('M12 8 11 3 15 6 18 2 17 8Z', light) : '') +
+        (sprite === 'griffin' ? path('M8 17 4 10Q9 11 12 16ZM20 16Q23 11 26 10L23 18Z', base) : '');
+      break;
+    case 'shell':
+      body = path('M9 12Q9 6 14 6Q19 6 19 12L24 15 26 20 22 22 7 22 3 20 5 15Z', shade) +
+        path('M6 17Q6 10 14 10Q22 10 23 17L20 22H9Z', base) +
+        (sprite === 'beetle' ? path('M14 11H15L16 21 14 22Z', shade)
+          : path('M10 15 14 11 19 14 18 19 12 19Z', light)) +
+        (sprite === 'crab' ? path('M6 18 2 15 1 10 4 9 4 12 7 11 8 15ZM22 18 26 15 27 10 24 9 24 12 21 11 20 15Z', light) : '');
+      break;
+    case 'insect':
+      body = path('M14 12Q6 4 2 8Q0 16 10 22L14 18Q22 24 26 10Q25 4 14 12Z', base) +
+        path('M4 10 11 13 9 18 5 15ZM17 13 24 9 23 16 19 18Z', light) +
+        path('M10 5 13 8 15 8 18 5 16 10 17 18 14 22 12 18 13 10Z', shade);
+      break;
+    case 'dragon':
+      body = path('M8 12 4 8 8 8 8 5 12 8Q15 6 18 8L21 5 21 8 25 8 20 13Z', light) +
+        path('M8 12Q14 7 20 11L21 17Q24 20 20 23H9Q4 21 8 12Z', base) +
+        path('M13 16Q19 23 23 19L25 16Q28 22 22 24Q17 26 12 21Z', shade) +
+        (sprite === 'wyrm' ? path('M10 18 6 10 12 14ZM17 15 23 10 21 18Z', light) : '');
+      break;
+    case 'snowman':
+      body = path('M7 20Q6 14 12 13Q8 10 10 6Q14 2 19 6Q22 9 18 13Q24 14 23 20Q20 25 13 24Z', base) +
+        path('M11 13Q15 15 20 13L20 16 19 17 20 21 17 22 16 17 12 16Z', '#8e5862') +
+        path('M10 6 11 2 18 2 20 6 22 7 8 8Z', '#372f38');
+      break;
+    case 'scarecrow':
+      body = path('M14 25V11H17V25Z', shade) +
+        path('M5 15 11 12 15 14 20 12 25 15 24 18 19 17 18 23 11 23 11 17 6 18Z', '#78637d') +
+        path('M10 11Q8 7 11 6Q16 4 20 7Q22 10 18 13L13 13Z', base) +
+        path('M8 7 11 5 13 2 19 4 20 6 23 8 7 8Z', '#795b4e');
+      break;
+    case 'frog':
+      body = path('M3 19 6 15Q5 10 10 10Q12 10 13 13Q18 7 22 11Q25 13 23 16L26 19Q25 23 19 22H8Q3 23 3 19Z', base) +
+        path('M6 17Q9 16 11 22H7ZM22 17Q19 16 17 22H21Z', shade) +
+        path('M9 15Q15 12 21 15L18 19 12 19Z', light);
+      break;
+    case 'slime':
+      body = path('M3 19Q5 12 9 11Q13 8 17 11Q22 11 25 19Q24 23 14 23Q5 23 3 19Z', base) +
+        path('M4 19Q14 23 24 19Q24 23 14 23Q5 23 4 19Z', shade) +
+        path('M8 15Q12 11 17 12L19 14 12 14Z', light);
+      break;
+  }
+
+  return `<g data-painted-pet-rear="${sprite}"><ellipse cx="14" cy="23" rx="13" ry="2" fill="#211622" opacity=".32"/><g class="focus-pet-idle">${body}</g></g>`;
+}

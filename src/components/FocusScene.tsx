@@ -2,7 +2,7 @@ import { memo, useEffect, useId } from 'react';
 import { ITEMS, PALETTES, normalizeAvatarHair, type HeroSave, type OwnedPet } from '../types/arcana';
 import { mixHex, shadeHex } from '../sprites/PixelGrid';
 import { rearHeadProfile, rearHairCap, rearHairLight, rearCollar, rearCollarLight } from '../sprites/portraitArt';
-import { paintPet } from '../sprites/paintedPets';
+import { paintPet, paintPetFromBehind } from '../sprites/paintedPets';
 import portalArt from '../assets/focus/portal.webp';
 import libraryArt from '../assets/focus/library.webp';
 
@@ -139,7 +139,7 @@ export const FocusScene = memo(function FocusScene({ active, studying, save, pet
       <g transform="translate(78 246) scale(1.13)"><Traveller save={save} seated={false} /></g>
       {pet && (pet.sprite === 'fox'
         ? <g transform="translate(130 296) scale(.74)"><FoxFromBehind color={pet.color} /></g>
-        : <g transform="translate(130 296) scale(.74)"><g className="focus-pet-idle" dangerouslySetInnerHTML={{ __html: paintPet(pet, false) }} /></g>)}
+        : <g transform="translate(130 296) scale(.74)"><g dangerouslySetInnerHTML={{ __html: paintPetFromBehind(pet) }} /></g>)}
     </> : <>
       <ellipse cx="248" cy="233" rx="64" ry="49" fill={`url(#${id}-lamp)`} className="focus-lamp-light" />
       <ellipse cx="92" cy="345" rx="33" ry="7" fill="#302338" opacity=".37" />
