@@ -31,10 +31,12 @@ export function NavigationPages({ id, children }: { id: string; children: ReactE
     if (!frame.motion || !track.current) return;
     const back = frame.motion === 'back';
     const animation = track.current.animate(
-      [
-        { transform: back ? 'translate3d(-16px, 0, 0)' : 'translate3d(32px, 0, 0)', opacity: 0.85 },
-        { transform: 'translate3d(0, 0, 0)', opacity: 1 },
-      ],
+      back
+        ? [{ opacity: 0.85 }, { opacity: 1 }]
+        : [
+            { transform: 'translate3d(32px, 0, 0)', opacity: 0.85 },
+            { transform: 'translate3d(0, 0, 0)', opacity: 1 },
+          ],
       back
         ? { duration: 1000, easing: 'cubic-bezier(.25, .8, .25, 1)' }
         : { duration: 1000, easing: 'cubic-bezier(.2, .8, .2, 1)' },
