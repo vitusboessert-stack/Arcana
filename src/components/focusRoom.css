@@ -208,3 +208,29 @@
   white-space: nowrap;
   color: #e6d3e8;
 }
+
+.focus-room .focus-setup .focus-duration-options {
+  gap: .5rem;
+  padding: .3rem .75rem .75rem;
+}
+.focus-room .focus-setup .focus-duration-option {
+  min-height: 2.85rem;
+  padding-inline: .2rem;
+  border: 1px solid #6f577b;
+  background: #302638;
+  color: #e7d5eb;
+}
+.focus-room .focus-setup .focus-duration-option[aria-pressed=true] {
+  border-color: #dac2e6;
+  background: var(--room-accent);
+  color: #251b2e;
+}
+.focus-room .focus-setup .focus-duration-option:focus-visible {
+  outline: 2px solid var(--room-accent);
+  outline-offset: 2px;
+}
+@media (max-width: 380px) {
+  .focus-room .focus-setup .focus-duration-options:has(> :nth-child(4)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
