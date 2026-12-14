@@ -1,9 +1,9 @@
 import type { CSSProperties } from 'react';
 import { CompanionMotionSheet } from './CompanionMotionSheet';
-import { ArrowRight, Check, Coins, Flame, Sparkles, Undo2, X } from 'lucide-react';
+import { FilledIcon } from './FilledIcon';
 import { getDomainLabel } from '../i18n/translations';
 import type { LifeDomain } from '../types/arcana';
-import { DomainBadgeIcon } from './RewardIcons';
+import { DomainBadgeIcon, RewardIcon } from './RewardIcons';
 import type { CompletionEvent } from '../engine/completionEvents';
 
 export type CompletedTask = {
@@ -31,22 +31,22 @@ export function CompletionSheet({ task, lang, undoLabel, progress, onUndo, onClo
   return <CompanionMotionSheet className="completion-sheet" labelledBy="completion-title" onClose={onClose}>{dismiss => (
       <div className="completion-sheet-content">
         <div className="completion-toolbar">
-          <button type="button" onClick={() => dismiss(onUndo)}><Undo2 size={16} aria-hidden="true" />{undoLabel}</button>
-          <div className="completion-emblem" aria-hidden="true"><Check size={33} strokeWidth={2.25} /></div>
-          <button type="button" onClick={() => dismiss()} aria-label={de ? 'Schließen' : 'Close'}><X size={19} aria-hidden="true" /></button>
+          <button type="button" onClick={() => dismiss(onUndo)}><FilledIcon name="undo" size={16} />{undoLabel}</button>
+          <div className="completion-emblem" aria-hidden="true"><FilledIcon name="check" size={33} /></div>
+          <button type="button" onClick={() => dismiss()} aria-label={de ? 'Schließen' : 'Close'}><FilledIcon name="close" size={19} /></button>
         </div>
         <p className="completion-divider">{task.key.startsWith('habit:')
           ? (de ? 'Gewohnheit erledigt' : 'Habit completed')
           : (de ? 'Aufgabe erledigt' : 'To-do completed')}</p>
-        <h2 id="completion-title" className="completion-task-name">{task.title}</h2>
+        <h2 id="completion-title" tabIndex={-1} data-sheet-autofocus className="completion-task-name">{task.title}</h2>
         {!!task.streak && <p className="completion-streak">
-          <Flame size={16} aria-hidden="true" />
+          <FilledIcon name="flame" size={16} className="completion-flame" />
           {de ? `${task.streak} ${task.streak === 1 ? 'Tag' : 'Tage'} in Folge` : `${task.streak} day streak`}
         </p>}
         <p className="completion-divider">{de ? 'Belohnungen' : 'Rewards'}</p>
         <dl className="completion-rewards">
-          <div><dt><Sparkles size={18} aria-hidden="true" />{de ? 'Erfahrung' : 'Experience'}</dt><dd>+{task.xp} XP</dd></div>
-          <div><dt><Coins size={18} aria-hidden="true" />Gold</dt><dd>+{task.gold} Gold</dd></div>
+          <div><dt><span aria-hidden="true"><RewardIcon kind="xp" /></span>{de ? 'Erfahrung' : 'Experience'}</dt><dd>+{task.xp} XP</dd></div>
+          <div><dt><span aria-hidden="true"><RewardIcon kind="gold" /></span>Gold</dt><dd>+{task.gold} Gold</dd></div>
           {task.domainReward && <div>
             <dt><span aria-hidden="true"><DomainBadgeIcon domain={task.domainReward.domain} label={domainLabel} /></span>{domainLabel}</dt>
             <dd>+{task.domainReward.xp} XP</dd>
@@ -61,14 +61,14 @@ export function CompletionSheet({ task, lang, undoLabel, progress, onUndo, onClo
         </div>
         {task.details && <p className="completion-details">{task.details}</p>}
         {task.event && <div className="completion-event">
-          <Sparkles size={19} aria-hidden="true" />
+          <span aria-hidden="true"><RewardIcon kind="xp" className="h-[19px] w-[19px]" /></span>
           <div>
             <strong>{task.event.title[lang]}</strong>
             <p>{task.event.description[lang]} · +{task.event.gold} Gold</p>
           </div>
         </div>}
-        <button type="button" data-sheet-autofocus className="completion-continue" onClick={() => dismiss()}>
-          {de ? 'Weiter' : 'Continue'} <ArrowRight size={19} aria-hidden="true" />
+        <button type="button" className="completion-continue" onClick={() => dismiss()}>
+          {de ? 'Weiter' : 'Continue'} <FilledIcon name="arrowRight" size={19} />
         </button>
       </div>
   )}</CompanionMotionSheet>;

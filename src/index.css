@@ -1976,8 +1976,8 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
   width: clamp(3rem, 8dvh, 4rem);
   aspect-ratio: 1;
   margin-top: -.85rem;
-  color: #f4f2f6;
-  background: #202024;
+  color: #98ae86;
+  background: #2e3429;
   border: 2px solid currentColor;
   border-radius: 50%;
 }
@@ -2011,7 +2011,17 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
   color: #c5c0ca;
   font-size: .75rem;
 }
-.completion-streak svg { color: #efbd87; }
+.completion-task-name:focus { outline: none; }
+.completion-flame { color: #efbd87; transform-origin: 50% 85%; }
+@media (prefers-reduced-motion: no-preference) {
+  .completion-flame { animation: completion-flame-flicker 1.65s ease-in-out infinite; }
+}
+@keyframes completion-flame-flicker {
+  0%, 100% { transform: scale(1); }
+  27% { transform: rotate(-5deg) scale(1.05, 1.11); }
+  48% { transform: rotate(3deg) scale(.97, .94); }
+  72% { transform: rotate(-2deg) scale(1.02, 1.06); }
+}
 .completion-rewards { display: grid; width: 100%; gap: .38rem; }
 .completion-rewards > div,.completion-rewards dt { display: flex; align-items: center; gap: .55rem; }
 .completion-rewards > div {
@@ -2051,9 +2061,13 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
   width: 100%;
   min-height: var(--ui-touch);
   border-radius: .7rem;
-  background: #f5f4f6;
-  color: #18171a;
+  background: var(--arcana-lavender);
+  color: #21172b;
   font-weight: 700;
+}
+.completion-continue:focus-visible {
+  outline: 2px solid #e8d4fb;
+  outline-offset: 3px;
 }
 .completion-meter {
   width: min(100%, 13rem);
