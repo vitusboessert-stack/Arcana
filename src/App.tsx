@@ -448,7 +448,7 @@ export default function App() {
     if (out) {
       const { res, speech, streak, event } = out;
       if (res.leveledUp || event || (streak && streak % 7 === 0)) setMerlinSpeech(speech);
-      playSfx(res.leveledUp ? 'level' : 'quest', save.soundEnabled);
+      playSfx('completion', save.soundEnabled);
       const extras = [
         res.specialStrike ? (lang === 'de' ? 'Spezialangriff!' : 'Special Attack!') : '',
         res.mechanicImpact === 'weakness'
@@ -480,7 +480,7 @@ export default function App() {
     });
     if (out) {
       const { res, event } = out;
-      playSfx(res.leveledUp ? 'level' : 'quest', save.soundEnabled);
+      playSfx('completion', save.soundEnabled);
       const extras = [
         res.specialStrike ? (lang === 'de' ? 'Spezialangriff!' : 'Special Attack!') : '',
         res.mechanicImpact === 'weakness'
@@ -640,7 +640,7 @@ export default function App() {
           `arcana-ui ${tab === 'camp' ? 'camp-workspace' : tab === 'focus' ? 'focus-workspace' : ''} mx-auto max-w-4xl space-y-[var(--ui-section-gap)] px-4 sm:px-6 lg:pt-8 pt-[max(1.25rem,env(safe-area-inset-top))]`}
       >
         {(tab === 'camp' || (tab === 'focus' && !save.focus.active)) && (
-          <header className={`page-top-bar task-workspace-header ${tab === 'camp' ? 'camp-overlay-header' : 'focus-overlay-header'}`}>
+          <header data-ui-sound={tab === 'focus' ? 'off' : undefined} className={`page-top-bar task-workspace-header ${tab === 'camp' ? 'camp-overlay-header' : 'focus-overlay-header'}`}>
             <h1>{pageTitle}</h1>
             <div className="task-header-actions">
               <button type="button" aria-label={lang === 'de' ? 'Inventar' : 'Inventory'} onClick={() => setModal({ type: 'inventory' })}>
@@ -1041,13 +1041,12 @@ export default function App() {
                   )
                 );
                 setFocusNowMs(Date.now());
-                playSfx('equip', save.soundEnabled);
 
               }}
               onCompleteFocus={() => {
                 const res = mutate((d) => completeFocusSession(d));
                 if (res?.ok) {
-                  playSfx(res.leveledUp ? 'level' : 'hatch', save.soundEnabled);
+                  playSfx('focus-completion', save.soundEnabled);
                   setLastFocusResult({
                     xp: res.xp,
                     gold: res.gold,

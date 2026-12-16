@@ -1,3 +1,4 @@
+import { playSfx } from '../engine/sound';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChartNoAxesCombined, ChevronRight, Crosshair, Link2, PackageOpen, Pause, Play, RotateCcw, Settings, Sparkles, Square, Timer, X } from 'lucide-react';
 import { getActivePet, getClassSpecBonuses, getCurrentBossDef, getHomeBonuses, getRankBonuses, getSkillTreeBonuses, isHabitDue, today } from '../engine/game';
@@ -107,6 +108,7 @@ export function FocusDungeonView({
   function handleBegin() {
     if (entranceTimer.current !== null || active) return;
     onDismissResult();
+    playSfx('portal', save.soundEnabled);
     const [type, id] = selectedQuestKey.split(':');
     const habit = type === 'habit' ? openHabits.find(item => item.id === id) : undefined;
     const todo = type === 'todo' ? openTodos.find(item => item.id === id) : undefined;
@@ -131,7 +133,7 @@ export function FocusDungeonView({
   }
 
   return (
-    <section className="focus-room" data-active={Boolean(active)} data-entering={entering}>
+    <section className="focus-room" data-ui-sound="off" data-active={Boolean(active)} data-entering={entering}>
       <div className="focus-room-hero">
         <FocusScene active={Boolean(active)} studying={Boolean(active && !paused && !rest && !complete && !entering)} save={save} pet={pet} />
         {active && <div className="focus-room-actions">

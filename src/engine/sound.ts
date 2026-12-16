@@ -134,9 +134,21 @@ export function playUiFeedback(kind: UiSound, enabled: boolean) {
   }
 }
 
-type GameSound = 'quest' | 'level' | 'hit' | 'hatch' | 'slip' | 'equip';
+type GameSound = 'quest' | 'level' | 'hit' | 'hatch' | 'slip' | 'equip' | 'portal' | 'completion' | 'focus-completion';
 
 const ORCHESTRAL_CUES = {
+  portal: [
+    ['strings', 45, 0, .69, .05], ['flute', 57, .06, .54, .045],
+    ['flute', 64, .20, .50, .045], ['harp', 76, .35, .47, .033],
+  ],
+  completion: [
+    ['harp', 62, 0, .26, .040], ['harp', 69, .052, .32, .049],
+    ['flute', 74, .09, .29, .051], ['strings', 66, .11, .32, .030],
+  ],
+  'focus-completion': [
+    ['flute', 67, 0, .24, .052], ['flute', 64, .14, .32, .054],
+    ['harp', 60, .22, .42, .045], ['strings', 48, .22, .49, .043],
+  ],
   quest: [
     ['oboe', 64, 0, .14, .065], ['oboe', 67, .13, .14, .06], ['oboe', 72, .26, .34, .075],
     ['harp', 48, 0, .29, .062], ['harp', 55, .13, .24, .047],

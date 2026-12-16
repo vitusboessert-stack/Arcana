@@ -158,6 +158,7 @@ export function HeroAvatar({
 
 export function MerlinAvatar({
   portrait = false,
+  headAndShoulders = false,
   seated = false,
   speaking = false,
   sleeping = false,
@@ -165,6 +166,7 @@ export function MerlinAvatar({
   classNameWrapper = '',
 }: {
   portrait?: boolean;
+  headAndShoulders?: boolean;
   seated?: boolean;
   speaking?: boolean;
   sleeping?: boolean;
@@ -175,7 +177,7 @@ export function MerlinAvatar({
 
   return (
     <div className={`relative select-none overflow-hidden ${classNameWrapper}`}>
-      <svg className="h-full w-full" viewBox={portrait ? '7 2 34 39' : '0 0 48 64'}
+      <svg className="h-full w-full" viewBox={headAndShoulders ? '10 0 28 23' : portrait ? '7 2 34 39' : '0 0 48 64'}
         preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         {includeBackground && <g dangerouslySetInnerHTML={{ __html: paintLandscape() }} />}
         <g data-painted-merlin="" dangerouslySetInnerHTML={{ __html: figure }} />

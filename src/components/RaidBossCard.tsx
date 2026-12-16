@@ -94,7 +94,7 @@ export function RaidBossCard({
 
       <div className="raid-actions mt-7 flex items-center gap-2.5">
         {(onBriefing || onOpenRaid) && (
-          <button type="button" onClick={onBriefing ?? onOpenRaid}
+          <button type="button" onClick={onBriefing ?? onOpenRaid} data-ui-sound={onBriefing ? "off" : undefined}
             aria-label={onBriefing ? (de ? 'Merlins Briefing' : "Merlin's Briefing") : (de ? 'Begegnungsdetails' : 'Encounter details')}
             aria-haspopup={onBriefing ? 'dialog' : undefined}
             className="raid-round-action h-[50px] w-[50px] shrink-0 text-[#caa8fa]">

@@ -1,3 +1,4 @@
+import { BookOpen as BadgeBook, Check as BadgeCheck, Compass as BadgeCompass, Crown as BadgeCrown, Flame as BadgeFlame, Gem as BadgeGem, Heart as BadgeHeart, Hourglass as BadgeHourglass, PawPrint as BadgePaw, Pickaxe as BadgePickaxe, Shield as BadgeShield, Skull as BadgeSkull, Sparkles as BadgeSparkles, Target as BadgeTarget, Trophy as BadgeTrophy, Coins as BadgeCoins, House as BadgeHouse } from 'lucide-react';
 import { CompanionMotionSheet } from './CompanionMotionSheet';
 import { PaintedMarketWall } from './PaintedLocations';
 import { paintLandscape } from '../sprites/paintedArt';
@@ -99,7 +100,6 @@ import {
 import { AMBIENT_SOUNDSCAPES, unlockAudio } from '../engine/sound';
 import { getRealmSectionTitle, getT } from '../i18n/translations';
 import {
-  AchievementBadgeIcon,
   ChallengeBadgeIcon,
   GearIcon,
   HeroAvatar,
@@ -769,7 +769,7 @@ function EquipmentSection({
 function CompanionSheet({ save, onClose, onSetActivePet }: {
   save: HeroSave; onClose: () => void; onSetActivePet: (id: string | null) => void;
 }) {
-  return <CompanionMotionSheet className="companion-sheet" labelledBy="companion-title" silentClose onClose={onClose}>{dismiss => (
+  return <CompanionMotionSheet className="companion-sheet pet-collection-sheet" labelledBy="companion-title" silentClose onClose={onClose}>{dismiss => (
     <div className="companion-sheet-body">
       <header className="companion-heading">
         <h1 id="companion-title">{save.language === 'de' ? 'Gefährten' : 'Companions'}</h1>
@@ -853,7 +853,7 @@ export function BossSection({
         onStrike={onOpenResolve}
         onBriefing={() => { briefing.current?.showModal(); setBriefingOpen(true); }}
       />
-      <dialog ref={briefing} aria-labelledby={briefingTitle} className="raid-briefing" onClose={() => setBriefingOpen(false)}
+      <dialog ref={briefing} aria-labelledby={briefingTitle} className="raid-briefing" data-ui-sound="off" onClose={() => setBriefingOpen(false)}
         onClick={(event) => {
           if (event.target === event.currentTarget) briefing.current?.close();
         }}>
@@ -1598,7 +1598,7 @@ function MarketSection({
       <div id="market-featured" className="scroll-mt-24 overflow-hidden rounded-[1.4rem] border border-[#a58bcd]/25 bg-[#191620] shadow-xl">
         <div className="market-stone-wall relative isolate flex min-h-44 items-end justify-center overflow-hidden">
           <PaintedMarketWall />
-          <MerlinAvatar includeBackground={false} classNameWrapper="relative z-10 mb-4 h-36 w-28" />
+          <MerlinAvatar headAndShoulders includeBackground={false} classNameWrapper="market-keeper" />
           <div className="market-counter absolute inset-x-0 bottom-0 z-10 h-8" aria-hidden="true" />
         </div>
         <div className="relative grid grid-cols-3 gap-1 border-b border-[#a58bcd]/15 p-2 text-center text-xs font-semibold">
@@ -2026,9 +2026,17 @@ interface RelicEntry {
   vaultSlot?: 'core4x4' | 'milestones';
 }
 
+const achievementSymbols: Record<string, typeof BadgeBook> = {
+  'onb-create': BadgeBook, 'onb-complete': BadgeCheck, 'onb-gear': BadgeShield,
+  streak: BadgeFlame, clean: BadgeHeart, lvl5: BadgeTrophy, lvl10: BadgeCrown,
+  pets: BadgePaw, guild: BadgeHouse, equipped: BadgeShield, boss: BadgeSkull,
+  map: BadgeCompass, challenge: BadgeTarget, star: BadgeSparkles, focus: BadgeHourglass,
+  gold: BadgeCoins, master: BadgePickaxe,
+};
+
 function AchievementsSection({ save }: { save: HeroSave }) {
   const [vaultView, setVaultView] = useState<'core4x4' | 'milestones'>('core4x4');
-  const [selectedId, setSelectedId] = useState<string>('basic-streak-3');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const de = save.language === 'de';
 
   const onboarding = getOnboardingTasks(save);
@@ -2387,284 +2395,41 @@ function AchievementsSection({ save }: { save: HeroSave }) {
 
   const totalUnlocked = allEntries.filter((a) => a.unlocked).length;
   const totalPossible = allEntries.length;
-  const pctTotal = totalPossible > 0 ? Math.round((totalUnlocked / totalPossible) * 100) : 0;
-
-  const tiers: AchievementTier[] = ['Basic', 'Rare', 'Epic', 'Legendary'];
-  const getTierAccent = (tier: 'Prologue' | AchievementTier) =>
-    tier === 'Prologue' ? '#eab949' : TIER_COLORS[tier];
-
-  const selectedRelic =
-    allEntries.find((e) => e.id === selectedId) || visibleEntries[0] || allEntries[0];
-  const selectedAccent = getTierAccent(selectedRelic.tier);
-  const selectedRatio = Math.min(1, selectedRelic.current / Math.max(1, selectedRelic.target));
-
-  const ringRadius = 26;
-  const ringCircumference = 2 * Math.PI * ringRadius;
-  const ringDashOffset = ringCircumference * (1 - totalUnlocked / Math.max(1, totalPossible));
-
-  const switchVaultView = (nextView: 'core4x4' | 'milestones') => {
-    setVaultView(nextView);
-    const nextList = nextView === 'core4x4' ? coreGridEntries : milestoneEntries;
-    if (!nextList.some((e) => e.id === selectedId) && nextList[0]) {
-      setSelectedId(nextList[0].id);
-    }
-  };
-
   return (
-    <div className="space-y-4">
-      {/* Obsidian Vault Telemetry Header */}
-      <div className="ui-card-radius border border-white/[0.08] bg-gradient-to-b from-[#1a1a21] to-[#141418] p-4 sm:p-5">
-        <div className="flex items-center gap-4">
-          {/* Circular Vault Mastery Arc */}
-          <div className="relative grid h-16 w-16 shrink-0 place-items-center">
-            <svg viewBox="0 0 64 64" className="h-16 w-16 -rotate-90">
-              <circle
-                cx="32"
-                cy="32"
-                r={ringRadius}
-                fill="none"
-                stroke="rgba(255,255,255,0.07)"
-                strokeWidth="4.5"
-              />
-              <circle
-                cx="32"
-                cy="32"
-                r={ringRadius}
-                fill="none"
-                stroke="#eab949"
-                strokeWidth="4.5"
-                strokeLinecap="round"
-                strokeDasharray={ringCircumference}
-                strokeDashoffset={ringDashOffset}
-              />
-            </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="font-mono-num text-xs font-bold text-[#f5f5f7]">
-                {totalUnlocked}/{totalPossible}
-              </span>
-            </div>
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 className="truncate text-base font-bold text-[#f5f5f7] sm:text-lg">
-                {de ? 'Schatzkammer der Relikte' : 'Vault of Honor'}
-              </h2>
-              <span className="font-mono-num shrink-0 text-xs font-semibold text-[#eab949]">
-                {pctTotal}%
-              </span>
-            </div>
-            <p className="mt-0.5 text-xs text-[#8e8e93]">
-              {de
-                ? `${save.name} · Tippe auf ein Relikt für Details & Fortschritt`
-                : `${save.name} · Tap any relic to inspect its trial`}
-            </p>
-
-            {/* Clean Tier Telemetry Dot Strip (No pills) */}
-            <div className="mt-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[11px] text-[#a1a1aa]">
-              {tiers.map((tier) => {
-                const list = tieredList.filter((x) => x.tier === tier);
-                const done = list.filter((x) => x.unlocked).length;
-                return (
-                  <span key={tier} className="inline-flex items-center gap-1.5 font-mono-num">
-                    <span
-                      className="h-2 w-2 rounded-full"
-                      style={{ backgroundColor: TIER_COLORS[tier] }}
-                      aria-hidden="true"
-                    />
-                    <span className="text-[#d4d4d8]">{tier}</span>
-                    <span className="text-[#8e8e93]">
-                      {done}/{list.length}
-                    </span>
-                  </span>
-                );
-              })}
-            </div>
-          </div>
+    <div className="reflection-layout">
+      <section className="reflection-card achievement-overview">
+        <div className="achievement-medal" style={{ color: '#e7c583' }}><BadgeTrophy aria-hidden="true" /></div>
+        <div>
+          <h2>{de ? 'Deine Sammlung' : 'Your collection'}</h2>
+          <p>{totalUnlocked} / {totalPossible} {de ? 'freigeschaltet' : 'unlocked'}</p>
         </div>
+        <progress max={totalPossible} value={totalUnlocked} aria-label={de ? 'Freigeschaltete Erfolge' : 'Unlocked achievements'} />
+      </section>
+      <div className="reflection-tabs" role="group" aria-label={de ? 'Sammlung' : 'Collection'}>
+        <button type="button" aria-pressed={vaultView === 'core4x4'} onClick={() => setVaultView('core4x4')}>{de ? 'Ruhmeshalle' : 'Relic Vault'}</button>
+        <button type="button" aria-pressed={vaultView === 'milestones'} onClick={() => setVaultView('milestones')}>{de ? 'Meilensteine' : 'Milestones'}</button>
       </div>
-
-      {/* Interactive Museum Spotlight Pedestal */}
-      <div
-        key={selectedRelic.id}
-        style={{
-          borderColor: selectedRelic.unlocked ? `${selectedAccent}50` : 'rgba(255,255,255,0.08)',
-          backgroundImage: selectedRelic.unlocked
-            ? `radial-gradient(circle at 18% 35%, ${selectedAccent}1c, transparent 58%)`
-            : undefined,
-        }}
-        className="animate-relic-in ui-card-radius border bg-[#16161b] p-4 sm:p-5"
-      >
-        <div className="flex items-center gap-4">
-          <div
-            style={{
-              borderColor: selectedRelic.unlocked ? `${selectedAccent}55` : 'rgba(255,255,255,0.08)',
-              boxShadow: selectedRelic.unlocked
-                ? `0 0 24px ${selectedAccent}24`
-                : 'inset 0 2px 8px rgba(0,0,0,0.6)',
-            }}
-            className="grid h-20 w-20 shrink-0 place-items-center ui-card-radius border bg-[#101014]"
-          >
-            <AchievementBadgeIcon
-              badge={selectedRelic.badge}
-              unlocked={selectedRelic.unlocked}
-              tier={selectedRelic.tier === 'Prologue' ? undefined : selectedRelic.tier}
-              className="h-14 w-14"
-            />
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between gap-2">
-              <span
-                className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em]"
-                style={{ color: selectedAccent }}
-              >
-                <span
-                  className="h-1.5 w-1.5 rounded-full"
-                  style={{ backgroundColor: selectedAccent }}
-                  aria-hidden="true"
-                />
-                {selectedRelic.tier}
+      <div className="reflection-card achievement-list">
+        {visibleEntries.map(entry => {
+          const Icon = achievementSymbols[entry.badge] ?? BadgeGem;
+          const accent = entry.tier === 'Prologue' ? '#e7c583' : TIER_COLORS[entry.tier];
+          const expanded = selectedId === entry.id;
+          const current = Math.min(entry.current, entry.target);
+          return <div className="achievement-item" key={entry.id}>
+            <button type="button" className="achievement-row" aria-expanded={expanded}
+              onClick={() => setSelectedId(expanded ? null : entry.id)}>
+              <span className="achievement-medal" data-unlocked={entry.unlocked} style={{ color: entry.unlocked ? accent : '#a2a0aa' }}>
+                <Icon size={21} strokeWidth={2} aria-hidden="true" />
               </span>
-              <span
-                className="text-[11px] font-semibold"
-                style={{ color: selectedRelic.unlocked ? '#30d158' : '#8e8e93' }}
-              >
-                {selectedRelic.unlocked
-                  ? de
-                    ? 'Freigeschaltet'
-                    : 'Unlocked'
-                  : de
-                    ? 'Versiegelt'
-                    : 'Sealed'}
-              </span>
-            </div>
-
-            <h3 className="mt-1 truncate text-base font-bold text-[#f5f5f7]">
-              {selectedRelic.title}
-            </h3>
-            <p className="mt-0.5 text-xs leading-relaxed text-[#a1a1aa]">{selectedRelic.desc}</p>
-
-            {/* Live Trial Progress Bar */}
-            <div className="mt-2.5 flex items-center gap-2.5">
-              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#101014]">
-                <div
-                  className="h-full rounded-full transition-all duration-300"
-                  style={{
-                    width: `${Math.round(selectedRatio * 100)}%`,
-                    backgroundColor: selectedRelic.unlocked ? selectedAccent : `${selectedAccent}99`,
-                  }}
-                />
-              </div>
-              <span className="font-mono-num shrink-0 text-[11px] font-semibold text-[#d4d4d8]">
-                {Math.min(selectedRelic.current, selectedRelic.target)}/{selectedRelic.target}
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Vault View Switcher */}
-      <div className="grid grid-cols-2 gap-1.5 ui-card-radius border border-white/[0.07] bg-[#111114] p-1">
-        <button
-          type="button"
-          onClick={() => switchVaultView('core4x4')}
-          className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
-            vaultView === 'core4x4'
-              ? 'bg-[#f5f5f7] text-[#111114]'
-              : 'text-[#8e8e93] hover:text-[#f5f5f7]'
-          }`}
-        >
-          <span>{de ? 'Ruhmeshalle' : 'Relic Vault'}</span>
-          <span className="font-mono-num opacity-75">
-            ({coreGridEntries.filter((e) => e.unlocked).length}/{coreGridEntries.length})
-          </span>
-        </button>
-        <button
-          type="button"
-          onClick={() => switchVaultView('milestones')}
-          className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
-            vaultView === 'milestones'
-              ? 'bg-[#f5f5f7] text-[#111114]'
-              : 'text-[#8e8e93] hover:text-[#f5f5f7]'
-          }`}
-        >
-          <span>{de ? 'Meilensteine' : 'Milestones'}</span>
-          <span className="font-mono-num opacity-75">
-            ({milestoneEntries.filter((e) => e.unlocked).length}/{milestoneEntries.length})
-          </span>
-        </button>
-      </div>
-
-      {/* 4x4 Relic Pedestal Matrix (Zero tickboxes) */}
-      <div className="ui-card-radius border border-white/[0.08] bg-[#141418] p-3 sm:p-4">
-        <div className="grid grid-cols-4 gap-2 sm:gap-3">
-          {visibleEntries.map((entry) => {
-            const accent = getTierAccent(entry.tier);
-            const selected = selectedRelic.id === entry.id;
-            const ratio = Math.min(1, entry.current / Math.max(1, entry.target));
-
-            return (
-              <button
-                key={entry.id}
-                type="button"
-                onClick={() => setSelectedId(entry.id)}
-                style={{
-                  borderColor: selected
-                    ? accent
-                    : entry.unlocked
-                      ? `${accent}42`
-                      : 'rgba(255,255,255,0.07)',
-                  backgroundImage: entry.unlocked
-                    ? `radial-gradient(circle at 50% 42%, ${accent}22, transparent 72%)`
-                    : undefined,
-                }}
-                className={`group relative flex aspect-square flex-col items-center justify-between ui-card-radius border p-2 transition-all sm:p-3 ${
-                  entry.unlocked
-                    ? 'bg-[#1b1b22] hover:bg-[#22222b]'
-                    : 'bg-[#101014] opacity-75 hover:opacity-100'
-                } ${selected ? 'scale-[1.02] shadow-lg' : ''}`}
-              >
-                {/* Top Tier Accent Dot */}
-                <span
-                  className="h-1.5 w-1.5 self-end rounded-full"
-                  style={{
-                    backgroundColor: entry.unlocked ? accent : 'rgba(255,255,255,0.12)',
-                  }}
-                  aria-hidden="true"
-                />
-
-                {/* Relic Pixel Sprite */}
-                <AchievementBadgeIcon
-                  badge={entry.badge}
-                  unlocked={entry.unlocked}
-                  tier={entry.tier === 'Prologue' ? undefined : entry.tier}
-                  className="h-9 w-9 transition-transform group-hover:scale-105 sm:h-12 sm:w-12"
-                />
-
-                {/* Title + Subtle Bottom Micro-Progress Hairline */}
-                <div className="w-full space-y-1">
-                  <p
-                    className={`truncate text-center text-[10px] font-semibold leading-tight sm:text-[11px] ${
-                      entry.unlocked ? 'text-[#f5f5f7]' : 'text-[#8e8e93]'
-                    }`}
-                  >
-                    {entry.title}
-                  </p>
-                  <div className="mx-auto h-[2px] w-4/5 overflow-hidden rounded-full bg-white/[0.07]">
-                    <div
-                      className="h-full rounded-full"
-                      style={{
-                        width: `${Math.round(ratio * 100)}%`,
-                        backgroundColor: entry.unlocked ? accent : `${accent}88`,
-                      }}
-                    />
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+              <span className="achievement-label"><strong>{entry.title}</strong><small>{entry.tier}</small></span>
+              <span className="achievement-status">{entry.unlocked ? <BadgeCheck size={16} aria-label={de ? 'Freigeschaltet' : 'Unlocked'} /> : `${current}/${entry.target}`}</span>
+            </button>
+            {expanded && <div className="achievement-detail">
+              <p>{entry.desc}</p>
+              <progress max={entry.target} value={current} aria-label={entry.title} />
+            </div>}
+          </div>;
+        })}
       </div>
     </div>
   );

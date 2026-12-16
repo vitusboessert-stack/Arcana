@@ -1,5 +1,4 @@
 import { MerlinDialogue } from './MerlinDialogue';
-import weeklyLaurelCrown from '../assets/scenes/weekly-laurel-crown.png';
 import { useMemo, useState, type FormEvent } from 'react';
 import {
   Award,
@@ -22,10 +21,6 @@ import {
   Wind,
   Zap,
 } from 'lucide-react';
-import weeklyQuest from '../assets/scenes/weekly-quest.png';
-import weeklyTrophy from '../assets/scenes/weekly-trophy.png';
-import weeklyHealth from '../assets/scenes/weekly-health.png';
-import weeklyRaid from '../assets/scenes/weekly-raid.png';
 import {
   DOMAIN_META,
   LIFE_DOMAINS,
@@ -882,42 +877,33 @@ export function WeeklyReviewSection({
   };
 
   const metrics = [
-    { id: 'quests', icon: weeklyQuest, label: de ? 'Quests erledigt' : 'Quests Done', value: summary.questsDone, color: '#b188e8', cloth: '#412863' },
-    { id: 'rate', icon: weeklyTrophy, label: de ? 'Erfolgsquote' : 'Success Rate', value: `${summary.successRate}%`, color: '#ffc876', cloth: '#68401f' },
-    { id: 'hp', icon: weeklyHealth, label: de ? 'HP verloren' : 'HP Lost', value: summary.hpLost, color: '#f88380', cloth: '#631f35' },
-    { id: 'boss', icon: weeklyRaid, label: de ? 'Boss-Schaden' : 'Boss DMG', value: summary.bossDmg, color: '#91a5ff', cloth: '#293567' },
+    { id: 'quests', icon: ScrollText, label: de ? 'Quests erledigt' : 'Quests Done', value: summary.questsDone, color: '#b188e8' },
+    { id: 'rate', icon: Target, label: de ? 'Erfolgsquote' : 'Success Rate', value: `${summary.successRate}%`, color: '#ffc876' },
+    { id: 'hp', icon: Heart, label: de ? 'HP verloren' : 'HP Lost', value: summary.hpLost, color: '#f88380' },
+    { id: 'boss', icon: Sword, label: de ? 'Boss-Schaden' : 'Boss DMG', value: summary.bossDmg, color: '#91a5ff' },
   ] as const;
 
   return (
-    <div className="weekly-castle space-y-4 ui-card-radius border border-[#62496b]/50 p-2.5 sm:p-5">
-      <div className="flex flex-wrap justify-around gap-2 rounded-xl border border-white/10 bg-[#1a1523] px-3 py-2 text-xs text-[#e2d5ee]">
-        <span>{de ? 'Vollständig' : 'Full habits'} · <strong>{summary.fullHabitsDone}</strong></span>
-        <span>{de ? 'Minimalziele' : 'Minimum goals'} · <strong>{summary.minimalDone}</strong></span>
-      </div>
-      <section aria-label={de ? 'Wochenbilanz' : 'Weekly Summary'}>
-        <div className="weekly-heraldry">
-          <img src={weeklyLaurelCrown} alt="" className="weekly-laurel-crown" />
-          <h2 className="weekly-heading">
-            <span>{de ? 'Wochenbilanz' : 'Weekly Summary'}</span>
-            <span aria-hidden="true"> · </span>
-            <span className="font-mono-num font-medium text-[#ecd1a3]">{summary.weekKey}</span>
-          </h2>
+    <div className="reflection-layout">
+      <section className="reflection-card weekly-summary" aria-label={de ? 'Wochenbilanz' : 'Weekly Summary'}>
+        <div className="weekly-summary-heading">
+          <h2>{de ? 'Wochenbilanz' : 'Weekly Summary'}</h2>
+          <span>{summary.weekKey}</span>
         </div>
-        <dl className="relative -mt-2 mx-2 grid grid-cols-4 gap-1 sm:mx-5 sm:gap-3">
-          {metrics.map((metric) => (
-            <div key={metric.id} className="weekly-pennant" title={metric.label} style={{
-              '--pennant-color': metric.color, '--pennant-cloth': metric.cloth,
-            } as React.CSSProperties}>
-              <span className="weekly-pennant-rod" aria-hidden="true" />
-              <div className="weekly-pennant-cloth">
-                <img src={metric.icon} alt="" className="pixel-svg h-7 w-7 sm:h-9 sm:w-9" />
-                <dt className="sr-only">{metric.label}</dt>
-                <dd className="font-mono-num text-center text-sm font-bold text-white min-[375px]:text-lg sm:text-xl">{metric.value.toLocaleString()}</dd>
-                {metric.id === 'rate' && <span className="font-mono-num text-[10px] text-[#ffdfb4]">{summary.goodDone}/{summary.goodDue}</span>}
-              </div>
+        <dl className="weekly-metrics">
+          {metrics.map(({ id, icon: Icon, label, value, color }) => (
+            <div key={id}>
+              <Icon size={18} style={{ color }} aria-hidden="true" />
+              <dt>{label}</dt>
+              <dd>{value.toLocaleString()}</dd>
+              {id === 'rate' && <small>{summary.goodDone}/{summary.goodDue}</small>}
             </div>
           ))}
         </dl>
+        <div className="weekly-habit-counts">
+          <span>{de ? 'Vollständig' : 'Full habits'} <strong>{summary.fullHabitsDone}</strong></span>
+          <span>{de ? 'Minimalziele' : 'Minimum goals'} <strong>{summary.minimalDone}</strong></span>
+        </div>
         {summary.alreadyReviewed && (
           <span className="mt-3 inline-flex items-center gap-1 rounded bg-[#181421] px-2 py-1 text-xs font-semibold text-[#9ce7b0]">
             <Award className="h-4 w-4" />
@@ -944,9 +930,9 @@ export function WeeklyReviewSection({
         )}
       </section>
 
-      <details onToggle={(event) => setInsightOpen(event.currentTarget.open)} className="weekly-insight group mx-1 border border-[#9573b5]/55 bg-[#21192eee]">
+      <details onToggle={(event) => setInsightOpen(event.currentTarget.open)} className="reflection-card group">
         <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-2 [&::-webkit-details-marker]:hidden">
-          <MerlinAvatar includeBackground={false} classNameWrapper="h-14 w-10 shrink-0" />
+          <MerlinAvatar portrait includeBackground={false} classNameWrapper="h-12 w-12 shrink-0 rounded-xl bg-white/5" />
           <span className="min-w-0 flex-1">
             <span className="block text-xs font-semibold text-[#d3b8f5]">{de ? 'Merlins Wochen-Analyse' : "Merlin's Insight"}</span>
             <span className="mt-1 block text-sm font-semibold text-white">{merlinInsight.headline}</span>
@@ -973,16 +959,16 @@ export function WeeklyReviewSection({
         </details>
       )}
 
-      <section aria-labelledby="weekly-goals-title">
-        <h3 id="weekly-goals-title" className="weekly-goals-heading relative z-10 mx-auto w-fit px-4 py-1 text-[13px] font-bold text-[#281b21]">
+      <section className="reflection-card weekly-goals" aria-labelledby="weekly-goals-title">
+        <h3 id="weekly-goals-title" className="mb-2">
           {de ? 'Ziele für nächste Woche' : 'Next Week’s Goals'}
         </h3>
-        <form onSubmit={handleSubmit} className="weekly-goals-board -mt-2 px-3 pb-2.5 pt-4">
+        <form onSubmit={handleSubmit} className="space-y-2">
           {sundayEditable ? (
             <ol className="divide-y divide-[#9f77b1]/20">
               {goals.map((goal, index) => (
                 <li key={index} className="flex items-center gap-2 px-1.5">
-                  <span className="weekly-goal-bullet" aria-hidden="true" />
+                  <span className="weekly-goal-dot" aria-hidden="true" />
                   <input type="text" maxLength={80}
                     aria-label={de ? `Ziel ${index + 1}` : `Goal ${index + 1}`}
                     placeholder={de ? `Ziel ${index + 1}` : `Goal ${index + 1}`}
@@ -1000,7 +986,7 @@ export function WeeklyReviewSection({
             <ul className="divide-y divide-[#9f77b1]/20">
               {summary.currentGoals.map((goal, index) => (
                 <li key={index} className="flex min-h-8 items-center gap-2 px-1.5 py-1.5 text-xs leading-snug text-[#eee2f2]">
-                  <span className="weekly-goal-bullet" aria-hidden="true" />
+                  <span className="weekly-goal-dot" aria-hidden="true" />
                   <span className="min-w-0 [overflow-wrap:anywhere]">{goal}</span>
                 </li>
               ))}

@@ -98,9 +98,9 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
       {seated && <path d="M8 17Q10 14 14 14Q19 16 22 15M9 20Q13 23 17 23Q21 19 25 18" fill="none" stroke={mixHex(cloak, '#ba8b79', .38)} strokeWidth=".55" strokeLinecap="round" />}
       {seated && <path d="M7 18Q12 22 16 22Q20 19 24 18M22 20Q21 24 18 27" fill="none" stroke={mixHex(light, '#d4a686', .27)} strokeWidth=".53" strokeLinecap="round" />}
       {seated ? <g>
-        <path d="M22 18L26 19 29 24 28 30 29 34 27 37 24 36 22 32 20 24Z" fill={shade} />
-        <path d="M22 20L25 20 27 23 26 28 24 31 22 27 21 24Z" fill={cloak} />
-        <path d="M24 21L26 22 27 24 26 26 25 24 22 23Z" fill={light} />
+        <path d="M21 19L25 18 28 21 29 24 28 30 29 34 27 37 24 36 22 31 20 25Z" fill={shade} />
+        <path d="M21 21L25 20 27 22 26 27 24 30 22 27Z" fill={cloak} />
+        <path d="M21 20L25 19 28 22 27 23 24 21 21 22Z" fill={light} />
         <g className="focus-writing-forearm">
           <path d="M24 34L27 32 32 28 35 31 30 36Q27 38 25 36Z" fill={shade} />
           <path d="M25 35L31 30 32 32 28 35 26 36Z" fill={light} />

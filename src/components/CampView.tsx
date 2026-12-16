@@ -239,7 +239,7 @@ function CampDay({
       )}
 
       {planning && (
-        <div ref={planningCard} className="scroll-mt-24">
+        <div ref={planningCard} data-ui-sound="off" className="scroll-mt-24">
           <MerlinDialogue title={de ? 'Merlins Tagesbriefing' : "Merlin's Daily Briefing"}
             emphasis={de ? "heute erreichen" : "wish to accomplish"}
             text={de ? `Ein neuer Tag wartet, ${save.name}. Was möchtest du heute erreichen?` : `A new day awaits, ${save.name}. What do you wish to accomplish today?`} />
