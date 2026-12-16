@@ -29,7 +29,6 @@ import {
   Home,
   Lock,
   Map as MapIcon,
-  BarChart3,
   Glasses,
   Gem,
   Shirt,
@@ -728,8 +727,8 @@ function EquipmentSection({
         <span>{equippedCount} / {equipmentGroups.reduce((count, group) => count + group.slots.length, 0)}</span>
       </div>
       <div className="gear-segmented" role="group" aria-label={de ? 'Ansicht' : 'View'}>
-        <button type="button" aria-pressed={view === 'gear'} onClick={() => setView('gear')}><Shirt size={15} /> Gear</button>
-        <button type="button" aria-pressed={view === 'stats'} onClick={() => setView('stats')}><BarChart3 size={15} /> Stats</button>
+        <button type="button" aria-pressed={view === 'gear'} onClick={() => setView('gear')}><FilledIcon name="shirt" size={16} /> Gear</button>
+        <button type="button" aria-pressed={view === 'stats'} onClick={() => setView('stats')}><FilledIcon name="analytics" size={16} /> Stats</button>
       </div>
       {view === 'gear' ? <>
         <button type="button" className="gear-costume" aria-pressed={save.costumeMode} onClick={() => onToggleCostume(!save.costumeMode)}>
