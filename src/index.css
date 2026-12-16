@@ -3473,3 +3473,20 @@ button.gear-slot-row:hover { background: #31293d; border-color: #ba9ad74d; }
   from { opacity: 0; }
   to { opacity: .65; }
 }
+
+.settings-section-icon,
+.achievement-row .achievement-medal {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.125rem;
+  aspect-ratio: 1;
+  border-radius: 28%;
+  background: #303033;
+  color: #d2d2d6;
+  border: 0;
+}
+.achievement-row .achievement-medal { width: 2.875rem; }
+.achievement-row .achievement-medal svg { filter: drop-shadow(0 1px 1px #0006); }
+.achievement-medal[data-unlocked="false"] svg { opacity: .78; }
+.achievement-detail { padding-inline-start: 3.625rem; }

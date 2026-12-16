@@ -1,4 +1,5 @@
-import { BookOpen as BadgeBook, Check as BadgeCheck, Compass as BadgeCompass, Crown as BadgeCrown, Flame as BadgeFlame, Gem as BadgeGem, Heart as BadgeHeart, Hourglass as BadgeHourglass, PawPrint as BadgePaw, Pickaxe as BadgePickaxe, Shield as BadgeShield, Skull as BadgeSkull, Sparkles as BadgeSparkles, Target as BadgeTarget, Trophy as BadgeTrophy, Coins as BadgeCoins, House as BadgeHouse } from 'lucide-react';
+import { Check as BadgeCheck, Trophy as BadgeTrophy } from 'lucide-react';
+import { AchievementArt } from './AchievementArt';
 import { CompanionMotionSheet } from './CompanionMotionSheet';
 import { PaintedMarketWall } from './PaintedLocations';
 import { paintLandscape } from '../sprites/paintedArt';
@@ -114,7 +115,6 @@ import { HomeSection } from './WorldHomeViews';
 import type { WorldCameraState } from '../types/arcana';
 import { PWAInstallButton } from './PwaControls';
 import { RewardList, RewardValue, type RewardChipItem } from './RewardIcons';
-import type { AchievementBadgeId } from '../sprites/worldSprites';
 
 const WorldAtlas = lazy(loadWorldAtlas);
 
@@ -248,7 +248,9 @@ export function RealmViews(props: RealmViewsProps) {
               }}
               className="section-trigger flex min-h-[var(--ui-habit-height)] w-full items-center gap-3 px-[var(--ui-card-padding)] py-2 text-left transition-colors first:rounded-t-2xl last:rounded-b-2xl hover:bg-[#202024]"
             >
-              <FilledIcon name={row.icon} className="h-3.5 w-3.5 shrink-0 text-[#8e8e93]" />
+              <span className="settings-section-icon">
+                <FilledIcon name={row.icon} size={18} />
+              </span>
               <div className="min-w-0 flex-1">
                 <p className="compact-task-title tracking-[-0.01em] text-[#f5f5f7]">
                   {displayTitle}
@@ -2012,17 +2014,9 @@ function MarketSection({
   );
 }
 
-const TIER_COLORS: Record<AchievementTier, string> = {
-  Basic: '#a1a1aa',
-  Rare: '#60a5fa',
-  Epic: '#c084fc',
-  Legendary: '#fb923c',
-};
-
 interface RelicEntry {
   id: string;
   tier: 'Prologue' | AchievementTier;
-  badge: AchievementBadgeId;
   title: string;
   desc: string;
   unlocked: boolean;
@@ -2031,33 +2025,22 @@ interface RelicEntry {
   vaultSlot?: 'core4x4' | 'milestones';
 }
 
-const achievementSymbols: Record<string, typeof BadgeBook> = {
-  'onb-create': BadgeBook, 'onb-complete': BadgeCheck, 'onb-gear': BadgeShield,
-  streak: BadgeFlame, clean: BadgeHeart, lvl5: BadgeTrophy, lvl10: BadgeCrown,
-  pets: BadgePaw, guild: BadgeHouse, equipped: BadgeShield, boss: BadgeSkull,
-  map: BadgeCompass, challenge: BadgeTarget, star: BadgeSparkles, focus: BadgeHourglass,
-  gold: BadgeCoins, master: BadgePickaxe,
-};
-
 function AchievementsSection({ save }: { save: HeroSave }) {
   const [vaultView, setVaultView] = useState<'core4x4' | 'milestones'>('core4x4');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const de = save.language === 'de';
 
   const onboarding = getOnboardingTasks(save);
-  const onboardingBadgeMap: Record<string, { badge: AchievementBadgeId; doneText: string; todoText: string }> = {
+  const onboardingBadgeMap: Record<string, { doneText: string; todoText: string }> = {
     'create-task': {
-      badge: 'onb-create',
       doneText: de ? 'Erste Quest ins Tagebuch eingetragen.' : 'Created your first task.',
       todoText: de ? 'Erstelle deine erste Gewohnheit oder Aufgabe.' : 'Add your first Habit or To-Do.',
     },
     'complete-task': {
-      badge: 'onb-complete',
       doneText: de ? 'Erste Prüfung erfolgreich abgeschlossen.' : 'Completed your first task.',
       todoText: de ? 'Hake eine Gewohnheit oder Aufgabe ab.' : 'Check off any Habit or To-Do.',
     },
     'buy-gear': {
-      badge: 'onb-gear',
       doneText: de ? 'Erstes Ausrüstungsstück erworben.' : 'Purchased your first piece of equipment.',
       todoText: de ? 'Kaufe Ausrüstung auf dem Marktplatz.' : 'Buy gear from the Market.',
     },
@@ -2079,14 +2062,12 @@ function AchievementsSection({ save }: { save: HeroSave }) {
 
   const prologueEntries: RelicEntry[] = onboarding.map((t) => {
     const meta = onboardingBadgeMap[t.id] || {
-      badge: 'onb-create' as AchievementBadgeId,
       doneText: t.hint,
       todoText: t.hint,
     };
     return {
       id: t.id,
       tier: 'Prologue',
-      badge: meta.badge,
       title: t.title,
       desc: t.done ? meta.doneText : meta.todoText,
       unlocked: t.done,
@@ -2101,7 +2082,6 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'basic-streak-3',
       tier: 'Basic',
-      badge: 'streak',
       title: de ? '3er-Serie' : '3-Day Spark',
       desc: de ? 'Halte bei einer Gewohnheit eine 3-Tage-Serie.' : 'Reach a 3-day habit streak.',
       unlocked: maxStreak >= 3,
@@ -2112,7 +2092,6 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'basic-clean-3',
       tier: 'Basic',
-      badge: 'clean',
       title: de ? '3 Klare Tage' : 'Clear Skies',
       desc: de ? 'Meistere 3 Tageswechsel ohne Ausrutscher.' : 'Complete 3 clean day rollovers.',
       unlocked: save.cleanDays >= 3,
@@ -2123,7 +2102,6 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'basic-lvl5',
       tier: 'Basic',
-      badge: 'lvl5',
       title: de ? 'Held Lv. 5' : 'Level 5 Hero',
       desc: de ? 'Erreiche Helden-Level 5 durch Quests und Fokus.' : 'Reach Hero Level 5 through quests & focus.',
       unlocked: save.level >= 5,
@@ -2134,7 +2112,6 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'basic-pets-2',
       tier: 'Basic',
-      badge: 'pets',
       title: de ? '2 Gefährten' : '2 Companions',
       desc: de ? 'Sammle mindestens 2 treue Begleiter.' : 'Collect at least 2 loyal companions.',
       unlocked: save.pets.length >= 2,
@@ -2145,7 +2122,6 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'basic-home-1',
       tier: 'Basic',
-      badge: 'guild',
       title: de ? 'Renovierung' : 'First Upgrade',
       desc: de
         ? `Baue einen Raum aus oder platziere Deko in Oakhearth Cottage.`
@@ -2158,7 +2134,6 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'basic-equipped-3',
       tier: 'Basic',
-      badge: 'equipped',
       title: de ? '3 Ausrüstungen' : '3 Gear Slots',
       desc: de ? 'Lege in 3 Ausrüstungsslots Gegenstände an.' : 'Equip items in 3 gear slots.',
       unlocked: equippedCount >= 3,
@@ -2171,7 +2146,6 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'rare-streak-7',
       tier: 'Rare',
-      badge: 'streak',
       title: de ? '7er-Flamme' : '7-Day Flame',
       desc: de ? 'Halte eine 7-Tage-Serie ununterbrochen.' : 'Sustain a 7-day habit streak.',
       unlocked: maxStreak >= 7,
@@ -2182,7 +2156,6 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'rare-boss-1',
       tier: 'Rare',
-      badge: 'boss',
       title: de ? 'Boss-Sieger' : 'Boss Slayer',
       desc: de ? 'Besiege deinen ersten Raid-Boss.' : 'Defeat your first Weekly Raid Boss.',
       unlocked: save.bossWins >= 1,
@@ -2193,7 +2166,6 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'rare-lvl10',
       tier: 'Rare',
-      badge: 'lvl10',
       title: de ? 'Klasse Lv. 10' : 'Awakened Lv. 10',
       desc: de ? 'Erreiche Level 10 und schalte Klassen-Skills frei.' : 'Reach Level 10 to unlock Class Skills.',
       unlocked: save.level >= 10,
@@ -2204,7 +2176,6 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'rare-map-3',
       tier: 'Rare',
-      badge: 'map',
       title: de ? '3 Regionen' : '3 Regions',
       desc: de ? 'Erkunde 3 Regionen auf der Weltkarte.' : 'Explore 3 regions on the World Map.',
       unlocked: exploredRegionsCount >= 3,
@@ -2215,7 +2186,6 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'rare-challenge-1',
       tier: 'Rare',
-      badge: 'challenge',
       title: de ? 'Challenge-Sieg' : 'Challenge Clear',
       desc: de ? 'Schließe eine Reichs-Challenge ab.' : 'Complete and claim any Realm Challenge.',
       unlocked: lifetimeChallengesClaimed >= 1,
@@ -2226,7 +2196,6 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'rare-daily-3',
       tier: 'Rare',
-      badge: 'star',
       title: de ? '3 Tages-Quests' : '3 Dailies',
       desc: de ? 'Meistere 3 Tages-Challenges.' : 'Complete 3 daily challenges.',
       unlocked: dailyDone >= 3,
@@ -2239,7 +2208,6 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'epic-streak-14',
       tier: 'Epic',
-      badge: 'streak',
       title: de ? '14T Rhythmus' : '14-Day Rhythm',
       desc: de ? 'Erreiche eine 14-Tage-Serie bei einer Gewohnheit.' : 'Reach a 14-day habit streak.',
       unlocked: maxStreak >= 14,
@@ -2250,7 +2218,6 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'epic-boss-3',
       tier: 'Epic',
-      badge: 'boss',
       title: de ? '3 Bosse besiegt' : '3 Raid Wins',
       desc: de ? 'Bezwungene Raid-Bosse insgesamt: 3.' : 'Defeat 3 Weekly Raid Bosses.',
       unlocked: save.bossWins >= 3,
@@ -2261,7 +2228,6 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'epic-focus-120',
       tier: 'Epic',
-      badge: 'focus',
       title: de ? '120m Fokus' : '120m Focus',
       desc: de ? 'Sammle 120 Minuten im Fokus-Dungeon.' : 'Log 120 minutes inside the Focus Dungeon.',
       unlocked: focusMin >= 120,
@@ -2272,7 +2238,6 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'epic-quests-50',
       tier: 'Epic',
-      badge: 'gold',
       title: de ? '50 Quests' : '50 Quests',
       desc: de ? 'Schließe insgesamt 50 Gewohnheiten & To-Dos ab.' : 'Complete 50 total habits & to-dos.',
       unlocked: totalQuestsDone >= 50,
@@ -2283,7 +2248,6 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'epic-home-15',
       tier: 'Epic',
-      badge: 'guild',
       title: de ? '15 Raum-Stufen' : '15 Room Levels',
       desc: de ? 'Erreiche 15 gesamte Raum-Ausbaustufen.' : 'Reach 15 total room upgrade levels.',
       unlocked: roomLevelsSum >= 15,
@@ -2294,7 +2258,6 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'epic-pet-5',
       tier: 'Epic',
-      badge: 'pets',
       title: de ? 'Fünf Gefährten' : 'Five companions',
       desc: de ? 'Schalte fünf Gefährten frei.' : 'Unlock five companions.',
       unlocked: companionCount >= 5,
@@ -2307,7 +2270,6 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'legendary-streak-30',
       tier: 'Legendary',
-      badge: 'streak',
       title: de ? '30T Legende' : '30-Day Legend',
       desc: de ? 'Schmiede eine unbrechbare 30-Tage-Serie.' : 'Forge an unbreakable 30-day streak.',
       unlocked: maxStreak >= 30,
@@ -2318,7 +2280,6 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'legendary-boss-7',
       tier: 'Legendary',
-      badge: 'boss',
       title: de ? '7 Bosse besiegt' : '7 Raid Wins',
       desc: de ? 'Bezwungene Raid-Bosse insgesamt: 7.' : 'Vanquish 7 Raid Bosses.',
       unlocked: save.bossWins >= 7,
@@ -2329,7 +2290,6 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'legendary-lvl20',
       tier: 'Legendary',
-      badge: 'lvl10',
       title: de ? 'Champion Lv. 20' : 'Paragon Lv. 20',
       desc: de ? 'Steige bis auf Helden-Level 20 auf.' : 'Ascend to Hero Level 20.',
       unlocked: save.level >= 20,
@@ -2340,7 +2300,6 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'legendary-arsenal-10',
       tier: 'Legendary',
-      badge: 'equipped',
       title: de ? '10 Relikte' : '10 Gear Pieces',
       desc: de ? 'Sammle 10 verschiedene Ausrüstungsstücke.' : 'Collect 10 distinct pieces of gear.',
       unlocked: save.owned.length >= 10,
@@ -2351,7 +2310,6 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'legendary-masterwork',
       tier: 'Legendary',
-      badge: 'master',
       title: de ? 'Großwerk' : 'Grand Estate',
       desc: de ? 'Errichte mindestens 1 Großwerk in deinem Zuhause.' : 'Construct at least 1 Grand Masterwork.',
       unlocked: masterworksCount >= 1 || (save.home.ascensionLevel || 0) > 0,
@@ -2362,7 +2320,6 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'legendary-skilltree-8',
       tier: 'Legendary',
-      badge: 'star',
       title: de ? '8 Talente' : '8 Skill Nodes',
       desc: de ? 'Schalte 8 Talente im Talentbaum frei.' : 'Unlock 8 nodes in the Skill Tree.',
       unlocked: skillNodesCount >= 8,
@@ -2373,17 +2330,17 @@ function AchievementsSection({ save }: { save: HeroSave }) {
   ];
 
   const newMilestones: Array<Omit<RelicEntry, 'unlocked' | 'vaultSlot'>> = [
-    { id: 'ash-standard', tier: 'Epic', badge: 'map', title: de ? 'Banner in der Asche' : 'Banner in the Ash',
+    { id: 'ash-standard', tier: 'Epic', title: de ? 'Banner in der Asche' : 'Banner in the Ash',
       desc: de ? 'Schließe Kapitel IV ab.' : 'Complete Chapter IV.', current: Number(save.storyArc?.completedArcs.includes('map-4') ?? false), target: 1 },
-    { id: 'moon-compass', tier: 'Legendary', badge: 'map', title: de ? 'Kompass aus Mondlicht' : 'Moonveil Cartographer',
+    { id: 'moon-compass', tier: 'Legendary', title: de ? 'Kompass aus Mondlicht' : 'Moonveil Cartographer',
       desc: de ? 'Schließe Kapitel V ab.' : 'Complete Chapter V.', current: Number(save.storyArc?.completedArcs.includes('map-5') ?? false), target: 1 },
-    { id: 'streak-30', tier: 'Epic', badge: 'streak', title: de ? 'Ein Monat am Stück' : 'Unbroken Moon',
+    { id: 'streak-30', tier: 'Epic', title: de ? 'Ein Monat am Stück' : 'Unbroken Moon',
       desc: de ? 'Erreiche eine 30-Tage-Serie.' : 'Reach a 30-day habit streak.', current: maxStreak, target: 30 },
-    { id: 'focus-1500', tier: 'Legendary', badge: 'focus', title: de ? 'Zeitwächter' : 'Keeper of Hours',
+    { id: 'focus-1500', tier: 'Legendary', title: de ? 'Zeitwächter' : 'Keeper of Hours',
       desc: de ? 'Sammle 1.500 Fokusminuten.' : 'Accumulate 1,500 focus minutes.', current: focusMin, target: 1500 },
-    { id: 'raid-50', tier: 'Legendary', badge: 'boss', title: de ? 'Narben aus Sternenstaub' : 'Starforged Veteran',
+    { id: 'raid-50', tier: 'Legendary', title: de ? 'Narben aus Sternenstaub' : 'Starforged Veteran',
       desc: de ? 'Gewinne 50 Raid-Kämpfe.' : 'Win 50 raid encounters.', current: save.bossWins, target: 50 },
-    { id: 'backdrops-4', tier: 'Rare', badge: 'star', title: de ? 'Galerie der Reiche' : 'Gallery of Realms',
+    { id: 'backdrops-4', tier: 'Rare', title: de ? 'Galerie der Reiche' : 'Gallery of Realms',
       desc: de ? 'Sammle vier Hintergründe vom Marktplatz.' : 'Collect four Market backdrops.', current: save.ownedBackdrops?.length ?? 0, target: 4 },
   ];
   tieredList.push(...newMilestones.map((entry) => ({
@@ -2416,15 +2373,13 @@ function AchievementsSection({ save }: { save: HeroSave }) {
       </div>
       <div className="reflection-card achievement-list">
         {visibleEntries.map(entry => {
-          const Icon = achievementSymbols[entry.badge] ?? BadgeGem;
-          const accent = entry.tier === 'Prologue' ? '#e7c583' : TIER_COLORS[entry.tier];
           const expanded = selectedId === entry.id;
           const current = Math.min(entry.current, entry.target);
           return <div className="achievement-item" key={entry.id}>
             <button type="button" className="achievement-row" aria-expanded={expanded}
               onClick={() => setSelectedId(expanded ? null : entry.id)}>
-              <span className="achievement-medal" data-unlocked={entry.unlocked} style={{ color: entry.unlocked ? accent : '#a2a0aa' }}>
-                <Icon size={21} strokeWidth={2} aria-hidden="true" />
+              <span className="achievement-medal" data-unlocked={entry.unlocked}>
+                <AchievementArt id={entry.id} />
               </span>
               <span className="achievement-label"><strong>{entry.title}</strong><small>{entry.tier}</small></span>
               <span className="achievement-status">{entry.unlocked ? <BadgeCheck size={16} aria-label={de ? 'Freigeschaltet' : 'Unlocked'} /> : `${current}/${entry.target}`}</span>
