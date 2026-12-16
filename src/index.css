@@ -1379,7 +1379,7 @@ body:has(.welcome-scene) {
 .analytics-day { min-width: 0; display: flex; flex-direction: column; gap: .25rem; text-align: center; color: #a1a1aa; font-size: .61rem; }
 .analytics-track { position: relative; display: block; height: 3.5rem; border-radius: .45rem; overflow: hidden; background: rgb(0 0 0 / 28%); }
 .analytics-month .analytics-track { border-radius: 3px; }
-.analytics-track > span { position: absolute; inset: auto 0 0; border-radius: inherit; background: #85858e; }
+.analytics-track > span { position: absolute; inset: auto 0 0; border-radius: inherit; background: var(--arcana-lavender); }
 .analytics-summary dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .45rem; margin-top: .85rem; padding-top: .7rem; border-top: 1px solid rgb(255 255 255 / 8%); }
 .analytics-summary dl div { display: flex; flex-direction: column-reverse; gap: .1rem; }
 .analytics-summary dt { font-size: .7rem; color: #a1a1aa; }
@@ -3480,3 +3480,16 @@ button.gear-slot-row:hover { background: #31293d; border-color: #ba9ad74d; }
 .achievement-medal svg { filter: drop-shadow(0 1px 1px #0006); }
 .achievement-medal[data-unlocked="false"] svg { opacity: .78; }
 .achievement-detail { padding-inline-start: 3.625rem; }
+
+.habit-art { display: grid; flex: none; place-items: center; filter: drop-shadow(0 1px 1px #0005); }
+.habit-art svg { width: 1.75rem; height: 1.75rem; }
+.habit-task-edit .habit-art svg { width: 1.5rem; height: 1.5rem; }
+.habit-counts, .habit-counts > span { display: flex; align-items: center; gap: .2rem; }
+.habit-counts { gap: .8rem; color: #ccc8d3; font: 600 .8125rem/1.4 var(--font-sans); font-variant-numeric: tabular-nums; }
+.habit-counts svg { width: 1.125rem; height: 1.125rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .streak-flame { animation: streak-glow 2.1s ease-in-out infinite; transform-origin: center bottom; }
+}
+@keyframes streak-glow {
+  50% { transform: scale(1.1); filter: drop-shadow(0 0 3px #ff964778); }
+}

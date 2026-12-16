@@ -46,14 +46,14 @@ export function CharacterView({ save, onBack, onOpen, onEdit }: {
       <header className="character-header">
         <div className="character-toolbar task-workspace-header">
           <div className="task-header-actions character-back">
-            <button type="button" data-ui-sound="off" className="character-control" onClick={onBack} aria-label={de ? 'Zurück' : 'Back'}>
+            <button type="button" className="character-control" onClick={onBack} aria-label={de ? 'Zurück' : 'Back'}>
               <ChevronLeft />
             </button>
           </div>
           <h1>{character}</h1>
           <div className="task-header-actions">
-            <button type="button" data-ui-sound="off" className="character-control" onClick={() => onOpen('Equipment')} aria-label={inventory}><Backpack /></button>
-            <button type="button" data-ui-sound="off" className="character-control" onClick={onEdit} aria-label={de ? 'Avatar anpassen' : 'Customize character'}><Menu /></button>
+            <button type="button" className="character-control" onClick={() => onOpen('Equipment')} aria-label={inventory}><Backpack /></button>
+            <button type="button" className="character-control" onClick={onEdit} aria-label={de ? 'Avatar anpassen' : 'Customize character'}><Menu /></button>
           </div>
         </div>
       </header>
@@ -76,7 +76,7 @@ export function CharacterView({ save, onBack, onOpen, onEdit }: {
       </section>
 
       <footer className="character-footer">
-        <button type="button" data-ui-sound="off" className="character-loadout" onClick={() => onOpen('Equipment')}>
+        <button type="button" className="character-loadout" onClick={() => onOpen('Equipment')}>
           <Backpack size={23} className="character-accent-icon" aria-hidden="true" />
           <span className="character-loadout-title">{loadout}</span>
           <span className="character-gear">
@@ -93,8 +93,8 @@ export function CharacterView({ save, onBack, onOpen, onEdit }: {
         </button>
         <nav className="pixel-dock character-dock" aria-label={de ? 'Charaktermenü' : 'Character menu'}>
           <span aria-current="page"><UserRound className="ui-dock-icon" /><span className="ui-dock-label">{character}</span></span>
-          <button type="button" data-ui-sound="off" onClick={() => onOpen('Equipment')}><Backpack className="ui-dock-icon" /><span className="ui-dock-label">{inventory}</span></button>
-          <button type="button" data-ui-sound="off" onClick={() => onOpen('Skills')}><Sparkles className="ui-dock-icon" /><span className="ui-dock-label">{de ? 'Magie' : 'Magic'}</span></button>
+          <button type="button" onClick={() => onOpen('Equipment')}><Backpack className="ui-dock-icon" /><span className="ui-dock-label">{inventory}</span></button>
+          <button type="button" onClick={() => onOpen('Skills')}><Sparkles className="ui-dock-icon" /><span className="ui-dock-label">{de ? 'Magie' : 'Magic'}</span></button>
         </nav>
       </footer>
     </article>

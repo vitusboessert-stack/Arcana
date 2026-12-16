@@ -164,7 +164,7 @@ function ModalContent(props: ModalsProps) {
         transition={animateSheet ? { duration: .3, ease: [.22, .82, .32, 1] } : undefined}
         role="dialog"
         aria-modal="true"
-        data-ui-close-sound={isAvatarEdit ? "off" : undefined}
+
         className={`arcana-modal arcana-scroll ${isAvatarEdit ? 'avatar-edit-sheet' : 'max-h-[92dvh]'} w-full overflow-y-auto ui-card-radius border shadow-2xl ${
           isTaskCreate
             ? 'task-create-sheet'
@@ -654,7 +654,7 @@ function AvatarEditModal({
             if (selectedAttr) setSelectedAttr(null);
             else onClose();
           }}
-          data-ui-sound={selectedAttr ? undefined : 'off'}
+
           aria-label={selectedAttr ? 'Back to attribute grid' : 'Close'}
           className="grid h-9 w-9 place-items-center rounded-xl bg-white/[0.05] text-[#f5f5f7] transition-colors hover:bg-white/[0.09]"
         >

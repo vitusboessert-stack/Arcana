@@ -1,4 +1,3 @@
-import { playUiFeedback } from '../engine/sound';
 import { expeditionPoint, expeditionProgress } from './expedition';
 import { refinedLandmark, refinementRows } from './artRefinement';
 import refinedAtlas from '../assets/world/rebuild/refined.webp';
@@ -136,7 +135,6 @@ export default function WorldAtlas(props: Props) {
   const trip = save.world.atlas?.expedition;
   const journeyPoint = trip && expeditionProgress(trip,Date.now()).phase !== 'complete' ? expeditionPoint(trip,Date.now()) : home.point;
   const controls = useWorldCamera(canvas, props.centerOnHero ? atlasHome(journeyPoint) : save.world.atlas?.camera, { de, hero, locked, places: placeIndex, heroPoint: home.point, expedition:trip, status: statuses, selected, pendingFog }, (id) => {
-    playUiFeedback('select',save.soundEnabled);
     open(id);
   }, onSaveCamera, setLevel, props.centerOnHero);
 

@@ -1,3 +1,5 @@
+import { HabitArt } from './HabitArt';
+import { AchievementArt } from './AchievementArt';
 import { MerlinDialogue } from './MerlinDialogue';
 import { useMemo, useState, type FormEvent } from 'react';
 import {
@@ -729,7 +731,6 @@ export function AnalyticsSection({ save, period }: { save: HeroSave; period: Ana
           save.habits.map((habit) => {
             const domain = habit.domain || inferDomain(habit.title);
             const meta = DOMAIN_META[domain];
-            const DomainIcon = DOMAIN_ICONS[domain];
             const isBad = habit.kind === 'bad';
             const accent = isBad ? '#ff453a' : meta.color;
             const doneSet = new Set(habit.doneDates);
@@ -749,16 +750,27 @@ export function AnalyticsSection({ save, period }: { save: HeroSave; period: Ana
                     className="grid h-9 w-9 shrink-0 place-items-center rounded-xl"
                     style={{ backgroundColor: `${accent}20`, color: accent }}
                   >
-                    <DomainIcon className="h-4.5 w-4.5" />
+                    <HabitArt title={habit.title} domain={domain} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <h3 className="truncate text-[15px] font-semibold text-[#f5f5f7]">
                       {habit.title}
                     </h3>
-                    <p className="font-mono-num text-[11px] text-[#8e8e93]">
-                      {isBad
-                        ? `${habit.slips.length} slips · Avoid`
-                        : `Streak ${habit.streak}d · ${habit.doneDates.length} check-offs`}
+                    <p className="habit-counts">
+                      {isBad ? (de ? `${habit.slips.length} Rückfälle · Vermeiden` : `${habit.slips.length} slips · Avoid`) : <>
+                        <span>
+                          {habit.streak}
+                          <span className="sr-only">{de ? ' Tage in Folge' : ' day streak'}</span>
+                          <span className={habit.streak > 0 ? 'streak-flame' : undefined}>
+                            <AchievementArt id="rare-streak-7" />
+                          </span>
+                        </span>
+                        <span>
+                          {habit.doneDates.length}
+                          <span className="sr-only">{de ? ' Abschlüsse' : ' check-offs'}</span>
+                          <AchievementArt id="checkoff" />
+                        </span>
+                      </>}
                     </p>
                   </div>
                 </div>

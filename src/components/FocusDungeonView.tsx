@@ -130,7 +130,7 @@ export function FocusDungeonView({
   }
 
   return (
-    <section className="focus-room" data-ui-sound="off" data-active={Boolean(active || lastResult)} data-entering={entering}>
+    <section className="focus-room" data-active={Boolean(active || lastResult)} data-entering={entering}>
       <div className="focus-room-hero">
         <FocusScene active={Boolean(active || lastResult)} studying={Boolean(active && !paused && !rest && !complete && !entering)} save={save} pet={pet} />
       </div>
@@ -252,7 +252,7 @@ function FocusRewardSheet({ result, de, onClose }: { result: FocusClaimResult; d
     { kind: 'gold', label: 'Gold', value: `+${result.gold}` },
     { kind: 'dmg', label: de ? 'Boss-Schaden' : 'Boss Damage', value: `+${result.bossDmg}` },
   ] as const;
-  return <CompanionMotionSheet className="completion-sheet focus-reward-sheet" labelledBy="focus-reward-title" silentClose onClose={onClose}>{dismiss => (
+  return <CompanionMotionSheet className="completion-sheet focus-reward-sheet" labelledBy="focus-reward-title" onClose={onClose}>{dismiss => (
     <div className="completion-sheet-content">
       <div className="completion-toolbar">
         <span />

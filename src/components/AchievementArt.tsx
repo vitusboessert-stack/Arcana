@@ -34,6 +34,52 @@ const crown = <>
   {layer(red,'M24 18L29 24 24 30 19 24Z')}
 </>;
 const art: Record<string, ReactNode> = {
+  checkoff: <>
+    {layer('#62478b','M24 1L44 12V34L24 47 4 34V12Z')}
+    {layer(lilac,'M24 1L44 12 39 30 24 40 9 30 4 12Z')}
+    {layer('#dfc4fa','M4 12L24 1 44 12 24 7Z')}
+    {layer('#fff3cf','M9 23L14 18 21 25 34 11 39 16 21 35Z')}
+  </>,
+  water: <>
+    {layer('#417fba','M24 2Q41 23 40 30A16 15 0 0 1 8 30Q8 22 24 2')}
+    {layer('#76cce1','M24 2L29 25 20 39Q4 35 11 22Z')}
+    {layer('#dcfaff','M13 26L22 11 17 29 12 32Z')}{star(34,29,6,'#dcfaff')}
+  </>,
+  book: <>
+    {layer(wood,'M2 10H46V41H2Z')}{layer(ivory,'M4 6Q14 4 24 10Q34 4 44 6V36Q34 34 24 40Q14 34 4 36Z')}
+    {layer('#c9ab7f','M24 10Q34 4 44 6V36Q34 34 24 40Z')}
+    {layer(red,'M31 7L38 6V26L34 22 31 27Z')}{star(14,21,8,'#aa7445')}
+  </>,
+  training: <g transform="rotate(-36 24 24)">
+    {layer(silver,'M1 21H47V27H1Z')}{layer(steel,'M5 14H13V34H5ZM35 14H43V34H35Z')}
+    {layer(blue,'M10 9H17V39H10ZM31 9H38V39H31Z')}
+    {layer('#b5daec','M10 9H17V15H10ZM31 9H38V15H31Z')}
+    {layer('#425679','M10 32H17V39H10ZM31 32H38V39H31Z')}
+  </g>,
+  lotus: <>
+    {layer(teal,'M2 24Q17 23 24 38Q31 23 46 24Q43 44 24 40Q5 44 2 24')}
+    {layer('#9162ae','M6 12Q20 13 24 24Q28 13 42 12Q40 36 24 38Q8 36 6 12')}
+    {layer('#ddb5e8','M24 3Q5 23 24 38Q43 23 24 3')}{layer(lilac,'M24 3V38Q43 23 24 3')}
+    {star(24,25,7)}
+  </>,
+  music: <>
+    {layer(gold,'M13 11L42 4V33H37V14L18 19V37H13Z')}{layer(light,'M13 11L42 4V8L13 15Z')}
+    {disc(gold,8,10,36)}{disc(gold,8,34,32)}{disc(light,3,8,34)}{disc(light,3,32,30)}
+  </>,
+  fruit: <>
+    {layer(wood,'M18 3L23 4 27 18H22Z')}{layer('#92b262','M24 12Q25 1 40 3Q37 14 24 12')}
+    {layer(red,'M24 15Q5 6 5 25Q9 48 24 42Q39 48 43 25Q43 6 24 15')}
+    {layer('#9e3d42','M41 16Q39 39 15 43L24 42Q39 48 43 25Z')}{layer('#ffb687','M10 26Q10 15 19 18L13 27Z')}
+  </>,
+  steps: <>
+    {layer(wood,'M8 5H29L26 22 33 29Q46 29 46 40H6L10 22Z')}
+    {layer(brass,'M10 22L28 15 26 22 18 34 6 37Z')}{layer(gold,'M6 5H31V12H6ZM9 20L28 17V23L9 26Z')}
+    {layer(ink,'M5 37H46V43H22L19 40 17 43H5Z')}{star(19,21,6)}
+  </>,
+  coin: <>
+    {disc(brass,20,24,25)}{disc(light,19,24,22)}{disc(gold,16,24,22)}{disc(brass,12,24,22)}
+    {star(24,22,11)}{star(39,10,7)}
+  </>,
   collection: <>
     {layer(brass,'M20 28H28L29 36H19Z M10 39H38V45H10Z')}
     {layer(gold,'M16 35H32L37 40H11Z M11 9H2Q2 26 18 26V22Q7 22 7 13H12ZM37 9H46Q46 26 30 26V22Q41 22 41 13H36Z')}

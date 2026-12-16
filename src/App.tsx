@@ -1,3 +1,4 @@
+import { HabitArt } from './components/HabitArt';
 import { CompanionMotionSheet } from './components/CompanionMotionSheet';
 import { NavigationPages } from './components/NavigationPages';
 import { FilledIcon } from './components/FilledIcon';
@@ -6,7 +7,6 @@ import { CompletionSheet, type CompletedTask } from './components/CompletionShee
 import { awardCompletionEvent } from './engine/completionEvents';
 import { HabitCalendar } from './components/HabitCalendar';
 import { TodoWorkspace } from './components/TodoWorkspace';
-import { useInteractionSound } from './components/useInteractionSound';
 import { acceptAtlasContract, discoverAtlasPlace, reportAtlasContract } from './world/progress';
 import { TaskPriorityBadge } from './components/PixelWorkspace';
 import { merlinRevealDuration, MerlinDialogue } from './components/MerlinDialogue';
@@ -256,7 +256,6 @@ export default function App() {
     prevSlotCompleteRef.current = nextStatus;
   }, [save]);
 
-  useInteractionSound(screen === 'game' && Boolean(save?.soundEnabled));
 
   useEffect(() => {
     if (!save || screen !== 'game') {
@@ -712,7 +711,7 @@ export default function App() {
 
           {tab === 'camp' && campBossOpen && (
             <CompanionMotionSheet label={lang === 'de' ? 'Boss-Begegnung' : 'Boss encounter'}
-              className="companion-sheet camp-boss-sheet" silentClose onClose={() => setCampBossOpen(false)}>
+              className="companion-sheet camp-boss-sheet" onClose={() => setCampBossOpen(false)}>
               {dismiss => (
                 <BossSection fullFigure save={save} onBack={() => dismiss()}
                   onOpenResolve={() => dismiss(() => setModal({ type: 'resolve-preview' }))}
@@ -932,14 +931,17 @@ export default function App() {
                                       )}
                                     </button>
 
-                                    <button type="button" className="habit-task-edit ui-touch" onClick={() => setModal({ type: 'habit-edit', habit: h })}>
-                                      <span className={`compact-task-title block truncate ${done ? 'text-[#8e8e93]' : 'text-[#f5f5f7]'}`}>{h.title}</span>
-                                      <span className="task-row-meta">
-                                        <DomainBadgeIcon domain={domain} label={getDomainLabel(domain, lang)} />
-                                        <TaskPriorityBadge priority={priority} label={t.priorityShort} />
-                                        {h.minimalDates?.includes(today()) && (
-                                          <span className="truncate text-[#cba9e8]">{lang === 'de' ? 'Minimalziel erreicht' : 'Minimum goal reached'}</span>
-                                        )}
+                                    <button type="button" className="habit-task-edit ui-touch flex items-center gap-2" onClick={() => setModal({ type: 'habit-edit', habit: h })}>
+                                      <HabitArt title={h.title} domain={domain} />
+                                      <span className="min-w-0">
+                                        <span className={`compact-task-title block truncate ${done ? 'text-[#8e8e93]' : 'text-[#f5f5f7]'}`}>{h.title}</span>
+                                        <span className="task-row-meta">
+                                          <DomainBadgeIcon domain={domain} label={getDomainLabel(domain, lang)} />
+                                          <TaskPriorityBadge priority={priority} label={t.priorityShort} />
+                                          {h.minimalDates?.includes(today()) && (
+                                            <span className="truncate text-[#cba9e8]">{lang === 'de' ? 'Minimalziel erreicht' : 'Minimum goal reached'}</span>
+                                          )}
+                                        </span>
                                       </span>
                                     </button>
                                   </div>
