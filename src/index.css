@@ -3448,23 +3448,35 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
 .pet-collection-sheet .pet-sheet-close:focus-visible { outline: none; }
 
 .focus-room-panel[hidden] { display: none; }
-.focus-reward-emblem { color: #e7bb76; background: #372922; }
-.focus-chest-lid { transform-origin: 8px 23px; transform: rotate(-25deg); }
+.focus-reward-emblem { color: #d6a65c; background: #292331; }
+.focus-reward-emblem svg { width: 82%; height: auto; filter: drop-shadow(0 2px 1px #160f1a80); }
+.focus-chest-lid { transform-origin: 24px 21px; }
+.focus-chest-light { transform-origin: 24px 25px; }
 @media (prefers-reduced-motion: no-preference) {
   .focus-reward-sheet[open] .focus-chest-lid {
-    animation: focus-chest-open 420ms cubic-bezier(.2,.8,.2,1) 180ms both;
+    animation: focus-chest-open 580ms cubic-bezier(.25,.7,.3,1) 210ms both;
   }
   .focus-reward-sheet[open] .focus-chest-light {
-    animation: focus-chest-glow 420ms ease-out 180ms both;
+    animation: focus-chest-glow 620ms ease-out 340ms both;
+  }
+  .focus-reward-sheet[open] .focus-chest-stars {
+    animation: focus-chest-stars 740ms ease-out 480ms both;
   }
 }
 @keyframes focus-chest-open {
-  from { transform: rotate(0); }
-  to { transform: rotate(-25deg); }
+  0%, 12% { transform: translateY(6px) scaleY(.58); }
+  68% { transform: translateY(-1px) scaleY(1.04); }
+  100% { transform: none; }
 }
 @keyframes focus-chest-glow {
-  from { opacity: 0; }
-  to { opacity: .65; }
+  from { opacity: 0; transform: scaleY(0); }
+  60% { opacity: 1; transform: scaleY(1.12); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes focus-chest-stars {
+  from { opacity: 0; transform: translateY(10px); }
+  50% { opacity: 1; transform: translateY(-1px); }
+  to { opacity: 1; transform: none; }
 }
 
 .settings-section-icon,

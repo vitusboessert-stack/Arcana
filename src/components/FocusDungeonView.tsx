@@ -1,3 +1,4 @@
+import { FocusChest } from './AchievementArt';
 import { playSfx } from '../engine/sound';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChevronRight, Crosshair, Link2, Pause, Play, RotateCcw, Sparkles, Square, Timer, X } from 'lucide-react';
@@ -257,16 +258,7 @@ function FocusRewardSheet({ result, de, onClose }: { result: FocusClaimResult; d
       <div className="completion-toolbar">
         <span />
         <div className="completion-emblem focus-reward-emblem" aria-hidden="true">
-          <svg viewBox="0 0 48 48" width="36" height="36">
-            <path className="focus-chest-light" d="M10 22L5 7l11 7L24 3l8 11 11-7-5 15Z" fill="#ffe5a5" opacity=".65" />
-            <path d="M7 22h34l-2 17H9Z" fill="#9b5c37" stroke="#e8b66f" strokeWidth="2" />
-            <path d="M13 26v11m22-11v11M9 37h30" fill="none" stroke="#e8b66f" strokeWidth="2" />
-            <g className="focus-chest-lid">
-              <path d="M7 23v-4q0-8 8-8h18q8 0 8 8v4Z" fill="#b87243" stroke="#f1c781" strokeWidth="2" />
-              <path d="M13 23v-6q0-4 3-6m19 12v-6q0-4-3-6" fill="none" stroke="#f1c781" strokeWidth="2" />
-            </g>
-            <path d="M21 23h6v7h-6Z" fill="#f6d18d" stroke="#6e4028" />
-          </svg>
+          <FocusChest />
         </div>
         <button type="button" onClick={() => dismiss()} aria-label={de ? 'Schließen' : 'Close'}><X size={17} /></button>
       </div>

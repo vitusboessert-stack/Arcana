@@ -246,3 +246,37 @@ export function AchievementArt({ id }: { id: string }) {
     {art[id] ?? crown}
   </svg>;
 }
+
+export function FocusChest() {
+  return <svg viewBox="0 0 48 48" aria-hidden="true">
+    <g className="focus-chest-lid">
+      {layer(brass,'M4 27V16L10 9H38L44 16V27Z')}
+      {layer(gold,'M4 24V15L10 8H38L44 15V24Z')}
+      {layer(light,'M4 15L10 8H38L35 11H12L7 17Z')}
+      {layer('#624275','M8 23V16L13 12H35L40 16V23Z')}
+      {layer('#372743','M12 22V17L15 15H33L36 17V22Z')}
+      {layer(gold,'M21 7H27V13H21Z')}
+    </g>
+    <g className="focus-chest-light">
+      {layer('#f3a442','M5 27L10 20H38L43 27Z')}
+      {disc(gold,5,15,23)}{disc(light,5,32,22)}
+      {layer(light,'M7 27L16 22 20 23 24 14 29 22 36 21 41 27Z')}
+      {layer('#fff8d5','M12 27L20 24 24 19 28 24 37 27Z')}
+    </g>
+    {layer(brass,'M4 26H44L42 41 38 44H10L6 41Z')}
+    {layer('#88589a','M6 28H42L40 40H8Z')}
+    {layer('#533764','M6 28H42L40 40H31L36 31H14L8 40Z')}
+    {layer(gold,'M8 28H13L14 40H9ZM35 28H40L39 40H34ZM6 39H42L39 42H9Z')}
+    {layer(light,'M8 28H10L11 39H9ZM35 28H37L36 39H34Z')}
+    {layer(gold,'M3 25H45V30H3Z')}
+    {layer(light,'M3 25H45L42 27H3Z')}
+    {layer(brass,'M16 30L24 23 32 30 24 40Z')}
+    {layer(light,'M16 28L24 21 32 28 24 37Z')}
+    {layer(gold,'M16 28H32L24 37Z')}
+    {layer('#8053ab','M19 28L24 24 29 28 24 34Z')}
+    {layer('#e5c6ff','M19 28L24 24V30Z')}
+    <g className="focus-chest-stars">
+      {star(24,13,8,'#fff5c2')}{star(9,11,4)}{star(37,6,4)}
+    </g>
+  </svg>;
+}
