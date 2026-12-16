@@ -9,7 +9,7 @@ export function useInteractionSound(enabled: boolean) {
     function click(event: MouseEvent) {
       if (!(event.target instanceof Element)) return;
       const button=event.target.closest('button:not(:disabled), summary, a[href], [role="button"]');
-      if (!button || button.matches('[aria-disabled="true"]') || button.closest('[data-ui-sound="off"]')) return;
+      if (!button || button.matches('[aria-disabled="true"]') || button.closest('[data-ui-sound="off"], header, .task-header-actions, [role="tab"], [role="tablist"]')) return;
       const label=button.getAttribute('aria-label') ?? button.textContent?.trim() ?? '';
       const kind=button.closest('nav') ? 'tab'
         : backLabel.test(label) || button.matches('summary') && button.closest('details')?.open ? 'back' : 'select';

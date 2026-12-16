@@ -69,15 +69,9 @@
   min-height: 3.1rem;
 }
 .focus-room .focus-enter:disabled { opacity: .8; }
-.focus-room-actions {
-  position: absolute;
-  z-index: 2;
-  inset: calc(env(safe-area-inset-top) + .9rem) 1.05rem auto;
-  display: flex;
-  justify-content: space-between;
-}
-.focus-room-actions > div, .focus-room-transport { display: flex; gap: .65rem; }
-.focus-room-actions button, .focus-room-transport button {
+.focus-overlay-header .focus-session-back { margin-left: 0; }
+.focus-room-transport { display: flex; }
+.focus-room-transport button {
   display: grid;
   place-items: center;
   width: 2.45rem;

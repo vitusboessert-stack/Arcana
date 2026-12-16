@@ -34,6 +34,15 @@ const crown = <>
   {layer(red,'M24 18L29 24 24 30 19 24Z')}
 </>;
 const art: Record<string, ReactNode> = {
+  collection: <>
+    {layer(brass,'M20 28H28L29 36H19Z M10 39H38V45H10Z')}
+    {layer(gold,'M16 35H32L37 40H11Z M11 9H2Q2 26 18 26V22Q7 22 7 13H12ZM37 9H46Q46 26 30 26V22Q41 22 41 13H36Z')}
+    {layer(gold,'M10 5H38L36 20Q34 29 24 32Q14 29 12 20Z')}
+    {layer(brass,'M32 8H38L36 20Q34 29 24 32L30 22Z')}
+    {layer(light,'M9 4H39V8H9ZM13 9H17L19 24 15 19ZM20 32H28V35H20Z')}
+    {layer('#785076','M24 10L30 17 24 25 18 17Z')}
+    {layer('#deb2f1','M24 10V18L18 17Z')}
+  </>,
   'create-task': <>
     {layer(wood,'M5 9H36V42H5Z')}{layer(ivory,'M10 5H37V38H10Z')}
     {layer(brass,'M15 13H29V16H15ZM15 20H25V23H15Z')}

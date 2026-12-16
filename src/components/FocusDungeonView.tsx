@@ -1,6 +1,6 @@
 import { playSfx } from '../engine/sound';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ChartNoAxesCombined, ChevronRight, Crosshair, Link2, Pause, Play, RotateCcw, Settings, Sparkles, Square, Timer, X } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Crosshair, Link2, Pause, Play, RotateCcw, Sparkles, Square, Timer, X } from 'lucide-react';
 import { getActivePet, getClassSpecBonuses, getCurrentBossDef, getHomeBonuses, getRankBonuses, getSkillTreeBonuses, isHabitDue, today } from '../engine/game';
 import { getDomainLabel } from '../i18n/translations';
 import type { HeroSave, LifeDomain } from '../types/arcana';
@@ -34,9 +34,6 @@ interface FocusDungeonViewProps {
   onCompleteFocus: () => void;
   onCancelFocus: () => void;
   onTimerAction: (action: 'toggle' | 'restart') => void;
-  onBack: () => void;
-  onStats: () => void;
-  onSettings: () => void;
   onDismissResult: () => void;
 }
 
@@ -44,7 +41,7 @@ const DURATIONS = { classic: [15, 25, 35, 50, 90, 120], pomodoro: [30, 60, 90, 1
 
 export function FocusDungeonView({
   save, nowMs, lastResult, onStartFocus, onCompleteFocus, onCancelFocus, onDismissResult,
-  onTimerAction, onBack, onStats, onSettings,
+  onTimerAction,
 }: FocusDungeonViewProps) {
   const lang = save.language || 'en';
   const de = lang === 'de';
@@ -136,13 +133,6 @@ export function FocusDungeonView({
     <section className="focus-room" data-ui-sound="off" data-active={Boolean(active || lastResult)} data-entering={entering}>
       <div className="focus-room-hero">
         <FocusScene active={Boolean(active || lastResult)} studying={Boolean(active && !paused && !rest && !complete && !entering)} save={save} pet={pet} />
-        {active && <div className="focus-room-actions">
-          <button type="button" onClick={onBack} aria-label={de ? 'Zum Camp' : 'Back to camp'}><ArrowLeft size={17} /></button>
-          <div>
-            <button type="button" onClick={onStats} aria-label={de ? 'Statistik' : 'Statistics'}><ChartNoAxesCombined size={17} /></button>
-            <button type="button" onClick={onSettings} aria-label={de ? 'Einstellungen' : 'Settings'}><Settings size={17} /></button>
-          </div>
-        </div>}
       </div>
       <div className="focus-room-panel" hidden={Boolean(lastResult && !active)}>
         <div className="focus-room-divider" aria-hidden="true">

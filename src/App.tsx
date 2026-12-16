@@ -639,13 +639,25 @@ export default function App() {
         className={tab === 'realm' ? 'realm-navigation-shell' :
           `arcana-ui ${tab === 'camp' ? 'camp-workspace' : tab === 'focus' ? 'focus-workspace' : ''} mx-auto max-w-4xl space-y-[var(--ui-section-gap)] px-4 sm:px-6 lg:pt-8 pt-[max(1.25rem,env(safe-area-inset-top))]`}
       >
-        {(tab === 'camp' || (tab === 'focus' && !save.focus.active && !lastFocusResult)) && (
-          <header data-ui-sound={tab === 'focus' ? 'off' : undefined} className={`page-top-bar task-workspace-header ${tab === 'camp' ? 'camp-overlay-header' : 'focus-overlay-header'}`}>
-            <h1>{pageTitle}</h1>
+        {(tab === 'camp' || (tab === 'focus' && !lastFocusResult)) && (
+          <header className={`page-top-bar task-workspace-header ${tab === 'camp' ? 'camp-overlay-header' : 'focus-overlay-header'}`}>
+            {tab === 'focus' && save.focus.active ? (
+              <div className="task-header-actions focus-session-back">
+                <button type="button" onClick={() => handleTabSwitch('camp')} aria-label={lang === 'de' ? 'Zum Camp' : 'Back to camp'}>
+                  <FilledIcon name="arrowRight" className="rotate-180" />
+                </button>
+              </div>
+            ) : <h1>{pageTitle}</h1>}
             <div className="task-header-actions">
-              <button type="button" aria-label={lang === 'de' ? 'Inventar' : 'Inventory'} onClick={() => setModal({ type: 'inventory' })}>
-                <FilledIcon name="chest" />
-              </button>
+              {tab === 'focus' && save.focus.active ? (
+                <button type="button" onClick={() => openCampDestination('Analytics')} aria-label={lang === 'de' ? 'Statistik' : 'Statistics'}>
+                  <FilledIcon name="analytics" />
+                </button>
+              ) : (
+                <button type="button" aria-label={lang === 'de' ? 'Inventar' : 'Inventory'} onClick={() => setModal({ type: 'inventory' })}>
+                  <FilledIcon name="chest" />
+                </button>
+              )}
               <button type="button" aria-label={lang === 'de' ? 'Einstellungen' : 'Settings'} onClick={handleQuickAdd}>
                 <FilledIcon name="realm" size={17} />
               </button>
@@ -1081,9 +1093,6 @@ export default function App() {
                 });
                 setFocusNowMs(now);
               }}
-              onBack={() => handleTabSwitch('camp')}
-              onStats={() => openCampDestination('Analytics')}
-              onSettings={handleQuickAdd}
               onDismissResult={() => setLastFocusResult(null)}
             />
           )}

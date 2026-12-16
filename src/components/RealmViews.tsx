@@ -1,4 +1,4 @@
-import { Check as BadgeCheck, Trophy as BadgeTrophy } from 'lucide-react';
+import { Check as BadgeCheck } from 'lucide-react';
 import { AchievementArt } from './AchievementArt';
 import { CompanionMotionSheet } from './CompanionMotionSheet';
 import { PaintedMarketWall } from './PaintedLocations';
@@ -2360,14 +2360,14 @@ function AchievementsSection({ save }: { save: HeroSave }) {
   return (
     <div className="reflection-layout">
       <section className="reflection-card achievement-overview">
-        <div className="achievement-medal" style={{ color: '#e7c583' }}><BadgeTrophy aria-hidden="true" /></div>
+        <div className="achievement-medal"><AchievementArt id="collection" /></div>
         <div>
           <h2>{de ? 'Deine Sammlung' : 'Your collection'}</h2>
           <p>{totalUnlocked} / {totalPossible} {de ? 'freigeschaltet' : 'unlocked'}</p>
         </div>
         <progress max={totalPossible} value={totalUnlocked} aria-label={de ? 'Freigeschaltete Erfolge' : 'Unlocked achievements'} />
       </section>
-      <div className="reflection-tabs" role="group" aria-label={de ? 'Sammlung' : 'Collection'}>
+      <div className="reflection-tabs" data-ui-sound="off" role="group" aria-label={de ? 'Sammlung' : 'Collection'}>
         <button type="button" aria-pressed={vaultView === 'core4x4'} onClick={() => setVaultView('core4x4')}>{de ? 'Ruhmeshalle' : 'Relic Vault'}</button>
         <button type="button" aria-pressed={vaultView === 'milestones'} onClick={() => setVaultView('milestones')}>{de ? 'Meilensteine' : 'Milestones'}</button>
       </div>
