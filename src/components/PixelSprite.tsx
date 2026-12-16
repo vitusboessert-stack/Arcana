@@ -177,7 +177,7 @@ export function MerlinAvatar({
 
   return (
     <div className={`relative select-none overflow-hidden ${classNameWrapper}`}>
-      <svg className="h-full w-full" viewBox={headAndShoulders ? '10 0 28 23' : portrait ? '7 2 34 39' : '0 0 48 64'}
+      <svg className="h-full w-full" viewBox={headAndShoulders ? '8 0 34 23' : portrait ? '7 2 34 39' : '0 0 48 64'}
         preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         {includeBackground && <g dangerouslySetInnerHTML={{ __html: paintLandscape() }} />}
         <g data-painted-merlin="" dangerouslySetInnerHTML={{ __html: figure }} />

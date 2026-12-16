@@ -639,7 +639,7 @@ export default function App() {
         className={tab === 'realm' ? 'realm-navigation-shell' :
           `arcana-ui ${tab === 'camp' ? 'camp-workspace' : tab === 'focus' ? 'focus-workspace' : ''} mx-auto max-w-4xl space-y-[var(--ui-section-gap)] px-4 sm:px-6 lg:pt-8 pt-[max(1.25rem,env(safe-area-inset-top))]`}
       >
-        {(tab === 'camp' || (tab === 'focus' && !save.focus.active)) && (
+        {(tab === 'camp' || (tab === 'focus' && !save.focus.active && !lastFocusResult)) && (
           <header data-ui-sound={tab === 'focus' ? 'off' : undefined} className={`page-top-bar task-workspace-header ${tab === 'camp' ? 'camp-overlay-header' : 'focus-overlay-header'}`}>
             <h1>{pageTitle}</h1>
             <div className="task-header-actions">
@@ -1056,11 +1056,7 @@ export default function App() {
                     questCompleted: res.questCompleted,
                     leveledUp: res.leveledUp,
                   });
-                  notify(
-                    lang === 'de'
-                      ? `Schatztruhe geöffnet! +${res.xp} XP · +${res.gold} Gold · +${res.bossDmg} DMG`
-                      : `Chest opened! +${res.xp} XP · +${res.gold} Gold · +${res.bossDmg} DMG`
-                  );
+
                 }
               }}
               onCancelFocus={() => {

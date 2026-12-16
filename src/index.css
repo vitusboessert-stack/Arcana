@@ -3358,8 +3358,8 @@ button.gear-slot-row:hover { background: #31293d; border-color: #ba9ad74d; }
   position: absolute;
   z-index: 1;
   bottom: 2rem;
-  width: 7rem;
-  aspect-ratio: 28 / 23;
+  width: 8.5rem;
+  aspect-ratio: 34 / 23;
 }
 .market-counter { z-index: 2; }
 
@@ -3449,3 +3449,27 @@ button.gear-slot-row:hover { background: #31293d; border-color: #ba9ad74d; }
 .achievement-status { flex: none; font-variant-numeric: tabular-nums; }
 .achievement-status svg { color: #a4c696; }
 .achievement-detail { padding: 0 0 .75rem 3.375rem; }
+
+
+.pet-collection-sheet #companion-title:focus,
+.pet-collection-sheet .pet-sheet-close:focus-visible { outline: none; }
+
+.focus-room-panel[hidden] { display: none; }
+.focus-reward-emblem { color: #e7bb76; background: #372922; }
+.focus-chest-lid { transform-origin: 8px 23px; transform: rotate(-25deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .focus-reward-sheet[open] .focus-chest-lid {
+    animation: focus-chest-open 420ms cubic-bezier(.2,.8,.2,1) 180ms both;
+  }
+  .focus-reward-sheet[open] .focus-chest-light {
+    animation: focus-chest-glow 420ms ease-out 180ms both;
+  }
+}
+@keyframes focus-chest-open {
+  from { transform: rotate(0); }
+  to { transform: rotate(-25deg); }
+}
+@keyframes focus-chest-glow {
+  from { opacity: 0; }
+  to { opacity: .65; }
+}

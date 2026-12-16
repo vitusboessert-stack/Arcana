@@ -1,11 +1,11 @@
 import { playSfx } from '../engine/sound';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ChartNoAxesCombined, ChevronRight, Crosshair, Link2, PackageOpen, Pause, Play, RotateCcw, Settings, Sparkles, Square, Timer, X } from 'lucide-react';
+import { ArrowLeft, ChartNoAxesCombined, ChevronRight, Crosshair, Link2, Pause, Play, RotateCcw, Settings, Sparkles, Square, Timer, X } from 'lucide-react';
 import { getActivePet, getClassSpecBonuses, getCurrentBossDef, getHomeBonuses, getRankBonuses, getSkillTreeBonuses, isHabitDue, today } from '../engine/game';
 import { getDomainLabel } from '../i18n/translations';
 import type { HeroSave, LifeDomain } from '../types/arcana';
-import { RewardList, type RewardChipItem } from './RewardIcons';
-import { dismissMotionSheet, openMotionSheet } from './CompanionMotionSheet';
+import { RewardIcon, RewardList, type RewardChipItem } from './RewardIcons';
+import { CompanionMotionSheet, dismissMotionSheet, openMotionSheet } from './CompanionMotionSheet';
 import { FocusScene } from './FocusScene';
 import './focusRoom.css';
 
@@ -133,9 +133,9 @@ export function FocusDungeonView({
   }
 
   return (
-    <section className="focus-room" data-ui-sound="off" data-active={Boolean(active)} data-entering={entering}>
+    <section className="focus-room" data-ui-sound="off" data-active={Boolean(active || lastResult)} data-entering={entering}>
       <div className="focus-room-hero">
-        <FocusScene active={Boolean(active)} studying={Boolean(active && !paused && !rest && !complete && !entering)} save={save} pet={pet} />
+        <FocusScene active={Boolean(active || lastResult)} studying={Boolean(active && !paused && !rest && !complete && !entering)} save={save} pet={pet} />
         {active && <div className="focus-room-actions">
           <button type="button" onClick={onBack} aria-label={de ? 'Zum Camp' : 'Back to camp'}><ArrowLeft size={17} /></button>
           <div>
@@ -144,7 +144,7 @@ export function FocusDungeonView({
           </div>
         </div>}
       </div>
-      <div className="focus-room-panel">
+      <div className="focus-room-panel" hidden={Boolean(lastResult && !active)}>
         <div className="focus-room-divider" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2.5C13.6 7.1 16.9 10.4 21.5 12C16.9 13.6 13.6 16.9 12 21.5C10.4 16.9 7.1 13.6 2.5 12C7.1 10.4 10.4 7.1 12 2.5Z" fill="none" stroke="currentColor" strokeWidth="1.7" /></svg>
         </div>
@@ -249,55 +249,52 @@ export function FocusDungeonView({
         </div>
 
         </>}
-      {lastResult && !active && (
-        <div className="ui-card-radius border border-[#eab949]/40 bg-gradient-to-b from-[#272013] to-[#1a1711] p-4">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#eab949]/40 bg-[#eab949]/15 text-[#fde047]">
-                <PackageOpen className="h-5 w-5" />
-              </div>
-              <div>
-                <p className="text-sm font-bold text-[#fef08a]">
-                  {de ? 'Schatztruhe geöffnet!' : 'Dungeon Treasure Chest Opened!'}
-                </p>
-                <div className="font-mono-num mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-semibold text-[#f5f5f7]">
-                  <span>
-                    {lastResult.roomsCleared} {de ? 'Kammern geräumt' : 'chambers cleared'} ·
-                  </span>
-                  <RewardList
-                    iconClassName="h-3.5 w-3.5"
-                    items={[
-                      { kind: 'xp', value: `+${lastResult.xp}` },
-                      { kind: 'gold', value: `+${lastResult.gold}` },
-                      { kind: 'dmg', value: `+${lastResult.bossDmg}` },
-                    ]}
-                  />
-                </div>
-                {lastResult.questCompleted && (
-                  <p className="mt-1 text-[11px] font-semibold text-[#30d158]">
-                    {de ? 'Verknüpfte Quest ebenfalls abgeschlossen ✓' : 'Linked quest also completed ✓'}
-                  </p>
-                )}
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={onDismissResult}
-              aria-label="Close"
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#a1a1aa] hover:bg-white/[0.06] hover:text-[#f5f5f7]"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-      )}
-
-
       </div>
+      {lastResult && !active && <FocusRewardSheet result={lastResult} de={de} onClose={onDismissResult} />}
       {entering && <div className="focus-portal-transition" aria-hidden="true"><div /></div>}
     </section>
   );
 }
+
+function FocusRewardSheet({ result, de, onClose }: { result: FocusClaimResult; de: boolean; onClose: () => void }) {
+  const rewards = [
+    { kind: 'xp', label: de ? 'Erfahrung' : 'Experience', value: `+${result.xp} XP` },
+    { kind: 'gold', label: 'Gold', value: `+${result.gold}` },
+    { kind: 'dmg', label: de ? 'Boss-Schaden' : 'Boss Damage', value: `+${result.bossDmg}` },
+  ] as const;
+  return <CompanionMotionSheet className="completion-sheet focus-reward-sheet" labelledBy="focus-reward-title" silentClose onClose={onClose}>{dismiss => (
+    <div className="completion-sheet-content">
+      <div className="completion-toolbar">
+        <span />
+        <div className="completion-emblem focus-reward-emblem" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="36" height="36">
+            <path className="focus-chest-light" d="M10 22L5 7l11 7L24 3l8 11 11-7-5 15Z" fill="#ffe5a5" opacity=".65" />
+            <path d="M7 22h34l-2 17H9Z" fill="#9b5c37" stroke="#e8b66f" strokeWidth="2" />
+            <path d="M13 26v11m22-11v11M9 37h30" fill="none" stroke="#e8b66f" strokeWidth="2" />
+            <g className="focus-chest-lid">
+              <path d="M7 23v-4q0-8 8-8h18q8 0 8 8v4Z" fill="#b87243" stroke="#f1c781" strokeWidth="2" />
+              <path d="M13 23v-6q0-4 3-6m19 12v-6q0-4-3-6" fill="none" stroke="#f1c781" strokeWidth="2" />
+            </g>
+            <path d="M21 23h6v7h-6Z" fill="#f6d18d" stroke="#6e4028" />
+          </svg>
+        </div>
+        <button type="button" onClick={() => dismiss()} aria-label={de ? 'Schließen' : 'Close'}><X size={17} /></button>
+      </div>
+      <p className="completion-divider">{de ? 'Fokus abgeschlossen' : 'Focus completed'}</p>
+      <h2 id="focus-reward-title" tabIndex={-1} data-sheet-autofocus className="completion-task-name">{de ? 'Schatztruhe geöffnet' : 'Treasure chest opened'}</h2>
+      <p className="completion-details">{result.roomsCleared} {de ? 'Kammern geräumt' : 'chambers cleared'}
+        {result.questCompleted && (de ? ' · Verknüpfte Quest erledigt' : ' · Linked quest completed')}</p>
+      <dl className="completion-rewards">
+        {rewards.map(reward => <div key={reward.kind}>
+          <dt><span aria-hidden="true"><RewardIcon kind={reward.kind} /></span>{reward.label}</dt>
+          <dd>{reward.value}</dd>
+        </div>)}
+      </dl>
+      <button type="button" className="completion-continue" onClick={() => dismiss()}>{de ? 'Weiter' : 'Continue'} <ArrowLeft className="rotate-180" size={17} /></button>
+    </div>
+  )}</CompanionMotionSheet>;
+}
+
 
 const ABANDON_HOLD_MS = 10_000;
 

@@ -772,8 +772,13 @@ function CompanionSheet({ save, onClose, onSetActivePet }: {
   return <CompanionMotionSheet className="companion-sheet pet-collection-sheet" labelledBy="companion-title" silentClose onClose={onClose}>{dismiss => (
     <div className="companion-sheet-body">
       <header className="companion-heading">
-        <h1 id="companion-title">{save.language === 'de' ? 'Gefährten' : 'Companions'}</h1>
-        <button type="button" className="ui-icon-control ui-touch" data-ui-sound="off" aria-label={save.language === 'de' ? 'Schließen' : 'Close'} onClick={() => dismiss()}>×</button>
+        <h1 id="companion-title" tabIndex={-1} data-sheet-autofocus>{save.language === 'de' ? 'Gefährten' : 'Companions'}</h1>
+        <div className="task-header-actions">
+          <button type="button" className="pet-sheet-close" data-ui-sound="off"
+            aria-label={save.language === 'de' ? 'Schließen' : 'Close'} onClick={() => dismiss()}>
+            <FilledIcon name="close" />
+          </button>
+        </div>
       </header>
       <PetsSection save={save} onSetActivePet={onSetActivePet} />
     </div>
