@@ -1651,9 +1651,15 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
 .focus-duration[open] .focus-duration-chevron { transform: rotate(90deg); }
 .focus-duration-detail { display: flex; justify-content: space-between; gap: .5rem; color: #aaaab0; font-size: .71rem; padding-bottom: .35rem; }
 .focus-duration .focus-duration-options { padding-bottom: .6rem; }
-.focus-quest-row { border-top: 1px solid #ffffff18; grid-template-columns: 1rem minmax(0, 1fr) minmax(0, 53%); }
-.focus-quest-select { width: 100%; color: #aaaab0; background: transparent; padding-inline: .35rem; text-align: end; text-overflow: ellipsis; }
-.focus-quest-select:hover,.focus-quest-select:focus-visible { color: #fff; }
+.focus-quest-row {
+  position: relative;
+  border-top: 1px solid #ffffff18;
+  grid-template-columns: 1rem minmax(0, 1fr) minmax(0, 46%) 1rem;
+}
+.focus-quest-row .focus-option-value { text-align: end; }
+/* Keep the native picker while the grid aligns its visible value on iOS. */
+.focus-quest-select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.focus-quest-row:has(:focus-visible) { outline: 2px solid var(--arcana-lavender); outline-offset: -2px; }
 .focus-quest-select option,.focus-quest-select optgroup { background: #1b1b1d; color: #ececee; }
 .focus-reward-row { font-size: .75rem; }
 .focus-enter,.ambient-mini-play { position: relative; isolation: isolate; }
@@ -3498,7 +3504,6 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
 
 .habit-art { display: grid; flex: none; place-items: center; filter: drop-shadow(0 1px 1px #0005); }
 .habit-art svg { width: 1.75rem; height: 1.75rem; }
-.habit-task-edit .habit-art svg { width: 1.5rem; height: 1.5rem; }
 .habit-counts, .habit-counts > span { display: flex; align-items: center; gap: .2rem; }
 .habit-counts { gap: .8rem; color: #ccc8d3; font: 600 .8125rem/1.4 var(--font-sans); font-variant-numeric: tabular-nums; }
 .habit-counts svg { width: 1.125rem; height: 1.125rem; }

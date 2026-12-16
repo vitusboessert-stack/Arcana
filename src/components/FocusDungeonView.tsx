@@ -1,7 +1,7 @@
 import { FocusChest } from './AchievementArt';
 import { playSfx } from '../engine/sound';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ChevronRight, Crosshair, Link2, Pause, Play, RotateCcw, Sparkles, Square, Timer, X } from 'lucide-react';
+import { ArrowLeft, ChevronRight, ChevronsUpDown, Crosshair, Link2, Pause, Play, RotateCcw, Sparkles, Square, Timer, X } from 'lucide-react';
 import { getActivePet, getClassSpecBonuses, getCurrentBossDef, getHomeBonuses, getRankBonuses, getSkillTreeBonuses, isHabitDue, today } from '../engine/game';
 import { getDomainLabel } from '../i18n/translations';
 import type { HeroSave, LifeDomain } from '../types/arcana';
@@ -69,6 +69,9 @@ export function FocusDungeonView({
   const hasFocusWeakness = getCurrentBossDef(save).mechanic === 'focus-ward';
   const openHabits = save.habits.filter(habit => habit.kind === 'good' && isHabitDue(habit) && !habit.doneDates.includes(today()));
   const openTodos = save.todos.filter(todo => !todo.done);
+
+  const linkedQuest = openHabits.find(h => selectedQuestKey === `habit:${h.id}`)
+    ?? openTodos.find(t => selectedQuestKey === `todo:${t.id}`);
 
   const previewRewards = useMemo(() => {
     const skillB = getSkillTreeBonuses(save);
@@ -192,6 +195,10 @@ export function FocusDungeonView({
             <div className="focus-option-row focus-quest-row">
               <Link2 size={16} aria-hidden="true" />
               <label htmlFor="focus-quest-select">{de ? 'Verknüpfte Quest' : 'Linked quest'}</label>
+              <span className="focus-option-value" aria-hidden="true">
+                {linkedQuest ? `${linkedQuest.title} · ${getDomainLabel(linkedQuest.domain || 'Discipline', lang)}` : (de ? 'Keine' : 'None')}
+              </span>
+              <ChevronsUpDown size={15} aria-hidden="true" />
               <select
                 id="focus-quest-select"
                 value={selectedQuestKey}

@@ -1,4 +1,3 @@
-import { HabitArt } from './components/HabitArt';
 import { CompanionMotionSheet } from './components/CompanionMotionSheet';
 import { NavigationPages } from './components/NavigationPages';
 import { FilledIcon } from './components/FilledIcon';
@@ -931,17 +930,14 @@ export default function App() {
                                       )}
                                     </button>
 
-                                    <button type="button" className="habit-task-edit ui-touch flex items-center gap-2" onClick={() => setModal({ type: 'habit-edit', habit: h })}>
-                                      <HabitArt title={h.title} domain={domain} />
-                                      <span className="min-w-0">
-                                        <span className={`compact-task-title block truncate ${done ? 'text-[#8e8e93]' : 'text-[#f5f5f7]'}`}>{h.title}</span>
-                                        <span className="task-row-meta">
-                                          <DomainBadgeIcon domain={domain} label={getDomainLabel(domain, lang)} />
-                                          <TaskPriorityBadge priority={priority} label={t.priorityShort} />
-                                          {h.minimalDates?.includes(today()) && (
-                                            <span className="truncate text-[#cba9e8]">{lang === 'de' ? 'Minimalziel erreicht' : 'Minimum goal reached'}</span>
-                                          )}
-                                        </span>
+                                    <button type="button" className="habit-task-edit ui-touch" onClick={() => setModal({ type: 'habit-edit', habit: h })}>
+                                      <span className={`compact-task-title block truncate ${done ? 'text-[#8e8e93]' : 'text-[#f5f5f7]'}`}>{h.title}</span>
+                                      <span className="task-row-meta">
+                                        <DomainBadgeIcon domain={domain} label={getDomainLabel(domain, lang)} />
+                                        <TaskPriorityBadge priority={priority} label={t.priorityShort} />
+                                        {h.minimalDates?.includes(today()) && (
+                                          <span className="truncate text-[#cba9e8]">{lang === 'de' ? 'Minimalziel erreicht' : 'Minimum goal reached'}</span>
+                                        )}
                                       </span>
                                     </button>
                                   </div>
