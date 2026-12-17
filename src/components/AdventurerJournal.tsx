@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Feather, Hourglass, SquareCheck, Sunrise } from 'lucide-react';
+import { ArrowLeft, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Hourglass, SquareCheck } from 'lucide-react';
+import { FilledIcon } from "./FilledIcon";
 import { journalEntries, shiftDate, today } from '../engine/game';
 import type { HeroSave } from '../types/arcana';
 import './journal.css';
@@ -45,7 +46,7 @@ export function AdventurerJournal({ save, back, onNote }: Props) {
         </label>
         <button aria-label={de ? 'Nächster Tag' : 'Next day'} disabled={day >= now} onClick={() => turn(shiftDate(day,1))}><ChevronRight /></button>
       </div>
-      <div className="journal-summary"><Sunrise /><strong>{day === now ? de ? 'Heute' : 'Today' : stamp.toLocaleDateString(locale,{weekday:'short'})}</strong>
+      <div className="journal-summary"><strong>{day === now ? de ? 'Heute' : 'Today' : stamp.toLocaleDateString(locale,{weekday:'short'})}</strong>
         <span>{count} {de ? count === 1 ? 'Aufgabe' : 'Aufgaben' : count === 1 ? 'Task' : 'Tasks'} · {stats?.xpEarned || 0} XP · {stats?.goldEarned || 0} Gold</span>
       </div>
       <ol>
@@ -56,7 +57,7 @@ export function AdventurerJournal({ save, back, onNote }: Props) {
         </li>)}
         {!rows.length && <li>{de ? 'Keine Einträge für diesen Tag.' : 'No entries for this day.'}</li>}
       </ol>
-      <label className="journal-note"><Feather /><strong>{de ? 'Notizen' : 'Notes'}</strong>
+      <label className="journal-note"><FilledIcon name="feather" /><strong>{de ? 'Notizen' : 'Notes'}</strong>
         <textarea rows={2} maxLength={2000} value={note} onChange={e => onNote(day,e.target.value)} placeholder={de ? 'Notiz schreiben …' : 'Write a note…'} />
       </label>
     </div>;
