@@ -1315,7 +1315,7 @@ body:has(.welcome-scene) {
   place-items: center;
   background: rgb(39 39 43 / .94);
 }
-.camp-boss-portrait svg { width: 100%; transform: translateY(46%) scale(2.35); }
+.camp-boss-portrait svg { width: 100%; transform: translateY(13%) scale(1.42); }
 .camp-boss-meta {
   display: grid;
   gap: .28rem;

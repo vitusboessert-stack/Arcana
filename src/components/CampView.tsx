@@ -343,7 +343,7 @@ function CampDay({
 
       <section className="camp-next" aria-labelledby="camp-next-title">
         <div className="camp-next-heading">
-          <Sparkle size={16} aria-hidden="true" />
+          <Sparkle size={16} fill="currentColor" aria-hidden="true" />
           <h2 id="camp-next-title">{de ? 'Nächste Aufgabe' : 'Next task'}</h2>
           <small>{de ? `Heute · ${queue.length} offen` : `Today · ${queue.length} left`}</small>
         </div>
