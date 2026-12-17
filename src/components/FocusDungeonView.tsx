@@ -21,6 +21,7 @@ export interface FocusClaimResult {
 }
 
 interface FocusDungeonViewProps {
+  initialQuestKey: string;
   save: HeroSave;
   nowMs: number;
   lastResult: FocusClaimResult | null;
@@ -42,13 +43,13 @@ const DURATIONS = { classic: [15, 25, 35, 50, 90, 120], pomodoro: [30, 60, 90, 1
 
 export function FocusDungeonView({
   save, nowMs, lastResult, onStartFocus, onCompleteFocus, onCancelFocus, onDismissResult,
-  onTimerAction,
+  onTimerAction, initialQuestKey,
 }: FocusDungeonViewProps) {
   const lang = save.language || 'en';
   const de = lang === 'de';
   const [selectedDuration, setSelectedDuration] = useState(25);
   const [pomodoroSetup, setPomodoroSetup] = useState(false);
-  const [selectedQuestKey, setSelectedQuestKey] = useState('free');
+  const [selectedQuestKey, setSelectedQuestKey] = useState(initialQuestKey);
   const abandonSheet = useRef<HTMLDialogElement>(null);
   const [entering, setEntering] = useState(false);
   const entranceTimer = useRef<number | null>(null);
@@ -110,12 +111,10 @@ export function FocusDungeonView({
     if (entranceTimer.current !== null || active) return;
     onDismissResult();
     playSfx('portal', save.soundEnabled);
-    const [type, id] = selectedQuestKey.split(':');
-    const habit = type === 'habit' ? openHabits.find(item => item.id === id) : undefined;
-    const todo = type === 'todo' ? openTodos.find(item => item.id === id) : undefined;
-    const quest = habit ?? todo;
+    const quest = linkedQuest;
+    const type = !quest ? 'free' : selectedQuestKey.startsWith('habit:') ? 'habit' : 'todo';
     const begin = () => {
-      onStartFocus(selectedDuration, habit ? 'habit' : todo ? 'todo' : 'free', quest?.id ?? '',
+      onStartFocus(selectedDuration, type, quest?.id ?? '',
         quest?.title ?? (pomodoroSetup ? 'Pomodoro' : de ? 'Fokus-Sitzung' : 'Focus Session'),
         quest?.domain ?? 'Discipline', pomodoroSetup);
     };

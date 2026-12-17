@@ -1,11 +1,11 @@
 import { HabitArt } from './HabitArt';
-import type { LifeDomain, AtmosphereOverride } from '../types/arcana';
+import type { AtmosphereOverride } from '../types/arcana';
 import { PaintedCamp } from './PaintedLocations';
 import { getDomainLabel } from '../i18n/translations';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Play, Sparkle, Check, ChevronRight, Pencil, Plus, X } from 'lucide-react';
+import { Play, Check, ChevronRight, Pencil, Plus, X } from 'lucide-react';
 import { campQuestConflicts, campQuestKey, parseCampQuests, type CampQuest } from '../engine/camp';
-import { getHabitRewardPreview, getTodoRewardPreview, inferDomain, computeAnalytics, getCurrentBossDef, getCurrentBossMaxHp, isHabitDue, shiftDate, today } from '../engine/game';
+import { inferDomain, computeAnalytics, getCurrentBossDef, getCurrentBossMaxHp, isHabitDue, shiftDate, today } from '../engine/game';
 import { ATMOSPHERE_PRESETS, useAtmosphere } from '../engine/atmosphere';
 import { LIFE_DOMAINS, WORLD_REGIONS, type CampReflection, type HeroSave, type RealmSection } from '../types/arcana';
 import { CampSeatedAvatar } from './CampSeatedAvatar';
@@ -26,7 +26,7 @@ interface CampProps {
   onMerlinReviewDismissed: (date: string) => void;
   onReflection: (date: string, reflection: CampReflection) => void;
   onOpenRealm: (section: RealmSection) => void;
-  onStartTask: (type: 'habit' | 'todo', id: string, title: string, domain: LifeDomain, minutes: number) => void;
+  onPrepareTask: (key: string) => void;
   onResume: () => void;
   onOpenInventory: () => void;
   onChangeAtmosphere: (mode: AtmosphereOverride) => void;
@@ -64,7 +64,7 @@ function CampDay({
   onMerlinReviewDismissed,
   onReflection,
   onOpenRealm,
-  onStartTask, onResume,
+  onPrepareTask, onResume,
   onOpenInventory,
   onChangeAtmosphere,
   onStrike,
@@ -154,9 +154,11 @@ function CampDay({
     (a.task.priority ?? 'B').localeCompare(b.task.priority ?? 'B')
   );
   const next = queue[0];
-  const minutes = 25;
+  const completed = habits.filter(h => h.kind === 'good' && h.doneDates.includes(date)).length
+    + (record?.todosCompleted ?? 0);
+  const total = completed + queue.length;
+  const progress = total ? completed / total : 0;
   const domain = next && (next.task.domain ?? inferDomain(next.task.title));
-  const reward = next && (next.type === 'habit' ? getHabitRewardPreview : getTodoRewardPreview)(save, next.task.priority, domain);
   const maxHp = getCurrentBossMaxHp(save);
   const bossHpPercent = Math.min(100, Math.max(0, save.bossHp / Math.max(1, maxHp) * 100));
   const journey = [
@@ -343,24 +345,23 @@ function CampDay({
 
       <section className="camp-next" aria-labelledby="camp-next-title">
         <div className="camp-next-heading">
-          <Sparkle size={16} fill="currentColor" aria-hidden="true" />
           <h2 id="camp-next-title">{de ? 'Nächste Aufgabe' : 'Next task'}</h2>
-          <small>{de ? `Heute · ${queue.length} offen` : `Today · ${queue.length} left`}</small>
+          <div className="camp-next-progress" role="progressbar"
+            aria-label={de ? 'Tagesfortschritt' : 'Daily progress'}
+            aria-valuemin={0} aria-valuemax={total || 1} aria-valuenow={completed}>
+            {[0, 1, 2, 3].map(i => (
+              <span key={i}><i style={{ transform: `scaleX(${Math.max(0, Math.min(1, progress * 4 - i))})` }} /></span>
+            ))}
+          </div>
+          <small>{de ? `${queue.length} offen` : `${queue.length} left`}</small>
         </div>
         {next ? <div className="camp-next-task">
           <HabitArt title={next.task.title} domain={domain} />
-          <div className="min-w-0">
-            <small>{getDomainLabel(domain, save.language)} · {minutes} min</small>
-            <h3 title={next.task.title}>{next.task.title}</h3>
-          </div>
-          <div className="camp-next-loot">
-            <span>+{reward.xp} XP</span>
-            <span>+{reward.gold} Gold</span>
-          </div>
+          <h3 title={next.task.title}>{next.task.title}</h3>
         </div> : <p className="py-3 text-sm">{de ? 'Keine offenen Aufgaben für heute.' : 'No open tasks for today.'}</p>}
         {save.focus.active ? <button onClick={onResume} type="button">
           <Play size={14} fill="currentColor" />{de ? 'Zur Fokus-Sitzung' : 'Return to session'}
-        </button> : next && <button type="button" onClick={() => onStartTask(next.type, next.task.id, next.task.title, domain, minutes)}>
+        </button> : next && <button type="button" onClick={() => onPrepareTask(`${next.type}:${next.task.id}`)}>
           <Play size={14} fill="currentColor" />{de ? 'Jetzt starten' : 'Start now'}
         </button>}
       </section>

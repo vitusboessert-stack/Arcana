@@ -143,6 +143,7 @@ export default function App() {
   const [completedTask, setCompletedTask] = useState<CompletedTask | null>(null);
   const [undoSnapshot, setUndoSnapshot] = useState<HeroSave | null>(null);
   const [focusNowMs, setFocusNowMs] = useState(() => Date.now());
+  const [focusQuestKey, setFocusQuestKey] = useState("free");
   const [lastFocusResult, setLastFocusResult] = useState<FocusClaimResult | null>(null);
   const toastTimer = useRef<number | null>(null);
   const [slotOpenOverrides, setSlotOpenOverrides] = useState<Record<string, boolean>>({});
@@ -528,7 +529,8 @@ export default function App() {
     setRealmSection(section);
   };
 
-  const handleTabSwitch = (nextTab: TabId) => {
+  const handleTabSwitch = (nextTab: TabId, questKey = "free") => {
+    if (nextTab === "focus") setFocusQuestKey(questKey);
     if (tab !== nextTab) {
       if (gameScrollRef.current) tabScrollPositions.current.set(tab, gameScrollRef.current.scrollTop);
       setTab(nextTab);
@@ -695,11 +697,7 @@ export default function App() {
               })}
               onOpenRealm={openCampDestination}
               onResume={() => handleTabSwitch('focus')}
-              onStartTask={(type, id, title, domain, minutes) => {
-                playSfx('portal', save.soundEnabled);
-                mutate(draft => startFocusSession(draft, minutes, type, id, title, domain));
-                handleTabSwitch('focus');
-              }}
+              onPrepareTask={key => handleTabSwitch('focus', key)}
               onOpenInventory={() => setModal({ type: 'inventory' })}
               onChangeAtmosphere={(mode) => {
                 mutate((draft) => {
@@ -1040,6 +1038,7 @@ export default function App() {
 
           {tab === 'focus' && (
             <FocusDungeonView
+              initialQuestKey={focusQuestKey}
               save={save}
               nowMs={focusNowMs}
               lastResult={lastFocusResult}
