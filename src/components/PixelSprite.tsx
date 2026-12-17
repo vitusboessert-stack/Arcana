@@ -1,4 +1,4 @@
-import characterMeadowBg from '../assets/images/arcana_character_meadow_1797179056363.jpg';
+import { avatarLandscape, paintRegionalBackdrop } from '../sprites/paintedBackdrops';
 import { getBossPortrait } from '../sprites/bossPortraits';
 import { buildPaintedBoss } from '../sprites/paintedBosses';
 import { paintAppearanceEyewear, paintGear, paintHero, paintLandscape, paintMerlin, paintSupply } from '../sprites/paintedArt';
@@ -73,7 +73,8 @@ export function HeroAvatar({
   hideWeapon = false,
   campActivity,
 }: HeroAvatarProps) {
-  const showProfileLandscape = includeBackground && useProfileLandscape && !avatar.bg;
+  const showProfileLandscape = includeBackground && useProfileLandscape;
+  const landscape = avatarLandscape(avatar.bg);
   const layers = useMemo(() => {
       const options = {
         avatar,
@@ -125,8 +126,8 @@ export function HeroAvatar({
         aria-hidden="true"
       >
         {showProfileLandscape && (headAndShoulders
-          ? <image href={characterMeadowBg} x="10" y="1" width="32" height="43" preserveAspectRatio="xMidYMin slice" />
-          : <image href={characterMeadowBg} width="48" height="64" preserveAspectRatio="xMidYMin slice" />)}
+          ? <image href={landscape} x="10" y="1" width="32" height="43" preserveAspectRatio="xMidYMin slice" />
+          : <image href={landscape} width="48" height="64" preserveAspectRatio="xMidYMin slice" />)}
         {layers.bgRects && <g dangerouslySetInnerHTML={{ __html: layers.bgRects }} />}
         <g className="pixel-character-pop" data-painted-avatar="">
           <g className={layers.closed ? 'camp-eyes-open' : undefined} dangerouslySetInnerHTML={{ __html: layers.charRects }} />
@@ -383,11 +384,11 @@ export function AvatarAttributeIcon({
   className?: string;
 }) {
   const empty = (attrKey === 'glasses' || attrKey === 'accessory') && value === 0;
-  const illustration = attrKey === 'bg' ? paintLandscape(value) : attrKey === 'glasses' ? paintAppearanceEyewear(value) :
+  const illustration = attrKey === 'bg' ? paintRegionalBackdrop(value) : attrKey === 'glasses' ? paintAppearanceEyewear(value) :
     paintHero({ avatar: { ...avatar, [attrKey]: value }, className: 'Mage', showGear: false });
   const crops: Partial<Record<keyof AvatarConfig, string>> = {
     bg: '0 0 48 64', top: '10 15 24 26', pants: '10 37 24 25', hair: '17 6 13 13',
-    hairColor: '17 6 13 13', skin: '18.5 8 10.5 10', beard: '19.5 10.5 9.5 8.5', eyes: '20.5 9.2 7.5 6.8',
+    hairColor: '17 6 13 13', skin: '18.5 8 10.5 10', beard: '19.5 9.5 9 8', eyes: '20.5 9.2 7.5 6.8',
     eyeColor: '20.5 9.2 7.5 6.8', glasses: '0 8 32 19', accessory: '10 19 25 25',
   };
 

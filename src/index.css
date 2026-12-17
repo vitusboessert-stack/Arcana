@@ -3248,10 +3248,13 @@ html:has(.motion-sheet[open]) .game-scroll { overflow: hidden; }
   @keyframes painted-fire-breathe { from { transform: scale(.96, .91); } to { transform: scale(1.02, 1.035); } }
 }
 
-.gear-panel {
+.appearance-panel, .gear-panel {
   --gear-tile: rgb(255 255 255 / .035);
   --gear-hover: rgb(255 255 255 / .07);
   --gear-inset: rgb(0 0 0 / .25);
+}
+.appearance-panel { --gear-inset: rgb(255 255 255 / .065); }
+.gear-panel {
   padding: clamp(.85rem, 3.2vw, 1.4rem);
   border: 1px solid #ffffff13;
   border-radius: 1.35rem;

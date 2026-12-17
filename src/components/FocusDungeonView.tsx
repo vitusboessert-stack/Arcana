@@ -1,7 +1,7 @@
 import { FocusChest } from './AchievementArt';
 import { playSfx } from '../engine/sound';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ChevronRight, ChevronsUpDown, Crosshair, Link2, Pause, Play, RotateCcw, Sparkles, Square, Timer, X } from 'lucide-react';
+import { ArrowLeft, ChevronRight, ChevronsUpDown, Crosshair, Link2, Pause, Play, RotateCcw, Square, Timer, X } from 'lucide-react';
 import { getActivePet, getClassSpecBonuses, getCurrentBossDef, getHomeBonuses, getRankBonuses, getSkillTreeBonuses, isHabitDue, today } from '../engine/game';
 import { getDomainLabel } from '../i18n/translations';
 import type { HeroSave, LifeDomain } from '../types/arcana';
@@ -145,7 +145,7 @@ export function FocusDungeonView({
         <p className="focus-room-clock" role="timer">{clock}</p>
         {active && <p className="focus-room-caption">{complete ? (de ? 'Sitzung abgeschlossen' : 'Session complete') : paused ? (de ? 'Pausiert' : 'Paused') : rest ? (de ? 'Pomodoro-Pause' : 'Pomodoro break') : active?.questRefType !== 'free' && active ? active.questTitle : (de ? 'Zeit für konzentriertes Arbeiten' : 'Deep Work Session')}</p>}
         {active ? <>
-          {complete ? <button className="focus-enter w-full" type="button" onClick={onCompleteFocus}><Sparkles size={16} /> {de ? 'Belohnung abholen' : 'Claim rewards'}</button> :
+          {complete ? <button className="focus-enter w-full" type="button" onClick={onCompleteFocus}>{de ? 'Belohnung abholen' : 'Claim rewards'}</button> :
             <div className="focus-room-transport">
               <button type="button" onClick={event => { if (abandonSheet.current) openMotionSheet(abandonSheet.current, event.currentTarget); }} aria-label={de ? 'Sitzung beenden' : 'End session'}><Square size={18} fill="currentColor" /></button>
               <button type="button" className="focus-timer-toggle" onClick={() => onTimerAction('toggle')} aria-label={paused ? (de ? 'Fortsetzen' : 'Resume') : (de ? 'Pausieren' : 'Pause')}>{paused ? <Play size={24} fill="currentColor" /> : <Pause size={24} fill="currentColor" />}</button>

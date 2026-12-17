@@ -1,10 +1,10 @@
 import type { CSSProperties } from 'react';
 import { Backpack, ChevronLeft, ChevronRight, Menu, Sparkles, UserRound } from 'lucide-react';
-import characterMeadowBg from '../assets/images/arcana_character_meadow_1797179056363.jpg';
+import { avatarLandscape } from '../sprites/paintedBackdrops';
 import { ITEMS, type ClassName, type EquipSlot, type HeroSave, type RealmSection } from '../types/arcana';
 import { GearIcon } from './PixelSprite';
 
-import { paintHero, paintLandscape } from '../sprites/paintedArt';
+import { paintHero } from '../sprites/paintedArt';
 
 const classColors: Record<ClassName, string> = {
   Mage: '#b28ad2',
@@ -29,20 +29,12 @@ export function CharacterView({ save, onBack, onOpen, onEdit }: {
   const character = de ? 'Charakter' : 'Character';
   const inventory = de ? 'Inventar' : 'Inventory';
   const loadout = de ? 'Aktuelle Ausrüstung' : 'Current Loadout';
-  const useMeadowArt = !save.avatar.bg;
+  const landscape = avatarLandscape(save.avatar.bg);
 
   return (
     <article className="character-view" style={{ '--character-accent': classColors[save.className] } as CSSProperties}>
-      {useMeadowArt ? (
-        <div
-          className="character-landscape bg-cover bg-bottom"
-          style={{ backgroundImage: `url("${characterMeadowBg}")` }}
-          aria-hidden="true"
-        />
-      ) : (
-        <svg className="character-landscape" viewBox="0 0 48 64" preserveAspectRatio="none" aria-hidden="true"
-          dangerouslySetInnerHTML={{ __html: paintLandscape(save.avatar.bg) }} />
-      )}
+      <div className="character-landscape bg-cover bg-bottom"
+        style={{ backgroundImage: `url("${landscape}")` }} aria-hidden="true" />
       <header className="character-header">
         <div className="character-toolbar task-workspace-header">
           <div className="task-header-actions character-back">
@@ -60,16 +52,6 @@ export function CharacterView({ save, onBack, onOpen, onEdit }: {
 
       <section className="character-stage" aria-label={de ? 'Charakterillustration' : 'Character illustration'}>
         <svg className="character-art" viewBox="0 0 48 68" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-          {!useMeadowArt && (
-            <>
-              <path d="M6.5 61.2 19 58.0 33 59.2 42 63.4 36.5 67.1 14.5 67.8 4.8 64.1Z" fill="#685c5d" />
-              <path d="M6.5 61.2 19 58.0 33 59.2 42 63.4 29 65.1 14.5 65.3 4.8 64.1Z" fill="#a89383" />
-              <path d="M4.8 64.1 14.5 65.3 18.5 67.6 14.5 67.8 8.3 66.0ZM29 65.1 42 63.4 38.4 66.2 34.8 66.9Z" fill="#4f4752" />
-              <path d="M8.5 61.3 15.2 60.1 19.6 60.5 14.2 61.8ZM31.8 60.5 36.2 61.5 33.4 62.3 29.7 61.4Z" fill="#c0a997" />
-              <path d="M11 64.35 14.3 63.9 18.3 64.15M30.2 63.85 32.7 63.25 36.6 63.15" fill="none" stroke="#7f6d69" strokeWidth=".27" />
-              <path d="M37.8 61.6 38.5 59.8 39.0 61.5 40.1 60.3 39.6 61.8Z" fill="#707853" />
-            </>
-          )}
           <ellipse cx="22.8" cy="62.4" rx="11.2" ry="1.65" fill="#2d2332" opacity=".46" />
           <g transform="translate(1.4 1.45) scale(.94 1)" data-painted-avatar="" dangerouslySetInnerHTML={{ __html: figure }} />
         </svg>

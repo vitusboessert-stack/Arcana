@@ -6,7 +6,8 @@ import { effortLabels } from './TodoWorkspace';
 import { MerlinDialogue } from './MerlinDialogue';
 import { ClassSeal } from './ClassSeal';
 import { useState, type CSSProperties } from 'react';
-import { Check, ChevronLeft, Dices, Eye, Gem, Glasses, Image, Palette, Scissors, Shirt, UserRound, X } from 'lucide-react';
+import { Check, ChevronLeft, Dices, X } from 'lucide-react';
+import { FilledIcon, type FilledIconName } from './FilledIcon';
 import {
   AVATAR_DEFAULT,
   AVATAR_OPTIONS,
@@ -588,25 +589,25 @@ function TodoFormModal({
   );
 }
 
-type AppearanceAttribute = { key: keyof AvatarConfig; label: string; icon: typeof Eye; isSwatch?: boolean };
+type AppearanceAttribute = { key: keyof AvatarConfig; label: string; icon: FilledIconName; isSwatch?: boolean };
 
 const GRID_ATTRIBUTES: { title: string; attrs: AppearanceAttribute[] }[] = [
   { title: 'Face', attrs: [
-    { key: 'skin', label: 'Skin', icon: UserRound, isSwatch: true },
-    { key: 'eyes', label: 'Eye Style', icon: Eye },
-    { key: 'eyeColor', label: 'Eye Color', icon: Palette, isSwatch: true },
-    { key: 'glasses', label: 'Eyewear', icon: Glasses },
+    { key: 'skin', label: 'Skin', icon: 'userround', isSwatch: true },
+    { key: 'eyes', label: 'Eye Style', icon: 'eye' },
+    { key: 'eyeColor', label: 'Eye Color', icon: 'palette', isSwatch: true },
+    { key: 'glasses', label: 'Eyewear', icon: 'glasses' },
   ] },
   { title: 'Hair', attrs: [
-    { key: 'hair', label: 'Hair Style', icon: Scissors },
-    { key: 'hairColor', label: 'Hair Color', icon: Palette, isSwatch: true },
-    { key: 'beard', label: 'Beard', icon: UserRound },
+    { key: 'hair', label: 'Hair Style', icon: 'scissors' },
+    { key: 'hairColor', label: 'Hair Color', icon: 'palette', isSwatch: true },
+    { key: 'beard', label: 'Beard', icon: 'beard' },
   ] },
   { title: 'Outfit', attrs: [
-    { key: 'top', label: 'Shirt / Suit', icon: Shirt },
-    { key: 'pants', label: 'Pants', icon: Shirt },
-    { key: 'accessory', label: 'Extras', icon: Gem },
-    { key: 'bg', label: 'Background', icon: Image },
+    { key: 'top', label: 'Shirt / Suit', icon: 'shirt' },
+    { key: 'pants', label: 'Pants', icon: 'pants' },
+    { key: 'accessory', label: 'Extras', icon: 'gem' },
+    { key: 'bg', label: 'Background', icon: 'image' },
   ] },
 ];
 
@@ -692,7 +693,7 @@ function AvatarEditModal({
       </div>
 
       {/* Dark Rounded Grid Panel */}
-      <div className="mt-5 rounded-[26px] border border-white/[0.07] bg-[#1f1e26] p-4">
+      <div className="appearance-panel mt-5 rounded-[26px] border border-white/[0.07] bg-white/[0.035] p-4">
         {!selectedAttr ? (
           <>
             <div className="mb-4 flex items-center justify-between gap-3">
@@ -723,12 +724,12 @@ function AvatarEditModal({
               <section key={group.title} className="gear-group">
                 <h3>{group.title}</h3>
                 <div className="gear-slot-grid">
-                  {group.attrs.map(({ key, label, icon: Icon }) => (
+                  {group.attrs.map(({ key, label, icon }) => (
                     <button className="gear-slot-row" key={key} type="button" onClick={() => {
                       setSelectedAttr(key);
                       if (key === 'glasses' || key === 'eyes' || key === 'eyeColor') setPreviewGear(false);
                     }}>
-                      <span className="gear-slot-art"><Icon size={18} aria-hidden="true" /></span>
+                      <span className="gear-slot-art"><FilledIcon name={icon} size={18} /></span>
                       <span className="gear-slot-copy">
                         <span className="gear-slot-label">{label}</span>
                         <span className="gear-slot-name">{AVATAR_OPTIONS[key][draft[key]]}</span>

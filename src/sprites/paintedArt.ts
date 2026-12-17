@@ -209,14 +209,22 @@ export function paintSupply(id: string) {
 const classCloth = { Mage: '#564262', Knight: '#62444d', Healer: '#75806b', Rogue: '#494452', Bowman: '#606749' };
 export const classWeapon = { Mage: 'staff', Knight: 'sword', Healer: 'lumenstaff', Rogue: 'dagger', Bowman: 'bow' } as const;
 
-const beardEdges: Record<number, string> = {
-  2: 'M21.1 13.7Q22.1 14.75 23.9 15.0Q25.4 14.75 26.15 13.65L25.95 14.95Q25.1 16.05 23.9 16.25Q22.3 16.05 21.35 14.95Z',
-  3: 'M23.0 14.9Q23.9 15.2 24.8 14.9L24.6 16.15Q23.95 16.55 23.25 16.15Z',
-  4: 'M21.15 13.35Q22.2 14.5 23.05 14.65L23.15 15.3Q23.85 15.48 24.6 15.3L24.7 14.65Q25.55 14.48 26.15 13.35L25.95 15.15Q25.15 16.4 23.95 16.85Q22.35 16.45 21.35 15.15ZM22.75 14.25Q23.85 13.85 24.9 14.25L24.65 14.6Q23.85 14.3 23.05 14.6Z',
-};
-
-// Break light stubble into short marks along the lower jaw, clear of the cheek.
-const stubble = 'M21.6 14.2l.04 .05m.34 .34l.05 .04m.36 .3l.05 .03m.36 .2l.05 .03m.36 .14h.06m.4 .06h.06m.4 .02h.06m.38 -.06h.06m.36 -.14l.05 -.03m.32 -.22l.05 -.04m.3 -.3l.04 -.04';
+function paintBeard(style: number, hair: string, skin: string) {
+  if (!style) return '';
+  const mouth = 'M23.39 13.94Q24.42 13.55 25.42 13.94Q24.65 14.58 23.39 13.94Z';
+  const lip = 'Q24.16 13.04 24.57 13.28Q25.12 13.08 25.64 13.66';
+  const short = 'M21.16 11.89Q21.9 13.44 23.32 13.65' + lip +
+    'L26.67 12.64 26.5 14.1 25.91 15.35 24.79 15.95 23.35 15.57 22.06 14.82 21.24 13.57Z';
+  const full = 'M21.05 11.51Q22.06 12.99 23.32 13.65' + lip +
+    'L26.61 12.02 26.84 13.29 26.58 14.94 26.36 14.78 26.08 15.75 24.6 16.62 23.1 16.1 22.19 15.22 22.2 15.32 21.15 14.02Z';
+  const goatee = 'M23.22 13.69' + lip + 'L25.52 15.58 24.6 16.24 23.5 15.72Z';
+  const shape = style === 4 ? full : style === 3 ? goatee : short;
+  const base = `<path fill-rule="evenodd" d="${shape}${mouth}" fill="${style === 1 ? mixHex(skin, hair, .25) : hair}"/>`;
+  if (style === 1) return base +
+    `<path data-avatar-stubble="" d="M21.6 13l.08 .14m.26 .42.1 .16m.3 .35.09 .16m.22 .29.11 .14m.37-.54.06 .16m.06 .58.09 .14m.42-.48.06 .14m.3 .49.04 .13m.45-.55v.17m.19 .48v.13m.52-.37.06-.16m.36-.36.08-.15m.31-.47.08-.15" stroke="${mixHex(skin, hair, .62)}" stroke-width=".09" stroke-linecap="round"/>`;
+  return base + facet('M23.44 14.31 24.48 14.62 25.42 14.24 24.79 15.3 24.59 15.06 24.51 15.61Z', mixHex(hair, '#ffffff', .13)) +
+    (style === 3 ? '' : facet('M21.48 13.1 23.11 14.16 23.68 15.49 22.32 14.62Z', shadeHex(hair, .72)));
+}
 
 // These shapes use the avatar's head coordinates. Inventory art uses its own crop.
 export function paintWornHead(sprite: GearSpriteId) {
@@ -436,9 +444,7 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
     (hood ? '' : paintPortraitHair(normalizeAvatarHair(avatar.hair), hair, detailed ? gid + 'locks' : undefined)) +
     (merlin ? facet('M21.25 13.4Q22.4 14.55 23.75 14.15Q24.8 13.9 25.65 14.35L26.25 14.2Q26.1 15.5 26.05 16.2Q25.6 18.85 23.7 19.3Q23.9 18.5 22.95 17.85Q21.45 16.45 21.25 13.4Z', '#d2c1b6') +
       facet('M22.3 14.85Q23.35 15.55 24.2 14.9L23.85 18.25Q22.7 17.2 22.3 14.85Z', '#e9dbcc') :
-      avatar.beard === 1 ?
-        `<path data-avatar-stubble="" d="${stubble}" fill="none" stroke="${mixHex(skin, hair, .36)}" stroke-width=".095" stroke-linecap="round"/>` :
-        beardEdges[avatar.beard] ? facet(beardEdges[avatar.beard], hair) : '') +
+      paintBeard(avatar.beard, hair, skin)) +
     (eyewear || avatar.glasses ? `<g transform="matrix(.205 0 .015 .205 20.5 7.95)">${eyewear ? paintGear(eyewear) : paintAppearanceEyewear(avatar.glasses)}</g>` : '')) +
     (head && !(head === 'halo' && opts.hideHalo) ? `<g transform="matrix(.445 0 .02 .45 12.75 2.85)">${paintWornHead(head)}</g>` : '') +
     '</g>';
