@@ -119,7 +119,10 @@ const WorldAtlas = lazy(loadWorldAtlas);
 
 
 
+import { AdventurerJournal } from './AdventurerJournal';
+
 interface RealmViewsProps {
+  onJournalNote: (date: string, note: string) => void;
   save: HeroSave;
   section: RealmSection;
   onBack: () => void;
@@ -178,6 +181,9 @@ export function RealmViews(props: RealmViewsProps) {
   const { save, section, onBack } = props;
   const lang = save.language || 'en';
   const t = getT(lang);
+  if (section === 'Adventurer Journal') {
+    return <AdventurerJournal save={save} back={onBack} onNote={props.onJournalNote} />;
+  }
   if (section === 'Profile') {
     return <CharacterView save={save} onBack={onBack} onOpen={props.onOpenSection} onEdit={props.onOpenAvatarEdit} />;
   }
@@ -196,6 +202,7 @@ export function RealmViews(props: RealmViewsProps) {
 
     const insightsGroup: { name: RealmSection; icon: FilledIconName; badge?: string }[] = [
       { name: 'Analytics', icon: 'analytics' },
+      { name: 'Adventurer Journal', icon: 'journal' },
       { name: 'Weekly Review', icon: 'review' },
     ];
 

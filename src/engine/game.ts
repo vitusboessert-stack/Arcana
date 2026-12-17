@@ -1057,7 +1057,35 @@ export function cloneSave(s: HeroSave): HeroSave {
 // ============================================================
 // DAILY STATS RECORDING
 // ============================================================
-function ensureDailyRecord(s: HeroSave, date = today()): DailyStatsRecord {
+// Older saves only kept timestamps in the short activity feed.
+export function journalEntries(s: HeroSave, date: string): import('../types/arcana').JournalEntry[] {
+  const saved = s.dailyHistory[date]?.entries;
+  if (saved) return saved;
+  const rows: import('../types/arcana').JournalEntry[] = [];
+  for (const { at, text } of [...s.history].reverse()) {
+    if (today(new Date(at)) !== date) continue;
+    const task = text.match(/^(.+) \([A-Z]\) (?:completed|finished) · \+/);
+    const focus = text.match(/^Dungeon Focus (\d+)m \(\d+ rooms · (.*)\) · \+/);
+    if (task) rows.push({ title: task[1], at });
+    else if (focus) rows.push({ title: focus[2], minutes: Number(focus[1]), at });
+  }
+  const missing = (s.dailyHistory[date]?.completedTasks ?? Infinity) - rows.filter(r => !r.minutes).length;
+  for (const h of s.habits.filter(h => h.doneDates.includes(date) && !rows.some(r => r.title === h.title && !r.minutes)).slice(0, Math.max(0, missing))) {
+    rows.push({ title: h.title });
+  }
+  const sessions = s.focus.history.filter(f => f.date === date).reverse();
+  for (const f of sessions.slice(0, Math.max(0, sessions.length - rows.filter(r => r.minutes).length))) {
+    rows.push({ title: f.questTitle, minutes: f.minutes });
+  }
+  return rows;
+}
+
+function recordEntry(s: HeroSave, date: string, title: string, minutes?: number) {
+  const day = ensureDailyRecord(s, date);
+  (day.entries ??= journalEntries(s, date)).push({ title, at: new Date().toISOString(), minutes });
+}
+
+export function ensureDailyRecord(s: HeroSave, date = today()): DailyStatsRecord {
   if (!s.dailyHistory) s.dailyHistory = {};
   if (!s.dailyHistory[date]) {
     s.dailyHistory[date] = {
@@ -1781,6 +1809,7 @@ export function completeHabit(
     (s.home.estate ??= emptyEstate()).fitnessHabitChecks = count + 1;
   }
   (s.companionQuestChecks ??= {})[domain] = companionQuestCount(s, domain) + 1;
+  recordEntry(s, d, h.title);
   h.doneDates.push(d);
   if (h.stake?.day === d && h.kind === 'good') settleTaskStake(s, h, true);
   if (mode === 'minimal') (h.minimalDates ??= []).push(d);
@@ -2190,6 +2219,7 @@ export function completeTodo(
   settleTaskStake(s, t, true);
   const date = today();
   const dailyRecord = ensureDailyRecord(s, date);
+  recordEntry(s, date, t.title);
   dailyRecord.todosCompleted = dailyRecord.todosCompleted === undefined
     ? s.todos.filter((task) => task.done).length
     : dailyRecord.todosCompleted + 1;
@@ -2683,6 +2713,7 @@ export function completeFocusSession(s: HeroSave): {
   s.focus.sessionsCompleted += 1;
   recordCampActivity(s, d, true, active.campRegionId);
   if (active.questRefType === 'free') finishCommission(s, d, active.questRefId, 0);
+  recordEntry(s, d, active.questTitle, active.durationMin);
   s.focus.history.unshift({
     id: uid(),
     date: d,

@@ -95,6 +95,7 @@ import {
   unlockSkillNode,
   updateHabit,
   useClassSkill,
+  ensureDailyRecord,
 } from './engine/game';
 import { useAtmosphere } from './engine/atmosphere';
 import { generateMerlinSpeech, type MerlinSpeech } from './engine/merlin';
@@ -1216,6 +1217,9 @@ export default function App() {
                 if ('statue' in item && (!item.statue || (item.statue === 'warden' ? camp.activeDays.length >= 7 : camp.focusSessions >= 10))) {
                   camp.statue = item.statue ?? undefined;
                 }
+              })}
+              onJournalNote={(date, note) => mutate(draft => {
+                ensureDailyRecord(draft, date).note = note;
               })}
               onSaveMemory={(id, note) => mutate((draft) => {
                 if (completedChapters(draft).some((chapter) => chapter.id === id)) {

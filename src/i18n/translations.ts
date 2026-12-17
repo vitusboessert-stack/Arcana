@@ -383,7 +383,8 @@ export function getRealmSectionTitle(section: RealmSection, lang?: AppLanguage):
     if (section === 'Equipment') return 'Outfits';
     return section;
   }
-  const map: Record<Exclude<RealmSection, ''>, string> = {
+  const map: Partial<Record<Exclude<RealmSection, ''>, string>> = {
+    'Adventurer Journal': 'Abenteuertagebuch',
     Profile: 'Heldenprofil',
     'World Map': 'Regionen',
     'My Home': 'Oakage Estates',

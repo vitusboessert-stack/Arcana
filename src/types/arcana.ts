@@ -56,6 +56,7 @@ export type RealmSection =
   | 'Travel Album'
   | 'My Home'
   | 'Analytics'
+  | 'Adventurer Journal'
   | 'Weekly Review'
   | 'Equipment'
   | 'Pets'
@@ -494,7 +495,15 @@ export interface FocusSessionState {
   history: FocusHistoryEntry[];
 }
 
+export interface JournalEntry {
+  title: string;
+  at?: string;
+  minutes?: number;
+}
+
 export interface DailyStatsRecord {
+  entries?: JournalEntry[];
+  note?: string;
   date: string;
   completedTasks: number;
   focusMinutes: number;
