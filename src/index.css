@@ -893,19 +893,17 @@ body:has(.welcome-scene) {
   display: flex;
   flex-direction: column;
   gap: .65rem;
-  height: calc(100dvh - 10.25rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  min-height: 430px;
+  --camp-height: calc(100dvh - 10.25rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  min-height: var(--camp-height);
 }
 @media (max-width: 1023px) {
   .camp-view-fit {
-    height: calc(100dvh - 4.5rem - env(safe-area-inset-bottom));
-    min-height: 500px;
+    --camp-height: max(500px, 100dvh - 4.5rem - env(safe-area-inset-bottom));
   }
 }
 @media (min-width: 1024px) {
   .camp-view-fit {
-    height: calc(100dvh - 11.75rem);
-    min-height: 460px;
+    --camp-height: max(460px, 100dvh - 11.75rem);
   }
 }
 
@@ -917,7 +915,8 @@ body:has(.welcome-scene) {
   background: var(--camp-canvas);
 }
 .camp-view-fit .camp-hero {
-  flex: 1 1 0;
+  /* Keep the original scene height independent of the task title. */
+  flex: 0 0 calc(var(--camp-height) - 11.05rem);
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -1088,14 +1087,26 @@ body:has(.welcome-scene) {
   .camp-hero { width: auto; margin: 0 -16px 0; }
   .camp-stage { border-radius: 0; }
 }
-.camp-today { padding: .1rem .15rem; }
-.camp-today h2 { font-size: .95rem; font-weight: 500; }
-.camp-today-count { color: #aaa7af; font-size: .86rem; }
-.camp-progress { display: flex; gap: .22rem; width: 100%; margin-top: .45rem; }
-.camp-progress span { height: .3rem; flex: 1; background: #282432; }
-.camp-progress i { display: block; height: 100%; background: #ac90d0; transform-origin: left center; }
-.camp-next-action { display: inline-flex; min-height: 44px; align-items: center; gap: .45rem; color: #dbc8ef; font-size: .85rem; font-weight: 600; }
-.camp-next-action:active { color: #f9f1ff; }
+.camp-next {
+  flex: none;
+  padding: .55rem .85rem .65rem;
+  border: 1px solid #ffffff14;
+  border-radius: 1.25rem;
+  background: linear-gradient(rgb(29 29 32 / .92), rgb(24 24 27 / .64));
+}
+.camp-next-heading, .camp-next-task, .camp-next button { display: flex; align-items: center; gap: .5rem; }
+.camp-next-heading svg, .camp-next-loot { color: #ceb5ef; }
+.camp-next-heading h2 { font-size: .96rem; }
+.camp-next small { font-size: .74rem; color: #bbb6c3; }
+.camp-next-heading small, .camp-next-loot { margin-left: auto; flex: none; }
+.camp-next-task { padding: .4rem 0 .5rem; line-height: 1.22; }
+.camp-next-task .habit-art { padding: .35rem; background: #ffffff0b; border-radius: .7rem; }
+.camp-next-task h3 { font-size: 1rem; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.camp-next-task small { display: block; line-height: 1.2; }
+.camp-next-loot { display: grid; gap: .2rem; font-size: .78rem; font-weight: 600; text-align: right; }
+.camp-next-loot span:last-child { color: #e7c583; }
+.camp-next button { width: 100%; min-height: 2.45rem; justify-content: center; font-weight: 700; font-size: .92rem; border-radius: .8rem; background: var(--arcana-lavender); color: #1c1425; }
+.camp-next button:active { filter: brightness(.92); }
 
 .camp-greeting {
   margin-top: -6px;
@@ -1275,44 +1286,40 @@ body:has(.welcome-scene) {
 }
 
 .camp-boss-card {
-  --pennant: #49345e;
-  --pennant-trim: #ae86bd;
+  flex: none;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: .85rem;
+  gap: .65rem;
   width: 100%;
-  padding: .72rem .9rem;
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  border-radius: 1rem;
-  background: linear-gradient(135deg, rgba(28, 22, 38, 0.9), rgba(20, 17, 27, 0.94));
-  color: #f3edf9;
+  padding-right: .75rem;
+  color: #f7f4fb;
   text-align: left;
-  transition: border-color .16s ease, background-color .16s ease;
+  position: relative;
+  isolation: isolate;
 }
-.camp-boss-card:hover {
-  border-color: rgba(185, 140, 227, 0.36);
-  background: linear-gradient(135deg, rgba(34, 27, 46, 0.94), rgba(24, 20, 33, 0.96));
+.camp-boss-card::before {
+  content: "";
+  position: absolute;
+  inset: .3rem 0 .3rem 1.9rem;
+  border: 1px solid #ffffff1c;
+  border-radius: 0 1rem 1rem 0;
+  background: rgb(24 24 27 / .9);
+  z-index: -1;
 }
-.camp-boss-card:focus-visible {
-  outline: 2px solid var(--pennant-trim);
-  outline-offset: 2px;
+.camp-boss-card:hover::before { border-color: #a58bc877; }
+.camp-boss-card:focus-visible { outline: 2px solid var(--arcana-lavender); }
+.camp-boss-portrait {
+  display: grid;
+  overflow: hidden;
+  place-items: center;
+  background: rgb(39 39 43 / .94);
 }
-.camp-boss-banner {
-  width: 1.55rem;
-  height: 2.55rem;
-  flex: none;
-}
+.camp-boss-portrait svg { width: 100%; transform: translateY(46%) scale(2.35); }
 .camp-boss-meta {
   display: grid;
   gap: .28rem;
   min-width: 0;
-}
-.camp-boss-tag {
-  font-size: .72rem;
-  font-weight: 500;
-  color: #a696ba;
-  line-height: 1.1;
 }
 .camp-boss-row {
   display: flex;
@@ -1325,10 +1332,8 @@ body:has(.welcome-scene) {
   font-size: .96rem;
   font-weight: 600;
   color: #f7f4fb;
-  line-height: 1.25;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 .camp-boss-pct {
   flex: none;
@@ -1350,7 +1355,7 @@ body:has(.welcome-scene) {
   display: block;
   height: 100%;
   border-radius: .1rem;
-  background: var(--boss-hp-fill);
+  background: var(--arcana-lavender);
   transform-origin: left center;
 }
 .camp-boss-chevron {
@@ -1586,7 +1591,7 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
   to { transform: translateY(-80%); opacity: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .camp-progress i, .camp-boss-fill { transition: transform 230ms ease-out; }
+  .camp-boss-fill { transition: transform 230ms ease-out; }
 }
 
 .focus-setup { display: grid; gap: .78rem; }
@@ -2379,13 +2384,13 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
   gap: .75rem;
   text-align: center;
 }
-.realm-profile-avatar {
+.camp-boss-portrait, .realm-profile-avatar {
   width: 4.2rem;
   aspect-ratio: 1;
   border: 1px solid var(--arcana-lavender);
   border-radius: 50%;
-  background: var(--arcana-lavender-surface);
 }
+.realm-profile-avatar { background: var(--arcana-lavender-surface); }
 .realm-profile-identity { min-width: 0; max-width: 100%; }
 .arcana-ui .realm-profile-identity h2 {
   overflow-wrap: anywhere;

@@ -333,6 +333,22 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
   const hood = head && head !== 'halo' && head !== 'crown' && head !== 'helm';
   const gear = (sprite: GearSpriteId, transform: string) => `<g transform="${transform}">${paintGear(sprite)}</g>`;
 
+  const detailed = !merlin && !opts.seated;
+  const clasp = {
+    Mage: 'M0-1.1 .25-.28 1 0 .25.28 0 1.1-.25.28-1 0-.25-.28Z',
+    Knight: 'M-.8-.72 0-1 .8-.72 .66.37 0 1-.66.37Z',
+    Healer: 'M-.3-1H.3V-.3H.95V.3H.3V1H-.3V.3H-.95V-.3H-.3Z',
+    Rogue: 'M.65-.92Q-.65-.4-.1.45L.7.8Q-.9 1.3-.88-.14Q-.8-1 .65-.92Z',
+    Bowman: 'M0-1.04 .93.21 .2-.08 .12 1H-.12L-.2-.08-.93.21Z',
+  }[opts.className];
+  const trim = mixHex(cloakLight, '#ffdaa1', .49);
+  const insignia = `<g transform="translate(27.48 21.45) rotate(-24)">
+    <circle r="1.42" cy=".2" fill="#251b2c" opacity=".55"/>
+    <circle r="1.29" fill="${trim}"/><circle r="1.06" fill="${cloakDeep}"/>
+    <path d="${clasp}" fill="#ffe2aa"/>
+    <path d="M-1.16-.48Q-.73-1.44.56-1.12" fill="none" stroke="#ffedc7" stroke-width=".15"/>
+  </g>`;
+
   const cloakLayers = '<g class="rpg-cloak">' +
     facet(opts.seated ?
       (warmCamp ? 'M20 17Q24 15 27 18Q24 23 23 30Q22 34 19 35Q17 38 15 43Q10 45 7 42Q11 38 13 32Q15 23 20 17Z' :
@@ -347,6 +363,8 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
     (opts.seated ? '' :
       facet('M25.6 21.2Q26.8 36.2 31.6 51.4L29.0 53.5Q26.8 50.6 26.1 45.2Q24.2 34.6 24.3 26.5Z', `url(#${gid}ck)`) +
       facet('M8.5 49.4 9.7 48.2 10.8 49.4 9.6 50.7ZM11.2 50.8 12.6 49.3 13.9 50.7 12.5 52.1ZM7.2 51.8 8.3 50.6 9.4 51.8 8.2 53.0Z', cloakPattern)) +
+    (detailed ? `<path d="M6 51.6Q9 54 14 54.9M7.1 50.4Q10.2 52.9 14.5 53.4" fill="none" stroke="${trim}" stroke-width=".16" opacity=".7"/>
+      <path d="M6.6 50.7Q11.6 44.7 15 37.1L12.2 45 9.4 48.6Z" fill="${cloakPattern}" opacity=".56"/>` : '') +
     (avatar.accessory === 1 ? facet('M17.9 23.8Q17.1 37.2 12.25 48.5L13.75 48.85Q18.4 38.05 19.3 25.9Z', mixHex(cloak, '#b29177', .39)) : '') +
     '</g>';
 
@@ -388,7 +406,10 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
     facet('M16.12 20.5 17.21 17.96Q19.26 17.35 20.1 15.65Q22.62 16.65 25.7 15.86L26.67 17.18Q24.74 18.44 22.28 17.8Q19.14 18.4 16.12 20.5Z', cloakLight) +
     facet('M15.98 22Q19.22 19.3 22.31 19.07Q24.94 19.83 27.89 18.19L28.92 19.27Q26.55 21.15 23.2 20.12Q19.62 20.47 15.98 22Z', cloakLight) +
     (warmCamp ? `<path d="M27.6 17.5Q29.6 18.8 31.1 21.8" fill="none" stroke="${rimTint}" stroke-opacity=".35" stroke-width=".32" stroke-linecap="round"/>` : '') +
-    '<ellipse cx="27.48" cy="21.45" rx=".79" ry="1.03" transform="rotate(-27 27.48 21.45)" fill="#54414b" stroke="#c1a076" stroke-width=".4"/>';
+    (detailed ? `<path d="M14.4 26.3Q20 21.8 23.5 21.82Q27 22 29.45 23.25L30.92 21.92" fill="none" stroke="${trim}" stroke-width=".17"/>
+      <path d="M17.5 18Q21.8 15.9 25.9 16.5L23.2 17.35Z" fill="${cloakDeep}" opacity=".5"/>
+      <path d="M16.9 19.43Q20.4 17.46 22.9 18.12T27 17.6" fill="none" stroke="${cloakPattern}" stroke-width=".22"/>` + insignia :
+    '<ellipse cx="27.48" cy="21.45" rx=".79" ry="1.03" transform="rotate(-27 27.48 21.45)" fill="#54414b" stroke="#c1a076" stroke-width=".4"/>');
 
   const rearHair = normalizeAvatarHair(avatar.hair);
   const rearProfile = (shape: string, color: string) =>
@@ -412,7 +433,7 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
     `<path d="M29.5 20.4L30.1 24.2 28.2 29.2" fill="none" stroke="${rimTint}" stroke-opacity=".4" stroke-width=".34" stroke-linecap="round"/>`;
   const faceAndHair = '<g class="rpg-head">' +
     (warmCamp ? campHead : paintPortraitFace(skin, hair, mixHex(iris, '#2e251f', .38), opts.eyesClosed ? 5 : avatar.eyes, speaking && !opts.eyesClosed) +
-    (hood ? '' : paintPortraitHair(normalizeAvatarHair(avatar.hair), hair)) +
+    (hood ? '' : paintPortraitHair(normalizeAvatarHair(avatar.hair), hair, detailed ? gid + 'locks' : undefined)) +
     (merlin ? facet('M21.25 13.4Q22.4 14.55 23.75 14.15Q24.8 13.9 25.65 14.35L26.25 14.2Q26.1 15.5 26.05 16.2Q25.6 18.85 23.7 19.3Q23.9 18.5 22.95 17.85Q21.45 16.45 21.25 13.4Z', '#d2c1b6') +
       facet('M22.3 14.85Q23.35 15.55 24.2 14.9L23.85 18.25Q22.7 17.2 22.3 14.85Z', '#e9dbcc') :
       avatar.beard === 1 ?
@@ -438,6 +459,11 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
       'M31.21 59.7Q32.65 42.29 33.79 32.99L35 18.94 35.27 19Q34.71 29.15 34.03 33.29Q32.87 44.2 31.49 59.75Z', '#956f57') +
     (weapon === 'wand' || weapon === 'staff' ? branchHead :
       `<g transform="translate(28.14 ${short ? 8.93 : 8.43}) scale(.42)">${staffHead(weapon)}</g>`) +
+    (detailed ? `<g transform="translate(35.1 19) rotate(5)">
+      <path d="M-.76 0H.76L.6 1H-.6Z M-.62 3H.62V3.4H-.62Z M-.6 10H.6V10.5H-.6Z" fill="${trim}"/>
+      <path d="M-.48 3.75L.47 4.42M-.48 4.55L.47 5.22M-.48 9L.47 9.67" stroke="#b18a69" stroke-width=".24"/>
+      <path d="M-.66.1H.6" stroke="#ffe6b2" stroke-width=".2"/>
+      </g>` : '') +
     facet('M34.46 21.01 35.53 21.15 35.41 22.1 34.35 22.02Z', '#a17c5e')
     : weapon ? gear(weapon,
       (gearFamilies.bow as readonly string[]).includes(weapon) || (gearFamilies.crossbow as readonly string[]).includes(weapon)
@@ -493,6 +519,10 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
     `<g transform="${upperPose}"><g class="rpg-breath">` +
     (back ? gear(back, 'translate(7.7 15.1) scale(.64)') : '') +
     torso + tailoring +
+    (detailed ? `<path fill="#16111f" opacity=".39" d="M17.7 23Q24 20.2 28 22L27 24.3Q23 22.5 17.7 25.8Z M17 34.4L27.8 34.5 28.2 35.1Q21 36.2 17 34.4Z"/>
+      <path d="M18.4 28.6L21.7 31.8 18.1 30.24ZM26.9 28L26 32.5 24.5 32.7Z" fill="${coatShade}"/>
+      <path d="M19.1 27.6L21.9 28.3 20.2 28.55Z M25.7 31L26.8 29.8 26.6 31.8Z" fill="${coatLight}"/>
+      <path d="M18 33.4L21.8 33.8" stroke="${trim}" stroke-width=".19" stroke-dasharray=".28 .45"/>` : '') +
     (opts.outfit?.apron ? facet('M19.86 24.7 24.57 24.46 26.1 39.96Q21.87 41.4 17.66 39.73Z', '#745343') +
       facet('M19.89 25.82 21.02 25.91 19.72 39.25 18.42 39.15Z', '#97715a') : '') +
     facet(warmCamp ? 'M20.5 22L21.7 22.45Q20.8 30.2 17.5 35.7L16.3 35.25Q19.2 29.8 20.5 22Z' :

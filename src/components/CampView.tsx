@@ -1,14 +1,15 @@
-import type { AtmosphereOverride } from '../types/arcana';
+import { HabitArt } from './HabitArt';
+import type { LifeDomain, AtmosphereOverride } from '../types/arcana';
 import { PaintedCamp } from './PaintedLocations';
 import { getDomainLabel } from '../i18n/translations';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Check, ChevronRight, Pencil, Plus, X } from 'lucide-react';
+import { Play, Sparkle, Check, ChevronRight, Pencil, Plus, X } from 'lucide-react';
 import { campQuestConflicts, campQuestKey, parseCampQuests, type CampQuest } from '../engine/camp';
-import { computeAnalytics, getCurrentBossDef, getCurrentBossMaxHp, isHabitDue, shiftDate, today } from '../engine/game';
+import { getHabitRewardPreview, getTodoRewardPreview, inferDomain, computeAnalytics, getCurrentBossDef, getCurrentBossMaxHp, isHabitDue, shiftDate, today } from '../engine/game';
 import { ATMOSPHERE_PRESETS, useAtmosphere } from '../engine/atmosphere';
 import { LIFE_DOMAINS, WORLD_REGIONS, type CampReflection, type HeroSave, type RealmSection } from '../types/arcana';
 import { CampSeatedAvatar } from './CampSeatedAvatar';
-import { MerlinAvatar, PetSprite } from './PixelSprite';
+import { BossSprite, MerlinAvatar, PetSprite } from './PixelSprite';
 import { MerlinDialogue } from './MerlinDialogue';
 import { displayBossName } from './RaidBossCard';
 
@@ -25,7 +26,8 @@ interface CampProps {
   onMerlinReviewDismissed: (date: string) => void;
   onReflection: (date: string, reflection: CampReflection) => void;
   onOpenRealm: (section: RealmSection) => void;
-  onOpenTasks: (destination: 'habits' | 'todos') => void;
+  onStartTask: (type: 'habit' | 'todo', id: string, title: string, domain: LifeDomain, minutes: number) => void;
+  onResume: () => void;
   onOpenInventory: () => void;
   onChangeAtmosphere: (mode: AtmosphereOverride) => void;
   onStrike: () => void;
@@ -62,7 +64,7 @@ function CampDay({
   onMerlinReviewDismissed,
   onReflection,
   onOpenRealm,
-  onOpenTasks,
+  onStartTask, onResume,
   onOpenInventory,
   onChangeAtmosphere,
   onStrike,
@@ -136,12 +138,27 @@ function CampDay({
     return true;
   });
   const availableIds = new Set(available.map(({ id }) => id));
-  const tasksTotal = habits.length + todosPlanned;
-  const tasksDone = checkedHabits + todosDone;
-  const segmentCount = Math.max(1, Math.min(24, tasksTotal));
-  const filledSegments = tasksTotal ? tasksDone * segmentCount / tasksTotal : 0;
-  const hasOpenHabits = habits.some(habit => habit.kind === 'good' && !habit.doneDates.includes(date));
-  const bossHpPercent = Math.min(100, Math.max(0, Math.round(save.bossHp / Math.max(1, getCurrentBossMaxHp(save)) * 100)));
+  const queue = [
+    ...habits.filter(h => h.kind === 'good' && !h.doneDates.includes(date))
+      .map(task => ({ type: 'habit' as const, task, overdue: false })),
+    ...pending.filter(t => !t.dueDate || t.dueDate <= date)
+      .map(task => ({ type: 'todo' as const, task, overdue: !!task.dueDate && task.dueDate < date })),
+  ];
+  const slot = { morning: 0, day: 1, evening: 2, any: 0 };
+  const currentSlot = hour < 12 ? 0 : hour < 18 ? 1 : 2;
+  const rank = ({ task, overdue }: typeof queue[number]) =>
+    overdue ? -1 : Math.max(0, slot[task.timeOfDay ?? 'any'] - currentSlot);
+  queue.sort((a, b) =>
+    Number(!!b.task.pinnedToBoard) - Number(!!a.task.pinnedToBoard) ||
+    rank(a) - rank(b) ||
+    (a.task.priority ?? 'B').localeCompare(b.task.priority ?? 'B')
+  );
+  const next = queue[0];
+  const minutes = 25;
+  const domain = next && (next.task.domain ?? inferDomain(next.task.title));
+  const reward = next && (next.type === 'habit' ? getHabitRewardPreview : getTodoRewardPreview)(save, next.task.priority, domain);
+  const maxHp = getCurrentBossMaxHp(save);
+  const bossHpPercent = Math.min(100, Math.max(0, save.bossHp / Math.max(1, maxHp) * 100));
   const journey = [
     [de ? 'Gewohnheiten' : 'Habits', `${checkedHabits}/${habits.length}`],
     ['To-Dos', `${todosDone}/${todosPlanned}`],
@@ -308,50 +325,45 @@ function CampDay({
       )}
       {feedback && <p role="status" className="text-sm text-[#e5ca9f]">{feedback}</p>}
 
-      <section className="camp-today" aria-labelledby="camp-today-title">
-        <div className="flex items-center justify-between gap-3">
-          <h2 id="camp-today-title">{de ? 'Heute' : 'Today'}</h2>
-          <span className="font-mono-num camp-today-count">{tasksDone} / {tasksTotal}</span>
-        </div>
-        <div role="progressbar" aria-labelledby="camp-today-title" aria-valuemin={0} aria-valuemax={tasksTotal || 1}
-          aria-valuenow={tasksDone} aria-valuetext={`${tasksDone} / ${tasksTotal}`} className="camp-progress">
-          {Array.from({ length: segmentCount }, (_, index) => (
-            <span key={index} aria-hidden="true">
-              <i style={{ transform: `scaleX(${Math.max(0, Math.min(1, filledSegments - index))})` }} />
-            </span>
-          ))}
-        </div>
-        {(hasOpenHabits || pending.length > 0) && (
-          <button type="button" className="camp-next-action" onClick={() => onOpenTasks(hasOpenHabits ? 'habits' : 'todos')}>
-            {hasOpenHabits ? (de ? 'Offene Gewohnheiten' : 'Open habits') : (de ? 'Offene To-Dos' : 'Open to-dos')}
-            <ChevronRight size={16} aria-hidden="true" />
-          </button>
-        )}
-      </section>
-
       <button type="button" onClick={event => { event.currentTarget.focus({ preventScroll: true }); onOpenRealm('Boss'); }} className="camp-boss-card" aria-haspopup="dialog">
-        <svg className="camp-boss-banner" viewBox="0 0 32 64" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M3 4H29V59L16 50L3 59Z" fill="var(--pennant)" stroke="var(--pennant-trim)" strokeWidth="1.6" strokeLinejoin="round" />
-          <path d="M6.5 8H25.5V52L16 45.5L6.5 52Z" fill="none" stroke="var(--pennant-trim)" strokeOpacity=".38" />
-          <path d="M2 4H30" stroke="#dac2e5" strokeWidth="2" strokeLinecap="round" />
-          <g fill="#f3d9b2">
-            <path d="M9 17L13 19L23 33L21.5 34L10.5 21Z" />
-            <path d="M23 17L19 19L9 33L10.5 34L21.5 21Z" />
-          </g>
-          <path d="M18.5 32L22.5 29M9.5 29L13.5 32M16 12.5V15M16 37V40" stroke="#f3d9b2" strokeWidth="1.2" strokeLinecap="round" />
-        </svg>
+        <span className="camp-boss-portrait">
+          <BossSprite wins={save.bossRotationIndex ?? save.bossWins} art={boss.art} name={boss.name} />
+        </span>
         <span className="camp-boss-meta">
-          <span className="camp-boss-tag">Boss</span>
           <span className="camp-boss-row">
             <strong>{displayBossName(boss.name)}</strong>
-            <span className="camp-boss-pct font-mono-num">{bossHpPercent}%</span>
+            <span className="camp-boss-pct font-mono-num">{save.bossHp} / {maxHp}</span>
           </span>
-          <span className="camp-boss-track" role="progressbar" aria-label={de ? 'Boss-Lebenspunkte' : 'Boss HP'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={bossHpPercent}>
+          <span className="camp-boss-track" role="progressbar" aria-label={de ? 'Boss-Lebenspunkte' : 'Boss HP'} aria-valuemin={0} aria-valuemax={maxHp} aria-valuenow={save.bossHp}>
             <span className="camp-boss-fill" style={{ transform: `scaleX(${bossHpPercent / 100})` }} />
           </span>
         </span>
         <ChevronRight size={16} className="camp-boss-chevron" aria-hidden="true" />
       </button>
+
+      <section className="camp-next" aria-labelledby="camp-next-title">
+        <div className="camp-next-heading">
+          <Sparkle size={16} aria-hidden="true" />
+          <h2 id="camp-next-title">{de ? 'Nächste Aufgabe' : 'Next task'}</h2>
+          <small>{de ? `Heute · ${queue.length} offen` : `Today · ${queue.length} left`}</small>
+        </div>
+        {next ? <div className="camp-next-task">
+          <HabitArt title={next.task.title} domain={domain} />
+          <div className="min-w-0">
+            <small>{getDomainLabel(domain, save.language)} · {minutes} min</small>
+            <h3 title={next.task.title}>{next.task.title}</h3>
+          </div>
+          <div className="camp-next-loot">
+            <span>+{reward.xp} XP</span>
+            <span>+{reward.gold} Gold</span>
+          </div>
+        </div> : <p className="py-3 text-sm">{de ? 'Keine offenen Aufgaben für heute.' : 'No open tasks for today.'}</p>}
+        {save.focus.active ? <button onClick={onResume} type="button">
+          <Play size={14} fill="currentColor" />{de ? 'Zur Fokus-Sitzung' : 'Return to session'}
+        </button> : next && <button type="button" onClick={() => onStartTask(next.type, next.task.id, next.task.title, domain, minutes)}>
+          <Play size={14} fill="currentColor" />{de ? 'Jetzt starten' : 'Start now'}
+        </button>}
+      </section>
 
       {/* Laterne -> Musik & Atmosphäre */}
       <dialog

@@ -694,7 +694,12 @@ export default function App() {
                 (camp.reflections ??= {})[date] = reflection;
               })}
               onOpenRealm={openCampDestination}
-              onOpenTasks={(destination) => handleTabSwitch(destination)}
+              onResume={() => handleTabSwitch('focus')}
+              onStartTask={(type, id, title, domain, minutes) => {
+                playSfx('portal', save.soundEnabled);
+                mutate(draft => startFocusSession(draft, minutes, type, id, title, domain));
+                handleTabSwitch('focus');
+              }}
               onOpenInventory={() => setModal({ type: 'inventory' })}
               onChangeAtmosphere={(mode) => {
                 mutate((draft) => {

@@ -28,13 +28,19 @@ const haircuts: Record<number, Haircut> = {
   18: { silhouette: '17.96,17.37 18.97,15.98 18.88,14.78 19.52,13.13 19.24,11.29 19.59,9.59 20.93,8.35 22.96,7.69 25.15,7.93 26.81,8.91 27.4,10.31 27.23,12.15 27.72,13.72 27.73,15.09 28.9,16.72 27.79,16.91 28.2,17.76 26.48,17.88 26.69,15.21 26.18,13.63 26.35,11.95 25.68,10.5 24.29,9.23 22.98,9.91 21.7,11.12 21.15,12.6 21.48,14.35 21.18,15.73 21.95,17.66 20.29,17.48 19.93,16.82', light: '19.59,16.6 19.83,14.77 20.16,13.06 19.97,11.47 20.48,10.05 22.49,8.38 21.92,9.65 20.93,11.26 20.84,12.85 21,14.26 20.67,15.77' },
 };
 
-export function paintPortraitHair(style: number, color: string) {
+export function paintPortraitHair(style: number, color: string, clipId?: string) {
   const { silhouette, light, dark } = haircuts[style] ?? haircuts[0];
   if (!silhouette) return '';
   return '<g class="rpg-hair">' +
     polygon(silhouette, style === 15 ? shadeHex(color, .87) : color) +
     (light ? polygon(light, mixHex(color, '#a08c80', .22)) : '') +
-    (dark ? polygon(dark, shadeHex(color, .7)) : '') + '</g>';
+    (dark ? polygon(dark, shadeHex(color, .7)) : '') +
+    (clipId ? `<clipPath id="${clipId}"><polygon points="${silhouette}"/></clipPath>
+      <g clip-path="url(#${clipId})">
+        <path d="M18 11Q22 10 24 8.4L23.4 9.3 27 8.1 29 12 19 14Z" fill="${shadeHex(color,.62)}" opacity=".62"/>
+        <path d="M19.4 10.4Q21.6 7.7 24.5 7.7L22.2 8.5 22.9 8.4 21 9.4Z M24 8.9L25.7 7.8 26.7 8.2 25.8 8.25Z" fill="${mixHex(color,'#ffdfb7',.29)}" opacity=".69"/>
+        <path d="M20.4 11.6Q21.5 9.7 23.3 9.1L21.9 10.2Z M25.7 8.8L27.1 10.4 26.7 9Z" fill="${mixHex(color,'#b5a2c9',.24)}"/>
+      </g>` : '') + '</g>';
 }
 
 function polygon(points: string, fill: string) {
