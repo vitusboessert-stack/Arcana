@@ -32,21 +32,12 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
   const selected = save.costumeMode ? save.costume : save.equipped;
   const head = ITEMS.find(item => item.id === selected?.Head)?.sprite;
   const cloak = cloaks[save.className];
-  const weave = useId();
-  const rim = seated ? '#ffbd84' : '#dbbaff';
   const shade = shadeHex(cloak, .7);
   const light = mixHex(cloak, '#aa8c9c', .24);
   const hairRim = mixHex(hair, '#b08379', .34);
   const hairLight = mixHex(hair, '#776079', .24);
   const longHair = [5, 7, 16, 17, 18].includes(style);
   return <g className="focus-traveller">
-    <defs>
-      <linearGradient id={weave} x2="1" y2=".2">
-        <stop stopColor={shade} />
-        <stop offset=".56" stopColor={cloak} />
-        <stop offset="1" stopColor={mixHex(cloak, rim, .34)} />
-      </linearGradient>
-    </defs>
     {!seated && <ellipse cx="16" cy="61" rx="14" ry="3" fill="#251a28" opacity=".4" />}
     {seated ? <g>
       <path d="M12 42Q17 40 23 43L33 47Q36 49 35 54L32 71 27 72 26 68 28 54Q19 54 11 50Z" fill="#353039" />
@@ -61,16 +52,10 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
     </>}
     <g className={seated ? undefined : 'focus-portal-stance'}>
       <g className={seated ? undefined : 'focus-portal-cape'}>
-        <path d={seated ? 'M12 15Q17 13 22 15L26 19Q28 22 26 27L23 36 23 44Q15 48 10 47C7 54 6 65 4 76Q-5 74-13 68C-9 58-5 46 0 34L5 24Q7 18 12 15Z' : 'M10 16L22 15 26 20 25 32 28 51 24 56 16 61 7 54 2 56 4 45 4 27Z'} fill={`url(#${weave})`} />
+        <path d={seated ? 'M12 15Q17 13 22 15L26 19Q28 22 26 27L23 36 23 44Q15 48 10 47C7 54 6 65 4 76Q-5 74-13 68C-9 58-5 46 0 34L5 24Q7 18 12 15Z' : 'M10 16L22 15 26 20 25 32 28 51 24 56 16 61 7 54 2 56 4 45 4 27Z'} fill={cloak} />
         <path d={seated ? 'M21 18Q25 19 26 23L23 36 23 44Q16 47 10 47L6 61 5 77 0 75Q0 58 5 43L13 34Z' : 'M10 22L15 25 13 45 8 54 2 56 4 45 4 27Z'} fill={shade} />
         <path d={seated ? 'M8 21Q12 22 16 24C10 33 8 41 6 48L1 66 -3 69Q0 43 8 21Z' : 'M21 25L24 35 25 49 17 55 18 48Z'} fill={light} />
-        {!seated && <>
-          <path d="M5 24Q14 29 23 22L18 32 16 48 13 28 7 44Z" fill={shade} opacity=".6" />
-          <path d="M4 52L8 50 16 56 26 49M7 50L10 38M24 48L22 32" fill="none" stroke="#dfb883" strokeWidth=".55" />
-        </>}
         {seated && <>
-          <path d="M-10 66Q-4 50 0 36L6 25Q1 46-10 66Z" fill={light} />
-          <path d="M-9 65Q-6 62-4 54L-5 65Z" fill={shade} />
           <path d="M18 22L20 24 16 34 11 47 7 63 5 77 2 75 4 63 9 46 14 33Z" fill={mixHex(cloak, '#b8a6c4', .39)} />
           <path d="M24 19Q20 21 18 26L14 39 10 46M3 42Q0 55-2 64" fill="none" stroke="#b18665" strokeWidth=".65" />
           <path d="M17 25Q15 34 11 39L8 42Q12 36 12 30Z" fill={mixHex(cloak, '#806782', .25)} />
@@ -98,8 +83,6 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
             ? 'M10 8L11 4 15 1 21 0 25 3 26 7 24 11 22 13 22 18 17 21 11 18 9 14Z'
             : rearHairCap} fill={hair} />
           <path d={seated ? "M9 6Q12 5 13 3Q16-1 21 0Q24 0 26 4L24 3Q21 2 19 4Q16 8 12 9L13 6Z" : rearHairLight} fill={seated ? hairLight : mixHex(hair, '#a08a7f', .24)} />
-          <path d="M11 10Q16 8 19 4L24 3Q21 4 20 7L14 12 16 9Z" fill={mixHex(hair, rim, .16)} />
-          <path d="M15 1Q23-2 26 5L22 2Z" fill={mixHex(hair, rim, .42)} />
           {seated && <path d="M9 6Q12 4 13 2Q17-2 21-1Q24-1 26 3L27 4Q24 3 23 2Q18-1 14 3Q12 6 9 6Z" fill={hairRim} />}
           {seated && <path d="M10 10Q14 8 17 4Q20 2 23 4Q21 4 19 7Q16 10 13 11ZM15 13Q19 11 21 8L24 6Q23 9 20 11L18 13Z" fill={mixHex(hair, '#807081', .17)} />}
           <path d="M23 10Q25 9 24 12L22 13Z" fill={shadeHex(skin, .88)} />
@@ -112,13 +95,11 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
         <path d={head.endsWith('hat') ? 'M7 6L12 4 16-5 21-4 25 4 29 6 22 8 10 8Z' : 'M10 11L9 6 12 1 19-1 24 3 26 7 24 12 19 15 13 14Z'} fill={shade} />}
       <path d={seated ? "M6 17L11 13 15 13 19 15 23 14 26 17 26 19 22 20 17 25 10 23Z" : rearCollar} fill={shade} />
       <path d={seated ? "M7 17L11 14 14 14 19 17 23 15 25 17 21 18 17 22 10 21Z" : rearCollarLight} fill={light} />
-      <path d={seated ? 'M8 19Q13 23 17 22L23 17' : 'M9 18L17 21 23 18'} fill="none" stroke="#e3b78c" strokeWidth=".48" />
       {seated && <path d="M8 17Q10 14 14 14Q19 16 22 15M9 20Q13 23 17 23Q21 19 25 18" fill="none" stroke={mixHex(cloak, '#ba8b79', .38)} strokeWidth=".55" strokeLinecap="round" />}
       {seated && <path d="M7 18Q12 22 16 22Q20 19 24 18M22 20Q21 24 18 27" fill="none" stroke={mixHex(light, '#d4a686', .27)} strokeWidth=".53" strokeLinecap="round" />}
       {seated ? <g>
         <path d="M21 19L25 18 28 21 29 24 28 30 29 34 27 37 24 36 22 31 20 25Z" fill={shade} />
         <path d="M21 21L25 20 27 22 26 27 24 30 22 27Z" fill={cloak} />
-        <path d="M21 21L25 20 27 22 26 23 25 21Z" fill={mixHex(cloak, rim, .48)} />
         <path d="M21 20L25 19 28 22 27 23 24 21 21 22Z" fill={light} />
         <g className="focus-writing-forearm">
           <path d="M24 34L27 32 32 28 35 31 30 36Q27 38 25 36Z" fill={shade} />
@@ -129,7 +110,6 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
             <path d="M34 28L36 27.5 36 29 34 30Z" fill={mixHex(skin, '#f2bb86', .28)} />
             <path d="M34 34L40 19" stroke="#c3a382" strokeWidth="1" strokeLinecap="round" />
             <path d="M36 26Q36 20 42 17Q41 22 38 24Z" fill="#ead6ad" />
-            <path d="M36 26L42 17 40 22 38 23Z" fill="#bd895b" />
           </g>
         </g>
       </g> : <>

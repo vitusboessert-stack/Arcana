@@ -413,7 +413,6 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
     facet('M14.15 25.13Q18.9 21.43 23.84 20.34Q27.55 20.83 30.05 19.83L31.35 21.97 29.33 23.66Q26.66 22.38 23.33 22.21Q19.54 22.72 14.37 26.85L13.47 25.9Z', cloakDeep) +
     facet('M16.12 20.5 17.21 17.96Q19.26 17.35 20.1 15.65Q22.62 16.65 25.7 15.86L26.67 17.18Q24.74 18.44 22.28 17.8Q19.14 18.4 16.12 20.5Z', cloakLight) +
     facet('M15.98 22Q19.22 19.3 22.31 19.07Q24.94 19.83 27.89 18.19L28.92 19.27Q26.55 21.15 23.2 20.12Q19.62 20.47 15.98 22Z', cloakLight) +
-    (detailed ? '<path d="M14.2 26Q19.8 21.6 23.4 21.55L27 22M17 19.6Q21 17 23 17.65L26 17" fill="none" stroke="#efc39a" opacity=".78" stroke-width=".19"/>' : '') +
     (warmCamp ? `<path d="M27.6 17.5Q29.6 18.8 31.1 21.8" fill="none" stroke="${rimTint}" stroke-opacity=".35" stroke-width=".32" stroke-linecap="round"/>` : '') +
     (detailed ? `<path d="M14.4 26.3Q20 21.8 23.5 21.82Q27 22 29.45 23.25L30.92 21.92" fill="none" stroke="${trim}" stroke-width=".17"/>
       <path d="M17.5 18Q21.8 15.9 25.9 16.5L23.2 17.35Z" fill="${cloakDeep}" opacity=".5"/>
@@ -534,7 +533,6 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
       facet('M19.89 25.82 21.02 25.91 19.72 39.25 18.42 39.15Z', '#97715a') : '') +
     facet(warmCamp ? 'M20.5 22L21.7 22.45Q20.8 30.2 17.5 35.7L16.3 35.25Q19.2 29.8 20.5 22Z' :
       'M27.2 21.72 28.35 22.19Q24.6 28.49 19.77 35.68L18.18 35.47Q23.62 27.23 27.2 21.72Z', '#805f4d') +
-    (detailed ? '<path d="M27.3 22.1Q23.7 27.9 18.7 35.3" stroke="#edbe8c" stroke-width=".16" stroke-dasharray=".48 .33" fill="none"/>' : '') +
     (warmCamp ? '' : '<path d="M24.08 26.74l1.18.6-.81 1.32-1.16-.58Z" fill="none" stroke="#b99068" stroke-width=".24"/>') +
     ((opts.className === 'Mage' && opts.showClassPreview && !accessory && !avatar.accessory) || avatar.accessory === 5 || opts.seated ? bag : '') +
     ([2, 3, 4, 6, 7, 8].includes(avatar.accessory) ? gear(avatar.accessory === 6 ? 'halo' : avatar.accessory === 7 ? 'clover' : 'gem', 'translate(19.2 21) scale(.17)') : '') +

@@ -1,10 +1,9 @@
 import { HabitArt } from './HabitArt';
 import type { AtmosphereOverride } from '../types/arcana';
 import { PaintedCamp } from './PaintedLocations';
-import { getDomainLabel } from '../i18n/translations';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Play, ChevronRight, X } from 'lucide-react';
-import { CampRitual, duration } from './CampRitual';
+import { CampRitual } from './CampRitual';
 import { inferDomain, computeAnalytics, getCurrentBossDef, getCurrentBossMaxHp, isHabitDue, shiftDate, today } from '../engine/game';
 import { ATMOSPHERE_PRESETS, useAtmosphere } from '../engine/atmosphere';
 import { WORLD_REGIONS, type HeroSave, type RealmSection } from '../types/arcana';
@@ -137,8 +136,6 @@ function CampDay({
   const bossHpPercent = Math.min(100, Math.max(0, save.bossHp / Math.max(1, maxHp) * 100));
   const fitViewport = !showReview;
   const phase = evening ? 'evening' : hour >= 12 || plan || camp?.briefingDate === date ? 'adventure' : 'morning';
-  const focusDone = save.focus.history.reduce((sum, session) =>
-    session.date === date && session.domain === plan?.domain ? sum + session.minutes : sum, 0);
   return (
     <section data-phase={phase} className={fitViewport ? 'camp-view-fit' : 'space-y-4 pb-4'} aria-label="Camp">
       <div className="camp-hero">
@@ -208,7 +205,7 @@ function CampDay({
             </svg>
           </div>
           <button className="camp-region-label camp-phase" type="button" onClick={()=>setSheet(evening?'evening':'morning')}>
-            {region.name} · {evening ? recap?.rested ? de?'Ausgeruht':'Rested' : de?'Abend':'Evening' : plan ? getDomainLabel(plan.domain,save.language)+' '+duration(focusDone)+' / '+duration(plan.minutes) : de?'Tagesplan':'Plan day'}
+            {region.name}
           </button>
 
         </div>
