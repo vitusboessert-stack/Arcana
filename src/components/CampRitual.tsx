@@ -1,0 +1,358 @@
+import { useState, useRef } from 'react';
+import {
+  campQuestConflicts,
+  campQuestKey,
+  campRecap,
+  importCampQuests,
+  parseCampQuests,
+} from '../engine/camp';
+import { isHabitDue } from '../engine/game';
+import { getDomainLabel } from '../i18n/translations';
+import { LIFE_DOMAINS, type HeroSave, type LifeDomain } from '../types/arcana';
+import { CompanionMotionSheet } from './CompanionMotionSheet';
+import { FilledIcon, type FilledIconName } from './FilledIcon';
+import dawn from '../assets/journeys/merlin-0.webp';
+import dusk from '../assets/journeys/merlin-1.webp';
+import './ritual.css';
+
+export const duration = (m: number) =>
+  [m >= 60 ? Math.floor(m / 60) + 'h' : '', m % 60 ? (m % 60) + 'm' : ''].filter(Boolean).join(' ') || '0m';
+type Props = {
+  save: HeroSave;
+  date: string;
+  evening: boolean;
+  invite: boolean;
+  update: (fn: (s: HeroSave) => void) => void;
+  close: () => void;
+  strike: () => void;
+};
+export function CampRitual({ save, date, evening, invite, update, close, strike }: Props) {
+  const de = save.language === 'de';
+  const camp = save.campPlanning;
+  const plan = camp?.plan?.date === date ? camp.plan : null;
+  const rec = save.dailyHistory[date];
+  const recap = camp?.evening?.date === date ? camp.evening : campRecap(save, date);
+  const [minutes, setMinutes] = useState(plan?.minutes ?? 120);
+  const [domain, setDomain] = useState<LifeDomain>(plan?.domain ?? 'Knowledge');
+  const [input, setInput] = useState(camp?.dump?.date === date ? camp.dump.text : '');
+  const [tasks, setTasks] = useState(() =>
+    save.todos
+      .filter((t) => !t.done && (!t.dueDate || t.dueDate <= date))
+      .map((t) => ({
+        id: t.id,
+        title: t.title,
+        priority: plan ? plan.priorities.includes(t.id) : !!t.pinnedToBoard,
+      }))
+      .sort(
+        (a, b) =>
+          Number(b.priority) - Number(a.priority) ||
+          (plan?.priorities.indexOf(a.id) ?? 0) - (plan?.priorities.indexOf(b.id) ?? 0),
+      ),
+  );
+  const [note, setNote] = useState(camp?.reflections?.[date]?.wentWell ?? '');
+  const [error, setError] = useState('');
+  const [additions, setAdditions] = useState<ReturnType<typeof parseCampQuests>>([]);
+  function parse() {
+    const keys = campQuestConflicts(save);
+    for (const t of tasks) keys.add(campQuestKey(t.title));
+    return parseCampQuests(input)
+      .filter((t) => {
+        const k = campQuestKey(t.title);
+        if (keys.has(k)) return false;
+        keys.add(k);
+        return true;
+      })
+      .map((t, i) => ({ ...t, id: additions.length + i, dueDate: t.dueDate || date }));
+  }
+  function add() {
+    const more = parse();
+    if (!more.length) {
+      setError(de ? 'Bitte eine neue Aufgabe eingeben.' : 'Enter a new, unique task.');
+      return;
+    }
+    setAdditions([...additions, ...more]);
+    setTasks([
+      ...tasks,
+      ...more.map((t) => ({ id: 'new:' + t.id, title: t.title, priority: t.dueDate <= date })),
+    ]);
+    setInput('');
+    setError('');
+  }
+  function finish(begin: boolean) {
+    update((s) => {
+      const daily = (s.campPlanning ??= {});
+      daily.briefingDate = date;
+      if (evening) {
+        if (note.trim() || daily.reflections?.[date])
+          (daily.reflections ??= {})[date] = {
+            improve: daily.reflections?.[date]?.improve ?? '',
+            tomorrow: daily.reflections?.[date]?.tomorrow ?? '',
+            wentWell: note,
+          };
+        if (daily.evening?.date === date) {
+          daily.evening.dismissed = true;
+          if (begin) daily.evening.rested = true;
+        }
+      } else if (begin) {
+        const extra = parse();
+        importCampQuests(s, [...additions, ...extra].reverse());
+        const ids = [...tasks.filter((t) => t.priority), ...extra.filter((t) => t.dueDate <= date)]
+          .map((t) =>
+            typeof t.id === 'string' && !t.id.startsWith('new:')
+              ? t.id
+              : s.todos.find((x) => campQuestKey(x.title) === campQuestKey(t.title))?.id,
+          )
+          .filter((id): id is string => !!id);
+        const completedIds = (plan?.priorities ?? []).filter((id) =>
+          s.todos.some((t) => t.id === id && t.done),
+        );
+        daily.plan = { date, domain, minutes, priorities: [...completedIds, ...ids] };
+        delete daily.dump;
+        if (invite) daily.merlinVisitDate = date;
+      } else
+        daily.dump = {
+          date,
+          text: [
+            ...additions.map((t) => t.title + ' !' + t.priority + ' #' + t.domain + ' ' + t.dueDate),
+            input,
+          ]
+            .filter(Boolean)
+            .join('\n'),
+        };
+    });
+    close();
+    if (evening && begin && !rec?.resolved) strike();
+  }
+  const stats: [FilledIconName, string | number, string][] = evening
+    ? [
+        ['todos', recap.completed + ' / ' + recap.total, de ? 'Erledigt' : 'Completed'],
+        ['focus', duration(rec?.focusMinutes ?? 0), de ? 'Fokus' : 'Focused'],
+        [
+          'trophy',
+          '+' + (rec?.xpEarned ?? 0).toLocaleString(de ? 'de-DE' : 'en-US'),
+          de ? 'Erhaltene XP' : 'XP Gained',
+        ],
+      ]
+    : [
+        ['quest', save.habits.filter((h) => isHabitDue(h, date)).length, de ? 'Routinen' : 'Habits'],
+        ['todos', tasks.length, de ? 'Aufgaben' : 'Tasks'],
+        ['focus', duration(minutes), de ? 'Fokusziel' : 'Focus Goal'],
+      ];
+  const submitting = useRef(false);
+  return (
+    <CompanionMotionSheet
+      className="companion-sheet camp-ritual"
+      labelledBy="ritual-title"
+      onClose={() => finish(submitting.current)}
+    >
+      {(dismiss) => (
+        <div className="ritual-content">
+          <button
+            className="ritual-grip"
+            data-sheet-autofocus
+            aria-label={de ? 'Schließen' : 'Close'}
+            onClick={() => dismiss()}
+          />
+          <header>
+            <img src={evening ? dusk : dawn} alt="" />
+            <div>
+              <small>
+                {evening ? (
+                  <>
+                    <FilledIcon name="moon" size={14} />
+                    {de ? 'Abendreflexion' : 'Evening Reflection'}
+                  </>
+                ) : de ? (
+                  'Merlins Tagesbriefing'
+                ) : (
+                  'Merlin’s Daily Briefing'
+                )}
+              </small>
+              <h2 id="ritual-title">
+                {evening
+                  ? de
+                    ? 'Ruh dich aus, Abenteurer.'
+                    : 'Rest well, Adventurer.'
+                  : de
+                    ? 'Ein neuer Tag'
+                    : 'A New Dawn'}
+              </h2>
+              <p>
+                {evening
+                  ? de
+                    ? 'Ein weiterer Tag deiner Reise geht zu Ende.'
+                    : 'Another day on your journey comes to a close.'
+                  : de
+                    ? 'Guten Morgen! Was nehmen wir uns heute vor?'
+                    : 'Good morning, Adventurer. What shall we accomplish today?'}
+              </p>
+            </div>
+          </header>
+          <div className="ritual-stats">
+            {stats.map(([name, value, label]) => (
+              <div key={name}>
+                <b>
+                  <FilledIcon name={name} />
+                  {value}
+                </b>
+                {label}
+              </div>
+            ))}
+          </div>
+          {evening ? (
+            <>
+              <h3>
+                <FilledIcon name="feather" />
+                {de ? 'Heutige Prioritäten' : 'Today’s Priorities'}
+              </h3>
+              <div className="ritual-list">
+                {recap.tasks.length ? (
+                  recap.tasks.map((t, i) => (
+                    <div key={i}>
+                      <i className={t.done ? 'marked' : ''}>
+                        {t.done && <FilledIcon name="check" size={15} />}
+                      </i>
+                      {t.done ? <s>{t.title}</s> : t.title}
+                    </div>
+                  ))
+                ) : (
+                  <p>{de ? 'Keine Prioritäten festgelegt.' : 'No priorities set.'}</p>
+                )}
+              </div>
+              <h3>
+                <FilledIcon name="journal" />
+                {de ? 'Reflexion' : 'Reflection'}
+              </h3>
+              <textarea
+                rows={3}
+                maxLength={1200}
+                aria-label="Reflection"
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder={
+                  de
+                    ? 'Was lief gut? Was möchtest du morgen besser machen?'
+                    : 'What went well today?\nWhat can you do better tomorrow?'
+                }
+              />
+            </>
+          ) : (
+            <>
+              <h3>
+                <FilledIcon name="sun" />
+                {de ? 'Plane deinen Tag' : 'Plan Your Day'}
+              </h3>
+              <p>
+                {de
+                  ? 'Markiere Prioritäten und verschiebe sie mit ≡ nach oben.'
+                  : 'Select priorities and tap ≡ to move them up.'}
+              </p>
+              <div className="ritual-list">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    add();
+                  }}
+                >
+                  <FilledIcon name="edit" size={17} />
+                  <input
+                    placeholder={de ? 'Aufgabe hinzufügen …' : 'Add a quest…'}
+                    value={input}
+                    onChange={(e) => {
+                      setInput(e.target.value);
+                      setError('');
+                    }}
+                  />
+                  <button aria-label="Add" type="submit">
+                    <FilledIcon name="plus" size={16} />
+                  </button>
+                </form>
+                {tasks.map((t, i) => (
+                  <div key={t.id}>
+                    <button
+                      aria-pressed={t.priority}
+                      onClick={() =>
+                        setTasks(tasks.map((a) => (a === t ? { ...a, priority: !a.priority } : a)))
+                      }
+                    >
+                      <i className={t.priority ? 'marked' : ''}>
+                        {t.priority && <FilledIcon name="check" size={15} />}
+                      </i>
+                      {t.title}
+                    </button>
+                    <button
+                      aria-label={de ? 'Nach oben' : 'Move up'}
+                      disabled={!i}
+                      onClick={() => {
+                        const a = [...tasks];
+                        a.splice(i, 1);
+                        a.splice(i - 1, 0, t);
+                        setTasks(a);
+                      }}
+                    >
+                      ≡
+                    </button>
+                  </div>
+                ))}
+              </div>
+              {error && <p role="alert">{error}</p>}
+              <div className="ritual-goal">
+                <h3>
+                  <FilledIcon name="focus" />
+                  {de ? 'Fokusziel' : 'Focus Goal'}
+                </h3>
+                <select
+                  aria-label="Area"
+                  value={domain}
+                  onChange={(e) => setDomain(e.target.value as LifeDomain)}
+                >
+                  {LIFE_DOMAINS.map((a) => (
+                    <option key={a} value={a}>
+                      {getDomainLabel(a, save.language)}
+                    </option>
+                  ))}
+                </select>
+                <select aria-label="Minutes" value={minutes} onChange={(e) => setMinutes(+e.target.value)}>
+                  {[15, 25, 30, 45, 60, 90, 120, 150, 180, 240, 300, 360, 480].map((m) => (
+                    <option key={m} value={m}>
+                      {duration(m)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </>
+          )}
+          <button
+            className="ritual-primary"
+            onClick={() => {
+              if (!evening && input.trim() && !parse().length) {
+                add();
+                return;
+              }
+              submitting.current = true;
+              dismiss();
+            }}
+          >
+            <FilledIcon name={evening ? 'moon' : 'play'} size={17} />
+            {evening
+              ? rec?.resolved
+                ? de
+                  ? 'Im Camp ausruhen'
+                  : 'Rest at camp'
+                : de
+                  ? 'Tag beenden & Boss angreifen'
+                  : 'End Day & Strike Boss'
+              : de
+                ? 'Reise beginnen'
+                : 'Begin your journey'}
+          </button>
+          {!evening && (
+            <button className="ritual-skip" onClick={() => dismiss()}>
+              {de ? 'Vorerst überspringen' : 'Skip for now'}
+            </button>
+          )}
+        </div>
+      )}
+    </CompanionMotionSheet>
+  );
+}

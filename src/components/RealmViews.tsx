@@ -121,7 +121,10 @@ const WorldAtlas = lazy(loadWorldAtlas);
 
 import { AdventurerJournal } from './AdventurerJournal';
 
+import { Journeys } from './Journeys';
+import { honors } from '../engine/journeys';
 interface RealmViewsProps {
+  updateJourneys: (fn:(save:HeroSave)=>void)=>void;
   onJournalNote: (date: string, note: string) => void;
   save: HeroSave;
   section: RealmSection;
@@ -181,6 +184,7 @@ export function RealmViews(props: RealmViewsProps) {
   const { save, section, onBack } = props;
   const lang = save.language || 'en';
   const t = getT(lang);
+  if (section === 'Quests') return <Journeys save={save} update={props.updateJourneys} back={onBack} />;
   if (section === 'Adventurer Journal') {
     return <AdventurerJournal save={save} back={onBack} onNote={props.onJournalNote} />;
   }
@@ -193,6 +197,7 @@ export function RealmViews(props: RealmViewsProps) {
 
     const growthGroup: { name: RealmSection; icon: FilledIconName; badge?: string }[] = [
       { name: 'Stats', icon: 'stats' },
+      { name: 'Quests', icon: 'quest' },
       { name: 'Achievements', icon: 'trophy' },
     ];
 
@@ -303,7 +308,7 @@ export function RealmViews(props: RealmViewsProps) {
         <section className="realm-profile-overview" aria-label={lang === 'de' ? 'Profilübersicht' : 'Profile overview'}>
           <div className="realm-profile-identity">
             <h2>{save.name}</h2>
-            <p>Level {save.level}</p>
+            <p>{save.journeyTitle && honors[save.journeyTitle] + " · "}Level {save.level}</p>
           </div>
           <div className="realm-profile-actions">
             <button type="button" onClick={() => props.onOpenSection('Profile')}>

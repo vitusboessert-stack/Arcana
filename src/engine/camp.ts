@@ -1,5 +1,5 @@
 import { LIFE_DOMAINS, type HeroSave, type LifeDomain, type TaskPriority, type TodoEffort } from '../types/arcana';
-import { inferDomain, shiftDate, syncDailyQuestBoard, today, uid } from './game';
+import { isHabitDue, inferDomain, shiftDate, syncDailyQuestBoard, today, uid } from './game';
 
 export interface CampQuest {
   id: number;
@@ -62,4 +62,19 @@ export function importCampQuests(save: HeroSave, quests: CampQuest[]) {
   }
   if (count) syncDailyQuestBoard(save);
   return count;
+}
+
+export function dailyPriorities(save: HeroSave, date: string) {
+  const plan = save.campPlanning?.plan;
+  const tasks = save.todos.filter(t => !t.dueDate || t.dueDate <= date);
+  if (plan?.date !== date) return tasks;
+  return plan.priorities.flatMap(id => tasks.filter(t => t.id === id));
+}
+
+export function campRecap(save: HeroSave, date: string) {
+  const tasks = dailyPriorities(save,date).map(({title,done})=>({title,done}));
+  const completed = save.dailyHistory[date]?.completedTasks ?? 0;
+  const remaining = save.habits.filter(h=>h.kind==='good' && isHabitDue(h,date) && !h.doneDates.includes(date)).length +
+    save.todos.filter(t=>!t.done && (!t.dueDate || t.dueDate<=date)).length;
+  return {date,completed,total:completed+remaining,tasks};
 }

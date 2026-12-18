@@ -1,3 +1,4 @@
+import { advanceJourneys } from './journeys';
 import { companionQuestCount, syncCompanions } from './companions';
 import { emptyEstate, estateFitnessChecks, hydrateEstate } from './estate';
 import { hydrateTaskExtras, settleTaskStake } from './taskExtras';
@@ -1809,6 +1810,7 @@ export function completeHabit(
     (s.home.estate ??= emptyEstate()).fitnessHabitChecks = count + 1;
   }
   (s.companionQuestChecks ??= {})[domain] = companionQuestCount(s, domain) + 1;
+  advanceJourneys(s, 'habit:' + id);
   recordEntry(s, d, h.title);
   h.doneDates.push(d);
   if (h.stake?.day === d && h.kind === 'good') settleTaskStake(s, h, true);
@@ -2219,6 +2221,7 @@ export function completeTodo(
   settleTaskStake(s, t, true);
   const date = today();
   const dailyRecord = ensureDailyRecord(s, date);
+  advanceJourneys(s, 'todo:' + id);
   recordEntry(s, date, t.title);
   dailyRecord.todosCompleted = dailyRecord.todosCompleted === undefined
     ? s.todos.filter((task) => task.done).length

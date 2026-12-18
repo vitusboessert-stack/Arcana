@@ -56,6 +56,7 @@ export type RealmSection =
   | 'Travel Album'
   | 'My Home'
   | 'Analytics'
+  | 'Quests'
   | 'Adventurer Journal'
   | 'Weekly Review'
   | 'Equipment'
@@ -538,6 +539,8 @@ export interface CampReflection {
 
 export interface CampPlanning {
   briefingDate?: string;
+  plan?: { date: string; minutes: number; domain: LifeDomain; priorities: string[] };
+  evening?: { date: string; completed: number; total: number; tasks: {title:string; done:boolean}[]; dismissed?: boolean; rested?: boolean };
   merlinVisitDate?: string;
   merlinReviewDismissedDate?: string;
   dump?: { date: string; text: string };
@@ -545,6 +548,9 @@ export interface CampPlanning {
 }
 
 export interface HeroSave {
+  journeys?: import('../engine/journeys').Journey[];
+  journeyHonors?: LifeDomain[];
+  journeyTitle?: LifeDomain;
   campPlanning?: CampPlanning;
   adventure?: AdventureState;
   version: number;

@@ -1,0 +1,299 @@
+.journeys {
+  color: #f6f3f7;
+  padding-bottom: 24px;
+  overflow-wrap: anywhere;
+  --lilac: var(--arcana-lavender);
+  font-size: 0.91rem;
+}
+.journeys h1 {
+  font: 700 clamp(1.55rem, 6vw, 2.1rem)/1.1 var(--font-display);
+}
+.journeys h2 {
+  font: 700 1.25rem/1.12 var(--font-display);
+}
+.journeys p,
+.j-count {
+  color: #bbb6c2;
+  font-size: 0.88rem;
+  margin: 0.45rem 0;
+}
+.journeys header,
+.j-count,
+.j-meter,
+.j-prize,
+.j-tabs,
+.j-path footer {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+.journeys header button,
+.j-step-edit button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  color: var(--lilac);
+  background: #30273ce0;
+}
+.journeys header button:first-child {
+  margin-right: auto;
+}
+.journeys header h1 {
+  flex: 1;
+}
+.journeys header .j-new,
+.j-primary,
+.j-tabs button[aria-pressed='true'],
+.j-steps button[aria-pressed='true'] b {
+  background: var(--lilac);
+  color: #1b1325;
+}
+.j-tabs,
+.j-card,
+.j-steps,
+.j-step-edit,
+.j-empty {
+  background: #ffffff0b;
+  border: 1px solid #ffffff1a;
+  border-radius: 20px;
+}
+.j-tabs {
+  margin: 24px 0 18px;
+  padding: 4px;
+  gap: 0;
+  border-radius: 40px;
+}
+.j-tabs button {
+  flex: 1;
+  border-radius: 32px;
+  padding: 8px 0;
+  font-size: 0.85rem;
+}
+.j-card {
+  display: grid;
+  grid-template-columns: 41% 1fr;
+  gap: 5%;
+  padding: 10px;
+  width: 100%;
+  text-align: left;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.j-card img {
+  width: 100%;
+  aspect-ratio: 1.28;
+  object-fit: cover;
+  border-radius: 14px;
+}
+.j-card p,
+.j-count,
+.j-meter {
+  font-size: 0.8rem;
+}
+.j-meter {
+  flex: 1;
+  color: var(--lilac);
+  gap: 8px;
+}
+.j-meter div {
+  background: #ffffff26;
+  border-radius: 20px;
+  flex: 1;
+  height: 12px;
+  overflow: hidden;
+}
+.j-meter i {
+  display: block;
+  border-radius: inherit;
+  height: 100%;
+  background: var(--lilac);
+}
+.j-empty {
+  padding: 125px 16px 20px;
+  text-align: center;
+  background:
+    linear-gradient(transparent, #111016ef 72%),
+    url('../assets/journeys/path.webp') center 26% / cover;
+}
+.journeys label,
+.j-primary,
+.j-add,
+.j-delete {
+  display: block;
+  margin-top: 18px;
+  width: 100%;
+}
+.journeys input,
+.journeys select,
+.j-add,
+.j-primary {
+  border-radius: 13px;
+  width: 100%;
+  padding: 12px;
+  margin-top: 8px;
+}
+.journeys input,
+.journeys select,
+.j-add {
+  background: #ffffff0c;
+  border: 1px solid #ffffff1c;
+  color: inherit;
+  font-size: 16px;
+}
+.journeys option,
+.camp-ritual option {
+  background: #222126;
+  color: white;
+}
+.j-editor h2 {
+  margin-top: 25px;
+}
+.j-step-edit {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px;
+  padding: 10px;
+  margin: 12px 0;
+}
+.j-step-edit select {
+  grid-column: 1/-1;
+  color: var(--lilac);
+  font-size: 0.85rem;
+}
+.j-step-edit input,
+.j-step-edit select {
+  min-width: 0;
+  margin: 0;
+}
+.j-delete {
+  color: #ffa9ac;
+}
+.journeys button:disabled {
+  opacity: 0.44;
+}
+.j-detail {
+  text-align: center;
+}
+.j-hero {
+  margin: calc(-1.25rem - env(safe-area-inset-top)) -1rem 0;
+  padding: calc(env(safe-area-inset-top) + 1.25rem) 1rem 0;
+  height: min(38vh, 74vw);
+  background-size: cover;
+  background-position: center;
+}
+.j-detail > svg {
+  margin: 12px auto;
+  color: var(--lilac);
+}
+.j-count {
+  margin: 24px 0;
+}
+.j-steps {
+  padding: 0 14px;
+}
+.j-steps button {
+  width: 100%;
+  display: flex;
+  gap: 12px;
+  text-align: left;
+  padding: 14px 0;
+  align-items: center;
+}
+.j-steps button + button {
+  border-top: 1px solid #ffffff17;
+}
+.j-steps b,
+.j-stop b {
+  border-radius: 50%;
+  width: 23px;
+  height: 23px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ffffff70;
+}
+.j-prize {
+  margin: 24px auto;
+  color: var(--lilac);
+  justify-content: center;
+}
+.navigation-page:has(.j-path),
+.navigation-page > .arcana-ui:has(.j-path) {
+  height: 100%;
+  padding: 0;
+}
+.j-path {
+  position: relative;
+  height: 100%;
+  min-height: 540px;
+  max-width: 560px;
+  margin: auto;
+  background:
+    linear-gradient(#0d0d0feb, transparent 31%),
+    url('../assets/journeys/path.webp') center/100% 100%;
+}
+.j-path header {
+  padding: calc(env(safe-area-inset-top) + 12px) 14px 0;
+}
+.j-path h1 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.j-stop {
+  position: absolute;
+  transform: translate(-13px, -50%);
+  display: flex;
+  align-items: center;
+}
+.j-stop.west {
+  flex-direction: row-reverse;
+  transform: translate(calc(-100% + 13px), -50%);
+}
+.j-stop span,
+.j-path footer {
+  border-radius: 25px;
+  background: #100e1ada;
+  padding: 6px 13px;
+  font-size: 0.81rem;
+  max-width: min(43vw, 230px);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.j-stop b {
+  width: 26px;
+  height: 26px;
+  background: #51465c;
+  z-index: 1;
+}
+.j-stop:is(.done, .current) b {
+  border-radius: 4px;
+  background: var(--lilac);
+  transform: rotate(45deg);
+  color: #20142b;
+}
+.j-stop b svg {
+  transform: rotate(-45deg);
+}
+.j-stop.current b {
+  box-shadow: 0 0 14px #efbcff;
+  border: 2px solid white;
+}
+.j-stop.current span {
+  border: 1px solid var(--lilac);
+}
+.j-path footer {
+  position: absolute;
+  bottom: 1%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.j-path footer button {
+  font-size: 22px;
+  width: 30px;
+}

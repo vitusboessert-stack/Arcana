@@ -116,7 +116,8 @@ export function FocusDungeonView({
     const begin = () => {
       onStartFocus(selectedDuration, type, quest?.id ?? '',
         quest?.title ?? (pomodoroSetup ? 'Pomodoro' : de ? 'Fokus-Sitzung' : 'Focus Session'),
-        quest?.domain ?? 'Discipline', pomodoroSetup);
+        quest?.domain ?? (!quest && save.campPlanning?.plan?.date === today()
+          ? save.campPlanning.plan.domain : 'Discipline'), pomodoroSetup);
     };
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       begin();

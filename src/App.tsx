@@ -9,7 +9,7 @@ import { TodoWorkspace } from './components/TodoWorkspace';
 import { acceptAtlasContract, discoverAtlasPlace, reportAtlasContract } from './world/progress';
 import { TaskPriorityBadge } from './components/PixelWorkspace';
 import { merlinRevealDuration, MerlinDialogue } from './components/MerlinDialogue';
-import { addTodo, importCampQuests } from './engine/camp';
+import { addTodo, campRecap } from './engine/camp';
 import { TaskChecklist } from './components/TaskFormFields';
 import { reserveTaskStake, settleTaskStake } from './engine/taskExtras';
 import type { TaskExtras } from './types/arcana';
@@ -670,31 +670,10 @@ export default function App() {
         <main key={tab} className={`min-w-0 section-enter${tab === 'camp' || tab === 'focus' ? ' relative z-[1]' : ''}`}>
           {tab === 'camp' && (
             <CampView save={save}
-              onSeen={(date) => mutate((draft) => {
-                (draft.campPlanning ??= {}).briefingDate = date;
-              })}
-              onDraft={(date, text) => mutate((draft) => {
-                (draft.campPlanning ??= {}).dump = { date, text };
-              })}
-              onImport={(date, quests, inviteMerlin) => mutate((draft) => {
-                const count = importCampQuests(draft, quests);
-                const camp = (draft.campPlanning ??= {});
-                camp.briefingDate = date;
-                if (count > 0) {
-                  delete camp.dump;
-                  if (inviteMerlin) camp.merlinVisitDate = date;
-                }
-                return count;
-              }) ?? 0}
-              onMerlinVisit={(date) => mutate((draft) => {
-                (draft.campPlanning ??= {}).merlinVisitDate = date;
-              })}
+              updatePlan={fn => mutate(fn)}
+              blocked={!!modal || campBossOpen}
               onMerlinReviewDismissed={(date) => mutate((draft) => {
                 (draft.campPlanning ??= {}).merlinReviewDismissedDate = date;
-              })}
-              onReflection={(date, reflection) => mutate((draft) => {
-                const camp = (draft.campPlanning ??= {});
-                (camp.reflections ??= {})[date] = reflection;
               })}
               onOpenRealm={openCampDestination}
               onResume={() => handleTabSwitch('focus')}
@@ -1218,6 +1197,7 @@ export default function App() {
                   camp.statue = item.statue ?? undefined;
                 }
               })}
+              updateJourneys={fn => mutate(fn)}
               onJournalNote={(date, note) => mutate(draft => {
                 ensureDailyRecord(draft, date).note = note;
               })}
@@ -1582,8 +1562,16 @@ export default function App() {
           notify(`Class changed to ${cls}`);
         }}
         onConfirmResolveDay={() => {
-          const summary = mutate((d) => resolveDays(d, today(), true), { suppressRankModal: true });
+          const summary = mutate((d) => {
+            const date = today();
+            const recap = campRecap(d, date);
+            const result = resolveDays(d, date, true);
+            if (result && d.dailyHistory[date]?.resolved) (d.campPlanning ??= {}).evening = recap;
+            return result;
+          }, { suppressRankModal: true });
           if (summary) {
+            setCampBossOpen(false);
+            handleTabSwitch('camp');
             playSfx(summary.bossDefeated ? 'level' : 'hit', save.soundEnabled);
             setModal({ type: 'resolution-summary', summary });
           } else {
