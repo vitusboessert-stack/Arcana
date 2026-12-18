@@ -110,6 +110,44 @@ export function paintPet({ sprite, color }: Pet, resting: boolean) {
       body = path('M3 19Q5 12 9 11Q13 8 17 11Q22 11 25 19Q24 23 14 23Q5 23 3 19Z', mid) +
         path('M7 16Q10 11 15 12L20 14 12 16Z', light) + eye(10, 17) + eye(17, 16.5);
   }
+  // Markings follow the individual silhouettes, including the folded sleeping pose.
+  const markings: Record<PetSpriteId,string> = {
+    fox: path('M12 12L15 14 13 18 10 20 11 16 13 16Z',pale),
+    cat: path('M6 11L8 13 8 10 10 13 11 10 12 12 13 11Z',shade),
+    bunny: path('M10 17L13 15 12 18 9 19Z',pale)+dot(24,16,2.2,pale),
+    wolf: path('M4 12L9 13 12 11 15 14 13 14 15 17 12 16 11 19 10 14Z',shade),
+    deer: path('M4 12L8 11 6 13 6 16 4 15Z',pale)+dot(11,13,.48,pale),
+    bear: path('M6 13Q9 10 12 13L10 15 7 15Z',shade)+dot(6,16,1.6,light),
+    squirrel: path('M20 18Q17 9 24 8Q30 9 26 15L24 13Q21 12 23 17Z',mid)+path('M20 14Q21 8 26 10L23 11Z',light),
+    pup: path('M11 11Q16 8 16 16L14 19 12 16Z',shade)+path('M4 13L6 11 5 15Z',pale),
+    owl: path('M6 16L9 17 8 18ZM11 17L14 16 12 18ZM16 14L24 18 20 18 21 20 16 17Z',shade),
+    raven: path('M10 15Q14 10 19 14L25 18 20 17 22 19 14 17 16 19Z',shade)+path('M12 14L17 13 21 16Z',light),
+    phoenix: path('M6 10L10 4 10 7 17 3 13 10ZM15 14L26 13 23 16 28 18 21 19Z','#cc633d')+path('M9 9L15 6 12 9ZM16 15L25 16 20 17Z','#ffc56b'),
+    griffin: path('M8 9L12 5 14 10ZM12 17L18 9 26 7 22 11 25 11 20 15 22 15 15 18Z',light)+path('M14 16L21 11 17 16Z',shade),
+    tortoise: path('M11 13L15 10 19 12 18 16 13 17ZM8 16L11 14 12 17 10 19ZM20 13L23 14 23 17 19 16Z',shade),
+    crab: path('M7 20L4 23 8 21 10 23 11 20ZM21 20L24 23 24 20ZM25 15L23 10 26 12 28 9 27 15Z',mid)+dot(11,14,.8,ink)+dot(19,14,.8,ink),
+    beetle: path('M15 9L16 19 14 19ZM7 15L4 10 6 10ZM9 14L8 8 10 10Z',shade)+path('M17 10L21 12 18 13Z',pale),
+    slime: dot(10,13,.9,pale)+dot(13,12,.5,pale)+path('M6 20Q15 22 23 19L20 22H10Z',shade),
+    frog: path('M5 18L9 20 6 21 3 20ZM21 19L25 17 24 21 20 22Z',shade)+dot(14,16,.6,mid)+dot(16,16,.6,mid),
+    moth: path('M13 11L9 5 12 7 14 11 18 6 16 11ZM5 10L9 14 6 14ZM19 14L24 10 22 14Z',shade)+dot(7,12,1,pale)+dot(21,12,1,pale),
+    axolotl: path('M11 15L15 8 15 12 19 10 16 15 19 17Z','#da8893')+dot(9,18,.8,'#eb9d9d'),
+    wyrm: path('M16 17L19 7 25 10 26 15 22 14 20 17ZM12 13L14 9 16 14Z',shade)+path('M18 15L20 9 24 12 21 12Z',light),
+    snowman: path('M10 5L19 4 20 6 10 7Z','#ae6355')+dot(13,18,.65,ink)+dot(13,21,.65,ink),
+    scarecrow: path('M9 6L20 5 21 6 10 7ZM13 13L15 16 19 13 17 17 13 17Z','#deb175')+path('M13 19L16 18 17 21 14 22Z','#b88761')
+  };
+  body += shapes[sprite] === 'mammal'
+    ? `<g transform="translate(0 ${resting ? 2 : 0})">${markings[sprite]}${eye(8,14)}</g>`
+    : markings[sprite];
+  if (resting && sprite === 'fox') {
+    body = path('M3 21Q5 14 13 12Q21 8 26 15Q30 23 18 23L7 24Z',mid) +
+      path('M10 15Q15 9 23 13L19 14 16 17Z',light) +
+      path('M24 14Q29 18 25 21Q21 24 11 22L15 19Q24 19 24 14Z',shade) +
+      path('M12 22L17 17 21 17 19 19 22 19 18 21 21 22Z',pale) +
+      path('M3 19L2 13 7 15 10 14 13 9 15 17 12 22 7 24 1 22Z',mid) +
+      path('M4 17L3 14 6 16ZM11 14L13 11 13 16Z',shade) +
+      path('M1 22L5 20 9 21 12 16 15 19 12 21 8 24Z',pale) +
+      path('M4 18L7 19 5 19ZM8 20L11 18 10 20ZM6 22L8 22 7 23Z',ink);
+  }
   const gid = `pt${sprite}${resting ? 'r' : 'w'}_`;
   const defs = `<defs>` +
     `<linearGradient id="${gid}fur" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${light}"/><stop offset=".55" stop-color="${mid}"/><stop offset="1" stop-color="${shade}"/></linearGradient>` +
@@ -194,5 +232,18 @@ export function paintPetFromBehind({ sprite, color }: Pet) {
       break;
   }
 
+  if (shapes[sprite] === 'mammal') {
+    body += path('M10 11L14 13 19 10 17 14 14 15Z',shade) +
+      path('M10 16L13 18 15 16 18 17 14 19Z',base);
+    if (sprite === 'pup') body += path('M10 6Q4 8 8 14L11 10ZM18 6Q24 7 21 14L18 10Z',shade);
+    if (sprite === 'wolf') body += path('M8 12L14 15 20 12 18 16 14 18 10 16Z',light);
+    if (sprite === 'bear') body += dot(14,21,1.8,shade);
+  } else if (sprite === 'snowman' || sprite === 'scarecrow') {
+    body += path('M10 5L19 4 20 6 10 7Z','#ae6355');
+  } else if (sprite === 'axolotl') {
+    body += path('M10 12L3 9 6 13 3 14 9 15ZM19 13L25 8 23 13 26 14 20 15Z','#da8893');
+  } else {
+    body += path('M10 17L14 19 18 16 16 20 14 21Z',shade) + path('M11 16L14 17 16 16 14 18Z',light);
+  }
   return `<g data-painted-pet-rear="${sprite}"><ellipse cx="14" cy="23" rx="13" ry="2" fill="#211622" opacity=".32"/><g class="focus-pet-idle">${body}</g></g>`;
 }

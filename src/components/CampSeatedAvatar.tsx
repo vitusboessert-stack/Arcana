@@ -1,8 +1,9 @@
+import { Locks, Cowl } from './TravellerArt';
 import { ITEMS, PALETTES, normalizeAvatarHair, type HeroSave } from '../types/arcana';
 import { mixHex, shadeHex } from '../sprites/PixelGrid';
 import { paintWornHead } from '../sprites/paintedArt';
 
-const capes = { Mage: '#443652', Knight: '#62444d', Healer: '#75806b', Rogue: '#494452', Bowman: '#606749' };
+const capes = { Mage: '#49305a', Knight: '#62444d', Healer: '#75806b', Rogue: '#494452', Bowman: '#606749' };
 
 export function CampSeatedAvatar({ save }: { save: HeroSave }) {
   const { avatar, className } = save;
@@ -14,51 +15,40 @@ export function CampSeatedAvatar({ save }: { save: HeroSave }) {
   const loadout = save.costumeMode ? save.costume : save.equipped;
   const headgear = ITEMS.find(item => item.id === loadout?.Head)?.sprite;
   const cape = capes[className];
-  const capeShadow = shadeHex(cape, .69);
-  const trim = mixHex(cape, '#b8a6c4', .39);
-
-  return (
-    <svg className="block h-full w-full" viewBox="245 710 333 405" aria-hidden="true">
-      {/* Weight and lower body stay planted on the log during the idle motion. */}
-      <path d="M365 1009Q426 995 474 1009L549 1034Q492 1035 447 1026L371 1031Z" fill="#221b25" opacity=".27" />
-      <path d="M402 931Q438 903 492 887Q515 886 529 913L530 953 503 977 478 951Q453 1001 411 1015L380 1001Z" fill="#22202a" />
-      <path d="M407 984Q438 943 482 907Q507 893 519 917Q528 936 522 957L494 973 489 947Q463 999 434 1017L403 1021Z" fill="#302b37" />
-      <path d="M477 920Q493 905 509 914Q518 923 519 936L511 952 491 958 490 943 469 964Z" fill="#3c3542" />
-      <path d="M489 961L520 952 529 978 504 989 495 979Z" fill="#827181" />
-      <path d="M495 983L530 971 537 993 531 1004 540 1013 558 1017Q569 1020 570 1030L563 1037 534 1031 511 1017 502 1001Z" fill="#28252e" />
-      <path d="M497 986L530 976 534 993 509 1005Z" fill="#37313d" />
-      <path d="M531 1014L549 1019 562 1021 566 1027 549 1027Z" fill="#38303b" />
-      <path d="M405 971L440 969 446 938 451 939 447 988 399 993Z" fill={trim} />
-
-      {/* The cloak and shoulder move together, with the forearm supported by the knee. */}
-      <g className="camp-seated-sway">
-        <path d="M352 856Q385 841 431 847Q451 863 440 898L423 974 398 1042 395 1110 359 1077 331 1061 302 1085 281 1065 251 1068 283 1027 316 946Z" fill={capeShadow} />
-        <path d="M353 860Q392 851 430 850L414 919 401 979 379 1043 339 1051 310 1037 281 1051 301 1017 327 947Z" fill={cape} />
-        <path d="M405 876L429 853 440 876 420 973 405 1026 398 1065 395 1110 359 1077 331 1061 302 1085 281 1065 251 1068 272 1038 291 1045 314 1026 342 1048 371 1032 391 971Z" fill={trim} />
-        <path d="M329 981L362 889 386 875 369 940 350 981 335 1027 314 1026Z" fill={mixHex(cape, '#78648b', .27)} />
-        <path d="M381 911L378 929 390 936 376 944 368 963 367 944 356 938 371 931Z" fill="#c19d86" />
-        <path d="M290 1054L303 1043 319 1055 306 1066Z" fill={capeShadow} />
-        <path d="M419 795L453 784 451 817 446 829 454 848 416 853 384 837 406 821Z" fill={litSkin} />
-        {haircut !== 14 && <>
-          <path d={longHair
-            ? 'M372 779L385 767 396 756 420 750 443 752 465 769 455 790 445 802 443 824 433 843 420 836 402 845 385 828 385 806 376 794Z'
-            : 'M372 779L384 768 392 758 412 750 435 751 449 758 460 757 455 766 465 774 455 779 459 787 448 789 438 802 428 816 410 823 395 821 388 808 378 798 381 792 372 786Z'} fill={hair} />
-          <path d="M375 778L386 769 394 758 414 751 434 752 449 759 459 769 443 767 431 760 413 766 400 776 384 781Z" fill={mixHex(hair, '#777083', .22)} />
-          <path d="M378 791L392 795 410 787 431 777 448 779 447 790 434 802 427 815 410 823 396 820 389 808Z" fill={shadeHex(hair, .78)} />
-        </>}
-        {(!headgear || headgear === 'halo') ? <g fill="#eac493" stroke="#eac493">
-          <ellipse cx="429" cy="739" rx="36" ry="7" fill="none" strokeWidth="3" />
-          <path d="M431 715Q432 730 439 735Q432 740 431 753Q429 741 421 736Q429 730 431 715Z" stroke="none" />
-        </g> : <g transform="translate(357 717) scale(3)" dangerouslySetInnerHTML={{ __html: paintWornHead(headgear) }} />}
-        <path d="M359 848L371 829 398 821 422 824 449 837 459 854 440 871 410 880 378 873Z" fill={capeShadow} />
-        <path d="M346 845L361 835 368 847 382 857 411 848 437 840 453 844 458 854 431 858 400 876 370 892 357 873Z" fill={trim} />
-        <path d="M346 846L361 859 370 868 396 860 437 844 453 844 430 854 400 868 369 882Z" fill={mixHex(trim, '#c6b6d2', .2)} />
-        <path d="M443 853Q459 852 470 860L491 874 487 890Q483 901 474 907L460 902Q450 915 431 929L435 890 428 876Z" fill="#332d3e" />
-        <path d="M478 867L491 874 487 890Q483 901 474 907L467 904Q478 889 478 867Z" fill="#272430" />
-        <path d="M488 876L502 882Q513 888 513 897Q509 908 495 910L476 908 484 896Z" fill={litSkin} />
-        <path d="M488 877L502 882Q511 887 512 894L503 892 486 884Z" fill={mixHex(litSkin, '#ffe0b9', .36)} />
-        <path d="M506 901L515 891 524 900 531 918 527 930 518 919 515 909Z" fill="#24222c" />
-      </g>
-    </svg>
-  );
+  const deep = shadeHex(cape,.58);
+  const fold = mixHex(cape,'#c691c2',.24);
+  return <svg className="block h-full w-full" viewBox="0 0 330 320" aria-hidden="true">
+    <path d="M117 204Q168 177 222 149L250 153 270 193 299 236 252 237 221 207Q172 250 110 225Z" fill="#191520"/>
+    <path d="M135 210L213 151Q249 132 254 159L262 192 219 199 218 185Q193 233 145 229Z" fill="#2d2535"/>
+    <path d="M152 219L208 176 197 198 241 153 223 185 218 182 177 224Z" fill="#211d2c"/>
+    <path d="M226 199L258 187 282 231 310 241 313 251 268 258 249 249Z" fill="#38252b"/>
+    <path d="M235 210L257 202 271 234 253 241Z M275 236L305 241 286 243 268 252Z" fill="#563936"/>
+    <path d="M222 194L259 182 267 200 251 212 229 214Z" fill="#684339"/>
+    <path d="M223 196L245 204 266 191 267 201 247 212 229 214Z" fill="#492f30"/>
+    <path d="M247 248L268 254 313 247 314 254 267 261 249 256Z" fill="#1c1621"/>
+    <g className="camp-seated-sway">
+      <path d="M114 46Q124 14 165 32L174 60 167 84 149 95 118 75Z" fill={skin}/>
+      <path d="M121 58L164 48 156 69 166 84 124 81Z" fill={shadeHex(skin,.73)}/>
+      <path d="M152 59Q160 52 160 65L155 69Z" fill={litSkin}/>
+      {haircut!==14 && <g transform="translate(107 20) scale(3.85)">
+        {longHair && <path d="M2 8H16L15 19 9 22 3 19Z" fill={hair}/>}
+        <Locks hair={hair}/>
+      </g>}
+      {!headgear || headgear==='halo' ? <ellipse cx="145" cy="12" rx="32" ry="6.4" transform="rotate(-5 145 12)" fill="none" stroke="#ffd99e" strokeWidth="3"/> :
+        <g transform="translate(82 -4) scale(3.7)" dangerouslySetInnerHTML={{__html:paintWornHead(headgear)}}/>}
+      <path d="M118 98Q173 65 211 119L233 138 196 158 163 199 113 215Z" fill="#221c2e"/>
+      <path d="M166 189L196 132 212 120 203 146Z" fill="#79503f"/>
+      <path d="M204 116L231 124 241 141 223 146 193 139Z" fill={skin}/>
+      <path d="M205 116L232 124 240 140 228 129Z" fill={litSkin}/>
+      <path d="M170 110L207 110 218 120 196 149 165 137Z" fill="#32283e"/>
+      <path d="M92 93Q156 54 204 109Q162 122 129 213L66 301 28 251 2 254 10 226Q58 201 92 93Z" fill={cape}/>
+      <path d="M93 94L143 99 106 129 42 220 8 246 11 226Q64 182 93 94ZM63 299L75 252 157 124 203 108Q159 128 127 213Z" fill={deep}/>
+      <path d="M21 228L58 207 115 119 83 189 49 231 33 244 2 254 9 235ZM69 279L100 213 80 237 61 259Z" fill={fold}/>
+      <path d="M18 248L39 240 47 252 29 259ZM42 238L60 229 69 243 50 250Z" fill={cape}/>
+      <path d="M30 251L65 297 125 213Q165 121 204 109" fill="none" stroke="#bb855e" strokeWidth="3.5"/>
+      <path d="M105 131L109 149 125 155 106 160 95 178 96 159 80 151 99 148Z" fill="#c39068"/>
+      <path d="M105 131L103 154 125 155 109 149Z" fill="#f9cc95"/>
+      <g transform="translate(86 67) rotate(6) scale(3.7 3.55)"><Cowl cloth={cape}/></g>
+    </g>
+  </svg>;
 }

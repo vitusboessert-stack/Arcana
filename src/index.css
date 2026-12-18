@@ -3212,10 +3212,10 @@ html:has(.motion-sheet[open]) .game-scroll { overflow: hidden; }
 .painted-camp-art { display: block; }
 .painted-camp-actions .camp-avatar {
   --camp-art-width: max(100cqw, calc(100cqh * 896 / 1200));
-  left: calc(50% - var(--camp-art-width) * .287);
-  top: calc(50% + var(--camp-art-width) * .065);
-  width: calc(var(--camp-art-width) * .28);
-  height: calc(var(--camp-art-width) * .28 * 405 / 333);
+  left: calc(50% - var(--camp-art-width) * .385);
+  top: calc(50% + var(--camp-art-width) * .002);
+  width: calc(var(--camp-art-width) * .415);
+  height: calc(var(--camp-art-width) * .415 * 320 / 330);
   filter: drop-shadow(0 1px 2px rgb(16 11 20 / .34));
 }
 .camp-seated-sway { transform-box: view-box; transform-origin: 74% 48%; }
@@ -3231,7 +3231,7 @@ html:has(.motion-sheet[open]) .game-scroll { overflow: hidden; }
   filter: drop-shadow(0 3px 6px rgb(16 11 20 / .42));
 }
 .painted-camp-actions .camp-pet-seat {
-  left: 71.5%; bottom: 21.5%; width: 14%; height: 14%;
+  left: 62%; bottom: 11%; width: 26%; height: 25%;
   filter: drop-shadow(0 2px 5px rgb(16 11 20 / .4));
 }
 .painted-camp-actions .camp-lantern-seat { left: 9%; top: 40%; width: 11%; height: 11%; }
