@@ -66,10 +66,9 @@ const staffHeads: Record<(typeof gearFamilies.staff)[number], string> = {
 };
 
 export function crystalFork(weapon: GearSpriteId) {
-  return facet('M34.53 19.31Q34.74 17.28 33.65 16.35L32.16 14.56 31.3 12.1 32.0 9.6 33.1 8.8 32.75 11.4 33.53 13.72 35.17 15.26Q36.51 14.38 37.35 12.8L37.02 9.8 37.3 8.4 37.95 10.7 38.85 12.9Q38.2 14.93 36.32 16.35L35.71 17.68 35.53 19.63Z', '#483831') +
-    facet('M35.51 17.62Q36.03 16.18 37.48 15.99L39.04 15.24 39.59 13.92Q39.9 15.46 39.04 16.35L37.43 16.65Z', '#594039') +
-    facet('M32.48 12.9 33.38 14.38 35.68 16.08 34.87 16.42 33.34 15.35ZM36.45 15.82Q37.62 14.96 38.15 13.38L38.32 13.88Q37.88 15.2 36.45 15.82Z', '#846455') +
-    '<g transform="translate(35.3 11.7) scale(1.24 1.1) translate(-35.3 -11.7)"><circle cx="35.3" cy="11.8" r="3.4" fill="#d3b2ea" opacity=".24"/>' +
+  return facet('M34.55 19.4C35 16.1 29.2 15.2 32.7 8.8C31.4 13.5 34 14.4 35.25 16C37 14.2 39.1 13.7 37.6 8.7C41.4 15 35.4 16.2 35.7 19.4Z', '#493630') +
+    facet('M32.1 12Q32.4 14.8 35 16.4Q32.1 15.5 32.1 12M35.8 16.2Q38.1 14.6 38.4 13Q38.2 15.3 35.8 16.2', '#88624a') +
+    '<g transform="translate(35.3 11.7) scale(1.08 .96) translate(-35.3 -11.7)">' +
     facet('M35.3 8.2 37.0 12.1 35.35 14.7 33.55 12.2Z', weapon === 'staff' ? '#bfa3db' : '#c7a4e3') +
     facet('M35.3 8.2 35.05 12.3 33.55 12.2Z', '#f0dcf8') +
     facet('M35.05 12.3 37.0 12.1 35.35 14.7Z', '#896ca6') +
@@ -313,7 +312,7 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
   const trousersLight = mixHex(trousers, '#7c6e78', .2);
   const trousersShade = shadeHex(trousers, .68);
   const cloak = opts.outfit?.cloth ?? (merlin ? '#604a67' : classCloth[opts.className]);
-  const cloakDeep = shadeHex(cloak, .56);
+  const cloakDeep = shadeHex(cloak, .75);
   const cloakLight = mixHex(cloak, '#b894ba', .26);
   const cloakPattern = mixHex(cloak, '#cbb1d1', .32);
   const rimTint = warmCamp ? '#ffd59c' : '#d8cef0';
@@ -518,22 +517,18 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
 
   // Frontal silhouette. The grip uses the same local coordinates as equipped weapons.
   const travellingCloak = `<g class="rpg-cloak">
-    <path fill="url(#${gid}ck)" d="M16 20L29 18Q34 42 42 53L36 58 32 55Q23 61 13 55L8 58Q12 33 16 20Z"/>
+    <path fill="url(#${gid}ck)" d="M16 20L29 18Q34 42 42 53Q38 57 36 58L32 55Q23 61 13 55L8 58Q12 33 16 20Z"/>
     <path fill="${cloakDeep}" d="M15 23L31 21 35 55Q21 61 12 54Z"/>
-    <path fill="${cloakPattern}" d="M34 51L37 46 40 51 37 54Z M9 54L11 50 13 54 10 56Z"/>
+    <path fill="${cloakPattern}" d="M36 54Q34 47 33 34Q37 49 36 54M10 54Q11 42 15 33Q12 47 10 54"/>
     <path fill="none" stroke="${trim}" stroke-width=".28" d="M9 56L13 53M35 56L41 53"/>
   </g>`;
-  const stance = facet('M17 33H29L31 46 29 52 25 52 23 38 21 50 15 48Z', trousersShade) +
-    facet('M18 34H23L20 45 16 47ZM24 35L28 34 30 46 27 48Z', trousers) +
-    facet('M16 45L19 35 21 36ZM25 38L29 44 28 39Z', trousersLight) +
-    facet('M15 48H21L20 60 13 61 12 60 15 57ZM25 48H31L32 61H25Z','#35242b') +
-    facet('M15 47L21 48 21 51 15 50ZM25 48L31 47 32 51 25 51ZM16 51L19 52 18 58 15 57ZM26 52H30L31 58 27 57Z','#62403a') +
-    facet('M12 60L16 57 19 59ZM25 60L28 57 31 59Z','#50343a') +
-    facet('M15 48L20 49 17 50ZM26 49L31 48 29 50Z','#795046');
-  const scarf = `<path fill="url(#${gid}ck)" d="M14 25L16 20 19 18 20 16Q24 17 27 16L28 18 31 20 33 25 24 21 19 21Z"/>
-    <path d="M16 21L20 18 26 20 28 18 24 21 19 20 15 24Z" fill="${cloakDeep}"/>
-    <path d="M19 17Q23 19 28 17L25 19Z M21 21L30 20 32 24Z" fill="${cloakLight}"/>
-    <path d="M14 25L19 21Q24 20 33 25" stroke="${trim}" stroke-width=".32" fill="none"/>
+  const stance = facet('M17 33H29Q32 42 30 49H25L23 38 21 49 15 48Q14 43 17 33Z', trousers) +
+    facet('M17 35Q17 42 15 46Q14 43 17 35M24 38Q26 45 30 47Q25 47 24 38', trousersShade) +
+    facet('M15 48H21L20 60Q11 62 12 59Q12 58 15 57ZM25 48H31L32 60Q29 62 25 60Z','#422b2d') +
+    facet('M15 47Q17 48 21 47L21 51Q17 51 15 50ZM25 47Q28 48 31 47L32 51Q28 52 25 51Z','#62403a');
+  const scarf = `<path fill="url(#${gid}ck)" d="M14 25C16 18 19 20 20 16Q24 17 27 16C28 20 32 18 33 25Q20 18 14 25"/>
+    <path d="M17 21C22 16 23 23 29 18Q26 22 22 20Q20 19 17 21" fill="${cloakDeep}" opacity=".48"/>
+    <path d="M14 25Q20 18 33 25" stroke="${trim}" stroke-width=".32" fill="none"/>
     <g transform="translate(46.5 -.5) scale(-1 1)">${insignia}</g>`;
   const bracer = facet('M15 22L18 24 16 31 13 30Z',coatShade) +
     facet('M13 30L16 31 15 35 12.8 34Z','#543638') +

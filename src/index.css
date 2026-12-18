@@ -1887,7 +1887,7 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
   display: flex;
   align-items: center;
   min-height: var(--ui-todo-height);
-  padding-inline: .2rem var(--ui-card-padding);
+  padding-inline: .75rem .25rem;
   border-radius: var(--ui-card-radius);
   background: #18181b;
 }
@@ -1896,7 +1896,7 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
 .todo-flat-row[data-done=true] .todo-row-title { color: #96949b; }
 .todo-row-edit .task-row-meta > svg { color: #b69ce4; }
 .todo-row-check { display: grid; place-items: center; flex: none; min-width: var(--ui-touch); min-height: var(--ui-touch); color: #e4e3e7; }
-.todo-row-check span { display: grid; place-items: center; width: var(--ui-check); height: var(--ui-check); border-radius: 50%; border: var(--ui-border) solid currentColor; }
+.todo-row-check span { display: grid; place-items: center; width: var(--ui-check); height: var(--ui-check); border-radius: .375rem; border: var(--ui-border) solid #ffffff40; background: #ffffff10; }
 .todo-flat-row[data-done=true] .todo-row-check span { color: #a0c5a5; }
 .todo-workspace-empty { color:#9d9ba4; font-size:.82rem; padding:.75rem 0; }
 
@@ -2115,7 +2115,7 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
   align-items: center;
   min-height: var(--ui-habit-height);
   border-radius: var(--ui-card-radius);
-  padding-inline: .25rem .4rem;
+  padding-inline: .75rem .25rem;
 }
 .habit-task-check { width: var(--ui-check); height: var(--ui-check); }
 .habit-task-edit { flex: 1; min-width: 0; text-align: left; padding-block: .23rem; padding-inline-end: .3rem; }
@@ -3521,3 +3521,17 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
 @keyframes streak-glow {
   50% { transform: scale(1.1); filter: drop-shadow(0 0 3px #ff964778); }
 }
+
+.habit-task-edit, .todo-row-edit {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+}
+:is(.habit-task-edit, .todo-row-edit) .habit-art {
+  width: 2.3rem;
+  aspect-ratio: 1;
+  background: rgb(255 255 255 / .045);
+  border: 1px solid rgb(255 255 255 / .075);
+  border-radius: .7rem;
+}
+:is(.habit-task-edit, .todo-row-edit) .habit-art svg { width: 1.55rem; height: 1.55rem; }

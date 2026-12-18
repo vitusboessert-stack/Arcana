@@ -1,3 +1,4 @@
+import { HabitArt } from './components/HabitArt';
 import { CompanionMotionSheet } from './components/CompanionMotionSheet';
 import { NavigationPages } from './components/NavigationPages';
 import { FilledIcon } from './components/FilledIcon';
@@ -855,6 +856,19 @@ export default function App() {
                                   <div
                                     className="habit-task-card border border-white/[0.07] bg-[#18181b] transition-colors hover:border-white/[0.14] hover:bg-[#1d1d22]"
                                   >
+                                    <button type="button" className="habit-task-edit ui-touch" onClick={() => setModal({ type: 'habit-edit', habit: h })}>
+                                      <HabitArt title={h.title} domain={domain} />
+                                      <span className="min-w-0 flex-1">
+                                        <span className={`compact-task-title block truncate ${done ? 'text-[#8e8e93]' : 'text-[#f5f5f7]'}`}>{h.title}</span>
+                                        <span className="task-row-meta">
+                                          <DomainBadgeIcon domain={domain} label={getDomainLabel(domain, lang)} />
+                                          <TaskPriorityBadge priority={priority} label={t.priorityShort} />
+                                          {h.minimalDates?.includes(today()) && (
+                                            <span className="truncate text-[#cba9e8]">{lang === 'de' ? 'Minimalziel erreicht' : 'Minimum goal reached'}</span>
+                                          )}
+                                        </span>
+                                      </span>
+                                    </button>
                                     <button
                                       type="button"
                                       disabled={isGood ? done : slipped}
@@ -892,7 +906,7 @@ export default function App() {
                                     >
                                       {isGood ? (
                                         <span
-                                          className={`habit-task-check grid place-items-center rounded-full border transition-all ${
+                                          className={`habit-task-check grid place-items-center rounded-md border transition-all ${
                                             done
                                               ? 'border-white bg-white text-[#111114] shadow-[0_0_12px_rgba(255,255,255,0.22)]'
                                               : 'border-white/[0.16] bg-white/[0.08] text-transparent hover:border-white/35 hover:bg-white/[0.14]'
@@ -902,7 +916,7 @@ export default function App() {
                                         </span>
                                       ) : (
                                         <span
-                                          className={`habit-task-check grid place-items-center rounded-full border transition-all ${
+                                          className={`habit-task-check grid place-items-center rounded-md border transition-all ${
                                             slipped
                                               ? 'border-[#eab949]/60 bg-[#eab949]/20 text-[#eab949]'
                                               : 'border-white/[0.14] bg-white/[0.06] text-[#8e8e93] hover:border-[#eab949]/50 hover:text-[#eab949]'
@@ -911,17 +925,6 @@ export default function App() {
                                           <Minus className="h-3 w-3 stroke-[2.5]" />
                                         </span>
                                       )}
-                                    </button>
-
-                                    <button type="button" className="habit-task-edit ui-touch" onClick={() => setModal({ type: 'habit-edit', habit: h })}>
-                                      <span className={`compact-task-title block truncate ${done ? 'text-[#8e8e93]' : 'text-[#f5f5f7]'}`}>{h.title}</span>
-                                      <span className="task-row-meta">
-                                        <DomainBadgeIcon domain={domain} label={getDomainLabel(domain, lang)} />
-                                        <TaskPriorityBadge priority={priority} label={t.priorityShort} />
-                                        {h.minimalDates?.includes(today()) && (
-                                          <span className="truncate text-[#cba9e8]">{lang === 'de' ? 'Minimalziel erreicht' : 'Minimum goal reached'}</span>
-                                        )}
-                                      </span>
                                     </button>
                                   </div>
                                   {h.steps && h.steps.length > 0 && <TaskChecklist steps={h.steps} day={today()} de={lang === 'de'}

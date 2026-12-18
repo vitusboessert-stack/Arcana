@@ -19,11 +19,10 @@ function FoxFromBehind({ color }: { color: string }) {
       <path d="M7 23Q.8 25 1 19Q2 16 6 19L8 20Z" fill="#e1cfb1" />
     </g>
     <g className="focus-pet-idle">
-      <path d="M11 20Q8 16 11 12L11 7L10 3L15 7L19 7L23 3L23 10Q25 12 21 15L22 21L20 23H14Z" fill={color} />
-      <path d="M13 16Q12 11 15 10L21 10Q22 14 19 16L20 21L17 23H14Z" fill={mixHex(color, '#eab881', .28)} />
-      <path d="M11 5L15 8L12 8ZM22 5L21 8H19Z" fill="#8e594f" />
-      <path d="M11 10L16 12 22 10 20 14 16 16 12 14ZM13 17L16 19 20 16 19 21 16 23Z" fill={shadeHex(color,.72)}/>
-      <path d="M12 8L16 7 20 8 17 9Z" fill={mixHex(color,'#ffdfa4',.42)}/>
+      <path d="M11 20Q9 17 11 14C9 11 11 9 10 3Q13 4 15 7Q17 6 19 7Q21 4 23 3C23 9 25 11 21 15C25 24 15 25 11 20" fill={color}/>
+      <path d="M11 5Q13 6 14 8L12 9ZM22 5Q22 8 21 9L19 8Z" fill="#8e594f"/>
+      <path d="M11 12Q16 16 22 12Q17 19 11 12" fill={shadeHex(color,.82)}/>
+      <path d="M12 17Q17 15 20 19Q15 17 14 22Z" fill={mixHex(color,'#ffdfa4',.23)}/>
     </g>
   </g>;
 }
@@ -52,9 +51,9 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
       <path d="M20 70L26 71 25 77 30 80 29 82 21 82 17 80Z" fill="#513b3a" />
       <path d="M18 79L23 78 28 80 25 81 20 81Z" fill="#68504a" />
     </g> : <>
-      <path d="M6 31L23 28 25 46 22 59 16 59 14 42 9 59 3 59Z" fill="#231d30"/>
+      <path d="M6 31L23 28Q27 44 22 59H16L14 42 9 59H3Z" fill="#231d30"/>
       <path d="M18 31L22 31 24 46 18 49 19 42Z" fill="#362b40"/>
-      <path d="M4 47L11 48 9 59 10 62 2 62ZM16 47H24L23 58 29 61 28 63 17 63Z" fill="#31202b"/>
+      <path d="M4 47L11 48Q9 56 10 62Q6 63 2 62ZM16 47H24L23 58Q31 60 28 63H17Z" fill="#31202b"/>
       <path d="M16 48L25 47 24 52 16 52ZM18 53H22L21 59 19 60Z" fill="#603d39"/>
       <path d="M4 60L8 59 10 61H3ZM20 61L23 59 28 61Z" fill="#53363a"/>
       <path d="M12 17L23 15 27 31 16 34Z" fill="#211a2a"/>
@@ -63,10 +62,9 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
     </>}
     <g className={seated ? undefined : 'focus-portal-stance'}>
       {!seated && <g className="focus-portal-cape">
-        <path d="M7 15Q21 8 27 18L20 24Q13 40 14 57L-7 47Q0 33 2 20Z" fill={cloak}/>
-        <path d="M2 20L7 16 5 30-5 44ZM12 21L21 16 8 40-5 47Z" fill={shade}/>
-        <path d="M-7 47L1 40 4 45-2 48ZM1 48L7 41 11 46 6 52Z" fill={light}/>
-        <path d="M-6 46L13 55Q12 32 19 24L26 17M13 38L9 44 13 54" fill="none" stroke="#bc886a" strokeWidth=".52"/>
+        <path d="M7 15Q21 8 27 18C14 22 15 43 14 57Q2 54-7 47C1 35-1 20 7 15" fill={cloak}/>
+        <path d="M3 21Q6 35-5 45Q1 33 3 21M6 48C12 39 9 27 19 20Q15 24 14 33Q13 43 6 48" fill={shade} opacity=".55"/>
+        <path d="M-6 46Q3 53 13 55C14 42 13 22 26 17" fill="none" stroke="#bc886a" strokeWidth=".52"/>
         <path d="M10 22L11 25 14 26 11 27 9 30 9 27 6 26 9 25Z" fill="#d9a471"/>
       </g>}
       <g transform={seated ? 'translate(2 1) scale(.9)' : 'translate(6 4.6) scale(.66)'}>
@@ -85,12 +83,11 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
       </g>
       {!seated && <g transform="translate(5 12) scale(.77 .6)"><Cowl cloth={cloak}/></g>}
       {seated ? <g>
-        <path d="M21 19L25 18 28 21 29 24 28 30 29 34 27 37 24 36 22 31 20 25Z" fill={shade} />
-        <path d="M21 21L25 20 27 22 26 27 24 30 22 27Z" fill={cloak} />
-        <path d="M21 20L25 19 28 22 27 23 24 21 21 22Z" fill={light} />
+        <path d="M21 19Q28 16 29 24C29 29 31 35 27 37Q22 38 20 25Z" fill={shade}/>
+        <path d="M21 21Q28 16 28 27Q25 22 21 26Z" fill={cloak}/>
         <g className="focus-writing-forearm">
-          <path d="M24 34L27 32 32 28 35 31 30 36Q27 38 25 36Z" fill={shade} />
-          <path d="M25 35L31 30 32 32 28 35 26 36Z" fill={light} />
+          <path d="M24 34Q28 32 32 28L35 31Q27 42 24 34" fill={shade} />
+          <path d="M25 35Q30 32 31 30Q30 35 25 35" fill={light} />
           <path d="M32 29L33 28 35 31 34 32Z" fill="#ad815c" />
           <g className="focus-writing-hand">
             <path d="M33 29L34 27 36 27Q37 28 36 29L37 30 35 32Q34 33 33 31Z" fill={skin} />
@@ -100,7 +97,7 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
           </g>
         </g>
       </g> : <>
-        <path d="M22 17Q25 15 27 19L29 23 32 22 33 25Q26 30 24 25L20 21Z" fill="#211b2a"/>
+        <path d="M22 17Q26 14 28 20Q28 24 32 22L33 25Q25 30 23 23L20 21Z" fill="#211b2a"/>
         <path d="M23 18L26 18 27 22 25 24Z" fill="#362c43"/>
         <path d="M28 23L31 22 32 26 29 27Z" fill="#67443d"/>
         {staff ? <g>
@@ -121,11 +118,10 @@ function ReadingCape({cloth}:{cloth:string}) {
   const shade = shadeHex(cloth,.62);
   const light = mixHex(cloth,'#b68ab6',.28);
   return <g>
-    <path d="M75 213Q97 197 112 220L94 240Q82 286 87 342L30 321Q49 289 58 240Z" fill={cloth}/>
-    <path d="M58 240L75 217 59 283 32 320ZM94 227L80 281 74 308 85 340 62 325 66 274Z" fill={shade}/>
-    <path d="M31 320L45 300 56 315 46 326ZM58 316L71 298 83 314 71 330Z" fill={light}/>
-    <path d="M39 317L45 310 49 317 44 322Z" fill={shade}/>
-    <path d="M33 320L86 341Q78 288 93 240Q104 220 113 221" stroke="#be8668" strokeWidth="1.6" fill="none"/>
+    <path d="M75 213Q97 197 112 220C88 225 78 286 87 342Q59 335 30 321Q49 289 58 240Z" fill={cloth}/>
+    <path d="M58 240Q53 283 32 320Q49 280 58 240M81 242Q69 301 80 333Q57 311 81 242" fill={shade} opacity=".45"/>
+    <path d="M47 321Q55 262 69 251Q60 271 47 321" fill={light} opacity=".46"/>
+    <path d="M33 320Q53 330 86 341C77 282 88 225 112 220" stroke="#be8668" strokeWidth="1.6" fill="none"/>
     <path d="M72 234L75 244 84 248 73 251 68 262 66 251 57 247 68 244Z" fill="#d5a178"/>
     <g transform="translate(69 205) scale(1.6 1.45)"><Cowl cloth={cloth}/></g>
   </g>;

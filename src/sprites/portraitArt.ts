@@ -35,7 +35,7 @@ export function paintPortraitHair(style: number, color: string, clipId?: string)
     polygon(silhouette, style === 15 ? shadeHex(color, .87) : color) +
     (light ? polygon(light, mixHex(color, '#a08c80', .22)) : '') +
     (dark ? polygon(dark, shadeHex(color, .7)) : '') +
-    (clipId ? `<clipPath id="${clipId}"><polygon points="${silhouette}"/></clipPath>
+    (clipId ? `<clipPath id="${clipId}">${polygon(silhouette, '#fff')}</clipPath>
       <g clip-path="url(#${clipId})">
         <path d="M18 11Q22 10 24 8.4L23.4 9.3 27 8.1 29 12 19 14Z" fill="${shadeHex(color,.62)}" opacity=".62"/>
         <path d="M19.4 10.4Q21.6 7.7 24.5 7.7L22.2 8.5 22.9 8.4 21 9.4Z M24 8.9L25.7 7.8 26.7 8.2 25.8 8.25Z" fill="${mixHex(color,'#ffdfb7',.29)}" opacity=".69"/>
@@ -44,7 +44,15 @@ export function paintPortraitHair(style: number, color: string, clipId?: string)
 }
 
 function polygon(points: string, fill: string) {
-  return `<polygon points="${points}" fill="${fill}"/>`;
+  // Use the original style landmarks as controls for a continuous contour.
+  const vertices = points.trim().split(/\s+/).map(pair => pair.split(',').map(Number));
+  const segments = vertices.map(([x,y], i) => {
+    const [nx,ny] = vertices[(i + 1) % vertices.length];
+    return `Q${x} ${y} ${(x+nx)/2} ${(y+ny)/2}`;
+  });
+  const [x,y] = vertices[0];
+  const [lx,ly] = vertices[vertices.length-1];
+  return `<path d="M${(x+lx)/2} ${(y+ly)/2}${segments.join('')}Z" fill="${fill}"/>`;
 }
 
 const eyes = [
@@ -65,9 +73,8 @@ export function paintPortraitFace(skin: string, hair: string, eyeColor: string, 
   const features = near + polygon('-.14,-.30 .12,-.45 .89,-.46 1.18,-.43 1.34,-.24 .81,-.28 .13,-.25', brow);
   return polygon('21.32,13.32 24.84,14.46 24.9,16.15 25.43,16.8 23.38,17.22 21.05,16.68', mixHex(skin, '#705049', .15)) +
     polygon('21.32,13.32 24.84,14.46 24.87,15.69 23.9,15.8 21.31,14.88', side) +
-    polygon('20.65,9.31 21.74,8.48 23.17,8.27 24.91,8.41 25.89,9 26.51,10.02 26.68,11.57 26.53,12.26 26.7,12.65 26.5,13.91 25.89,15.23 24.8,15.74 23.48,15.42 22.19,14.69 21.34,13.52 20.68,13.43 20.09,12.73 19.87,12.12 20.22,11.65 20.64,11.76', skin) +
-    polygon('20.65,9.31 21.31,8.84 21.67,9.38 21.87,11.22 21.64,12.35 21.93,13.61 22.71,14.84 23.48,15.42 22.19,14.69 21.34,13.52 20.68,13.43 20.09,12.73 19.87,12.12 20.22,11.65 20.64,11.76', side) +
-    polygon('20.17,12.17 20.51,11.97 21.09,12.32 20.89,12.72 21.17,13.04 20.65,12.93', relief) +
+    `<path d="M20.65 11.7C19.98 7.15 27.3 6.9 26.7 11.65C27.7 11.3 27.2 13.3 26.5 13.4C26 14.75 24.8 15.7 23.75 15.7Q22 15.6 21 13.4C20 13.5 19.5 11.2 20.65 11.7" fill="${skin}"/>
+    <path d="M20.65 11.7Q21.45 14.8 23.75 15.7Q22 15.6 21 13.4C20 13.5 19.5 11.2 20.65 11.7" fill="${side}"/>` +
     `<g data-avatar-eye="near" transform="translate(21.55 11.46) scale(1.12 1.1)">${features}</g><g data-avatar-eye="far" transform="translate(26.03 11.46) scale(-1.12 1.1)">${features}</g>` +
     '<g transform="translate(-.77 0)">' + polygon('24.47,11.48 24.68,12.23 25.07,12.73 24.64,12.94 24.17,12.78 24.54,12.63', relief) +
     (speaking ? polygon('23.58,13.98 24.16,13.74 25.1,13.89 24.88,14.23 24.17,14.29', relief) :

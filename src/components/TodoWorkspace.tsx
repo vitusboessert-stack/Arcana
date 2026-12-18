@@ -1,10 +1,11 @@
+import { HabitArt } from './HabitArt';
 import { FilledIcon } from './FilledIcon';
 import { MerlinAvatar } from './PixelSprite';
 import { TaskChecklist } from './TaskFormFields';
 import { useState, type ReactNode } from 'react';
 import { Check, Search, Weight } from 'lucide-react';
 import { TaskPriorityBadge } from './PixelWorkspace';
-import { shiftDate, today } from '../engine/game';
+import { inferDomain, shiftDate, today } from '../engine/game';
 import type { HeroSave, TodoItem } from '../types/arcana';
 
 export const effortLabels = { varies:['Variiert','Varies'], light:['Leicht','Light'], medium:['Mittel','Medium'], heavy:['Hoch','Heavy'] } as const;
@@ -64,19 +65,22 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
     </div>
     {stack && settings}
     {todos.length ? <ul className="todo-flat-list">{todos.map(todo=><li key={todo.id}><div className="todo-flat-row" data-done={todo.done}>
+      <button type="button" className="todo-row-edit" onClick={()=>onEdit(todo)}>
+        <HabitArt title={todo.title} domain={todo.domain ?? inferDomain(todo.title)} />
+        <span className="min-w-0 flex-1">
+          <span className="todo-row-title compact-task-title">{todo.title}</span>
+          <span className="task-row-meta">
+            <TaskPriorityBadge priority={todo.priority ?? 'B'} label={de?'Priorität':'Priority'} />
+            <Weight size={12} aria-hidden="true"/>
+            <span>{effortLabels[todo.effort ?? 'varies'][lang]}{todo.dueDate && <> · {dateLabel(todo.dueDate)}</>}</span>
+          </span>
+        </span>
+      </button>
       <button type="button" className="todo-row-check" disabled={todo.done} aria-label={todo.done ? (de?`${todo.title} erledigt`:`${todo.title} completed`) : (de?`${todo.title} erledigen`:`Complete ${todo.title}`)}
         onClick={() => {
           setRecentlyChecked(current => current.includes(todo.id) ? current : [...current, todo.id]);
           onComplete(todo.id);
         }}><span>{todo.done && <Check size={12} className={recentlyChecked.includes(todo.id) ? 'animate-check-pop' : undefined}/>}</span></button>
-      <button type="button" className="todo-row-edit" onClick={()=>onEdit(todo)}>
-        <span className="todo-row-title compact-task-title">{todo.title}</span>
-        <span className="task-row-meta">
-          <TaskPriorityBadge priority={todo.priority ?? 'B'} label={de?'Priorität':'Priority'} />
-          <Weight size={12} aria-hidden="true"/>
-          <span>{effortLabels[todo.effort ?? 'varies'][lang]}{todo.dueDate && <> · {dateLabel(todo.dueDate)}</>}</span>
-        </span>
-      </button>
       </div>
       {todo.steps && todo.steps.length > 0 && <TaskChecklist steps={todo.steps} de={de} onToggle={index=>onToggleStep(todo.id,index)} />}
     </li>)}</ul> : allClear ? (

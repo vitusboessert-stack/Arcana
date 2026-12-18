@@ -16,13 +16,13 @@ const dot = (x: number, y: number, r: number, color: string) => `<circle cx="${x
 
 export function paintPet({ sprite, color }: Pet, resting: boolean) {
   const base = color || '#a98b78';
-  const light = mixHex(base, '#f2d6ae', .45);
+  const light = mixHex(base, '#f2d6ae', .33);
   const mid = mixHex(base, '#927c7d', .18);
-  const shade = shadeHex(mid, .69);
+  const shade = shadeHex(mid, .8);
   const ink = '#372f38';
   const pale = '#ead1b1';
   const eye = (x: number, y: number) => resting
-    ? path(`M${x - 1.4} ${y}q1.4 1.3 2.8 0q-1.4 2.4-2.8 0Z`, ink)
+    ? `<path d="M${x-1.15} ${y}q1.15 1.15 2.3 0" fill="none" stroke="${ink}" stroke-width=".42" stroke-linecap="round"/>`
     : dot(x, y, .83, ink);
   let body: string;
 
@@ -33,7 +33,7 @@ export function paintPet({ sprite, color }: Pet, resting: boolean) {
           path('M7 9 6 4Q7 3 8 8ZM11 9 12 3Q14 2 13 6Z', '#c59290')
         : sprite === 'bear' || sprite === 'pup'
           ? path('M5 13Q1 8 5 7Q8 6 9 10Q12 6 15 8Q18 10 14 13Z', shade)
-          : path('M4 13 3 5Q8 6 10 10L14 5 15 14Z', mid) +
+          : path('M4 13Q2.7 8 3.2 5.5Q6 5.5 10 10Q12 6 14 5.5Q15 8 15 14Z', mid) +
             path('M5 11 5 7 8 10ZM11 10 14 7 13 11Z', '#c19791');
       const tail = sprite === 'fox'
         ? resting
@@ -46,25 +46,25 @@ export function paintPet({ sprite, color }: Pet, resting: boolean) {
       const antlers = sprite === 'deer'
         ? '<path d="M7 10 5 5 5 2M5 6 2 4M12 10 15 5 16 2M15 6 18 4" fill="none" stroke="#99765e" stroke-width="1.15" stroke-linecap="round"/>' : '';
       const muzzle = sprite === 'fox' || sprite === 'wolf'
-        ? 'M4 13 9 15 12 13 13 17 10 20 4 19 2 17Z'
+        ? 'M3 15Q7 17 12 13Q14 18 10 20Q4 20 2 17Z'
         : 'M3 16Q6 13 10 15Q12 18 9 20L5 20Q2 19 3 16Z';
       body = tail +
         path(resting ? 'M6 17Q10 12 18 13Q27 14 26 20Q23 24 12 22L5 21Z'
           : 'M9 15Q15 11 22 13Q26 15 25 19L24 22H21L20 19 15 20 14 23H11L10 19Z', mid) +
-        path('M11 16Q19 11 24 16L21 18 15 18Z', light) +
+        path('M12 15Q19 11 24 16Q19 14 12 15', light) +
         (sprite === 'deer' ? dot(17, 15, .55, pale) + dot(20, 15.5, .55, pale) + dot(22, 16.3, .45, pale) : '') +
         `<g transform="translate(0 ${resting ? 2 : 0})">${antlers}${ears}` +
         path('M3 13Q5 9 10 10Q15 10 15 15Q14 20 9 20Q3 20 2 17Z', mid) +
-        path('M4 12Q7 9 11 11L13 13 8 14Z', light) +
+        path('M4 12Q8 8 13 13Q9 11 4 12', light) +
         path(muzzle, sprite === 'fox' || sprite === 'bunny' ? pale : light) +
-        eye(8, 14) + path('M2.3 16.1 5 16.5 4 18 2.4 17.4Z', ink) + '</g>' +
+        path('M2.3 16.1 5 16.5 4 18 2.4 17.4Z', ink) + '</g>' +
         (resting ? path('M15 20Q20 21 24 17L25 20Q23 23 14 23L11 22Z', shade) : '');
       break;
     }
     case 'bird': {
       const owl = sprite === 'owl';
-      body = path('M9 12Q15 9 21 14L27 19 21 20 22 23 15 21Q8 22 6 17Z', shade) +
-        path('M10 15Q16 10 22 15L25 19 19 18 17 20 11 19Z', mid) +
+      body = path('M9 12Q15 9 21 14Q25 18 27 19L21 20 22 22Q7 23 6 17Z', shade) +
+        path('M10 15Q17 9 25 19Q15 21 10 15', mid) +
         path(owl ? 'M3 13 4 7 7 9Q10 6 13 9L16 7 17 13Q17 18 10 19Q3 18 3 13Z' :
           'M4 14Q3 9 8 8Q14 7 16 12L15 17 9 19 4 17Z', mid) +
         (owl ? path('M4 12Q6 9 10 12Q13 9 16 12L14 17 10 18 6 16Z', light) : path('M5 10 10 8 14 11 10 12Z', light)) +
@@ -108,7 +108,7 @@ export function paintPet({ sprite, color }: Pet, resting: boolean) {
       break;
     default:
       body = path('M3 19Q5 12 9 11Q13 8 17 11Q22 11 25 19Q24 23 14 23Q5 23 3 19Z', mid) +
-        path('M7 16Q10 11 15 12L20 14 12 16Z', light) + eye(10, 17) + eye(17, 16.5);
+        path('M7 16Q10 11 15 12L20 14 12 16Z', light) + eye(10, 17) + eye(17, 17);
   }
   // Markings follow the individual silhouettes, including the folded sleeping pose.
   const markings: Record<PetSpriteId,string> = {
@@ -136,17 +136,16 @@ export function paintPet({ sprite, color }: Pet, resting: boolean) {
     scarecrow: path('M9 6L20 5 21 6 10 7ZM13 13L15 16 19 13 17 17 13 17Z','#deb175')+path('M13 19L16 18 17 21 14 22Z','#b88761')
   };
   body += shapes[sprite] === 'mammal'
-    ? `<g transform="translate(0 ${resting ? 2 : 0})">${markings[sprite]}${eye(8,14)}</g>`
+    ? `<g transform="translate(0 ${resting ? 2 : 0})">${markings[sprite]}${eye(8,14.4)}</g>`
     : markings[sprite];
   if (resting && sprite === 'fox') {
-    body = path('M3 21Q5 14 13 12Q21 8 26 15Q30 23 18 23L7 24Z',mid) +
-      path('M10 15Q15 9 23 13L19 14 16 17Z',light) +
-      path('M24 14Q29 18 25 21Q21 24 11 22L15 19Q24 19 24 14Z',shade) +
-      path('M12 22L17 17 21 17 19 19 22 19 18 21 21 22Z',pale) +
-      path('M3 19L2 13 7 15 10 14 13 9 15 17 12 22 7 24 1 22Z',mid) +
-      path('M4 17L3 14 6 16ZM11 14L13 11 13 16Z',shade) +
-      path('M1 22L5 20 9 21 12 16 15 19 12 21 8 24Z',pale) +
-      path('M4 18L7 19 5 19ZM8 20L11 18 10 20ZM6 22L8 22 7 23Z',ink);
+    body = path('M4 20C6 8 27 7 27 17Q27 24 13 23Z',mid) +
+      path('M24 13C31 21 22 24 12 22Q16 18 21 18Q25 17 24 13',shade) +
+      path('M12 22Q15 17 21 18L19 19Q21 19 22 21Q18 20 12 22',pale) +
+      path('M3 18Q2 15 2.6 12.7Q5 13 7 14Q9 13 10 13Q11 10 13 9Q14 10 14 15C17 19 12 23 7 23.5Q-1 23 3 18',mid) +
+      path('M3.6 16Q3 15 3 14L6 15ZM11 13Q12 11 13 11L13 15Z',shade) +
+      path('M2 21Q6 22 8 20Q12 19 13 16L15 18Q14 22 7 23.5Q3 23 2 21',pale) +
+      `<g transform="rotate(-9 7.4 18.5)">${eye(5.3,18.5)}${eye(9.5,18.5)}<ellipse cx="7.4" cy="22" rx=".85" ry=".55" fill="${ink}"/></g>`;
   }
   const gid = `pt${sprite}${resting ? 'r' : 'w'}_`;
   const defs = `<defs>` +
@@ -169,7 +168,7 @@ export function paintPetFromBehind({ sprite, color }: Pet) {
         ? 'M10 10Q6 1 9 1Q12 0 13 9Q14 0 17 1Q20 2 17 10Z'
         : sprite === 'bear' || sprite === 'pup'
           ? 'M9 10Q4 6 8 4Q11 3 12 7H16Q19 3 21 5Q24 7 19 10Z'
-          : 'M9 11 8 4 13 8 16 8 21 4 20 11Z';
+          : 'M9 11Q8 7 8.5 4Q11 5 13 8H16Q18 5 21 4Q21 9 20 11Z';
       const antlers = sprite === 'deer'
         ? '<path d="M11 9 8 5 7 1M8 5 5 3M17 9 20 5 21 1M20 5 23 3" fill="none" stroke="#99765e" stroke-width="1.15" stroke-linecap="round"/>'
         : '';
@@ -233,8 +232,8 @@ export function paintPetFromBehind({ sprite, color }: Pet) {
   }
 
   if (shapes[sprite] === 'mammal') {
-    body += path('M10 11L14 13 19 10 17 14 14 15Z',shade) +
-      path('M10 16L13 18 15 16 18 17 14 19Z',base);
+    body += path('M10 11Q14 14 19 10Q15 18 10 11',shade) +
+      path('M10 16Q15 18 18 17Q14 20 10 16',base);
     if (sprite === 'pup') body += path('M10 6Q4 8 8 14L11 10ZM18 6Q24 7 21 14L18 10Z',shade);
     if (sprite === 'wolf') body += path('M8 12L14 15 20 12 18 16 14 18 10 16Z',light);
     if (sprite === 'bear') body += dot(14,21,1.8,shade);
@@ -243,7 +242,7 @@ export function paintPetFromBehind({ sprite, color }: Pet) {
   } else if (sprite === 'axolotl') {
     body += path('M10 12L3 9 6 13 3 14 9 15ZM19 13L25 8 23 13 26 14 20 15Z','#da8893');
   } else {
-    body += path('M10 17L14 19 18 16 16 20 14 21Z',shade) + path('M11 16L14 17 16 16 14 18Z',light);
+    body += path('M10 17Q15 20 18 16Q15 24 10 17',shade) + path('M11 16Q13 17 16 16Q14 19 11 16',light);
   }
   return `<g data-painted-pet-rear="${sprite}"><ellipse cx="14" cy="23" rx="13" ry="2" fill="#211622" opacity=".32"/><g class="focus-pet-idle">${body}</g></g>`;
 }
