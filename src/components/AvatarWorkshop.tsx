@@ -121,34 +121,36 @@ export function AvatarWorkshop({
 
   return (
     <div className="mx-auto flex max-w-xl flex-col items-center">
-      {/* Top Randomize Button + Hero Preview */}
-      <button
-        type="button"
-        onClick={handleRandomize}
-        className="mb-4 inline-flex min-h-[38px] items-center gap-2 rounded-full bg-[#6d45c7] px-6 py-1.5 text-xs font-bold text-white shadow-lg shadow-[#6d45c7]/30 transition hover:bg-[#7d56d6]"
-      >
-        <Dices className="h-4 w-4" />
-        Randomize
-      </button>
-
-      <HeroAvatar
-        avatar={avatar}
-        className={className}
-        equipped={equipped}
-        costume={costume}
-        costumeMode={costumeMode}
-        activeCosmetics={activeCosmetics}
-        showGear={false}
-        classNameWrapper="h-40 w-44 rounded-3xl border border-white/10 shadow-2xl"
-      />
+      <div className="relative aspect-[3/4] w-[clamp(176px,21.5dvh,224px)] max-w-[calc(100%-104px)]">
+        <HeroAvatar
+          avatar={avatar}
+          className={className}
+          equipped={equipped}
+          costume={costume}
+          costumeMode={costumeMode}
+          activeCosmetics={activeCosmetics}
+          showGear={false}
+          fullBody
+          useProfileLandscape
+          classNameWrapper="h-full w-full rounded-3xl ring-1 ring-white/10 shadow-2xl"
+        />
+        <button
+          type="button"
+          aria-label="Randomize avatar"
+          onClick={handleRandomize}
+          className="absolute left-full top-0 ml-2 grid size-11 place-items-center rounded-xl bg-[#6d45c7] text-white transition hover:bg-[#7d56d6]"
+        >
+          <Dices size={20} aria-hidden="true" />
+        </button>
+      </div>
 
       {/* Optional Merlin Dialogue Positioned Between Hero & Option Strip */}
-      {merlinSection && <div className="mt-5 w-full">{merlinSection}</div>}
+      {merlinSection && <div className="mt-2 sm:mt-5 w-full">{merlinSection}</div>}
 
       {/* Bottom Violet Horizontal Customization Deck */}
-      <div className="mt-5 w-full overflow-hidden rounded-3xl border border-[#5f3dc4]/40 bg-[#2d1e54] shadow-2xl">
+      <div className="mt-2 sm:mt-5 w-full overflow-hidden rounded-3xl border border-[#5f3dc4]/40 bg-[#2d1e54] shadow-2xl">
         {/* Sub-Attribute Tabs (e.g., COLOR / EYES / EYE COLOR) */}
-        <div className="flex items-center justify-center gap-6 border-b border-white/10 px-4 pt-3">
+        <div className="flex items-center justify-center gap-6 border-b border-white/10 px-4 pt-2 sm:pt-3">
           {currentCat.attrs.map((attr, idx) => {
             const isSubActive = (subAttrIndex[activeCategory] % currentCat.attrs.length) === idx;
             return (
@@ -174,7 +176,7 @@ export function AvatarWorkshop({
         </div>
 
         {/* Horizontal Scrollable Options Strip */}
-        <div className="bg-[#3d2673] px-3 py-4">
+        <div className="bg-[#3d2673] px-3 py-2 sm:py-4">
           <div className="arcana-scroll flex items-center gap-3 overflow-x-auto px-1 pb-1">
             {options.map((label, idx) => {
               if (activeKey === 'hair' && !avatarHairAvailable(idx)) return null;
