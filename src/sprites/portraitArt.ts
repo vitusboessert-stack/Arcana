@@ -37,6 +37,7 @@ export function paintPortraitHair(style: number, color: string, clipId?: string)
     (dark ? polygon(dark, shadeHex(color, .7)) : '') +
     (clipId ? `<clipPath id="${clipId}"><polygon points="${silhouette}"/></clipPath>
       <g clip-path="url(#${clipId})">
+        <path d="M17 10.8Q20.4 6.2 24.7 7.1L22.2 7.4 23 7.6Q19.8 8 17 10.8ZM25 7.2Q27 7.7 28 10L26 8.2Z" fill="${mixHex(color,"#efbf96",.33)}"/>
         <path d="M18 11Q22 10 24 8.4L23.4 9.3 27 8.1 29 12 19 14Z" fill="${shadeHex(color,.62)}" opacity=".62"/>
         <path d="M19.4 10.4Q21.6 7.7 24.5 7.7L22.2 8.5 22.9 8.4 21 9.4Z M24 8.9L25.7 7.8 26.7 8.2 25.8 8.25Z" fill="${mixHex(color,'#ffdfb7',.29)}" opacity=".69"/>
         <path d="M20.4 11.6Q21.5 9.7 23.3 9.1L21.9 10.2Z M25.7 8.8L27.1 10.4 26.7 9Z" fill="${mixHex(color,'#b5a2c9',.24)}"/>

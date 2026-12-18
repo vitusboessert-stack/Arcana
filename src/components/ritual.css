@@ -100,8 +100,26 @@
   font: 700 1rem var(--font-display);
   margin: 14px 0 4px;
 }
+.ritual-content.morning {
+  --ritual-icon: var(--section-icon-color);
+}
+.briefing-bubble {
+  position: relative;
+  flex: 1;
+  padding: .8rem;
+  border-radius: 1.1rem;
+  background: rgb(255 255 255 / .06);
+}
+.briefing-bubble::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 42%;
+  border-block: .48rem solid transparent;
+  border-right: .65rem solid rgb(255 255 255 / .06);
+}
 .ritual-content svg {
-  color: var(--accent);
+  color: var(--ritual-icon, var(--accent));
   flex: none;
 }
 .ritual-list {

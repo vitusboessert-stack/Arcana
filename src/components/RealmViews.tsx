@@ -1,3 +1,4 @@
+import merlin from '../assets/journeys/merlin-0.webp';
 import { Check as BadgeCheck } from 'lucide-react';
 import { AchievementArt } from './AchievementArt';
 import { CompanionMotionSheet } from './CompanionMotionSheet';
@@ -104,7 +105,6 @@ import {
   GearIcon,
   HeroAvatar,
   MarketSupplyIcon,
-  MerlinAvatar,
   PetSprite,
   SkillBadgeIcon,
 } from './PixelSprite';
@@ -1616,7 +1616,7 @@ function MarketSection({
       <div id="market-featured" className="scroll-mt-24 overflow-hidden rounded-[1.4rem] border border-[#a58bcd]/25 bg-[#191620] shadow-xl">
         <div className="market-stone-wall relative isolate flex min-h-44 items-end justify-center overflow-hidden">
           <PaintedMarketWall />
-          <MerlinAvatar headAndShoulders includeBackground={false} classNameWrapper="market-keeper" />
+          <img className="market-keeper" src={merlin} alt="Merlin" />
           <div className="market-counter absolute inset-x-0 bottom-0 z-10 h-8" aria-hidden="true" />
         </div>
         <div className="relative grid grid-cols-3 gap-1 border-b border-[#a58bcd]/15 p-2 text-center text-xs font-semibold">

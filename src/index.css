@@ -1189,6 +1189,7 @@ body:has(.welcome-scene) {
 }
 
 .merlin-portrait {
+  object-fit: cover;
   width: 2.3rem;
   height: 2.3rem;
   flex: none;
@@ -2154,7 +2155,7 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
   min-width: var(--ui-touch);
 }
 
-:root { --arcana-lavender: #A58BC8; --arcana-lavender-surface: #2A2234; }
+:root { --section-icon-color: #d2d2d6; --arcana-lavender: #A58BC8; --arcana-lavender-surface: #2A2234; }
 .habit-workspace-header h1, .character-toolbar h1 { font-size: clamp(1.38rem, 6.35vw, 2.15rem); }
 .task-header-actions button { color: var(--arcana-lavender); }
 .task-header-actions button::before { border-color: transparent; background: var(--arcana-lavender-surface); }
@@ -3370,9 +3371,12 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
 .market-keeper {
   position: absolute;
   z-index: 1;
-  bottom: 2rem;
-  width: 8.5rem;
-  aspect-ratio: 34 / 23;
+  bottom: .45rem;
+  height: 9.75rem;
+  width: auto;
+  max-width: 46%;
+  object-fit: contain;
+  object-position: bottom;
 }
 .market-counter { z-index: 2; }
 
@@ -3498,7 +3502,7 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
   aspect-ratio: 1;
   border-radius: 28%;
   background: #303033;
-  color: #d2d2d6;
+  color: var(--section-icon-color);
   border: 0;
 }
 .achievement-medal { width: 2.875rem; }

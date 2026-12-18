@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
-import { MerlinAvatar } from './PixelSprite';
+import merlin from '../assets/journeys/merlin-0.webp';
 
 const LETTER_MS = 29;
 const FADE_MS = 110;
@@ -22,7 +22,7 @@ export function MerlinDialogue({ text, emphasis, title, active = true, children 
   return (
     <div className="merlin-dialogue">
       <div className="merlin-nameplate">
-        <MerlinAvatar portrait includeBackground={false} classNameWrapper="merlin-portrait" />
+        <img src={merlin} alt="" className="merlin-portrait" />
         <span><strong>Merlin</strong> <span>The Wise</span></span>
       </div>
       {title && <p className="merlin-context">{title}</p>}

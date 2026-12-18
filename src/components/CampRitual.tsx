@@ -1,3 +1,4 @@
+import { DialogueCopy } from './MerlinDialogue';
 import { useState, useRef } from 'react';
 import {
   campQuestConflicts,
@@ -146,7 +147,7 @@ export function CampRitual({ save, date, evening, invite, update, close, strike 
       onClose={() => finish(submitting.current)}
     >
       {(dismiss) => (
-        <div className="ritual-content">
+        <div className={evening ? 'ritual-content' : 'ritual-content morning'}>
           <button
             className="ritual-grip"
             data-sheet-autofocus
@@ -155,7 +156,7 @@ export function CampRitual({ save, date, evening, invite, update, close, strike 
           />
           <header>
             <img src={evening ? dusk : dawn} alt="" />
-            <div>
+            <div className={evening ? undefined : 'briefing-bubble'}>
               <small>
                 {evening ? (
                   <>
@@ -177,15 +178,13 @@ export function CampRitual({ save, date, evening, invite, update, close, strike 
                     ? 'Ein neuer Tag'
                     : 'A New Dawn'}
               </h2>
-              <p>
-                {evening
+              <DialogueCopy active={!evening} text={evening
                   ? de
                     ? 'Ein weiterer Tag deiner Reise geht zu Ende.'
                     : 'Another day on your journey comes to a close.'
                   : de
                     ? 'Guten Morgen! Was nehmen wir uns heute vor?'
-                    : 'Good morning, Adventurer. What shall we accomplish today?'}
-              </p>
+                    : 'Good morning, Adventurer. What shall we accomplish today?'} />
             </div>
           </header>
           <div className="ritual-stats">
