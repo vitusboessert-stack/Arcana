@@ -585,6 +585,7 @@ export interface HeroSave {
   equipped: Partial<Record<EquipSlot, string>>;
   costumeMode: boolean;
   costume: Partial<Record<EquipSlot, string>>;
+  levelRewards?: Record<number, ClassName>;
   classProgress: Record<ClassName, number>;
   guild: GuildState;
   challenges: Record<string, ChallengeProgress>;

@@ -1,4 +1,4 @@
-import type { HeroSave, OwnedPet, PetSpriteId } from '../types/arcana';
+import type { ClassName, HeroSave, OwnedPet, PetSpriteId } from '../types/arcana';
 
 export interface CompanionDef {
   id: string;
@@ -12,6 +12,14 @@ export interface CompanionDef {
   cleanDays?: number;
   season?: 'winter' | 'fall';
 }
+
+export const classPets: Record<ClassName, CompanionDef> = {
+  Mage: { id:'direwolf', en:'Direwolf', de:'Schattenwolf', sprite:'wolf', color:'#766893', level:30 },
+  Knight: { id:'ironbear', en:'Iron Bear', de:'Eisenbär', sprite:'bear', color:'#75839b', level:30 },
+  Rogue: { id:'duskwing', en:'Duskwing', de:'Nachtflügel', sprite:'raven', color:'#88394f', level:30 },
+  Bowman: { id:'mossfox', en:'Moss Fox', de:'Moosfuchs', sprite:'fox', color:'#759163', level:30 },
+  Healer: { id:'dawnstag', en:'Dawn Stag', de:'Lichthirsch', sprite:'deer', color:'#d9b76d', level:30 },
+};
 
 export const COMPANIONS: CompanionDef[] = [
   { id: 'fox', en: 'Fox', de: 'Fuchs', sprite: 'fox', color: '#d87938', level: 2 },
@@ -44,12 +52,15 @@ function isAvailable(save: HeroSave, pet: CompanionDef, date: Date): boolean {
   return true;
 }
 
-function matchesCompanion(pet: OwnedPet | undefined, def: CompanionDef): boolean {
+function matchesCompanion(pet: OwnedPet | undefined, def: Pick<CompanionDef, 'id' | 'sprite'>): boolean {
+  if (Object.values(classPets).some(p => p.id === pet?.id || p.id === def.id)) return pet?.id === def.id;
   return pet?.id === def.id || pet?.sprite === def.sprite || (def.id === 'wolf' && pet?.sprite === 'pup');
 }
 
 export function companionCards(save: HeroSave, date = new Date()) {
-  return COMPANIONS.map((def) => {
+  const earned = save.levelRewards?.[30];
+  const available = earned && classPets[earned] ? [...COMPANIONS, classPets[earned]] : COMPANIONS;
+  return available.map((def) => {
     const previous = save.pets.find((pet) => matchesCompanion(pet, def));
     const pet: OwnedPet = {
       id: def.id,
@@ -68,5 +79,5 @@ export function syncCompanions(save: HeroSave, date = new Date()) {
   save.pets = companionCards(save, date)
     .filter((entry) => entry.unlocked)
     .map(({ pet }) => pet);
-  save.activePetId = COMPANIONS.find((def) => matchesCompanion(previous, def))?.id ?? null;
+  save.activePetId = save.pets.find((pet) => matchesCompanion(previous, pet))?.id ?? null;
 }

@@ -1,3 +1,4 @@
+import { Progression } from './Progression';
 import { MarketSheet, type MarketRow } from './MarketSheet';
 import merlin from '../assets/journeys/merlin-0.webp';
 import { Check as BadgeCheck } from 'lucide-react';
@@ -119,7 +120,7 @@ import { AdventurerJournal } from './AdventurerJournal';
 import { Journeys } from './Journeys';
 import { honors } from '../engine/journeys';
 interface RealmViewsProps {
-  updateJourneys: (fn:(save:HeroSave)=>void)=>void;
+  updateHero: (fn:(save:HeroSave)=>void)=>void;
   onJournalNote: (date: string, note: string) => void;
   save: HeroSave;
   section: RealmSection;
@@ -180,7 +181,8 @@ export function RealmViews(props: RealmViewsProps) {
   const { save, section, onBack } = props;
   const lang = save.language || 'en';
   const t = getT(lang);
-  if (section === 'Quests') return <Journeys save={save} update={props.updateJourneys} back={onBack} />;
+  if (section === 'Stats') return <Progression save={save} back={onBack} update={props.updateHero}><StatsSection save={save}/></Progression>;
+  if (section === 'Quests') return <Journeys save={save} update={props.updateHero} back={onBack} />;
   if (section === 'Adventurer Journal') {
     return <AdventurerJournal save={save} back={onBack} onNote={props.onJournalNote} />;
   }
@@ -377,7 +379,7 @@ export function RealmViews(props: RealmViewsProps) {
           onSaveReview={props.onSaveWeeklyReview}
         />
       )}
-      {section === 'Stats' && <StatsSection save={save} />}
+
       {section === 'Boss' && (
         <BossSection
           save={save}

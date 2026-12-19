@@ -1201,7 +1201,7 @@ export default function App() {
                   camp.statue = item.statue ?? undefined;
                 }
               })}
-              updateJourneys={fn => mutate(fn)}
+              updateHero={fn => mutate(fn)}
               onJournalNote={(date, note) => mutate(draft => {
                 ensureDailyRecord(draft, date).note = note;
               })}
