@@ -181,6 +181,8 @@ export function RealmViews(props: RealmViewsProps) {
   const { save, section, onBack } = props;
   const lang = save.language || 'en';
   const t = getT(lang);
+  if (section === 'Weekly Review') return <WeeklyReviewSection save={save} back={onBack}
+    update={props.updateHero} onEvaluateBoss={props.onEvaluateWeeklyBoss} onSaveReview={props.onSaveWeeklyReview}/>;
   if (section === 'Stats') return <Progression save={save} back={onBack} update={props.updateHero}><StatsSection save={save}/></Progression>;
   if (section === 'Quests') return <Journeys save={save} update={props.updateHero} back={onBack} />;
   if (section === 'Adventurer Journal') {
@@ -372,14 +374,6 @@ export function RealmViews(props: RealmViewsProps) {
         />
       )}
       {section === 'Analytics' && <AnalyticsSection save={save} period={analyticsPeriod} />}
-      {section === 'Weekly Review' && (
-        <WeeklyReviewSection
-          save={save}
-          onEvaluateBoss={props.onEvaluateWeeklyBoss}
-          onSaveReview={props.onSaveWeeklyReview}
-        />
-      )}
-
       {section === 'Boss' && (
         <BossSection
           save={save}

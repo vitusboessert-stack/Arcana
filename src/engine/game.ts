@@ -930,6 +930,8 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
     },
     dailyHistory: raw.dailyHistory && typeof raw.dailyHistory === 'object' ? raw.dailyHistory : {},
     weeklyReview: {
+      plans: raw.weeklyReview?.plans ?? {},
+      damage: raw.weeklyReview?.damage ?? {},
       lastReviewedWeek: raw.weeklyReview?.lastReviewedWeek || '',
       nextWeekGoals: Array.isArray(raw.weeklyReview?.nextWeekGoals)
         ? raw.weeklyReview.nextWeekGoals
@@ -1674,6 +1676,7 @@ function strikeWeeklyBoss(s: HeroSave, dmg: number, isSpecial: boolean, sourceTi
   ensureWeeklyBoss(s);
   const wb = s.weeklyBoss;
   wb.damageDealt += dmg;
+  (s.weeklyReview.damage ??= {})[wb.weekKey] = wb.damageDealt;
   wb.habitsHit += 1;
   if (isSpecial) wb.specialStrikes += 1;
   const before = wb.hp;
@@ -2802,8 +2805,7 @@ export interface AnalyticsReport {
   weakestHabits: { id: string; title: string; kind: HabitKind; slips: number; completions: number; rate: number }[];
 }
 
-export function computeAnalytics(s: HeroSave, period: 'week' | 'month', end = today()): AnalyticsReport {
-  const days = period === 'week' ? 7 : 30;
+export function computeAnalytics(s: HeroSave, period: 'week' | 'month', end = today(), days = period === 'week' ? 7 : 30): AnalyticsReport {
 
   // Build map combining dailyHistory + real habit doneDates & focus.history
   const countsByDate: Record<string, number> = {};
@@ -2951,31 +2953,38 @@ export function computeAnalytics(s: HeroSave, period: 'week' | 'month', end = to
   };
 }
 
-export function getWeeklyReviewSummary(s: HeroSave) {
-  const analytics = computeAnalytics(s, 'week');
-  const weekKey = getIsoWeekKey();
-  const reviewDays = Array.from({ length: 7 }, (_, index) => shiftDate(today(), -index));
+export function getWeeklyReviewSummary(s: HeroSave, offset = 0) {
+  const now = today();
+  const weekday = new Date(now + 'T12:00:00').getDay() || 7;
+  const monday = shiftDate(now, 1 - weekday + offset * 7);
+  const sunday = shiftDate(monday, 6);
+  const end = offset === 0 ? now : sunday;
+  const days = offset === 0 ? weekday : 7;
+  const analytics = computeAnalytics(s, 'week', end, days);
+  const weekKey = getIsoWeekKey(monday);
+  const previous = s.weeklyReview.pastReviews.find(r => r.weekKey === weekKey);
+  const reviewDays = Array.from({ length: days }, (_, index) => shiftDate(monday, index));
   const minimalDone = s.habits.reduce((total, habit) => total + (habit.kind === 'good'
     ? reviewDays.filter((day) => isHabitDue(habit, day) && habit.doneDates.includes(day) && habit.minimalDates?.includes(day)).length
     : 0), 0);
-  const wb = ensureWeeklyBoss(s);
+  const wb = s.weeklyBoss;
   return {
-    weekKey,
+    weekKey, monday, sunday, end, days,
     alreadyReviewed: s.weeklyReview?.lastReviewedWeek === weekKey,
-    questsDone: analytics.totalCompleted,
+    questsDone: previous && offset ? previous.questsDone : analytics.totalCompleted,
     focusMinutes: analytics.focusMinutes,
-    hpLost: analytics.hpLost,
-    successRate: analytics.successRate,
+    hpLost: previous && offset ? previous.hpLost : analytics.hpLost,
+    successRate: offset ? previous?.successRate ?? analytics.successRate : analytics.successRate,
     goodDone: analytics.goodDone,
     minimalDone,
     fullHabitsDone: analytics.goodDone - minimalDone,
     goodDue: analytics.goodDue,
     badSlips: analytics.badSlips,
     badDue: analytics.badDue,
-    bossDmg: wb.damageDealt,
+    bossDmg: wb.weekKey === weekKey ? wb.damageDealt : s.weeklyReview.damage?.[weekKey] ?? previous?.bossDmg ?? 0,
     bossDefeated: wb.hp === 0,
-    bossNeedsEvaluation: !wb.evaluated && wb.damageDealt > 0 && (isSunday() || wb.hp === 0),
-    currentGoals: s.weeklyReview?.nextWeekGoals || [],
+    bossNeedsEvaluation: !offset && wb.weekKey === weekKey && !wb.evaluated && wb.damageDealt > 0 && (isSunday() || wb.hp === 0),
+    currentGoals: previous?.goals ?? (weekKey === s.weeklyReview.lastReviewedWeek ? s.weeklyReview.nextWeekGoals : []),
   };
 }
 
@@ -3011,9 +3020,9 @@ const WEEKDAY_NAMES_EN = [
   'Saturday',
 ];
 
-export function getMerlinWeeklyInsight(s: HeroSave, lang: AppLanguage = 'en'): MerlinWeeklyInsight {
+export function getMerlinWeeklyInsight(s: HeroSave, lang: AppLanguage = 'en', review?: { end: string; days: number }): MerlinWeeklyInsight {
   const de = lang === 'de';
-  const end = today();
+  const end = review?.end ?? today();
   const dayDue = [0, 0, 0, 0, 0, 0, 0];
   const dayHits = [0, 0, 0, 0, 0, 0, 0];
   const habitMissesByDow: Record<string, number>[] = [{}, {}, {}, {}, {}, {}, {}];
@@ -3021,7 +3030,7 @@ export function getMerlinWeeklyInsight(s: HeroSave, lang: AppLanguage = 'en'): M
   let totalDue = 0;
   let totalHits = 0;
 
-  for (let i = 1; i <= 28; i++) {
+  for (let i = review ? 0 : 1; i < (review?.days ?? 29); i++) {
     const dt = shiftDate(end, -i);
     const dow = new Date(`${dt}T12:00:00`).getDay();
     for (const h of s.habits) {
@@ -3065,7 +3074,7 @@ export function getMerlinWeeklyInsight(s: HeroSave, lang: AppLanguage = 'en'): M
     };
   }
 
-  const minDueThreshold = totalDue >= 12 ? 2 : 1;
+  const minDueThreshold = !review && totalDue >= 12 ? 2 : 1;
   let weakestDow = -1;
   let weakestRate = 101;
   let maxMissesOnWeakest = -1;
@@ -3184,6 +3193,7 @@ export function submitWeeklyReview(s: HeroSave, goals: string[]): { ok: boolean;
   s.weeklyReview.pastReviews = [
     {
       weekKey: summary.weekKey,
+      successRate: summary.successRate,
       questsDone: summary.questsDone,
       focusMinutes: summary.focusMinutes,
       hpLost: summary.hpLost,

@@ -517,6 +517,7 @@ export interface DailyStatsRecord {
 }
 
 export interface WeeklyReviewHistory {
+  successRate?: number;
   weekKey: string;
   questsDone: number;
   focusMinutes: number;
@@ -526,6 +527,8 @@ export interface WeeklyReviewHistory {
 }
 
 export interface WeeklyReviewState {
+  plans?: Record<string, { text: string; done: boolean }[]>;
+  damage?: Record<string, number>;
   lastReviewedWeek: string;
   nextWeekGoals: string[];
   pastReviews: WeeklyReviewHistory[];

@@ -1,9 +1,9 @@
 import { HabitArt } from './HabitArt';
 import { AchievementArt } from './AchievementArt';
 import { MerlinDialogue } from './MerlinDialogue';
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState } from 'react';
 import {
-  Award,
+  CalendarDays, ChevronLeft,
   BookOpen,
   Check,
   ChevronRight,
@@ -41,7 +41,7 @@ import {
   isSunday,
   today,
 } from '../engine/game';
-import { BossSprite, MerlinAvatar } from './PixelSprite';
+import './weeklyReview.css';
 import { buildHeroSpriteLayers } from '../sprites/heroSprite';
 import { mixHex } from '../sprites/PixelGrid';
 import { RewardList, RewardValue } from './RewardIcons';
@@ -861,164 +861,93 @@ export function AnalyticsSection({ save, period }: { save: HeroSave; period: Ana
   );
 }
 
-export function WeeklyReviewSection({
-  save,
-  onEvaluateBoss,
-  onSaveReview,
-}: {
+export function WeeklyReviewSection({save, back, update, onEvaluateBoss, onSaveReview}: {
   save: HeroSave;
+  back: () => void;
+  update: (fn: (draft: HeroSave) => void) => void;
   onEvaluateBoss: () => void;
   onSaveReview: (goals: string[]) => void;
 }) {
+  const [offset, setOffset] = useState(0);
   const de = save.language === 'de';
-  const summary = getWeeklyReviewSummary(save);
-  const merlinInsight = getMerlinWeeklyInsight(save, save.language || 'en');
-  const [insightOpen, setInsightOpen] = useState(false);
-  const weeklyReflections = Object.entries(save.campPlanning?.reflections ?? {})
-    .filter(([date]) => getIsoWeekKey(date) === getIsoWeekKey())
-    .sort(([a], [b]) => b.localeCompare(a));
-  const sundayEditable = isSunday();
-  const [goals, setGoals] = useState(() => Array.from({ length: 3 }, (_, index) => summary.currentGoals[index] ?? ''));
-
-  const bossTemplate = WEEKLY_BOSSES[save.weeklyBoss.bossIndex % WEEKLY_BOSSES.length];
-
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!sundayEditable) return;
-    onSaveReview(goals);
-  };
-
+  const locale = de ? 'de-DE' : 'en-US';
+  const summary = getWeeklyReviewSummary(save, offset);
+  const {weekKey, monday, sunday} = summary;
+  const date = (day: string) => new Date(day + 'T12:00:00').toLocaleDateString(locale, {month:'short', day:'numeric'});
+  const insight = getMerlinWeeklyInsight(save, save.language, summary);
+  const message = !insight.hasData
+    ? de ? 'Für diese Woche fehlen mir noch Daten zu deinen Gewohnheiten.' : 'I need a few more habit entries to spot a pattern this week.'
+    : insight.weakestDayRate === 100
+      ? de ? 'Alle fälligen Gewohnheiten geschafft. **100 %** – stark!' : 'You met every habit goal. **100%** – well done!'
+      : (de ? 'Schwächster Tag: ' : 'Weakest weekday: ') + '**' + insight.weakestDayName + '** (' + insight.weakestDayRate + '%)';
+  const reflections = Object.entries(save.campPlanning?.reflections ?? {})
+    .filter(([day]) => getIsoWeekKey(day) === weekKey).sort(([a],[b]) => b.localeCompare(a));
   const metrics = [
-    { id: 'quests', icon: ScrollText, label: de ? 'Quests erledigt' : 'Quests Done', value: summary.questsDone, color: '#b188e8' },
-    { id: 'rate', icon: Target, label: de ? 'Erfolgsquote' : 'Success Rate', value: `${summary.successRate}%`, color: '#ffc876' },
-    { id: 'hp', icon: Heart, label: de ? 'HP verloren' : 'HP Lost', value: summary.hpLost, color: '#f88380' },
-    { id: 'boss', icon: Sword, label: de ? 'Boss-Schaden' : 'Boss DMG', value: summary.bossDmg, color: '#91a5ff' },
-  ] as const;
-
-  return (
-    <div className="reflection-layout">
-      <section className="reflection-card weekly-summary" aria-label={de ? 'Wochenbilanz' : 'Weekly Summary'}>
-        <div className="weekly-summary-heading">
-          <h2>{de ? 'Wochenbilanz' : 'Weekly Summary'}</h2>
-          <span>{summary.weekKey}</span>
-        </div>
-        <dl className="weekly-metrics">
-          {metrics.map(({ id, icon: Icon, label, value, color }) => (
-            <div key={id}>
-              <Icon size={18} style={{ color }} aria-hidden="true" />
-              <dt>{label}</dt>
-              <dd>{value.toLocaleString()}</dd>
-              {id === 'rate' && <small>{summary.goodDone}/{summary.goodDue}</small>}
-            </div>
-          ))}
-        </dl>
-        <div className="weekly-habit-counts">
-          <span>{de ? 'Vollständig' : 'Full habits'} <strong>{summary.fullHabitsDone}</strong></span>
-          <span>{de ? 'Minimalziele' : 'Minimum goals'} <strong>{summary.minimalDone}</strong></span>
-        </div>
-        {summary.alreadyReviewed && (
-          <span className="mt-3 inline-flex items-center gap-1 rounded bg-[#181421] px-2 py-1 text-xs font-semibold text-[#9ce7b0]">
-            <Award className="h-4 w-4" />
-            {de ? 'Diese Woche bewertet' : 'Reviewed This Week'}
-          </span>
-        )}
-
-        {summary.bossNeedsEvaluation && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#fb923c]/30 bg-[#231d19] p-3.5">
-            <div className="flex items-center gap-2.5 text-xs">
-              <BossSprite wins={save.weeklyBoss.bossIndex} art={bossTemplate.art} name={bossTemplate.name} glow={false} className="h-9 w-12 shrink-0" />
-              <span className="text-[#ffe8d6]">
-                <strong>{bossTemplate.name}</strong> {de ? 'ist bereit für die Wochenauswertung!' : 'is ready for weekly evaluation!'}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={onEvaluateBoss}
-              className="min-h-[38px] rounded-full bg-[#fb923c] px-4 py-1.5 text-xs font-semibold text-[#1a0d05] hover:bg-[#fda85c]"
-            >
-              {de ? 'Boss-Belohnung abholen' : 'Claim Boss Reward'}
-            </button>
-          </div>
-        )}
-      </section>
-
-      <details onToggle={(event) => setInsightOpen(event.currentTarget.open)} className="reflection-card group">
-        <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-2 [&::-webkit-details-marker]:hidden">
-          <MerlinAvatar portrait includeBackground={false} classNameWrapper="h-12 w-12 shrink-0 rounded-xl bg-white/5" />
-          <span className="min-w-0 flex-1">
-            <span className="block text-xs font-semibold text-[#d3b8f5]">{de ? 'Merlins Wochen-Analyse' : "Merlin's Insight"}</span>
-            <span className="mt-1 block text-sm font-semibold text-white">{merlinInsight.headline}</span>
-            {merlinInsight.hasData && merlinInsight.weakestDayName && (
-              <span className="font-mono-num block text-xs text-[#eaca98]">{merlinInsight.weakestDayName} · {merlinInsight.weakestDayRate}%</span>
-            )}
-          </span>
-          <ChevronRight className="h-4 w-4 shrink-0 text-[#d3b8f5] transition-transform group-open:rotate-90" aria-hidden="true" />
-        </summary>
-        {insightOpen && <MerlinDialogue text={`${merlinInsight.analysis} ${merlinInsight.actionTip}`}
-          emphasis={merlinInsight.weakestDayName || (save.language === 'de' ? "1–2 Gewohnheiten" : "1–2 habits")} />}
-      </details>
-
-      {weeklyReflections.length > 0 && (
-        <details className="ui-card-radius border border-white/10 bg-[#18171e] p-4">
-          <summary className="cursor-pointer text-sm font-semibold text-white">{de ? 'Reflexionen aus dem Camp' : 'Camp reflections'}</summary>
-          {weeklyReflections.map(([date, entry]) => (
-            <div key={date} className="mt-3 border-t border-white/10 pt-2 text-xs text-[#dacde6]">
-              <p className="font-bold text-white">{date}</p>
-              {[entry.wentWell, entry.improve, entry.tomorrow].filter(Boolean).map((text, index) =>
-                <p key={index} className="mt-1 whitespace-pre-wrap break-words">{text}</p>)}
-            </div>
-          ))}
-        </details>
-      )}
-
-      <section className="reflection-card weekly-goals" aria-labelledby="weekly-goals-title">
-        <h3 id="weekly-goals-title" className="mb-2">
-          {de ? 'Ziele für nächste Woche' : 'Next Week’s Goals'}
-        </h3>
-        <form onSubmit={handleSubmit} className="space-y-2">
-          {sundayEditable ? (
-            <ol className="divide-y divide-[#9f77b1]/20">
-              {goals.map((goal, index) => (
-                <li key={index} className="flex items-center gap-2 px-1.5">
-                  <span className="weekly-goal-dot" aria-hidden="true" />
-                  <input type="text" maxLength={80}
-                    aria-label={de ? `Ziel ${index + 1}` : `Goal ${index + 1}`}
-                    placeholder={de ? `Ziel ${index + 1}` : `Goal ${index + 1}`}
-                    value={goal}
-                    onChange={(event) => {
-                      const value = event.target.value;
-                      setGoals((current) => current.map((entry, position) => position === index ? value : entry));
-                    }}
-                    className="min-h-10 min-w-0 flex-1 bg-transparent px-1 text-[#eee2f2] placeholder:text-[#a58cb2] focus-visible:outline focus-visible:outline-[#b48ed3] sm:text-sm"
-                  />
-                </li>
-              ))}
-            </ol>
-          ) : summary.currentGoals.length > 0 ? (
-            <ul className="divide-y divide-[#9f77b1]/20">
-              {summary.currentGoals.map((goal, index) => (
-                <li key={index} className="flex min-h-8 items-center gap-2 px-1.5 py-1.5 text-xs leading-snug text-[#eee2f2]">
-                  <span className="weekly-goal-dot" aria-hidden="true" />
-                  <span className="min-w-0 [overflow-wrap:anywhere]">{goal}</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="px-1.5 py-2 text-xs text-[#c4b1ce]">{de ? 'Noch keine Wochenziele eingetragen.' : 'No weekly goals set yet.'}</p>
-          )}
-          {sundayEditable ? (
-            <button type="submit" className="mt-1 flex min-h-9 w-full flex-wrap items-center justify-center gap-2 rounded-lg bg-[#f6dfa9] px-3 text-xs font-bold text-[#241926] hover:bg-[#faeac4]">
-              {de ? 'Ziele speichern' : 'Save Goals'}
-              {!summary.alreadyReviewed && <RewardList iconClassName="h-3 w-3" items={[{ kind: 'xp', value: '+35' }, { kind: 'gold', value: '+25' }]} />}
-            </button>
-          ) : (
-            <p className="mt-1 flex items-center gap-1.5 px-1.5 text-[10px] text-[#c4b1ce]">
-              <Lock className="h-3 w-3" aria-hidden="true" />
-              {de ? 'Sonntags bearbeitbar' : 'Editable on Sundays'}
-            </p>
-          )}
-        </form>
-      </section>
-    </div>
-  );
+    [de ? 'Erledigt' : 'Tasks Done', summary.questsDone.toLocaleString(locale)],
+    [de ? 'Erfolgsrate' : 'Success Rate', summary.successRate + '%'],
+    [de ? 'HP-Verlust' : 'HP Lost', summary.hpLost.toLocaleString(locale)],
+    [de ? 'Boss-DMG' : 'Boss DMG', summary.bossDmg.toLocaleString(locale)],
+  ];
+  const goals = save.weeklyReview.plans?.[weekKey] ?? Array.from({length:3}, (_,i) => ({
+    text: summary.currentGoals[i] ?? '', done: false,
+  }));
+  function edit(index: number, change: Partial<typeof goals[number]>) {
+    update(draft => {
+      const review = draft.weeklyReview;
+      const plan = goals.map((goal,i) => i === index ? {...goal, ...change} : goal);
+      (review.plans ??= {})[weekKey] = plan;
+      if (review.lastReviewedWeek === weekKey) {
+        review.nextWeekGoals = plan.map(g => g.text.trim()).filter(Boolean);
+        const entry = review.pastReviews.find(r => r.weekKey === weekKey);
+        if (entry) entry.goals = review.nextWeekGoals;
+      }
+    });
+  }
+  return <article className="review-page">
+    <header>
+      <button onClick={back} aria-label={de?'Zurück':'Back'}><ChevronLeft size={21}/></button>
+      <span>Realm</span><h1>{de?'Wochenrückblick':'Weekly Review'}</h1>
+      <div aria-hidden="true">✦</div>
+    </header>
+    <nav aria-label={de?'Wochenauswahl':'Choose week'}>
+      <button aria-label={de?'Vorige Woche':'Previous week'} onClick={() => setOffset(offset-1)}><ChevronLeft size={19}/></button>
+      <CalendarDays size={18}/>
+      <div aria-live="polite">{de?'Woche':'Week'} {Number(weekKey.split('W')[1])}
+        <small>{date(monday)} – {date(sunday)}</small></div>
+      <button disabled={!offset} aria-label={de?'Nächste Woche':'Next week'} onClick={() => setOffset(offset+1)}><ChevronRight size={19}/></button>
+    </nav>
+    <section>
+      <h2>{de?'Wochenbilanz':'Weekly Summary'}</h2>
+      <dl>{metrics.map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+      {summary.bossNeedsEvaluation && <button className="review-action" onClick={onEvaluateBoss}>
+        {WEEKLY_BOSSES[save.weeklyBoss.bossIndex % WEEKLY_BOSSES.length].name} · {de?'Belohnung abholen':'Claim Boss Reward'}
+      </button>}
+    </section>
+    <MerlinDialogue key={weekKey} title={de?'Merlins Einschätzung':'Merlin’s Insight'} text={message}/>
+    <section>
+      <h2>{de?'Ziele für nächste Woche':'Next Week’s Goals'}</h2>
+      {goals.map(({text,done},i) => {
+        const label = (de?'Ziel ':'Goal ') + (i+1);
+        return <div className="review-goal" key={weekKey+i}>
+          <input type="checkbox" aria-label={text || label} checked={done} disabled={!text.trim()}
+            onChange={e => edit(i,{done:e.target.checked})}/>
+          <input type="text" maxLength={80} value={text} aria-label={label} placeholder={offset?'—':label}
+            readOnly={!!offset} onChange={e => edit(i,{text:e.target.value,done:false})}/>
+        </div>;
+      })}
+      {!offset && isSunday() && !summary.alreadyReviewed &&
+        <button className="review-action" onClick={() => onSaveReview(goals.map(g=>g.text))}>
+          {de?'Woche abschließen':'Complete review'}
+          <RewardList items={[{kind:'xp',value:'+35'},{kind:'gold',value:'+25'}]}/>
+        </button>}
+    </section>
+    {!!reflections.length && <details>
+      <summary>{de?'Reflexionen aus dem Camp':'Camp reflections'}</summary>
+      {reflections.map(([day,entry]) => <div key={day} className="mt-3 text-sm">
+        <strong>{date(day)}</strong>
+        {[entry.wentWell,entry.improve,entry.tomorrow].filter(Boolean).map((text,i) =>
+          <p key={i} className="whitespace-pre-wrap break-words">{text}</p>)}
+      </div>)}
+    </details>}
+  </article>;
 }
