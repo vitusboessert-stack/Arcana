@@ -906,8 +906,7 @@ export function WeeklyReviewSection({save, back, update, onEvaluateBoss, onSaveR
   return <article className="review-page">
     <header>
       <button onClick={back} aria-label={de?'Zurück':'Back'}><ChevronLeft size={21}/></button>
-      <span>Realm</span><h1>{de?'Wochenrückblick':'Weekly Review'}</h1>
-      <div aria-hidden="true">✦</div>
+      <h1>{de?'Wochenrückblick':'Weekly Review'}</h1>
     </header>
     <nav aria-label={de?'Wochenauswahl':'Choose week'}>
       <button aria-label={de?'Vorige Woche':'Previous week'} onClick={() => setOffset(offset-1)}><ChevronLeft size={19}/></button>
