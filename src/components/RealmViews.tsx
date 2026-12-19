@@ -1,3 +1,4 @@
+import { MarketSheet, type MarketRow } from './MarketSheet';
 import merlin from '../assets/journeys/merlin-0.webp';
 import { Check as BadgeCheck } from 'lucide-react';
 import { AchievementArt, MarketGearArt } from './AchievementArt';
@@ -158,7 +159,7 @@ interface RealmViewsProps {
   onSaveWeeklyReview: (goals: string[]) => void;
   onSellItem: (id: string) => void;
   onBuyItem: (id: string) => void;
-  onBuyQuestItem: (id: string) => void;
+  onBuyQuestItem: (id: string, quantity?: number) => void;
   onBuyCosmetic: (id: string) => void;
   onActivateCosmetic: (id: string) => void;
   onToggleSound: (enabled: boolean) => void;
@@ -332,7 +333,7 @@ export function RealmViews(props: RealmViewsProps) {
 
 
   return (
-    <div key={section} className="realm-section">
+    <div key={section} className={section === 'Market' ? 'realm-section market-page' : 'realm-section'}>
       {section !== 'Boss' && <div className="page-top-bar mb-5 flex items-center gap-3">
         <button
           type="button"
@@ -343,12 +344,12 @@ export function RealmViews(props: RealmViewsProps) {
         >
           ‹
         </button>
-        <div>
+        {section !== 'Market' && <div>
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8e8e93]">{t.realmTitle}</p>
           <h1 className="text-xl font-semibold tracking-[-0.02em] text-[#f5f5f7]">
             {section === 'Equipment' ? (lang === 'de' ? 'Inventar' : 'Inventory') : section === 'Settings' ? (lang === 'de' ? 'App-Einstellungen' : 'App settings') : getRealmSectionTitle(section, lang)}
           </h1>
-        </div>
+        </div>}
         {section === 'Analytics' && <AnalyticsPeriodSwitch period={analyticsPeriod} onChange={setAnalyticsPeriod} language={lang} />}
         {section === 'Market' && (
           <RewardValue kind="gold" value={save.gold} className="ml-auto rounded-full border border-[#e7c583]/35 bg-[#272117] px-3 py-1.5 text-sm font-bold text-[#e7c583]" />
@@ -1522,7 +1523,7 @@ function MarketSection({
   save: HeroSave;
   onSell: (id: string) => void;
   onBuy: (id: string) => void;
-  onBuyQuestItem: (id: string) => void;
+  onBuyQuestItem: (id: string, quantity?: number) => void;
   onEquipItem: (id: string) => void;
   onBuyCosmetic: (id: string) => void;
   onActivateCosmetic: (id: string) => void;
@@ -1544,14 +1545,10 @@ function MarketSection({
   const sell = de ? 'Verkaufen' : 'Sell';
   const equip = de ? 'Anlegen' : 'Equip';
   const active = de ? 'Aktiv' : 'Active';
-  const rows: {
-    id: string; name: string; cost: number; detail: string; art: React.ReactNode;
-    owned?: boolean; worn?: boolean; action?: string; run: () => void;
-  }[] = [];
-
+  const rows: MarketRow[] = [];
   if (category === 'Supplies' && !selling) {
     for (const item of QUEST_SHOP) {
-      rows.push({ ...item, detail: item.desc, art: <AchievementArt id={item.id === 'bounty-writ' ? 'epic-quests-50' : item.id === 'scroll-damage' ? 'legendary-arsenal-10' : item.id} />, run: () => onBuyQuestItem(item.id) });
+      rows.push({ ...item, detail: item.desc, art: <AchievementArt id={item.id === 'bounty-writ' ? 'epic-quests-50' : item.id === 'scroll-damage' ? 'legendary-arsenal-10' : item.id} />, run: quantity => onBuyQuestItem(item.id, quantity) });
     }
   }
   for (const item of ITEMS) {
@@ -1594,24 +1591,26 @@ function MarketSection({
     }
   }
   const visible = rows.filter(row => !selling || row.owned);
+  const selected = visible.find(row => row.id === pending);
   return (
-    <div className="space-y-5">
-      <div className="overflow-hidden rounded-[1.4rem] border border-[#a58bcd]/25 bg-[#191620] shadow-xl">
+    <div className="market-content">
+      <div>
         <div className="market-stone-wall relative isolate flex min-h-44 items-end justify-center overflow-hidden">
           <PaintedMarketWall />
           <img className="market-keeper" src={merlin} alt="Merlin" />
           <div className="market-counter absolute inset-x-0 bottom-0 z-10 h-8" aria-hidden="true" />
         </div>
+        <h1>{de ? 'Merlins Markt' : 'Merlin’s Market'}</h1>
         <div className={`market-greeting ${speaking ? '' : 'silent'}`} aria-hidden={!speaking}>
           <div><div className="p-3"><MerlinDialogue text={quote} /></div></div>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-1 rounded-2xl bg-white/[.06] p-1" role="group" aria-label={de ? 'Handel' : 'Trade'}>
+      <div className="trade-switch" role="group" aria-label={de ? 'Handel' : 'Trade'}>
         {[buy, sell].map((label,i) => (
           <button key={label} type="button" aria-pressed={selling === Boolean(i)}
             onClick={() => { setSelling(Boolean(i)); setPending(''); if (i && category === 'Supplies') setCategory('Gear'); }}
-            className="rounded-xl py-2.5 text-sm font-semibold text-white/70 aria-pressed:bg-[var(--arcana-lavender)] aria-pressed:text-[#18151e]">
-            {label}
+            >
+            {de ? label : label + ' Items'}
           </button>
         ))}
       </div>
@@ -1625,42 +1624,29 @@ function MarketSection({
         ))}
       </div>
       {!selling && <ShopDiscountBanner save={save} />}
-      <div className="grid gap-2.5 sm:grid-cols-2">
+      <div className="market-list">
         {!visible.length && <p className="col-span-full py-5 text-center text-sm text-white/60">
           {category === 'Supplies' ? (de ? 'Vorräte werden sofort verbraucht.' : 'Supplies are used immediately.')
             : selling ? (de ? 'Keine Gegenstände zum Verkaufen.' : 'No items to sell in this category.')
             : (de ? 'Derzeit keine Angebote.' : 'No items available this season.')}
         </p>}
-        {visible.map(item => {
-          const price = selling ? saleGold(item.cost) : getDiscountedCost(save, item.cost);
-          const label = selling ? sell : item.owned ? item.action : buy;
-          return <article key={item.id} className="rounded-2xl border border-white/[.08] bg-white/[.055] p-3">
-            <div className="flex items-center gap-3">
-              <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-white/[.07] bg-white/[.06]">{item.art}</span>
-              <div className="min-w-0 flex-1">
-                <h3 className="text-sm font-semibold">{item.name}</h3>
-                <p className="mt-1 text-xs text-white/60">{item.detail}</p>
-              </div>
-              <button type="button" disabled={ !selling && (item.owned ? label === active : price > save.gold) }
-                aria-label={label + ' ' + item.name}
-                onClick={() => selling ? setPending(item.id) : item.run()}
-                className="flex min-h-10 min-w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-[var(--arcana-lavender)] px-2 py-1 text-xs font-semibold text-[#18151e] disabled:opacity-50">
-                {label}
-                {(selling || !item.owned) && <RewardValue kind="gold" value={selling ? '+' + price : price} iconClassName="size-3.5" />}
-              </button>
-            </div>
-            {selling && pending === item.id && <div className="mt-3 space-y-2 border-t border-white/10 pt-3 text-xs">
-              <p>{item.worn && (de ? 'Wird abgelegt. ' : 'This will be unequipped. ')}
-                {de ? `${item.name} für ${price} Gold verkaufen?` : `Sell ${item.name} for ${price} Gold?`}</p>
-              <div className="flex justify-end gap-3">
-                <button type="button" onClick={() => setPending('')}>{de ? 'Abbrechen' : 'Cancel'}</button>
-                <button type="button" className="rounded-xl bg-[var(--arcana-lavender)] px-4 py-3 font-semibold text-[#18151e]"
-                  onClick={() => { setPending(''); onSell(item.id); }}>{de ? 'Bestätigen' : 'Confirm'}</button>
-              </div>
-            </div>}
-          </article>;
-        })}
+        {visible.map(item => (
+          <button key={item.id} type="button" aria-haspopup="dialog" aria-label={item.name}
+            onClick={() => setPending(item.id)}>
+            <span className="market-art">{item.art}</span>
+            <span className="min-w-0 flex-1">
+              <strong>{item.name}</strong>
+              <small>{item.detail}</small>
+            </span>
+            {selling || !item.owned
+              ? <RewardValue kind="gold" value={selling ? '+' + saleGold(item.cost) : getDiscountedCost(save, item.cost)}/>
+              : <span>{item.action}</span>}
+          </button>
+        ))}
       </div>
+      {selected && <MarketSheet item={selected} selling={selling} supply={category === 'Supplies'}
+        de={de} price={selling ? saleGold(selected.cost) : getDiscountedCost(save, selected.cost)}
+        gold={save.gold} close={() => setPending('')} sell={onSell} />}
     </div>
   );
 }

@@ -1,0 +1,50 @@
+.arcana-ui:has(.market-page) { padding-top: 0; }
+.realm-section.market-page { position:relative; margin-inline:-1rem; max-width:none; }
+.market-page .page-top-bar { position:absolute; inset-inline:1rem; top:var(--top-bar-offset); }
+.market-page .page-top-bar::before { display:none; }
+.market-content { padding:0 1rem; display:grid; grid-template-columns:minmax(0,1fr); gap:.85rem; }
+.market-content .market-stone-wall {
+  margin-inline:-1rem; height:clamp(15rem,70vw,21rem);
+  mask-image:linear-gradient(black 58%,transparent 99%);
+}
+.market-content .market-keeper { height:72%; bottom:4%; }
+.market-content h1 { position:relative; margin-top:-2rem; font:700 1.5rem/1.3 var(--font-display); }
+.trade-switch { display:flex; padding:4px; background:#ffffff10; border-radius:2rem; }
+.trade-switch button { flex:1; padding:.45rem; font-size:.8rem; font-weight:600; border-radius:2rem; color:#ffffff90; }
+.trade-switch button[aria-pressed=true] { color:white; background:#ac92c849; }
+.market-content [aria-pressed] svg { width:26px; height:26px; }
+.market-list > button {
+  width:100%; display:flex; align-items:center; gap:.75rem; padding:.65rem 0;
+  text-align:left; font-size:.83rem; border-bottom:1px solid #ffffff12;
+}
+.market-list > button:active { background:#ffffff08; }
+.market-art { display:grid; place-items:center; width:2.75rem; height:2.75rem; flex:none; border:1px solid #ffffff17; background:#ffffff0d; border-radius:.8rem; }
+.market-list small { display:block; color:#aaa7b1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.market-sheet {
+  position:fixed; inset:auto 0 0; margin:0 auto; padding:0; width:min(100%,32rem);
+  max-width:100%; max-height:92dvh; border:1px solid #ffffff16; border-radius:1.65rem 1.65rem 0 0;
+  background:#1b1a20; color:#faf8ff; font:500 .86rem/1.45 var(--font-sans);
+  overscroll-behavior:contain;
+}
+.market-sheet::backdrop { background:#09080cb0; backdrop-filter:blur(5px); }
+.trade-panel { padding:0 1rem calc(1.5rem + env(safe-area-inset-bottom)); display:grid; grid-template-columns:minmax(0,1fr); gap:.85rem; }
+.trade-grip { touch-action:none; padding:.7rem; margin-bottom:-.6rem; cursor:grab; }
+.trade-grip::before { content:''; display:block; margin:auto; width:2.35rem; height:4px; border-radius:1rem; background:#ffffff40; }
+.trade-panel h2 { font:600 1.2rem/1.4 var(--font-display); color:var(--arcana-lavender); }
+.trade-panel p,.trade-panel small { font-size:.77rem; color:#bdb8c6; }
+.trade-panel button { display:grid; place-items:center; min-width:2rem; min-height:2rem; border-radius:.6rem; background:#ffffff0d; }
+.trade-panel button:disabled { opacity:.42; }
+.trade-box { background:#ffffff0a; padding:.75rem; border-radius:.9rem; }
+.trade-box summary { display:flex; gap:.65rem; align-items:center; cursor:pointer; }
+.trade-box summary::-webkit-details-marker { display:none; }
+.trade-box[open] svg:last-child { transform:rotate(90deg); }
+.trade-box p { margin-top:.7rem; }
+.trade-totals { display:grid; grid-template-columns:1fr auto; gap:.55rem; }
+.trade-totals :nth-child(even) { text-align:right; font-variant-numeric:tabular-nums; }
+.trade-totals :nth-last-child(-n+2) { border-top:1px solid #ffffff12; padding-top:.7rem; }
+.trade-totals b { color:var(--arcana-lavender); }
+.trade-panel .trade-action { background:var(--arcana-lavender); color:#19151e; font-weight:700; padding:.9rem; border-radius:.95rem; margin-top:.65rem; }
+@media (prefers-reduced-motion:no-preference) {
+  .market-sheet[open] { animation:trade-rise .28s cubic-bezier(.2,.8,.3,1); }
+  @keyframes trade-rise { from { transform:translateY(100%); } }
+}

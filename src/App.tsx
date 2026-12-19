@@ -1295,8 +1295,16 @@ export default function App() {
                   notify('Not enough Gold');
                 }
               }}
-              onBuyQuestItem={(id) => {
-                const res = mutate((d) => buyQuestItemWithDetail(d, id));
+              onBuyQuestItem={(id, quantity = 1) => {
+                const res = mutate((d) => {
+                  const result = buyQuestItemWithDetail(d, id);
+                  if (!result.ok || quantity === 1) return result;
+                  for (let i = 1; i < quantity; i++) {
+                    const next = buyQuestItemWithDetail(d, id);
+                    if (!next.ok) return next;
+                  }
+                  return { ok: true, msg: d.language === 'de' ? `${quantity} Artikel verwendet` : `Used ${quantity} items` };
+                });
                 if (res?.ok) {
                   playSfx('quest', save.soundEnabled);
                   notify(res.msg);
