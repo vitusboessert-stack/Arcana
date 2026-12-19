@@ -790,6 +790,7 @@ function EquipSelectModal({
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-[#f5f5f7]">{item.name}</p>
+                  {item.id.startsWith('relic-') && <small className="text-[#e7c48f]">✦ Progression · Lv. {item.id.split('-')[2]}</small>}
                   <p className="font-mono-num mt-0.5 text-xs text-[#8e8e93]">
                     {Object.entries(item.stats)
                       .map(([k, v]) => `+${v} ${k.toUpperCase()}`)

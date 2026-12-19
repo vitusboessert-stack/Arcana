@@ -376,6 +376,7 @@ export function getTimeOfDayLabel(slot: TimeOfDay, lang?: AppLanguage): string {
 }
 
 export function getRealmSectionTitle(section: RealmSection, lang?: AppLanguage): string {
+  if (section === 'Stats') return 'Progression';
   if (lang !== 'de') {
     if (section === 'Pets') return 'Companions';
     if (section === 'World Map') return 'Regions';

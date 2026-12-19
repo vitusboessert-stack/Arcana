@@ -585,6 +585,7 @@ export interface HeroSave {
   equipped: Partial<Record<EquipSlot, string>>;
   costumeMode: boolean;
   costume: Partial<Record<EquipSlot, string>>;
+  relicsMigrated?: boolean;
   levelRewards?: Record<number, ClassName>;
   classProgress: Record<ClassName, number>;
   guild: GuildState;
@@ -1164,7 +1165,7 @@ export const PALETTES = {
   pants: ['#6b523c', '#575b78', '#353642', '#476550', '#9c7f58', '#57466e'],
 };
 
-export const ITEMS: GearItem[] = [
+const standardGear: GearItem[] = [
   // Knight Weapons (Swords, Greatswords, Halberds, Greataxes)
   { id: 'training-sword', name: 'Training Sword', slot: 'Weapon', cost: 0, rarity: 'Common', stats: { str: 1 }, sprite: 'sword', allowedClasses: ['Knight'] },
   { id: 'copper-broadsword', name: 'Copper Broadsword', slot: 'Weapon', cost: 28, rarity: 'Common', stats: { str: 3 }, sprite: 'copper-sword', allowedClasses: ['Knight'] },
@@ -1261,6 +1262,29 @@ export const ITEMS: GearItem[] = [
   { id: 'frost-cloak', name: 'Snowfall Cape', slot: 'Back', cost: 72, rarity: 'Seasonal', stats: { agi: 3, def: 3 }, sprite: 'frostcloak', seasonal: 'christmas' },
   { id: 'gift-charm', name: 'Golden Bell Charm', slot: 'Accessory', cost: 60, rarity: 'Seasonal', stats: { int: 3, agi: 3 }, sprite: 'bell', seasonal: 'christmas' },
 ];
+
+export const levelTracks: Record<ClassName, string[]> = {
+  Mage: ['ember-rod','silkhood','runestaff','nightcloak','celestial-wand','pet','wardbook','star-robe','crystal-orb','astral-halo','moonpendant','astral-archstaff'],
+  Knight: ['copper-broadsword','oakshield','iron-halberd','ironhelm','moonblade','pet','steelplate','paladin-helm','sunflare-axe','dragon-kite','gold-crown','obsidian-claymore'],
+  Rogue: ['viper-twinblades','starlight-shades','shadowdagger','obsidian-fedora','shadow-leathers','pet','arcane-visor','crimson-katana','ruby-amulet','cyber-trench','shadow-wings','nightfang-kris'],
+  Healer: ['olive-wardstaff','glasses','dawnlight-mace','moonpendant','seraph-crozier','pet','ruby-amulet','star-robe','crystal-orb','feather-wings','astral-halo','lumen-relic-staff'],
+  Bowman: ['hunter-crossbow','ranger-hat','huntingbow','emerald-tunic','windrunner-longbow','pet','lucky-clover','nightcloak','arcane-visor','crimson-mantle','feather-wings','starfall-arbalest'],
+};
+
+const relicForms: Record<string, string> = { wardbook: 'Tome', 'ember-rod': 'Rod', 'dragon-kite': 'Kite Shield' };
+const relicNames: Record<ClassName, string> = {
+  Mage: 'Astral', Knight: 'Oathbound', Rogue: 'Eclipse', Healer: 'Dawn', Bowman: 'Wildwood',
+};
+
+// Zero-price relics stay outside the shop, sale and random chest pools.
+export const ITEMS: GearItem[] = [...standardGear, ...CLASSES.flatMap(cls =>
+  levelTracks[cls].flatMap((id, i) => {
+    if (id === 'pet') return [];
+    const base = standardGear.find(item => item.id === id)!;
+    const name = relicForms[id] ?? base.name.split(' ').slice(-1)[0];
+    return [{ ...base, id: `relic-${cls}-${(i+1)*5}`, name: `${relicNames[cls]} ${name}`, cost: 0 }];
+  })
+)];
 
 export const EQUIP_SLOTS: EquipSlot[] = [
   'Weapon',

@@ -3,7 +3,8 @@ import { BowArrow, Check, ChevronLeft, Ellipsis, HeartPulse, LockKeyhole, Shield
 import type { HeroSave } from '../types/arcana';
 import { xpNeeded } from '../engine/game';
 import { claimLevelReward, levelTrack } from '../engine/progression';
-import { GearIcon, PetSprite } from './PixelSprite';
+import { MarketGearArt } from './AchievementArt';
+import { PetSprite } from './PixelSprite';
 import './progression.css';
 
 function Star() {
@@ -35,12 +36,13 @@ export function Progression({save, back, update, children}: Props) {
   const show = (lv: number | null) => { select(lv); dialog.current?.showModal(); };
   function rewardCard(r: typeof track[number]) {
     const name = r.pet ? (de ? r.pet.de : r.pet.en) : r.item?.name;
-    const row = ['Mage','Knight','Healer','Rogue','Bowman'].indexOf(r.claimed ?? save.className);
-    const col = r.level / 5 - 4;
+    const [Mark, tint] = styles[r.claimed ?? save.className];
     return <button key={r.level} className="pg-card" disabled={selected === r.level} onClick={() => show(r.level)}>
       <span>Lv. {r.level} {r.claimed && <Check size={12} className="inline"/>}</span>
-      {col >= 0 && col < 4 ? <i className="pg-loot" style={{backgroundPosition: (col * 100 / 3) + '% ' + (row * 25) + '%'}}/> :
-        r.pet ? <PetSprite pet={r.pet}/> : r.item && <GearIcon sprite={r.item.sprite}/>}
+      <span className="pg-relic" style={{color:tint}}>
+        {r.pet ? <PetSprite pet={r.pet}/> : r.item && <MarketGearArt sprite={r.item.sprite} rarity={r.item.rarity}/>}
+        <i aria-hidden="true"><Mark/></i>
+      </span>
       <span>{name}</span>
     </button>;
   }
@@ -49,8 +51,7 @@ export function Progression({save, back, update, children}: Props) {
     <header>
       <button onClick={back} aria-label={de?'Zurück':'Back'}><ChevronLeft size={18}/></button>
       <button onClick={() => show(null)} aria-label={de?'Statistiken':'Stats details'}><Ellipsis size={18}/></button>
-      <h1>{de?'Fortschritt':'Progression'}</h1>
-      <p>{de?'Level & Ränge':'Level & Ranks'}</p>
+      <h1>Progression</h1>
       <div className="pg-art" aria-hidden="true">
         <i><Seal/></i><i><Seal/></i><b><Seal/></b>
       </div>
@@ -63,7 +64,11 @@ export function Progression({save, back, update, children}: Props) {
     <h2>{de?'Klassenränge':'Rank Progression'}</h2>
     <div className="pg-ranks">{ranks.map(([lv,en,german],i) =>
       <div key={lv} className={i === current?'now':i < current?'past':''}>
-        <i>{i <= current ? <Seal/> : <LockKeyhole/>}</i>
+        <div className="pg-standard">
+          <RankBanner tier={i}/>
+          <Seal/>
+          {i > current && <LockKeyhole className="pg-lock"/>}
+        </div>
         {de?german:en}<small>Lv. {lv}</small>
       </div>)}</div>
     <div className="pg-end"><Seal/></div>
@@ -75,12 +80,12 @@ export function Progression({save, back, update, children}: Props) {
         <button aria-label={de?'Schließen':'Close'} className="pg-close" onClick={() => dialog.current?.close()}><X size={18}/></button>
         {reward ? <>
           <h3>{reward.claimed ?? save.className} · Lv. {reward.level}</h3>
+          <p className="pg-exclusive">✦ {de?'Exklusiv · Nicht im Markt erhältlich':'Exclusive · Unavailable in the Market'}</p>
           <div className="pg-prize">{rewardCard(reward)}</div>
           <p>{reward.item ? Object.entries(reward.item.stats).map(([stat,n])=>'+'+n+' '+stat.toUpperCase()).join(' · ') : de?'Gefährte':'Companion'}</p>
           {reward.claimed ? <p>{de?'Abgeholt':'Claimed'}</p> : reward.level > save.level ?
             <p>{de?'Freischaltung ab Level':'Unlocks at level'} {reward.level}</p> : <>
               <p>{de?'Einmal pro Level für eine Klasse.':'One class reward per milestone.'}</p>
-              {!!reward.gold && <p>{de?'Bereits im Besitz':'Already owned'} · +{reward.gold} Gold</p>}
               <button className="pg-claim" onClick={() => {
                 update(s => claimLevelReward(s,reward.level));
                 dialog.current?.close();
@@ -94,4 +99,23 @@ export function Progression({save, back, update, children}: Props) {
       </div>
     </dialog>
   </div>;
+}
+
+function RankBanner({tier}: {tier:number}) {
+  const edge = ['#bb8050','#dba06e','#c9d5e3','#ebc57d','#ffe3a5'][tier];
+  const cloth = ['#75442e','#824634','#4c637e','#593977','#392753'][tier];
+  const outline = ['M11 14H53V54L32 65 11 54Z','M11 14H53V67L32 57 11 67Z',
+    'M10 14H54V52L45 63 32 72 19 63 10 52Z','M10 14H54V62L47 56 32 73 17 56 10 62Z',
+    'M9 14H55V64L47 57 32 76 17 57 9 64Z'][tier];
+  return <svg viewBox="0 0 64 80" aria-hidden="true">
+    <path fill={edge} d="M3 10H61V14H3ZM1 12L5 8 9 12 5 16ZM55 12L59 8 63 12 59 16Z"/>
+    <path d={outline} fill={cloth} stroke={edge} strokeWidth="2"/>
+    {tier === 0 ? <g stroke="#522f24" fill="none" strokeWidth="1.6">
+      <path d="M12 25H52M12 45H52M15 20Q24 17 31 20T48 19M17 51L28 50 42 53"/>
+      <path d="M16 18H19M45 18H48M16 49H19M45 49H48" stroke={edge}/>
+    </g> : <path d="M16 13V52L32 61 48 52V13" stroke={edge} fill="none" opacity=".55"/>}
+    {tier > 1 && <path fill={edge} d="M5 17H59L48 30 44 21H20L16 30ZM27 56L32 51 37 56 32 63Z"/>}
+    {tier > 2 && <path fill={edge} d="M19 15L15 4 26 10 32 1 38 10 49 4 45 15ZM7 29L1 22 5 47 11 54ZM57 29L63 22 59 47 53 54Z"/>}
+    {tier === 4 && <path fill="#e2aeff" stroke={edge} d="M26 12L32 3 38 12 32 20ZM26 59L32 51 38 59 32 69Z"/>}
+  </svg>;
 }

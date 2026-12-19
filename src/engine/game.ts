@@ -700,6 +700,7 @@ export function defaultSave(
     equipped: { Weapon: starterWeapon },
     costumeMode: false,
     costume: {},
+    relicsMigrated: true,
     classProgress: Object.fromEntries(CLASSES.map((c) => [c, 1])) as Record<ClassName, number>,
     guild: { name: '', xp: 0, buildings: { hall: 1, forge: 0, library: 0, garden: 0 }, members: [] },
     challenges: {},
@@ -998,6 +999,12 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
   }
 
   if (merged.home.estate) merged.home.estate.fitnessHabitChecks = estateFitnessChecks(merged);
+  // Upgrade legacy claims without replacing a currently equipped shop item.
+  if (!raw.relicsMigrated) for (const [level, cls] of Object.entries(merged.levelRewards ?? {})) {
+    const id = `relic-${cls}-${level}`;
+    if (ITEMS.some(item => item.id === id) && !merged.owned.includes(id)) merged.owned.push(id);
+  }
+  merged.relicsMigrated = true;
   ensureValidClassWeapon(merged);
   syncDailyQuestBoard(merged);
   syncDailyChallenges(merged);
@@ -3385,7 +3392,7 @@ export function setTodoResetMode(s: HeroSave, mode: TodoResetMode): void {
 
 export function buyItem(s: HeroSave, id: string): boolean {
   const i = ITEMS.find((x) => x.id === id);
-  if (!i || s.owned.includes(id)) return false;
+  if (!i || i.cost <= 0 || s.owned.includes(id)) return false;
   if (i.seasonal && i.seasonal !== getActiveSeason()) return false;
   if (!isGearAllowedForClass(i, s.className)) return false;
   const finalCost = getDiscountedCost(s, i.cost);
