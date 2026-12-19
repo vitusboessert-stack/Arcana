@@ -1,6 +1,6 @@
 import merlin from '../assets/journeys/merlin-0.webp';
 import { Check as BadgeCheck } from 'lucide-react';
-import { AchievementArt } from './AchievementArt';
+import { AchievementArt, MarketGearArt } from './AchievementArt';
 import { CompanionMotionSheet } from './CompanionMotionSheet';
 import { PaintedMarketWall } from './PaintedLocations';
 import { paintLandscape } from '../sprites/paintedArt';
@@ -9,7 +9,7 @@ import { FilledIcon, type FilledIconName } from './FilledIcon';
 import { companionCards } from '../engine/companions';
 import { getLoadedWorldAtlas, loadWorldAtlas } from '../world/entry';
 import { lazy, Suspense, type ComponentProps } from 'react';
-import { MerlinDialogue } from './MerlinDialogue';
+import { MerlinDialogue, merlinRevealDuration } from './MerlinDialogue';
 import type { CampStatue } from '../engine/adventure';
 import { TravelAlbum } from './AdventureViews';
 import './skills.css';
@@ -81,9 +81,8 @@ import {
   getActiveStoryArc,
   getBossMechanicInfo,
   getCurrentBossDef,
-  getDailyDealGear,
+  saleGold,
   getDiscountedCost,
-  getMarketItemPrice,
   getMerlinMarketQuote,
   getOnboardingTasks,
   getRankProgress,
@@ -92,7 +91,6 @@ import {
   maxMp,
   syncDailyChallenges,
   syncWeeklyChallenges,
-  today,
   xpNeeded,
   type RegionEncounterResult,
 } from '../engine/game';
@@ -102,7 +100,6 @@ import {
   ChallengeBadgeIcon,
   GearIcon,
   HeroAvatar,
-  MarketSupplyIcon,
   PetSprite,
 } from './PixelSprite';
 import { RankEmblem } from './RankBadgeArt';
@@ -159,6 +156,7 @@ interface RealmViewsProps {
   onBuyHomeFurniture: (id: string) => void;
   onEvaluateWeeklyBoss: () => void;
   onSaveWeeklyReview: (goals: string[]) => void;
+  onSellItem: (id: string) => void;
   onBuyItem: (id: string) => void;
   onBuyQuestItem: (id: string) => void;
   onBuyCosmetic: (id: string) => void;
@@ -399,6 +397,7 @@ export function RealmViews(props: RealmViewsProps) {
       {section === 'Market' && (
         <MarketSection
           save={save}
+          onSell={props.onSellItem}
           onBuy={props.onBuyItem}
           onBuyQuestItem={props.onBuyQuestItem}
           onEquipItem={props.onEquipItem}
@@ -1487,15 +1486,32 @@ function ShopDiscountBanner({ save }: { save: HeroSave }) {
   );
 }
 
+// Shop recommendations only. Inventory equipment rules stay unchanged.
+const shopClasses: Record<string, HeroSave['className'][]> = {
+  oakshield: ['Knight'], 'iron-buckler': ['Knight'], 'dragon-kite': ['Knight'],
+  wardbook: ['Mage', 'Healer'], 'crystal-orb': ['Mage', 'Healer'],
+  ironhelm: ['Knight'], 'paladin-helm': ['Knight'], steelplate: ['Knight'],
+  'ranger-hat': ['Bowman'], 'emerald-tunic': ['Bowman'],
+  silkhood: ['Mage', 'Healer', 'Rogue'], 'star-robe': ['Mage', 'Healer'],
+  'shadow-leathers': ['Rogue'],
+};
+
+const cosmeticArt: Record<string, string> = {
+  'winter-crown': 'legendary-lvl20', 'badge-chrono-orb': 'moon-compass',
+  'badge-phoenix-spark': 'rare-streak-7', 'autumn-wisp': 'lotus',
+  'time-rune': 'epic-focus-120', 'badge-halo': 'rare-daily-3',
+};
+
 const MARKET_CATEGORIES = [
-  { id: 'Supplies', de: 'Vorräte', supply: 'mana-tonic' },
-  { id: 'Gear', de: 'Ausrüstung', sprite: 'sword' },
-  { id: 'Cosmetics', de: 'Kosmetik', sprite: 'witchhat' },
-  { id: 'Seasonal', de: 'Saison', sprite: 'froststaff' },
+  { id: 'Supplies', de: 'Vorräte', art: 'mana-tonic' },
+  { id: 'Gear', de: 'Ausrüstung', art: 'basic-equipped-3' },
+  { id: 'Cosmetics', de: 'Kosmetik', art: 'legendary-lvl20' },
+  { id: 'Seasonal', de: 'Saison', art: 'basic-clean-3' },
 ] as const;
 type MarketCategory = (typeof MARKET_CATEGORIES)[number]['id'];
 
 function MarketSection({
+  onSell,
   save,
   onBuy,
   onBuyQuestItem,
@@ -1504,6 +1520,7 @@ function MarketSection({
   onActivateCosmetic,
 }: {
   save: HeroSave;
+  onSell: (id: string) => void;
   onBuy: (id: string) => void;
   onBuyQuestItem: (id: string) => void;
   onEquipItem: (id: string) => void;
@@ -1512,444 +1529,138 @@ function MarketSection({
 }) {
   const [category, setCategory] = useState<MarketCategory>('Supplies');
 
-  const lang = save.language || 'en';
-  const dailyDeal = getDailyDealGear(today(), save.className);
-  const dailyDealPrice = getMarketItemPrice(save, dailyDeal.id);
-  const dailyDealOwned = save.owned.includes(dailyDeal.id);
-  const dailyDealEquipped = save.equipped[dailyDeal.slot] === dailyDeal.id;
-  const merlinQuote = getMerlinMarketQuote(save, lang);
+  const [selling, setSelling] = useState(false);
+  const [pending, setPending] = useState('');
+  const de = save.language === 'de';
+  const [quote] = useState(() => getMerlinMarketQuote(save, save.language));
+  const [speaking, setSpeaking] = useState(true);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSpeaking(false), Math.max(4700, merlinRevealDuration(quote) + 1400));
+    return () => window.clearTimeout(timer);
+  }, [quote]);
 
-  const quickPickIds = ['healing-elixir', 'scroll-damage', 'mana-tonic'];
-  const featuredSupplies = quickPickIds.flatMap((id) => QUEST_SHOP.filter((item) => item.id === id));
-  const de = lang === 'de';
+  const season = getActiveSeason();
+  const buy = de ? 'Kaufen' : 'Buy';
+  const sell = de ? 'Verkaufen' : 'Sell';
+  const equip = de ? 'Anlegen' : 'Equip';
+  const active = de ? 'Aktiv' : 'Active';
+  const rows: {
+    id: string; name: string; cost: number; detail: string; art: React.ReactNode;
+    owned?: boolean; worn?: boolean; action?: string; run: () => void;
+  }[] = [];
 
-  const activeSeason = getActiveSeason();
-  const upcomingSeason = activeSeason === 'fall' ? 'christmas' : 'fall';
-  const seasonLabel = activeSeason === 'christmas' ? 'Christmas Collection' : 'Fall / Halloween Collection';
-  const upcomingLabel =
-    upcomingSeason === 'christmas'
-      ? 'Arriving December 1 · Christmas Collection'
-      : 'Returns Next Autumn · Fall / Halloween';
-
-  const gear = ITEMS.filter((item) => !item.seasonal);
-  const seasonalGear = ITEMS.filter((item) => item.seasonal === activeSeason);
-  const seasonalCosmetics = COSMETICS.filter((item) => item.shop === 'Seasonal Shop' && item.seasonal === activeSeason);
-  const upcomingGear = ITEMS.filter((item) => item.seasonal === upcomingSeason);
-  const upcomingCosmetics = COSMETICS.filter((item) => item.shop === 'Seasonal Shop' && item.seasonal === upcomingSeason);
-  const backdrops = AVATAR_BACKDROPS.filter(({ cost }) => cost > 0);
-
+  if (category === 'Supplies' && !selling) {
+    for (const item of QUEST_SHOP) {
+      rows.push({ ...item, detail: item.desc, art: <AchievementArt id={item.id === 'bounty-writ' ? 'epic-quests-50' : item.id === 'scroll-damage' ? 'legendary-arsenal-10' : item.id} />, run: () => onBuyQuestItem(item.id) });
+    }
+  }
+  for (const item of ITEMS) {
+    if (!item.cost || !isGearAllowedForClass(item, save.className)) continue;
+    const classes = item.allowedClasses ?? shopClasses[item.id];
+    if (classes && !classes.includes(save.className)) continue;
+    const group = item.seasonal && (classes || item.slot === 'Off-hand') ? 'Seasonal' : classes ? 'Gear' : 'Cosmetics';
+    if (category !== group || (!selling && item.seasonal && item.seasonal !== season)) continue;
+    const owned = save.owned.includes(item.id);
+    const equipped = save.equipped[item.slot] === item.id;
+    rows.push({
+      ...item, owned, worn: equipped || save.costume[item.slot] === item.id,
+      detail: [item.slot, ...Object.entries(item.stats).map(([k,v]) => '+' + v + ' ' + k.toUpperCase())].join(' · '),
+      art: <MarketGearArt sprite={item.sprite} rarity={item.rarity} />,
+      action: equipped ? active : equip,
+      run: () => owned ? onEquipItem(item.id) : onBuy(item.id),
+    });
+  }
+  if (category === 'Cosmetics') {
+    for (const item of AVATAR_BACKDROPS) {
+      if (!item.cost) continue;
+      const worn = AVATAR_BACKDROPS[save.avatar.bg - LEGACY_BACKDROP_COUNT]?.id === item.id;
+      rows.push({
+        ...item, name: de ? item.nameDe : item.name, owned: save.ownedBackdrops?.includes(item.id), worn,
+        detail: de ? 'Hintergrund' : 'Backdrop', action: worn ? active : equip,
+        art: <svg viewBox="0 13 48 32" className="w-9 rounded" aria-hidden="true"
+          dangerouslySetInnerHTML={{ __html: paintLandscape(LEGACY_BACKDROP_COUNT + AVATAR_BACKDROPS.indexOf(item)) }} />,
+        run: () => onBuyQuestItem(item.id),
+      });
+    }
+    for (const item of COSMETICS) {
+      if (!selling && (item.shop === 'Time Traveler Shop' || (item.seasonal && item.seasonal !== season))) continue;
+      const owned = save.ownedCosmetics.includes(item.id);
+      const worn = save.activeCosmetics[item.type] === item.id;
+      rows.push({
+        ...item, owned, worn, detail: item.type, action: worn ? (de ? 'Ablegen' : 'Remove') : equip,
+        art: <AchievementArt id={cosmeticArt[item.id] ?? (item.type === 'Frame' ? 'market-frame' : 'basic-streak-3')} />,
+        run: () => owned ? onActivateCosmetic(item.id) : onBuyCosmetic(item.id),
+      });
+    }
+  }
+  const visible = rows.filter(row => !selling || row.owned);
   return (
     <div className="space-y-5">
-      <ShopDiscountBanner save={save} />
-
-      <div id="market-featured" className="scroll-mt-24 overflow-hidden rounded-[1.4rem] border border-[#a58bcd]/25 bg-[#191620] shadow-xl">
+      <div className="overflow-hidden rounded-[1.4rem] border border-[#a58bcd]/25 bg-[#191620] shadow-xl">
         <div className="market-stone-wall relative isolate flex min-h-44 items-end justify-center overflow-hidden">
           <PaintedMarketWall />
           <img className="market-keeper" src={merlin} alt="Merlin" />
           <div className="market-counter absolute inset-x-0 bottom-0 z-10 h-8" aria-hidden="true" />
         </div>
-        <div className="relative grid grid-cols-3 gap-1 border-b border-[#a58bcd]/15 p-2 text-center text-xs font-semibold">
-          <a href="#market-featured" className="rounded-xl bg-[#e7c583] px-2 py-2.5 text-[#22180f]">{de ? 'Empfohlen' : 'Featured'}</a>
-          <a href="#market-categories" className="rounded-xl border border-white/10 bg-white/5 px-2 py-2.5 text-[#eee6f3]">{de ? 'Kategorien' : 'Categories'}</a>
-          <a href="#market-deal" className="rounded-xl border border-white/10 bg-white/5 px-2 py-2.5 text-[#eee6f3]">{de ? 'Angebot' : 'Deal'}</a>
+        <div className={`market-greeting ${speaking ? '' : 'silent'}`} aria-hidden={!speaking}>
+          <div><div className="p-3"><MerlinDialogue text={quote} /></div></div>
         </div>
-        <div className="p-3"><MerlinDialogue text={merlinQuote} /></div>
-
-      <div id="market-deal" className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] bg-[#18181b] px-4 py-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#111114] p-1">
-            <GearIcon sprite={dailyDeal.sprite} className="h-full w-full" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <p className="truncate text-sm font-semibold text-[#f5f5f7]">{dailyDeal.name}</p>
-              <span className="rounded bg-[#5b21b6] px-1.5 py-0.5 text-[10px] font-bold text-white">
-                Daily Deal −25%
-              </span>
-            </div>
-            <p className="font-mono-num truncate text-xs text-[#8e8e93]">
-              {dailyDeal.slot} · {dailyDeal.rarity} ·{' '}
-              {Object.entries(dailyDeal.stats)
-                .map(([k, v]) => `+${v} ${k.toUpperCase()}`)
-                .join(' · ')}
-            </p>
-          </div>
-        </div>
-        {dailyDealOwned ? (
-          <button
-            type="button"
-            onClick={() => onEquipItem(dailyDeal.id)}
-            className={`min-h-[38px] shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold ${
-              dailyDealEquipped
-                ? 'bg-[#30d158] text-[#092110]'
-                : 'border border-white/[0.08] bg-[#202024] text-[#f5f5f7] hover:bg-[#2a2a30]'
-            }`}
-          >
-            {dailyDealEquipped ? 'Equipped' : 'Equip'}
-          </button>
-        ) : (
-          <button
-            type="button"
-            disabled={save.gold < dailyDealPrice.finalCost}
-            onClick={() => onBuy(dailyDeal.id)}
-            className="font-mono-num inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-full bg-[#e8b84b] px-4 py-1.5 text-xs font-semibold text-[#1a1305] transition-colors hover:bg-[#f2c65e] disabled:bg-[#27272c] disabled:text-[#636369]"
-          >
-            <span>Buy ·</span>
-            <RewardValue kind="gold" value={dailyDealPrice.finalCost} iconClassName="h-3.5 w-3.5" />
-            <span className="ml-1 line-through opacity-60">{dailyDeal.cost}</span>
-          </button>
-        )}
       </div>
+      <div className="grid grid-cols-2 gap-1 rounded-2xl bg-white/[.06] p-1" role="group" aria-label={de ? 'Handel' : 'Trade'}>
+        {[buy, sell].map((label,i) => (
+          <button key={label} type="button" aria-pressed={selling === Boolean(i)}
+            onClick={() => { setSelling(Boolean(i)); setPending(''); if (i && category === 'Supplies') setCategory('Gear'); }}
+            className="rounded-xl py-2.5 text-sm font-semibold text-white/70 aria-pressed:bg-[var(--arcana-lavender)] aria-pressed:text-[#18151e]">
+            {label}
+          </button>
+        ))}
       </div>
-
-      <section aria-labelledby="market-quick-picks" className="space-y-2.5">
-        <h2 id="market-quick-picks" className="text-sm font-bold text-[#f3e8d4]">{de ? 'Schnellauswahl' : 'Quick Picks'}</h2>
-        <div className="grid grid-cols-4 gap-1.5 sm:gap-3">
-          {featuredSupplies.map((item) => {
-            const cost = getDiscountedCost(save, item.cost);
-            return (
-              <button key={item.id} type="button" onClick={() => onBuyQuestItem(item.id)} disabled={save.gold < cost}
-                title={item.desc}
-                className="flex min-w-0 flex-col items-center justify-between gap-1.5 rounded-xl border border-[#a58bcd]/20 bg-gradient-to-b from-[#2a2233] to-[#18151f] px-1 py-2.5 text-center hover:border-[#d9b477]/65 disabled:opacity-50 sm:p-3">
-                <MarketSupplyIcon id={item.id} className="h-8 w-8" />
-                <span className="text-[11px] leading-tight text-[#f3eaf5] sm:text-xs">{item.name}</span>
-                <RewardValue kind="gold" value={cost} className="rounded-full bg-[#ddbb78] px-1.5 py-0.5 text-[10px] font-bold text-[#281b0e]" />
+      <div className="grid grid-cols-4 gap-1.5" role="group" aria-label={de ? 'Kategorien' : 'Categories'}>
+        {MARKET_CATEGORIES.map(item => (
+          <button type="button" key={item.id} aria-pressed={category === item.id}
+            onClick={() => { setCategory(item.id); setPending(''); }}
+            className="flex flex-col items-center gap-1.5 rounded-xl border border-white/10 bg-white/[.055] py-2 text-[10px] font-semibold aria-pressed:border-[var(--arcana-lavender)] aria-pressed:bg-[#a58bcd]/15">
+            <AchievementArt id={item.art} />{de ? item.de : item.id}
+          </button>
+        ))}
+      </div>
+      {!selling && <ShopDiscountBanner save={save} />}
+      <div className="grid gap-2.5 sm:grid-cols-2">
+        {!visible.length && <p className="col-span-full py-5 text-center text-sm text-white/60">
+          {category === 'Supplies' ? (de ? 'Vorräte werden sofort verbraucht.' : 'Supplies are used immediately.')
+            : selling ? (de ? 'Keine Gegenstände zum Verkaufen.' : 'No items to sell in this category.')
+            : (de ? 'Derzeit keine Angebote.' : 'No items available this season.')}
+        </p>}
+        {visible.map(item => {
+          const price = selling ? saleGold(item.cost) : getDiscountedCost(save, item.cost);
+          const label = selling ? sell : item.owned ? item.action : buy;
+          return <article key={item.id} className="rounded-2xl border border-white/[.08] bg-white/[.055] p-3">
+            <div className="flex items-center gap-3">
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-white/[.07] bg-white/[.06]">{item.art}</span>
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm font-semibold">{item.name}</h3>
+                <p className="mt-1 text-xs text-white/60">{item.detail}</p>
+              </div>
+              <button type="button" disabled={ !selling && (item.owned ? label === active : price > save.gold) }
+                aria-label={label + ' ' + item.name}
+                onClick={() => selling ? setPending(item.id) : item.run()}
+                className="flex min-h-10 min-w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-[var(--arcana-lavender)] px-2 py-1 text-xs font-semibold text-[#18151e] disabled:opacity-50">
+                {label}
+                {(selling || !item.owned) && <RewardValue kind="gold" value={selling ? '+' + price : price} iconClassName="size-3.5" />}
               </button>
-            );
-          })}
-        </div>
-      </section>
-
-      <section id="market-categories" aria-labelledby="market-category-heading" className="scroll-mt-24 space-y-2.5">
-        <h2 id="market-category-heading" className="text-sm font-bold text-[#f3e8d4]">{de ? 'Kategorien' : 'Categories'}</h2>
-        <div className="grid grid-cols-4 gap-1.5 sm:gap-3" role="group" aria-labelledby="market-category-heading">
-          {MARKET_CATEGORIES.map((item) => (
-            <button key={item.id} type="button" onClick={() => setCategory(item.id)} aria-pressed={category === item.id}
-              className={`flex min-w-0 flex-col items-center gap-1.5 rounded-xl border px-1 py-2.5 text-center text-[10px] font-semibold sm:text-xs ${category === item.id
-                ? 'border-[#a980e5] bg-[#2d2141] text-white'
-                : 'border-[#a58bcd]/20 bg-[#1d1923] text-[#ded5e6] hover:border-[#a980e5]/65'}`}>
-              {'supply' in item ? <MarketSupplyIcon id={item.supply} className="h-8 w-8" /> : <GearIcon sprite={item.sprite} className="h-8 w-8" />}
-              {de ? item.de : item.id}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* Supplies & Chests Catalog */}
-      {category === 'Supplies' && (
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between px-1">
-            <h2 className="text-sm font-semibold text-[#f5f5f7]">Merlin&apos;s Supplies &amp; Chests</h2>
-            <span className="font-mono-num text-xs text-[#8e8e93]">{QUEST_SHOP.length} items</span>
-          </div>
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {QUEST_SHOP.map((q) => {
-              const cost = getDiscountedCost(save, q.cost);
-              return (
-                <div
-                  key={q.id}
-                  className="flex items-center gap-3.5 ui-card-radius border border-white/[0.07] bg-[#18181b] p-3.5"
-                >
-                  <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#111114] p-1.5">
-                    <MarketSupplyIcon id={q.id} className="h-full w-full" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-[#f5f5f7]">{q.name}</p>
-                    <p className="line-clamp-2 text-xs text-[#8e8e93]">{q.desc}</p>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={save.gold < cost}
-                    onClick={() => onBuyQuestItem(q.id)}
-                    className="font-mono-num min-h-[36px] shrink-0 rounded-full bg-[#e8b84b] px-4 py-1.5 text-xs font-semibold text-[#1a1305] hover:bg-[#f2c65e] disabled:bg-[#27272c] disabled:text-[#636369]"
-                  >
-                    <RewardValue kind="gold" value={cost} iconClassName="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Armory Equipment Catalog */}
-      {category === 'Gear' && (
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between px-1">
-            <h2 className="text-sm font-semibold text-[#f5f5f7]">Armory Equipment</h2>
-            <span className="font-mono-num text-xs text-[#8e8e93]">{gear.length} items</span>
-          </div>
-          {gear.length > 0 ? (
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {gear.map((item) => {
-                const owned = save.owned.includes(item.id);
-                const equipped = save.equipped[item.slot] === item.id;
-                const price = getMarketItemPrice(save, item.id);
-                const allowed = isGearAllowedForClass(item, save.className);
-                return (
-                  <div
-                    key={item.id}
-                    className={`flex items-center gap-3.5 ui-card-radius border bg-[#18181b] p-3.5 ${
-                      price.isDailyDeal && !owned ? 'border-[#a78bfa]/40' : 'border-white/[0.07]'
-                    } ${allowed ? '' : 'opacity-70'}`}
-                  >
-                    <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#111114] p-1">
-                      <GearIcon sprite={item.sprite} className="h-full w-full" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <p className="truncate text-sm font-semibold text-[#f5f5f7]">{item.name}</p>
-                        {price.isDailyDeal && !owned && (
-                          <span className="shrink-0 rounded bg-[#5b21b6] px-1.5 py-0.5 text-[9px] font-bold text-white">
-                            −25%
-                          </span>
-                        )}
-                      </div>
-                      <p className="font-mono-num truncate text-xs text-[#8e8e93]">
-                        {item.slot} · {item.rarity}
-                        {item.allowedClasses ? ` · ${item.allowedClasses.join('/')}` : ''}
-                      </p>
-                      <p className="font-mono-num mt-0.5 truncate text-[11px] text-[#30d158]">
-                        {Object.entries(item.stats)
-                          .map(([k, v]) => `+${v} ${k.toUpperCase()}`)
-                          .join(' · ')}
-                      </p>
-                    </div>
-                    {!allowed ? (
-                      <span className="shrink-0 rounded-full border border-white/[0.08] bg-[#202024] px-3 py-1.5 text-[11px] font-semibold text-[#8e8e93]">
-                        {item.allowedClasses?.join('/')} Only
-                      </span>
-                    ) : owned ? (
-                      <button
-                        type="button"
-                        onClick={() => onEquipItem(item.id)}
-                        className={`min-h-[36px] shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                          equipped
-                            ? 'bg-[#30d158] text-[#092110]'
-                            : 'border border-white/[0.08] bg-[#202024] text-[#f5f5f7] hover:bg-[#2a2a30]'
-                        }`}
-                      >
-                        {equipped ? 'Equipped' : 'Equip'}
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={save.gold < price.finalCost}
-                        onClick={() => onBuy(item.id)}
-                        className="font-mono-num inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-full bg-[#d4ab5a] px-4 py-1.5 text-xs font-semibold text-[#1c1508] hover:bg-[#e3ba68] disabled:bg-[#27272c] disabled:text-[#636369]"
-                      >
-                        <RewardValue kind="gold" value={price.finalCost} iconClassName="h-3.5 w-3.5" />
-                        {price.finalCost < item.cost && (
-                          <span className="ml-0.5 line-through opacity-60">{item.cost}</span>
-                        )}
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
             </div>
-          ) : (
-            <p className="ui-card-radius border border-dashed border-white/[0.08] bg-[#18181b] p-6 text-center text-xs text-[#8e8e93]">
-              No equipment matches your current filters.
-            </p>
-          )}
-        </div>
-      )}
-
-      {category === 'Cosmetics' && (
-        <section className="space-y-2.5" aria-labelledby="market-backdrops">
-          <h2 id="market-backdrops" className="text-sm font-bold text-[#f3e8d4]">{de ? 'Avatar-Hintergründe' : 'Avatar Backdrops'}</h2>
-          <div className="grid grid-cols-2 gap-2.5">
-            {backdrops.map((backdrop) => {
-              const owned = save.ownedBackdrops?.includes(backdrop.id);
-              const active = AVATAR_BACKDROPS[save.avatar.bg - LEGACY_BACKDROP_COUNT]?.id === backdrop.id;
-              const cost = getDiscountedCost(save, backdrop.cost);
-              const name = de ? backdrop.nameDe : backdrop.name;
-              return (
-                <article key={backdrop.id} className="overflow-hidden rounded-xl border border-[#a58bcd]/20 bg-[#211b29]">
-                  <svg viewBox="0 13 48 32" preserveAspectRatio="xMidYMid slice" aria-hidden="true"
-                    className="aspect-[5/3] w-full" dangerouslySetInnerHTML={{ __html: paintLandscape(LEGACY_BACKDROP_COUNT + AVATAR_BACKDROPS.indexOf(backdrop)) }} />
-                  <div className="space-y-2 p-2.5">
-                    <p className="text-xs font-semibold text-[#f3ecf7]">{name}</p>
-                    <button type="button" onClick={() => onBuyQuestItem(backdrop.id)} disabled={active || (!owned && save.gold < cost)}
-                      aria-label={owned ? `${de ? 'Anlegen' : 'Equip'} ${name}` : `${de ? 'Kaufen' : 'Buy'} ${name}`}
-                      className="min-h-8 rounded-full bg-[#ddbb78] px-3 text-xs font-bold text-[#2b1d0d] disabled:opacity-55">
-                      {active ? (de ? 'Aktiv' : 'Active') : owned ? (de ? 'Anlegen' : 'Equip') : <RewardValue kind="gold" value={cost} />}
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      {/* Seasonal Event Collection & Upcoming Preview */}
-      {category === 'Seasonal' && (
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 ui-card-radius border border-white/[0.08] bg-[#18181b] p-4">
-              <div>
-                <p className="text-xs font-semibold text-[#e8b84b]">Active Seasonal Event</p>
-                <h2 className="text-base font-semibold text-[#f5f5f7]">{seasonLabel}</h2>
-                <p className="mt-0.5 text-xs text-[#8e8e93]">
-                  {activeSeason === 'christmas'
-                    ? 'Festive winter gear & cosmetics are available now and also decorate your Sanctuary.'
-                    : 'Autumn & Halloween gear and cosmetics are active now. Christmas unlocks December 1.'}
-                </p>
+            {selling && pending === item.id && <div className="mt-3 space-y-2 border-t border-white/10 pt-3 text-xs">
+              <p>{item.worn && (de ? 'Wird abgelegt. ' : 'This will be unequipped. ')}
+                {de ? `${item.name} für ${price} Gold verkaufen?` : `Sell ${item.name} for ${price} Gold?`}</p>
+              <div className="flex justify-end gap-3">
+                <button type="button" onClick={() => setPending('')}>{de ? 'Abbrechen' : 'Cancel'}</button>
+                <button type="button" className="rounded-xl bg-[var(--arcana-lavender)] px-4 py-3 font-semibold text-[#18151e]"
+                  onClick={() => { setPending(''); onSell(item.id); }}>{de ? 'Bestätigen' : 'Confirm'}</button>
               </div>
-              <span className="font-mono-num text-xs text-[#8e8e93]">
-                {seasonalGear.length + seasonalCosmetics.length} active
-              </span>
-            </div>
-
-            {(seasonalGear.length > 0 || seasonalCosmetics.length > 0) && (
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                {seasonalGear.map((item) => {
-                  const owned = save.owned.includes(item.id);
-                  const equipped = save.equipped[item.slot] === item.id;
-                  const cost = getDiscountedCost(save, item.cost);
-                  const allowed = isGearAllowedForClass(item, save.className);
-                  return (
-                    <div
-                      key={item.id}
-                      className={`flex items-center gap-3.5 ui-card-radius border border-white/[0.07] bg-[#18181b] p-3.5 ${
-                        allowed ? '' : 'opacity-70'
-                      }`}
-                    >
-                      <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#111114] p-1">
-                        <GearIcon sprite={item.sprite} className="h-full w-full" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-[#f5f5f7]">{item.name}</p>
-                        <p className="font-mono-num truncate text-xs text-[#8e8e93]">
-                          {item.slot} · Seasonal
-                          {item.allowedClasses ? ` · ${item.allowedClasses.join('/')}` : ''}
-                        </p>
-                        <p className="font-mono-num mt-0.5 truncate text-[11px] text-[#30d158]">
-                          {Object.entries(item.stats)
-                            .map(([k, v]) => `+${v} ${k.toUpperCase()}`)
-                            .join(' · ')}
-                        </p>
-                      </div>
-                      {!allowed ? (
-                        <span className="shrink-0 rounded-full border border-white/[0.08] bg-[#202024] px-3 py-1.5 text-[11px] font-semibold text-[#8e8e93]">
-                          {item.allowedClasses?.join('/')} Only
-                        </span>
-                      ) : owned ? (
-                        <button
-                          type="button"
-                          onClick={() => onEquipItem(item.id)}
-                          className={`min-h-[36px] shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold ${
-                            equipped
-                              ? 'bg-[#30d158] text-[#092110]'
-                              : 'border border-white/[0.08] bg-[#202024] text-[#f5f5f7] hover:bg-[#2a2a30]'
-                          }`}
-                        >
-                          {equipped ? 'Equipped' : 'Equip'}
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={save.gold < cost}
-                          onClick={() => onBuy(item.id)}
-                          className="font-mono-num min-h-[36px] shrink-0 rounded-full bg-[#d4ab5a] px-4 py-1.5 text-xs font-semibold text-[#1c1508] hover:bg-[#e3ba68] disabled:bg-[#27272c] disabled:text-[#636369]"
-                        >
-                          <RewardValue kind="gold" value={cost} iconClassName="h-3.5 w-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  );
-                })}
-
-                {seasonalCosmetics.map((c) => {
-                  const owned = save.ownedCosmetics.includes(c.id);
-                  const active = save.activeCosmetics[c.type] === c.id;
-                  const cost = getDiscountedCost(save, c.cost);
-                  return (
-                    <div key={c.id} className="flex items-center justify-between gap-3.5 ui-card-radius border border-white/[0.07] bg-[#18181b] p-3.5">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#111114] text-xl text-[#f5f5f7]">
-                          {c.icon}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-[#f5f5f7]">{c.name}</p>
-                          <p className="truncate text-xs text-[#8e8e93]">{c.type} · Seasonal</p>
-                        </div>
-                      </div>
-                      {owned ? (
-                        <button
-                          type="button"
-                          onClick={() => onActivateCosmetic(c.id)}
-                          className={`min-h-[36px] shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold ${
-                            active
-                              ? 'bg-[#30d158] text-[#092110]'
-                              : 'border border-white/[0.08] bg-[#202024] text-[#f5f5f7] hover:bg-[#2a2a30]'
-                          }`}
-                        >
-                          {active ? 'Active' : 'Equip'}
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={save.gold < cost}
-                          onClick={() => onBuyCosmetic(c.id)}
-                          className="font-mono-num min-h-[36px] shrink-0 rounded-full bg-[#d4ab5a] px-4 py-1.5 text-xs font-semibold text-[#1c1508] hover:bg-[#e3ba68] disabled:bg-[#27272c] disabled:text-[#636369]"
-                        >
-                          <RewardValue kind="gold" value={cost} iconClassName="h-3.5 w-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            <div className="space-y-2.5 ui-card-radius border border-dashed border-white/[0.1] bg-[#18181b]/70 p-4">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-[#d1d1d6]">{upcomingLabel}</h3>
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8e8e93]">
-                  <Lock className="h-3.5 w-3.5" />
-                  Preview
-                </span>
-              </div>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {upcomingGear.map((item) => (
-                  <div key={item.id} className="flex items-center gap-3 rounded-xl bg-[#202024]/80 p-2.5 opacity-80">
-                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#111114] p-1">
-                      <GearIcon sprite={item.sprite} className="h-full w-full" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-semibold text-[#f5f5f7]">{item.name}</p>
-                      <p className="font-mono-num truncate text-[11px] text-[#8e8e93]">
-                        {item.slot} ·{' '}
-                        {Object.entries(item.stats)
-                          .map(([k, v]) => `+${v} ${k.toUpperCase()}`)
-                          .join(' · ')}
-                      </p>
-                    </div>
-                    <span className="font-mono-num text-[11px] font-semibold text-[#e8b84b]">
-                      <RewardValue kind="gold" value={item.cost} iconClassName="h-3 w-3" />
-                    </span>
-                  </div>
-                ))}
-                {upcomingCosmetics.map((c) => (
-                  <div key={c.id} className="flex items-center gap-3 rounded-xl bg-[#202024]/80 p-2.5 opacity-80">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#111114] text-lg text-[#f5f5f7]">
-                      {c.icon}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-semibold text-[#f5f5f7]">{c.name}</p>
-                      <p className="text-[11px] text-[#8e8e93]">{c.type} · Cosmetic</p>
-                    </div>
-                    <span className="font-mono-num text-[11px] font-semibold text-[#e8b84b]">
-                      <RewardValue kind="gold" value={c.cost} iconClassName="h-3 w-3" />
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
+            </div>}
+          </article>;
+        })}
+      </div>
     </div>
   );
 }

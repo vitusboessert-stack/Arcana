@@ -46,6 +46,7 @@ import {
   addLog,
   buyCosmetic,
   buyItem,
+  sellMarketItem,
   buyQuestItemWithDetail,
   cancelFocusSession,
   claimDailyChallenge,
@@ -1281,6 +1282,10 @@ export default function App() {
                 } else {
                   notify(t.sundayOnlyGoalsNotice);
                 }
+              }}
+              onSellItem={(id) => {
+                const gold = mutate((d) => sellMarketItem(d, id));
+                if (gold) notify(save.language === 'de' ? `Verkauft · +${gold} Gold` : `Sold · +${gold} Gold`);
               }}
               onBuyItem={(id) => {
                 if (mutate((d) => buyItem(d, id))) {

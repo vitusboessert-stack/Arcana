@@ -3386,3 +3386,14 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
   border-radius: .7rem;
 }
 :is(.habit-task-edit, .todo-row-edit) .habit-art svg { width: 1.55rem; height: 1.55rem; }
+
+.market-greeting {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: opacity .25s ease, grid-template-rows .35s ease;
+}
+.market-greeting > div { overflow: hidden; }
+.market-greeting.silent { opacity: 0; grid-template-rows: 0fr; }
+@media (prefers-reduced-motion: reduce) {
+  .market-greeting { transition: none; }
+}

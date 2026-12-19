@@ -3289,35 +3289,34 @@ export function claimOnboardingReward(save: HeroSave) {
   return true;
 }
 
-export function getDailyDealGear(d = today(), cls?: ClassName) {
-  const pool = ITEMS.filter((g) => !g.seasonal && g.cost > 0 && (!cls || isGearAllowedForClass(g, cls)));
-  let hash = 0;
-  for (let i = 0; i < d.length; i++) {
-    hash = (hash * 31 + d.charCodeAt(i)) >>> 0;
-  }
-  return pool[hash % pool.length];
+export function saleGold(cost: number) {
+  return Math.floor(cost / 2);
 }
 
-export function getMarketItemPrice(
-  s: HeroSave,
-  itemId: string,
-  d = today()
-): { finalCost: number; baseCost: number; isDailyDeal: boolean; hasMerchantDiscount: boolean } {
-  const item = ITEMS.find((x) => x.id === itemId);
-  if (!item) {
-    return { finalCost: 0, baseCost: 0, isDailyDeal: false, hasMerchantDiscount: false };
+export function sellMarketItem(s: HeroSave, id: string): number {
+  const gear = ITEMS.find(item => item.id === id);
+  const cosmetic = COSMETICS.find(item => item.id === id);
+  const backdrop = AVATAR_BACKDROPS.find(item => item.id === id);
+  const item = gear ?? cosmetic ?? backdrop;
+  const inventory = gear ? s.owned : cosmetic ? s.ownedCosmetics : s.ownedBackdrops;
+  if (!item || !inventory?.includes(id) || item.cost <= 0) return 0;
+
+  if (gear) {
+    if (s.equipped[gear.slot] === id) {
+      if (gear.slot === 'Weapon') s.equipped.Weapon = getStarterWeaponId(s.className);
+      else delete s.equipped[gear.slot];
+    }
+    if (s.costume[gear.slot] === id) delete s.costume[gear.slot];
   }
-  const dailyDeal = getDailyDealGear(d, s.className);
-  const isDailyDeal = !item.seasonal && dailyDeal.id === item.id;
-  const dealPrice = isDailyDeal ? Math.max(1, Math.round(item.cost * 0.75)) : item.cost;
-  const finalCost = getDiscountedCost(s, dealPrice);
-  const hasMerchantDiscount = (s.world?.merchantDiscountPct || 0) > 0;
-  return {
-    finalCost,
-    baseCost: item.cost,
-    isDailyDeal,
-    hasMerchantDiscount,
-  };
+  if (cosmetic && s.activeCosmetics[cosmetic.type] === id) delete s.activeCosmetics[cosmetic.type];
+  if (backdrop && AVATAR_BACKDROPS[s.avatar.bg - LEGACY_BACKDROP_COUNT]?.id === id) {
+    s.avatar.bg = LEGACY_BACKDROP_COUNT;
+  }
+  inventory.splice(inventory.indexOf(id), 1);
+  const gold = saleGold(item.cost);
+  s.gold += gold;
+  addLog(s, `Sold ${item.name} (+${gold} Gold)`);
+  return gold;
 }
 
 export function getMerlinMarketQuote(s: HeroSave, lang: AppLanguage = 'en'): string {
@@ -3342,8 +3341,8 @@ export function getMerlinMarketQuote(s: HeroSave, lang: AppLanguage = 'en'): str
   }
   if (s.gold >= 100) {
     return isDe
-      ? 'Ein schwerer Goldbeutel! Lust auf eine Geheimtruhe oder mein **Tagesangebot**?'
-      : 'A heavy purse! Feeling lucky with a Mystery Chest, or eyeing today’s **Daily Deal**?';
+      ? 'Ein schwerer Goldbeutel! Lust auf eine **Geheimtruhe**?'
+      : 'A heavy purse! Feeling lucky with a **Mystery Chest**?';
   }
   if (s.level >= 8) {
     return isDe
@@ -3351,8 +3350,8 @@ export function getMerlinMarketQuote(s: HeroSave, lang: AppLanguage = 'en'): str
       : `Master ${s.name} — only the **finest relics** in my stall are worthy of you now.`;
   }
   return isDe
-    ? `Willkommen an meinem Stand, ${s.name}. Mein heutiges Tagesangebot ist um **25 % reduziert**!`
-    : `Welcome to my stall, ${s.name}. Today’s pinned Daily Deal is **25% off**!`;
+    ? `Willkommen an meinem Stand, ${s.name}. Was möchtest du **kaufen oder verkaufen**?`
+    : `Welcome to my stall, ${s.name}. What would you like to **buy or sell**?`;
 }
 
 export function ensureValidClassWeapon(s: HeroSave): void {
@@ -3389,7 +3388,7 @@ export function buyItem(s: HeroSave, id: string): boolean {
   if (!i || s.owned.includes(id)) return false;
   if (i.seasonal && i.seasonal !== getActiveSeason()) return false;
   if (!isGearAllowedForClass(i, s.className)) return false;
-  const { finalCost } = getMarketItemPrice(s, id);
+  const finalCost = getDiscountedCost(s, i.cost);
   if (s.gold < finalCost) return false;
   s.gold -= finalCost;
   consumeShopDiscount(s);

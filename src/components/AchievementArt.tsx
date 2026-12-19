@@ -1,3 +1,5 @@
+import type { GearItem } from '../types/arcana';
+import { paintGear } from '../sprites/paintedArt';
 import type { ReactNode } from 'react';
 
 const gold = '#d6a65c', light = '#ffe1a0', brass = '#94603d', ink = '#392c35';
@@ -33,7 +35,36 @@ const crown = <>
   {layer(light,'M9 33H39V37H9ZM16 20L24 6V21Z')}
   {layer(red,'M24 18L29 24 24 30 19 24Z')}
 </>;
+function potion(color: string) {
+  return <>
+    {layer(wood,'M18 2H30V12H18Z')}
+    {layer(silver,'M15 8H33V13H30V18C49 29 39 45 24 45S-1 29 18 18V13H15Z')}
+    {layer(color,'M12 26Q18 23 24 26T36 26C43 45 5 45 12 26Z')}
+    {layer(light,'M15 9H33V12H15Z')}
+    {disc(ivory,3,17,23)}{star(28,33,6)}
+  </>;
+}
+
+export function MarketGearArt({ sprite, rarity }: Pick<GearItem, 'sprite' | 'rarity'>) {
+  const accent = rarity === 'Epic' ? lilac : rarity === 'Rare' ? blue : rarity === 'Uncommon' ? teal : gold;
+  return <svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true">
+    <g transform="translate(2 2) scale(1.36)" dangerouslySetInnerHTML={{ __html: paintGear(sprite) }} />
+    {star(39,36,7,accent)}{star(43,27,3)}
+  </svg>;
+}
+
 const art: Record<string, ReactNode> = {
+  'mana-tonic': potion(blue),
+  'healing-elixir': potion(red),
+  'market-frame': <>
+    {layer(gold,'M5 5H43V43H5Z')}{layer(ink,'M9 9H39V39H9Z')}
+    {layer(lilac,'M12 12H36V36H12Z')}{star(24,24,11)}{star(40,7,6)}
+  </>,
+  'mystery-chest': <>
+    {layer(brass,'M3 22V16Q3 6 14 6H34Q45 6 45 16V22ZM5 24H43V42H5Z')}
+    {layer(gold,'M3 18H45V22H3ZM5 38H43V42H5ZM10 7H14V38H10ZM34 7H38V38H34Z')}
+    {layer(light,'M18 17H30V30H18Z')}{disc(ink,3,24,23)}{star(39,9,7)}
+  </>,
   checkoff: <>
     {layer('#62478b','M24 1L44 12V34L24 47 4 34V12Z')}
     {layer(lilac,'M24 1L44 12 39 30 24 40 9 30 4 12Z')}
