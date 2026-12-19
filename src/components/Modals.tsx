@@ -1,3 +1,7 @@
+import { honors } from '../engine/journeys';
+import { avatarLandscape } from '../sprites/paintedBackdrops';
+import { AchievementArt } from './AchievementArt';
+import './profile-editor.css';
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'motion/react';
 import { TaskOption, TaskStepFields, StakeFields, useTaskFormExtras } from './TaskFormFields';
 import type { TaskFormExtras } from '../types/arcana';
@@ -5,11 +9,11 @@ import type { TodoEffort } from '../types/arcana';
 import { effortLabels } from './TodoWorkspace';
 import { MerlinDialogue } from './MerlinDialogue';
 import { ClassSeal } from './ClassSeal';
-import { useState, type CSSProperties } from 'react';
-import { Check, ChevronLeft, Dices, X } from 'lucide-react';
+import { useRef, useState, type CSSProperties } from 'react';
+import { Check, ChevronLeft, ChevronRight, Lock, Dices, X } from 'lucide-react';
 import { FilledIcon, type FilledIconName } from './FilledIcon';
 import {
-  AVATAR_DEFAULT,
+  AVATAR_BACKDROPS, LEGACY_BACKDROP_COUNT, AVATAR_DEFAULT,
   AVATAR_OPTIONS,
   avatarHairAvailable,
   isAvatarBackdropAvailable,
@@ -108,7 +112,8 @@ interface ModalsProps {
   onCreateTodo: (title: string, dueDate: string, priority: TaskPriority, domain: LifeDomain, timeOfDay: TimeOfDay, effort: TodoEffort, extras: TaskFormExtras) => void;
   onUpdateTodo: (id: string, title: string, dueDate: string, priority: TaskPriority, domain: LifeDomain, timeOfDay: TimeOfDay, effort: TodoEffort, extras: TaskFormExtras) => void;
   onDeleteTodo: (id: string) => void;
-  onSaveAvatar: (avatar: AvatarConfig) => void;
+  onSaveAvatar: (avatar: AvatarConfig, title: HeroSave['journeyTitle']) => void;
+  onViewProfile: () => void;
   onEquipItem: (itemId: string) => void;
   onUnequipSlot: (slot: EquipSlot) => void;
   onGoMarket: () => void;
@@ -126,7 +131,7 @@ const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export function Modals(props: ModalsProps) {
   const { modal } = props;
-  const key = modal?.type === 'habit-add' || modal?.type === 'todo-add' ? modal.type : 'other';
+  const key = modal?.type === 'avatar-edit' || modal?.type === 'habit-add' || modal?.type === 'todo-add' ? modal.type : 'other';
   return (
     <AnimatePresence>
       {modal && <ModalContent key={key} {...props} />}
@@ -139,7 +144,7 @@ function ModalContent(props: ModalsProps) {
   const isPresent = useIsPresent();
   const reduceMotion = useReducedMotion();
   if (!modal) return null;
-  const animateSheet = !reduceMotion && (modal.type === 'habit-add' || modal.type === 'todo-add');
+  const animateSheet = !reduceMotion && (modal.type === 'avatar-edit' || modal.type === 'habit-add' || modal.type === 'todo-add');
   const lang = save.language || 'en';
   const t = getT(lang);
   const isTaskCreate = modal.type === 'habit-add' || modal.type === 'todo-add' || modal.type === 'habit-edit' || modal.type === 'todo-edit';
@@ -246,7 +251,7 @@ function ModalContent(props: ModalsProps) {
         )}
 
         {modal.type === 'avatar-edit' && (
-          <AvatarEditModal save={save} onClose={onClose} onSave={props.onSaveAvatar} />
+          <AvatarEditModal save={save} onClose={onClose} onView={props.onViewProfile} onSave={props.onSaveAvatar} />
         )}
 
         {modal.type === 'equip-select' && (
@@ -618,203 +623,120 @@ function getGridSwatchHex(key: keyof AvatarConfig, idx: number): string {
   return '#666';
 }
 
-function AvatarEditModal({
-  save,
-  onClose,
-  onSave,
-}: {
+function AvatarEditModal({ save, onClose, onSave, onView }: {
   save: HeroSave;
   onClose: () => void;
-  onSave: (avatar: AvatarConfig) => void;
+  onSave: ModalsProps['onSaveAvatar'];
+  onView: () => void;
 }) {
-  const [draft, setDraft] = useState<AvatarConfig>({ ...AVATAR_DEFAULT, ...save.avatar });
-  const [selectedAttr, setSelectedAttr] = useState<keyof AvatarConfig | null>(null);
-  const [previewGear, setPreviewGear] = useState(true);
-
-  const handleRandomize = () => {
-    const next: AvatarConfig = { ...draft };
-    (Object.keys(AVATAR_OPTIONS) as (keyof AvatarConfig)[]).forEach((k) => {
-      const choices = AVATAR_OPTIONS[k].flatMap((_, index) =>
-        (k !== 'bg' || isAvatarBackdropAvailable(index, save.ownedBackdrops)) &&
-          (k !== 'hair' || avatarHairAvailable(index)) ? [index] : []
-      );
-      next[k] = choices[Math.floor(Math.random() * choices.length)];
-    });
-    setDraft(next);
+  const de = save.language === 'de';
+  const [page, setPage] = useState<'menu' | 'appearance' | 'title' | 'background'>('menu');
+  const [draft, setDraft] = useState({ ...AVATAR_DEFAULT, ...save.avatar });
+  const [attr, setAttr] = useState<keyof AvatarConfig>('skin');
+  const [gear, setGear] = useState(false);
+  const attrs = GRID_ATTRIBUTES.flatMap(group => group.attrs).filter(a => a.key !== 'bg');
+  const current = attrs.find(a => a.key === attr)!;
+  const colors = { eyes: 'eyeColor', hair: 'hairColor' } as const;
+  const base = attr === 'eyeColor' ? 'eyes' : attr === 'hairColor' ? 'hair' : attr;
+  const color = base === 'eyes' || base === 'hair' ? colors[base] : undefined;
+  const labels = {
+    menu: de ? 'Profil' : 'Profile', appearance: de ? 'Aussehen' : 'Appearance',
+    title: de ? 'Titel' : 'Title', background: de ? 'Hintergrund' : 'Background',
   };
-
-  const activeAttrMeta = selectedAttr ? GRID_ATTRIBUTES.flatMap(group => group.attrs).find((a) => a.key === selectedAttr) : null;
-
-  return (
-    <div>
-      {/* Top Bar: Back Button + Randomize */}
-      <div className="mb-5 grid grid-cols-[auto_1fr_auto] items-center gap-3">
-        <button
-          type="button"
-          onClick={() => {
-            if (selectedAttr) setSelectedAttr(null);
-            else onClose();
-          }}
-
-          aria-label={selectedAttr ? 'Back to attribute grid' : 'Close'}
-          className="grid h-9 w-9 place-items-center rounded-xl bg-white/[0.05] text-[#f5f5f7] transition-colors hover:bg-white/[0.09]"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
-
-        <h2 className="min-w-0 text-lg leading-tight text-[#f5f5f7]">
-          {activeAttrMeta ? activeAttrMeta.label : 'Avatar Customization'}
-        </h2>
-
-        <button
-          type="button"
-          onClick={handleRandomize}
-          aria-label="Randomize avatar"
-          className="grid h-9 w-9 place-items-center rounded-xl bg-white/[0.05] transition-colors hover:bg-white/[0.09]"
-        >
-          <Dices className="h-4 w-4 text-[#9b7bf0]" />
-        </button>
+  const none = de ? 'Kein Titel' : 'No title';
+  const owned = (idx: number) => isAvatarBackdropAvailable(idx, save.ownedBackdrops);
+  const start = useRef(0);
+  const back = () => {
+    setDraft({ ...AVATAR_DEFAULT, ...save.avatar });
+    setPage('menu');
+  };
+  function randomize() {
+    const next = { ...draft };
+    for (const {key} of attrs) {
+      const choices = AVATAR_OPTIONS[key].flatMap((_, i) => key === 'hair' && !avatarHairAvailable(i) ? [] : [i]);
+      next[key] = choices[Math.floor(Math.random() * choices.length)];
+    }
+    setDraft(next);
+    setGear(false);
+  }
+  const heading = <header>
+    {page !== 'menu' && <button aria-label={de ? 'Zurück' : 'Back'} onClick={back}><ChevronLeft size={19}/></button>}
+    <h2>{labels[page]}</h2>
+    {page === 'appearance' && <button onClick={randomize} aria-label="Randomize"><Dices size={17}/></button>}
+    <button aria-label={de ? 'Schließen' : 'Close'} onClick={onClose}><X size={18}/></button>
+  </header>;
+  return <div className={'profile-editor pe-' + page}>
+    <div className="pe-grip" onPointerDown={e => {start.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId);}}
+      onPointerUp={e => {if (e.currentTarget.hasPointerCapture(e.pointerId) && e.clientY - start.current > 55) onClose();}}/>
+    {heading}
+    {page === 'menu' && <>
+      <p className="pe-label">{de ? 'Anpassen' : 'Customize'}</p>
+      <div className="pe-list">
+        {(['appearance','title','background'] as const).map(key =>
+          <button key={key} onClick={() => setPage(key)}>
+            <span className="pe-thumb">
+              {key === 'appearance' ? <HeroAvatar avatar={save.avatar} className={save.className} headAndShoulders plainPortrait classNameWrapper="size-full"/> :
+                key === 'title' ? <AchievementArt id="legendary-lvl20"/> : <img src={avatarLandscape(save.avatar.bg)} alt=""/>}
+            </span>
+            <span>{labels[key]}<small>{key === 'appearance' ? (de ? 'Deinen Look ändern' : 'Customize your look') :
+              key === 'title' ? (save.journeyTitle ? honors[save.journeyTitle] : none) : AVATAR_OPTIONS.bg[save.avatar.bg]}</small></span>
+            <ChevronRight size={16}/>
+          </button>)}
       </div>
-
-      {/* Centered Hero Preview Card */}
-      <div className="flex justify-center">
-        <HeroAvatar
-          avatar={selectedAttr === 'eyes' || selectedAttr === 'eyeColor' ? { ...draft, glasses: 0 } : draft}
-          className={save.className}
-          equipped={save.equipped}
-          costume={save.costume}
-          costumeMode={save.costumeMode}
-          activeCosmetics={save.activeCosmetics}
-          showGear={previewGear}
-          fullBody
-          useProfileLandscape
-          classNameWrapper="avatar-edit-preview ui-card-radius border border-white/[0.12]"
-        />
+      <button className="pe-primary" onClick={onView}>{de ? 'Profil ansehen' : 'View your profile'}</button>
+    </>}
+    {page === 'title' && <div className="pe-list">
+      <button onClick={() => onSave(save.avatar, undefined)}><span>{none}</span>{!save.journeyTitle && <Check size={17}/>}</button>
+      {LIFE_DOMAINS.map(area => {
+        const unlocked = save.journeyHonors?.includes(area);
+        return <button key={area} disabled={!unlocked} onClick={() => onSave(save.avatar, area)}>
+          <span>{honors[area]}<small>{de ? 'Schließe eine Reise ab · ' : 'Complete a journey · '}{area}</small></span>
+          {!unlocked ? <Lock size={16}/> : save.journeyTitle === area && <Check size={18}/>}
+        </button>;
+      })}
+    </div>}
+    {page === 'background' && [true,false].map(available => {
+      const indices = AVATAR_OPTIONS.bg.map((_,i) => i).filter(i => owned(i) === available);
+      return indices.length > 0 && <section key={String(available)}>
+        <p className="pe-label">{available ? (de ? 'Deine' : 'Yours') : (de ? 'Gesperrt' : 'Locked')} · {indices.length}</p>
+        <div className="pe-scenes">{indices.map(i =>
+          <button key={i} disabled={!available} aria-pressed={save.avatar.bg === i}
+            onClick={() => onSave({...save.avatar, bg:i}, save.journeyTitle)}>
+            <img src={avatarLandscape(i)} alt=""/>
+            {!available ? <Lock size={17}/> : save.avatar.bg === i && <Check size={18}/>}
+            <span>{AVATAR_OPTIONS.bg[i]}{!available && <small>{AVATAR_BACKDROPS[i - LEGACY_BACKDROP_COUNT]?.cost} Gold · Market</small>}</span>
+          </button>)}</div>
+      </section>;
+    })}
+    {page === 'appearance' && <>
+      <div className="pe-stage" style={{backgroundImage:'url(' + avatarLandscape(draft.bg) + ')'}}>
+        <HeroAvatar avatar={!gear && base === 'eyes' ? {...draft, glasses:0} : draft} className={save.className}
+          equipped={save.equipped} costume={save.costume} costumeMode={save.costumeMode}
+          showGear={gear} fullBody includeBackground={false} classNameWrapper="size-full"/>
       </div>
-
-      {/* Dark Rounded Grid Panel */}
-      <div className="appearance-panel mt-5 rounded-[26px] border border-white/[0.07] bg-white/[0.035] p-4">
-        {!selectedAttr ? (
-          <>
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <span className="text-sm font-semibold text-[#f5f5f7]">Appearance</span>
-              <div className="inline-flex rounded-full bg-[#15141a] p-1">
-                <button
-                  type="button"
-                  onClick={() => setPreviewGear(true)}
-                  className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                    previewGear ? 'bg-[#363540] text-white' : 'text-[#8e8e93] hover:text-white'
-                  }`}
-                >
-                  Gear
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPreviewGear(false)}
-                  className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                    !previewGear ? 'bg-[#363540] text-white' : 'text-[#8e8e93] hover:text-white'
-                  }`}
-                >
-                  Base
-                </button>
-              </div>
-            </div>
-
-            {GRID_ATTRIBUTES.map(group => (
-              <section key={group.title} className="gear-group">
-                <h3>{group.title}</h3>
-                <div className="gear-slot-grid">
-                  {group.attrs.map(({ key, label, icon }) => (
-                    <button className="gear-slot-row" key={key} type="button" onClick={() => {
-                      setSelectedAttr(key);
-                      if (key === 'glasses' || key === 'eyes' || key === 'eyeColor') setPreviewGear(false);
-                    }}>
-                      <span className="gear-slot-art"><FilledIcon name={icon} size={18} /></span>
-                      <span className="gear-slot-copy">
-                        <span className="gear-slot-label">{label}</span>
-                        <span className="gear-slot-name">{AVATAR_OPTIONS[key][draft[key]]}</span>
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </section>
-            ))}
-          </>
-        ) : (
-          <>
-            <div className="mb-3.5 flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={() => setSelectedAttr(null)}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#b996ff] hover:text-white"
-              >
-                <ChevronLeft className="h-4 w-4" />
-                All Attributes
-              </button>
-              <span className="truncate text-xs font-medium text-[#8e8e93]">
-                {AVATAR_OPTIONS[selectedAttr][draft[selectedAttr]]}
-              </span>
-            </div>
-
-            <div className="arcana-scroll grid max-h-[260px] grid-cols-3 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-4">
-              {AVATAR_OPTIONS[selectedAttr].map((optLabel, idx) => {
-                if (selectedAttr === 'hair' && !avatarHairAvailable(idx)) return null;
-                if (selectedAttr === 'bg' && !isAvatarBackdropAvailable(idx, save.ownedBackdrops)) return null;
-                const isSelected = draft[selectedAttr] === idx;
-                return (
-                  <button
-                    key={optLabel}
-                    type="button"
-                    onClick={() => setDraft({ ...draft, [selectedAttr]: idx })}
-                    className={`flex flex-col items-center gap-1.5 rounded-2xl p-2 transition-all ${
-                      isSelected
-                        ? 'bg-[#352b52] ring-2 ring-[#9b7bf0]'
-                        : 'bg-[#2a2933] hover:bg-[#33323e]'
-                    }`}
-                  >
-                    <div className="avatar-option-art flex w-full items-center justify-center overflow-hidden rounded-xl bg-[#18171e] p-1.5">
-                      {activeAttrMeta?.isSwatch ? (
-                        <span
-                          className="h-9 w-9 rounded-full border border-white/20 shadow-inner"
-                          style={{ backgroundColor: getGridSwatchHex(selectedAttr, idx) }}
-                        />
-                      ) : (
-                        <AvatarAttributeIcon
-                          attrKey={selectedAttr}
-                          value={idx}
-                          avatar={draft}
-                        />
-                      )}
-                    </div>
-                    <span className="w-full truncate text-center text-[10px] font-medium text-[#e4e4ec]">
-                      {optLabel}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </>
-        )}
+      <div className="pe-tools">
+        <div className="pe-controls">
+          <strong>{current.label}</strong>
+          {color && <><button aria-pressed={base === attr} onClick={() => setAttr(base)}>Style</button>
+            <button aria-pressed={attr === color} onClick={() => setAttr(color)}>{de ? 'Farbe' : 'Color'}</button></>}
+          <button aria-pressed={gear} onClick={() => setGear(!gear)}>Gear</button>
+        </div>
+        <div className="pe-strip">{attrs.filter(a => !['hairColor','eyeColor'].includes(a.key)).map(a =>
+          <button key={a.key} aria-label={a.label} aria-pressed={base === a.key} onClick={() => {setAttr(a.key); setGear(false);}}>
+            <FilledIcon name={a.icon} size={20}/>
+          </button>)}</div>
+        <div className="pe-strip pe-choices" key={attr}>{AVATAR_OPTIONS[attr].map((name,i) =>
+          (attr !== 'hair' || avatarHairAvailable(i)) && <button key={i} aria-label={name} aria-pressed={draft[attr] === i}
+            ref={el => {if(el && draft[attr] === i) el.scrollIntoView({block:'nearest',inline:'nearest'});}}
+            onClick={() => {setDraft({...draft,[attr]:i}); setGear(false);}}>
+            {current.isSwatch ? <span style={{background:getGridSwatchHex(attr,i)}}/> :
+              <div><AvatarAttributeIcon attrKey={attr} value={i} avatar={draft}/></div>}
+            <small>{name}</small>
+          </button>)}</div>
       </div>
-
-      <div className="mt-5 flex justify-end gap-2.5">
-        <button
-          type="button"
-          onClick={onClose}
-          className="min-h-[42px] rounded-full border border-white/[0.08] bg-[#202024] px-5 py-2 text-xs font-semibold text-[#f5f5f7] hover:bg-[#2a2a30]"
-        >
-          Cancel
-        </button>
-        <button
-          type="button"
-          onClick={() => onSave(draft)}
-          className="min-h-[42px] rounded-full bg-[#f5f5f7] px-6 py-2 text-xs font-semibold text-[#111113] hover:bg-white"
-        >
-          Save Appearance
-        </button>
-      </div>
-    </div>
-  );
+      <button className="pe-primary" onClick={() => onSave(draft, save.journeyTitle)}>{de ? 'Speichern' : 'Save appearance'}</button>
+    </>}
+  </div>;
 }
 
 function EquipSelectModal({

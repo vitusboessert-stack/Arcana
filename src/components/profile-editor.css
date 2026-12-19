@@ -1,0 +1,53 @@
+.avatar-edit-overlay { place-items:end center; background:#09090b99; }
+.avatar-edit-overlay .avatar-edit-sheet {
+  max-height:94dvh; max-width:32rem; padding:0; border-radius:1.7rem 1.7rem 0 0;
+  background:#19191def; overscroll-behavior:contain;
+}
+.profile-editor { padding:0 1rem calc(1.3rem + env(safe-area-inset-bottom)); color:#faf8ff; font:500 .9rem/1.35 var(--font-sans); }
+.pe-grip { touch-action:none; padding:.8rem; }
+.pe-grip::before { display:block; content:''; margin:auto; width:2.5rem; height:4px; background:#ffffff45; border-radius:4px; }
+.profile-editor header,.pe-controls,.pe-list button { display:flex; align-items:center; gap:.65rem; }
+.profile-editor header { margin-bottom:1rem; position:relative; z-index:1; }
+.profile-editor header h2 { flex:1; color:var(--arcana-lavender); font:650 1.45rem/1.3 var(--font-display); }
+.profile-editor header button { display:grid; place-items:center; background:#ffffff0e; width:2.2rem; height:2.2rem; border-radius:.8rem; }
+.pe-label { color:#bfbbca; font-size:.8rem; margin:1rem 0 .6rem; }
+.pe-list,.pe-tools { background:#ffffff09; border:1px solid #ffffff0c; border-radius:1.15rem; padding:0 .85rem; }
+.pe-list button { width:100%; text-align:left; padding:.8rem 0; min-height:3.5rem; font-weight:600; }
+.pe-list button + button { border-top:1px solid #ffffff10; }
+.pe-list button>svg { margin-left:auto; color:var(--arcana-lavender); }
+.pe-list button:disabled { opacity:.55; }
+.profile-editor small { display:block; font-size:.74rem; color:#b6b3bf; font-weight:400; }
+.pe-thumb { width:2.35rem; height:2.35rem; display:grid; place-items:center; background:#ffffff0c; border-radius:.7rem; overflow:hidden; }
+.pe-thumb img,.pe-scenes img { width:100%; height:100%; object-fit:cover; }
+.profile-editor .pe-primary { width:100%; margin-top:1.5rem; padding:.9rem; color:#16131d; background:var(--arcana-lavender); border-radius:1rem; font-weight:700; }
+.pe-scenes { display:grid; grid-template-columns:repeat(3,1fr); gap:.65rem; }
+.pe-scenes button { aspect-ratio:2/3.6; position:relative; border-radius:.9rem; overflow:hidden; background:#100e14; }
+.pe-scenes button[aria-pressed=true] { outline:2px solid var(--arcana-lavender); }
+.pe-scenes button:disabled img { opacity:.4; filter:saturate(.5); }
+.pe-scenes svg { position:absolute; top:42%; left:calc(50% - 8px); }
+.pe-scenes button:enabled svg { inset:.4rem .4rem auto auto; background:var(--arcana-lavender); border-radius:50%; color:#181620; padding:2px; }
+.pe-scenes span { position:absolute; inset:auto 0 0; padding:2.2rem .25rem .65rem; font-size:.73rem; background:linear-gradient(transparent,#100e14 72%); }
+.pe-scenes small { font-size:.63rem; }
+.pe-appearance { display:flex; flex-direction:column; height: min(93dvh,54rem); min-height:34rem; }
+.pe-appearance header h2 { text-align:center; color:white; font-size:1.15rem; }
+.pe-stage { flex:1; min-height:0; margin:0 -1rem; background-size:cover; background-position:center; mask-image:linear-gradient(transparent,#000 10% 92%,transparent); }
+.pe-tools { padding:.7rem; }
+.pe-controls { font-size:.8rem; }
+.pe-controls strong { margin-right:auto; }
+.pe-controls button { padding:.35rem .55rem; border-radius:.55rem; font-size:.72rem; }
+.pe-strip { display:flex; overflow-x:auto; gap:.35rem; scrollbar-width:none; }
+.pe-strip button { flex:none; display:grid; place-items:center; min-width:2.3rem; height:2.65rem; color:#bbb6c6; }
+.pe-controls [aria-pressed=true],.pe-strip [aria-pressed=true] { color:var(--arcana-lavender); background:#b995ef20; border-radius:.6rem; }
+.pe-choices { padding-top:.4rem; border-top:1px solid #ffffff13; }
+.pe-choices button { min-width:3.7rem; height:4.2rem; padding:.3rem; }
+.pe-choices button[aria-pressed=true] { box-shadow:inset 0 0 0 1px var(--arcana-lavender); }
+.pe-choices button>div { width:2.5rem; height:2.1rem; }
+.pe-choices span { width:1.85rem; height:1.85rem; border-radius:50%; }
+.pe-choices small { font-size:.65rem; white-space:nowrap; }
+.pe-appearance .pe-primary { margin-top:.85rem; }
+@media (max-height:700px) {
+  .pe-appearance { padding-bottom:calc(.7rem + env(safe-area-inset-bottom)); }
+  .pe-appearance header { margin-bottom:.35rem; }
+  .pe-appearance .pe-tools { padding:.4rem; }
+  .pe-appearance .pe-primary { padding:.65rem; margin-top:.55rem; }
+}

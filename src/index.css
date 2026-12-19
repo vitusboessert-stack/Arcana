@@ -3137,16 +3137,6 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
 .gear-stats .gear-slot-row { justify-content: space-between; padding-inline: .75rem; font-size: .8rem; }
 .gear-stats dd { color: #d7bdeb; font-weight: 700; }
 .gear-picker { display: grid; gap: .48rem; }
-.avatar-edit-overlay {
-  background: var(--avatar-edit-backdrop);
-  place-items: start center;
-  grid-template-rows: minmax(0, 1fr);
-  padding: calc(env(safe-area-inset-top) + 1.25rem) 1rem calc(env(safe-area-inset-bottom) + 1rem);
-}
-
-.avatar-edit-overlay .avatar-edit-sheet { max-height: 100%; }
-
-.avatar-edit-preview { width: min(45vw, 10rem); aspect-ratio: 3 / 4; }
 .avatar-option-art { aspect-ratio: 5 / 4; }
 
 @media (max-width: 1023px) {
@@ -3206,15 +3196,6 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
 .navigation-page:has(.character-view, .estate-overview) { padding-bottom: 0; }
 .navigation-page > .arcana-ui:has(.estate-overview) { min-height: 100%; }
 
-@media (prefers-reduced-motion: no-preference) {
-  .game-shell:has(.realm-navigation-shell) .avatar-edit-overlay {
-    animation: settings-editor-enter 460ms cubic-bezier(.25,.8,.25,1) both;
-  }
-}
-@keyframes settings-editor-enter {
-  from { transform: translate3d(100%,0,0); }
-  to { transform: translate3d(0,0,0); }
-}
 @media (min-width: 1024px) {
   .navigation-page > .arcana-ui { --top-bar-offset: 0px; }
 }

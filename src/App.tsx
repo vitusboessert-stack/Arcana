@@ -1097,7 +1097,7 @@ export default function App() {
                 onSelectTrack={selectAmbientTrack} onChangeVolume={changeAmbientVolume} /> : undefined}
               onBack={() => openRealmSection('')}
               onOpenSection={openRealmSection}
-              onOpenAvatarEdit={() => setModal({ type: 'avatar-edit' })}
+              onOpenAvatarEdit={() => { setToast(null); setModal({ type: 'avatar-edit' }); }}
               onOpenClassSwitch={() => setModal({ type: 'class-switch' })}
               onSelectClassSpec={(specId) => {
                 const res = mutate((d) => selectClassSpecialization(d, specId));
@@ -1423,24 +1423,8 @@ export default function App() {
       <Modals
         modal={modal}
         save={save}
-        onClose={() => {
-          const editor = tab === 'realm' && modal?.type === 'avatar-edit'
-            ? document.querySelector<HTMLElement>('.avatar-edit-overlay') : null;
-          if (!editor?.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            setModal(null);
-          } else if (!editor.inert) {
-            editor.inert = true;
-            const start = getComputedStyle(editor).transform;
-            const exit = editor.animate([{ transform: start }, { transform: 'translate3d(100%,0,0)' }], {
-              duration: 420, easing: 'cubic-bezier(0.25, 0.8, 0.25, 1)', fill: 'forwards',
-            });
-            const finish = () => {
-              editor.style.visibility = 'hidden';
-              setModal(current => current === modal ? null : current);
-            };
-            void exit.finished.then(finish, finish);
-          }
-        }}
+        onClose={() => setModal(null)}
+        onViewProfile={() => { setModal(null); setTab('realm'); openRealmSection('Profile'); }}
         onCreateHabit={(title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal, extras) => {
           const created = mutate(d => {
             const taskExtras: TaskExtras = { description: extras.description, steps: extras.steps };
@@ -1531,13 +1515,14 @@ export default function App() {
           setModal(null);
           notify(lang === 'de' ? 'Aufgabe gelöscht' : 'To-Do deleted');
         }}
-        onSaveAvatar={(avatar) => {
+        onSaveAvatar={(avatar, title) => {
           mutate((d) => {
             d.avatar = avatar;
-            addLog(d, 'Customized hero appearance');
+            d.journeyTitle = title;
+            addLog(d, 'Updated profile');
           });
           setModal(null);
-          notify('Appearance saved');
+          notify(lang === 'de' ? 'Profil gespeichert' : 'Profile saved');
         }}
         onEquipItem={(itemId) => {
           mutate((d) => equipGear(d, itemId, d.costumeMode));
