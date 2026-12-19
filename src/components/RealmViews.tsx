@@ -12,15 +12,15 @@ import { lazy, Suspense, type ComponentProps } from 'react';
 import { MerlinDialogue } from './MerlinDialogue';
 import type { CampStatue } from '../engine/adventure';
 import { TravelAlbum } from './AdventureViews';
-import { buildClassRelic } from '../sprites/classRelics';
-import { SkillStatIcon, type SkillStatGlyph } from './SkillStatIcon';
-import { specializationHeraldry } from '../sprites/specializationHeraldry';
+import './skills.css';
+import { Emblem, Star, Mana, SpellArt, SkillStatIcon, type SkillStatGlyph } from './SkillStatIcon';
 import { RaidBossCard } from './RaidBossCard';
-import { sceneUrl, soundscapeCoverUrl } from './sceneArt';
+import { soundscapeCoverUrl } from './sceneArt';
 import { NEW_SOUNDSCAPES } from '../engine/soundscapeTracks';
-import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type PointerEvent, type TouchEvent } from 'react';
+import { useEffect, useId, useRef, useState, type ChangeEvent, type PointerEvent, type TouchEvent } from 'react';
 import {
   BookOpen,
+  ChevronLeft,
   ChevronRight,
   Check,
   Crown,
@@ -53,7 +53,6 @@ import {
 } from 'lucide-react';
 import {
   AVATAR_BACKDROPS,
-  CLASS_COLORS,
   CLASS_SKILLS,
   CLASS_SPECIALIZATIONS,
   COSMETICS,
@@ -106,7 +105,6 @@ import {
   HeroAvatar,
   MarketSupplyIcon,
   PetSprite,
-  SkillBadgeIcon,
 } from './PixelSprite';
 import { RankEmblem } from './RankBadgeArt';
 import { AnalyticsPeriodSwitch, AnalyticsSection, SkillTreeSection, WeeklyReviewSection } from './GrowthAnalyticsViews';
@@ -187,6 +185,10 @@ export function RealmViews(props: RealmViewsProps) {
   if (section === 'Quests') return <Journeys save={save} update={props.updateJourneys} back={onBack} />;
   if (section === 'Adventurer Journal') {
     return <AdventurerJournal save={save} back={onBack} onNote={props.onJournalNote} />;
+  }
+  if (section === 'Skills') {
+    return <SkillsSection save={save} onBack={onBack} onCast={props.onCastSkill}
+      onSwitch={props.onOpenClassSwitch} onSelectSpec={props.onSelectClassSpec} />;
   }
   if (section === 'Profile') {
     return <CharacterView save={save} onBack={onBack} onOpen={props.onOpenSection} onEdit={props.onOpenAvatarEdit} />;
@@ -378,14 +380,6 @@ export function RealmViews(props: RealmViewsProps) {
         />
       )}
       {section === 'Stats' && <StatsSection save={save} />}
-      {section === 'Skills' && (
-        <SkillsSection
-          save={save}
-          onCast={props.onCastSkill}
-          onSwitch={props.onOpenClassSwitch}
-          onSelectSpec={props.onSelectClassSpec}
-        />
-      )}
       {section === 'Boss' && (
         <BossSection
           save={save}
@@ -523,14 +517,6 @@ function StatsSection({ save }: { save: HeroSave }) {
   );
 }
 
-const CLASS_SKILL_ROOMS = {
-  Knight: 'skill-room-knight',
-  Mage: 'skill-room-mage',
-  Healer: 'skill-room-healer',
-  Rogue: 'skill-room-rogue',
-  Bowman: 'skill-room-bowman',
-} as const;
-
 const SPECIALIZATION_ATTRIBUTES = [
   ['str', 'sword'],
   ['def', 'shield'],
@@ -564,11 +550,11 @@ function SpecializationStats({ spec, de }: { spec: ClassSpecializationDef; de: b
   }
 
   return (
-    <dl className="specialization-buff-pills" style={{ '--spec-color': spec.accent } as React.CSSProperties}>
+    <dl className="skill-stats">
       {values.map(({ key, label, value, glyph }) => (
-        <div key={key} className="specialization-buff">
+        <div key={key}>
           <dt><SkillStatIcon glyph={glyph} />{label}</dt>
-          <dd className="font-mono-num">{value}</dd>
+          <dd>{value}</dd>
         </div>
       ))}
     </dl>
@@ -576,19 +562,20 @@ function SpecializationStats({ spec, de }: { spec: ClassSpecializationDef; de: b
 }
 
 function SkillsSection({
+  onBack,
   save,
   onCast,
   onSwitch,
   onSelectSpec,
 }: {
   save: HeroSave;
+  onBack: () => void;
   onCast: (idx: number) => void;
   onSwitch: () => void;
   onSelectSpec: (specId: ClassSpecId) => void;
 }) {
   const de = save.language === 'de';
   const specPair = CLASS_SPECIALIZATIONS[save.className];
-  const relic = useMemo(() => buildClassRelic(save.className), [save.className]);
   const activeSpec = getActiveClassSpec(save);
   const specUnlocked = save.level >= 15;
   const [previewId, setPreviewId] = useState<ClassSpecId | null>(null);
@@ -596,117 +583,61 @@ function SkillsSection({
   const previewActive = activeSpec?.id === preview.id;
 
   return (
-    <div className="skills-page specialization-panel overflow-hidden rounded-[1.4rem] border" data-class={save.className.toLowerCase()}
-      style={{ '--class-accent': CLASS_COLORS[save.className] } as React.CSSProperties}>
-      <section className="skills-room">
-        <div className="skills-room-stage" aria-hidden="true">
-          <img src={sceneUrl(CLASS_SKILL_ROOMS[save.className])} alt="" className="skills-room-art" />
-          <svg className="skills-room-relic" viewBox="0 0 32 32" shapeRendering="crispEdges">
-            <g dangerouslySetInnerHTML={{ __html: relic }} />
-          </svg>
+    <article className="skill-book">
+      <header className="skill-hall">
+        <div className="skill-banner-art" aria-hidden="true">
+          {specPair.map(spec => <Emblem key={spec.id} id={spec.id} />)}
         </div>
-        <div className="skills-room-caption">
-          <h2 className="text-base font-semibold text-[#f5f5f7]">
-            {save.className} Skills
-            {activeSpec ? ` · ${de ? activeSpec.nameDe : activeSpec.nameEn}` : ''}
-          </h2>
-          <p className="font-mono-num mt-1 text-xs text-[#c8b9d1]">
-            {save.level < 10 ? (de ? 'Ab Level 10 verfügbar' : 'Locked until level 10') : (
-              <span className="inline-flex items-center gap-1">
-                <RewardValue kind="mp" value={`${save.mp} / ${maxMp(save.level)}`} iconClassName="h-3.5 w-3.5" />
-                <span>{de ? 'verfügbar' : 'available'}</span>
-              </span>
-            )}
-          </p>
+        <div className="skill-navigation">
+          <button type="button" className="ui-icon-control" aria-label={getT(save.language).backToRealm} onClick={onBack}><ChevronLeft /></button>
+          <div><h1>{getT(save.language).realmTitle}</h1><p>{getRealmSectionTitle('Skills', save.language)}</p></div>
         </div>
-      </section>
-
-      <div className="skills-spells space-y-2 px-3 py-3 sm:px-5">
+      </header>
+      <section className="skill-content">
+        <header>
+          <Star />
+          <h2>{save.className} Skills{activeSpec && <span> · {de ? activeSpec.nameDe : activeSpec.nameEn}</span>}</h2>
+          <span className="skill-mana" aria-label={`Mana ${save.mp} / ${maxMp(save.level)}`}><Mana />{save.mp} / {maxMp(save.level)}</span>
+        </header>
+        {save.level < 10 && <p>{de ? 'Ab Level 10 verfügbar' : 'Locked until level 10'}</p>}
         {CLASS_SKILLS[save.className].map(([name, cost, desc], idx) => (
-          <div
-            key={name}
-            className="flex items-center justify-between gap-2 rounded-xl border border-[#674976]/50 bg-[#21162a] p-2.5 sm:gap-4 sm:p-4"
-          >
-            <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3.5">
-              <div className="flex h-11 w-11 shrink-0 sm:h-14 sm:w-14 items-center justify-center ui-card-radius border border-white/[0.08] bg-[#111114] p-1.5">
-                <SkillBadgeIcon
-                  skillName={name}
-                  classColor={CLASS_COLORS[save.className]}
-                  locked={save.level < 10}
-                  className="h-full w-full"
-                />
-              </div>
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-semibold text-[#f5f5f7]">{name}</p>
-                  <span className="font-mono-num rounded-md bg-[#202024] px-2 py-0.5 text-[11px] font-semibold text-[#64d2ff]">
-                    <RewardValue kind="mp" value={cost} iconClassName="h-3 w-3" />
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-[#8e8e93]">{desc}</p>
-              </div>
+          <div key={name} className="skill-spell">
+            <span className="skill-art"><SpellArt name={name} /></span>
+            <div>
+              <h3>{name}<span aria-label={`${cost} MP`}><Mana />{cost}</span></h3>
+              <p>{desc}</p>
             </div>
-            <button
-              type="button"
-              disabled={save.level < 10 || save.mp < cost}
-              onClick={() => onCast(idx)}
-              className="min-h-9 shrink-0 rounded-lg bg-[#edbd75] px-2.5 py-1.5 text-xs font-bold text-[#2c1a21] transition-colors hover:bg-[#ffdb98] disabled:bg-[#34263e] disabled:text-[#ae9eb8] sm:px-4"
-            >
+            <button type="button" className="skill-action" disabled={save.level < 10 || save.mp < cost} onClick={() => onCast(idx)}>
               {save.level < 10 ? (de ? 'Gesperrt' : 'Locked') : (de ? 'Wirken' : 'Cast')}
             </button>
           </div>
         ))}
-      </div>
-
-      <section className="skills-specialization px-3 pb-4 pt-3 sm:px-5 sm:pb-5">
-        <header className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-white sm:text-base">
-            {de ? `${save.className}-Spezialisierung` : `${save.className} Specialization`}
-          </h3>
-          <button type="button" onClick={onSwitch} className="specialization-class-link flex min-h-8 items-center gap-1 px-2.5 text-xs font-semibold text-[#ede6f5]">
-            {de ? 'Klassen ansehen' : 'View Classes'} <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+        <div className="skill-divider" aria-hidden="true"><Star /></div>
+        <header>
+          <BookOpen aria-hidden="true" />
+          <h2>{de ? `${save.className}-Spezialisierung` : `${save.className} Specialization`}</h2>
+          <button type="button" className="skill-classes" onClick={onSwitch}>
+            {de ? 'Klassen ansehen' : 'View Classes'} <ChevronRight aria-hidden="true" />
           </button>
         </header>
-
-        <div className="specialization-gallery mt-3 grid grid-cols-2 gap-2 px-3 pt-5 sm:px-10" aria-label={de ? 'Spezialisierungen vergleichen' : 'Compare specializations'}>
-          {specPair.map((spec) => {
-            const { banner, mark } = specializationHeraldry(spec.id);
-            const selected = preview.id === spec.id;
-            const active = activeSpec?.id === spec.id;
-            return (
-              <button key={spec.id} type="button" aria-pressed={selected} onClick={() => setPreviewId(spec.id)}
-                className="specialization-option relative z-10 flex min-w-0 flex-col items-center gap-1 rounded-lg pb-2 text-center focus-visible:outline-2 focus-visible:outline-offset-2"
-                style={{ '--spec-color': spec.accent } as React.CSSProperties}>
-                <span className="specialization-hanger" aria-hidden="true">
-                  <svg viewBox="0 0 28 38" className="h-full w-full" shapeRendering="crispEdges">
-                    <g dangerouslySetInnerHTML={{ __html: banner }} />
-                  </svg>
-                  {active && <span className="specialization-check"><Check className="h-3.5 w-3.5" /></span>}
-                </span>
-                <span className="specialization-pedestal" aria-hidden="true">
-                  <svg viewBox="0 0 11 11" className="h-3 w-3" shapeRendering="crispEdges">
-                    <g dangerouslySetInnerHTML={{ __html: mark }} />
-                  </svg>
-                </span>
-                <span className="specialization-name max-w-full break-words px-2 py-1 text-xs font-semibold text-[#eee6f5]">{de ? spec.nameDe : spec.nameEn}</span>
-                {active && <span className="sr-only">{de ? 'Aktiv' : 'Active'}</span>}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="space-y-2 pt-3" aria-live="polite">
-          <SpecializationStats spec={preview} de={de} />
-          <p className="text-center text-xs text-[#c8bdd4]">{de ? preview.taglineDe : preview.taglineEn}</p>
-          <div className="flex justify-center">
-            <button type="button" disabled={!specUnlocked || previewActive} onClick={() => onSelectSpec(preview.id)}
-              className="min-h-9 rounded-full bg-[#f2ebf7] px-4 text-xs font-bold text-[#211927] hover:bg-white disabled:bg-white/10 disabled:text-[#c2b6ce]">
-              {!specUnlocked ? 'Lv. 15' : previewActive ? (de ? 'Aktiv' : 'Active') : (de ? 'Spezialisierung aktivieren' : 'Activate Specialization')}
+        <div className="skill-pair">
+          {specPair.map(spec => (
+            <button type="button" key={spec.id} aria-pressed={preview.id === spec.id} onClick={() => setPreviewId(spec.id)}>
+              <Emblem id={spec.id} />
+              {de ? spec.nameDe : spec.nameEn}
+              {activeSpec?.id === spec.id && <><Check aria-hidden="true"/><span className="sr-only">{de ? 'Aktiv' : 'Active'}</span></>}
             </button>
-          </div>
+          ))}
+        </div>
+        <div aria-live="polite">
+          <h3 className="skill-summary">{previewActive ? (de ? 'Aktive Spezialisierung' : 'Active Specialization') : (de ? 'Vorschau' : 'Specialization Preview')}</h3>
+          <SpecializationStats spec={preview} de={de} />
+          {!previewActive && <button type="button" className="skill-action skill-activate" disabled={!specUnlocked} onClick={() => onSelectSpec(preview.id)}>
+            {!specUnlocked ? 'Lv. 15' : de ? 'Spezialisierung aktivieren' : 'Activate Specialization'}
+          </button>}
         </div>
       </section>
-    </div>
+    </article>
   );
 }
 
@@ -770,7 +701,7 @@ function EquipmentSection({
           {([['strength', de ? 'Stärke' : 'Strength', st.str], ['defense', de ? 'Verteidigung' : 'Defense', st.def],
             ['intelligence', de ? 'Intelligenz' : 'Intelligence', st.int], ['agility', de ? 'Beweglichkeit' : 'Agility', st.agi]] as const).map(([glyph, label, value]) => (
             <div className="gear-slot-row" key={glyph}>
-              <dt>{label}</dt><dd className="font-mono-num">{value}</dd>
+              <dt>{label}</dt><dd>{value}</dd>
             </div>
           ))}
         </dl>

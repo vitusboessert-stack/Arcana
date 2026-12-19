@@ -454,39 +454,6 @@ body:has(.welcome-scene) {
   box-shadow: inset 0 7px #3a293344;
 }
 
-.specialization-panel {
-  background: linear-gradient(180deg, #1d1525, #17111e 36%, #17111e);
-  image-rendering: pixelated;
-  border-color: #714d82;
-  box-shadow: inset 0 0 0 2px #33213f, inset 0 0 0 4px #1c1327;
-}
-.specialization-gallery {
-  background: linear-gradient(180deg, transparent 70%, #17111e 100%), url('./assets/scenes/specialization-crypt.webp') center / 100% 100% no-repeat;
-}
-.specialization-hanger {
-  position: relative;
-  display: block;
-  width: min(100%, clamp(75px, 25vw, 115px));
-  aspect-ratio: 28 / 38;
-  color: var(--spec-color);
-  filter: drop-shadow(0 5px 5px #0e0a14);
-}
-.specialization-option[aria-pressed='true'] .specialization-hanger {
-  filter: drop-shadow(0 0 9px color-mix(in srgb, var(--spec-color), transparent 16%));
-}
-.specialization-check {
-  position: absolute;
-  z-index: 2;
-  right: -9px;
-  top: -5px;
-  display: grid;
-  width: 23px;
-  height: 23px;
-  place-items: center;
-  clip-path: polygon(20% 0,80% 0,80% 10%,90% 10%,90% 20%,100% 20%,100% 80%,90% 80%,90% 90%,80% 90%,80% 100%,20% 100%,20% 90%,10% 90%,10% 80%,0 80%,0 20%,10% 20%,10% 10%,20% 10%);
-  color: #141018;
-  background: var(--spec-color);
-}
 .weekly-castle {
   background: linear-gradient(#1710210a,#17102180), url('./assets/scenes/weekly-masonry.webp') center top / min(100%, 30rem) auto repeat #2a2032;
   image-rendering: pixelated;
@@ -557,30 +524,6 @@ body:has(.welcome-scene) {
   text-align: center;
 }
 
-.specialization-pedestal {
-  display: grid;
-  place-items: center;
-  width: min(94%, 9rem);
-  height: 29px;
-  margin-top: -1px;
-  padding-top: 3px;
-  color: var(--spec-color);
-  clip-path: polygon(17% 0,83% 0,94% 24%,94% 73%,100% 73%,100% 100%,0 100%,0 73%,6% 73%,6% 24%);
-  background:
-    linear-gradient(90deg, #0003 0 12%, transparent 12% 88%, #0004 88%),
-    linear-gradient(#79618a 0 22%, #473450 22% 72%, #382742 72% 86%, #281c33 86%);
-}
-.specialization-option[aria-pressed='true'] .specialization-pedestal {
-  background: linear-gradient(90deg, #0003 0 12%, transparent 12% 88%, #0004 88%),
-    linear-gradient(color-mix(in srgb, var(--spec-color) 65%, #63516b) 0 22%, #574066 22% 72%, #412d50 72% 86%, #301f3e 86%);
-}
-.specialization-name { border: 1px solid transparent; }
-.specialization-option[aria-pressed='true'] .specialization-name {
-  border-color: #efbd73;
-  box-shadow: inset 0 0 0 1px #624131;
-  border-radius: .55rem;
-  background: #191322;
-}
 .weekly-goal-bullet {
   width: .55rem;
   height: .55rem;
@@ -589,49 +532,6 @@ body:has(.welcome-scene) {
   background: #8e73a2;
 }
 
-.specialization-buff-pills {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: .35rem;
-}
-.specialization-buff {
-  --pixel-corners: polygon(0 6px, 2px 6px, 2px 3px, 5px 3px, 5px 0, calc(100% - 5px) 0, calc(100% - 5px) 3px, calc(100% - 2px) 3px, calc(100% - 2px) 6px, 100% 6px, 100% calc(100% - 6px), calc(100% - 2px) calc(100% - 6px), calc(100% - 2px) calc(100% - 3px), calc(100% - 5px) calc(100% - 3px), calc(100% - 5px) 100%, 5px 100%, 5px calc(100% - 3px), 2px calc(100% - 3px), 2px calc(100% - 6px), 0 calc(100% - 6px));
-  position: relative;
-  isolation: isolate;
-  display: inline-flex;
-  align-items: center;
-  gap: .38rem;
-  min-height: 1.9rem;
-  padding: .2rem .55rem;
-  clip-path: var(--pixel-corners);
-  background: linear-gradient(color-mix(in srgb, var(--spec-color) 64%, #553568), #493151);
-  color: #e7d9ee;
-  font-size: .68rem;
-}
-.specialization-buff::before {
-  content: '';
-  position: absolute;
-  inset: 2px;
-  z-index: -1;
-  clip-path: var(--pixel-corners);
-  background: linear-gradient(#382744 0 2px, #271a32 2px calc(100% - 2px), #201528 calc(100% - 2px));
-}
-.specialization-buff dt { display: flex; align-items: center; gap: .33rem; }
-.specialization-buff svg {
-  color: color-mix(in srgb, var(--spec-color) 78%, #fff0d3);
-  width: 18px;
-  height: 18px;
-  flex: none;
-  filter: drop-shadow(0 2px #150f20);
-}
-.specialization-buff dd {
-  color: #fff0d3;
-  font-size: .8rem;
-  font-weight: 750;
-  white-space: nowrap;
-  text-shadow: 0 2px #150f20;
-}
 .weekly-goals-board {
   background: #21172e;
   border: 1px solid #674a79;
@@ -649,14 +549,6 @@ body:has(.welcome-scene) {
 
 
 .class-seal { filter: drop-shadow(0 2px 1px #0e0a14); }
-.specialization-class-link {
-  border: 1px solid #68497a;
-  border-radius: .65rem;
-  background: #2a1e35;
-  box-shadow: inset 0 0 0 1px #3e2a4e;
-}
-.specialization-class-link:hover { background: #38264a; }
-
 .weekly-laurel-crown {
   width: clamp(5.5rem, 27%, 7.5rem);
   aspect-ratio: 72 / 32;
@@ -668,47 +560,6 @@ body:has(.welcome-scene) {
   background: #25172e;
   box-shadow: inset 0 0 0 2px #50355b, 0 3px #1a1224;
 }
-.skills-room {
-  background: radial-gradient(ellipse at 50% 30%, #30223b, #1d1426 76%);
-}
-.skills-page {
-  border-color: color-mix(in srgb, var(--class-accent) 32%, #614470);
-  background: linear-gradient(180deg, #21152b, #19111f 82%);
-}
-.skills-spells { border-bottom: 1px solid #54365c; }
-.skills-specialization {
-  background: linear-gradient(180deg, #281b31, transparent 75%);
-}
-.skills-room-stage {
-  position: relative;
-  width: min(100%, 30rem);
-  margin-inline: auto;
-  aspect-ratio: 156 / 82;
-}
-.skills-room-art {
-  display: block;
-  width: 100%;
-  height: auto;
-  image-rendering: pixelated;
-}
-.skills-room-relic {
-  position: absolute;
-  left: 50%;
-  bottom: 18.5%;
-  width: 24%;
-  aspect-ratio: 1;
-  transform: translateX(-50%);
-  filter: drop-shadow(0 3px 0 #21132b) drop-shadow(0 0 9px color-mix(in srgb, var(--class-accent) 50%, transparent));
-}
-.skills-room-caption {
-  position: relative;
-  margin-top: -.25rem;
-  padding: .55rem .75rem .85rem;
-  border-top: 1px solid #58415e;
-  background: #18111f;
-  text-align: center;
-}
-
 .raid-backdrop {
   background: #111015;
 }

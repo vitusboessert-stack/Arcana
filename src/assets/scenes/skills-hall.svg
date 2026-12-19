@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+ <defs>
+  <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#191827"/><stop offset="1" stop-color="#594053"/></linearGradient>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#57508c"/><stop offset=".58" stop-color="#bd7fa2"/><stop offset="1" stop-color="#f0a08e"/></linearGradient>
+  <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#453449"/><stop offset="1" stop-color="#946154"/></linearGradient>
+  <linearGradient id="cloth" x2=".85" y2="1"><stop stop-color="#382e50"/><stop offset="1" stop-color="#684470"/></linearGradient>
+  <linearGradient id="rust" x2=".85" y2="1"><stop stop-color="#4c3046"/><stop offset="1" stop-color="#813f4d"/></linearGradient>
+  <linearGradient id="shade" x2="0" y2="1"><stop stop-color="#181721"/><stop offset="1" stop-color="#181721" stop-opacity="0"/></linearGradient>
+  <path id="leaf" d="M0 0Q-4-10 10-14Q12-3 0 0"/>
+  <g id="leaves"><use href="#leaf" fill="#64603d"/><use href="#leaf" transform="rotate(66)" fill="#777045"/><use href="#leaf" transform="rotate(134)" fill="#9b7d43"/><use href="#leaf" transform="rotate(195)" fill="#766340"/><use href="#leaf" transform="rotate(274)" fill="#474637"/></g>
+  <g id="books">
+   <path fill="#231f30" d="M0 0H55V34H0Z"/>
+   <path fill="#654250" d="M2 8H9V31H2ZM17 4H24V31H17ZM40 9H48V31H40Z"/>
+   <path fill="#42344a" d="M10 3H16V31H10ZM25 7H32V31H25ZM33 5H39V31H33Z"/>
+   <path stroke="#aa7656" opacity=".6" d="M2 13h7m1-5h6m1 1h7m1 5h7m1-4h6m1 6h8M2 27h14m2 0h21"/>
+   <path fill="#80534b" d="M0 31H55V36H0Z"/>
+  </g>
+  <g id="wing">
+   <path fill="#302638" d="M0 84L83 68 99 240H0Z"/>
+   <g transform="translate(-9 93) skewY(10) scale(1.14 1)"><use href="#books"/><use href="#books" y="36"/><use href="#books" y="72"/><use href="#books" y="108"/></g>
+   <path fill="#302637" d="M43 240V140Q45 53 200 30V55Q112 67 111 145V240Z"/>
+   <path fill="url(#stone)" d="M53 137Q55 57 200 33V51Q105 75 101 137Z"/>
+   <path fill="#342637" opacity=".65" d="M70 95L108 107 107 111 68 99ZM98 70L126 86 123 89 95 73ZM145 47L157 66 154 68 141 48Z"/>
+   <path fill="#724d51" d="M49 141H104V153H49ZM54 154H99V222H54ZM49 218H105V237H49Z"/>
+   <path fill="#483446" d="M59 154H93V218H59Z"/>
+   <path fill="#b17859" d="M49 142H104V145H49ZM49 218H105V221H49Z"/>
+   <path fill="#302339" d="M137 240V147Q138 103 200 70V85Q147 111 148 149V240Z"/>
+   <path fill="#5a4050" d="M142 240V147Q143 101 200 76V81Q148 109 148 149V240Z"/>
+  </g>
+  <g id="flag">
+   <path stroke="#322536" stroke-width="6" stroke-linecap="round" d="M76 101L135 111"/>
+   <path stroke="#a46c52" stroke-width="3" stroke-linecap="round" d="M76 100L135 110"/>
+   <path fill="#c48765" d="M81 99L130 107V182L106 208 81 181Z"/>
+   <path d="M85 100L126 107V179L106 200 85 178Z"/>
+   <path fill="#271e35" opacity=".32" d="M81 99L130 107V116Q112 108 81 109Z"/>
+   <path stroke="#dda368" stroke-width="3" d="M76 98V104M135 108V114"/>
+  </g>
+ </defs>
+ <path fill="url(#wall)" d="M0 0H400V240H0Z"/>
+ <use href="#wing"/><use href="#wing" transform="translate(400) scale(-1 1)"/>
+ <path fill="url(#sky)" d="M164 201V143Q164 112 200 92Q236 112 236 143V201Z"/>
+ <path fill="#e6adbb" opacity=".45" d="M164 145Q173 136 184 143L206 146H164ZM211 163Q222 156 236 158V164Z"/>
+ <path fill="#8b6090" d="M164 174L184 180 208 166 236 169V201H164Z"/>
+ <path fill="#554062" d="M164 181L194 197 210 178 210 162 214 155 217 162V169H220V151L224 143 227 152V164L232 159 236 166V202H164Z"/>
+ <path stroke="#efa98b" d="M213 166v3m10-14v4m2 12v3m6-7v3"/>
+ <path fill="none" stroke="#30253e" stroke-width="5" d="M164 202V143Q164 112 200 89Q236 112 236 143V202ZM200 202V143Q198 115 172 118M200 143Q202 115 228 118M194 124Q176 110 200 90Q224 110 206 124"/>
+ <path fill="#6d4956" d="M155 202H245V208H155Z"/>
+ <use href="#flag" fill="url(#cloth)"/><use href="#flag" transform="translate(400) scale(-1 1)" fill="url(#rust)"/>
+ <path fill="#181721" d="M0 104Q43 100 71 79Q202 2 329 79Q356 89 400 83V0H0Z"/>
+ <use href="#leaves" x="50" y="96"/><use href="#leaves" transform="translate(44 116) scale(.8)"/><use href="#leaves" transform="translate(48 136) scale(.6)"/>
+ <use href="#leaves" transform="translate(370 76) scale(1.3)"/><use href="#leaves" x="346" y="88"/>
+ <use href="#leaves" transform="translate(207 42) scale(1.45)"/><use href="#leaves" x="224" y="49"/>
+ <use href="#leaves" x="246" y="210"/><use href="#leaves" transform="translate(276 200) scale(1.4)"/>
+ <path fill="url(#shade)" d="M0 0H400V111H0Z"/>
+</svg>
