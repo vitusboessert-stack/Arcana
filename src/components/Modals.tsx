@@ -925,7 +925,7 @@ function ClassSwitchModal({
       <p className="mb-4 text-sm text-[#8e8e93]">
         {locked
           ? 'Switching classes unlocks at Level 10. Reach Level 10 through daily quests to freely change your path.'
-          : 'Switch classes freely. Your customized pixel appearance and equipment stay intact.'}
+          : 'Switch classes freely. Your customized appearance and equipment stay intact.'}
       </p>
       <div className="space-y-2">
         {CLASSES.map((c) => {

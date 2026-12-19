@@ -19,7 +19,6 @@ import { soundscapeCoverUrl } from './sceneArt';
 import { NEW_SOUNDSCAPES } from '../engine/soundscapeTracks';
 import { useEffect, useId, useRef, useState, type ChangeEvent, type PointerEvent, type TouchEvent } from 'react';
 import {
-  BookOpen,
   ChevronLeft,
   ChevronRight,
   Check,
@@ -595,7 +594,6 @@ function SkillsSection({
       </header>
       <section className="skill-content">
         <header>
-          <Star />
           <h2>{save.className} Skills{activeSpec && <span> · {de ? activeSpec.nameDe : activeSpec.nameEn}</span>}</h2>
           <span className="skill-mana" aria-label={`Mana ${save.mp} / ${maxMp(save.level)}`}><Mana />{save.mp} / {maxMp(save.level)}</span>
         </header>
@@ -604,9 +602,10 @@ function SkillsSection({
           <div key={name} className="skill-spell">
             <span className="skill-art"><SpellArt name={name} /></span>
             <div>
-              <h3>{name}<span aria-label={`${cost} MP`}><Mana />{cost}</span></h3>
+              <h3>{name}</h3>
               <p>{desc}</p>
             </div>
+            <span className="skill-cost" aria-label={`${cost} MP`}><Mana />{cost}</span>
             <button type="button" className="skill-action" disabled={save.level < 10 || save.mp < cost} onClick={() => onCast(idx)}>
               {save.level < 10 ? (de ? 'Gesperrt' : 'Locked') : (de ? 'Wirken' : 'Cast')}
             </button>
@@ -614,7 +613,6 @@ function SkillsSection({
         ))}
         <div className="skill-divider" aria-hidden="true"><Star /></div>
         <header>
-          <BookOpen aria-hidden="true" />
           <h2>{de ? `${save.className}-Spezialisierung` : `${save.className} Specialization`}</h2>
           <button type="button" className="skill-classes" onClick={onSwitch}>
             {de ? 'Klassen ansehen' : 'View Classes'} <ChevronRight aria-hidden="true" />
