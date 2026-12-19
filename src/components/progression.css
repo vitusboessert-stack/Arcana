@@ -1,10 +1,11 @@
-.arcana-ui:has(> .progression) {padding-top:0}
+.navigation-page:has(> .arcana-ui > .progression) {padding-bottom:0;background:#15131b}
+.navigation-page > .arcana-ui:has(> .progression) {padding-top:0;min-height:100%;display:grid;grid-template-columns:minmax(0,1fr)}
 .progression {
   margin-inline:-1rem; container-type:inline-size; text-align:center;
-  background:radial-gradient(ellipse at 50% 65%,#201b29,transparent 71%),#100d17;
-  color:#f7e8db; font-family:var(--font-display); min-height:90dvh; padding-bottom:2rem;
+  background:radial-gradient(ellipse at 50% 55%,#211b29,transparent 68%),#15131b;
+  color:#f7e8db; font-family:var(--font-display); padding-bottom:2rem;
 }
-@media(min-width:640px){.progression{max-width:36rem;margin:auto}}
+@media(min-width:640px){.progression{width:100%;max-width:36rem;margin-inline:auto}}
 .progression header {position:relative}
 .progression header button,.pg-close {
   position:absolute;top:max(1.25rem,env(safe-area-inset-top));left:4cqw;z-index:2;
@@ -42,12 +43,14 @@
 .progression>.pg-grid+h2 {margin:5cqw 0}
 .pg-ranks {position:relative;display:flex;justify-content:space-between;margin:0 5%;font-size:2.65cqw}
 .pg-ranks>div {width:18%}
-.pg-standard {position:relative;margin:0 auto 1cqw;width:15cqw;color:#ffe6b4}
-.pg-standard>svg:first-child {width:100%}
-.pg-standard>svg:nth-child(2) {position:absolute;top:34%;left:32%;width:36%;height:auto}
-.pg-standard .pg-lock {position:absolute;bottom:3%;right:0;width:33%;height:auto;background:#24202c;padding:.8cqw;border-radius:50%;color:#dfd9e4}
-.pg-ranks>div:not(.past,.now) .pg-standard {filter:saturate(.45);opacity:.7}
-.now .pg-standard {color:var(--accent);filter:drop-shadow(0 0 6px var(--accent))}
+.pg-standard {position:relative;margin:0 auto 2cqw;width:15cqw;color:#edbc88}
+.pg-standard>svg:first-child {display:block;width:100%;filter:drop-shadow(0 2px 2px #09061066)}
+.pg-standard>svg:nth-child(2) {position:absolute;top:36%;left:30%;width:40%;height:auto;filter:drop-shadow(0 1px 1px #13092088)}
+.pg-ranks>div:nth-child(3) .pg-standard {color:#ced6db}
+.pg-ranks>div:nth-child(n+4) .pg-standard {color:#ffda94}
+.pg-standard .pg-lock {position:absolute;bottom:-1%;right:0;width:30%;height:auto;background:#211d26;padding:.7cqw;border-radius:50%;color:#e1d8e5}
+.pg-ranks>div:not(.past,.now) .pg-standard {filter:saturate(.28);opacity:.72}
+.now .pg-standard {filter:drop-shadow(0 0 4px color-mix(in srgb,var(--accent) 28%,transparent))}
 .pg-relic {display:grid;place-items:center;position:relative;width:11cqw;height:11cqw}
 .pg-relic>svg {width:100%;height:100%}
 .pg-relic i {position:absolute;bottom:1%;right:-6%;width:35%;padding:4%;background:#292032;border:1px solid #ebc790;border-radius:50%}

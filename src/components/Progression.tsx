@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { BowArrow, Check, ChevronLeft, Ellipsis, HeartPulse, LockKeyhole, Shield, Swords, X } from 'lucide-react';
 import type { HeroSave } from '../types/arcana';
 import { xpNeeded } from '../engine/game';
@@ -102,20 +102,42 @@ export function Progression({save, back, update, children}: Props) {
 }
 
 function RankBanner({tier}: {tier:number}) {
-  const edge = ['#bb8050','#dba06e','#c9d5e3','#ebc57d','#ffe3a5'][tier];
-  const cloth = ['#75442e','#824634','#4c637e','#593977','#392753'][tier];
-  const outline = ['M11 14H53V54L32 65 11 54Z','M11 14H53V67L32 57 11 67Z',
-    'M10 14H54V52L45 63 32 72 19 63 10 52Z','M10 14H54V62L47 56 32 73 17 56 10 62Z',
-    'M9 14H55V64L47 57 32 76 17 57 9 64Z'][tier];
-  return <svg viewBox="0 0 64 80" aria-hidden="true">
-    <path fill={edge} d="M3 10H61V14H3ZM1 12L5 8 9 12 5 16ZM55 12L59 8 63 12 59 16Z"/>
-    <path d={outline} fill={cloth} stroke={edge} strokeWidth="2"/>
-    {tier === 0 ? <g stroke="#522f24" fill="none" strokeWidth="1.6">
-      <path d="M12 25H52M12 45H52M15 20Q24 17 31 20T48 19M17 51L28 50 42 53"/>
-      <path d="M16 18H19M45 18H48M16 49H19M45 49H48" stroke={edge}/>
-    </g> : <path d="M16 13V52L32 61 48 52V13" stroke={edge} fill="none" opacity=".55"/>}
-    {tier > 1 && <path fill={edge} d="M5 17H59L48 30 44 21H20L16 30ZM27 56L32 51 37 56 32 63Z"/>}
-    {tier > 2 && <path fill={edge} d="M19 15L15 4 26 10 32 1 38 10 49 4 45 15ZM7 29L1 22 5 47 11 54ZM57 29L63 22 59 47 53 54Z"/>}
-    {tier === 4 && <path fill="#e2aeff" stroke={edge} d="M26 12L32 3 38 12 32 20ZM26 59L32 51 38 59 32 69Z"/>}
+  const id = useId();
+  const [trim, shine, fabric, fold] = [
+    ['#916049','#e1ac78','#834e36','#512d28'],
+    ['#995938','#c98857','#914933','#592d2a'],
+    ['#81909e','#d7dce2','#515d6c','#303744'],
+    ['#bd8046','#ffe09a','#623d79','#352440'],
+    ['#c09758','#ffe5a3','#49315c','#261b38'],
+  ][tier];
+  const crowned = tier >= 3;
+  return <svg viewBox="0 0 90 108" aria-hidden="true">
+    <defs>
+      <linearGradient id={id+'-cloth'}>
+        <stop stopColor={fold}/><stop offset=".12" stopColor={fabric}/>
+        <stop offset=".55" stopColor={fold}/><stop offset=".93" stopColor={fabric}/>
+        <stop offset="1" stopColor={fold}/>
+      </linearGradient>
+      <linearGradient id={id+'-trim'} x2="1" y2=".5">
+        <stop stopColor={shine}/><stop offset=".4" stopColor={trim}/><stop offset="1" stopColor={shine}/>
+      </linearGradient>
+    </defs>
+    <g fill={trim}>
+      <path d="M12 75h7v24l-7-4zm59 0h7v20l-7 4z"/>
+      <path fill={fold} d="M14 79h4v13h-4zm58 0h4v13h-4z"/>
+    </g>
+    <path fill={trim} d="M11 16h68v63L45 105 11 79Z"/>
+    <path fill={'url(#'+id+'-cloth)'} d="M13 17h64v59L45 101 13 76Z"/>
+    <path fill={'url(#'+id+'-trim)'} d={tier === 1 || tier === 3
+      ? 'M11 73 45 100 79 73V79L45 105 11 79Z'
+      : 'M11 70 45 93 79 70V79L45 105 11 79Z'}/>
+    <path d="M17 20V74L45 94 73 74V20" stroke={shine} opacity=".54" fill="none"/>
+    {tier >= 2 && <path fill={trim} d="M12 19H16V75L12 78ZM78 19H74V75L78 78Z"/>}
+    {crowned && <path fill={shine} d="M15 78 45 101 75 78 45 105Z"/>}
+    <path fill={fold} d="M12 16H78V24H12Z"/>
+    <path fill={'url(#'+id+'-trim)'} d="M6 11H84V18H6ZM0 14.5 5 9 10 14.5 5 20ZM80 14.5 85 9 90 14.5 85 20Z"/>
+    <path stroke={shine} opacity=".65" d="M10 12H80M19 21H71"/>
+    {crowned && <path fill={shine} d="M27 12 25 5 36 10 45 0 54 10 65 5 63 12Z"/>}
+    {tier === 4 && <path fill="#8e5caf" d="M42 10 45 6 48 10 45 14Z"/>}
   </svg>;
 }
