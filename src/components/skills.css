@@ -17,10 +17,10 @@
 .skill-banner-art {
   position: relative;
   aspect-ratio: 5/3;
-  background: linear-gradient(155deg,#100c22a8,transparent 58%),url('../assets/scenes/skills-hall.webp') center / cover;
+  background: linear-gradient(155deg,#100c2299,transparent 48%),url('../assets/scenes/skills-hall.webp') center / cover;
 }
-.skill-banner-art svg { position: absolute; top: 57%; width: 7.8%; height: 15%; left: 22.5%; color: #dbac85; }
-.skill-banner-art svg + svg { left: 69.2%; }
+.skill-banner-art svg { position: absolute; top: 42%; width: 6.6%; height: 13%; left: 22.9%; color: #dbac85; }
+.skill-banner-art svg + svg { left: 70.4%; }
 .skill-navigation {
   position: absolute;
   top: max(1.25rem, calc(env(safe-area-inset-top) - .1rem));
