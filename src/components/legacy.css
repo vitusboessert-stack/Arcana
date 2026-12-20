@@ -72,8 +72,12 @@
 .grove:before {
   background-image: url(../assets/legacy/grove.webp);
 }
-.hall:before {
-  background-image: url(../assets/legacy/hall.webp);
+.hall {
+  --hall-art: url(../assets/legacy/hall.webp);
+  background: center/100% 100% var(--hall-art);
+}
+.hall.decor4 {
+  --hall-art: url(../assets/legacy/guardians.webp);
 }
 .ls-preview {
   position: absolute;
@@ -211,11 +215,11 @@
 .elder img {
   max-height: 61cqw;
 }
-.exhibit svg {
+.exhibit svg:not(.plinth) {
   opacity: 0.62;
   transform: scale(0.77);
 }
-.ls-object svg {
+.ls-object svg:not(.plinth) {
   width: 32px;
   height: 32px;
   padding: 6px;
@@ -253,32 +257,26 @@
     radial-gradient(ellipse 2px 3px, #ffcdebcc 55%, transparent) 0 0/57px 83px,
     linear-gradient(#191325aa, transparent 40%, transparent 85%, #15131e);
 }
-.exhibit {
-  filter: drop-shadow(0 0 7px #fcd9c955);
-}
-.decor2:before {
-  filter: sepia(0.7);
+/* Trace the cloth on both sides of the window, excluding the stone wall. */
+.hall.decor2:before {
+  background-image: var(--hall-art);
+  filter: sepia(0.78) saturate(1.32);
   clip-path: polygon(
-    25% 9%,
-    37% 12%,
-    37% 41%,
-    25% 37%,
-    25% 9%,
-    58% 23%,
-    66% 26%,
-    66% 44%,
-    58% 40%,
-    58% 23%
+    25.35% 9%,
+    36.3% 13%,
+    36.3% 36.15%,
+    33% 39.95%,
+    28.6% 35%,
+    28.6% 32.4%,
+    25.35% 28.8%,
+    25.35% 9%,
+    58.9% 25.5%,
+    64.2% 27.3%,
+    64.2% 40.4%,
+    62.35% 42.45%,
+    58.9% 38.6%,
+    58.9% 25.5%
   );
-}
-.decor2 {
-  background: center/100% 100% url(../assets/legacy/hall.webp);
-}
-.decor3 {
-  box-shadow: inset 0 -180px 140px -80px #ffac624d;
-}
-.decor3 .exhibit {
-  filter: drop-shadow(0 0 14px #ffba64);
 }
 .legacy-sheet {
   margin: auto auto 0;
@@ -454,37 +452,47 @@
   transform: translateY(9%);
   max-height: 65cqw;
 }
-.exhibit {
-  min-width: 36px;
+.hall .exhibit {
   align-items: end;
   overflow: visible;
+  filter: none;
+  isolation: isolate;
 }
-.exhibit img:not(.plinth) {
+.exhibit img {
   max-height: 13cqw;
+  filter: drop-shadow(0 0.25cqw 0.18cqw #2e1c35a8);
+}
+.exhibit.extra img {
+  max-height: 10cqw;
 }
 .exhibit .plinth {
   position: absolute;
-  top: 95%;
-  width: 112%;
-  max-width: none;
-  left: -6%;
+  top: 100%;
+  width: 132%;
+  left: -16%;
+  transform: translateY(-9%);
+  z-index: -2;
+}
+.exhibit:not(.hanging):has(img):before {
+  content: "";
+  position: absolute;
+  bottom: -0.35cqw;
+  width: 76%;
+  height: 0.9cqw;
+  border-radius: 50%;
+  background: #341e37a6;
+  filter: blur(0.25cqw);
   z-index: -1;
 }
-.exhibit.hanging img {
-  filter: drop-shadow(1px 2px 2px #27172a);
-}
 .decor1 .exhibit:not(.extra):not(.hanging):after {
-  content: "✦";
-  color: #ffd190;
+  content: "";
   position: absolute;
   top: 100%;
-  left: 14%;
-  width: 72%;
-  font-size: 2.7cqw;
-  background: #583758;
-  clip-path: polygon(0 0, 100% 0, 90% 68%, 50% 100%, 10% 68%);
-  border-top: 2px solid #deac76;
-  padding-bottom: 1cqw;
+  width: 98%;
+  height: 0.37cqw;
+  border-radius: 50%;
+  background: #edbd81;
+  z-index: -2;
 }
 .decor3:after {
   background:
