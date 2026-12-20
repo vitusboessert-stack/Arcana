@@ -3,16 +3,16 @@ import { Plus } from "lucide-react";
 import { plants } from "../engine/legacy";
 import "./grovePlot.css";
 
-// Anchors follow the four terraces and the bends of the central path.
+// Anchors follow the four planting rows and the bends of the central path.
 const plots = [
-  [16, 65, 46],
-  [84, 65, 46],
-  [34, 74.5, 52],
-  [70, 74.5, 52],
+  [16, 65, 50],
+  [84, 65, 50],
+  [34, 74.5, 58],
+  [70, 74.5, 58],
   [16, 84, 46],
   [82, 84, 46],
-  [29, 93, 52],
-  [74, 93, 52],
+  [29, 93, 55],
+  [74, 93, 55],
 ];
 const sizes = [
   54, 85, 100, 40, 76, 92, 100, 50, 94, 60, 94, 91, 44, 45, 74, 95,
