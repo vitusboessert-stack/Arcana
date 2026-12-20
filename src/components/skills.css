@@ -76,7 +76,7 @@
 .skill-action:disabled { opacity: .5; }
 .skill-activate { margin-top: .75rem; width: 100%; }
 .skill-divider { display: flex; align-items: center; justify-content: center; gap: .4rem; margin: 3cqw auto 2cqw; color: var(--ink); }
-.skill-divider svg { width: 4.3cqw; }
+.skill-divider svg { width: .9rem; height: .9rem; }
 .skill-divider::before,.skill-divider::after { content: ''; height: 1px; width: 25%; background: linear-gradient(90deg,transparent,currentColor); }
 .skill-divider::after { transform: rotate(180deg); }
 .skill-classes { color: var(--ink); font-size: .78rem; min-height: 2rem; }

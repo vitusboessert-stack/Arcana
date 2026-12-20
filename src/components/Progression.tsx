@@ -1,3 +1,4 @@
+import { FilledIcon } from './FilledIcon';
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { BowArrow, Check, ChevronLeft, Ellipsis, HeartPulse, LockKeyhole, Shield, Swords, X } from 'lucide-react';
 import { Emblem } from './SkillStatIcon';
@@ -76,7 +77,7 @@ export function Progression({save, back, update, children}: Props) {
         </div>
         {de?german:en}<small>Lv. {lv}</small>
       </div>)}</div>
-    <div className="pg-end"><Seal/></div>
+    <div className="pg-end">{Seal === Star ? <FilledIcon name="crystal" size={14}/> : <Seal/>}</div>
     {!!ready.length && <button className="pg-claim" onClick={() => show(ready[0].level)}>
       {de?'Belohnungen abholen':'Claim rewards'} · {ready.length}
     </button>}

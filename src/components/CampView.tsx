@@ -1,3 +1,4 @@
+import { FilledIcon } from './FilledIcon';
 import { HabitArt } from './HabitArt';
 import type { AtmosphereOverride } from '../types/arcana';
 import { PaintedCamp } from './PaintedLocations';
@@ -199,10 +200,7 @@ function CampDay({
         </div>
         <div className="camp-greeting relative px-4 pb-1 pt-1 text-center">
           <div className="camp-region-divider" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none">
-              <path d="M12 2.5C13.6 7.1 16.9 10.4 21.5 12C16.9 13.6 13.6 16.9 12 21.5C10.4 16.9 7.1 13.6 2.5 12C7.1 10.4 10.4 7.1 12 2.5Z"
-                stroke="currentColor" strokeWidth="1.7" />
-            </svg>
+            <FilledIcon name="crystal" size={14} />
           </div>
           <button className="camp-region-label camp-phase" type="button" onClick={()=>setSheet(evening?'evening':'morning')}>
             {region.name}
@@ -240,7 +238,7 @@ function CampDay({
 
       <section className="camp-next" aria-labelledby="camp-next-title">
         <div className="camp-next-heading">
-          <h2 id="camp-next-title">{de ? 'Nächste Aufgabe' : 'Next task'}</h2>
+          <h2 id="camp-next-title">{de ? 'Nächste Aufgabe' : 'Next Task'}</h2>
           <div className="camp-next-progress" role="progressbar"
             aria-label={de ? 'Tagesfortschritt' : 'Daily progress'}
             aria-valuemin={0} aria-valuemax={total || 1} aria-valuenow={completed}>
@@ -250,10 +248,11 @@ function CampDay({
           </div>
           <small>{de ? `${queue.length} offen` : `${queue.length} left`}</small>
         </div>
-        {next ? <div className="camp-next-task">
+        {next ? <button type="button" className="camp-next-task" onClick={() => onPrepareTask(`${next.type}:${next.task.id}`)}>
           <HabitArt title={next.task.title} domain={domain} />
-          <h3 title={next.task.title}>{next.task.title}</h3>
-        </div> : <p className="py-3 text-sm">{de ? 'Keine offenen Aufgaben für heute.' : 'No open tasks for today.'}</p>}
+          <span title={next.task.title}>{next.task.title}</span>
+          <ChevronRight size={17} aria-hidden />
+        </button> : <p className="py-3 text-sm">{de ? 'Keine offenen Aufgaben für heute.' : 'No open tasks for today.'}</p>}
         {save.focus.active ? <button onClick={onResume} type="button">
           <Play size={14} fill="currentColor" />{de ? 'Zur Fokus-Sitzung' : 'Return to session'}
         </button> : next && <button type="button" onClick={() => onPrepareTask(`${next.type}:${next.task.id}`)}>

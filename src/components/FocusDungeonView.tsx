@@ -1,7 +1,8 @@
+import { FilledIcon } from './FilledIcon';
 import { FocusChest } from './AchievementArt';
 import { playSfx } from '../engine/sound';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ChevronRight, ChevronsUpDown, Crosshair, Link2, Pause, Play, RotateCcw, Square, Timer, X } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Link2, Pause, Play, RotateCcw, Square, Timer, X } from 'lucide-react';
 import { getActivePet, getClassSpecBonuses, getCurrentBossDef, getHomeBonuses, getRankBonuses, getSkillTreeBonuses, isHabitDue, today } from '../engine/game';
 import { getDomainLabel } from '../i18n/translations';
 import type { HeroSave, LifeDomain } from '../types/arcana';
@@ -139,10 +140,10 @@ export function FocusDungeonView({
         <FocusScene active={Boolean(active || lastResult)} studying={Boolean(active && !paused && !rest && !complete && !entering)} save={save} pet={pet} />
       </div>
       <div className="focus-room-panel" hidden={Boolean(lastResult && !active)}>
-        <div className="focus-room-divider" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2.5C13.6 7.1 16.9 10.4 21.5 12C16.9 13.6 13.6 16.9 12 21.5C10.4 16.9 7.1 13.6 2.5 12C7.1 10.4 10.4 7.1 12 2.5Z" fill="none" stroke="currentColor" strokeWidth="1.7" /></svg>
-        </div>
-        <p className="focus-room-kicker">{active ? de ? 'Fokus-Sitzung' : 'Focus Session' : 'Focus Room'}</p>
+        {active ? <>
+          <div className="focus-room-divider" aria-hidden="true"><FilledIcon name="crystal" size={14}/></div>
+          <p className="focus-room-kicker">{de ? 'Fokus-Sitzung' : 'Focus Session'}</p>
+        </> : <div className="focus-orbit" aria-hidden="true"><FilledIcon name="crystal" size={14}/></div>}
         <p className="focus-room-clock" role="timer">{clock}</p>
         {active && <p className="focus-room-caption">{complete ? (de ? 'Sitzung abgeschlossen' : 'Session complete') : paused ? (de ? 'Pausiert' : 'Paused') : rest ? (de ? 'Pomodoro-Pause' : 'Pomodoro break') : active?.questRefType !== 'free' && active ? active.questTitle : (de ? 'Zeit für konzentriertes Arbeiten' : 'Deep Work Session')}</p>}
         {active ? <>
@@ -154,9 +155,6 @@ export function FocusDungeonView({
             </div>}
           {!complete && <FocusAbandonSheet key={active.startedAt} dialog={abandonSheet} de={de} onConfirm={onCancelFocus} />}
         </> : <>
-          <div className="focus-setup-transport">
-            <button type="button" className="focus-setup-start" onClick={handleBegin} disabled={entering} aria-busy={entering} aria-label={de ? 'Fokusraum betreten' : 'Enter Focus Room'}><Play size={19} fill="currentColor" /></button>
-          </div>
         <div className="focus-settings focus-setup">
           <div className="focus-options-card">
             <details className="focus-duration">
@@ -180,7 +178,7 @@ export function FocusDungeonView({
             </details>
             <details className="focus-duration">
               <summary className="focus-option-row">
-                <Crosshair size={16} aria-hidden="true" />
+                <FilledIcon name="layers" size={18} />
                 <span>{de ? 'Modus' : 'Mode'}</span>
                 <span className="focus-option-value">{pomodoroSetup ? 'Pomodoro' : 'Focus'}</span>
                 <ChevronRight className="focus-duration-chevron" size={15} aria-hidden="true" />
@@ -194,11 +192,11 @@ export function FocusDungeonView({
             </details>
             <div className="focus-option-row focus-quest-row">
               <Link2 size={16} aria-hidden="true" />
-              <label htmlFor="focus-quest-select">{de ? 'Verknüpfte Quest' : 'Linked quest'}</label>
+              <label htmlFor="focus-quest-select">{de ? 'Verknüpfte Quest' : 'Linked Quest'}</label>
               <span className="focus-option-value" aria-hidden="true">
                 {linkedQuest ? `${linkedQuest.title} · ${getDomainLabel(linkedQuest.domain || 'Discipline', lang)}` : (de ? 'Keine' : 'None')}
               </span>
-              <ChevronsUpDown size={15} aria-hidden="true" />
+              <ChevronRight size={15} aria-hidden="true" />
               <select
                 id="focus-quest-select"
                 value={selectedQuestKey}
@@ -243,9 +241,10 @@ export function FocusDungeonView({
               ]}
             />
           </div>
-
+          <button type="button" className="focus-setup-start" onClick={handleBegin} disabled={entering} aria-busy={entering}>
+            <Play size={17} fill="currentColor" />{de ? 'Fokus starten' : 'Start Focus'}
+          </button>
         </div>
-
         </>}
       </div>
       {lastResult && !active && <FocusRewardSheet result={lastResult} de={de} onClose={onDismissResult} />}

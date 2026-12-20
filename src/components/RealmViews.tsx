@@ -15,7 +15,7 @@ import { MerlinDialogue, merlinRevealDuration } from './MerlinDialogue';
 import type { CampStatue } from '../engine/adventure';
 import { TravelAlbum } from './AdventureViews';
 import './skills.css';
-import { Emblem, Star, Mana, SpellArt, SkillStatIcon, type SkillStatGlyph } from './SkillStatIcon';
+import { Emblem, Mana, SpellArt, SkillStatIcon, type SkillStatGlyph } from './SkillStatIcon';
 import { RaidBossCard } from './RaidBossCard';
 import { soundscapeCoverUrl } from './sceneArt';
 import { NEW_SOUNDSCAPES } from '../engine/soundscapeTracks';
@@ -607,7 +607,7 @@ function SkillsSection({
             </button>
           </div>
         ))}
-        <div className="skill-divider" aria-hidden="true"><Star /></div>
+        <div className="skill-divider" aria-hidden="true"><FilledIcon name="crystal" size={14} /></div>
         <header>
           <h2>{de ? `${save.className}-Spezialisierung` : `${save.className} Specialization`}</h2>
           <button type="button" className="skill-classes" onClick={onSwitch}>

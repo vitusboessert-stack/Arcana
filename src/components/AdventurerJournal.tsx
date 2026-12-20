@@ -43,7 +43,7 @@ export function AdventurerJournal({ save, back, onNote }: Props) {
       if (el) el.querySelectorAll('ol,textarea').forEach((node,i) => { node.scrollTop = offsets.current[i]; });
     } : undefined} key={day} inert={copy || !!from}>
       <h1>{de ? 'Abenteuertagebuch' : 'Adventurer Journal'}</h1>
-      <div className="journal-star" aria-hidden>✧</div>
+      <div className="journal-star" aria-hidden><FilledIcon name="crystal" size={14} /></div>
       <div className="journal-date">
         <button aria-label={de ? 'Vortag' : 'Previous day'} onClick={() => turn(shiftDate(day,-1))}><ChevronLeft /></button>
         <label><CalendarDays />{stamp.toLocaleDateString(locale, { weekday:'short', day:'numeric', month:'short', year: day.slice(0,4) === now.slice(0,4) ? undefined : 'numeric' })}<ChevronDown />

@@ -161,77 +161,60 @@
   74% { transform: skewX(1deg); }
 }
 
-.focus-setup-transport {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: .25rem 0 .45rem;
+/* Portal setup card. The active session keeps its own transport controls. */
+.focus-room[data-active=false] { --room-ink:#191827; }
+.focus-room[data-active=false] .focus-room-panel {
+  border-radius:clamp(1.8rem,8vw,3rem) clamp(1.8rem,8vw,3rem) 0 0;
+  border-top:1px solid #aa8bc577;
+  box-shadow:inset 0 1px 0 #ffffff0a,0 -12px 24px #16142633;
+  background:radial-gradient(ellipse at 47% 0%,#352d504d,transparent 68%),linear-gradient(#211e32ec,#191827);
+  padding:clamp(1.4rem,4.5svh,3rem) 4.5% .85rem;
+  text-align:left;
+  gap:clamp(.75rem,1.8svh,1.2rem);
 }
-.focus-setup-transport button {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  color: #d6badc;
+.focus-room[data-active=false] .focus-room-clock {font-size:clamp(2.55rem,10.25vw,4rem);color:#f1e6da}
+.focus-orbit {
+  position:absolute;right:6%;top:1.05rem;width:30%;aspect-ratio:1;
+  color:var(--arcana-lavender);pointer-events:none;
+  mask-image:linear-gradient(black 25%,transparent 62%);
 }
-.focus-setup-transport .focus-setup-start {
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 1px solid #bf94cc;
-  border-radius: .9rem;
-  background: #815d91;
-  color: #fff1fb;
+.focus-orbit::before,.focus-orbit::after {content:'';position:absolute;inset:0;border-radius:50%;border:1px solid #ad86d341}
+.focus-orbit::after {inset:16%;border-color:#ad86d326}
+.focus-orbit svg {position:absolute;top:16%;left:50%;transform:translate(-50%,-50%)}
+.focus-room .focus-setup {gap:clamp(.8rem,2.1svh,1.3rem)}
+.focus-room .focus-setup :is(.focus-options-card,.focus-reward-row) {
+  padding:0;border:1px solid #bd9edd35;border-radius:.9rem;
+  background:linear-gradient(115deg,#ffffff08,#ad93e00c);
 }
-.focus-setup-start:disabled { opacity: .7; }
-.focus-room[data-active=false] .focus-room-clock {
-  font-size: clamp(2.65rem, 10.25vw, 4.25rem);
-  margin-block: .3rem .15rem;
-}
-.focus-room .focus-setup .focus-options-card {
-  padding: 0;
-  border: 1px solid #66566d;
-  border-radius: .9rem;
-  background: #28212d;
-}
-.focus-room .focus-setup .focus-options-card > * + * {
-  border-top: 1px solid #66566d60;
-}
-.focus-room .focus-setup .focus-quest-row { border-radius: 0 0 .9rem .9rem; }
-.focus-room .focus-setup .focus-reward-row {
-  display: grid;
-  justify-items: center;
-  gap: .55rem;
-  margin-top: 1rem;
-}
-.focus-reward-title {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .75rem;
-  width: min(100%, 17rem);
-  color: #b6a4bb;
-  font: italic 600 .95rem var(--font-display);
-}
-.focus-reward-title::before, .focus-reward-title::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, #84688d);
-}
-.focus-reward-title::after { transform: scaleX(-1); }
-.focus-reward-values { justify-content: center; column-gap: 1.05rem; }
-.focus-reward-values > span {
-  flex-direction: row-reverse;
-  gap: .38rem;
-  color: #efe1d2;
-  font: 600 1rem var(--font-display);
-}
+.focus-room .focus-setup .focus-options-card {background:radial-gradient(ellipse at 50% 0,#9373cc21,transparent 65%),#ffffff08}
+.focus-room .focus-setup .focus-options-card > * + * {border-top:1px solid #c7a5ed21}
 .focus-room .focus-setup .focus-option-row {
-  padding: .65rem .8rem;
-  min-height: 3rem;
-  font: 500 .95rem var(--font-display);
+  padding:.55rem 5%;min-height:clamp(2.5rem,5.3svh,3rem);gap:.85rem;
+  font:500 .88rem var(--font-display);color:#f2eaf3;
 }
-.focus-room .focus-setup .focus-option-row svg { color: #c49acd; }
+.focus-room .focus-setup .focus-option-row svg {color:#c7a6e4}
+.focus-room .focus-setup .focus-reward-row {
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 5%;min-height:clamp(2.9rem,6.1svh,3.4rem);
+}
+.focus-reward-title {font:600 clamp(.8rem,3.8vw,1rem) var(--font-display)}
+.focus-reward-values {justify-content:flex-end;gap:0}
+.focus-reward-values > span {flex-direction:row-reverse;gap:.3rem;color:#efe1d2;font:600 clamp(.75rem,3.6vw,1rem) var(--font-display)}
+.focus-reward-values > span + span {margin-left:3vw;padding-left:3vw;border-left:1px solid #ceb5eb33}
+.focus-room .focus-setup button.focus-setup-start {
+  display:flex;align-items:center;justify-content:center;gap:.7rem;min-height:clamp(2.85rem,6svh,3.4rem);
+  background:linear-gradient(#ffffff1c,#20133418),var(--arcana-lavender);
+  border:1px solid #ffffff52;border-radius:2rem;color:#1b1426;font:700 1.05rem var(--font-display);
+}
+.focus-setup-start:disabled {opacity:.7}
+.focus-room .focus-setup .focus-quest-row {grid-template-columns:1rem auto minmax(0,1fr) 1rem}
+@media (max-height:760px) {
+  .focus-room[data-active=false] .focus-room-panel {padding-block:.92rem .5rem;gap:.5rem}
+  .focus-room .focus-setup {gap:.55rem}
+  .focus-room .focus-setup .focus-option-row {padding-block:.4rem;gap:.5rem;min-height:2.4rem}
+  .focus-room .focus-setup .focus-reward-row {min-height:2.5rem}
+  .focus-orbit {top:.5rem}
+}
 .focus-room .focus-setup .focus-option-value {
   min-width: 0;
   overflow: hidden;
