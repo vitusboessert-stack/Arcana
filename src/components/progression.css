@@ -13,7 +13,7 @@
   border-radius:.65rem;color:#cfb7e8;background:#211c30da;
 }
 .progression header button+button,.pg-close {left:auto;right:4cqw}
-.progression h1 {position:absolute;top:max(1.25rem,env(safe-area-inset-top));left:calc(4cqw + 3rem);z-index:1;font-size:1.55rem;line-height:2.2rem;font-weight:650;text-shadow:0 2px 8px #171223}
+.progression h1 {position:absolute;top:max(1.25rem,env(safe-area-inset-top));left:calc(4cqw + 3rem);z-index:1;font-size:var(--text-xl);line-height:2.2rem;font-weight:650;text-shadow:0 2px 8px #171223}
 .progression>h2,.pg-end {position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:4cqw}
 .progression>h2:before,.progression>h2:after,.pg-end:before,.pg-end:after {
   content:'';width:13cqw;height:1px;background:linear-gradient(90deg,transparent,#ecc3a1);

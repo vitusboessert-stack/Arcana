@@ -6,7 +6,7 @@
   font-size: 0.91rem;
 }
 .journeys h1 {
-  font: 700 clamp(1.55rem, 6vw, 2.1rem)/1.1 var(--font-display);
+  font: 700 var(--text-xl)/1.1 var(--font-display);
 }
 .journeys h2 {
   font: 700 1.25rem/1.12 var(--font-display);

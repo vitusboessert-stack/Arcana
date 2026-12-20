@@ -17,7 +17,7 @@
 }
 .review-page header button,.review-page nav button {display:grid;place-items:center;width:2.55rem;height:2.55rem}
 .review-page header button {border-radius:.8rem;background:#14121caa;border:var(--rim)}
-.review-page h1 {margin:0;font:700 clamp(1.38rem,6.35cqw,2.15rem)/1.04 var(--font-display);color:#f5f4f3;text-shadow:0 1px 5px #191221}
+.review-page h1 {margin:0;font:700 var(--text-xl)/1.04 var(--font-display);color:#f5f4f3;text-shadow:0 1px 5px #191221}
 .review-page nav {
   position:relative;display:flex;align-items:center;justify-content:space-between;gap:.65rem;
   margin:-6cqw auto 4cqw;width:fit-content;background:#201d25db;backdrop-filter:blur(10px);

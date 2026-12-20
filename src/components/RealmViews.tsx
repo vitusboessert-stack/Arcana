@@ -349,9 +349,9 @@ export function RealmViews(props: RealmViewsProps) {
           ‹
         </button>
         {section !== 'Market' && <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8e8e93]">{t.realmTitle}</p>
+          {section !== "Equipment" && section !== "My Home" && <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8e8e93]">{t.realmTitle}</p>}
           <h1 className="text-xl font-semibold tracking-[-0.02em] text-[#f5f5f7]">
-            {section === 'Equipment' ? (lang === 'de' ? 'Inventar' : 'Inventory') : section === 'Settings' ? (lang === 'de' ? 'App-Einstellungen' : 'App settings') : getRealmSectionTitle(section, lang)}
+            {section === 'Equipment' ? (lang === 'de' ? 'Inventar' : 'Inventory') : section === "My Home" ? (lang === "de" ? "Zuhause" : "Home") : section === "Settings" ? (lang === 'de' ? 'App-Einstellungen' : 'App settings') : getRealmSectionTitle(section, lang)}
           </h1>
         </div>}
         {section === 'Analytics' && <AnalyticsPeriodSwitch period={analyticsPeriod} onChange={setAnalyticsPeriod} language={lang} />}
