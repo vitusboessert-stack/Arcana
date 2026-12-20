@@ -666,6 +666,7 @@ function AvatarEditModal({ save, onClose, onSave, onView }: {
     <button aria-label={de ? 'Schließen' : 'Close'} onClick={onClose}><X size={18}/></button>
   </header>;
   return <div className={'profile-editor pe-' + page}>
+    {page === "appearance" && <img className="pe-landscape" src={avatarLandscape(draft.bg)} alt="" />}
     <div className="pe-grip" onPointerDown={e => {start.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId);}}
       onPointerUp={e => {if (e.currentTarget.hasPointerCapture(e.pointerId) && e.clientY - start.current > 55) onClose();}}/>
     {heading}
@@ -709,7 +710,7 @@ function AvatarEditModal({ save, onClose, onSave, onView }: {
       </section>;
     })}
     {page === 'appearance' && <>
-      <div className="pe-stage" style={{backgroundImage:'url(' + avatarLandscape(draft.bg) + ')'}}>
+      <div className="pe-stage">
         <HeroAvatar avatar={!gear && base === 'eyes' ? {...draft, glasses:0} : draft} className={save.className}
           equipped={save.equipped} costume={save.costume} costumeMode={save.costumeMode}
           showGear={gear} fullBody includeBackground={false} classNameWrapper="size-full"/>
