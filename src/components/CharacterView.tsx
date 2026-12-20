@@ -1,5 +1,6 @@
+import { FilledIcon } from './FilledIcon';
 import type { CSSProperties } from 'react';
-import { Backpack, ChevronLeft, ChevronRight, Menu, Sparkles, UserRound } from 'lucide-react';
+import { Backpack, ChevronLeft, ChevronRight, Menu } from 'lucide-react';
 import { avatarLandscape } from '../sprites/paintedBackdrops';
 import { ITEMS, type ClassName, type EquipSlot, type HeroSave, type RealmSection } from '../types/arcana';
 import { GearIcon } from './PixelSprite';
@@ -74,9 +75,9 @@ export function CharacterView({ save, onBack, onOpen, onEdit }: {
           <ChevronRight className="character-loadout-arrow" size={18} aria-hidden="true" />
         </button>
         <nav className="pixel-dock character-dock" aria-label={de ? 'Charaktermenü' : 'Character menu'}>
-          <span aria-current="page"><UserRound className="ui-dock-icon" /><span className="ui-dock-label">{character}</span></span>
-          <button type="button" onClick={() => onOpen('Equipment')}><Backpack className="ui-dock-icon" /><span className="ui-dock-label">{inventory}</span></button>
-          <button type="button" onClick={() => onOpen('Skills')}><Sparkles className="ui-dock-icon" /><span className="ui-dock-label">{de ? 'Magie' : 'Magic'}</span></button>
+          <span aria-current="page"><FilledIcon name="userround" className="ui-dock-icon" /><span className="ui-dock-label">{character}</span></span>
+          <button type="button" onClick={() => onOpen('Equipment')}><FilledIcon name="chest" className="ui-dock-icon" /><span className="ui-dock-label">{inventory}</span></button>
+          <button type="button" onClick={() => onOpen('Skills')}><FilledIcon name="magic" className="ui-dock-icon" /><span className="ui-dock-label">{de ? 'Magie' : 'Magic'}</span></button>
         </nav>
       </footer>
     </article>

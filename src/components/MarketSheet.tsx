@@ -54,7 +54,7 @@ export function MarketSheet({ item, gold, price, selling, supply, de, close, sel
       </header>
       <details className="trade-box">
         <summary><Info size={16}/> {de ? 'Gegenstandsdetails' : 'Item details'} <ChevronRight size={16} className="ml-auto"/></summary>
-        <p>{item.detail}{supply && (de ? ' · Sofort wirksam' : ' · Used immediately')}</p>
+        <p>{item.detail}{supply && (de ? ' · Ins Inventar' : ' · Added to inventory')}</p>
       </details>
       {selling && item.worn && <p>{de ? 'Wird beim Verkauf abgelegt.' : 'This will be unequipped when sold.'}</p>}
       {trade && <>

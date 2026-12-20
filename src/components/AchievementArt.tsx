@@ -272,9 +272,34 @@ const art: Record<string, ReactNode> = {
   </>,
 };
 
+const milestoneSeals: Record<string, [string, string]> = {
+  'quill': ['create-task', teal],
+  'ritual': ['basic-streak-3', blue],
+  'ledger': ['complete-task', lilac],
+  'oak': ['rare-streak-7', gold],
+  'dawn': ['basic-clean-3', blue],
+  'zenith': ['rare-daily-3', gold],
+  'sand': ['epic-focus-120', teal],
+  'tower': ['focus-1500', lilac],
+  'library': ['epic-quests-50', gold],
+  'hunter': ['epic-boss-3', lilac],
+  'titan': ['raid-50', gold],
+  'merchant': ['buy-gear', blue],
+  'pack': ['basic-pets-2', blue],
+  'guild': ['rare-challenge-1', lilac],
+  'beacon': ['legendary-lvl20', gold],
+  'treasure': ['mystery-chest', blue],
+  'scribe': ['ash-standard', lilac],
+};
+
 export function AchievementArt({ id }: { id: string }) {
+  const seal = milestoneSeals[id];
   return <svg viewBox="0 0 48 48" width="32" height="32" aria-hidden="true">
-    {art[id] ?? crown}
+    {seal ? <>
+      {disc(seal[1],22)}{disc(ink,20)}
+      <g transform="translate(6 6) scale(.75)">{art[seal[0]]}</g>
+      {star(39,38,8,seal[1])}{star(39,38,4)}
+    </> : art[id] ?? crown}
   </svg>;
 }
 

@@ -10,6 +10,8 @@ type Props = { save: HeroSave; back: () => void; onNote: (date: string, note: st
 export function AdventurerJournal({ save, back, onNote }: Props) {
   const [date, setDate] = useState(() => today());
   const [from, setFrom] = useState('');
+  const paper = useRef<HTMLDivElement>(null);
+  const offsets = useRef([0,0]);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const de = save.language === 'de';
   const locale = de ? 'de-DE' : 'en-GB';
@@ -24,7 +26,10 @@ export function AdventurerJournal({ save, back, onNote }: Props) {
 
   function turn(to: string) {
     if (from || !to || to === date || to > now || to < '0001-01-01') return;
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) setFrom(date);
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      offsets.current = ['ol','textarea'].map(selector => paper.current?.querySelector(selector)?.scrollTop ?? 0);
+      setFrom(date);
+    }
     setDate(to);
   }
   function sheet(day: string, copy = false) {
@@ -34,7 +39,9 @@ export function AdventurerJournal({ save, back, onNote }: Props) {
     const reflection = save.campPlanning?.reflections?.[day];
     const note = stats?.note ?? (reflection ? [reflection.wentWell, reflection.improve, reflection.tomorrow].filter(Boolean).join(' ') : '');
     const stamp = new Date(day + 'T12:00:00');
-    return <div className="journal-sheet" key={day} inert={copy || !!from}>
+    return <div className="journal-sheet" ref={copy ? el => {
+      if (el) el.querySelectorAll('ol,textarea').forEach((node,i) => { node.scrollTop = offsets.current[i]; });
+    } : undefined} key={day} inert={copy || !!from}>
       <h1>{de ? 'Abenteuertagebuch' : 'Adventurer Journal'}</h1>
       <div className="journal-star" aria-hidden>✧</div>
       <div className="journal-date">
@@ -73,14 +80,12 @@ export function AdventurerJournal({ save, back, onNote }: Props) {
       touch.current = null;
     }}>
       <button className="journal-back" aria-label={de ? 'Zurück' : 'Back'} onClick={back}><ArrowLeft /></button>
-      <div className="journal-paper">
+      <div ref={paper} className="journal-paper">
         {sheet(date)}
-        {from && <div aria-hidden className={next ? 'forward' : 'reverse'}>
-          <div className="journal-still">{sheet(from,true)}</div>
-          <div className="journal-leaf" onAnimationEnd={e => { if (e.target === e.currentTarget) setFrom(''); }}>
-            <div className="journal-front">{sheet(from,true)}</div>
-            <div className="journal-reverse">{sheet(date,true)}</div>
-          </div>
+        {from && <div aria-hidden className="journal-turn" data-back={!next}
+          onAnimationEnd={e => { if (e.animationName === 'sweep') setFrom(''); }}>
+          <div className="journal-old">{sheet(from,true)}</div>
+          <div className="journal-curl" />
         </div>}
       </div>
     </div>

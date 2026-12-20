@@ -838,6 +838,10 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
           chainId: typeof t.chainId === 'string' ? t.chainId : undefined,
         }))
       : [],
+    supplies: Object.fromEntries(QUEST_SHOP.map(({ id }) => {
+      const count = raw.supplies?.[id] ?? 0;
+      return [id, Number.isSafeInteger(count) && count > 0 ? count : 0];
+    })),
     owned: Array.isArray(raw.owned) ? raw.owned : base.owned,
     equipped: raw.equipped || base.equipped,
     costume: raw.costume || {},
@@ -3902,7 +3906,17 @@ export function buyQuestItemWithDetail(s: HeroSave, id: string): { ok: boolean; 
   if (s.gold < cost) return { ok: false, msg: 'Not enough Gold' };
   s.gold -= cost;
   consumeShopDiscount(s);
+  const supplies = s.supplies ??= {};
+  supplies[id] = (supplies[id] ?? 0) + 1;
+  return { ok: true, msg: s.language === 'de' ? item.name + ' im Inventar' : item.name + ' added to inventory' };
+}
 
+export function useSupply(s: HeroSave, id: string) {
+  const item = QUEST_SHOP.find(x => x.id === id);
+  if (!item || !s.supplies || !(s.supplies[id] > 0)) return { ok: false, msg: 'Unavailable' };
+  if ((id === 'healing-elixir' && s.hp >= maxHp(s.level)) || (id === 'mana-tonic' && s.mp >= maxMp(s.level)))
+    return { ok: false, msg: s.language === 'de' ? 'Bereits voll' : 'Already full' };
+  s.supplies[id]--;
   if (id === 'mystery-chest') {
     const pool = ITEMS.filter(
       (g) => !g.seasonal && g.cost > 0 && !s.owned.includes(g.id) && isGearAllowedForClass(g, s.className)

@@ -1529,7 +1529,33 @@ function MarketSection({
   const [selling, setSelling] = useState(false);
   const [pending, setPending] = useState('');
   const de = save.language === 'de';
-  const [quote] = useState(() => getMerlinMarketQuote(save, save.language));
+  const [quote] = useState(() => {
+    const lines = [
+      getMerlinMarketQuote(save, save.language),
+      ...(de ? [
+        'Die Tränke sind frisch. Die **Flaschen** sind älter als ich.',
+        'Der Stab dort hat dich ausgesucht. Das behauptet er jedenfalls.',
+        'Sieh dich um! Ich muss nur kurz die **Truhe** füttern.',
+        'Mein Rat? Lass immer etwas Gold für den Heimweg übrig.',
+        'Heute Morgen hat mir ein Rabe diese **Schriftrollen** gebracht.',
+        'Wenn die Rüstung flüstert, grüß bitte zurück.',
+      ] : [
+        'Fresh potions today. The **bottles** are older than I am.',
+        'That staff chose you. Or so it tells me.',
+        'Take a look around! I just need to feed the **chest**.',
+        'My advice? Save a little gold for the journey home.',
+        'A raven brought me these **scrolls** this morning.',
+        'If the armour whispers, do say hello.',
+      ]),
+    ];
+    let previous = '';
+    try { previous = localStorage.getItem('arcana.market.line') || ''; } catch { /* private storage */ }
+    const choices = lines.filter(line => line !== previous);
+    return choices[Math.floor(Math.random() * choices.length)];
+  });
+  useEffect(() => {
+    try { localStorage.setItem('arcana.market.line', quote); } catch { /* private storage */ }
+  }, [quote]);
   const [speaking, setSpeaking] = useState(true);
   useEffect(() => {
     const timer = window.setTimeout(() => setSpeaking(false), Math.max(4700, merlinRevealDuration(quote) + 1400));
@@ -1622,7 +1648,7 @@ function MarketSection({
       {!selling && <ShopDiscountBanner save={save} />}
       <div className="market-list">
         {!visible.length && <p className="col-span-full py-5 text-center text-sm text-white/60">
-          {category === 'Supplies' ? (de ? 'Vorräte werden sofort verbraucht.' : 'Supplies are used immediately.')
+          {category === 'Supplies' ? (de ? 'Vorräte kannst du im Inventar verwenden.' : 'Use supplies from your inventory.')
             : selling ? (de ? 'Keine Gegenstände zum Verkaufen.' : 'No items to sell in this category.')
             : (de ? 'Derzeit keine Angebote.' : 'No items available this season.')}
         </p>}
@@ -1963,6 +1989,40 @@ function AchievementsSection({ save }: { save: HeroSave }) {
   ];
 
   const newMilestones: Array<Omit<RelicEntry, 'unlocked' | 'vaultSlot'>> = [
+    { id: 'quill', tier: 'Basic', title: de ? 'Erste Seiten' : 'First Pages',
+      desc: de ? 'Erledige 10 To-dos.' : 'Complete 10 to-dos.', current: save.todoChecks, target: 10 },
+    { id: 'ritual', tier: 'Rare', title: de ? 'Tagesrhythmus' : 'Daily Rhythm',
+      desc: de ? 'Hake 25 Gewohnheiten ab.' : 'Check off 25 habits.', current: save.habitChecks, target: 25 },
+    { id: 'ledger', tier: 'Epic', title: de ? 'Abgeschlossene Kapitel' : 'Closed Chapters',
+      desc: de ? 'Erledige 100 To-dos.' : 'Complete 100 to-dos.', current: save.todoChecks, target: 100 },
+    { id: 'oak', tier: 'Legendary', title: de ? 'Tiefe Wurzeln' : 'Deep Roots',
+      desc: de ? 'Hake 500 Gewohnheiten ab.' : 'Check off 500 habits.', current: save.habitChecks, target: 500 },
+    { id: 'dawn', tier: 'Rare', title: de ? 'Klarer Himmel' : 'Clear Skies',
+      desc: de ? 'Schaffe 10 perfekte Tage.' : 'Finish 10 clean days.', current: save.cleanDays, target: 10 },
+    { id: 'zenith', tier: 'Legendary', title: de ? 'Goldener Kalender' : 'Golden Calendar',
+      desc: de ? 'Schaffe 100 perfekte Tage.' : 'Finish 100 clean days.', current: save.cleanDays, target: 100 },
+    { id: 'sand', tier: 'Basic', title: de ? 'Stille Stunde' : 'Quiet Spell',
+      desc: de ? 'Sammle 30 Fokusminuten.' : 'Focus for 30 minutes in total.', current: focusMin, target: 30 },
+    { id: 'tower', tier: 'Epic', title: de ? 'Stiller Turm' : 'Silent Tower',
+      desc: de ? 'Sammle 10 Fokusstunden.' : 'Focus for 10 hours in total.', current: Math.floor(focusMin/60), target: 10 },
+    { id: 'library', tier: 'Legendary', title: de ? 'Großgelehrter' : 'Grand Scholar',
+      desc: de ? 'Sammle 100 Fokusstunden.' : 'Focus for 100 hours in total.', current: Math.floor(focusMin/60), target: 100 },
+    { id: 'hunter', tier: 'Epic', title: de ? 'Riesenbezwinger' : 'Giant Slayer',
+      desc: de ? 'Gewinne 20 Raids.' : 'Win 20 raids.', current: save.bossWins, target: 20 },
+    { id: 'titan', tier: 'Legendary', title: de ? 'Ewige Wache' : 'Endless Watch',
+      desc: de ? 'Gewinne 100 Raids.' : 'Win 100 raids.', current: save.bossWins, target: 100 },
+    { id: 'merchant', tier: 'Rare', title: de ? 'Stammkunde' : 'Market Regular',
+      desc: de ? 'Kaufe 5 Ausrüstungsstücke.' : 'Buy 5 pieces of gear.', current: save.gearPurchasedCount, target: 5 },
+    { id: 'pack', tier: 'Rare', title: de ? 'Treuer Hüter' : 'Faithful Keeper',
+      desc: de ? 'Füttere Begleiter 10-mal.' : 'Feed pets 10 times.', current: save.petsFedCount, target: 10 },
+    { id: 'guild', tier: 'Epic', title: de ? 'Erprobter Herausforderer' : 'Seasoned Challenger',
+      desc: de ? 'Schließe 30 Tagesherausforderungen ab.' : 'Complete 30 daily challenges.', current: dailyDone, target: 30 },
+    { id: 'beacon', tier: 'Legendary', title: de ? 'Leuchtfeuer' : 'Guiding Light',
+      desc: de ? 'Erreiche Level 40.' : 'Reach level 40.', current: save.level, target: 40 },
+    { id: 'treasure', tier: 'Rare', title: de ? 'Schatzsucher' : 'Cache Seeker',
+      desc: de ? 'Öffne 3 Welttruhen.' : 'Open 3 world chests.', current: save.world?.claimedChests?.length ?? 0, target: 3 },
+    { id: 'scribe', tier: 'Epic', title: de ? 'Hüter der Erinnerungen' : 'Keeper of Memories',
+      desc: de ? 'Schreibe an 7 Tagen Tagebuchnotizen.' : 'Write journal notes on 7 days.', current: Object.values(save.dailyHistory).filter(day => day.note?.trim()).length, target: 7 },
     { id: 'ash-standard', tier: 'Epic', title: de ? 'Banner in der Asche' : 'Banner in the Ash',
       desc: de ? 'Schließe Kapitel IV ab.' : 'Complete Chapter IV.', current: Number(save.storyArc?.completedArcs.includes('map-4') ?? false), target: 1 },
     { id: 'moon-compass', tier: 'Legendary', title: de ? 'Kompass aus Mondlicht' : 'Moonveil Cartographer',

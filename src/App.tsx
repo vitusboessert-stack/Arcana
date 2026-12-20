@@ -1,3 +1,4 @@
+import { InventorySheet } from './components/InventorySheet';
 import { HabitArt } from './components/HabitArt';
 import { CompanionMotionSheet } from './components/CompanionMotionSheet';
 import { NavigationPages } from './components/NavigationPages';
@@ -48,6 +49,7 @@ import {
   buyItem,
   sellMarketItem,
   buyQuestItemWithDetail,
+  useSupply,
   cancelFocusSession,
   claimDailyChallenge,
   claimWeeklyChallenge,
@@ -135,6 +137,7 @@ export default function App() {
   const [tab, setTab] = useState<TabId>('camp');
   const tabScrollPositions = useRef(new Map<TabId, number>());
   const [realmSection, setRealmSection] = useState<RealmSection>('');
+  const [inventoryOpen, setInventoryOpen] = useState(false);
   const [campBossOpen, setCampBossOpen] = useState(false);
   const [centerWorldOnHero, setCenterWorldOnHero] = useState(false);
   const [selectedHabitDate, setSelectedHabitDate] = useState<string>();
@@ -528,6 +531,7 @@ export default function App() {
   ];
 
   const openRealmSection = (section: RealmSection) => {
+    if (section === "Equipment") { setInventoryOpen(true); return; }
     setCenterWorldOnHero(false);
     setRealmSection(section);
   };
@@ -545,6 +549,7 @@ export default function App() {
   const pageTitle = navItems.find((item) => item.id === tab)?.label;
 
   const openCampDestination = (section: RealmSection) => {
+    if (section === "Equipment") { setInventoryOpen(true); return; }
     if (section === 'Boss' && tab === 'camp') {
       setCampBossOpen(true);
       return;
@@ -1303,7 +1308,7 @@ export default function App() {
                     const next = buyQuestItemWithDetail(d, id);
                     if (!next.ok) return next;
                   }
-                  return { ok: true, msg: d.language === 'de' ? `${quantity} Artikel verwendet` : `Used ${quantity} items` };
+                  return { ok: true, msg: d.language === 'de' ? `${quantity} Artikel im Inventar` : `${quantity} items added to inventory` };
                 });
                 if (res?.ok) {
                   playSfx('quest', save.soundEnabled);
@@ -1419,6 +1424,11 @@ export default function App() {
           })}
         </div>
       </nav>
+
+      {inventoryOpen && <InventorySheet save={save} close={() => setInventoryOpen(false)}
+        manage={() => { setInventoryOpen(false); setTab("realm"); setRealmSection("Equipment"); }}
+        equip={id => { if (mutate(d => equipGear(d, id, d.costumeMode))) playSfx("equip", save.soundEnabled); }}
+        use={id => mutate(d => useSupply(d, id))?.msg ?? ""} />}
 
       <Modals
         modal={modal}

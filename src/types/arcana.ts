@@ -583,6 +583,7 @@ export interface HeroSave {
   pets: OwnedPet[];
   activePetId: string | null;
   companionQuestChecks?: Partial<Record<LifeDomain, number>>;
+  supplies?: Record<string, number>;
   owned: string[];
   gearPurchasedCount: number;
   equipped: Partial<Record<EquipSlot, string>>;
@@ -1668,7 +1669,7 @@ export const QUEST_SHOP = [
     id: 'mystery-chest',
     name: "Merlin's Mystery Chest",
     cost: 100,
-    desc: 'Unlock a random unowned gear item (or +1 Pet Egg & +35 XP if all gear owned)',
+    desc: 'Unlock a random unowned gear item (or +35 XP if all gear owned)',
     category: 'Chest',
     featured: true,
     pinned: true,
@@ -1677,7 +1678,7 @@ export const QUEST_SHOP = [
     id: 'healing-elixir',
     name: 'Healing Elixir',
     cost: 28,
-    desc: 'Restore 12 HP immediately',
+    desc: 'Restore 12 HP',
     category: 'Potion',
     featured: true,
     pinned: false,
@@ -1686,7 +1687,7 @@ export const QUEST_SHOP = [
     id: 'bounty-writ',
     name: "Merlin's Bounty Writ",
     cost: 10,
-    desc: 'Queue +10 Boss DMG and gain +6 XP immediately',
+    desc: 'Queue +10 Boss DMG and gain +6 XP',
     category: 'Scroll',
     featured: true,
     pinned: false,
@@ -1704,7 +1705,7 @@ export const QUEST_SHOP = [
     id: 'mana-tonic',
     name: 'Mana Tonic',
     cost: 22,
-    desc: 'Restore 8 MP immediately',
+    desc: 'Restore 8 MP',
     category: 'Potion',
     featured: false,
     pinned: false,

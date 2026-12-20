@@ -34,11 +34,28 @@
 .journal-note { display:grid; grid-template-columns:6cqw 1fr; align-items:center; border-top:1px solid #68423d44; padding-top:2cqw }
 .journal-note textarea { grid-column:2; width:76%; resize:none; border:0; background:transparent; padding:0; border-radius:0; line-height:1.25 }
 .journal-note textarea::placeholder { color:#68423dba }
-.journal-still,.journal-leaf,.journal-front,.journal-reverse { position:absolute; inset:0; pointer-events:none }
-.journal-still,.journal-front,.journal-reverse { background:var(--journal-paper); clip-path:inset(0 50% 0 0 round 2cqw) }
-.forward .journal-front,.reverse .journal-reverse,.reverse .journal-still { clip-path:inset(0 0 0 50% round 2cqw) }
-.journal-leaf { transform-style:preserve-3d; animation:journal-flip .76s cubic-bezier(.38,.06,.22,1) both }
-.reverse .journal-leaf { --turn:180deg }
-.journal-front,.journal-reverse { backface-visibility:hidden; -webkit-backface-visibility:hidden; background:linear-gradient(90deg,var(--journal-paper) 38%,#d9b8a7 49%,#ccaa9b 50%,var(--journal-paper) 62%) }
-.journal-reverse { transform:rotateY(180deg) }
-@keyframes journal-flip { from { transform:rotateY(0) } 48% { scale:1 1.035 } to { transform:rotateY(var(--turn,-180deg)) } }
+/* Keep both dates stationary. A moving paper edge uncovers the incoming page. */
+.journal-turn { position:absolute; inset:0; overflow:hidden; pointer-events:none; mask-image:linear-gradient(transparent,black 2%,black 98%,transparent); --flip:.72s cubic-bezier(.32,.05,.24,1) both }
+.journal-turn[data-back=true],.journal-turn[data-back=true] .journal-sheet { transform:scaleX(-1) }
+.journal-old { position:absolute; inset:0; background:var(--journal-paper); animation:unroll var(--flip) }
+.journal-curl { position:absolute; inset:0; animation:sweep var(--flip) }
+.journal-curl::before { content:''; position:absolute; right:0; top:-6%; height:112%; width:19%;
+  transform-origin:right; border-radius:28% 0 0 34% / 50% 0 0 50%;
+  background:linear-gradient(90deg,#a27761,#ebc7ab 9%,#f9dfc7 38%,#e9c4a7 83%,#bb9176);
+  box-shadow:1.6cqw 0 3cqw #532e2852,-1px 0 2px #6f48364a;
+  animation:bend var(--flip) }
+@keyframes unroll {
+  from { clip-path:polygon(0 0,100% 0,100% 100%,0 100%) }
+  45% { clip-path:polygon(0 0,64% 0,46% 100%,0 100%) }
+  to { clip-path:polygon(0 0,0 0,0 100%,0 100%) }
+}
+@keyframes sweep {
+  from { transform:translateX(0) skewX(0) }
+  45% { transform:translateX(-45%) skewX(-8deg) }
+  to { transform:translateX(-100%) skewX(0) }
+}
+@keyframes bend {
+  0%,100% { transform:scaleX(0);opacity:0 }
+  10%,88% { transform:scaleX(.45);opacity:1 }
+  45% { transform:scaleX(1);opacity:1 }
+}
