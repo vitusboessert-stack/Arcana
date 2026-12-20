@@ -3,7 +3,7 @@ import { FocusChest } from './AchievementArt';
 import { playSfx } from '../engine/sound';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChevronRight, Link2, Pause, Play, RotateCcw, Square, Timer, X } from 'lucide-react';
-import { getActivePet, getClassSpecBonuses, getCurrentBossDef, getHomeBonuses, getRankBonuses, getSkillTreeBonuses, isHabitDue, today } from '../engine/game';
+import { getActivePet, getClassSpecBonuses, getCurrentBossDef, getRankBonuses, getSkillTreeBonuses, isHabitDue, today } from '../engine/game';
 import { getDomainLabel } from '../i18n/translations';
 import type { HeroSave, LifeDomain } from '../types/arcana';
 import { RewardIcon, RewardList, type RewardChipItem } from './RewardIcons';
@@ -77,7 +77,6 @@ export function FocusDungeonView({
 
   const previewRewards = useMemo(() => {
     const skillB = getSkillTreeBonuses(save);
-    const homeB = getHomeBonuses(save);
     const rankB = getRankBonuses(save);
     const specB = getClassSpecBonuses(save);
     const dur = activeDuration;
@@ -95,7 +94,7 @@ export function FocusDungeonView({
               ? 8
               : Math.max(4, Math.round(dur * 0.35));
     const xp =
-      Math.round(baseXp * skillB.focusXpMult * homeB.focusXpMult * rankB.focusXpMult * specB.focusXpMult) +
+      Math.round(baseXp * skillB.focusXpMult * rankB.focusXpMult * specB.focusXpMult) +
       rooms * 3;
     const gold =
       Math.round(

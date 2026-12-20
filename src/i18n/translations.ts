@@ -104,15 +104,6 @@ export interface TranslationStrings {
   encounterTitle: string;
   merchantDiscountBanner: string;
 
-  // My Home
-  sanctuaryLv: string;
-  activeHomePerks: string;
-  roomsExpansions: string;
-  furnitureDecor: string;
-  seasonalDecorTitle: string;
-  seasonalDecorDesc: string;
-  trophyShelf: string;
-  inspectHint: string;
   close: string;
 
   // Modals
@@ -220,14 +211,6 @@ const EN: TranslationStrings = {
   encounterTitle: 'Region Encounter',
   merchantDiscountBanner: 'Merchant Caravan Bonus active: 20% off your next shop purchase!',
 
-  sanctuaryLv: 'Sanctuary Lv.',
-  activeHomePerks: 'Active Home Perks',
-  roomsExpansions: 'Rooms & Expansions',
-  furnitureDecor: 'Furniture & Decor',
-  seasonalDecorTitle: 'Seasonal Sanctuary Decor',
-  seasonalDecorDesc: 'Seasonal items from the Market automatically decorate your cottage.',
-  trophyShelf: 'Trophy Shelf',
-  inspectHint: 'Tap rooms, furniture, or trophies inside the house to inspect details.',
   close: 'Close',
 
   cancel: 'Cancel',
@@ -334,14 +317,6 @@ const DE: TranslationStrings = {
   encounterTitle: 'Begegnung in der Region',
   merchantDiscountBanner: 'Händler-Karawanen-Rabatt aktiv: 20% Rabatt auf deinen nächsten Einkauf!',
 
-  sanctuaryLv: 'Zuflucht Lv.',
-  activeHomePerks: 'Aktive Haus-Boni',
-  roomsExpansions: 'Räume & Ausbau',
-  furnitureDecor: 'Möbel & Dekoration',
-  seasonalDecorTitle: 'Saisonale Haus-Deko',
-  seasonalDecorDesc: 'Gekaufte Saison-Items schmücken dein Haus automatisch passend zur Jahreszeit.',
-  trophyShelf: 'Trophäen-Regal',
-  inspectHint: 'Tippe auf Möbel oder Trophäen im Haus, um Details & Boni anzuzeigen.',
   close: 'Schließen',
 
   cancel: 'Abbrechen',
@@ -380,7 +355,6 @@ export function getRealmSectionTitle(section: RealmSection, lang?: AppLanguage):
   if (lang !== 'de') {
     if (section === 'Pets') return 'Companions';
     if (section === 'World Map') return 'Regions';
-    if (section === 'My Home') return 'Oakage Estates';
     if (section === 'Equipment') return 'Outfits';
     return section;
   }
@@ -388,7 +362,6 @@ export function getRealmSectionTitle(section: RealmSection, lang?: AppLanguage):
     'Adventurer Journal': 'Abenteuertagebuch',
     Profile: 'Heldenprofil',
     'World Map': 'Regionen',
-    'My Home': 'Oakage Estates',
     Analytics: 'Statistiken',
     Equipment: 'Outfits',
     Pets: 'Begleiter',

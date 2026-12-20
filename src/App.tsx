@@ -80,9 +80,6 @@ import {
   migrateV1,
   persistSave,
   recordSlip,
-  renameHome,
-  upgradeHomeRoom,
-  buyHomeFurniture,
   resolveDays,
   selectClassSpecialization,
   selectStoryArc,
@@ -1251,18 +1248,6 @@ export default function App() {
                 }
                 if (res?.msg) notify(res.msg);
                 return res?.encounter;
-              }}
-              onUpgradeHomeRoom={(id) => {
-                const result = mutate((draft) => upgradeHomeRoom(draft, id));
-                if (result) notify(result.msg);
-              }}
-              onBuyHomeFurniture={(id) => {
-                const result = mutate((draft) => buyHomeFurniture(draft, id));
-                if (result) notify(result.msg);
-              }}
-              onRenameHome={(name) => {
-                mutate((d) => renameHome(d, name));
-                notify('Home renamed');
               }}
               onEvaluateWeeklyBoss={() => {
                 const res = mutate((d) => evaluateWeeklyBoss(d));

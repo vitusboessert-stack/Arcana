@@ -1090,7 +1090,7 @@ function ResolutionSummaryModal({
         {trophyDef && (
           <div className="rounded-xl border border-[#c084fc]/40 bg-[#1e172a] p-4 text-[#f3e8ff]">
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#d8b4fe]">
-              {lang === 'de' ? 'Kampagnen-Trophäe für dein Zuhause!' : 'Campaign Trophy Unlocked for Home!'}
+              {lang === 'de' ? 'Kampagnen-Trophäe freigeschaltet!' : 'Campaign Trophy Unlocked!'}
             </p>
             <p className="mt-1 text-sm font-semibold text-white">
               {lang === 'de' ? trophyDef.nameDe || trophyDef.name : trophyDef.name}
@@ -1734,7 +1734,7 @@ function MerlinCutsceneModal({
         {trophy && (
           <div className="ui-card-radius border border-[#eab949]/40 bg-[#1c170e] p-4 text-left">
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#eab949]">
-              {de ? 'Zuhause-Trophäe & Kapitel-Belohnung' : 'Home Trophy & Chapter Rewards'}
+              {de ? 'Kapitelbelohnungen' : 'Chapter Rewards'}
             </p>
             <p className="mt-1 text-sm font-bold text-white">
               {de ? trophy.nameDe || trophy.name : trophy.name}

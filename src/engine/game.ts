@@ -1,7 +1,6 @@
-import {syncLegacy,recordUse} from './legacy';
+import {syncLegacy,recordUse,legacy,trainingCount} from './legacy';
 import { advanceJourneys } from './journeys';
 import { companionQuestCount, syncCompanions } from './companions';
-import { emptyEstate, estateFitnessChecks, hydrateEstate } from './estate';
 import { hydrateTaskExtras, settleTaskStake } from './taskExtras';
 import { hydrateWorldAtlas } from '../world/save';
 import { finishCommission, hydrateAdventure, readAdventure, recordCampActivity, writeAdventure, type AdventureChain } from './adventure';
@@ -9,10 +8,6 @@ import { AMBIENT_SOUNDSCAPES } from './sound';
 import {
   AVATAR_BACKDROPS,
   AVATAR_DEFAULT,
-  HOME_ROOMS,
-  HOME_FURNITURE,
-  HOME_MASTERWORKS,
-  type HomeRoomId,
   normalizeAvatarHair,
   LEGACY_BACKDROP_COUNT,
   isAvatarBackdropAvailable,
@@ -575,7 +570,6 @@ function createWeeklyBossForWeek(weekKey: string, bossIndex = 0): WeeklyBossStat
 function defaultHomeState(): HomeState {
   return {
     houseName: 'Oakhearth Cottage',
-    estate: emptyEstate(),
     rooms: { living: 1, library: 0, training: 0, garden: 0, trophy: 0, basement: 0 },
     furniture: [],
     trophies: [],
@@ -918,7 +912,7 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
     home: {
       houseName: (raw.home?.houseName === 'Oakage Estate' ? 'Oakhearth Cottage' : raw.home?.houseName) || (raw.guild?.name ? `${raw.guild.name} Manor` : base.home.houseName),
       rooms: migratedHomeRooms,
-      estate: hydrateEstate(raw.home?.estate),
+      estate: raw.home?.estate,
       furniture: Array.isArray(raw.home?.furniture) ? raw.home.furniture : [],
       trophies: Array.isArray(raw.home?.trophies) ? raw.home.trophies : [],
       masterworks: Array.isArray(raw.home?.masterworks) ? raw.home.masterworks : [],
@@ -1002,7 +996,7 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
     merged.bossHp = Math.min(capHp, Math.max(1, merged.bossHp || capHp));
   }
 
-  if (merged.home.estate) merged.home.estate.fitnessHabitChecks = estateFitnessChecks(merged);
+  legacy(merged).training = trainingCount(merged);
   // Upgrade legacy claims without replacing a currently equipped shop item.
   if (!raw.relicsMigrated) for (const [level, cls] of Object.entries(merged.levelRewards ?? {})) {
     const id = `relic-${cls}-${level}`;
@@ -1179,77 +1173,6 @@ export function unlockSkillNode(s: HeroSave, nodeId: string): { ok: boolean; msg
 }
 
 // ============================================================
-// PERSONAL HOME (SOLO SANCTUARY & MASTERWORKS)
-// ============================================================
-export function isHomeBaseComplete(s: HeroSave): boolean {
-  const h = s.home || defaultHomeState();
-  const roomsDone = HOME_ROOMS.every((r) => (h.rooms[r.id] || 0) >= r.maxLevel);
-  const furnDone = HOME_FURNITURE.every((f) => (h.furniture || []).includes(f.id));
-  return roomsDone && furnDone;
-}
-
-export function getHomeMasterworkProgress(s: HeroSave) {
-  const h = s.home || defaultHomeState();
-  const roomsLevel = HOME_ROOMS.reduce((sum, r) => sum + (h.rooms[r.id] || 0), 0);
-  const roomsMax = HOME_ROOMS.reduce((sum, r) => sum + r.maxLevel, 0);
-  const furnitureOwned = HOME_FURNITURE.filter((f) => (h.furniture || []).includes(f.id)).length;
-  const furnitureTotal = HOME_FURNITURE.length;
-  const masterworksOwned = HOME_MASTERWORKS.filter((m) => (h.masterworks || []).includes(m.id)).length;
-  const masterworksTotal = HOME_MASTERWORKS.length;
-  const baseComplete = roomsLevel >= roomsMax && furnitureOwned >= furnitureTotal;
-  const allMasterworksDone = masterworksOwned >= masterworksTotal;
-  const ascensionLevel = h.ascensionLevel || 0;
-  return {
-    roomsLevel,
-    roomsMax,
-    furnitureOwned,
-    furnitureTotal,
-    baseComplete,
-    masterworksOwned,
-    masterworksTotal,
-    allMasterworksDone,
-    ascensionLevel,
-  };
-}
-
-export function getNextAscensionCost(ascensionLevel: number): number {
-  return 350 + ascensionLevel * 150;
-}
-
-export function getHomeBonuses(s: HeroSave) {
-  const h = s.home || defaultHomeState();
-  const rooms = h.rooms;
-  const furn = new Set(h.furniture || []);
-  const mw = new Set(h.masterworks || []);
-  const asc = h.ascensionLevel || 0;
-  const trophyBonus = (rooms.trophy || 0) >= 3 ? 1 : 0;
-  const mwAllStatBonus = (mw.has('leyline-foundation') ? 2 : 0) + asc * 2;
-
-  return {
-    stats: {
-      str: (rooms.training || 0) + trophyBonus + mwAllStatBonus,
-      def: (rooms.trophy || 0) + trophyBonus + mwAllStatBonus,
-      int: (furn.has('scholar-desk') ? 1 : 0) + trophyBonus + (mw.has('celestial-spire') ? 2 : 0) + mwAllStatBonus,
-      agi: (rooms.basement || 0) + (furn.has('moon-planter') ? 1 : 0) + trophyBonus + mwAllStatBonus,
-    },
-    habitGold: (rooms.garden || 0) * 2,
-    learningXp: (rooms.library || 0) * 2,
-    bonusGoldPerQuest: (mw.has('phoenix-hearthstone') ? 5 : 0) + asc * 3,
-    bonusXpPerQuest: (mw.has('celestial-spire') ? 5 : 0) + asc * 3,
-    questXpMult: 1 + (furn.has('star-telescope') ? 0.15 : 0) + (mw.has('moonlight-greenhouse') ? 0.2 : 0),
-    focusXpMult: 1 + (rooms.basement || 0) * 0.1 + (furn.has('star-telescope') ? 0.1 : 0) + (mw.has('moonlight-greenhouse') ? 0.15 : 0),
-    bonusBossDmg:
-      (rooms.training || 0) * 2 +
-      (furn.has('iron-dummy') ? 3 : 0) +
-      (mw.has('leyline-foundation') ? 10 : 0) +
-      (mw.has('grand-vault') ? 12 : 0) +
-      asc * 4,
-    cleanHealHp: (rooms.living || 0) + (furn.has('oak-hearth') ? 1 : 0) + (mw.has('phoenix-hearthstone') ? 3 : 0) + asc,
-    cleanHealMp: (rooms.basement || 0) + (furn.has('alchemy-cauldron') ? 3 : 0) + (mw.has('moonlight-greenhouse') ? 4 : 0),
-    boardBonusGold: (furn.has('woven-rug') ? 2 : 0) + (furn.has('barrel-rack') ? 2 : 0) + (mw.has('grand-vault') ? 15 : 0),
-  };
-}
-
 export function getDiscountedCost(s: HeroSave, baseCost: number): number {
   const pct = s.world?.merchantDiscountPct || 0;
   if (pct <= 0) return baseCost;
@@ -1264,42 +1187,9 @@ function consumeShopDiscount(s: HeroSave): number {
   return pct;
 }
 
-export function upgradeHomeRoom(s: HeroSave, roomId: HomeRoomId): { ok: boolean; msg: string } {
-  const def = HOME_ROOMS.find((r) => r.id === roomId);
-  if (!def) return { ok: false, msg: 'Room not found' };
-  const lvl = s.home.rooms[roomId] || 0;
-  if (lvl >= def.maxLevel) return { ok: false, msg: 'Room already at max level' };
-  const cost = def.baseCost + lvl * 35;
-  if (s.gold < cost) return { ok: false, msg: `Need ${cost} Gold` };
-  s.gold -= cost;
-  s.home.rooms[roomId] = lvl + 1;
-  addLog(s, `Upgraded ${def.name} to Lv. ${lvl + 1}`);
-  return { ok: true, msg: `${def.name} upgraded to Lv. ${lvl + 1}!` };
-}
-
-export function buyHomeFurniture(s: HeroSave, furnitureId: string): { ok: boolean; msg: string } {
-  const item = HOME_FURNITURE.find((f) => f.id === furnitureId);
-  if (!item) return { ok: false, msg: 'Furniture not found' };
-  if (s.home.furniture.includes(furnitureId)) return { ok: false, msg: 'Already placed in your home' };
-  const cost = getDiscountedCost(s, item.cost);
-  if (s.gold < cost) return { ok: false, msg: `Need ${cost} Gold` };
-  s.gold -= cost;
-  consumeShopDiscount(s);
-  s.home.furniture.push(furnitureId);
-  addLog(s, `Placed ${item.name} in ${s.home.houseName}`);
-  return { ok: true, msg: `${item.name} placed in your home!` };
-}
-
-export function renameHome(s: HeroSave, name: string): void {
-  if (name.trim()) {
-    s.home.houseName = name.trim().slice(0, 40);
-  }
-}
-
 export function unlockTrophy(s: HeroSave, trophyId: string): void {
   if (!s.home.trophies.includes(trophyId)) {
     s.home.trophies.push(trophyId);
-    addLog(s, `Unlocked Home Trophy!`);
   }
 }
 
@@ -1385,14 +1275,13 @@ export function calcStats(s: HeroSave): StatBlock {
   });
 
   const skillStats = getSkillTreeBonuses(s).stats;
-  const homeStats = getHomeBonuses(s).stats;
   const rankStats = getRankBonuses(s).stats;
   const specStats = getClassSpecBonuses(s).stats;
 
-  v.str += skillStats.str + homeStats.str + rankStats.str + specStats.str;
-  v.def += skillStats.def + homeStats.def + rankStats.def + specStats.def;
-  v.int += skillStats.int + homeStats.int + rankStats.int + specStats.int;
-  v.agi += skillStats.agi + homeStats.agi + rankStats.agi + specStats.agi;
+  v.str += skillStats.str + rankStats.str + specStats.str;
+  v.def += skillStats.def + rankStats.def + specStats.def;
+  v.int += skillStats.int + rankStats.int + specStats.int;
+  v.agi += skillStats.agi + rankStats.agi + specStats.agi;
 
   return v;
 }
@@ -1475,55 +1364,47 @@ export function isHabitDue(h: HabitItem, d = today()): boolean {
 export function getHabitRewardPreview(s: HeroSave, priority: TaskPriority = 'B', domain?: LifeDomain): { xp: number; gold: number } {
   const st = calcStats(s);
   const skillB = getSkillTreeBonuses(s);
-  const homeB = getHomeBonuses(s);
   const rankB = getRankBonuses(s);
   const specB = getClassSpecBonuses(s);
   const pCfg = getPriorityConfig(priority);
 
   const baseXp =
     12 +
-    homeB.bonusXpPerQuest +
-    (domain === 'Knowledge' ? homeB.learningXp : 0) +
     skillB.bonusQuestXp +
     (priority === 'A' || priority === 'B' ? skillB.priorityABXp : 0);
   const baseGold =
     5 +
     Math.floor(st.agi / 5) +
-    homeB.bonusGoldPerQuest +
     skillB.bonusGoldPerQuest +
     rankB.goldBonus +
     specB.bonusGoldPerQuest;
 
   return {
-    xp: Math.max(4, Math.round(baseXp * pCfg.xpMult * skillB.questXpMult * homeB.questXpMult * rankB.xpMult * specB.questXpMult)),
-    gold: Math.max(2, Math.round(baseGold * pCfg.goldMult)) + homeB.habitGold,
+    xp: Math.max(4, Math.round(baseXp * pCfg.xpMult * skillB.questXpMult * rankB.xpMult * specB.questXpMult)),
+    gold: Math.max(2, Math.round(baseGold * pCfg.goldMult)),
   };
 }
 
 export function getTodoRewardPreview(s: HeroSave, priority: TaskPriority = 'B', domain?: LifeDomain): { xp: number; gold: number } {
   const st = calcStats(s);
   const skillB = getSkillTreeBonuses(s);
-  const homeB = getHomeBonuses(s);
   const rankB = getRankBonuses(s);
   const specB = getClassSpecBonuses(s);
   const pCfg = getPriorityConfig(priority);
 
   const baseXp =
     18 +
-    homeB.bonusXpPerQuest +
-    (domain === 'Knowledge' ? homeB.learningXp : 0) +
     skillB.bonusQuestXp +
     (priority === 'A' || priority === 'B' ? skillB.priorityABXp : 0);
   const baseGold =
     8 +
     Math.floor(st.agi / 5) +
-    homeB.bonusGoldPerQuest +
     skillB.bonusGoldPerQuest +
     rankB.goldBonus +
     specB.bonusGoldPerQuest;
 
   return {
-    xp: Math.max(6, Math.round(baseXp * pCfg.xpMult * skillB.questXpMult * homeB.questXpMult * rankB.xpMult * specB.questXpMult)),
+    xp: Math.max(6, Math.round(baseXp * pCfg.xpMult * skillB.questXpMult * rankB.xpMult * specB.questXpMult)),
     gold: Math.max(3, Math.round(baseGold * pCfg.goldMult)),
   };
 }
@@ -1648,9 +1529,8 @@ export function claimDailyBoardBonus(s: HeroSave): { ok: boolean; leveledUp: boo
     return { ok: false, leveledUp: false, xp: 0, gold: 0 };
   }
   const skillB = getSkillTreeBonuses(s);
-  const homeB = getHomeBonuses(s);
   const xpGain = 30;
-  const goldGain = Math.round((20 + homeB.boardBonusGold) * skillB.boardAndBossGoldMult);
+  const goldGain = Math.round(20 * skillB.boardAndBossGoldMult);
   s.dailyBoard.bonusClaimed = true;
   unlockTrophy(s, 'board-master');
   const leveledUp = earnRewards(s, xpGain, goldGain, `Daily Quest Board Complete · +${xpGain} XP +${goldGain} Gold`);
@@ -1801,7 +1681,6 @@ export function completeHabit(
   }
   const st = calcStats(s);
   const skillB = getSkillTreeBonuses(s);
-  const homeB = getHomeBonuses(s);
   const rankB = getRankBonuses(s);
   const specB = getClassSpecBonuses(s);
   const priority = h.priority || 'B';
@@ -1814,15 +1693,13 @@ export function completeHabit(
   const isSpecial = priority === 'A';
   const rawDmg =
     Math.max(2, 6 + Math.floor(st.str / 2)) +
-    skillB.bonusBossDmg +
-    homeB.bonusBossDmg;
+    skillB.bonusBossDmg;
   let dmgGain = Math.round(
     rawDmg * pCfg.dmgMult * (isSpecial ? skillB.specialAttackMult : 1) * (affinityHit ? 1.35 : 1) * rankB.bossDmgMult * specB.bossDmgMult
   );
 
   if (h.kind === 'good' && domain === 'Strength') {
-    const count = estateFitnessChecks(s);
-    (s.home.estate ??= emptyEstate()).fitnessHabitChecks = count + 1;
+    legacy(s).training = trainingCount(s) + 1;
   }
   (s.companionQuestChecks ??= {})[domain] = companionQuestCount(s) + 1;
   advanceJourneys(s, 'habit:' + id);
@@ -2207,7 +2084,6 @@ export function completeTodo(
   }
   const st = calcStats(s);
   const skillB = getSkillTreeBonuses(s);
-  const homeB = getHomeBonuses(s);
   const rankB = getRankBonuses(s);
   const specB = getClassSpecBonuses(s);
   const priority = t.priority || 'B';
@@ -2220,8 +2096,7 @@ export function completeTodo(
   const isSpecial = priority === 'A';
   const rawDmg =
     Math.max(4, 10 + Math.floor(st.str / 2)) +
-    skillB.bonusBossDmg +
-    homeB.bonusBossDmg;
+    skillB.bonusBossDmg;
   const scaledDmg = Math.round(
     rawDmg * pCfg.dmgMult * (isSpecial ? skillB.specialAttackMult : 1) * (affinityHit ? 1.35 : 1) * rankB.bossDmgMult * specB.bossDmgMult
   );
@@ -2674,7 +2549,6 @@ export function completeFocusSession(s: HeroSave): {
   }
 
   const skillB = getSkillTreeBonuses(s);
-  const homeB = getHomeBonuses(s);
   const rankB = getRankBonuses(s);
   const specB = getClassSpecBonuses(s);
   const isPomodoro = Boolean(active.pomodoroMode);
@@ -2723,7 +2597,7 @@ export function completeFocusSession(s: HeroSave): {
   const bossDmg = focusMech.dmg;
 
   const xpGain =
-    Math.round(baseXp * skillB.focusXpMult * homeB.focusXpMult * rankB.focusXpMult * specB.focusXpMult) +
+    Math.round(baseXp * skillB.focusXpMult * rankB.focusXpMult * specB.focusXpMult) +
     chestXp;
   const totalGold = Math.round((baseGold + chestGold) * specB.focusGoldMult);
   const d = today();
@@ -3536,7 +3410,6 @@ export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = f
 
   const clamped = Math.min(elapsed, 366);
   const skillB = getSkillTreeBonuses(s);
-  const homeB = getHomeBonuses(s);
   const rankB = getRankBonuses(s);
   const specB = getClassSpecBonuses(s);
   let totalDealt = 0;
@@ -3621,10 +3494,10 @@ export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = f
       addChallengeProgress(s, 'clean');
     }
 
-    // Home Herb Garden, Alchemist Cellar, Skill Tree Mindfulness, Rank Perks, Class Spec & active pet passive regen on clean days
+    // Skill Tree Mindfulness, Rank Perks, Class Spec & active pet passive regen on clean days
     const totalCleanHeal =
-      homeB.cleanHealHp + skillB.cleanHealHp + rankB.cleanHealHp + specB.cleanHealHp;
-    const totalCleanMpHeal = homeB.cleanHealMp + specB.cleanHealMp;
+      skillB.cleanHealHp + rankB.cleanHealHp + specB.cleanHealHp;
+    const totalCleanMpHeal = specB.cleanHealMp;
     if (missed.length === 0) {
       ensureDailyRecord(s, day).cleanDay = true;
       if (totalCleanHeal > 0) {

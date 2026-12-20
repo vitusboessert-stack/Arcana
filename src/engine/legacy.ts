@@ -1,5 +1,4 @@
 import { ITEMS, type HeroSave } from "../types/arcana";
-import { estateFitnessChecks } from "./estate";
 export type Finish = {
   stage: number;
   max: number;
@@ -54,8 +53,8 @@ export const requirements = [
   "100 focus hours",
 ];
 export const decor = [
-  "Gallery plinths",
-  "Marble",
+  "Gallery wing · 8 spaces",
+  "Gilded stone",
   "Sun banners",
   "Candlelight",
   "Guardians",
@@ -96,6 +95,8 @@ export const awards: Milestone[] = [
 }));
 type History = { minutes: number; tasks: number; bosses: number };
 export interface Legacy {
+  gardenPeak?: number;
+  training?: number;
   finishes: Record<string, Finish>;
   history: Record<string, History>;
   peak: number;
@@ -145,8 +146,9 @@ export function recordUse(
 }
 export function syncLegacy(s: HeroSave, day: string) {
   const l = legacy(s),
-    trained = estateFitnessChecks(s) >= 100,
+    trained = trainingCount(s) >= 100,
     wise = s.focus.totalMinutes >= 6000;
+  l.gardenPeak = Math.max(l.gardenPeak ?? 0, Object.keys(l.garden).length);
   l.peak = Math.max(
     l.peak,
     s.habitChecks +
@@ -211,4 +213,20 @@ export function place<T extends number | string>(
 ) {
   for (const k in map) if (map[k] === id) delete map[k];
   map[slot] = id;
+}
+
+// Carry existing Strength completions forward once, independently of the retired estate.
+export function trainingCount(s: HeroSave) {
+  return (
+    s.legacy?.training ??
+    s.home.estate?.fitnessHabitChecks ??
+    s.habits.reduce(
+      (n, h) =>
+        n +
+        (h.kind === "good" && h.domain === "Strength"
+          ? new Set(h.doneDates).size
+          : 0),
+      0,
+    )
+  );
 }

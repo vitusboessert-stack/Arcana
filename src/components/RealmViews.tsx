@@ -107,14 +107,11 @@ import {
 } from './PixelSprite';
 import { RankEmblem } from './RankBadgeArt';
 import { AnalyticsPeriodSwitch, AnalyticsSection, SkillTreeSection, WeeklyReviewSection } from './GrowthAnalyticsViews';
-import { HomeSection } from './WorldHomeViews';
 import type { WorldCameraState } from '../types/arcana';
 import { PWAInstallButton } from './PwaControls';
 import { RewardList, RewardValue, type RewardChipItem } from './RewardIcons';
 
 const WorldAtlas = lazy(loadWorldAtlas);
-
-
 
 import { AdventurerJournal } from './AdventurerJournal';
 
@@ -154,9 +151,6 @@ interface RealmViewsProps {
   onPlaceCamp: (item: { banner: WorldMapId | null } | { statue: CampStatue | null }) => void;
   onSaveMemory: (id: WorldMapId, note: string) => void;
   onExploreRegion: (regionId: string, mode?: 'scout' | 'trial') => RegionEncounterResult | undefined;
-  onRenameHome: (name: string) => void;
-  onUpgradeHomeRoom: (id: import('../types/arcana').HomeRoomId) => void;
-  onBuyHomeFurniture: (id: string) => void;
   onEvaluateWeeklyBoss: () => void;
   onSaveWeeklyReview: (goals: string[]) => void;
   onSellItem: (id: string) => void;
@@ -208,7 +202,6 @@ export function RealmViews(props: RealmViewsProps) {
     ];
 
     const worldGroup: { name: RealmSection; icon: FilledIconName; badge?: string }[] = [
-      { name: 'My Home', icon: 'home' },
       {name:'The Forge',icon:'anvil'}, {name:'The Grove',icon:'grove'}, {name:'Hall of Honour',icon:'hall'},
     ];
 
@@ -338,7 +331,6 @@ export function RealmViews(props: RealmViewsProps) {
     );
   }
 
-
   return (
     <div key={section} className={section === 'Market' ? 'realm-section market-page' : 'realm-section'}>
       {section !== 'Boss' && <div className="page-top-bar mb-5 flex items-center gap-3">
@@ -352,9 +344,9 @@ export function RealmViews(props: RealmViewsProps) {
           ‹
         </button>
         {section !== 'Market' && <div>
-          {!['Equipment', 'My Home', 'Analytics', 'Achievements'].includes(section) && <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8e8e93]">{t.realmTitle}</p>}
+          {!['Equipment', 'Analytics', 'Achievements'].includes(section) && <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8e8e93]">{t.realmTitle}</p>}
           <h1 className="text-xl font-semibold tracking-[-0.02em] text-[#f5f5f7]">
-            {section === 'Equipment' ? (lang === 'de' ? 'Inventar' : 'Inventory') : section === "My Home" ? (lang === "de" ? "Zuhause" : "Home") : section === "Settings" ? (lang === 'de' ? 'App-Einstellungen' : 'App settings') : getRealmSectionTitle(section, lang)}
+            {section === 'Equipment' ? (lang === 'de' ? 'Inventar' : 'Inventory') : section === "Settings" ? (lang === 'de' ? 'App-Einstellungen' : 'App settings') : getRealmSectionTitle(section, lang)}
           </h1>
         </div>}
         {section === 'Analytics' && <AnalyticsPeriodSwitch period={analyticsPeriod} onChange={setAnalyticsPeriod} language={lang} />}
@@ -367,15 +359,7 @@ export function RealmViews(props: RealmViewsProps) {
         <SkillTreeSection save={save} onUnlockNode={props.onUnlockSkillNode} />
       )}
       {section === 'Travel Album' && <TravelAlbum save={save} onSave={props.onSaveMemory} />}
-      {section === 'My Home' && (
-        <HomeSection
-          save={save}
-          onRenameHome={props.onRenameHome}
-          onUpgradeRoom={props.onUpgradeHomeRoom}
-          onBuyFurniture={props.onBuyHomeFurniture}
-          onChangeAtmosphere={props.onChangeAtmosphere}
-        />
-      )}
+
       {section === 'Analytics' && <AnalyticsSection save={save} period={analyticsPeriod} />}
       {section === 'Boss' && (
         <BossSection
@@ -1718,7 +1702,10 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     (save.weeklyChallengesCompletedCount || 0) +
     Object.values(save.challenges).filter((c) => c.claimed).length;
   const equippedCount = Object.keys(save.equipped).length;
-  const masterworksCount = save.home.masterworks?.length || 0;
+  const finishes = Object.values(save.legacy?.finishes ?? {});
+  const refined = roomLevelsSum > 1 || save.home.furniture.length > 0 || finishes.some(f => f.max >= 1);
+  const gardenCount = roomLevelsSum >= 15 ? 8 : Math.max(save.legacy?.gardenPeak ?? 0,Object.keys(save.legacy?.garden ?? {}).length);
+  const eternal = !!save.home.masterworks?.length || (save.home.ascensionLevel ?? 0) > 0 || finishes.some(f => f.max >= 4);
   const companionCount = companionCards(save).filter(({ unlocked }) => unlocked).length;
   const totalQuestsDone = save.habitChecks + save.todoChecks;
 
@@ -1784,12 +1771,11 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'basic-home-1',
       tier: 'Basic',
-      title: de ? 'Renovierung' : 'First Upgrade',
-      desc: de
-        ? `Baue einen Raum aus oder platziere Deko in Oakhearth Cottage.`
-        : `Upgrade a room or place decor in Oakhearth Cottage.`,
-      unlocked: roomLevelsSum > 1 || save.home.furniture.length > 0,
-      current: roomLevelsSum > 1 || save.home.furniture.length > 0 ? 1 : 0,
+      title: de ? 'Erste Veredelung' : 'First Refinement',
+      desc: de ? 'Veredle eine Waffe.' : 'Refine a weapon in The Forge.',
+      unlocked: refined,
+      current: refined ? 1 : 0,
+
       target: 1,
       vaultSlot: 'milestones',
     },
@@ -1910,11 +1896,12 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'epic-home-15',
       tier: 'Epic',
-      title: de ? '15 Raum-Stufen' : '15 Room Levels',
-      desc: de ? 'Erreiche 15 gesamte Raum-Ausbaustufen.' : 'Reach 15 total room upgrade levels.',
-      unlocked: roomLevelsSum >= 15,
-      current: roomLevelsSum,
-      target: 15,
+      title: de ? 'Gartenkunst' : 'Garden Artist',
+      desc: de ? 'Platziere acht Objekte im Garten.' : 'Place eight objects in The Grove.',
+      unlocked: gardenCount >= 8,
+      current: gardenCount,
+      target: 8,
+
       vaultSlot: 'milestones',
     },
     {
@@ -1972,10 +1959,11 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'legendary-masterwork',
       tier: 'Legendary',
-      title: de ? 'Großwerk' : 'Grand Estate',
-      desc: de ? 'Errichte mindestens 1 Großwerk in deinem Zuhause.' : 'Construct at least 1 Grand Masterwork.',
-      unlocked: masterworksCount >= 1 || (save.home.ascensionLevel || 0) > 0,
-      current: masterworksCount + ((save.home.ascensionLevel || 0) > 0 ? 1 : 0),
+      title: de ? 'Ewige Schmiede' : 'Eternal Smith',
+      desc: de ? 'Schmiede eine ewige Waffe.' : 'Forge an Eternal weapon.',
+      unlocked: eternal,
+      current: eternal ? 1 : 0,
+
       target: 1,
       vaultSlot: 'milestones',
     },

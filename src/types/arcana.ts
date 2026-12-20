@@ -55,7 +55,6 @@ export type RealmSection =
   | 'Skill Tree'
   | 'World Map'
   | 'Travel Album'
-  | 'My Home'
   | 'Analytics'
   | 'Quests'
   | 'Adventurer Journal'
@@ -2390,52 +2389,6 @@ export const SKILL_TREE_NODES: SkillNodeDef[] = [
   { id: 'mind-3', domain: 'Mindfulness', tier: 3, name: 'Inner Sanctuary', effect: 'Slips deal 6 HP instead of 10. Repeated missed habits deal 3 instead of 5.', cost: 2, requires: 'mind-2' },
 ];
 
-export const HOME_ROOMS: {
-  id: HomeRoomId;
-  name: string;
-  desc: string;
-  baseCost: number;
-  maxLevel: number;
-}[] = [
-  { id: 'living', name: 'Hearth', desc: '+2 Gold per completed quest per level', baseCost: 40, maxLevel: 5 },
-  { id: 'library', name: 'Study Library', desc: '+2 XP per completed quest per level', baseCost: 45, maxLevel: 5 },
-  { id: 'training', name: 'Training Room', desc: '+1 STR & +2 Boss DMG per level', baseCost: 45, maxLevel: 5 },
-  { id: 'garden', name: 'Herb Garden', desc: 'Restore +1 HP on clean day rollover per level', baseCost: 35, maxLevel: 5 },
-  { id: 'trophy', name: 'Trophy Alcove', desc: '+1 DEF per level (+1 All Stats at Lv. 3+)', baseCost: 50, maxLevel: 5 },
-  { id: 'basement', name: 'Alchemist Cellar', desc: '+1 AGI, +2 Boss DMG & +1 MP clean day per level', baseCost: 45, maxLevel: 5 },
-];
-
-export const HOUSE_DECORATIONS = [
-  { id: 'cottage-oak-bookcase', name: 'Oak Bookcase', room: 'library', cost: 75, x: 120, y: 84 },
-  { id: 'cottage-brass-lantern', name: 'Brass Lantern', room: 'living', cost: 35, x: 76, y: 155 },
-  { id: 'cottage-hearth-armchair', name: 'Embroidered Armchair', room: 'living', cost: 60, x: 145, y: 155 },
-  { id: 'cottage-memory-trophy', name: 'Mantel Trophy', room: 'trophy', cost: 90, x: 282, y: 91 },
-  { id: 'cottage-antique-globe', name: 'Antique Armillary', room: 'library', cost: 110, x: 137, y: 86 },
-  { id: 'house-fern', name: 'Hanging Fern', room: 'garden', cost: 50, x: 344, y: 111 },
-  { id: 'house-pennant', name: 'Ember Pennant', room: 'training', cost: 65, x: 212, y: 125 },
-  { id: 'house-chest', name: 'Ironbound Chest', room: 'basement', cost: 80, x: 88, y: 224 },
-  { id: 'house-amethyst', name: 'Amethyst Display', room: 'basement', cost: 95, x: 278, y: 221 },
-  { id: 'house-clock', name: 'Oak Wall Clock', room: 'living', cost: 70, x: 113, y: 123 },
-] as const;
-
-export const HOME_FURNITURE: {
-  id: string;
-  name: string;
-  room: HomeRoomId;
-  cost: number;
-  perk: string;
-}[] = [
-  { id: 'oak-hearth', name: 'Crackling Hearth', room: 'living', cost: 45, perk: '+1 HP healed on clean days' },
-  { id: 'woven-rug', name: 'Embroidered Tapestry Rug', room: 'living', cost: 55, perk: '+2 Gold on Daily Board bonus' },
-  { id: 'scholar-desk', name: 'Rune-Carved Desk', room: 'library', cost: 60, perk: '+1 INT permanently' },
-  { id: 'star-telescope', name: 'Brass Astrolabe', room: 'library', cost: 85, perk: '+15% Quest XP' },
-  { id: 'iron-dummy', name: 'Sparring Automaton', room: 'training', cost: 65, perk: '+3 Boss DMG per quest' },
-  { id: 'moon-planter', name: 'Moonflower Planter', room: 'garden', cost: 50, perk: '+1 AGI permanently' },
-  { id: 'barrel-rack', name: 'Oak Reserve Barrels', room: 'basement', cost: 50, perk: '+2 Gold on Daily Board bonus' },
-  { id: 'alchemy-cauldron', name: 'Bubbling Alchemy Cauldron', room: 'basement', cost: 65, perk: '+3 MP restored on clean days' },
-  ...HOUSE_DECORATIONS.map(({ id, name, room, cost }) => ({ id, name, room, cost, perk: 'Cosmetic decoration' })),
-];
-
 export const HOME_TROPHIES: Record<string, { name: string; nameDe?: string; desc: string; descDe?: string; color: string }> = {
   ...FRONTIER_TROPHIES,
   "ashglass-standard": {
@@ -2570,9 +2523,9 @@ export const STORY_ARCS: StoryArcDef[] = [
         cutsceneTitleEn: 'Chapter I Finale · Wings Over Obsidian',
         cutsceneTitleDe: 'Kapitel-I-Finale · Schwingen über Obsidian',
         merlinTextEn:
-          'At last, the Obsidian Citadel opens before us! Ignis feeds on stagnation — channel your **Strength domain quests** for 2× resonant strikes, slay the wyrm, and claim Eldoria’s trophy for your cottage.',
+          'At last, the Obsidian Citadel opens before us! Ignis feeds on stagnation — channel your **Strength domain quests** for 2× resonant strikes, slay the wyrm, and claim Eldoria’s trophy.',
         merlinTextDe:
-          'Endlich liegt die Obsidian-Zitadelle vor uns! Ignis nährt sich von Trägheit — nutze **Quests aus dem Bereich Stärke** für 2× Resonanzschaden und erobere die Trophäe für dein Zuhause!',
+          'Endlich liegt die Obsidian-Zitadelle vor uns! Ignis nährt sich von Trägheit — nutze **Quests aus dem Bereich Stärke** für 2× Resonanzschaden und erobere die Trophäe!',
       },
     ],
   },
@@ -2780,64 +2733,6 @@ export const STORY_ARCS: StoryArcDef[] = [
     ],
   },
   ...FRONTIER_ARCS,
-];
-
-export interface HomeMasterworkDef {
-  id: string;
-  name: string;
-  nameDe: string;
-  desc: string;
-  descDe: string;
-  cost: number;
-  color: string;
-}
-
-export const HOME_MASTERWORKS: HomeMasterworkDef[] = [
-  {
-    id: 'leyline-foundation',
-    name: 'Leyline Rune Foundation',
-    nameDe: 'Leylinien-Runenfundament',
-    desc: '+2 All Stats & +10 Boss DMG permanently',
-    descDe: '+2 Alle Attribute & +10 Boss-Schaden dauerhaft',
-    cost: 160,
-    color: '#38bdf8',
-  },
-  {
-    id: 'celestial-spire',
-    name: 'Observatory Crystal Spire',
-    nameDe: 'Kristallturm-Observatorium',
-    desc: '+5 XP per quest & +2 INT permanently',
-    descDe: '+5 XP pro Quest & +2 INT dauerhaft',
-    cost: 200,
-    color: '#c084fc',
-  },
-  {
-    id: 'phoenix-hearthstone',
-    name: 'Phoenix Hearth Crest',
-    nameDe: 'Phönix-Herdfeuer',
-    desc: '+5 Gold per quest & +3 HP clean day heal',
-    descDe: '+5 Gold pro Quest & +3 HP Heilung am sauberen Tag',
-    cost: 220,
-    color: '#fb923c',
-  },
-  {
-    id: 'moonlight-greenhouse',
-    name: 'Moonlight Conservatory',
-    nameDe: 'Mondlicht-Wintergarten',
-    desc: '+20% Quest XP & +4 MP clean day restore',
-    descDe: '+20% Quest-XP & +4 MP Regeneration am sauberen Tag',
-    cost: 240,
-    color: '#5ce09e',
-  },
-  {
-    id: 'grand-vault',
-    name: 'Astral Treasury Vault',
-    nameDe: 'Astrale Schatzkammer',
-    desc: '+12 Boss DMG & +15 Board Gold bonus',
-    descDe: '+12 Boss-Schaden & +15 Tagesbrett-Goldbonus',
-    cost: 280,
-    color: '#e8b84b',
-  },
 ];
 
 export const WEEKLY_BOSSES = [

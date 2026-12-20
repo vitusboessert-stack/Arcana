@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
-import { ChevronLeft, ChevronDown, X, Anvil, Plus } from "lucide-react";
+import { ChevronLeft, ChevronDown, X, Plus } from "lucide-react";
 import { ITEMS, type HeroSave } from "../types/arcana";
+import { RewardIcon } from "./RewardIcons";
 import { today } from "../engine/game";
 import {
   legacy,
@@ -25,11 +26,13 @@ import {
 import { previewWeapon } from "../sprites/paintedArt";
 import { CompanionMotionSheet } from "./CompanionMotionSheet";
 import "./legacy.css";
-const art = import.meta.glob("../assets/legacy/*.webp", {
+const art = import.meta.glob("../assets/legacy/*.{webp,svg}", {
   eager: true,
   import: "default",
 }) as Record<string, string>;
-const image = (id: string) => art["../assets/legacy/" + id + ".webp"];
+const image = (id: string) =>
+  art["../assets/legacy/" + id + ".svg"] ??
+  art["../assets/legacy/" + id + ".webp"];
 type Props = { save: HeroSave; update: (fn: (s: HeroSave) => void) => void };
 function Sheet({
   title,
@@ -83,21 +86,97 @@ export function LegacyPage({
     </main>
   );
 }
+function Hearth() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="ls-hearth"
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+    >
+      <path
+        fill="#ff9c45"
+        d="M10 99Q-2 82 14 49Q13 68 25 71C13 39 47 37 40 4C74 38 41 54 66 66Q81 55 76 32Q105 66 88 99Z"
+      />
+      <path
+        fill="#ffd078"
+        d="M24 99Q12 84 29 63Q32 78 40 78Q37 62 58 40Q52 68 73 73Q82 85 74 99Z"
+      />
+      <path fill="#ffe3a1" d="M40 99Q34 90 49 72L61 99Z" />
+    </svg>
+  );
+}
 function Forge({ save, update }: Props) {
   const l = legacy(save),
     weapons = ITEMS.filter(
       (i) => i.slot === "Weapon" && save.owned.includes(i.id),
     );
-  const [id, select] = useState(save.equipped.Weapon),
+  const [id, select] = useState(""),
     [panel, open] = useState("");
-  const item = weapons.find((i) => i.id === id) ?? weapons[0];
+  const item = weapons.find((i) => i.id === id);
+  const picker = weapons.map((w) => (
+    <button
+      className="ls-line"
+      key={w.id}
+      onClick={() => {
+        select(w.id);
+        open(panel === "Weapons" ? "" : panel);
+      }}
+    >
+      <svg
+        viewBox="0 0 50 65"
+        dangerouslySetInnerHTML={{
+          __html: previewWeapon(w.sprite, l.finishes[w.id] ?? original),
+        }}
+      />
+      {w.name}
+      <small>
+        {w.id === save.equipped.Weapon
+          ? "Equipped"
+          : stages[l.finishes[w.id]?.max || 0]}
+      </small>
+    </button>
+  ));
   if (!item)
     return (
-      <div className="ls-scene forge">
-        <p className="ls-empty">
-          Acquire a weapon in Merlin’s Market to begin.
-        </p>
-      </div>
+      <>
+        <div className="ls-scene forge">
+          <Hearth />
+          <button className="ls-preview" onClick={() => open("Weapons")}>
+            Current
+            <Plus />
+          </button>
+          <span className="ls-arrow">»</span>
+          <button className="ls-preview future" onClick={() => open("Weapons")}>
+            Upgraded
+          </button>
+          <div className="ls-forgebar">
+            <button onClick={() => open("Weapons")}>
+              Select weapon <ChevronDown size={15} />
+              <small>{weapons.length} available</small>
+            </button>
+            <button className="ls-action" disabled>
+              Upgrade
+            </button>
+          </div>
+        </div>
+        <div className="ls-controls">
+          {["Weapons", "Appearance", "Mastery"].map((v) => (
+            <button key={v} onClick={() => open(v)}>
+              {v}
+            </button>
+          ))}
+        </div>
+        {panel && (
+          <Sheet title="Weapons" close={() => open("")}>
+            {weapons.length ? (
+              picker
+            ) : (
+              <p>Acquire a weapon in Merlin’s Market to begin.</p>
+            )}
+          </Sheet>
+        )}
+      </>
     );
   const f = l.finishes[item.id] ?? original,
     next = f.max + 1,
@@ -119,6 +198,7 @@ function Forge({ save, update }: Props) {
   return (
     <>
       <div className="ls-scene forge">
+        <Hearth />
         <button className="ls-preview" onClick={() => open("Appearance")}>
           Current{preview(f.stage)}
         </button>
@@ -143,12 +223,15 @@ function Forge({ save, update }: Props) {
             </span>
           </button>
           <div>
-            {price && <span>🪙 {price.toLocaleString()}</span>}
+            {price && (
+              <span>
+                <RewardIcon kind="gold" /> {price.toLocaleString()}
+              </span>
+            )}
             <button
               className="ls-action"
               onClick={() => open(price ? "Upgrade" : "Appearance")}
             >
-              <Anvil size={15} />
               {price ? "Upgrade" : "Style"}
             </button>
           </div>
@@ -161,33 +244,7 @@ function Forge({ save, update }: Props) {
       </div>
       {panel && (
         <Sheet title={panel} close={() => open("")}>
-          {panel === "Weapons" &&
-            weapons.map((w) => (
-              <button
-                className="ls-line"
-                key={w.id}
-                onClick={() => {
-                  select(w.id);
-                  open("");
-                }}
-              >
-                <svg
-                  viewBox="0 0 50 65"
-                  dangerouslySetInnerHTML={{
-                    __html: previewWeapon(
-                      w.sprite,
-                      l.finishes[w.id] ?? original,
-                    ),
-                  }}
-                />
-                {w.name}
-                <small>
-                  {w.id === save.equipped.Weapon
-                    ? "Equipped"
-                    : stages[l.finishes[w.id]?.max || 0]}
-                </small>
-              </button>
-            ))}
+          {panel === "Weapons" && picker}
           {panel === "Upgrade" && (
             <>
               <div className="ls-compare">
@@ -300,10 +357,10 @@ const points = [
   [81, 62, 25],
   [31, 69, 27],
   [67, 73, 28],
-  [12, 83, 33],
-  [87, 85, 32],
-  [41, 92, 38],
-  [71, 99, 40],
+  [17, 83, 33],
+  [81, 85, 32],
+  [36, 94, 38],
+  [71, 96, 40],
 ];
 function position([x, y, w]: number[]) {
   return { left: x + "%", top: y + "%", width: w + "%" };
@@ -322,7 +379,7 @@ function Grove({ save, update }: Props) {
         <button
           className="ls-object elder"
           aria-label={trees[stage]}
-          style={position([50, 57, [13, 22, 41, 57, 70, 78][stage]])}
+          style={position([50, 56.1, [13, 22, 44, 63, 73, 80][stage]])}
           onClick={() => setSlot(-2)}
         >
           <img src={image("b" + stage)} alt="" />
@@ -429,15 +486,21 @@ function Grove({ save, update }: Props) {
   );
 }
 const pedestals = [
-  [25, 51, 12],
-  [49, 47.5, 19],
-  [82, 51, 12],
-  [21, 66.5, 18],
-  [80, 66, 18],
-  [32, 32, 11],
-  [62, 37, 9],
-  [30, 85, 23],
-  [69, 85, 23],
+  [25, 51, 10],
+  [49, 47.6, 15],
+  [82, 51, 10],
+  [21, 66.5, 14],
+  [80, 66, 14],
+  [32, 31, 10],
+  [62, 36, 9],
+  [24, 86, 12],
+  [76, 86, 12],
+  [38, 76, 11],
+  [62, 76, 11],
+  [50, 88, 13],
+  [10, 57, 9],
+  [91, 57, 9],
+  [50, 65, 9],
 ];
 function Hall({ save, update }: Props) {
   const l = legacy(save),
@@ -464,7 +527,7 @@ function Hall({ save, update }: Props) {
             <img
               key={x}
               className="ls-object"
-              style={position([x, 82, 17])}
+              style={position([x, 79, 15])}
               src={image("g7")}
             />
           ))}
@@ -474,7 +537,10 @@ function Hall({ save, update }: Props) {
           return (
             <button
               key={i}
-              className={"ls-object exhibit " + (i > 6 ? "extra" : "")}
+              className={
+                "ls-object exhibit " +
+                (i > 6 ? "extra" : i > 4 ? "hanging" : "")
+              }
               aria-label={m?.name || "Display trophy " + (i + 1)}
               style={position(p)}
               onClick={() => {
@@ -483,6 +549,13 @@ function Hall({ save, update }: Props) {
                 else open("Display");
               }}
             >
+              {i > 6 && (
+                <img
+                  className="plinth"
+                  src={image(visible(1) ? "gold" : "stone")}
+                  alt=""
+                />
+              )}
               {m ? <img src={image("t" + m.art)} alt="" /> : <Plus />}
             </button>
           );
