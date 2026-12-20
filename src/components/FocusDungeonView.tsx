@@ -140,10 +140,10 @@ export function FocusDungeonView({
         <FocusScene active={Boolean(active || lastResult)} studying={Boolean(active && !paused && !rest && !complete && !entering)} save={save} pet={pet} />
       </div>
       <div className="focus-room-panel" hidden={Boolean(lastResult && !active)}>
-        {active ? <>
+        {active && <>
           <div className="focus-room-divider" aria-hidden="true"><FilledIcon name="crystal" size={14}/></div>
           <p className="focus-room-kicker">{de ? 'Fokus-Sitzung' : 'Focus Session'}</p>
-        </> : <div className="focus-orbit" aria-hidden="true"><FilledIcon name="crystal" size={14}/></div>}
+        </>}
         <p className="focus-room-clock" role="timer">{clock}</p>
         {active && <p className="focus-room-caption">{complete ? (de ? 'Sitzung abgeschlossen' : 'Session complete') : paused ? (de ? 'Pausiert' : 'Paused') : rest ? (de ? 'Pomodoro-Pause' : 'Pomodoro break') : active?.questRefType !== 'free' && active ? active.questTitle : (de ? 'Zeit für konzentriertes Arbeiten' : 'Deep Work Session')}</p>}
         {active ? <>

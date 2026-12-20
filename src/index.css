@@ -973,7 +973,7 @@ body:has(.welcome-scene) {
   background: linear-gradient(90deg, transparent, currentColor);
 }
 .camp-region-divider::after { transform: scaleX(-1); }
-.camp-region-divider svg, .focus-room-divider svg, .focus-orbit svg { width: .9rem; height: .9rem; flex: none; }
+.camp-region-divider svg, .focus-room-divider svg { width: .9rem; height: .9rem; flex: none; }
 .camp-region-label {
   color: #f3edf9;
   font-family: var(--font-display);
