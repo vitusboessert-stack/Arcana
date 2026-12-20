@@ -30,12 +30,12 @@
 .pe-scenes span { position:absolute; inset:auto 0 0; padding:2.2rem .25rem .65rem; font-size:.73rem; background:linear-gradient(transparent,#100e14 72%); }
 .pe-scenes small { font-size:.63rem; }
 .pe-appearance { display:grid; grid-template: auto auto minmax(0,1fr) auto auto / minmax(0,1fr); isolation:isolate; height: min(93dvh,54rem); min-height:34rem; }
-.pe-appearance header h2 { text-align:center; color:white; font-size:1.15rem; }
+.pe-appearance header h2 { text-align:left; color:white; font-size:1.15rem; }
 .pe-appearance > * { grid-column:1; }
 .pe-landscape { grid-row:1 / 4; z-index:-1; width:calc(100% + 2rem); max-width:none; height:100%; min-height:0; margin-inline:-1rem; object-fit:cover; mask-image:linear-gradient(#000 92%,transparent); }
 .pe-appearance .pe-grip { grid-row:1; }
 .pe-appearance .pe-grip::before { background:#ffffff85; }
-.pe-appearance header { grid-row:2; text-shadow:0 1px 5px #17131f; }
+.pe-appearance header { grid-row:2; gap:.75rem; text-shadow:0 1px 5px #17131f; }
 .pe-appearance header button { background:#17131f99; }
 .pe-stage { grid-row:3; min-height:0; margin:0 -1rem; }
 .pe-tools { padding:.7rem; }
