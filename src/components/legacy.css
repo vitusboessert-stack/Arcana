@@ -486,11 +486,6 @@
   background: #edbd81;
   z-index: -2;
 }
-.decor3:after {
-  background:
-    radial-gradient(ellipse at 50% 52%, #ffc16633, transparent 44%),
-    linear-gradient(#120f1bb3, transparent 32%, transparent 83%, #15131e);
-}
 
 .hall.expanded {
   --hall-art: url(../assets/legacy/gallery.webp);
@@ -512,5 +507,33 @@
     62.5% 41%,
     58.95% 36.3%,
     58.95% 24.8%
+  );
+}
+.hall-floor {
+  position: absolute;
+  inset: 50% 0 0;
+  width: 100%;
+  height: 50%;
+  pointer-events: none;
+  z-index: -2;
+  opacity: 0.94;
+}
+.hall:after {
+  background: linear-gradient(
+    #161122ac,
+    #34263d30 34%,
+    #392b434d 68%,
+    #241a3466 83%,
+    #15131e
+  );
+  backdrop-filter: saturate(0.77);
+}
+.hall.decor3:after {
+  background: linear-gradient(
+    #161122ac,
+    #44304725 34%,
+    #73475828 65%,
+    #37243c55 83%,
+    #15131e
   );
 }

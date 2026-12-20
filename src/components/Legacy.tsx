@@ -1,3 +1,4 @@
+import { HallFloor } from "./HallFloor";
 import { useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronDown, X, Plus } from "lucide-react";
 import { ITEMS, type HeroSave } from "../types/arcana";
@@ -535,6 +536,7 @@ function Hall({ save, update }: Props) {
           l.visible.map((i) => "decor" + i).join(" ")
         }
       >
+        <HallFloor expanded={expanded} />
         {(expanded ? gallerySlots : originalSlots).map((p, i) => {
           const m = all.find((a) => a.id === l.hall[i]);
           return (
