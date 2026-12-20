@@ -1,3 +1,4 @@
+import { GrovePlot } from "./GrovePlot";
 import { HallFloor } from "./HallFloor";
 import { useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronDown, X, Plus } from "lucide-react";
@@ -353,16 +354,6 @@ function Forge({ save, update }: Props) {
     </>
   );
 }
-const points = [
-  [17, 62, 24],
-  [81, 62, 25],
-  [31, 69, 27],
-  [67, 73, 28],
-  [17, 83, 33],
-  [81, 85, 32],
-  [36, 94, 38],
-  [71, 96, 40],
-];
 function position([x, y, w]: number[]) {
   return { left: x + "%", top: y + "%", width: w + "%" };
 }
@@ -385,23 +376,18 @@ function Grove({ save, update }: Props) {
         >
           <img src={image("b" + stage)} alt="" />
         </button>
-        {points.map((p, i) => {
+        {Array.from({ length: 8 }, (_, i) => {
           const n = l.garden[i];
           return (
             (edit || n !== undefined) && (
-              <button
+              <GrovePlot
+                flowers={image("g0")}
                 key={i}
-                aria-label={plants[n] || "Plant here"}
-                className="ls-object"
-                style={position(p)}
-                onClick={() => setSlot(i)}
-              >
-                {n !== undefined ? (
-                  <img src={image("g" + n)} alt="" />
-                ) : (
-                  <Plus />
-                )}
-              </button>
+                slot={i}
+                item={n}
+                src={image("g" + n)}
+                open={() => setSlot(i)}
+              />
             )
           );
         })}

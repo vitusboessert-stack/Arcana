@@ -69,9 +69,6 @@
 .forge:before {
   background-image: url(../assets/legacy/forge.webp);
 }
-.grove:before {
-  background-image: url(../assets/legacy/grove.webp);
-}
 .hall {
   --hall-art: url(../assets/legacy/hall.webp);
   background: center/100% 100% var(--hall-art);
@@ -239,23 +236,6 @@
 }
 .Winter:before {
   filter: saturate(0.88);
-}
-.Winter:after {
-  background:
-    linear-gradient(
-      #19132599,
-      transparent 38%,
-      transparent 56%,
-      #221b3222 80%,
-      #15131e
-    ),
-    radial-gradient(circle, #fff9 1px, transparent 1.6px) 0 0/53px 79px,
-    radial-gradient(circle, #fff7 0.7px, transparent 1.3px) 5px 9px/67px 51px;
-}
-.Spring:after {
-  background:
-    radial-gradient(ellipse 2px 3px, #ffcdebcc 55%, transparent) 0 0/57px 83px,
-    linear-gradient(#191325aa, transparent 40%, transparent 85%, #15131e);
 }
 /* Trace the cloth on both sides of the window, excluding the stone wall. */
 .hall.decor2:before {
