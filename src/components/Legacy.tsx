@@ -485,7 +485,7 @@ function Grove({ save, update }: Props) {
     </>
   );
 }
-const pedestals = [
+const originalSlots = [
   [25.4, 51.3, 9],
   [49.25, 47.4, 14],
   [82.4, 50.65, 9],
@@ -493,14 +493,24 @@ const pedestals = [
   [79.6, 65.9, 14],
   [32, 31, 10],
   [62, 36, 9],
-  [24, 83, 12],
-  [76, 83, 12],
-  [39, 74.5, 10],
-  [61, 74.5, 10],
-  [50, 85, 12],
-  [13, 56.6, 7],
-  [87, 56.6, 7],
-  [50, 65, 8],
+];
+// Each row retains its saved slot index. The coordinates mark the top of the stone.
+const gallerySlots = [
+  [25.7, 48.8, 9],
+  [49.9, 44.95, 14],
+  [81.6, 48.8, 9],
+  [21, 64.2, 14],
+  [79.2, 64.1, 14],
+  [31, 30, 10],
+  [61.7, 36, 9],
+  [23, 82.7, 12],
+  [76.8, 82.7, 12],
+  [39.5, 72.85, 10],
+  [60.5, 72.85, 10],
+  [49.8, 84.05, 12],
+  [12.8, 54.9, 7],
+  [88.3, 55, 7],
+  [50, 62.95, 9],
 ];
 function Hall({ save, update }: Props) {
   const l = legacy(save),
@@ -510,6 +520,7 @@ function Hall({ save, update }: Props) {
     [id, select] = useState(""),
     [artwork, choose] = useState(1);
   const current = all.find((g) => g.id === id);
+  const expanded = l.purchases.includes(0);
   const visible = (i: number) => l.visible.includes(i);
   function show(m: Milestone) {
     select(m.id);
@@ -519,11 +530,12 @@ function Hall({ save, update }: Props) {
     <>
       <div
         className={
-          "ls-scene hall " + l.visible.map((i) => "decor" + i).join(" ")
+          "ls-scene hall " +
+          (expanded ? "expanded " : "") +
+          l.visible.map((i) => "decor" + i).join(" ")
         }
       >
-        {pedestals.map((p, i) => {
-          if (i > 6 && !l.purchases.includes(0)) return null;
+        {(expanded ? gallerySlots : originalSlots).map((p, i) => {
           const m = all.find((a) => a.id === l.hall[i]);
           return (
             <button
@@ -540,35 +552,6 @@ function Hall({ save, update }: Props) {
                 else open("Display");
               }}
             >
-              {i > 6 && (
-                <svg className="plinth" aria-hidden="true" viewBox="0 0 100 62">
-                  <ellipse
-                    cx="50"
-                    cy="53"
-                    rx="50"
-                    ry="8"
-                    fill="#281936"
-                    opacity=".36"
-                  />
-                  <path
-                    fill="#473347"
-                    d="M4 43L19 39H81L96 43V52L79 56H20L4 51Z"
-                  />
-                  <path fill="#805567" d="M4 43L19 39H81L96 43L79 48H20Z" />
-                  <path fill="#594054" d="M11 9H89V42L76 45H24L11 42Z" />
-                  <path fill="#392b41" d="M11 9L25 13V45L11 42Z" />
-                  <path fill="#996774" d="M76 13L89 9V42L76 45Z" />
-                  <path fill="#67495a" d="M3 5H97V14L78 17H22L3 14Z" />
-                  <path fill="#cc8f79" d="M78 10L97 5V14L78 17Z" />
-                  <path fill="#b5817b" d="M3 5L21 1H78L97 5L78 10H21Z" />
-                  {visible(1) && (
-                    <path
-                      fill="#dfab76"
-                      d="M3 5L21 9H78L97 5V7L78 11H21L3 7Z M50 21L52 28L58 30L52 32L50 39L48 32L42 30L48 28Z"
-                    />
-                  )}
-                </svg>
-              )}
               {m ? <img src={image("t" + m.art)} alt="" /> : <Plus />}
             </button>
           );

@@ -215,11 +215,11 @@
 .elder img {
   max-height: 61cqw;
 }
-.exhibit svg:not(.plinth) {
+.exhibit svg {
   opacity: 0.62;
   transform: scale(0.77);
 }
-.ls-object svg:not(.plinth) {
+.ls-object svg {
   width: 32px;
   height: 32px;
   padding: 6px;
@@ -465,14 +465,6 @@
 .exhibit.extra img {
   max-height: 10cqw;
 }
-.exhibit .plinth {
-  position: absolute;
-  top: 100%;
-  width: 132%;
-  left: -16%;
-  transform: translateY(-9%);
-  z-index: -2;
-}
 .exhibit:not(.hanging):has(img):before {
   content: "";
   position: absolute;
@@ -484,7 +476,7 @@
   filter: blur(0.25cqw);
   z-index: -1;
 }
-.decor1 .exhibit:not(.extra):not(.hanging):after {
+.decor1 .exhibit:not(.hanging):after {
   content: "";
   position: absolute;
   top: 100%;
@@ -498,4 +490,27 @@
   background:
     radial-gradient(ellipse at 50% 52%, #ffc16633, transparent 44%),
     linear-gradient(#120f1bb3, transparent 32%, transparent 83%, #15131e);
+}
+
+.hall.expanded {
+  --hall-art: url(../assets/legacy/gallery.webp);
+}
+.hall.expanded.decor4 {
+  --hall-art: url(../assets/legacy/gallery-guardians.webp);
+}
+.hall.expanded.decor2:before {
+  clip-path: polygon(
+    26% 9%,
+    35.7% 12.5%,
+    35.7% 33.4%,
+    32.1% 38.1%,
+    26% 29.9%,
+    26% 9%,
+    58.95% 24.8%,
+    64.4% 26.5%,
+    64.4% 38.2%,
+    62.5% 41%,
+    58.95% 36.3%,
+    58.95% 24.8%
+  );
 }
