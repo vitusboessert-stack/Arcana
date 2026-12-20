@@ -24,6 +24,7 @@ export function CharacterView({ save, onBack, onOpen, onEdit }: {
 }) {
   const de = save.language === 'de';
   const figure = paintHero({
+    finishes:save.legacy?.finishes,
     avatar: save.avatar, className: save.className, equipped: save.equipped,
     costume: save.costume, costumeMode: save.costumeMode, showClassPreview: true,
   });

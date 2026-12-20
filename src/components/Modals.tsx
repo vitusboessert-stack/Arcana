@@ -712,7 +712,7 @@ function AvatarEditModal({ save, onClose, onSave, onView }: {
     {page === 'appearance' && <>
       <div className="pe-stage">
         <HeroAvatar avatar={!gear && base === 'eyes' ? {...draft, glasses:0} : draft} className={save.className}
-          equipped={save.equipped} costume={save.costume} costumeMode={save.costumeMode}
+          finishes={save.legacy?.finishes} equipped={save.equipped} costume={save.costume} costumeMode={save.costumeMode}
           showGear={gear} fullBody includeBackground={false} classNameWrapper="size-full"/>
       </div>
       <div className="pe-tools">

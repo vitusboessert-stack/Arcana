@@ -2,6 +2,7 @@ import { paintHero, paintLandscape } from './paintedArt';
 import type { AvatarConfig, ClassName, EquipSlot, GearSpriteId } from '../types/arcana';
 
 export interface HeroRenderOptions {
+  finishes?:import('../engine/legacy').Legacy['finishes'];
   avatar: Partial<AvatarConfig>;
   className: ClassName;
   equipped?: Partial<Record<EquipSlot, string>>;

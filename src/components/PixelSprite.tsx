@@ -29,6 +29,7 @@ import {
 interface HeroAvatarProps {
   avatar: Partial<AvatarConfig>;
   className: ClassName;
+  finishes?: import("../engine/legacy").Legacy["finishes"];
   equipped?: Partial<Record<EquipSlot, string>>;
   costume?: Partial<Record<EquipSlot, string>>;
   costumeMode?: boolean;
@@ -53,7 +54,7 @@ interface HeroAvatarProps {
 export function HeroAvatar({
   avatar,
   className,
-  equipped,
+  finishes, equipped,
   costume,
   costumeMode,
   activeCosmetics,
@@ -78,7 +79,7 @@ export function HeroAvatar({
       const options = {
         avatar,
         className,
-        equipped,
+        finishes, equipped,
         costume,
         costumeMode,
         activeCosmetics,
@@ -93,7 +94,7 @@ export function HeroAvatar({
       };
       return { ...buildHeroSpriteLayers(options), closed: blink ? buildHeroSpriteLayers({ ...options, eyesClosed: true }).charRects : null };
     },
-    [avatar, className, equipped, costume, costumeMode, activeCosmetics, showClassPreview, showGear, includeBackground, showProfileLandscape, hideWeapon, plainPortrait, seated, resting, blink]
+    [avatar, className, finishes, equipped, costume, costumeMode, activeCosmetics, showClassPreview, showGear, includeBackground, showProfileLandscape, hideWeapon, plainPortrait, seated, resting, blink]
   );
 
   const petData = useMemo(

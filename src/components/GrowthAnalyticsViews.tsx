@@ -207,14 +207,14 @@ export function SkillTreeSection({
       buildHeroSpriteLayers({
         avatar: save.avatar,
         className: save.className,
-        equipped: save.equipped,
+        finishes: save.legacy?.finishes, equipped: save.equipped,
         costume: save.costume,
         costumeMode: save.costumeMode,
         activeCosmetics: save.activeCosmetics,
         showGear: true,
         includeBackground: false,
       }),
-    [save.avatar, save.className, save.equipped, save.costume, save.costumeMode, save.activeCosmetics]
+    [save.avatar, save.className, save.legacy?.finishes, save.equipped, save.costume, save.costumeMode, save.activeCosmetics]
   );
 
   const selectedNode = SKILL_TREE_NODES.find((n) => n.id === selectedId) || SKILL_TREE_NODES[0];

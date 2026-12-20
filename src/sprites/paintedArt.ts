@@ -346,7 +346,7 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
   const staff = weapon && (gearFamilies.staff as readonly string[]).includes(weapon);
   const short = weapon === 'oakwand' || weapon === 'mace';
   const hood = head && head !== 'halo' && head !== 'crown' && head !== 'helm';
-  const gear = (sprite: GearSpriteId, transform: string) => `<g transform="${transform}">${paintGear(sprite)}</g>`;
+  const gear = (sprite: GearSpriteId, transform: string) => `<g transform="${transform}">${sprite===weapon?forged(sprite,paintGear(sprite),finish):paintGear(sprite)}</g>`;
 
   const detailed = !merlin && !opts.seated;
   const clasp = {
@@ -456,7 +456,8 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
     (head && !(head === 'halo' && opts.hideHalo) ? `<g transform="matrix(.445 0 .02 .45 12.75 2.85)">${paintWornHead(head)}</g>` : '') +
     '</g>';
 
-  const staffArt = staff && weapon ?
+  const finish=opts.finishes?.[equipped?.Weapon??''];
+  const staffArt = staff && weapon ? forged(weapon,
     facet(short ? 'M32.1 39.3 34.35 18.65 35.52 18.7 33.06 39.45Z' :
       'M30.92 60.08Q32.06 46.04 33.18 35.8L34.6 18.56 35.7 18.6Q34.74 28.78 34.05 36.2Q32.84 48.43 31.69 60.14Z', '#493832') +
     facet(short ? 'M32.43 38.68 34.74 18.75 34.97 18.8 32.71 38.75Z' :
@@ -468,7 +469,7 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
       <path d="M-.48 3.75L.47 4.42M-.48 4.55L.47 5.22M-.48 9L.47 9.67" stroke="#b18a69" stroke-width=".24"/>
       <path d="M-.66.1H.6" stroke="#ffe6b2" stroke-width=".2"/>
       </g>` : '') +
-    facet('M34.46 21.01 35.53 21.15 35.41 22.1 34.35 22.02Z', '#a17c5e')
+    facet('M34.46 21.01 35.53 21.15 35.41 22.1 34.35 22.02Z', '#a17c5e'),finish)
     : weapon ? gear(weapon,
       (gearFamilies.bow as readonly string[]).includes(weapon) || (gearFamilies.crossbow as readonly string[]).includes(weapon)
         ? 'translate(34.7 25.6) scale(.8) translate(-23 -16)' : 'translate(34.7 25.6) scale(.77) translate(-7 -26)') : '';
@@ -633,4 +634,99 @@ export function paintLandscape(backdrop = 0) {
     facet('M1.6 60 2.2 56.8 3.2 55.55 3 57.25 4.6 56.05 4.45 57.6 3.1 58.55 2.7 61.2ZM43.95 61.45 43.4 58.65 44.65 60.05 45.75 57.9 45.85 60 46.7 61.4Z', '#728064') +
     facet('M2.42 57.1 1.3 55.75 1.74 54.9 2.65 55.78 3.72 55.12 3.97 56.05 3.15 56.95ZM44.77 59.15 43.42 57.7 43.85 56.83 44.9 57.64 46.2 56.65 46.7 57.7 45.65 58.8Z', '#b391b8') +
     facet('M3 51 2 49 3 48 5 49 6 47 7 48 6 51ZM42 54 40 52 41 51 43 52 44 50 45 51 44 53Z', '#9b7da5');
+}
+
+type Finish = import("../engine/legacy").Finish;
+export function forged(sprite: GearSpriteId, art: string, f?: Finish) {
+  if (!f) return art;
+  const { stage, metal, gem, rune } = f;
+  const trim = ["#e4b474", "#d6deeb", "#e29879", "#80c5b8"][metal] || brass;
+  const crystal =
+    ["#cda5ff", "#6fe5cc", "#ff8a87", "#ffd681"][gem] || "#cda5ff";
+  const staff = (gearFamilies.staff as readonly string[]).includes(sprite);
+  const bow = [...gearFamilies.bow, ...gearFamilies.crossbow].some(
+    (v) => v === sprite,
+  );
+  const transform = staff
+    ? "translate(35.2 17.6) scale(.69)"
+    : bow
+      ? "translate(23 16) rotate(-90) scale(.74)"
+      : "translate(11 22) rotate(43) scale(.8)";
+  if (metal)
+    art = art.replace(/#493630|#62483f|#bb9464|#88624a|#493832/gi, trim);
+  if (gem) art = art.replace(/#bfa3db|#c7a4e3|#896ca6|#b899cf/gi, crystal);
+  if (staff && stage && (sprite === "wand" || sprite === "staff"))
+    art = art.replace(
+      "scale(1.08 .96)",
+      "scale(" + (1.4 + stage * 0.15) + " " + (1.1 + stage * 0.1) + ")",
+    );
+  return (
+    art +
+    '<g transform="' +
+    transform +
+    '">' +
+    (stage >= 1
+      ? facet(
+          "M-2 -1Q-6 -3 -7 -10Q-8 -1 0 2Q8 -1 7 -10Q6 -3 2 -1Z M-1.5 3H1.5V4H-1.5Z",
+          trim,
+        )
+      : "") +
+    (stage >= 2
+      ? facet(
+          "M-2 -1Q-10 -4 -9 -13L-6 -8L-4 -9Z M2 -1Q10 -4 9 -13L6 -8L4 -9Z",
+          trim,
+        )
+      : "") +
+    (stage >= 3
+      ? facet(
+          "M-9 -14L-11 -17L-9 -21L-7 -17Z M9 -14L11 -17L9 -21L7 -17Z M-2 6L0 10L2 6Z",
+          crystal,
+        )
+      : "") +
+    (stage >= 4
+      ? '<ellipse cy="-10" rx="11" ry="11" fill="none" stroke="' +
+        trim +
+        '" stroke-width=".68"/>' +
+        facet(
+          "M0 -25L1.5 -22L5 -21L1.5 -20L0 -17L-1.5 -20L-5 -21L-1.5 -22Z",
+          trim,
+        )
+      : "") +
+    (stage || gem
+      ? facet("M0 -5L2.4 -1L0 2L-2.4 -1Z", crystal) +
+        facet("M0 -5V-1H-2.4Z", "#fff4ec")
+      : "") +
+    (rune
+      ? facet(
+          "M-11 -10L-14 -8L-11 -6L-8 -8Z M11 -10L14 -8L11 -6L8 -8Z M0 9L3 13L0 17L-3 13Z",
+          "#ffe4ac",
+        )
+      : "") +
+    "</g>"
+  );
+}
+export function previewWeapon(sprite: GearSpriteId, f: Finish) {
+  if (!(gearFamilies.staff as readonly string[]).includes(sprite))
+    return (
+      '<g transform="translate(9 15)">' +
+      forged(sprite, paintGear(sprite), f) +
+      "</g>"
+    );
+  const top =
+    sprite === "staff" || sprite === "wand"
+      ? crystalFork(sprite)
+      : '<g transform="translate(28.14 8.43) scale(.42)">' +
+        staffHead(sprite) +
+        "</g>";
+  return (
+    '<g transform="translate(-8 0) rotate(13 33 32)">' +
+    forged(
+      sprite,
+      facet("M30.8 60L34.5 18H36L32.4 60Z", "#493832") +
+        facet("M31 60L35 18H35.5L31.7 60Z", "#ad886b") +
+        top,
+      f,
+    ) +
+    "</g>"
+  );
 }

@@ -1,3 +1,4 @@
+import {syncLegacy,recordUse} from './legacy';
 import { advanceJourneys } from './journeys';
 import { companionQuestCount, syncCompanions } from './companions';
 import { emptyEstate, estateFitnessChecks, hydrateEstate } from './estate';
@@ -1015,8 +1016,9 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
   ensureWeeklyBoss(merged);
   ensureRaidBossWeek(merged);
   if (merged.world.atlas) delete merged.world.atlas.expedition;
-  merged.companionQuestChecks = Object.fromEntries(LIFE_DOMAINS.map((domain) => [domain, companionQuestCount(merged, domain)]));
+  merged.companionQuestChecks = Object.fromEntries(LIFE_DOMAINS.map((domain) => [domain, companionQuestCount(merged)]));
   syncCompanions(merged);
+  syncLegacy(merged, 'Previously earned');
   return merged;
 }
 
@@ -1057,6 +1059,7 @@ export function loadSave(): HeroSave | null {
 }
 
 export function persistSave(s: HeroSave): void {
+  syncLegacy(s,today());
   syncCompanions(s);
   localStorage.setItem(STORE_KEY, JSON.stringify(s));
 }
@@ -1728,6 +1731,7 @@ export function evaluateWeeklyBoss(
   wb.evaluated = true;
   if (victory) {
     s.bossWins += 1;
+    recordUse(s,'bosses',today());
     unlockTrophy(s, 'first-weekly-boss');
   }
   earnRewards(
@@ -1820,7 +1824,7 @@ export function completeHabit(
     const count = estateFitnessChecks(s);
     (s.home.estate ??= emptyEstate()).fitnessHabitChecks = count + 1;
   }
-  (s.companionQuestChecks ??= {})[domain] = companionQuestCount(s, domain) + 1;
+  (s.companionQuestChecks ??= {})[domain] = companionQuestCount(s) + 1;
   advanceJourneys(s, 'habit:' + id);
   recordEntry(s, d, h.title);
   h.doneDates.push(d);
@@ -1860,6 +1864,7 @@ export function completeHabit(
   s.damageQueued += dmgGain;
   s.mp = Math.min(maxMp(s.level), s.mp + 1 + Math.floor(st.int / 8) + skillB.bonusMpOnHabit);
   s.habitChecks++;
+  recordUse(s,'tasks',d);
   ensureDailyRecord(s, d).completedTasks += 1;
 
   strikeWeeklyBoss(s, dmgGain, isSpecial || mechRes.impact === 'weakness', h.title);
@@ -2227,7 +2232,7 @@ export function completeTodo(
   });
   const dmgGain = mechRes.dmg;
 
-  (s.companionQuestChecks ??= {})[domain] = companionQuestCount(s, domain) + 1;
+  (s.companionQuestChecks ??= {})[domain] = companionQuestCount(s) + 1;
   t.done = true;
   settleTaskStake(s, t, true);
   const date = today();
@@ -2247,6 +2252,7 @@ export function completeTodo(
     chain.todoId = undefined;
   }
   s.todoChecks++;
+  recordUse(s,'tasks',date);
   s.damageQueued += dmgGain;
   ensureDailyRecord(s).completedTasks += 1;
 
@@ -2724,6 +2730,7 @@ export function completeFocusSession(s: HeroSave): {
 
   s.focus.active = null;
   s.focus.totalMinutes += active.durationMin;
+  recordUse(s,'minutes',today(),active.durationMin);
   s.focus.sessionsCompleted += 1;
   recordCampActivity(s, d, true, active.campRegionId);
   if (active.questRefType === 'free') finishCommission(s, d, active.questRefId, 0);
@@ -3648,6 +3655,7 @@ export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = f
         const activeArc = getActiveStoryArc(s);
         bossDefeated = vanquished.name;
         s.bossWins++;
+        recordUse(s,'bosses',day);
         s.bossBonusMaxHp = 0;
         s.bossEnrageCount = 0;
         s.bossHealedTotal = 0;
@@ -3743,6 +3751,7 @@ export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = f
       bossFortifiedAmount += pun.fortifiedAmount;
     }
     s.combatLog = s.combatLog.slice(0, 50);
+    syncLegacy(s,day);
   }
 
   for (const habit of s.habits) {

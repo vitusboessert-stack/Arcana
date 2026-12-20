@@ -50,6 +50,7 @@ export type RealmSection =
   | ''
   | 'Profile'
   | 'Stats'
+  | 'The Forge' | 'The Grove' | 'Hall of Honour'
   | 'Skills'
   | 'Skill Tree'
   | 'World Map'
@@ -551,6 +552,7 @@ export interface CampPlanning {
 }
 
 export interface HeroSave {
+  legacy?: import('../engine/legacy').Legacy;
   journeys?: import('../engine/journeys').Journey[];
   journeyHonors?: LifeDomain[];
   journeyTitle?: LifeDomain;

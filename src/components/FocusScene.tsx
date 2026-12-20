@@ -1,3 +1,4 @@
+import {forged} from '../sprites/paintedArt';
 import { Locks, Cowl } from './TravellerArt';
 import { classWeapon, crystalFork, gearFamilies, paintGear, staffHead } from '../sprites/paintedArt';
 import { memo, useEffect, useId } from 'react';
@@ -33,6 +34,7 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
   const hair = PALETTES.hair[avatar.hairColor] ?? PALETTES.hair[0];
   const style = normalizeAvatarHair(avatar.hair);
   const selected = save.costumeMode ? save.costume : save.equipped;
+  const finish=save.legacy?.finishes[selected?.Weapon??''];
   const head = ITEMS.find(item => item.id === selected?.Head)?.sprite;
   const cloak = cloaks[save.className];
   const shade = shadeHex(cloak, .7);
@@ -109,8 +111,8 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
           <path d="M32 15H33L31 63H30Z" fill="#422a29"/>
           <path d="M32 16L30 62" stroke="#ac7857" strokeWidth=".28"/>
           <path d="M31.5 16H33V17H31.5ZM30 61H31V62H30Z" fill="#e4b576"/>
-          <g transform="translate(32.5 16) scale(1.04) translate(-35.3 -19)" dangerouslySetInnerHTML={{__html: weapon==='staff'||weapon==='wand' ? crystalFork(weapon) : '<g transform="translate(28.14 8.43) scale(.42)">'+staffHead(weapon)+'</g>'}}/>
-        </g> : <g transform={bow ? 'translate(32 26.5) scale(-.78 .78) translate(-23 -16)' : 'translate(32 26.5) rotate(-32) scale(.65) translate(-7 -26)'} dangerouslySetInnerHTML={{__html:paintGear(weapon)}}/>}
+          <g transform="translate(32.5 16) scale(1.04) translate(-35.3 -19)" dangerouslySetInnerHTML={{__html: forged(weapon,weapon==='staff'||weapon==='wand' ? crystalFork(weapon) : '<g transform="translate(28.14 8.43) scale(.42)">'+staffHead(weapon)+'</g>',finish)}}/>
+        </g> : <g transform={bow ? 'translate(32 26.5) scale(-.78 .78) translate(-23 -16)' : 'translate(32 26.5) rotate(-32) scale(.65) translate(-7 -26)'} dangerouslySetInnerHTML={{__html:forged(weapon,paintGear(weapon),finish)}}/>}
         <path d="M30 25.7Q31 24 33 24.4Q34.4 24.8 33.5 27.3L31 28.3Q30 27.6 30 25.7Z" fill={skin}/>
         <path d="M30.5 26Q31 23.8 33.5 25Q31.8 25 30.5 26" fill={mixHex(skin,'#efbf94',.55)}/>
       </>}

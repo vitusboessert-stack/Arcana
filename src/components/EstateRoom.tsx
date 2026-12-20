@@ -2,7 +2,7 @@ import { useState, type CSSProperties, type ReactNode } from 'react';
 import { BookOpen } from 'lucide-react';
 import type { ClassName, EstatePlaceId, HeroSave } from '../types/arcana';
 import {
-  estateGrid, estateInventory, estateProgress, estateSceneLayout, type EstateSprite,
+  estateLevel, estateGrid, estateInventory, estateProgress, estateSceneLayout, type EstateSprite,
 } from '../engine/estate';
 import { usePixelatedSrc } from './PixelatedImage';
 import { HeroAvatar } from './PixelSprite';
@@ -78,7 +78,7 @@ export function EstateRoom({ save, place }: RoomProps) {
   const progress = estateProgress(save, place);
   const inventory = estateInventory(save, place);
   const layout = estateSceneLayout(save, place);
-  const { columns, rows } = estateGrid();
+  const { columns, rows } = estateGrid(estateLevel(save, place));
   const style = ROOMS[place];
   const pixRoomArt = usePixelatedSrc(style.art, 96, 96);
   const pixAtlas = usePixelatedSrc(furnitureAtlas, 64, 64);
@@ -149,7 +149,7 @@ export function EstateRoom({ save, place }: RoomProps) {
         <div className="estate-room-hero" style={{ ...cellStyle(heroX, heroY), zIndex: Math.floor(heroY) + 2, '--room-facing': facing } as CSSProperties}
           data-active={(Boolean(activity) || place === 'garden' || place === 'basement')}
           data-attack={striking ? attack.kind : undefined} data-facing={facing < 0 ? 'left' : 'right'} data-sleeping={sleeping}>
-          <HeroAvatar avatar={save.avatar} className={save.className} equipped={save.equipped} costume={save.costume}
+          <HeroAvatar avatar={save.avatar} className={save.className} finishes={save.legacy?.finishes} equipped={save.equipped} costume={save.costume}
             costumeMode={save.costumeMode} includeBackground={false} plainPortrait fullBody blink hideWeapon={place !== 'training'}
             seated={place === 'living' || place === 'library' || place === 'basement'}
             campActivity={place === 'library' ? 'read' : place === 'living' ? 'fire' : undefined}

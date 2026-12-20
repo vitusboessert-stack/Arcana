@@ -1,3 +1,4 @@
+import { LegacyPage } from './Legacy';
 import { Progression } from './Progression';
 import { MarketSheet, type MarketRow } from './MarketSheet';
 import merlin from '../assets/journeys/merlin-0.webp';
@@ -183,6 +184,7 @@ export function RealmViews(props: RealmViewsProps) {
   const t = getT(lang);
   if (section === 'Weekly Review') return <WeeklyReviewSection save={save} back={onBack}
     update={props.updateHero} onEvaluateBoss={props.onEvaluateWeeklyBoss} onSaveReview={props.onSaveWeeklyReview}/>;
+  if(section==='The Forge'||section==='The Grove'||section==='Hall of Honour') return <LegacyPage section={section} save={save} back={onBack} update={props.updateHero}/>;
   if (section === 'Stats') return <Progression save={save} back={onBack} update={props.updateHero}><StatsSection save={save}/></Progression>;
   if (section === 'Quests') return <Journeys save={save} update={props.updateHero} back={onBack} />;
   if (section === 'Adventurer Journal') {
@@ -207,6 +209,7 @@ export function RealmViews(props: RealmViewsProps) {
 
     const worldGroup: { name: RealmSection; icon: FilledIconName; badge?: string }[] = [
       { name: 'My Home', icon: 'home' },
+      {name:'The Forge',icon:'anvil'}, {name:'The Grove',icon:'grove'}, {name:'Hall of Honour',icon:'hall'},
     ];
 
     const insightsGroup: { name: RealmSection; icon: FilledIconName; badge?: string }[] = [
@@ -292,7 +295,7 @@ export function RealmViews(props: RealmViewsProps) {
           <HeroAvatar
             avatar={save.avatar}
             className={save.className}
-            equipped={save.equipped}
+            finishes={save.legacy?.finishes} equipped={save.equipped}
             costume={save.costume}
             costumeMode={save.costumeMode}
             activeCosmetics={save.activeCosmetics}
@@ -749,7 +752,7 @@ function PetsSection({ save, onSetActivePet }: { save: HeroSave; onSetActivePet:
           <small>{def.season === 'winter' ? (de ? 'Dez.–Feb.' : 'Dec–Feb')
             : def.season === 'fall' ? (de ? 'Okt.–Nov.' : 'Oct–Nov')
             : <>{de ? 'Stufe' : 'Lv.'} {def.level}
-              {def.domain && <><br />{def.goal} {def.domain} {de ? 'Quests' : 'quests'}</>}
+              {def.checks && <><br />{def.checks} {de ? 'Quests' : 'quests'}</>}
               {def.minutes && <><br />{def.minutes} {de ? 'Dungeon-Minuten' : 'dungeon min'}</>}
             </>}</small>
         </div>

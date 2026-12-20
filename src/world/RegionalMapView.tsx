@@ -536,7 +536,7 @@ export function RegionalMapView({ save, onBack, onTravel }: RegionalMapViewProps
             <HeroAvatar
               avatar={save.avatar}
               className={save.className}
-              equipped={save.equipped}
+              finishes={save.legacy?.finishes} equipped={save.equipped}
               costume={save.costume}
               costumeMode={save.costumeMode}
               activeCosmetics={save.activeCosmetics}
