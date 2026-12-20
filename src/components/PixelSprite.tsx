@@ -19,7 +19,6 @@ import {
   buildAchievementBadge,
   buildHomeFurnitureIcon,
   buildHomeRoomIcon,
-  buildPetEggSprite,
   buildPetSprite,
   buildRestingPetSprite,
   buildSkillBadge,
@@ -264,20 +263,6 @@ export function PetSprite({
           <path d="M21-5h4l-4 4h4" stroke="#c7b5ed" className="camp-zzz-3" />
         </g>
       )}
-    </svg>
-  );
-}
-
-export function PetEggIcon({ className = '' }: { className?: string }) {
-  const sprite = useMemo(() => buildPetEggSprite(), []);
-
-  return (
-    <svg
-      className={`pixel-svg ${className}`}
-      viewBox={`0 0 ${sprite.width} ${sprite.height}`}
-      aria-hidden="true"
-    >
-      <g dangerouslySetInnerHTML={{ __html: sprite.rects }} />
     </svg>
   );
 }

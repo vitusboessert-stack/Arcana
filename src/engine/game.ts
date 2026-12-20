@@ -690,9 +690,6 @@ export function defaultSave(
     bossWins: 0,
     bossHp: STORY_ARCS[0].stages[0].hp,
     combatLog: [],
-    eggs: 0,
-    petFood: 3,
-    petsFedCount: 0,
     pets: [],
     activePetId: null,
     owned: [starterWeapon],
@@ -779,9 +776,11 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
   const savedBackdrops = Array.isArray(raw.ownedBackdrops) ? raw.ownedBackdrops : [];
   const ownedBackdrops = AVATAR_BACKDROPS.filter(({ id, cost }) => cost > 0 && savedBackdrops.includes(id)).map(({ id }) => id);
   const backdrop = raw.avatar?.bg ?? AVATAR_DEFAULT.bg;
+  // Discard retired resource counters when loading older saves.
+  const { eggs: _eggs, petFood: _food, petsFedCount: _feeds, ...savedFields } = raw;
   const merged: HeroSave = {
     ...base,
-    ...raw,
+    ...savedFields,
     adventure: hydrateAdventure(raw.adventure),
     version: 2,
     avatar: {
@@ -860,8 +859,6 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
     friends: Array.isArray(raw.friends) ? raw.friends : [],
     soundEnabled: raw.soundEnabled ?? true,
     faintCount: raw.faintCount ?? 0,
-    petFood: typeof raw.petFood === 'number' ? raw.petFood : base.petFood,
-    petsFedCount: typeof raw.petsFedCount === 'number' ? raw.petsFedCount : 0,
     gearPurchasedCount:
       typeof raw.gearPurchasedCount === 'number'
         ? raw.gearPurchasedCount
@@ -2391,12 +2388,12 @@ export function exploreRegion(
       s,
       region.rewardXp,
       region.rewardGold,
-      `Explored ${region.name}! +${region.rewardXp} XP +${region.rewardGold} Gold${region.rewardEgg ? ' +1 Egg' : ''}`
+      `Explored ${region.name}! +${region.rewardXp} XP +${region.rewardGold} Gold`
     );
     addChallengeProgress(s, 'explore', 1);
     return {
       ok: true,
-      msg: `Explored ${region.name}: +${region.rewardXp} XP · +${region.rewardGold} Gold${region.rewardEgg ? '!' : ''}`,
+      msg: `Explored ${region.name}: +${region.rewardXp} XP · +${region.rewardGold} Gold`,
       leveledUp,
       encounter: {
         regionId,
@@ -2405,7 +2402,7 @@ export function exploreRegion(
         titleDe: `Entdeckertruhe: ${region.name}`,
         descEn: `You conquered the entrance of ${region.name} and uncovered its ancient vault.`,
         descDe: `Du hast den Eingang von ${region.name} gemeistert und die uralte Truhe geborgen.`,
-        rewardSummary: `+${region.rewardXp} XP · +${region.rewardGold} Gold${region.rewardEgg ? '' : ''}`,
+        rewardSummary: `+${region.rewardXp} XP · +${region.rewardGold} Gold`,
       },
     };
   }

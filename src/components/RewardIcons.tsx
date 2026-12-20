@@ -4,22 +4,18 @@ export type RewardKind =
   | 'xp'
   | 'gold'
   | 'dmg'
-  | 'treats'
   | 'sp'
   | 'hp'
   | 'mp'
-  | 'egg'
   | 'rankxp';
 
 const KIND_LABELS: Record<RewardKind, string> = {
   xp: 'XP',
   gold: 'Gold',
   dmg: 'DMG',
-  treats: 'Treats',
   sp: 'SP',
   hp: 'HP',
   mp: 'MP',
-  egg: 'Pet Egg',
   rankxp: 'Rank XP',
 };
 
@@ -113,31 +109,6 @@ export function RewardIcon({
         </svg>
       );
 
-    case 'treats':
-      return (
-        <svg
-          className={`inline-block shrink-0 align-middle ${className}`}
-          viewBox="0 0 24 24"
-          fill="none"
-          role="img"
-          aria-label={label}
-        >
-          <title>{label}</title>
-          <path
-            d="M6.4 9.5C4.8 9.5 3.6 8.3 3.6 6.8C3.6 5.2 4.9 4 6.5 4C7.7 4 8.8 4.8 9.2 5.9L14.8 11.5C15.9 11.9 16.7 13 16.7 14.2C16.7 15.8 15.5 17 13.9 17C12.4 17 11.2 15.8 11.2 14.2L8.4 11.4C7.8 11.7 7.1 11.8 6.4 11.8"
-            fill="none"
-          />
-          <path
-            d="M7.6 18.4C6.5 19.5 4.6 19.5 3.6 18.3C2.6 17.2 2.8 15.3 4.1 14.4C3.3 13.3 3.5 11.7 4.6 10.7C5.7 9.7 7.5 9.8 8.4 11L12.6 6.8C11.6 5.6 11.8 3.9 12.9 2.9C14 1.9 15.8 2 16.7 3.2C17.8 2.4 19.5 2.7 20.4 3.9C21.3 5.1 21.1 6.8 19.9 7.7C20.7 8.8 20.5 10.5 19.3 11.4C18.2 12.3 16.5 12.1 15.6 11L11.4 15.2C12.4 16.4 12.2 18.1 11 19C10 19.8 8.5 19.6 7.6 18.4Z"
-            fill="#e6a756"
-            stroke="#6b3e12"
-            strokeWidth="1.2"
-            strokeLinejoin="round"
-          />
-          <path d="M8.8 13.8L14.8 7.8" stroke="#fef3c7" strokeWidth="1.6" strokeLinecap="round" />
-        </svg>
-      );
-
     case 'sp':
       return (
         <svg
@@ -203,35 +174,6 @@ export function RewardIcon({
             strokeLinejoin="round"
           />
           <path d="M12 2.4L12 21.6L4.8 12L12 2.4Z" fill="#93e2ff" fillOpacity="0.55" />
-        </svg>
-      );
-
-    case 'egg':
-      return (
-        <svg
-          className={`inline-block shrink-0 align-middle ${className}`}
-          viewBox="0 0 24 24"
-          fill="none"
-          role="img"
-          aria-label={label}
-        >
-          <title>{label}</title>
-          <path
-            d="M12 2.5C8.3 2.5 5.2 9.1 5.2 14.3C5.2 18.8 8.1 21.5 12 21.5C15.9 21.5 18.8 18.8 18.8 14.3C18.8 9.1 15.7 2.5 12 2.5Z"
-            fill="#6fd8a8"
-            stroke="#14532d"
-            strokeWidth="1.2"
-          />
-          <path
-            d="M11.6 3.7C9.1 4.4 6.8 9.6 6.8 13.8C6.8 16.3 7.7 18.2 9.1 19.3"
-            stroke="#d1fae5"
-            strokeOpacity="0.65"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-          />
-          <circle cx="14.2" cy="11.5" r="1.5" fill="#fef08a" />
-          <circle cx="10.1" cy="15.4" r="1.8" fill="#fef08a" />
-          <circle cx="15" cy="16.4" r="1.1" fill="#fef08a" />
         </svg>
       );
 
@@ -333,7 +275,7 @@ export function RewardList({
 }
 
 const REWARD_TOKEN_REGEX =
-  /([+\-−]?(?:\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)[%×x]?)(?:\s*)(Boss\s*DMG|Boss-Schaden|Rank\s*XP|Rang-XP|Bonus-EXP|Bonus\s*EXP|Pet\s*Eggs?|Pet-Eier|Pet-Ei|Eggs?|Eier|Treats|Leckerli|Gold|DMG|XP|EXP|HP|MP|SP)\b|([+\-−]?(?:\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?))G\b/g;
+  /([+\-−]?(?:\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)[%×x]?)(?:\s*)(Boss\s*DMG|Boss-Schaden|Rank\s*XP|Rang-XP|Bonus-EXP|Bonus\s*EXP|Gold|DMG|XP|EXP|HP|MP|SP)\b|([+\-−]?(?:\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?))G\b/g;
 
 function mapUnitToKind(rawUnit: string): RewardKind | null {
   const u = rawUnit.trim().toLowerCase().replace(/\s+/g, ' ');
@@ -341,13 +283,9 @@ function mapUnitToKind(rawUnit: string): RewardKind | null {
   if (u === 'xp' || u === 'exp' || u === 'bonus exp' || u === 'bonus-exp') return 'xp';
   if (u === 'gold' || u === 'g') return 'gold';
   if (u === 'dmg' || u === 'boss dmg' || u === 'boss-schaden') return 'dmg';
-  if (u === 'treats' || u === 'leckerli') return 'treats';
   if (u === 'sp') return 'sp';
   if (u === 'hp') return 'hp';
   if (u === 'mp') return 'mp';
-  if (u === 'egg' || u === 'eggs' || u === 'pet egg' || u === 'pet eggs' || u === 'pet-ei' || u === 'pet-eier' || u === 'eier') {
-    return 'egg';
-  }
   return null;
 }
 

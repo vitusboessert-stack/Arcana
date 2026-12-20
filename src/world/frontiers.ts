@@ -110,7 +110,7 @@ export const FRONTIER_REGIONS: WorldRegionDef[] = FRONTIERS.flatMap((f, chapter)
 export const FRONTIER_ARCS: StoryArcDef[] = FRONTIERS.map((f, chapter) => ({
   id:f.id, chapterNumeral:f.chapter, titleEn:f.title[1], titleDe:f.title[0],
   summaryEn:f.description[1], summaryDe:f.description[0],
-  rewardXp:1900+chapter*260, rewardGold:1120+chapter*160, rewardEggs:2, rewardTrophyId:`${f.id}-relic`,
+  rewardXp:1900+chapter*260, rewardGold:1120+chapter*160, rewardTrophyId:`${f.id}-relic`,
   victoryTitleEn:`${f.title[1]} cleared`, victoryTitleDe:`${f.title[0]} bezwungen`,
   victoryMerlinEn:`The road is clear. The **${f.trophy[1]}** belongs to you.`,
   victoryMerlinDe:`Der Weg ist frei. **${f.trophy[0]}** gehört dir.`,

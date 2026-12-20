@@ -13,27 +13,6 @@ export function buildPetSprite(pet: Pick<OwnedPet, 'sprite' | 'color'> & { level
   return { width: 28, height: 24, rects: paintPet(pet, false) };
 }
 
-export function buildPetEggSprite(): { width: number; height: number; rects: string } {
-  const g = new PixelGrid(20, 20);
-  // Warm mossy twig nest
-  g.ellipse(10, 16, 7, 3, '#6b4728');
-  g.box(4, 15, 12, 2, '#8a5d36');
-  g.box(5, 14, 3, 2, '#5c9652');
-  g.box(12, 14, 3, 2, '#5c9652');
-  // Speckled Arcane Egg
-  g.ellipse(10, 10, 5, 6, '#dfd3f5');
-  g.ellipse(9, 9, 3, 4, '#f3ecff');
-  g.box(7, 6, 2, 3, '#ffffff');
-  g.box(8, 12, 4, 3, '#b89ee6');
-  // Glowing rune cracks
-  g.box(9, 8, 2, 2, '#e8b84b');
-  g.set(11, 10, '#e8b84b');
-  g.set(12, 11, '#ffe48f');
-  g.set(7, 11, '#a27df2');
-  g.applyOutline(SPRITE_INK);
-  return { width: 20, height: 20, rects: g.toSvgRects() };
-}
-
 export type AchievementBadgeId =
   | 'onb-create'
   | 'onb-complete'
@@ -679,15 +658,6 @@ export function buildMarketSupplySprite(id: string): {
     g.set(10, 9, '#ffd95e');
     g.set(22, 10, '#ffd95e');
     g.set(24, 15, '#fff5a8');
-  } else if (id === 'pet-treats') {
-    // Crimson & Leather Companion Saddle / Treat Pack
-    g.poly([[10, 12], [18, 9], [23, 14], [21, 21], [11, 20]], '#c93e3e');
-    g.poly([[12, 13], [17, 11], [20, 15], [13, 18]], '#eb5c52');
-    g.box(10, 10, 4, 4, '#8c3b2b');
-    g.box(17, 17, 3, 5, '#7a4829');
-    g.box(17, 21, 4, 2, '#e8c45e');
-    g.line(12, 19, 10, 25, '#59331c', 2);
-    g.box(8, 24, 4, 2, '#c7ccd6');
   } else if (id === 'bounty-writ') {
     // Sealed Envelope / Scroll with Golden Coin Crest
     g.box(7, 14, 18, 11, '#f7f0d4');

@@ -202,9 +202,6 @@ export function paintSupply(id: string) {
     case 'mystery-chest':
       return facet('M4 12 8 7 24 7 28 12 28 25 4 25Z', wood) + facet('M8 7 24 7 28 12 4 12Z', '#96694e') +
         facet('M7 9 10 9 10 25 7 25Z M22 8 25 9 25 25 22 25Z M13 13 19 13 19 19 13 19Z', brass);
-    case 'pet-treats':
-      return facet('M10 8 22 8 26 24 21 27 9 26 6 22Z', wood) + facet('M9 10 23 10 24 15 8 15Z', brass) +
-        facet('M12 18 18 16 20 20 15 23Z', paper);
     case 'bounty-writ':
     case 'scroll-damage':
       return facet('M6 8 24 6 26 24 8 26Z', paper) + facet('M6 8 24 6 21 18 13 19Z', '#e6c6a5') +

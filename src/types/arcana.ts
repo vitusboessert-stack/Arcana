@@ -577,9 +577,6 @@ export interface HeroSave {
   bossWins: number;
   bossHp: number;
   combatLog: CombatEntry[];
-  eggs: number;
-  petFood: number;
-  petsFedCount: number;
   pets: OwnedPet[];
   activePetId: string | null;
   companionQuestChecks?: Partial<Record<LifeDomain, number>>;
@@ -691,7 +688,6 @@ export interface StoryArcDef {
   summaryDe: string;
   rewardXp: number;
   rewardGold: number;
-  rewardEggs: number;
   rewardTrophyId: string;
   victoryTitleEn: string;
   victoryTitleDe: string;
@@ -1878,7 +1874,6 @@ export interface WorldRegionDef {
   trialLabelDe: string;
   rewardXp: number;
   rewardGold: number;
-  rewardEgg?: boolean;
   mapX: number;
   mapY: number;
   color: string;
@@ -1950,7 +1945,6 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     trialLabelDe: '4-Tage-Streak',
     rewardXp: 75,
     rewardGold: 60,
-    rewardEgg: true,
     mapX: 52,
     mapY: 68,
     color: '#a78bfa',
@@ -1997,7 +1991,6 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     trialLabelDe: 'Ein Skill Lv. 3+',
     rewardXp: 140,
     rewardGold: 110,
-    rewardEgg: true,
     mapX: 84,
     mapY: 62,
     color: '#38bdf8',
@@ -2022,7 +2015,6 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     trialLabelDe: '7-Tage-Streak & 42+ Stats',
     rewardXp: 200,
     rewardGold: 160,
-    rewardEgg: true,
     mapX: 86,
     mapY: 22,
     color: '#fb923c',
@@ -2071,7 +2063,6 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     trialLabelDe: '9-Tage-Streak',
     rewardXp: 245,
     rewardGold: 195,
-    rewardEgg: true,
     mapX: 33,
     mapY: 42,
     color: '#60a5fa',
@@ -2142,7 +2133,6 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     trialLabelDe: '11T Streak & 58+ Stats',
     rewardXp: 360,
     rewardGold: 290,
-    rewardEgg: true,
     mapX: 83,
     mapY: 66,
     color: '#f472b6',
@@ -2167,7 +2157,6 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     trialLabelDe: '13T Streak & 66+ Stats',
     rewardXp: 420,
     rewardGold: 340,
-    rewardEgg: true,
     mapX: 85,
     mapY: 22,
     color: '#22d3ee',
@@ -2239,7 +2228,6 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     trialLabelDe: '15-Tage-Streak',
     rewardXp: 540,
     rewardGold: 440,
-    rewardEgg: true,
     mapX: 52,
     mapY: 68,
     color: '#eab949',
@@ -2311,7 +2299,6 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     trialLabelDe: '21T Streak & 92+ Stats',
     rewardXp: 800,
     rewardGold: 650,
-    rewardEgg: true,
     mapX: 86,
     mapY: 22,
     color: '#fde047',
@@ -2322,7 +2309,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     desc: "An old trade road of black glass leads into the marches.", lore: "Travel here to meet Cinder Marshal.",
     reqLevel: 26, reqChecks: 180, reqFocusMin: 180, reqBossWins: 15,
     trialLabelEn: "180 Focus Minutes", trialLabelDe: "180 Fokusminuten",
-    rewardXp: 624, rewardGold: 390, rewardEgg: false,
+    rewardXp: 624, rewardGold: 390,
     mapX: 16, mapY: 69, color: "#fb9b67",
   },
   {
@@ -2331,7 +2318,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     desc: "A furnace built to melt stone still burns under a roof of ash.", lore: "Travel here to meet Emberglass Behemoth.",
     reqLevel: 30, reqChecks: 250, reqFocusMin: 300, reqBossWins: 22,
     trialLabelEn: "300 Focus Minutes", trialLabelDe: "300 Fokusminuten",
-    rewardXp: 720, rewardGold: 450, rewardEgg: false,
+    rewardXp: 720, rewardGold: 450,
     mapX: 47, mapY: 38, color: "#fb9b67",
   },
   {
@@ -2340,7 +2327,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     desc: "An iron throne overlooks the rivers of ash.", lore: "Travel here to meet Sovereign in Ash.",
     reqLevel: 34, reqChecks: 330, reqFocusMin: 450, reqBossWins: 28,
     trialLabelEn: "450 Focus Minutes", trialLabelDe: "450 Fokusminuten",
-    rewardXp: 816, rewardGold: 510, rewardEgg: true,
+    rewardXp: 816, rewardGold: 510,
     mapX: 81, mapY: 56, color: "#fb9b67",
   },
   {
@@ -2349,7 +2336,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     desc: "A silent harbor where the tide reflects unfamiliar stars.", lore: "Travel here to meet The Hollow Ferryman.",
     reqLevel: 36, reqChecks: 380, reqFocusMin: 500, reqBossWins: 30,
     trialLabelEn: "500 Focus Minutes", trialLabelDe: "500 Fokusminuten",
-    rewardXp: 864, rewardGold: 540, rewardEgg: false,
+    rewardXp: 864, rewardGold: 540,
     mapX: 18, mapY: 65, color: "#83dded",
   },
   {
@@ -2358,7 +2345,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     desc: "A flooded library holds records written in reflected light.", lore: "Travel here to meet The Mirror Archivist.",
     reqLevel: 42, reqChecks: 480, reqFocusMin: 750, reqBossWins: 36,
     trialLabelEn: "750 Focus Minutes", trialLabelDe: "750 Fokusminuten",
-    rewardXp: 1008, rewardGold: 630, rewardEgg: false,
+    rewardXp: 1008, rewardGold: 630,
     mapX: 49, mapY: 32, color: "#83dded",
   },
   {
@@ -2367,7 +2354,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     desc: "At the last meridian, a living constellation guards the dawn.", lore: "Travel here to meet Astra, the Tide Eater.",
     reqLevel: 48, reqChecks: 600, reqFocusMin: 1000, reqBossWins: 42,
     trialLabelEn: "1000 Focus Minutes", trialLabelDe: "1000 Fokusminuten",
-    rewardXp: 1152, rewardGold: 720, rewardEgg: true,
+    rewardXp: 1152, rewardGold: 720,
     mapX: 83, mapY: 60, color: "#83dded",
   },
   ...FRONTIER_REGIONS,
@@ -2525,7 +2512,6 @@ export const STORY_ARCS: StoryArcDef[] = [
     summaryDe: 'Drei Kriegsherren bedrohen das Tal von den Moos-Katakomben bis zur Obsidian-Zitadelle.',
     rewardXp: 140,
     rewardGold: 120,
-    rewardEggs: 1,
     rewardTrophyId: 'eldoria-vanquisher',
     victoryTitleEn: 'Eldoria Valley Liberated',
     victoryTitleDe: 'Das Tal von Eldoria ist befreit',
@@ -2597,7 +2583,6 @@ export const STORY_ARCS: StoryArcDef[] = [
     summaryDe: 'Segle durch das Eis-Archipel gegen Leviathan, Zeit-Lich und Schädelrufer.',
     rewardXp: 230,
     rewardGold: 200,
-    rewardEggs: 1,
     rewardTrophyId: 'frostfang-conqueror',
     victoryTitleEn: 'Frostfang Archipelago Pacified',
     victoryTitleDe: 'Frostzahn-Archipel bezwungen',
@@ -2668,7 +2653,6 @@ export const STORY_ARCS: StoryArcDef[] = [
     summaryDe: 'Steige zu den Äther-Inseln auf gegen Schattenklinge, Eisenkoloss und Finsternis-Schnitter.',
     rewardXp: 360,
     rewardGold: 300,
-    rewardEggs: 2,
     rewardTrophyId: 'aetherium-sovereign',
     victoryTitleEn: 'Master of the Aetherium Rift',
     victoryTitleDe: 'Meister des Ätherium-Risses',
@@ -2734,7 +2718,7 @@ export const STORY_ARCS: StoryArcDef[] = [
   {
     id: "map-4", chapterNumeral: "IV", titleEn: "Ashen Marches", titleDe: "Aschenmark",
     summaryEn: "A volcanic frontier of buried roads and living iron.", summaryDe: "Eine vulkanische Grenzmark aus begrabenen Straßen und lebendem Eisen.",
-    rewardXp: 1170, rewardGold: 728, rewardEggs: 2, rewardTrophyId: "ashglass-standard",
+    rewardXp: 1170, rewardGold: 728, rewardTrophyId: "ashglass-standard",
     victoryTitleEn: "Ashen Marches Cleared", victoryTitleDe: "Aschenmark bezwungen",
     victoryMerlinEn: "The road is open, and the **Ashglass Standard** is yours.",
     victoryMerlinDe: "Der Weg ist frei. Dein Lohn: **Aschenglas-Standarte**.",
@@ -2765,7 +2749,7 @@ export const STORY_ARCS: StoryArcDef[] = [
   {
     id: "map-5", chapterNumeral: "V", titleEn: "Moonveil Expanse", titleDe: "Mondschleier-Weite",
     summaryEn: "Tidal mirrors and an observatory beyond the edge of dawn.", summaryDe: "Spiegelseen und eine Sternwarte jenseits der Morgendämmerung.",
-    rewardXp: 1620, rewardGold: 1008, rewardEggs: 2, rewardTrophyId: "moonveil-compass",
+    rewardXp: 1620, rewardGold: 1008, rewardTrophyId: "moonveil-compass",
     victoryTitleEn: "Moonveil Expanse Cleared", victoryTitleDe: "Mondschleier-Weite bezwungen",
     victoryMerlinEn: "The road is open, and the **Moonveil Compass** is yours.",
     victoryMerlinDe: "Der Weg ist frei. Dein Lohn: **Mondschleier-Kompass**.",

@@ -5,7 +5,7 @@ import { AchievementArt, MarketGearArt } from './AchievementArt';
 import { FilledIcon } from './FilledIcon';
 import './inventory.css';
 
-const categories = ['grid','shirt','flask','leaf'] as const;
+const categories = ['grid','shirt','flask'] as const;
 const tiers = ['Common','Uncommon','Rare','Epic','Seasonal'];
 interface Row {
   id:string; name:string; detail:string; kind:string; tier:string; count:number;
@@ -22,7 +22,7 @@ export function InventorySheet({save,close,equip,use,manage}:{
   const [message,setMessage] = useState('');
   const [leaving,setLeaving] = useState(false);
   const de = save.language === 'de';
-  const labels = de ? ['Alle','Ausrüstung','Verbrauch','Material'] : ['All','Gear','Consumables','Materials'];
+  const labels = de ? ['Alle','Ausrüstung','Verbrauch'] : ['All','Gear','Consumables'];
   const active = save.costumeMode ? save.costume : save.equipped;
   useEffect(()=>{
     const el = dialog.current!;
@@ -53,8 +53,6 @@ export function InventorySheet({save,close,equip,use,manage}:{
       detail:item.desc+(full ? (de?' · Voll':' · Full') : ''),disabled:full,action:de?'Nutzen':'Use',
       art:<AchievementArt id={item.id==='bounty-writ'?'epic-quests-50':item.id==='scroll-damage'?'legendary-arsenal-10':item.id}/>});
   }
-  if (save.eggs) rows.push({group:3,id:'eggs',name:de?'Begleiter-Ei':'Pet Egg',count:save.eggs,kind:labels[3],tier:'',detail:de?'Für neue Begleiter':'For hatching companions',art:<AchievementArt id="basic-pets-2"/>});
-  if (save.petFood) rows.push({group:3,id:'food',name:de?'Tierfutter':'Pet Food',count:save.petFood,kind:labels[3],tier:'',detail:de?'Für deine Begleiter':'For feeding companions',art:<AchievementArt id="epic-pet-5"/>});
   const visible = rows.filter(row=>!group || row.group===group).sort((a,b)=>
     (sort==='rarity'?tiers.indexOf(b.tier)-tiers.indexOf(a.tier):sort==='count'?b.count-a.count:0) || a.name.localeCompare(b.name));
   return <dialog ref={dialog} className="inv" aria-labelledby="inv-title" data-leaving={leaving}

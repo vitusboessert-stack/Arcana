@@ -349,7 +349,7 @@ export function RealmViews(props: RealmViewsProps) {
           ‹
         </button>
         {section !== 'Market' && <div>
-          {section !== "Equipment" && section !== "My Home" && <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8e8e93]">{t.realmTitle}</p>}
+          {!['Equipment', 'My Home', 'Analytics', 'Achievements'].includes(section) && <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8e8e93]">{t.realmTitle}</p>}
           <h1 className="text-xl font-semibold tracking-[-0.02em] text-[#f5f5f7]">
             {section === 'Equipment' ? (lang === 'de' ? 'Inventar' : 'Inventory') : section === "My Home" ? (lang === "de" ? "Zuhause" : "Home") : section === "Settings" ? (lang === 'de' ? 'App-Einstellungen' : 'App settings') : getRealmSectionTitle(section, lang)}
           </h1>
@@ -2014,7 +2014,7 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     { id: 'merchant', tier: 'Rare', title: de ? 'Stammkunde' : 'Market Regular',
       desc: de ? 'Kaufe 5 Ausrüstungsstücke.' : 'Buy 5 pieces of gear.', current: save.gearPurchasedCount, target: 5 },
     { id: 'pack', tier: 'Rare', title: de ? 'Treuer Hüter' : 'Faithful Keeper',
-      desc: de ? 'Füttere Begleiter 10-mal.' : 'Feed pets 10 times.', current: save.petsFedCount, target: 10 },
+      desc: de ? 'Schalte 3 Begleiter frei.' : 'Unlock 3 companions.', current: companionCount, target: 3 },
     { id: 'guild', tier: 'Epic', title: de ? 'Erprobter Herausforderer' : 'Seasoned Challenger',
       desc: de ? 'Schließe 30 Tagesherausforderungen ab.' : 'Complete 30 daily challenges.', current: dailyDone, target: 30 },
     { id: 'beacon', tier: 'Legendary', title: de ? 'Leuchtfeuer' : 'Guiding Light',
