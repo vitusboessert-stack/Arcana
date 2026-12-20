@@ -440,7 +440,7 @@
 }
 .exhibit img {
   max-height: 13cqw;
-  filter: drop-shadow(0 0.25cqw 0.18cqw #2e1c35a8);
+  filter: contrast(0.95) saturate(0.95) drop-shadow(0 0.25cqw 0.18cqw #2e1c3580);
 }
 .exhibit.extra img {
   max-height: 10cqw;
@@ -463,7 +463,7 @@
   width: 98%;
   height: 0.37cqw;
   border-radius: 50%;
-  background: #edbd81;
+  background: #d6a97d;
   z-index: -2;
 }
 
@@ -506,7 +506,7 @@
     #241a3466 83%,
     #15131e
   );
-  backdrop-filter: saturate(0.77);
+  backdrop-filter: blur(0.08cqw) contrast(0.96) saturate(0.75);
 }
 .hall.decor3:after {
   background: linear-gradient(

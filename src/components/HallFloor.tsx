@@ -28,7 +28,7 @@ export function HallFloor({ expanded }: { expanded: boolean }) {
     >
       <defs>
         <filter id={id + "-shade"} x="-15%" y="-20%" width="130%" height="140%">
-          <feGaussianBlur stdDeviation="3.5" />
+          <feGaussianBlur stdDeviation="2.8" />
         </filter>
         <clipPath id={id}>
           <path clipRule="evenodd" d={expanded ? gallery : original} />
@@ -36,14 +36,14 @@ export function HallFloor({ expanded }: { expanded: boolean }) {
       </defs>
       <g clipPath={"url(#" + id + ")"}>
         <path fill="#574057" d="M0 40H480V280H0Z" />
-        <path fill="#675064" d="M0 120Q210 76 480 100V201L0 239Z" />
-        <path fill="#795b6c" d="M63 181L376 87L469 111L179 200Z" />
+        <path fill="#644e62" d="M0 120Q210 76 480 100V201L0 239Z" />
+        <path fill="#705569" d="M63 181L376 87L469 111L179 200Z" />
         <path
           fill="#453248"
-          opacity=".34"
+          opacity=".23"
           d="M0 136H480V138H0ZM0 192H480V195H0ZM117 138L80 192H83L120 138ZM268 195L281 269H285L271 195ZM315 98L333 136H335L317 98Z"
         />
-        <g fill="#35273f" opacity=".57" filter={"url(#" + id + "-shade)"}>
+        <g fill="#35273f" opacity=".48" filter={"url(#" + id + "-shade)"}>
           <ellipse cx="234" cy={expanded ? 58 : 75} rx="126" ry="15" />
           <ellipse cx="88" cy="166" rx="86" ry="16" />
           <ellipse cx="383" cy="165" rx="91" ry="15" />
