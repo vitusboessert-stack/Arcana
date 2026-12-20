@@ -1138,11 +1138,12 @@ body:has(.welcome-scene) {
 .camp-boss-card {
   flex: none;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: .65rem;
   width: 100%;
-  padding-right: .75rem;
+  min-height: 4.2rem;
+  padding-inline: .95rem .75rem;
   color: #f7f4fb;
   text-align: left;
   position: relative;
@@ -1151,20 +1152,13 @@ body:has(.welcome-scene) {
 .camp-boss-card::before {
   content: "";
   position: absolute;
-  inset: .3rem 0 .3rem 1.9rem;
+  inset: .3rem 0;
   border: 1px solid #ffffff14;
-  border-radius: 0 1rem 1rem 0;
+  border-radius: 1rem;
   background: rgb(24 24 27 / .9);
   z-index: -1;
 }
 .camp-boss-card:focus-visible { outline: 2px solid rgb(210 210 210 / .65); }
-.camp-boss-portrait {
-  display: grid;
-  overflow: hidden;
-  place-items: center;
-  background: rgb(39 39 43 / .94);
-}
-.camp-boss-portrait svg { width: 100%; transform: translateY(13%) scale(1.42); }
 .camp-boss-meta {
   display: grid;
   gap: .28rem;
@@ -2233,7 +2227,7 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
   gap: .75rem;
   text-align: center;
 }
-.camp-boss-portrait, .realm-profile-avatar {
+.realm-profile-avatar {
   width: 4.2rem;
   aspect-ratio: 1;
   border-radius: 50%;

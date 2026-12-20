@@ -8,7 +8,7 @@ import { inferDomain, computeAnalytics, getCurrentBossDef, getCurrentBossMaxHp, 
 import { ATMOSPHERE_PRESETS, useAtmosphere } from '../engine/atmosphere';
 import { WORLD_REGIONS, type HeroSave, type RealmSection } from '../types/arcana';
 import { CampSeatedAvatar } from './CampSeatedAvatar';
-import { BossSprite, MerlinAvatar, PetSprite } from './PixelSprite';
+import { MerlinAvatar, PetSprite } from './PixelSprite';
 import { MerlinDialogue } from './MerlinDialogue';
 import { displayBossName } from './RaidBossCard';
 
@@ -226,9 +226,6 @@ function CampDay({
       {openSheet && !blocked && <CampRitual save={save} date={date} evening={openSheet==='evening'} invite={canInviteMerlin} update={updatePlan} close={()=>setSheet(null)} strike={onStrike} />}
 
       <button type="button" onClick={event => { event.currentTarget.focus({ preventScroll: true }); onOpenRealm('Boss'); }} className="camp-boss-card" aria-haspopup="dialog">
-        <span className="camp-boss-portrait">
-          <BossSprite wins={save.bossRotationIndex ?? save.bossWins} art={boss.art} name={boss.name} />
-        </span>
         <span className="camp-boss-meta">
           <span className="camp-boss-row">
             <strong>{displayBossName(boss.name)}</strong>
