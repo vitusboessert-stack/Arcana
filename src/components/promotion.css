@@ -7,9 +7,9 @@
 .promotion-value .pg-pennant { width:2.55rem; height:4.8rem }
 .promotion h2 { font:700 2rem/1.15 var(--font-display); outline:none }
 .promotion-delta { color:#d1b3e9; margin-bottom:.4rem }
-.promotion-sparks { position:absolute; bottom:0; left:0; width:100%; height:calc(100dvh - 3rem); pointer-events:none }
-.promotion-sparks i { position:absolute; width:5px; height:10px; background:#e8bb72; animation:promotion-fall 1.65s linear both }
-.promotion-sparks i:nth-child(3n) { background:#c8a2ec; animation-duration:1.9s }
+.promotion-sparks { position:absolute; bottom:0; left:0; width:100%; height:calc(100lvh - 1rem - env(safe-area-inset-bottom)); pointer-events:none }
+.promotion-sparks i { position:absolute; top:0; width:5px; height:10px; background:#e8bb72; animation:promotion-fall 1.65s linear both }
+.promotion-sparks i:nth-child(3n) { background:#c8a2ec; animation-duration:1.9s; animation-timing-function:linear }
 .promotion-sparks i:nth-child(4n) { background:#fff0ce; height:5px }
 @media (prefers-reduced-motion:no-preference) {
   .promotion-ring>svg:not(.complete) { animation:promotion-turn 780ms ease-in-out both }
@@ -20,5 +20,9 @@
 @keyframes promotion-wave { to { transform:scale(1.55); opacity:0 } }
 @keyframes promotion-turn { from {stroke-dashoffset:100} to {stroke-dashoffset:0} }
 @keyframes promotion-rise { from {opacity:0; transform:translateY(12px) scale(.78)} 65% {transform:scale(1.07)} }
-@keyframes promotion-fall { from {opacity:0} 12%,70% {opacity:1} to {opacity:0; transform:translate(var(--drift),100dvh) rotate(580deg) rotateX(430deg)} }
+@keyframes promotion-fall {
+  from { transform:translate3d(0,-12px,0) rotate(0deg); opacity:0 }
+  6%,82% { opacity:1 }
+  to { transform:translate3d(var(--drift),100lvh,0) rotate(520deg); opacity:0 }
+}
 .promotion .completion-continue:disabled { opacity:.55 }

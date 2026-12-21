@@ -49,8 +49,8 @@ export function PromotionSheet({from, to, hero, sound, lang, rank, onClose, onNe
         {de ? 'Weiter' : 'Continue'} <FilledIcon name="arrowRight" size={19}/>
       </button>
       {done && !reduced && <div className="promotion-sparks" aria-hidden="true">
-        {Array.from({length:54}, (_,i) => <i key={i} style={{
-          left: (i * 37 % 101) + '%', animationDelay: (i * 83 % 470) + 'ms',
+        {Array.from({length:36}, (_,i) => <i key={i} style={{
+          left: (i * 39 % 101) + '%', animationDelay: (i * 83 % 470) + 'ms',
           '--drift': (i * 53 % 130 - 65) + 'px',
         } as CSSProperties}/>)}
       </div>}

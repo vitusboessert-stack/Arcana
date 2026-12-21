@@ -47,6 +47,14 @@ export function PaintedCamp({ phase, weather }: { phase: TimePhase; weather: Wea
 
         {/* Living firelight & lantern atmosphere over the painted scene */}
         <ellipse cx="222" cy="304" rx="76" ry="52" fill={`url(#${id}fireGlow)`} className="painted-camp-flame" />
+        <g className="camp-burn">
+          <path fill="#ffbe60" opacity=".72" d="M216 322Q207 314 216 291Q216 302 221 302C217 284 232 276 230 262C245 280 226 292 239 305L244 295Q254 315 240 323Z"/>
+          <path fill="#ffe699" d="M221 324Q213 317 218 304L223 310Q221 299 232 289Q229 300 236 307L239 303Q243 317 235 325Z"/>
+          <path fill="#fff2b6" d="M226 324Q220 319 226 310L229 314L232 305Q238 319 233 324Z"/>
+          {[218,234,226,242,222,237].map((x,i) =>
+            <circle key={x} cx={x} cy={301 + i % 3 * 6} r={i % 2 ? .8 : 1.15} fill="#ffe8ab"
+              style={{ animationDelay: (-i * .41) + 's' }}/>)}
+        </g>
         <circle cx="51" cy="218" r="28" fill={`url(#${id}lanternGlow)`} />
 
         {(weather === 'rain' || storm) && (

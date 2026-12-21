@@ -1,6 +1,6 @@
 import { paintPortraitFace, paintPortraitHair, rearHeadProfile, rearHairCap, rearHairLight, rearCollar, rearCollarLight } from './portraitArt';
 import { paintRegionalBackdrop } from './paintedBackdrops';
-import { AVATAR_DEFAULT, ITEMS, normalizeAvatarHair, PALETTES, type GearSpriteId } from '../types/arcana';
+import { AVATAR_DEFAULT, ITEMS, normalizeAvatarHair, PALETTES, type GearSpriteId, type HeroSave } from '../types/arcana';
 import { mixHex, shadeHex } from './PixelGrid';
 import type { HeroRenderOptions } from './heroSprite';
 
@@ -285,6 +285,22 @@ export function paintWornHead(sprite: GearSpriteId) {
         facet('M24 15.8 25.4 17 24 18.2 22.6 17Z', '#c4b8ac');
   }
   return `<g data-worn-head="${sprite}">${art}</g>`;
+}
+
+// Back-facing scenes use the same visible slots and fabric tones as Character.
+export function sceneOutfit(save: HeroSave) {
+  const slots = save.costumeMode ? save.costume : save.equipped;
+  const sprite = (slot: 'Armor' | 'Head' | 'Back') => ITEMS.find(item => item.id === slots?.[slot])?.sprite;
+  const armor = sprite('Armor');
+  const back = sprite('Back');
+  const top = PALETTES.top[save.avatar.top] ?? PALETTES.top[0];
+  const trousers = mixHex(PALETTES.pants[save.avatar.pants] ?? PALETTES.pants[0], '#25222b', .62);
+  return {
+    head: sprite('Head'),
+    cloak: (back && gearColors[back]) ?? classCloth[save.className],
+    coat: mixHex((armor && gearColors[armor]) ?? top, '#23202e', .48),
+    trousers, trousersLight: mixHex(trousers, '#7c6e78', .2),
+  };
 }
 
 export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = false) {
