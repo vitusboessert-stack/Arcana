@@ -184,7 +184,7 @@ function CampDay({
           <button
             type="button"
             className="camp-chest-seat absolute"
-            aria-label={de ? 'Inventar öffnen' : 'Open inventory'}
+            aria-label={de ? 'Ausrüstung öffnen' : 'Open equipment'}
             onClick={onOpenInventory}
           />
 

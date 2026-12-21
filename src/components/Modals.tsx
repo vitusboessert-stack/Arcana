@@ -1854,7 +1854,7 @@ function InventoryModal({
 
   return (
     <div className="space-y-5">
-      <ModalHeader title={de ? 'Inventar & Schatztruhe' : 'Inventory & Treasure Chest'} onClose={onClose} />
+      <ModalHeader title={de ? 'Schatztruhe' : 'Treasure Chest'} onClose={onClose} />
 
       <div className="rounded-xl border border-white/[0.07] bg-[#131317] p-3">
         <RewardValue kind="gold" value={save.gold} iconClassName="h-4 w-4" />

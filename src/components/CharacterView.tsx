@@ -1,6 +1,6 @@
 import { FilledIcon } from './FilledIcon';
 import type { CSSProperties } from 'react';
-import { Backpack, ChevronLeft, ChevronRight, Menu } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Menu } from 'lucide-react';
 import { avatarLandscape } from '../sprites/paintedBackdrops';
 import { ITEMS, type ClassName, type EquipSlot, type HeroSave, type RealmSection } from '../types/arcana';
 import { GearIcon } from './PixelSprite';
@@ -29,7 +29,7 @@ export function CharacterView({ save, onBack, onOpen, onEdit }: {
     costume: save.costume, costumeMode: save.costumeMode, showClassPreview: true,
   });
   const character = de ? 'Charakter' : 'Character';
-  const inventory = de ? 'Inventar' : 'Inventory';
+  const inventory = de ? 'Ausrüstung' : 'Equipment';
   const loadout = de ? 'Aktuelle Ausrüstung' : 'Current Loadout';
   const landscape = avatarLandscape(save.avatar.bg);
 
@@ -46,7 +46,7 @@ export function CharacterView({ save, onBack, onOpen, onEdit }: {
           </div>
           <h1>{character}</h1>
           <div className="task-header-actions">
-            <button type="button" className="character-control" onClick={() => onOpen('Equipment')} aria-label={inventory}><Backpack /></button>
+            <button type="button" className="character-control" onClick={() => onOpen('Equipment')} aria-label={inventory}><FilledIcon name="chest" /></button>
             <button type="button" className="character-control" onClick={onEdit} aria-label={de ? 'Avatar anpassen' : 'Customize character'}><Menu /></button>
           </div>
         </div>
@@ -61,7 +61,7 @@ export function CharacterView({ save, onBack, onOpen, onEdit }: {
 
       <footer className="character-footer">
         <button type="button" className="character-loadout" onClick={() => onOpen('Equipment')}>
-          <Backpack size={23} className="character-accent-icon" aria-hidden="true" />
+          <FilledIcon name="chest" size={23} className="character-accent-icon" aria-hidden="true" />
           <span className="character-loadout-title">{loadout}</span>
           <span className="character-gear">
             {loadoutSlots.map(slot => {

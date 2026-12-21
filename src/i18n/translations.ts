@@ -352,7 +352,6 @@ export function getRealmSectionTitle(section: RealmSection, lang?: AppLanguage):
   if (lang !== 'de') {
     if (section === 'Pets') return 'Companions';
     if (section === 'World Map') return 'Regions';
-    if (section === 'Equipment') return 'Outfits';
     return section;
   }
   const map: Partial<Record<Exclude<RealmSection, ''>, string>> = {
@@ -360,7 +359,7 @@ export function getRealmSectionTitle(section: RealmSection, lang?: AppLanguage):
     Profile: 'Heldenprofil',
     'World Map': 'Regionen',
     Analytics: 'Statistiken',
-    Equipment: 'Outfits',
+    Equipment: 'Ausrüstung',
     Pets: 'Begleiter',
     Market: 'Marktplatz',
     Achievements: 'Erfolge',

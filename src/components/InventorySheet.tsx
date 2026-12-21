@@ -1,91 +1,133 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ITEMS, QUEST_SHOP, type HeroSave } from '../types/arcana';
-import { isGearAllowedForClass, maxHp, maxMp } from '../engine/game';
-import { AchievementArt, MarketGearArt } from './AchievementArt';
-import { FilledIcon } from './FilledIcon';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { ITEMS, QUEST_SHOP, type EquipSlot, type GearItem, type HeroSave } from '../types/arcana';
+import { calcStats, isGearAllowedForClass, maxHp, maxMp } from '../engine/game';
+import { AchievementArt } from './AchievementArt';
+import { FilledIcon, type FilledIconName } from './FilledIcon';
+import { GearIcon } from './PixelSprite';
+import { CompanionMotionSheet } from './CompanionMotionSheet';
 import './inventory.css';
 
-const categories = ['grid','shirt','flask'] as const;
-const tiers = ['Common','Uncommon','Rare','Epic','Seasonal'];
-interface Row {
-  id:string; name:string; detail:string; kind:string; tier:string; count:number;
-  art:ReactNode; action?:string; disabled?:boolean; group:number;
+type Place = [string, string, FilledIconName, EquipSlot?];
+const groups: [string,string,Place[]][] = [
+  ['Weapons','Waffen',[
+    ['Main Hand','Haupthand','blade','Weapon'], ['Off Hand','Nebenhand','shield','Off-hand'],
+  ]],
+  ['Armor','Rüstung',[
+    ['Head','Kopf','helm','Head'], ['Chest','Brust','shirt','Armor'],
+    ['Legs','Beine','pants'], ['Boots','Stiefel','boots'],
+    ['Gloves','Handschuhe','gloves'], ['Tabard','Wappenrock','tabard'],
+  ]],
+  ['Accessories','Accessoires',[
+    ['Cape','Umhang','cape','Back'], ['Necklace','Halskette','pendant','Accessory'],
+    ['Trinket','Schmuck','charm','Accessory'], ['Ring','Ring','ring'],
+  ]],
+];
+const eyewear: Place = ['Eyewear','Brille','glasses','Eyewear'];
+const places = groups.flatMap(group => group[2]);
+function fits(item: GearItem, place: Place) {
+  if (item.slot !== place[3]) return false;
+  if (item.slot !== 'Accessory') return true;
+  const necklace = item.sprite === 'gem' || item.sprite === 'ruby';
+  return necklace === (place[2] === 'pendant');
 }
-export function InventorySheet({save,close,equip,use,manage}:{
+
+export function InventorySheet({save,close,equip,takeOff,use,chest,toggleCostume}:{
   save:HeroSave; close:()=>void; equip:(id:string)=>void;
-  use:(id:string)=>string; manage:()=>void;
+  takeOff:(slot:EquipSlot)=>void; use:(id:string)=>string; chest:()=>void; toggleCostume:()=>void;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const start = useRef(0);
-  const [group,setGroup] = useState(0);
-  const [sort,setSort] = useState('rarity');
+  const [place,select] = useState<Place>();
+  const [stats,setStats] = useState(false);
   const [message,setMessage] = useState('');
-  const [leaving,setLeaving] = useState(false);
+  const body = useRef<HTMLDivElement>(null);
+  const start = useRef(0);
   const de = save.language === 'de';
-  const labels = de ? ['Alle','Ausrüstung','Verbrauch'] : ['All','Gear','Consumables'];
+  const lang = de ? 1 : 0;
   const active = save.costumeMode ? save.costume : save.equipped;
-  useEffect(()=>{
-    const el = dialog.current!;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    el.showModal();
-    return ()=>{ el.close(); document.body.style.overflow = overflow; };
-  },[]);
-  function dismiss(){
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) close();
-    else setLeaving(true);
-  }
-  const rows: Row[] = [];
-  for (const item of ITEMS) {
-    if (!save.owned.includes(item.id)) continue;
-    const worn = active[item.slot] === item.id;
-    const allowed = isGearAllowedForClass(item, save.className);
-    rows.push({id:item.id,name:item.name,group:1,count:1,kind:item.slot,tier:item.rarity,
-      detail:allowed ? Object.entries(item.stats).map(([k,v])=> '+' + v + ' ' + k.toUpperCase()).join(' · ') || (de?'Kosmetik':'Cosmetic') : (de?'Andere Klasse':'Other class'),
-      art:<MarketGearArt sprite={item.sprite} rarity={item.rarity}/>,
-      action:worn ? (de?'Angelegt':'Equipped') : (de?'Anlegen':'Equip'),disabled:worn || !allowed});
-  }
-  for (const item of QUEST_SHOP) {
-    const count = save.supplies?.[item.id] ?? 0;
-    if (!count) continue;
-    const full = (item.id==='mana-tonic' && save.mp>=maxMp(save.level)) || (item.id==='healing-elixir' && save.hp>=maxHp(save.level));
-    rows.push({id:item.id,name:item.name,count,group:2,kind:item.category,tier:'',
-      detail:item.desc+(full ? (de?' · Voll':' · Full') : ''),disabled:full,action:de?'Nutzen':'Use',
-      art:<AchievementArt id={item.id==='bounty-writ'?'epic-quests-50':item.id==='scroll-damage'?'legendary-arsenal-10':item.id}/>});
-  }
-  const visible = rows.filter(row=>!group || row.group===group).sort((a,b)=>
-    (sort==='rarity'?tiers.indexOf(b.tier)-tiers.indexOf(a.tier):sort==='count'?b.count-a.count:0) || a.name.localeCompare(b.name));
-  return <dialog ref={dialog} className="inv" aria-labelledby="inv-title" data-leaving={leaving}
-    onCancel={e=>{e.preventDefault();dismiss()}}
-    onClick={e=>{if(e.target===e.currentTarget) dismiss()}}
-    onAnimationEnd={e=>{if(e.animationName==='inv-out') close()}}>
-    <section>
-      <div className="inv-handle" onPointerDown={e=>{ start.current=e.clientY;e.currentTarget.setPointerCapture(e.pointerId) }}
-        onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId)) dialog.current!.style.translate='0 '+Math.max(0,e.clientY-start.current)+'px'}}
-        onPointerCancel={()=>{dialog.current!.style.translate=''}}
-        onPointerUp={e=>{if(e.clientY-start.current>65) dismiss();else dialog.current!.style.translate=''}}/>
-      <header><h1 id="inv-title">{de?'Inventar':'Inventory'}</h1>
-        <button aria-label={de?'Schließen':'Close'} onClick={dismiss}><FilledIcon name="close"/></button></header>
-      <p>{de?'Verwalte deine Gegenstände und Ausrüstung.':'Manage your items and equipment.'}</p>
-      <nav>{categories.map((icon,i)=><button key={icon} aria-pressed={group===i} onClick={e=>{setGroup(i);setMessage('');e.currentTarget.scrollIntoView({block:'nearest',inline:'nearest'})}}>
-        <FilledIcon name={icon} size={16}/>{labels[i]}</button>)}</nav>
-      <div className="inv-tools"><span>{visible.length} / {rows.length}</span>
-        <button onClick={manage}>{save.costumeMode?(de?'Kostüm':'Costume'):(de?'Ausrüstung & Werte':'Loadout & stats')}</button>
-        <select aria-label={de?'Sortieren':'Sort'} value={sort} onChange={e=>setSort(e.target.value)}>
-          <option value="rarity">{de?'Seltenheit':'Rarity'}</option><option value="name">Name</option><option value="count">{de?'Anzahl':'Quantity'}</option>
-        </select></div>
-      <output aria-live="polite">{message}</output>
-      <div className="inv-list" key={group}>
-        {!visible.length && <p>{de?'Keine Gegenstände in dieser Kategorie.':'No items in this category yet.'}</p>}
-        {visible.map(row=><article key={row.id}>
-          <div className="inv-art">{row.art}<b>{row.count}</b></div>
-          <div><h2>{row.name}</h2><p>{row.tier && <><strong data-tier={row.tier}>{row.tier}</strong> · </>}{row.kind}</p><p>{row.detail}</p></div>
-          {row.action && <button disabled={row.disabled} onClick={()=>{
-            if(row.group===1){equip(row.id);setMessage('')}
-            else setMessage(use(row.id));
-          }}>{row.action}</button>}
-        </article>)}
+  const owned = ITEMS.filter(i => save.owned.includes(i.id) && isGearAllowedForClass(i, save.className));
+  const wearing = (p:Place) => owned.find(i => fits(i,p) && active[i.slot] === i.id);
+  const count = places.filter(p => wearing(p) || (p[3]==='Head' && wearing(eyewear))).length;
+  const values = calcStats(save);
+  const available = QUEST_SHOP.filter(i => save.supplies?.[i.id]);
+  useLayoutEffect(()=>{
+    body.current?.scrollTo(0,0);
+    body.current?.querySelector('h1')?.focus({preventScroll:true});
+  },[place]);
+
+  function detail(p:Place) {
+    const worn = wearing(p);
+    const choices = owned.filter(i => fits(i,p) && i !== worn);
+    const replacing = p[3]==='Accessory' && !worn && active.Accessory;
+    return <>
+      <h2>{de?'Aktuell getragen':'Wearing now'}</h2>
+      <div className="eq-row">
+        <span className="eq-icon">{worn?<GearIcon sprite={worn.sprite}/>:<FilledIcon name={p[2]}/>}</span>
+        {worn?.name ?? (de?'Leer':'Empty')}
+        {worn && <button onClick={()=>takeOff(worn.slot)}>{de?'Ablegen':'Take off'}</button>}
       </div>
-    </section>
-  </dialog>;
+      {choices.length ? <>
+        <h2>{de?'Verfügbar':'Available'}</h2>
+        {replacing && <p>{de?'Halskette und Schmuck teilen einen Platz.':'Necklaces and trinkets share one slot.'}</p>}
+        {choices.map(i=><div className="eq-row" key={i.id}>
+          <span className="eq-icon"><GearIcon sprite={i.sprite}/></span>
+          <div>{i.name}<small>{Object.entries(i.stats).map(([k,v])=>'+'+v+' '+k.toUpperCase()).join(' · ')}</small></div>
+          <button onClick={()=>equip(i.id)}>{de?'Anlegen':'Equip'}</button>
+        </div>)}
+      </> : <div className="eq-row eq-empty">
+        <span className="eq-icon"><FilledIcon name="chest"/></span>
+        <div>{de?'Keine weiteren Gegenstände':'Nothing to wear here yet'}
+          <small>{de?'Passende Gegenstände aus deinem Besitz erscheinen hier.':'Equipment you own that fits this slot will show up here.'}</small>
+        </div>
+      </div>}
+      {p[3]==='Head' && <button className="eq-row" onClick={()=>select(eyewear)}>
+        <FilledIcon name="glasses"/>{eyewear[lang]} · {wearing(eyewear)?.name ?? (de?'Leer':'Empty')}
+      </button>}
+    </>;
+  }
+
+  return <CompanionMotionSheet className="eq-sheet" labelledBy="eq-title" onClose={close}>{dismiss=>{
+    const back = () => place ? select(place===eyewear ? groups[1][2][0] : undefined) : dismiss();
+    return <div ref={body} className="eq-body">
+      <div className="eq-handle" onPointerDown={e=>{start.current=e.clientY;e.currentTarget.setPointerCapture(e.pointerId)}}
+        onPointerUp={e=>{if(e.clientY-start.current>65) dismiss()}}/>
+      <header>
+        <button aria-label={de?'Zurück':'Back'} onClick={back}><FilledIcon name="back" size={17}/></button>
+        <h1 tabIndex={-1} data-sheet-autofocus id="eq-title">{place?place[lang]:de?'Ausrüstung':'Equipment'}</h1>
+        {!place && <span>{count} {de?'von':'of'} {places.length}</span>}
+        <button aria-label={de?'Schließen':'Close'} onClick={()=>dismiss()}><FilledIcon name="close" size={17}/></button>
+      </header>
+      {place ? <div key={place[0]} className="eq-detail">{detail(place)}</div> : <>
+        <nav>
+          <button aria-pressed={!stats} onClick={()=>setStats(false)}><FilledIcon name="shirt" size={15}/>Gear</button>
+          <button aria-pressed={stats} onClick={()=>setStats(true)}><FilledIcon name="analytics" size={16}/>{de?'Werte':'Stats'}</button>
+        </nav>
+        {stats ? <>
+          <h2>{de?'Charakterwerte':'Character stats'}</h2>
+          <div className="eq-grid">{Object.entries(values).map(([key,value])=>
+            <div key={key} className="eq-row">{key.toUpperCase()} · {value}</div>)}</div>
+          <button className="eq-row" aria-pressed={save.costumeMode} onClick={toggleCostume}>
+            <FilledIcon name="shirt"/>{de?'Kostüm':'Costume'} · {save.costumeMode?(de?'An':'On'):(de?'Aus':'Off')}
+          </button>
+          <button className="eq-row" onClick={()=>dismiss(chest)}><FilledIcon name="chest"/>{de?'Schatztruhe':'Treasure Chest'}</button>
+          <h2>{de?'Verbrauchsgegenstände':'Consumables'}</h2>
+          <output>{message}</output>
+          {!available.length && <p>{de?'Keine Vorräte':'No supplies yet'}</p>}
+          {available.map(i=><div className="eq-row" key={i.id}>
+            <span className="eq-icon"><AchievementArt id={i.id==='bounty-writ'?'epic-quests-50':i.id==='scroll-damage'?'legendary-arsenal-10':i.id}/></span>
+            <div>{i.name} × {save.supplies?.[i.id]}<small>{i.desc}</small></div>
+            <button disabled={(i.id==='mana-tonic' && save.mp>=maxMp(save.level)) || (i.id==='healing-elixir' && save.hp>=maxHp(save.level))}
+              onClick={()=>setMessage(use(i.id))}>{de?'Nutzen':'Use'}</button>
+          </div>)}
+        </> : groups.map(group=><section key={group[0]}>
+          <h2>{group[lang]}</h2>
+          <div className="eq-grid">{group[2].map(p=>{
+            const item = wearing(p) ?? (p[3]==='Head'?wearing(eyewear):undefined);
+            return <button key={p[0]} className="eq-slot" data-empty={!item} onClick={()=>select(p)}>
+              <span className="eq-icon">{item?<GearIcon sprite={item.sprite}/>:<FilledIcon name={p[2]} size={17}/>}</span>
+              <span><small>{p[lang]}</small>{item?.name ?? (de?'Leer':'Empty')}</span>
+            </button>;
+          })}</div>
+        </section>)}
+      </>}
+    </div>;
+  }}</CompanionMotionSheet>;
 }

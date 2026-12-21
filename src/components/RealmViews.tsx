@@ -247,7 +247,7 @@ export function RealmViews(props: RealmViewsProps) {
               ? lang === 'de'
                 ? 'Avatar anpassen'
                 : 'Avatar Customization'
-              : row.name === 'Equipment' ? (lang === 'de' ? 'Inventar' : 'Inventory') : getRealmSectionTitle(row.name, lang);
+              : row.name === 'Equipment' ? (lang === 'de' ? 'Ausrüstung' : 'Equipment') : getRealmSectionTitle(row.name, lang);
           return (
             <button
               key={row.name}
@@ -346,7 +346,7 @@ export function RealmViews(props: RealmViewsProps) {
         {section !== 'Market' && <div>
           {!['Equipment', 'Analytics', 'Achievements'].includes(section) && <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8e8e93]">{t.realmTitle}</p>}
           <h1 className="text-xl font-semibold tracking-[-0.02em] text-[#f5f5f7]">
-            {section === 'Equipment' ? (lang === 'de' ? 'Inventar' : 'Inventory') : section === "Settings" ? (lang === 'de' ? 'App-Einstellungen' : 'App settings') : getRealmSectionTitle(section, lang)}
+            {section === 'Equipment' ? (lang === 'de' ? 'Ausrüstung' : 'Equipment') : section === "Settings" ? (lang === 'de' ? 'App-Einstellungen' : 'App settings') : getRealmSectionTitle(section, lang)}
           </h1>
         </div>}
         {section === 'Analytics' && <AnalyticsPeriodSwitch period={analyticsPeriod} onChange={setAnalyticsPeriod} language={lang} />}
@@ -1635,7 +1635,7 @@ function MarketSection({
       {!selling && <ShopDiscountBanner save={save} />}
       <div className="market-list">
         {!visible.length && <p className="col-span-full py-5 text-center text-sm text-white/60">
-          {category === 'Supplies' ? (de ? 'Vorräte kannst du im Inventar verwenden.' : 'Use supplies from your inventory.')
+          {category === 'Supplies' ? (de ? 'Vorräte findest du unter Ausrüstung → Werte.' : 'Use supplies under Equipment → Stats.')
             : selling ? (de ? 'Keine Gegenstände zum Verkaufen.' : 'No items to sell in this category.')
             : (de ? 'Derzeit keine Angebote.' : 'No items available this season.')}
         </p>}

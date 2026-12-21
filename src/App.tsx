@@ -657,7 +657,7 @@ export default function App() {
                   <FilledIcon name="analytics" />
                 </button>
               ) : (
-                <button type="button" aria-label={lang === 'de' ? 'Inventar' : 'Inventory'} onClick={() => setModal({ type: 'inventory' })}>
+                <button type="button" aria-label={lang === 'de' ? 'Ausrüstung' : 'Equipment'} onClick={() => setInventoryOpen(true)}>
                   <FilledIcon name="chest" />
                 </button>
               )}
@@ -680,7 +680,7 @@ export default function App() {
               onOpenRealm={openCampDestination}
               onResume={() => handleTabSwitch('focus')}
               onPrepareTask={key => handleTabSwitch('focus', key)}
-              onOpenInventory={() => setModal({ type: 'inventory' })}
+              onOpenInventory={() => setInventoryOpen(true)}
               onChangeAtmosphere={(mode) => {
                 mutate((draft) => {
                   draft.atmosphereMode = mode;
@@ -1409,7 +1409,9 @@ export default function App() {
       </nav>
 
       {inventoryOpen && <InventorySheet save={save} close={() => setInventoryOpen(false)}
-        manage={() => { setInventoryOpen(false); setTab("realm"); setRealmSection("Equipment"); }}
+        chest={() => { setInventoryOpen(false); setModal({ type: 'inventory' }); }}
+        toggleCostume={() => mutate(d => { d.costumeMode = !d.costumeMode; })}
+        takeOff={slot => { mutate(d => unequipSlot(d, slot, d.costumeMode)); playSfx("equip", save.soundEnabled); }}
         equip={id => { if (mutate(d => equipGear(d, id, d.costumeMode))) playSfx("equip", save.soundEnabled); }}
         use={id => mutate(d => useSupply(d, id))?.msg ?? ""} />}
 
