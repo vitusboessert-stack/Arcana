@@ -1,7 +1,7 @@
 import {forged, sceneOutfit} from '../sprites/paintedArt';
 import { posedTraveller } from './TravellerArt';
 import { classWeapon, crystalFork, gearFamilies, paintGear, staffHead } from '../sprites/paintedArt';
-import { memo, useEffect, useId } from 'react';
+import { memo, useEffect, useId, useRef } from 'react';
 import { ITEMS, type HeroSave, type OwnedPet } from '../types/arcana';
 import { mixHex, shadeHex } from '../sprites/PixelGrid';
 import { paintPet, paintPetFromBehind } from '../sprites/paintedPets';
@@ -23,14 +23,13 @@ function FoxFromBehind({ color }: { color: string }) {
     </g>
   </g>;
 }
-function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
+function Traveller({ save, seated, studying = false }: { save: HeroSave; seated: boolean; studying?: boolean }) {
   const figure=posedTraveller(save,seated?'study':'portal');
   const {skin}=figure;
   const selected = save.costumeMode ? save.costume : save.equipped;
   const finish=save.legacy?.finishes[selected?.Weapon??''];
   const { cloak, coat, trousers, trousersLight } = sceneOutfit(save);
-  const shade = shadeHex(cloak, .7);
-  const light = mixHex(cloak, '#aa8c9c', .24);
+
   const weapon = ITEMS.find(item => item.id === selected?.Weapon)?.sprite ?? classWeapon[save.className];
   const staff = (gearFamilies.staff as readonly string[]).includes(weapon);
   const bow = [...gearFamilies.bow, ...gearFamilies.crossbow].some(id => id === weapon);
@@ -58,19 +57,7 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
       {figure.head}
       <g className={seated?undefined:"focus-portal-cape"}>{figure.mantle}</g>
       {seated ? <g>
-        <path d="M21 19Q28 16 29 24C29 29 31 35 27 37Q22 38 20 25Z" fill={shade}/>
-        <path d="M21 21Q28 16 28 27Q25 22 21 26Z" fill={cloak}/>
-        <g className="focus-writing-forearm">
-          <path d="M24 34Q28 32 32 28L35 31Q27 42 24 34" fill={shade} />
-          <path d="M25 35Q30 32 31 30Q30 35 25 35" fill={light} />
-          <path d="M32 29L33 28 35 31 34 32Z" fill="#ad815c" />
-          <g className="focus-writing-hand">
-            <path d="M33 29L34 27 36 27Q37 28 36 29L37 30 35 32Q34 33 33 31Z" fill={skin} />
-            <path d="M34 28L36 27.5 36 29 34 30Z" fill={mixHex(skin, '#f2bb86', .28)} />
-            <path d="M34 34L40 19" stroke="#c3a382" strokeWidth="1" strokeLinecap="round" />
-            <path d="M36 26Q36 20 42 17Q41 22 38 24Z" fill="#ead6ad" />
-          </g>
-        </g>
+        <StudyWriting studying={studying} skin={skin} cloak={cloak} />
       </g> : <>
         <path d="M20 21Q21 17 25 18C27 20 25 25 27 27L30 25.5 31 29C26 33 23.5 31 22.5 27Q22 23 20 21" fill={coat}/>
         <path d="M21 20Q24 16 25.5 20Q23 19 23.5 25Q22 22 21 20" fill={mixHex(coat,"#a89296",.24)}/>
@@ -139,14 +126,12 @@ export const FocusScene = memo(function FocusScene({ active, studying, save, pet
         <path d="M1 7Q16 3 30 6Q43 1 58 3L53 20Q41 19 29 22Q15 19 0 21Z" fill="#66506b" />
         <path d="M4 4Q17 0 29 4Q43-3 57 0L52 17Q39 16 28 20Q14 16 1 19Z" fill="#ba946d" />
         <path d="M4 2Q17-2 29 3L27 17Q14 13 3 16ZM29 3Q42-3 56 0L51 14Q39 13 27 17Z" fill="#ecd0a4" />
-        <path d="M29 3L27 17M8 5Q16 3 25 6M7 8Q16 6 24 9M6 11Q14 9 23 12M33 5Q41 2 50 2M32 9Q41 6 49 6M32 12Q41 9 48 9" fill="none" stroke="#ac8867" strokeWidth=".56" strokeLinecap="round" />
-        <path d="M43 3L44 6 47 7 44 8 42 11 42 8 39 7 42 6Z" fill="#ac815d" />
+        <path d="M29 3L27 17" fill="none" stroke="#ac8867" strokeWidth=".56" strokeLinecap="round" />
         <path d="M37 20L44 19 43 35 40 33 37 36Z" fill="#6d507e" />
         <path d="M40.5 25L41 27 43 28 41 28.5 40 30 39.8 28.5 38 28 40 27Z" fill="#cca275" />
-        <path className="focus-book-page" d="M29 3Q42-3 56 0L51 14Q39 13 27 17Z" fill="#f3d9ae" stroke="#b89976" strokeWidth=".65" />
       </g>
       <ellipse cx="110" cy="331" rx="13" ry="2" fill="#302330" opacity=".27" />
-      <g transform="translate(62 183) scale(1.82)"><Traveller save={save} seated /></g>
+      <g transform="translate(62 183) scale(1.82)"><Traveller save={save} seated studying={studying} /></g>
       <g>
         <path d="M96 295L128 278 128 285 103 305Z" fill="#90604b" />
         <path d="M100 295L127 278 127 281 102 298Z" fill="#b78160" />
@@ -177,3 +162,136 @@ export const FocusScene = memo(function FocusScene({ active, studying, save, pet
     </>}
   </svg>;
 });
+
+// Coordinates are local to the open book. The nib and ink share one timeline.
+const rows = [
+  [9, 5, 24, 6],
+  [8, 9, 23, 10],
+  [7, 13, 19, 13.5],
+  [33, 6, 51, 4],
+  [32, 10, 49, 8],
+  [31, 14, 43, 12],
+];
+const clamp = (t: number) => Math.max(0, Math.min(1, t));
+const ease = (t: number) => t * t * (3 - 2 * t);
+
+function StudyWriting({ skin, cloak, studying }: { skin: string; cloak: string; studying: boolean }) {
+  const root = useRef<SVGGElement>(null);
+  const elapsed = useRef(0);
+  useEffect(() => {
+    const group = root.current!;
+    const lines = group.querySelectorAll<SVGPathElement>('[data-ink]');
+    const leaf = group.querySelector('[data-leaf]')!;
+    const hand = group.querySelector('[data-quill]')!;
+    const arm = group.querySelector('[data-sleeve]')!;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let frame = 0;
+    let last = performance.now();
+
+    function draw(time: number) {
+      const turn = ease(clamp((time - 14) / 1.6));
+      const angle = turn * Math.PI;
+      const progress = (time - 1) / 2;
+      lines.forEach((line, i) => {
+        const cleared = i < 3 ? turn === 1 : turn >= 0.5;
+        line.setAttribute('stroke-dashoffset', String(cleared ? 1 : 1 - clamp((progress - i) / 0.76)));
+      });
+      // Keep the fold anchored along the slanted spine as the leaf rises.
+      const width = Math.cos(angle);
+      const lift = -0.72 * Math.sin(angle);
+      leaf.setAttribute(
+        'transform',
+        `translate(29 3) matrix(${width} ${lift} ${(width - 1) / 7} ${1 + lift / 7} 0 0) translate(-29 -3)`,
+      );
+      leaf.setAttribute('opacity', turn === 1 ? '0' : '1');
+
+      const index = Math.min(5, Math.floor(Math.max(0, progress)));
+      const [x0, y0, x1, y1] = rows[index];
+      const [nx, ny] = rows[(index + 1) % rows.length];
+      const pen = clamp((progress - index) / 0.76);
+      const move = ease(clamp((progress - index - 0.76) / (index === 5 ? 0.56 : 0.24)));
+      const x = x0 + (x1 - x0) * pen + (nx - x1) * move;
+      const y =
+        y0 +
+        (y1 - y0) * pen -
+        4 * pen * (1 - pen) +
+        (ny - y1) * move -
+        5 * Math.sin(move * Math.PI) -
+        3 * (1 - clamp(time)) -
+        3 * clamp((time - 13.7) / 0.6) +
+        0.35 * Math.sin(pen * Math.PI * 12);
+      const elbow = x * 0.5 - 8;
+      const bend = 14 + y * 0.26 - x * 0.14;
+      arm.setAttribute(
+        'd',
+        `M-7 -9 Q${elbow - 6} -4 ${elbow - 2} ${bend - 4} Q${elbow} ${bend + 2} ${elbow + 3} ${bend - 2} L ${x - 6} ${y - 4}`,
+      );
+      hand.setAttribute('transform', `translate(${x} ${y}) rotate(${3 * Math.sin(pen * Math.PI * 6)})`);
+    }
+    function tick(now: number) {
+      elapsed.current = (elapsed.current + Math.min(80, now - last) / 1000) % 16;
+      last = now;
+      draw(elapsed.current);
+      frame = requestAnimationFrame(tick);
+    }
+    function start() {
+      cancelAnimationFrame(frame);
+      last = performance.now();
+      draw(motion.matches ? 12.6 : elapsed.current);
+      if (studying && !motion.matches) frame = requestAnimationFrame(tick);
+    }
+    start();
+    motion.addEventListener('change', start);
+    return () => {
+      cancelAnimationFrame(frame);
+      motion.removeEventListener('change', start);
+    };
+  }, [studying]);
+
+  return (
+    <g ref={root} transform="scale(.54945055) translate(50 48)">
+      {[0, 3].map((start) => (
+        <g key={start} data-leaf={start ? '' : undefined}>
+          {start === 3 && (
+            <path d="M29 3Q42-3 56 0L51 14Q39 13 27 17Z" fill="#ecd0a4" stroke="#c5a27a" strokeWidth=".35" />
+          )}
+          {rows.slice(start, start + 3).map(([x, y, u, v], i) => (
+            <path
+              key={i}
+              data-ink=""
+              d={`M${x} ${y}Q${(x + u) / 2} ${(y + v) / 2 - 2} ${u} ${v}`}
+              fill="none"
+              stroke="#987350"
+              strokeWidth=".68"
+              pathLength="1"
+              strokeDasharray="1 1"
+              strokeDashoffset="1"
+            />
+          ))}
+        </g>
+      ))}
+      <path
+        data-sleeve=""
+        fill="none"
+        stroke={shadeHex(cloak, 0.7)}
+        strokeWidth="11"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+      <path d="M-14-6Q-11-17-4-13Q1-11 0-2Q-5-9-14-6" fill={cloak} />
+      <g data-quill="">
+        <path d="M-12-6L-9-9L-5-1L-8 1Z" fill="#a47a58" />
+        <path fill={skin} d="M-9-6Q-6-11-1-9Q3-9 2-5L0-2Q-4 0-8-2Z" />
+        <path d="M0 0L3-19" stroke="#805434" strokeWidth="1.25" />
+        <path d="M2-13Q-1-23 11-33Q10-25 8-22L6-21L7.5-21Q6-16 2-13" fill="#f3dfb7" />
+        <path d="M1-7Q3-22 10-31" stroke="#c69b68" strokeWidth=".7" fill="none" />
+        <path
+          d="M-5-6Q-1-9 2-7Q4-5 1-5L-2-4Q-4-2-5-6"
+          stroke={shadeHex(skin, 0.83)}
+          strokeWidth=".45"
+          fill={mixHex(skin, '#ffdeaa', 0.28)}
+        />
+      </g>
+    </g>
+  );
+}
