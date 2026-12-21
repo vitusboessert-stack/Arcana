@@ -140,11 +140,26 @@ export function paintGear(sprite: GearSpriteId) {
   switch (shape) {
     case 'sword':
     case 'dagger': {
-      const blade = facet('M7 25 10 19 23 4 28 3 26 9 13 22Z', color) +
-        facet('M10 19 28 3 24 10 13 22Z', mixHex(color, '#f2e5d6', .55)) +
-        facet('M6 17 17 24 15 27 5 20Z', brass) + facet('M9 22 12 24 7 30 3 28Z', wood);
-      return shape === 'sword' ? blade : `<g transform="translate(5 8) scale(.8 .68)">${blade}</g>` +
-        (sprite === 'twinblades' ? `<g transform="translate(25 8) scale(-.64 .63)">${blade}</g>` : '');
+      // Both grips pivot at (7,26), with the guard under the Forge socket.
+      const dagger = shape === 'dagger';
+      const light = mixHex(color, '#fff6e6', .68);
+      const steel = mixHex(color, '#495170', .2);
+      const edge = dagger
+        ? facet('M-1.65 -5Q-2.6 -11 2 -16.5Q1.1 -12 2 -8L1.3 -5Z', steel) +
+          facet('M-1.65 -5Q-2.6 -11 2 -16.5Q-.55 -11 .15 -5Z', light) +
+          facet('M-3.7 -6.8Q-1 -4.9 3.8 -6L3.1 -4.5L0 -4L-3.3 -5Z', '#89758e')
+        : facet('M-1.9 -5L-1.3 -26L0 -30L1.3 -26L1.9 -5Z', steel) +
+          facet('M-1.9 -5L-1.3 -26L0 -30V-5Z', light) +
+          facet('M-.28 -7L0 -24L.28 -7L0 -6Z', shadeHex(color,.79)) +
+          facet('M-5.4 -4L-5 -5.5L-1 -6.2H1L5 -5.5L5.4 -4L1 -4.65H-1Z', brass) +
+          facet('M-5 -5.5L0 -6.2L5 -5.5L0 -5.35Z', '#ebcd96');
+      const blade = '<g transform="translate(7 26) rotate(43)">' +
+        facet('M-1 -5H1L.8 3.4H-.8Z', wood) +
+        facet('M-1 -3.5L1 -4V-3.5L-1 -3ZM-.9 2H.9V2.6H-.9Z', brass) +
+        facet('M-1.25 3.1L0 2.6L1.25 3.1L1 4.2L0 4.8L-1 4.2Z', dagger ? '#89758e' : brass) +
+        edge + facet('M0 -6.9L1.45 -5.3L0 -3.8L-1.45 -5.3Z', dagger ? '#493953' : '#916744') +
+        facet('M0 -6.2L.78 -5.3L0 -4.6L-.78 -5.3Z', dagger ? '#bfa3db' : '#f1d598') + '</g>';
+      return sprite === 'twinblades' ? '<g transform="translate(31 0) scale(-1 1)">'+blade+'</g>'+blade : blade;
     }
     case 'axe':
       return facet('M5 29 22 4 24 6 9 30Z', wood) + facet('M18 5 26 3 30 7 26 15 20 12 16 13Z', iron) + facet('M26 3 30 7 26 15 23 13Z', '#c4bbad');
@@ -488,7 +503,9 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
     facet('M34.46 21.01 35.53 21.15 35.41 22.1 34.35 22.02Z', '#a17c5e'),finish)
     : weapon ? gear(weapon,
       (gearFamilies.bow as readonly string[]).includes(weapon) || (gearFamilies.crossbow as readonly string[]).includes(weapon)
-        ? 'translate(34.7 25.6) scale(.8) translate(-23 -16)' : 'translate(34.7 25.6) scale(.77) translate(-7 -26)') : '';
+        ? 'translate(34.7 25.6) scale(.8) translate(-23 -16)' : gearFamilies.sword.some(id => id === weapon)
+          ? 'translate(34.7 25.6) rotate(-23) scale(.77) translate(-7 -26)'
+          : 'translate(34.7 25.6) scale(.77) translate(-7 -26)') : '';
 
   const loweredArm = opts.seated ?
     // Back arm resting forward toward the campfire/mug in 3/4 seated pose
