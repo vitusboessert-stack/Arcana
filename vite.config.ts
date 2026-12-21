@@ -77,7 +77,7 @@ export default defineConfig(() => {
         },
 
         injectManifest: {
-          globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,woff2,ttf}', 'assets/arcana_camp_dusk_*.jpg'],
+          globPatterns: ['**/*.{js,css,html,svg,png,webp,glb,ico,woff2,ttf}', 'assets/arcana_camp_dusk_*.jpg'],
           globIgnores: ['assets/aistudio/**'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         },

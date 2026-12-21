@@ -1,3 +1,4 @@
+import { StandingAvatar } from './StandingAvatar';
 import { FilledIcon } from './FilledIcon';
 import type { CSSProperties } from 'react';
 import { ChevronLeft, ChevronRight, Menu } from 'lucide-react';
@@ -23,11 +24,11 @@ export function CharacterView({ save, onBack, onOpen, onEdit }: {
   onEdit: () => void;
 }) {
   const de = save.language === 'de';
-  const figure = paintHero({
+  const options = {
     finishes:save.legacy?.finishes,
     avatar: save.avatar, className: save.className, equipped: save.equipped,
     costume: save.costume, costumeMode: save.costumeMode, showClassPreview: true,
-  });
+  };
   const character = de ? 'Charakter' : 'Character';
   const inventory = de ? 'Ausrüstung' : 'Equipment';
   const loadout = de ? 'Aktuelle Ausrüstung' : 'Current Loadout';
@@ -55,7 +56,7 @@ export function CharacterView({ save, onBack, onOpen, onEdit }: {
       <section className="character-stage" aria-label={de ? 'Charakterillustration' : 'Character illustration'}>
         <svg className="character-art" viewBox="0 0 48 68" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
           <ellipse cx="22.8" cy="62.4" rx="11.2" ry="1.65" fill="#2d2332" opacity=".46" />
-          <g transform="translate(1.4 1.45) scale(.94 1)" data-painted-avatar="" dangerouslySetInnerHTML={{ __html: figure }} />
+          <g transform="translate(1.4 1.45) scale(.94 1)" data-painted-avatar="" ><StandingAvatar options={options} fallback={paintHero(options)} /></g>
         </svg>
       </section>
 

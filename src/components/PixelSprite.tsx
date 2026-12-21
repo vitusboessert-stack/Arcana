@@ -1,3 +1,4 @@
+import { StandingAvatar } from './StandingAvatar';
 import { avatarLandscape, paintRegionalBackdrop } from '../sprites/paintedBackdrops';
 import { getBossPortrait } from '../sprites/bossPortraits';
 import { buildPaintedBoss } from '../sprites/paintedBosses';
@@ -92,7 +93,7 @@ export function HeroAvatar({
         seated,
         resting,
       };
-      return { ...buildHeroSpriteLayers(options), closed: blink ? buildHeroSpriteLayers({ ...options, eyesClosed: true }).charRects : null };
+      return { options, ...buildHeroSpriteLayers(options), closed: blink ? buildHeroSpriteLayers({ ...options, eyesClosed: true }).charRects : null };
     },
     [avatar, className, finishes, equipped, costume, costumeMode, activeCosmetics, showClassPreview, showGear, includeBackground, showProfileLandscape, hideWeapon, plainPortrait, seated, resting, blink]
   );
@@ -130,8 +131,8 @@ export function HeroAvatar({
           : <image href={landscape} width="48" height="64" preserveAspectRatio="xMidYMin slice" />)}
         {layers.bgRects && <g dangerouslySetInnerHTML={{ __html: layers.bgRects }} />}
         <g className="pixel-character-pop" data-painted-avatar="">
-          <g className={layers.closed ? 'camp-eyes-open' : undefined} dangerouslySetInnerHTML={{ __html: layers.charRects }} />
-          {layers.closed && <g className="camp-eyes-closed" dangerouslySetInnerHTML={{ __html: layers.closed }} />}
+          {seated || layers.closed ? <> <g className={layers.closed ? 'camp-eyes-open' : undefined} dangerouslySetInnerHTML={{ __html: layers.charRects }} />
+          {layers.closed && <g className="camp-eyes-closed" dangerouslySetInnerHTML={{ __html: layers.closed }} />}</> : <StandingAvatar options={layers.options} fallback={layers.charRects}/>}
         </g>
         {layers.wispRects && <g dangerouslySetInnerHTML={{ __html: layers.wispRects }} />}
         {campActivity === 'read' && (
