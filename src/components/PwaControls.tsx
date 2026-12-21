@@ -1,30 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Check, Download, Share, WifiOff } from 'lucide-react';
+import { Check, Download, Share } from 'lucide-react';
 import type { AppLanguage } from '../types/arcana';
 import { getT } from '../i18n/translations';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
-}
-
-export function useOnlineStatus(): boolean {
-  const [online, setOnline] = useState(() =>
-    typeof navigator !== 'undefined' ? navigator.onLine : true
-  );
-
-  useEffect(() => {
-    const onOnline = () => setOnline(true);
-    const onOffline = () => setOnline(false);
-    window.addEventListener('online', onOnline);
-    window.addEventListener('offline', onOffline);
-    return () => {
-      window.removeEventListener('online', onOnline);
-      window.removeEventListener('offline', onOffline);
-    };
-  }, []);
-
-  return online;
 }
 
 export function usePWAInstall() {
@@ -75,22 +56,6 @@ export function usePWAInstall() {
     isIOS,
     promptInstall,
   };
-}
-
-export function OfflineIndicator({ lang = 'en' }: { lang?: AppLanguage }) {
-  const online = useOnlineStatus();
-  const t = getT(lang);
-  if (online) return null;
-
-  return (
-    <div
-      role="status"
-      className="flex items-center justify-center gap-2 border-b border-white/[0.08] bg-[#241f14] px-3 py-1.5 text-[11px] font-semibold text-[#fbbf24]"
-    >
-      <WifiOff className="h-3.5 w-3.5 shrink-0" />
-      <span>{t.offlineBanner}</span>
-    </div>
-  );
 }
 
 export function PWAInstallButton({

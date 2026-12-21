@@ -15,7 +15,7 @@ function Star() {
     <path fill="currentColor" d="m20 13 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/>
   </svg>;
 }
-const styles = {
+export const classStyles = {
   Mage: [Star,'#d2a0ff',0],
   Knight: [Shield,'#8ec5ff',-48],
   Healer: [HeartPulse,'#80e2c5',-125],
@@ -26,7 +26,7 @@ export const ranks = [[1,'Novice','Novize'],[10,'Adept','Adept'],[25,'Expert','E
 export const rankAt = (level: number) => ranks.filter(([lv]) => lv <= level).length - 1;
 
 export function ClassBanner({hero, index}: {hero: HeroSave['className']; index:number}) {
-  const [Seal] = styles[hero];
+  const [Seal] = classStyles[hero];
   return <Pennant design={rankDesigns[index]}><Seal/></Pennant>;
 }
 
@@ -34,7 +34,7 @@ type Props = { save: HeroSave; back: () => void; update: (fn:(s:HeroSave)=>void)
 
 export function Progression({save, back, update, children}: Props) {
   const de = save.language === 'de';
-  const [Seal, accent, hue] = styles[save.className];
+  const [Seal, accent, hue] = classStyles[save.className];
   const [selected, select] = useState<number | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const track = levelTrack(save);
@@ -45,7 +45,7 @@ export function Progression({save, back, update, children}: Props) {
   const show = (lv: number | null) => { select(lv); dialog.current?.showModal(); };
   function rewardCard(r: typeof track[number]) {
     const name = r.pet ? (de ? r.pet.de : r.pet.en) : r.item?.name;
-    const [Mark, tint] = styles[r.claimed ?? save.className];
+    const [Mark, tint] = classStyles[r.claimed ?? save.className];
     return <button key={r.level} className="pg-card" disabled={selected === r.level} onClick={() => show(r.level)}>
       <span>Lv. {r.level} {r.claimed && <Check size={12} className="inline"/>}</span>
       <span className="pg-relic" style={{color:tint}}>

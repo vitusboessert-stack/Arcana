@@ -77,7 +77,6 @@ export interface TranslationStrings {
   pwaIosGuideTitle: string;
   pwaIosGuideSteps: string;
   pwaGotIt: string;
-  offlineBanner: string;
   revisitMerlin: string;
   revisitMerlinDesc: string;
   replayOnboarding: string;
@@ -185,7 +184,6 @@ const EN: TranslationStrings = {
   pwaIosGuideTitle: 'Install on iPhone / iPad',
   pwaIosGuideSteps: 'Tap the Safari Share button at the bottom, then choose "Add to Home Screen".',
   pwaGotIt: 'Got it',
-  offlineBanner: 'Offline Mode · Progress saved locally',
   revisitMerlin: 'Revisit Merlin',
   revisitMerlinDesc: 'Replay onboarding without losing your habits, pets, or stats.',
   replayOnboarding: 'Replay Onboarding',
@@ -291,7 +289,6 @@ const DE: TranslationStrings = {
   pwaIosGuideTitle: 'Auf iPhone / iPad installieren',
   pwaIosGuideSteps: 'Tippe unten in Safari auf "Teilen" und wähle "Zum Home-Bildschirm".',
   pwaGotIt: 'Verstanden',
-  offlineBanner: 'Offline-Modus · Fortschritt lokal gespeichert',
   revisitMerlin: 'Merlin erneut besuchen',
   revisitMerlinDesc: 'Einführung wiederholen, ohne Gewohnheiten, Pets oder Stats zu verlieren.',
   replayOnboarding: 'Einführung starten',

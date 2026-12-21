@@ -1,3 +1,4 @@
+import { classStyles } from "./Progression";
 import { GrovePlot } from "./GrovePlot";
 import { HallFloor } from "./HallFloor";
 import { useState, type ReactNode } from "react";
@@ -499,6 +500,25 @@ const gallerySlots = [
   [88.3, 55, 7],
   [50, 62.95, 9],
 ];
+// Follow the perspective of the two woven banners in each illustration.
+function HallBanners({ hero, expanded, sun }: {
+  hero: HeroSave["className"]; expanded: boolean; sun: boolean;
+}) {
+  const [Seal, accent] = classStyles[hero];
+  const cloth = { Mage: "#583554", Knight: "#783e43", Bowman: "#48573d", Rogue: "#41334e", Healer: "#34605c" };
+  const cuts = expanded
+    ? ["26,9 35.7,12.5 35.7,33.4 32.1,38.1 26,29.9", "58.95,24.8 64.4,26.5 64.4,38.2 62.5,41 58.95,36.3"]
+    : ["25.35,9 36.3,13 36.3,36.15 33,39.95 28.6,35 28.6,32.4 25.35,28.8", "58.9,25.5 64.2,27.3 64.2,40.4 62.35,42.45 58.9,38.6"];
+  return <div className="hall-banners" aria-hidden="true" style={{color: sun ? "#ffda8c" : accent}}>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%">
+      {cuts.map(points => <polygon key={points} points={points} fill={sun ? "#805a38" : cloth[hero]}
+        stroke={sun ? "#e5b363" : "#ac785a"} strokeWidth=".62" strokeLinejoin="round"/>)}
+    </svg>
+    <span style={{left:"30.9%",top:expanded?"22%":"23%"}}><Seal/></span>
+    <span style={{left:"61.7%",top:expanded?"32%":"33%"}}><Seal/></span>
+  </div>;
+}
+
 function Hall({ save, update }: Props) {
   const l = legacy(save),
     all = [...awards.map((m) => ({ ...m, date: l.dates[m.id] })), ...l.goals];
@@ -522,15 +542,17 @@ function Hall({ save, update }: Props) {
           l.visible.map((i) => "decor" + i).join(" ")
         }
       >
+        <HallBanners hero={save.className} expanded={expanded} sun={visible(2)} />
         <HallFloor expanded={expanded} />
         {(expanded ? gallerySlots : originalSlots).map((p, i) => {
+          if (i === 5 || i === 6) return null; // Reserved legacy wall slots
           const m = all.find((a) => a.id === l.hall[i]);
           return (
             <button
               key={i}
               className={
                 "ls-object exhibit " +
-                (i > 6 ? "extra" : i > 4 ? "hanging" : "")
+                (i > 6 ? "extra" : "")
               }
               aria-label={m?.name || "Display trophy " + (i + 1)}
               style={position(p)}
@@ -627,7 +649,7 @@ function Hall({ save, update }: Props) {
                     <small>
                       {m.date
                         ? panel === "Display"
-                          ? Object.values(l.hall).includes(m.id)
+                          ? Object.entries(l.hall).some(([key, value]) => !["5","6"].includes(key) && value === m.id)
                             ? "Move here"
                             : "Display"
                           : m.date
@@ -752,7 +774,7 @@ function Hall({ save, update }: Props) {
                       Change display
                     </button>
                   ) : (
-                    <p>Tap a pedestal or banner to place your trophy.</p>
+                    <p>Tap a pedestal to place your trophy.</p>
                   )}
                 </>
               )}

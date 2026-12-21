@@ -237,27 +237,10 @@
 .Winter:before {
   filter: saturate(0.88);
 }
-/* Trace the cloth on both sides of the window, excluding the stone wall. */
-.hall.decor2:before {
-  background-image: var(--hall-art);
-  filter: sepia(0.78) saturate(1.32);
-  clip-path: polygon(
-    25.35% 9%,
-    36.3% 13%,
-    36.3% 36.15%,
-    33% 39.95%,
-    28.6% 35%,
-    28.6% 32.4%,
-    25.35% 28.8%,
-    25.35% 9%,
-    58.9% 25.5%,
-    64.2% 27.3%,
-    64.2% 40.4%,
-    62.35% 42.45%,
-    58.9% 38.6%,
-    58.9% 25.5%
-  );
-}
+.hall-banners { position:absolute; inset:0; pointer-events:none; z-index:-2 }
+.hall-banners span { position:absolute; width:5.6%; transform:translate(-50%,-50%) skewY(14deg) }
+.hall-banners span:last-child { width:3.5% }
+.hall-banners span svg { width:100%; height:auto }
 .legacy-sheet {
   margin: auto auto 0;
   width: min(100%, 36rem);
@@ -472,22 +455,6 @@
 }
 .hall.expanded.decor4 {
   --hall-art: url(../assets/legacy/gallery-guardians.webp);
-}
-.hall.expanded.decor2:before {
-  clip-path: polygon(
-    26% 9%,
-    35.7% 12.5%,
-    35.7% 33.4%,
-    32.1% 38.1%,
-    26% 29.9%,
-    26% 9%,
-    58.95% 24.8%,
-    64.4% 26.5%,
-    64.4% 38.2%,
-    62.5% 41%,
-    58.95% 36.3%,
-    58.95% 24.8%
-  );
 }
 .hall-floor {
   position: absolute;

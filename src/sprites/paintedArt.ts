@@ -274,8 +274,8 @@ export function paintWornHead(sprite: GearSpriteId) {
         '<circle cx="33" cy="13.8" r="1.45" fill="#e3d6c9"/>';
       break;
     case 'crown':
-      art = facet('M16.65 12.1 20.7 14.25 24 10.7 27.3 14.25 31.35 12.1 30.45 17.8Q24 16.85 17.55 17.8Z', brass) +
-        facet('M17.3 15.6Q24 14.6 30.7 15.6L30.45 17.8Q24 16.85 17.55 17.8Z', '#89604f') +
+      art = facet('M16.65 12.1 20.7 14.25 24 10.7 27.3 14.25 31.35 12.1 30.55 17.9Q24 16.45 17.45 17.9Z', brass) +
+        facet('M17.15 15.85Q24 14.45 30.85 15.85L30.55 17.9Q24 16.45 17.45 17.9Z', '#89604f') +
         facet('M24 13.1 25.35 14.65 24 16.3 22.65 14.65Z', '#ad82c2');
       break;
     case 'halo':
@@ -376,7 +376,13 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
   const holdsWeapon = Boolean(weapon || opts.externalWeapon);
   const staff = weapon && (gearFamilies.staff as readonly string[]).includes(weapon);
   const short = weapon === 'oakwand' || weapon === 'mace';
-  const hood = head && head !== 'halo' && head !== 'crown' && head !== 'helm';
+  const hood = head === 'hood' || head === 'paladinhelm' || head === 'pumpkinhelm';
+  // Fit around the hairline while keeping the brim clear of eyewear.
+  const headFit = merlin || head === 'halo' ? 'matrix(.445 0 .02 .45 12.75 2.85)'
+    : hood ? 'translate(23.9 9.9) scale(.49 .46) translate(-24 -18)'
+    : head === 'crown' || head === 'helm'
+      ? 'translate(24.1 9.45) scale(.51 .48) translate(-24 -17.8)'
+      : 'translate(23.9 9.65) scale(.52 .46) translate(-24 -17.8)';
   const gear = (sprite: GearSpriteId, transform: string) => `<g transform="${transform}">${sprite===weapon?forged(sprite,paintGear(sprite),finish):paintGear(sprite)}</g>`;
 
   const detailed = !merlin && !opts.seated;
@@ -484,7 +490,7 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
       facet('M22.3 14.85Q23.35 15.55 24.2 14.9L23.85 18.25Q22.7 17.2 22.3 14.85Z', '#e9dbcc') :
       paintBeard(avatar.beard, hair, skin)) +
     (eyewear || avatar.glasses ? `<g transform="matrix(.205 0 .015 .205 20.5 7.95)">${eyewear ? paintGear(eyewear) : paintAppearanceEyewear(avatar.glasses)}</g>` : '')) +
-    (head && !(head === 'halo' && opts.hideHalo) ? `<g transform="matrix(.445 0 .02 .45 12.75 2.85)">${paintWornHead(head)}</g>` : '') +
+    (head && !(head === 'halo' && opts.hideHalo) ? `<g transform="${headFit}">${paintWornHead(head)}</g>` : '') +
     '</g>';
 
   const finish=opts.finishes?.[equipped?.Weapon??''];

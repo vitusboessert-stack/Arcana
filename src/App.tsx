@@ -106,7 +106,7 @@ import { CampView } from './components/CampView';
 import { FocusDungeonView, type FocusClaimResult } from './components/FocusDungeonView';
 import { Modals, type ActiveModal } from './components/Modals';
 import { OnboardingFlow } from './components/OnboardingFlow';
-import { OfflineIndicator, PWAInstallButton } from './components/PwaControls';
+import { PWAInstallButton } from './components/PwaControls';
 import { BossSection, AmbientPlayerCard, RealmViews } from './components/RealmViews';
 import {
   DomainBadgeIcon,
@@ -394,7 +394,6 @@ export default function App() {
   if (screen === 'onboarding' || !save) {
     return (
       <>
-        <OfflineIndicator lang={lang} />
         <OnboardingFlow
           existingHeroName={save?.name}
           initialAvatar={save?.avatar}
@@ -596,7 +595,6 @@ export default function App() {
 
   return (
     <div ref={gameShellRef} className={`game-shell w-full max-w-full lg:min-h-dvh ${tab === 'camp' ? 'lg:pb-4' : 'lg:pb-14'}`}>
-      <OfflineIndicator lang={lang} />
 
       {/* Desktop Top Navigation — Apple Dark Glass */}
       <header className="desktop-top-bar hidden border-b border-white/[0.07] bg-[#121215]/90 backdrop-blur-xl lg:block">
