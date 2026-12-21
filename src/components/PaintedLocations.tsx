@@ -1,4 +1,3 @@
-import { Clearing } from './OutdoorArt';
 import { useId } from 'react';
 import campPlaceholder from '../assets/images/camp-scene-placeholder.webp?inline';
 import campDuskBg from '../assets/images/arcana_camp_dusk_1797179056761.jpg';
@@ -26,7 +25,7 @@ export function PaintedCamp({ phase, weather }: { phase: TimePhase; weather: Wea
       <div
         className="absolute inset-0 bg-cover bg-center transition-[filter] duration-500"
         style={{ filter, backgroundImage: `url("${campDuskBg}"), url("${campPlaceholder}")` }}
-      ><Clearing/></div>
+      />
       <svg viewBox="0 0 360 480" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">
         <defs>
           <radialGradient id={`${id}fireGlow`} cx="50%" cy="50%" r="50%">

@@ -1,8 +1,6 @@
-import { ElderTree } from "./ElderTree";
 import { classStyles } from "./Progression";
 import { GrovePlot } from "./GrovePlot";
-import { Gallery, Smithy } from "./Interiors";
-import { Garden } from "./OutdoorArt";
+import { HallFloor } from "./HallFloor";
 import { useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronDown, X, Plus } from "lucide-react";
 import { ITEMS, type HeroSave } from "../types/arcana";
@@ -31,7 +29,7 @@ import {
 import { previewWeapon } from "../sprites/paintedArt";
 import { CompanionMotionSheet } from "./CompanionMotionSheet";
 import "./legacy.css";
-const art = import.meta.glob("../assets/legacy/{g[0-9]*.webp,t*.svg}", {
+const art = import.meta.glob("../assets/legacy/*.{webp,svg}", {
   eager: true,
   import: "default",
 }) as Record<string, string>;
@@ -146,7 +144,7 @@ function Forge({ save, update }: Props) {
     return (
       <>
         <div className="ls-scene forge">
-          <Smithy/><Hearth />
+          <Hearth />
           <button className="ls-preview" onClick={() => open("Weapons")}>
             Current
             <Plus />
@@ -203,7 +201,7 @@ function Forge({ save, update }: Props) {
   return (
     <>
       <div className="ls-scene forge">
-        <Smithy/><Hearth />
+        <Hearth />
         <button className="ls-preview" onClick={() => open("Appearance")}>
           Current{preview(f.stage)}
         </button>
@@ -371,14 +369,13 @@ function Grove({ save, update }: Props) {
   return (
     <>
       <div className={"ls-scene grove " + season}>
-        <Garden/>
         <button
           className="ls-object elder"
           aria-label={trees[stage]}
           style={position([50, 56.1, [13, 22, 44, 63, 73, 80][stage]])}
           onClick={() => setSlot(-2)}
         >
-          <ElderTree stage={stage} />
+          <img src={image("b" + stage)} alt="" />
         </button>
         {Array.from({ length: 8 }, (_, i) => {
           const n = l.garden[i];
@@ -418,7 +415,7 @@ function Grove({ save, update }: Props) {
               </p>
               {trees.map((t, i) => (
                 <div className="ls-line" key={t}>
-                  <ElderTree stage={i} />
+                  <img src={image("b" + i)} />
                   {t}
                   <small>{i <= stage ? "✓" : l.peak + " / " + growth[i]}</small>
                 </div>
@@ -545,9 +542,8 @@ function Hall({ save, update }: Props) {
           l.visible.map((i) => "decor" + i).join(" ")
         }
       >
-        <Gallery slots={expanded ? gallerySlots : originalSlots} decor={l.visible}/>
         <HallBanners hero={save.className} expanded={expanded} sun={visible(2)} />
-
+        <HallFloor expanded={expanded} />
         {(expanded ? gallerySlots : originalSlots).map((p, i) => {
           if (i === 5 || i === 6) return null; // Reserved legacy wall slots
           const m = all.find((a) => a.id === l.hall[i]);
