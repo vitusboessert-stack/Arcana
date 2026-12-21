@@ -1,17 +1,13 @@
-import {forged, sceneOutfit, paintWornHead} from '../sprites/paintedArt';
-import { Locks, Cowl } from './TravellerArt';
+import {forged, sceneOutfit} from '../sprites/paintedArt';
+import { posedTraveller } from './TravellerArt';
 import { classWeapon, crystalFork, gearFamilies, paintGear, staffHead } from '../sprites/paintedArt';
 import { memo, useEffect, useId } from 'react';
-import { ITEMS, PALETTES, normalizeAvatarHair, type HeroSave, type OwnedPet } from '../types/arcana';
+import { ITEMS, type HeroSave, type OwnedPet } from '../types/arcana';
 import { mixHex, shadeHex } from '../sprites/PixelGrid';
-import { rearHeadProfile } from '../sprites/portraitArt';
 import { paintPet, paintPetFromBehind } from '../sprites/paintedPets';
 import portalArt from '../assets/focus/portal.webp';
 import libraryArt from '../assets/focus/library.webp';
-
 const portalShape = 'M151 286C129 273 116 242 116 209C116 162 141 124 171 124C200 124 226 162 226 209C226 242 212 273 191 286';
-
-
 function FoxFromBehind({ color }: { color: string }) {
   return <g>
     <ellipse cx="14" cy="23" rx="13" ry="2" fill="#211622" opacity=".32" />
@@ -27,21 +23,17 @@ function FoxFromBehind({ color }: { color: string }) {
     </g>
   </g>;
 }
-
 function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
-  const avatar = save.avatar;
-  const skin = PALETTES.skin[avatar.skin] ?? PALETTES.skin[0];
-  const hair = PALETTES.hair[avatar.hairColor] ?? PALETTES.hair[0];
-  const style = normalizeAvatarHair(avatar.hair);
+  const figure=posedTraveller(save,seated?'study':'portal');
+  const {skin}=figure;
   const selected = save.costumeMode ? save.costume : save.equipped;
   const finish=save.legacy?.finishes[selected?.Weapon??''];
-  const { head, cloak, coat, trousers, trousersLight } = sceneOutfit(save);
+  const { cloak, coat, trousers, trousersLight } = sceneOutfit(save);
   const shade = shadeHex(cloak, .7);
   const light = mixHex(cloak, '#aa8c9c', .24);
   const weapon = ITEMS.find(item => item.id === selected?.Weapon)?.sprite ?? classWeapon[save.className];
   const staff = (gearFamilies.staff as readonly string[]).includes(weapon);
   const bow = [...gearFamilies.bow, ...gearFamilies.crossbow].some(id => id === weapon);
-  const longHair = [5, 7, 16, 17, 18].includes(style);
   return <g className="focus-traveller">
     {!seated && <ellipse cx="16" cy="61" rx="14" ry="3" fill="#251a28" opacity=".4" />}
     {seated ? <g>
@@ -57,36 +49,14 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
       <path d="M20 70L26 71 25 77 30 80 29 82 21 82 17 80Z" fill="#513b3a" />
       <path d="M18 79L23 78 28 80 25 81 20 81Z" fill="#68504a" />
     </g> : <>
-      <path d="M10 33Q17 32 22 34C23 39 21.7 46 22 51L17 52Q16 46 15.7 40C14 43 13 48 12 50L7 49Q9 42 10 33Z" fill={trousers}/>
-      <path d="M17 37Q20 37 22 36C22 40 20 46 21 49Q17 48 17 37" fill={trousersLight}/>
-      <path d="M7.4 48L12 49Q10 55 11 58Q12 61 5 60Q3 59 5 57Q6.5 56 7.4 48ZM17 51L22 50Q21 57 23 58C24 59 28 59 27 62Q23 63 17 62Q18 56 17 51" fill="#38242c"/>
-      <path d="M7 47Q10 48 13 48L12 51Q9 51 6.5 50ZM16.5 49.5Q19 50 22.8 49L22.4 52Q20 53 17 52.5Z" fill="#63413b"/>
-      <path d="M4.4 59Q7 60 11.2 59L11 60Q7 61 4.5 60ZM17 61.6Q22 62.4 27 61.3L27 62.5Q24 63.5 17 62.8Z" fill="#201722"/>
+      {figure.legs}
       <path d="M11 17Q18 12 23 17C25 22 22 26 22.5 31Q23 34 24 36Q19 38 12 37Z" fill={coat}/>
       <path d="M15 30Q20 31 22.7 30L23 32Q20 33 15 32Z" fill="#69463b"/>
       <path d="M19.8 30.5H22V32.2H20Z" fill="none" stroke="#c48d63" strokeWidth=".35"/>
     </>}
     <g className={seated ? undefined : 'focus-portal-stance'}>
-      {!seated && <g className="focus-portal-cape">
-        <path d="M8 16C12 13 22 13 25 18C16 21 15 39 15 54C10 54 7 50 1 50Q-1 50-2 49C5 38 2 22 8 16Z" fill={cloak}/>
-        <path d="M8 19C9 32 5 44 1 48Q6 39 8 19M6 50C12 43 11 31 17 24C12 33 15 44 6 50" fill={shade} opacity=".49"/>
-        <path d="M-.8 48.5C5 47.5 9 52 14 52.5C14 38 15 21 25 18" fill="none" stroke="#bc886a" strokeWidth=".5"/>
-        <path d="M12 22Q12 25 16 26Q12 26 11 30Q11 27 8 26Q11 26 12 22" fill="#d9a471"/>
-      </g>}
-      <g transform={seated ? 'translate(2 1) scale(.9)' : 'translate(4.3 3.9) scale(.7)'}>
-      <path d={seated ? "M15 10L23 11 23 15 20 18 13 16Q15 13 15 10Z" : "M13 11L23 10 23 15 20 18 14 16Z"} fill={shadeHex(skin, .82)} />
-      <g transform={seated ? 'rotate(11 18 14)' : 'rotate(-6 18 12)'}>
-        <path d={seated ? "M10 7C10 3 14 0 19 0C24 0 26 4 26 8L25 11Q25 14 22 15L18 15Q13 14 11 11Z" : rearHeadProfile} fill={skin} />
-        {style !== 14 && <>
-          {longHair && <path d="M10 8H24L22 18 16 21 9 16Z" fill={hair}/>}
-          <g transform="translate(8 0)"><Locks hair={hair}/></g>
-          <path d="M23 10Q26 8 24 12L22 13Z" fill={mixHex(skin,'#ffba89',.38)}/>
-        </>}
-      </g>
-      {head === 'halo' ? <ellipse cx="18" cy="-2" rx="8" ry="2.2" fill="none" stroke="#e9c78e" strokeWidth="1.15" /> :
-        head && <g transform="translate(-6 -12)" dangerouslySetInnerHTML={{__html:paintWornHead(head)}}/>}
-      </g>
-      {!seated && <g transform="translate(6.8 12.6) rotate(-5 9 4) scale(.67 .56)"><Cowl cloth={cloak}/></g>}
+      {figure.head}
+      <g className={seated?undefined:"focus-portal-cape"}>{figure.mantle}</g>
       {seated ? <g>
         <path d="M21 19Q28 16 29 24C29 29 31 35 27 37Q22 38 20 25Z" fill={shade}/>
         <path d="M21 21Q28 16 28 27Q25 22 21 26Z" fill={cloak}/>
@@ -117,21 +87,6 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
     </g>
   </g>;
 }
-
-// The mantle falls over the chair back while the writing arm stays on the desk.
-function ReadingCape({cloth}:{cloth:string}) {
-  const shade = shadeHex(cloth,.62);
-  const light = mixHex(cloth,'#b68ab6',.28);
-  return <g>
-    <path d="M75 213Q97 197 112 220C83 228 78 286 87 342Q59 335 30 321Q49 289 58 240Z" fill={cloth}/>
-    <path d="M58 240Q53 283 32 320Q49 280 58 240M81 242Q69 301 80 333Q57 311 81 242" fill={shade} opacity=".45"/>
-    <path d="M47 321Q55 262 69 251Q60 271 47 321" fill={light} opacity=".46"/>
-    <path d="M33 320Q53 330 86 341C77 282 83 228 112 220" stroke="#be8668" strokeWidth="1.6" fill="none"/>
-    <path d="M72 234L75 244 84 248 73 251 68 262 66 251 57 247 68 244Z" fill="#d5a178"/>
-    <g transform="translate(69 205) scale(1.6 1.45)"><Cowl cloth={cloth}/></g>
-  </g>;
-}
-
 export const FocusScene = memo(function FocusScene({ active, studying, save, pet }: {
   active: boolean; studying: boolean; save: HeroSave; pet: OwnedPet | null;
 }) {
@@ -205,7 +160,6 @@ export const FocusScene = memo(function FocusScene({ active, studying, save, pet
         <ellipse cx="63" cy="345" rx="5" ry="1.5" fill="#302330" opacity=".55" />
         <ellipse cx="93" cy="350" rx="6" ry="1.5" fill="#302330" opacity=".55" />
       </g>
-      <ReadingCape cloth={sceneOutfit(save).cloak} />
       {pet && <g transform="translate(138 290) scale(2.8)" dangerouslySetInnerHTML={{ __html: paintPet(pet, true) }} />}
     </>}
   </svg>;

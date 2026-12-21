@@ -1,44 +1,55 @@
-import { Locks, Cowl } from './TravellerArt';
-import { PALETTES, normalizeAvatarHair, type HeroSave } from '../types/arcana';
+import { posedTraveller } from './TravellerArt';
+import type { HeroSave } from '../types/arcana';
 import { mixHex, shadeHex } from '../sprites/PixelGrid';
-import { paintWornHead, sceneOutfit } from '../sprites/paintedArt';
 
 export function CampSeatedAvatar({ save }: { save: HeroSave }) {
-  const { avatar } = save;
-  const skin = PALETTES.skin[avatar.skin] ?? PALETTES.skin[0];
-  const hair = PALETTES.hair[avatar.hairColor] ?? PALETTES.hair[0];
-  const haircut = normalizeAvatarHair(avatar.hair);
-  const longHair = [5, 7, 16, 17, 18].includes(haircut);
-  const { head, cloak: cape, coat, trousers, trousersLight } = sceneOutfit(save);
-  const deep = shadeHex(cape,.58);
-  const fold = mixHex(cape,'#c691c2',.24);
-  return <svg className="block h-full w-full" viewBox="0 0 330 320" aria-hidden="true">
-    <path d="M117 204C166 185 204 142 238 147Q252 148 262 193L278 228Q253 245 222 202Q187 244 110 225Z" fill={trousers}/>
-    <path d="M135 210C181 192 213 145 239 148Q254 150 260 190Q242 202 223 198L219 181Q206 218 147 229Z" fill={trousersLight}/>
-    <path d="M226 199Q241 192 258 187L282 230C292 237 316 233 313 251Q284 263 250 252Z" fill="#422c2c"/>
-    <path d="M222 194Q247 193 259 182L267 201Q253 214 230 213Z" fill="#604037"/>
-    <path d="M248 249Q279 257 313 247L313 253Q279 265 250 255Z" fill="#251c26"/>
-    <g className="camp-seated-sway">
-      <path d="M114 46Q124 14 165 32L174 60 167 84 149 95 118 75Z" fill={skin}/>
-      <path d="M121 58L164 48 156 69 166 84 124 81Z" fill={shadeHex(skin,.73)}/>
-      <path d="M152 59Q160 52 160 65L155 69Z" fill={mixHex(skin, '#ffd2a1', .15)}/>
-      {haircut!==14 && <g transform="translate(107 20) scale(3.85)">
-        {longHair && <path d="M2 8H16L15 19 9 22 3 19Z" fill={hair}/>}
-        <Locks hair={hair}/>
-      </g>}
-      {head==='halo' ? <ellipse cx="145" cy="12" rx="32" ry="6.4" transform="rotate(-5 145 12)" fill="none" stroke="#ffd99e" strokeWidth="3"/> :
-        head && <g transform="translate(56 -20) scale(3.7)" dangerouslySetInnerHTML={{__html:paintWornHead(head)}}/>}
-      <path d="M118 98Q173 65 211 119L233 138 196 158 163 199 113 215Z" fill={coat}/>
-      <path d="M166 189L196 132 212 120 203 146Z" fill="#79503f"/>
-      <path d="M204 116C216 120 238 121 241 140Q224 148 193 139Z" fill={skin}/>
-      <path d="M170 110Q206 98 218 120Q200 127 196 149L165 137Z" fill={mixHex(coat, "#a89296", .24)}/>
-      <path d="M92 93C130 70 187 77 204 109C156 123 157 215 66 301Q44 275 28 251L2 254Q4 235 10 226C59 202 67 145 92 93" fill={cape}/>
-      <path d="M11 226C60 205 66 138 92 93Q80 184 11 239ZM68 280Q129 200 146 140Q129 226 68 280" fill={deep} opacity=".42"/>
-      <path d="M17 247C67 227 92 187 115 133Q86 221 17 247" fill={fold} opacity=".55"/>
-      <path d="M30 251Q49 283 66 297C155 208 153 122 204 109" fill="none" stroke="#bb855e" strokeWidth="3.5"/>
-      <path d="M105 131L109 149 125 155 106 160 95 178 96 159 80 151 99 148Z" fill="#c39068"/>
-      <path d="M105 131L103 154 125 155 109 149Z" fill="#f9cc95"/>
-      <g transform="translate(86 67) rotate(6) scale(3.7 3.55)"><Cowl cloth={cape}/></g>
-    </g>
-  </svg>;
+  const { head, mantle, skin, coat, trousers } = posedTraveller(save, 'camp');
+  return (
+    <svg
+      className="block h-full w-full"
+      viewBox="0 0 330 320"
+      aria-hidden="true"
+    >
+      <path
+        fill={shadeHex(trousers, 0.79)}
+        d="M114 186Q158 164 218 144Q244 133 249 160L267 222L227 231L204 177Q158 222 119 210Z"
+      />
+      <path
+        fill={trousers}
+        d="M96 199C130 190 183 164 219 145C243 133 253 148 257 165L265 198L232 207L218 178Q189 221 148 226Q110 228 96 199"
+      />
+      <path
+        fill={shadeHex(trousers, 0.84)}
+        d="M155 213Q188 203 218 161Q206 195 155 213"
+      />
+      <path
+        fill="#48302e"
+        d="M229 197L262 188L279 231Q281 236 301 239Q316 242 313 253Q288 262 251 254Z"
+      />
+      <path
+        fill="#684638"
+        d="M225 191Q247 190 260 181L268 202Q250 212 233 212Z"
+      />
+      <path
+        fill="#302026"
+        d="M250 249Q279 257 313 247L313 254Q279 265 250 255Z"
+      />
+      <g className="camp-seated-sway">
+        {head}
+        <path
+          fill={coat}
+          d="M119 85Q180 73 205 108L217 132Q185 145 157 202L85 205Z"
+        />
+        <path
+          fill={skin}
+          d="M201 111C221 116 241 120 242 138Q240 148 230 143L193 135Z"
+        />
+        <path
+          fill={mixHex(coat, '#be907a', 0.21)}
+          d="M153 102Q192 92 215 113Q198 118 194 143L163 138Z"
+        />
+        {mantle}
+      </g>
+    </svg>
+  );
 }
