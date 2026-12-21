@@ -44,6 +44,7 @@
 .ls-scene.grove:before {
   background:
     linear-gradient(transparent 52%, #34213e26 70%, #20162e66),
+    url(../assets/legacy/meadow.svg) center bottom/100% 40% no-repeat,
     url(../assets/legacy/grove.webp) center/100% 100% no-repeat;
 }
 .ls-scene.grove:after {

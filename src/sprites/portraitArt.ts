@@ -1,4 +1,3 @@
-import { garment } from './garments';
 import { mixHex, shadeHex } from './PixelGrid';
 
 // Rear head geometry in Focus-scene coordinates. Camp scales it around its seated collar.
@@ -66,14 +65,12 @@ const eyes = [
   '0,.16 .37,.02 .75,.01 1.11,.12 1.28,.24 .78,.29 .37,.25',
 ];
 
-export function paintPortraitFace(skin: string, hair: string, eyeColor: string, expression: number, speaking: boolean, rendered=false) {
+export function paintPortraitFace(skin: string, hair: string, eyeColor: string, expression: number, speaking: boolean) {
   const side = mixHex(skin, '#73554d', .24);
   const relief = mixHex(skin, '#75554e', .36);
   const near = polygon(eyes[expression] ?? eyes[0], eyeColor);
   const brow = mixHex(hair, '#2b211f', .63);
   const features = near + polygon('-.14,-.30 .12,-.45 .89,-.46 1.18,-.43 1.34,-.24 .81,-.28 .13,-.25', brow);
-  if (rendered) return garment('head',skin,20.45,7.35,6.65,10.05,180)+
-    `<g data-avatar-eye="near" transform="translate(21.55 11.46) scale(1.12 1.1)">${features}</g><g data-avatar-eye="far" transform="translate(26.03 11.46) scale(-1.12 1.1)">${features}</g>` + (speaking ? polygon("23,14 23.8,13.8 24.6,14 24,14.35 23.4,14.3", relief) : "");
   return polygon('21.32,13.32 24.84,14.46 24.9,16.15 25.43,16.8 23.38,17.22 21.05,16.68', mixHex(skin, '#705049', .15)) +
     polygon('21.32,13.32 24.84,14.46 24.87,15.69 23.9,15.8 21.31,14.88', side) +
     `<path d="M20.65 11.7C19.98 7.15 27.3 6.9 26.7 11.65C27.7 11.3 27.2 13.3 26.5 13.4C26 14.75 24.8 15.7 23.75 15.7Q22 15.6 21 13.4C20 13.5 19.5 11.2 20.65 11.7" fill="${skin}"/>

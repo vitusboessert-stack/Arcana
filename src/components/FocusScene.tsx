@@ -1,6 +1,5 @@
 import {forged, sceneOutfit, paintWornHead} from '../sprites/paintedArt';
-import { garment } from '../sprites/garments';
-import { Locks } from './TravellerArt';
+import { Locks, Cowl } from './TravellerArt';
 import { classWeapon, crystalFork, gearFamilies, paintGear, staffHead } from '../sprites/paintedArt';
 import { memo, useEffect, useId } from 'react';
 import { ITEMS, PALETTES, normalizeAvatarHair, type HeroSave, type OwnedPet } from '../types/arcana';
@@ -69,9 +68,9 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
     </>}
     <g className={seated ? undefined : 'focus-portal-stance'}>
       {!seated && <g className="focus-portal-cape">
-        <g transform="translate(16 13) rotate(12)" dangerouslySetInnerHTML={{__html:garment('rear',cloak,-11,0,22,40,90)}}/>
-
-
+        <path d="M8 16C12 13 22 13 25 18C16 21 15 39 15 54C10 54 7 50 1 50Q-1 50-2 49C5 38 2 22 8 16Z" fill={cloak}/>
+        <path d="M8 19C9 32 5 44 1 48Q6 39 8 19M6 50C12 43 11 31 17 24C12 33 15 44 6 50" fill={shade} opacity=".49"/>
+        <path d="M-.8 48.5C5 47.5 9 52 14 52.5C14 38 15 21 25 18" fill="none" stroke="#bc886a" strokeWidth=".5"/>
         <path d="M12 22Q12 25 16 26Q12 26 11 30Q11 27 8 26Q11 26 12 22" fill="#d9a471"/>
       </g>}
       <g transform={seated ? 'translate(2 1) scale(.9)' : 'translate(4.3 3.9) scale(.7)'}>
@@ -80,14 +79,14 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
         <path d={seated ? "M10 7C10 3 14 0 19 0C24 0 26 4 26 8L25 11Q25 14 22 15L18 15Q13 14 11 11Z" : rearHeadProfile} fill={skin} />
         {style !== 14 && <>
           {longHair && <path d="M10 8H24L22 18 16 21 9 16Z" fill={hair}/>}
-          {style===0 ? <g dangerouslySetInnerHTML={{__html:garment('locks',hair,5.5,-4,25,22,65)}}/> : <g transform="translate(8 0)"><Locks hair={hair}/></g>}
+          <g transform="translate(8 0)"><Locks hair={hair}/></g>
           <path d="M23 10Q26 8 24 12L22 13Z" fill={mixHex(skin,'#ffba89',.38)}/>
         </>}
       </g>
       {head === 'halo' ? <ellipse cx="18" cy="-2" rx="8" ry="2.2" fill="none" stroke="#e9c78e" strokeWidth="1.15" /> :
         head && <g transform="translate(-6 -12)" dangerouslySetInnerHTML={{__html:paintWornHead(head)}}/>}
       </g>
-
+      {!seated && <g transform="translate(6.8 12.6) rotate(-5 9 4) scale(.67 .56)"><Cowl cloth={cloak}/></g>}
       {seated ? <g>
         <path d="M21 19Q28 16 29 24C29 29 31 35 27 37Q22 38 20 25Z" fill={shade}/>
         <path d="M21 21Q28 16 28 27Q25 22 21 26Z" fill={cloak}/>
@@ -121,15 +120,15 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
 
 // The mantle falls over the chair back while the writing arm stays on the desk.
 function ReadingCape({cloth}:{cloth:string}) {
-
-
+  const shade = shadeHex(cloth,.62);
+  const light = mixHex(cloth,'#b68ab6',.28);
   return <g>
-    <g transform="translate(92 204) rotate(15)" dangerouslySetInnerHTML={{__html:garment('rear',cloth,-35,0,70,132,90)}}/>
-
-
-
-    <path transform="translate(8 0)" d="M72 234L75 244 84 248 73 251 68 262 66 251 57 247 68 244Z" fill="#d5a178"/>
-
+    <path d="M75 213Q97 197 112 220C83 228 78 286 87 342Q59 335 30 321Q49 289 58 240Z" fill={cloth}/>
+    <path d="M58 240Q53 283 32 320Q49 280 58 240M81 242Q69 301 80 333Q57 311 81 242" fill={shade} opacity=".45"/>
+    <path d="M47 321Q55 262 69 251Q60 271 47 321" fill={light} opacity=".46"/>
+    <path d="M33 320Q53 330 86 341C77 282 83 228 112 220" stroke="#be8668" strokeWidth="1.6" fill="none"/>
+    <path d="M72 234L75 244 84 248 73 251 68 262 66 251 57 247 68 244Z" fill="#d5a178"/>
+    <g transform="translate(69 205) scale(1.6 1.45)"><Cowl cloth={cloth}/></g>
   </g>;
 }
 
