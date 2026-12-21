@@ -54,8 +54,10 @@ function Traveller({ save, seated, studying = false }: { save: HeroSave; seated:
       <path d="M19.8 30.5H22V32.2H20Z" fill="none" stroke="#c48d63" strokeWidth=".35"/>
     </>}
     <g className={seated ? undefined : 'focus-portal-stance'}>
+      <g data-upper-body="">
       {figure.head}
       <g className={seated?undefined:"focus-portal-cape"}>{figure.mantle}</g>
+      </g>
       {seated ? <g>
         <StudyWriting studying={studying} skin={skin} cloak={cloak} />
       </g> : <>
@@ -168,8 +170,8 @@ const rows = [
   [9, 5, 24, 6],
   [8, 9, 23, 10],
   [7, 13, 19, 13.5],
-  [33, 6, 51, 4],
-  [32, 10, 49, 8],
+  [33, 6, 47, 4],
+  [32, 10, 46, 8],
   [31, 14, 43, 12],
 ];
 const clamp = (t: number) => Math.max(0, Math.min(1, t));
@@ -184,6 +186,8 @@ function StudyWriting({ skin, cloak, studying }: { skin: string; cloak: string; 
     const leaf = group.querySelector('[data-leaf]')!;
     const hand = group.querySelector('[data-quill]')!;
     const arm = group.querySelector('[data-sleeve]')!;
+    const shoulder = group.querySelector('[data-shoulder]')!;
+    const torso = group.closest('.focus-traveller')!.querySelector('[data-upper-body]')!;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;
     let last = performance.now();
@@ -220,12 +224,24 @@ function StudyWriting({ skin, cloak, studying }: { skin: string; cloak: string; 
         3 * (1 - clamp(time)) -
         3 * clamp((time - 13.7) / 0.6) +
         0.35 * Math.sin(pen * Math.PI * 12);
-      const elbow = x * 0.5 - 8;
-      const bend = 14 + y * 0.26 - x * 0.14;
-      arm.setAttribute(
-        'd',
-        `M-7 -9 Q${elbow - 6} -4 ${elbow - 2} ${bend - 4} Q${elbow} ${bend + 2} ${elbow + 3} ${bend - 2} L ${x - 6} ${y - 4}`,
-      );
+      // Lean from the hips once per page, keeping the nib in book coordinates.
+      const lean = ease(clamp((time - 6.2) / 1.2)) - ease(clamp((time - 12.4) / 1.4));
+      torso.setAttribute('transform', `rotate(${10 * lean} 18 48)`);
+      const sx = -6 + 10 * lean;
+      const sy = -9 + 3 * lean;
+      shoulder.setAttribute('transform', `translate(${sx + 7} ${sy + 9})`);
+
+      // Two fixed-length bones. Project the elbow toward the viewer for near strokes.
+      const dx = x - 8 - sx;
+      const dy = y - 4 - sy;
+      const reach = Math.hypot(dx, dy);
+      const upper = 21, lower = 19;
+      const along = (reach * reach + upper * upper - lower * lower) / (2 * reach);
+      const depth = Math.sqrt(Math.max(0, upper * upper - along * along));
+      const bend = depth * (.38 + .62 * ease(clamp((reach - 11) / 24)));
+      const ex = sx + (along * dx - bend * dy) / reach;
+      const ey = sy + (along * dy + bend * dx) / reach;
+      arm.setAttribute('d', `M${sx} ${sy} L${ex} ${ey} L${x - 8} ${y - 4}`);
       hand.setAttribute('transform', `translate(${x} ${y}) rotate(${3 * Math.sin(pen * Math.PI * 6)})`);
     }
     function tick(now: number) {
@@ -278,7 +294,7 @@ function StudyWriting({ skin, cloak, studying }: { skin: string; cloak: string; 
         strokeLinejoin="round"
         strokeLinecap="round"
       />
-      <path d="M-14-6Q-11-17-4-13Q1-11 0-2Q-5-9-14-6" fill={cloak} />
+      <path data-shoulder="" d="M-14-6Q-11-17-4-13Q1-11 0-2Q-5-9-14-6" fill={cloak} />
       <g data-quill="">
         <path d="M-12-6L-9-9L-5-1L-8 1Z" fill="#a47a58" />
         <path fill={skin} d="M-9-6Q-6-11-1-9Q3-9 2-5L0-2Q-4 0-8-2Z" />
