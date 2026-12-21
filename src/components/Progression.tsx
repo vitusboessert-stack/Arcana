@@ -22,7 +22,14 @@ const styles = {
   Rogue: [Swords,'#ff87aa',60],
   Bowman: [BowArrow,'#b3d984',-185],
 } as const;
-const ranks = [[1,'Novice','Novize'],[10,'Adept','Adept'],[25,'Expert','Experte'],[40,'Master','Meister'],[60,'Legend','Legende']] as const;
+export const ranks = [[1,'Novice','Novize'],[10,'Adept','Adept'],[25,'Expert','Experte'],[40,'Master','Meister'],[60,'Legend','Legende']] as const;
+export const rankAt = (level: number) => ranks.filter(([lv]) => lv <= level).length - 1;
+
+export function ClassBanner({hero, index}: {hero: HeroSave['className']; index:number}) {
+  const [Seal] = styles[hero];
+  return <Pennant design={rankDesigns[index]}><Seal/></Pennant>;
+}
+
 type Props = { save: HeroSave; back: () => void; update: (fn:(s:HeroSave)=>void)=>void; children:ReactNode };
 
 export function Progression({save, back, update, children}: Props) {
@@ -34,7 +41,7 @@ export function Progression({save, back, update, children}: Props) {
   const ready = track.filter(r => !r.claimed && r.level <= save.level);
   const start = Math.min(8,Math.floor(save.level / 5));
   const target = xpNeeded(save.level);
-  const current = ranks.filter(([lv]) => lv <= save.level).length - 1;
+  const current = rankAt(save.level);
   const show = (lv: number | null) => { select(lv); dialog.current?.showModal(); };
   function rewardCard(r: typeof track[number]) {
     const name = r.pet ? (de ? r.pet.de : r.pet.en) : r.item?.name;
@@ -72,7 +79,7 @@ export function Progression({save, back, update, children}: Props) {
     <div className="pg-ranks">{ranks.map(([lv,en,german],i) =>
       <div key={lv} className={i === current?'now':i < current?'past':''}>
         <div className="pg-standard">
-          <Pennant design={rankDesigns[i]}><Seal/></Pennant>
+          <ClassBanner hero={save.className} index={i}/>
           {i > current && <LockKeyhole className="pg-lock"/>}
         </div>
         {de?german:en}<small>Lv. {lv}</small>

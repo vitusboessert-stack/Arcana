@@ -469,7 +469,7 @@ export default function App() {
         .join(' · ');
       showCompletion({
         key: `habit:${habitId}`, title: habit?.title ?? '', xp: res.xp, gold: res.gold, event, streak, domainReward: res.domainReward,
-        details: [res.leveledUp && 'Level Up!', extras, mode === 'minimal' && (lang === 'de' ? 'Minimalziel' : 'Minimum goal')].filter(Boolean).join(' · '),
+        details: [extras, mode === 'minimal' && (lang === 'de' ? 'Minimalziel' : 'Minimum goal')].filter(Boolean).join(' · '),
       }, snapshot);
     }
   };
@@ -500,7 +500,7 @@ export default function App() {
         .join(' · ');
       showCompletion({
         key: `todo:${todoId}`, title: save.todos.find(({ id }) => id === todoId)?.title ?? '',
-        xp: res.xp, gold: res.gold, event, domainReward: res.domainReward, details: [res.leveledUp && 'Level Up!', extras].filter(Boolean).join(' · '),
+        xp: res.xp, gold: res.gold, event, domainReward: res.domainReward, details: [extras].filter(Boolean).join(' · '),
       }, snapshot);
     }
   };
@@ -1595,7 +1595,8 @@ export default function App() {
 
       {toast && <ToastBanner key={toast.id} message={toast.message} undo={toast.undo} />}
       {completedTask && undoSnapshot && <CompletionSheet task={completedTask} lang={lang} undoLabel={t.undo}
-        progress={{ before: save.level === undoSnapshot.level ? undoSnapshot.xp : 0, after: save.xp, max: xpNeeded(save.level) }}
+        from={undoSnapshot.level} to={save.level} hero={save.className} sound={save.soundEnabled}
+        progress={{ before: undoSnapshot.xp, after: save.level > undoSnapshot.level ? xpNeeded(undoSnapshot.level) : save.xp, max: xpNeeded(undoSnapshot.level) }}
         onUndo={handleUndo} onClose={dismissCompletion} />}
     </div>
   );

@@ -1,3 +1,6 @@
+import { useRef, useState } from "react";
+import { PromotionSheet, type Promotion } from "./PromotionSheet";
+import { rankAt } from "./Progression";
 import type { CSSProperties } from 'react';
 import { CompanionMotionSheet } from './CompanionMotionSheet';
 import { FilledIcon } from './FilledIcon';
@@ -17,7 +20,7 @@ export type CompletedTask = {
   domainReward?: { domain: LifeDomain; xp: number };
 };
 
-export function CompletionSheet({ task, lang, undoLabel, progress, onUndo, onClose }: {
+export function CompletionSheet({ task, lang, undoLabel, progress, onUndo, onClose, ...promotion }: Promotion & {
   task: CompletedTask;
   lang: 'en' | 'de';
   undoLabel: string;
@@ -25,10 +28,14 @@ export function CompletionSheet({ task, lang, undoLabel, progress, onUndo, onClo
   onUndo: () => void;
   onClose: () => void;
 }) {
+  const advance = useRef(false);
+  const [page, setPage] = useState<"reward" | "level" | "rank">("reward");
+  if (page !== "reward") return <PromotionSheet key={page} {...promotion} lang={lang} rank={page === "rank"}
+    onClose={onClose} onNext={page === "level" && rankAt(promotion.to) > rankAt(promotion.from) ? () => setPage("rank") : onClose} />;
   const de = lang === 'de';
   const domainLabel = task.domainReward ? getDomainLabel(task.domainReward.domain, lang) : '';
 
-  return <CompanionMotionSheet className="completion-sheet" labelledBy="completion-title" onClose={onClose}>{dismiss => (
+  return <CompanionMotionSheet className="completion-sheet" labelledBy="completion-title" onClose={() => advance.current && promotion.to > promotion.from ? setPage("level") : onClose()}>{dismiss => (
       <div className="completion-sheet-content">
         <div className="completion-toolbar">
           <button type="button" onClick={() => dismiss(onUndo)}><FilledIcon name="undo" size={16} />{undoLabel}</button>
@@ -67,7 +74,7 @@ export function CompletionSheet({ task, lang, undoLabel, progress, onUndo, onClo
             <p>{task.event.description[lang]} · +{task.event.gold} Gold</p>
           </div>
         </div>}
-        <button type="button" className="completion-continue" onClick={() => dismiss()}>
+        <button type="button" className="completion-continue" onClick={() => { advance.current = true; dismiss(); }}>
           {de ? 'Weiter' : 'Continue'} <FilledIcon name="arrowRight" size={19} />
         </button>
       </div>
