@@ -170,11 +170,11 @@ export function paintGear(sprite: GearSpriteId) {
     case 'bow':
     case 'crossbow':
       return facet('M8 27 11 4 12 4 9 26Z', '#d2c2a9') +
-        facet('M10 2 21 8 26 16 19 24 7 30 11 25 20 16 18 11Z', wood) +
-        facet('M10 2 21 8 26 16 23 16 18 10Z', '#a88563') +
+        facet('M10 2Q22 5 26 16Q21 26 7 30Q18 22 20 16Q18 9 10 2Z', wood) +
+        facet('M10 2Q22 5 26 16H23Q20 8 10 2Z', '#a88563') +
         (shape === 'crossbow' ? facet('M5 18 26 10 29 13 8 22Z', brass) : '');
     case 'shield':
-      return facet(sprite === 'buckler' ? 'M15 4 24 7 28 15 24 24 15 28 7 24 4 15 8 7Z' : 'M4 7 16 4 28 7 25 22 16 29 8 23Z', brass) +
+      return facet(sprite === 'buckler' ? 'M15 4 24 7 28 15 24 24 15 28 7 24 4 15 8 7Z' : 'M4 7Q10 7 16 3Q22 7 28 7Q28 23 16 29Q4 23 4 7Z', brass) +
         facet('M8 10 16 7 24 10 22 21 16 25 11 21Z', gearColors[sprite] ?? '#776154') + facet('M16 8 24 10 22 21 16 25Z', '#54434b') +
         facet('M16 11 20 16 16 21 12 16Z', '#c7a77e');
     case 'book':
@@ -339,7 +339,7 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
   const trousers = mixHex(PALETTES.pants[avatar.pants] ?? PALETTES.pants[0], '#25222b', .62);
   const trousersLight = mixHex(trousers, '#7c6e78', .2);
   const trousersShade = shadeHex(trousers, .68);
-  const cloak = opts.outfit?.cloth ?? (merlin ? '#604a67' : classCloth[opts.className]);
+  const cloak = opts.outfit?.cloth ?? (item('Back') && gearColors[item('Back')!]) ?? (merlin ? '#604a67' : classCloth[opts.className]);
   const cloakDeep = shadeHex(cloak, .75);
   const cloakLight = mixHex(cloak, '#b894ba', .26);
   const cloakPattern = mixHex(cloak, '#cbb1d1', .32);
@@ -484,7 +484,7 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
     facet('M20.2 27.2L20.65 29.45 22.8 30.15 20.56 30.55 19.8 33 19.4 30.7 17.35 30.05 19.58 29.6Z', mixHex(brass, cloak, .25)) +
     `<path d="M29.5 20.4L30.1 24.2 28.2 29.2" fill="none" stroke="${rimTint}" stroke-opacity=".4" stroke-width=".34" stroke-linecap="round"/>`;
   const faceAndHair = '<g class="rpg-head">' +
-    (warmCamp ? campHead : paintPortraitFace(skin, hair, mixHex(iris, '#2e251f', .38), opts.eyesClosed ? 5 : avatar.eyes, speaking && !opts.eyesClosed) +
+    (warmCamp ? campHead : paintPortraitFace(skin, hair, mixHex(iris, '#302438', .15), opts.eyesClosed ? 5 : avatar.eyes, speaking && !opts.eyesClosed) +
     (hood ? '' : paintPortraitHair(normalizeAvatarHair(avatar.hair), hair, detailed ? gid + 'locks' : undefined)) +
     (merlin ? facet('M21.25 13.4Q22.4 14.55 23.75 14.15Q24.8 13.9 25.65 14.35L26.25 14.2Q26.1 15.5 26.05 16.2Q25.6 18.85 23.7 19.3Q23.9 18.5 22.95 17.85Q21.45 16.45 21.25 13.4Z', '#d2c1b6') +
       facet('M22.3 14.85Q23.35 15.55 24.2 14.9L23.85 18.25Q22.7 17.2 22.3 14.85Z', '#e9dbcc') :
@@ -522,7 +522,7 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
 
   const armAndStaff = !holdsWeapon ? loweredArm : '<g class="rpg-grip"' + (staff ? ' data-avatar-grip=""' : '') + '>' +
     '<g data-grip-part="palm">' +
-    facet('M27.15 21.83Q28.83 20.04 30.48 22.62L31 26.46 33.61 25.05 34.38 27.62Q31.71 30.79 30.03 30.13Q28.02 29.5 27.18 27.35Z', coatShade) +
+    facet('M27.15 21.83Q29.5 19.84 30.48 22.62Q31.07 24.2 31.25 26.43L33.61 25.05 34.38 27.62C32.76 29.65 31 30.75 29.7 30.13C28.27 29.63 27.7 26.7 27.15 21.83Z', coatShade) +
     facet('M31.2 26.35 33.61 25.05 34.38 27.62Q33.37 28.91 31.88 29.57L32.24 27.79Z', coatLight) +
     (holdsWeapon ? facet('M33.06 25.29Q33.27 24.46 34.05 24.43L35.35 24.61 35.66 26.43Q34.86 27.58 33.64 27.51Z', skinShade) : '') +
     '</g><g data-grip-part="shaft">' +
@@ -535,7 +535,7 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
 
   const nearArm = opts.seated ?
     facet('M15.01 24.2 18.12 25.43 17.77 29.38Q18.43 31.55 20.66 33.31L22.13 33.87 21.7 35.45Q19.97 36.06 18.86 34.98L14.98 31.5Q13.92 30.09 14.7 27.94Z', `url(#${gid}sk)`) :
-    facet('M15.63 24.14 18.23 25.4Q17.5 27.78 16.59 29.22L15.2 33.78 15.68 35.75Q16.05 36.48 15.51 36.8L14.78 36.11 14.5 37.55Q13.86 38.2 13.32 37.41L12.88 36.58Q12.5 35.84 12.87 34.78L13.93 31.95Q14.15 27.46 15.63 24.14Z', `url(#${gid}sk)`) +
+    facet('M15.63 24.14 18.23 25.4Q17.5 27.78 16.59 29.22L15.2 33.78Q15.46 34.6 15.62 35.35Q15.87 36.74 15.35 36.45L14.76 35.65Q14.53 36.41 14.86 37.21Q14.61 38.09 13.56 37.42Q13.09 37.2 12.88 36.58Q12.5 35.84 12.87 34.78L13.93 31.95Q14.15 27.46 15.63 24.14Z', `url(#${gid}sk)`) +
     facet('M15.58 27.91 17.24 28.13 16.59 29.22 15.2 33.78 13.47 33.85Q14.54 31.29 14.5 30.2Z', skinShade) +
     facet('M13.52 32.87 15.53 33.31 15.17 34.6 13.08 34.3Z', '#614a40');
 
@@ -554,24 +554,26 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
 
   // Frontal silhouette. The grip uses the same local coordinates as equipped weapons.
   const travellingCloak = `<g class="rpg-cloak">
-    <path fill="url(#${gid}ck)" d="M16 20L29 18Q34 42 42 53Q38 57 36 58L32 55Q23 61 13 55L8 58Q12 33 16 20Z"/>
+    <path fill="url(#${gid}ck)" d="M16 19Q23 15 30 20C31 29 36 46 40 54Q36 56 33 55Q25 59 14 55Q10 55 8 57C12 43 11 27 16 19Z"/>
     <path fill="${cloakDeep}" d="M15 23L31 21 35 55Q21 61 12 54Z"/>
     <path fill="${cloakPattern}" d="M36 54Q34 47 33 34Q37 49 36 54M10 54Q11 42 15 33Q12 47 10 54"/>
     <path fill="none" stroke="${trim}" stroke-width=".28" d="M9 56L13 53M35 56L41 53"/>
   </g>`;
-  const stance = facet('M17 33H29Q32 42 30 49H25L23 38 21 49 15 48Q14 43 17 33Z', trousers) +
-    facet('M17 35Q17 42 15 46Q14 43 17 35M24 38Q26 45 30 47Q25 47 24 38', trousersShade) +
-    facet('M15 48H21L20 57V60Q16 61 12 60Q11 58 13.4 57.5Q15 56.9 15 55ZM25 48H31L30.5 55Q30.5 56.5 32.5 57.4Q34.7 58.1 34 60Q30 61 25 60Z','#422b2d') +
-    facet('M12 59Q13 57 16 57Q19 57 20 59Q16 58 12 59ZM25 59Q26 57 29 57Q32 57 34 59Q30 58 25 59Z','#593b38') +
-    facet('M11.9 59.4Q16 60 20 59.4V60.5Q16 61.3 12 60.6ZM25 59.4Q30 60 34.1 59.4L34 60.6Q29 61.3 25 60.5Z','#2a1d25') +
-    facet('M15 47Q17 48 21 47L21 51Q17 51 15 50ZM25 47Q28 48 31 47L32 51Q28 52 25 51Z','#62403a');
-  const scarf = `<path fill="url(#${gid}ck)" d="M14 25C16 18 19 20 20 16Q24 17 27 16C28 20 32 18 33 25Q20 18 14 25"/>
-    <path d="M17 21C22 16 23 23 29 18Q26 22 22 20Q20 19 17 21" fill="${cloakDeep}" opacity=".48"/>
-    <path d="M14 25Q20 18 33 25" stroke="${trim}" stroke-width=".32" fill="none"/>
+  const stance =
+    facet('M17 33Q23 32 29 34C30 39 30.7 42 30 46L30.4 49Q28 50 25.6 49C25 46 24.5 41 23.1 38.3C21.6 41.6 21.6 45.3 20.4 49Q17.4 50 15.3 48C15.5 45 15.3 43 15.8 40Z',trousers) +
+    facet('M16.9 36Q18 41 15.7 46L16 39ZM21 44Q22.8 36 24.7 36L25.3 41 23.1 38.3ZM26 47Q28 44 30 44L30 46Z',trousersShade) +
+    facet('M16 44Q17.3 43 18.8 44L16 44.7ZM26 39Q28 42 29.8 42L29 41Z',trousersLight) +
+    facet('M15.5 47Q18 48 20.5 47.4Q20.6 50 19.9 53.2L19.6 56.5Q20 58 19.8 60Q16 60.9 12.2 60.2Q11.6 58.6 13.5 57.8Q15.5 57 15.3 55Q14.7 51 15.5 47ZM25.5 47Q28 48 30.6 47Q31 49 30.3 54.7Q30 56.2 32.4 57.35Q34.5 58 34 60Q30 61 25.4 60Q25.2 59 25.8 56.7C26 53 25 50 25.5 47Z','#463237') +
+    facet('M12.5 59Q14 57.3 16 57Q19 57.2 19.8 59Q16 58.1 12.5 59ZM26 59Q28 56.6 29.5 57Q32.4 57 34 59Q30 58 26 59Z','#674542') +
+    facet('M12.1 59.5Q16 60 19.8 59.4V60.5Q16 61.3 12.2 60.6ZM25.4 59.4Q30 60 34 59.4V60.6Q29 61.3 25.4 60.5Z','#2a1d25') +
+    facet('M15.1 46.8Q17.8 48 20.8 47L20.5 49.8Q17.5 50.4 14.9 49.2ZM25.1 47Q28 48 30.9 46.9L31 49.5Q28 50.5 25.1 49.8Z','#69463c');
+  const scarf = `<path fill="url(#${gid}ck)" d="M14.5 24.6C14.9 19.1 19 19.2 20.3 16.1Q23.6 17 26.7 16.2C27.7 19.2 32.3 18.6 32.4 24Q25 19.8 14.5 24.6Z"/>
+    <path d="M18.1 20C20.4 18.4 24 21.7 28.7 18.1Q26 22 22.4 20.7Q19 19.6 18.1 20" fill="${cloakDeep}" opacity=".58"/>
+    <path d="M14.5 24.6Q25 19.8 32.4 24" stroke="${trim}" stroke-width=".25" fill="none"/>
     <g transform="translate(46.5 -.5) scale(-1 1)">${insignia}</g>`;
-  const bracer = facet('M15 22L18 24 16 31 13 30Z',coatShade) +
-    facet('M13 30L16 31 15 35 12.8 34Z','#543638') +
-    facet('M13 30L16 31 16 31.6 13 31ZM13 32L14 34 13 34Z','#97694e');
+  const bracer = facet('M15.1 21.8Q16.4 21 18.2 23.5C17.3 25 17.6 27.5 16.4 30.5L13.45 29.9Q14.5 24.5 15.1 21.8Z',coatShade) +
+    facet('M13.4 29.35Q14.8 30 16.45 30L15.44 34.32Q14.12 34 13 33.63Z','#543638') +
+    facet('M13.4 29.5L16.5 30 16.4 30.5 13.34 30ZM13.16 33.2L15.53 33.8 15.45 34.3 13 33.7Z','#97694e');
 
   const upperPose = warmCamp ? 'matrix(1 0 -.105 1 4.25 8.5)' : `translate(0 ${opts.seated ? 8.5 : 0})`;
   const campLogOcclusion = warmCamp
@@ -585,8 +587,8 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
     (back ? gear(back, 'translate(7.7 15.1) scale(.64)') : '') +
     torso + tailoring +
     (detailed ? `<path fill="#16111f" opacity=".39" d="M17.7 23Q24 20.2 28 22L27 24.3Q23 22.5 17.7 25.8Z M17 34.4L27.8 34.5 28.2 35.1Q21 36.2 17 34.4Z"/>
-      <path d="M18.4 28.6L21.7 31.8 18.1 30.24ZM26.9 28L26 32.5 24.5 32.7Z" fill="${coatShade}"/>
-      <path d="M19.1 27.6L21.9 28.3 20.2 28.55Z M25.7 31L26.8 29.8 26.6 31.8Z" fill="${coatLight}"/>
+      <path d="M17.8 29Q20.3 31.2 24 31.1Q21 32 17.8 30.3Z" fill="${coatShade}"/>
+      <path d="M18 28Q22 29 26 27Q22.5 29.6 18 28Z" fill="${coatLight}"/>
       <path d="M18 33.4L21.8 33.8" stroke="${trim}" stroke-width=".19" stroke-dasharray=".28 .45"/>` : '') +
     (opts.outfit?.apron ? facet('M19.86 24.7 24.57 24.46 26.1 39.96Q21.87 41.4 17.66 39.73Z', '#745343') +
       facet('M19.89 25.82 21.02 25.91 19.72 39.25 18.42 39.15Z', '#97715a') : '') +
@@ -699,50 +701,27 @@ export function forged(sprite: GearSpriteId, art: string, f?: Finish) {
       "scale(1.08 .96)",
       "scale(" + (1.4 + stage * 0.15) + " " + (1.1 + stage * 0.1) + ")",
     );
-  return (
-    art +
-    '<g transform="' +
-    transform +
-    '">' +
-    (stage >= 1
-      ? facet(
-          "M-2 -1Q-6 -3 -7 -10Q-8 -1 0 2Q8 -1 7 -10Q6 -3 2 -1Z M-1.5 3H1.5V4H-1.5Z",
-          trim,
-        )
-      : "") +
-    (stage >= 2
-      ? facet(
-          "M-2 -1Q-10 -4 -9 -13L-6 -8L-4 -9Z M2 -1Q10 -4 9 -13L6 -8L4 -9Z",
-          trim,
-        )
-      : "") +
-    (stage >= 3
-      ? facet(
-          "M-9 -14L-11 -17L-9 -21L-7 -17Z M9 -14L11 -17L9 -21L7 -17Z M-2 6L0 10L2 6Z",
-          crystal,
-        )
-      : "") +
-    (stage >= 4
-      ? '<ellipse cy="-10" rx="11" ry="11" fill="none" stroke="' +
-        trim +
-        '" stroke-width=".68"/>' +
-        facet(
-          "M0 -25L1.5 -22L5 -21L1.5 -20L0 -17L-1.5 -20L-5 -21L-1.5 -22Z",
-          trim,
-        )
-      : "") +
-    (stage || gem
-      ? facet("M0 -5L2.4 -1L0 2L-2.4 -1Z", crystal) +
-        facet("M0 -5V-1H-2.4Z", "#fff4ec")
-      : "") +
-    (rune
-      ? facet(
-          "M-11 -10L-14 -8L-11 -6L-8 -8Z M11 -10L14 -8L11 -6L8 -8Z M0 9L3 13L0 17L-3 13Z",
-          "#ffe4ac",
-        )
-      : "") +
-    "</g>"
-  );
+  // Work in the local frame of the socket, grip or guard.
+  const fittings = staff ? [
+    "M-2-3H2L1 3H-1ZM-1.4 5H1.4V7H-1.4Z",
+    "M0 1Q-8-3-6-11Q-5-5 0-3Q5-5 6-11Q8-3 0 1",
+    "M-6-7L-5-11L-4-6L0-2L4-6L5-11L6-7L0 0Z",
+    "M0 0Q-11-5-7-16L-6-10L-3-12L-5-6ZM0 0Q11-5 7-16L6-10L3-12L5-6Z",
+  ] : bow ? [
+    "M-4-2H-2V2H-4ZM2-2H4V2H2Z",
+    "M3 1Q10-1 15-11L9-3L3-1ZM-3 1Q-10-1-15-11L-9-3L-3-1Z",
+    "M-7-1L-10-5L-5-2ZM7-1L10-5L5-2Z",
+    "M-4 1Q-13-1-16-13L-16-7L-19-8Q-13 1-4 2ZM4 1Q13-1 16-13L16-7L19-8Q13 1 4 2Z",
+  ] : [
+    "M-5-1Q0-3 5-1L6 1H-6Z",
+    "M-1 1Q-7 1-8-5L-4-2L0-1L4-2L8-5Q7 1 1 1Z",
+    "M0-9L1-3L0-1L-1-3Z",
+    "M-8-5L-7-2L-4-1Q-7 0-6 4Q-10 0-8-5ZM8-5L7-2L4-1Q7 0 6 4Q10 0 8-5Z",
+  ];
+  const layers = fittings.slice(0,stage).map((path,i)=>facet(path,i===2?crystal:trim)).join("");
+  const jewel = stage || gem ? facet("M0-4L2-1L0 1L-2-1Z",crystal)+facet("M0-4V-1H-2Z","#f6e3db") : "";
+  const engraving = rune ? facet("M-1.1-1L0-2.6L1.1-1L0 .2Z","#fff2cc") : "";
+  return art + '<g transform="' + transform + '">' + layers + jewel + engraving + '</g>';
 }
 export function previewWeapon(sprite: GearSpriteId, f: Finish) {
   if (!(gearFamilies.staff as readonly string[]).includes(sprite))

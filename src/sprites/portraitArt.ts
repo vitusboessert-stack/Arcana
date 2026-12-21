@@ -37,9 +37,8 @@ export function paintPortraitHair(style: number, color: string, clipId?: string)
     (dark ? polygon(dark, shadeHex(color, .7)) : '') +
     (clipId ? `<clipPath id="${clipId}">${polygon(silhouette, '#fff')}</clipPath>
       <g clip-path="url(#${clipId})">
-        <path d="M18 11Q22 10 24 8.4L23.4 9.3 27 8.1 29 12 19 14Z" fill="${shadeHex(color,.62)}" opacity=".62"/>
-        <path d="M19.4 10.4Q21.6 7.7 24.5 7.7L22.2 8.5 22.9 8.4 21 9.4Z M24 8.9L25.7 7.8 26.7 8.2 25.8 8.25Z" fill="${mixHex(color,'#ffdfb7',.29)}" opacity=".69"/>
-        <path d="M20.4 11.6Q21.5 9.7 23.3 9.1L21.9 10.2Z M25.7 8.8L27.1 10.4 26.7 9Z" fill="${mixHex(color,'#b5a2c9',.24)}"/>
+        <path d="M18 11Q23 11 27 8L29 13H18Z" fill="${shadeHex(color,.68)}" opacity=".44"/>
+        <path d="M19 10C21 7 24 7 26 8C23 7.6 21.5 9.8 19 10Z" fill="${mixHex(color,'#dbbab7',.16)}"/>
       </g>` : '') + '</g>';
 }
 
@@ -68,15 +67,16 @@ const eyes = [
 export function paintPortraitFace(skin: string, hair: string, eyeColor: string, expression: number, speaking: boolean) {
   const side = mixHex(skin, '#73554d', .24);
   const relief = mixHex(skin, '#75554e', .36);
-  const near = polygon(eyes[expression] ?? eyes[0], eyeColor);
+  const near = expression === 5 ? polygon(eyes[5], shadeHex(hair,.74)) :
+    `<g transform="translate(.08 -.025) scale(.91 1.28)">${polygon(eyes[expression] ?? eyes[0], eyeColor)}</g>`;
   const brow = mixHex(hair, '#2b211f', .63);
   const features = near + polygon('-.14,-.30 .12,-.45 .89,-.46 1.18,-.43 1.34,-.24 .81,-.28 .13,-.25', brow);
   return polygon('21.32,13.32 24.84,14.46 24.9,16.15 25.43,16.8 23.38,17.22 21.05,16.68', mixHex(skin, '#705049', .15)) +
     polygon('21.32,13.32 24.84,14.46 24.87,15.69 23.9,15.8 21.31,14.88', side) +
-    `<path d="M20.65 11.7C19.98 7.15 27.3 6.9 26.7 11.65C27.7 11.3 27.2 13.3 26.5 13.4C26 14.75 24.8 15.7 23.75 15.7Q22 15.6 21 13.4C20 13.5 19.5 11.2 20.65 11.7" fill="${skin}"/>
+    `<path d="M20.58 11.7C19.82 6.45 27.55 6.48 26.88 11.63C27.74 11.22 27.33 13.17 26.53 13.27C26.2 14.61 24.69 15.77 23.83 15.77C22.97 15.77 21.31 14.47 20.92 13.28C20.18 13.41 19.63 11.25 20.58 11.7" fill="${skin}"/>
     <path d="M20.65 11.7Q21.45 14.8 23.75 15.7Q22 15.6 21 13.4C20 13.5 19.5 11.2 20.65 11.7" fill="${side}"/>` +
     `<g data-avatar-eye="near" transform="translate(21.55 11.46) scale(1.12 1.1)">${features}</g><g data-avatar-eye="far" transform="translate(26.03 11.46) scale(-1.12 1.1)">${features}</g>` +
     '<g transform="translate(-.77 0)">' + polygon('24.47,11.48 24.68,12.23 25.07,12.73 24.64,12.94 24.17,12.78 24.54,12.63', relief) +
     (speaking ? polygon('23.58,13.98 24.16,13.74 25.1,13.89 24.88,14.23 24.17,14.29', relief) :
-      polygon('23.64,13.96 24.19,13.91 24.66,13.91 25.1,13.81 24.89,13.99 24.33,14.06 23.99,14.03', mixHex(skin, '#59403e', .51))) + '</g>';
+      `<path d="M23.69 13.92Q24.36 14.12 25.07 13.84" stroke="${mixHex(skin,'#593533',.62)}" stroke-width=".115" fill="none" stroke-linecap="round"/>`) + '</g>';
 }

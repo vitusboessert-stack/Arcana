@@ -1,13 +1,13 @@
-import {forged, sceneOutfit, paintWornHead} from '../sprites/paintedArt';
-import { Locks, Cowl } from './TravellerArt';
+import {forged, sceneOutfit} from '../sprites/paintedArt';
+import { TravellerHead, Cowl } from './TravellerArt';
 import { classWeapon, crystalFork, gearFamilies, paintGear, staffHead } from '../sprites/paintedArt';
-import { memo, useEffect, useId } from 'react';
-import { ITEMS, PALETTES, normalizeAvatarHair, type HeroSave, type OwnedPet } from '../types/arcana';
+import { memo, useId } from 'react';
+import { ITEMS, PALETTES, type HeroSave, type OwnedPet } from '../types/arcana';
 import { mixHex, shadeHex } from '../sprites/PixelGrid';
-import { rearHeadProfile } from '../sprites/portraitArt';
+
 import { paintPet, paintPetFromBehind } from '../sprites/paintedPets';
-import portalArt from '../assets/focus/portal.webp';
-import libraryArt from '../assets/focus/library.webp';
+import { Gateway } from './OutdoorArt';
+import { Study } from './Interiors';
 
 const portalShape = 'M151 286C129 273 116 242 116 209C116 162 141 124 171 124C200 124 226 162 226 209C226 242 212 273 191 286';
 
@@ -31,17 +31,15 @@ function FoxFromBehind({ color }: { color: string }) {
 function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
   const avatar = save.avatar;
   const skin = PALETTES.skin[avatar.skin] ?? PALETTES.skin[0];
-  const hair = PALETTES.hair[avatar.hairColor] ?? PALETTES.hair[0];
-  const style = normalizeAvatarHair(avatar.hair);
   const selected = save.costumeMode ? save.costume : save.equipped;
   const finish=save.legacy?.finishes[selected?.Weapon??''];
-  const { head, cloak, coat, trousers, trousersLight } = sceneOutfit(save);
+  const { cloak, coat, trousers, trousersLight } = sceneOutfit(save);
   const shade = shadeHex(cloak, .7);
   const light = mixHex(cloak, '#aa8c9c', .24);
   const weapon = ITEMS.find(item => item.id === selected?.Weapon)?.sprite ?? classWeapon[save.className];
   const staff = (gearFamilies.staff as readonly string[]).includes(weapon);
   const bow = [...gearFamilies.bow, ...gearFamilies.crossbow].some(id => id === weapon);
-  const longHair = [5, 7, 16, 17, 18].includes(style);
+
   return <g className="focus-traveller">
     {!seated && <ellipse cx="16" cy="61" rx="14" ry="3" fill="#251a28" opacity=".4" />}
     {seated ? <g>
@@ -54,7 +52,7 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
       <path d="M9 45Q14 43 20 45L29 50Q31 52 29 57L26 74 20 75 19 70 22 56Q12 56 8 51Z" fill={trousers} />
       <path d="M17 49Q24 49 28 52L24 55 21 68 22 55Z" fill={trousersLight} />
       <path d="M27 68L32 69 32 74 36 77 35 79 28 79 25 77Z" fill="#473437" />
-      <path d="M20 70L26 71 25 77 30 80 29 82 21 82 17 80Z" fill="#513b3a" />
+      <path d="M20 70Q22 71 26 71L25 76Q31 78 30 81Q28 83 20 82L17 80Z" fill="#513b3a" />
       <path d="M18 79L23 78 28 80 25 81 20 81Z" fill="#68504a" />
     </g> : <>
       <path d="M10 33Q17 32 22 34C23 39 21.7 46 22 51L17 52Q16 46 15.7 40C14 43 13 48 12 50L7 49Q9 42 10 33Z" fill={trousers}/>
@@ -68,23 +66,13 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
     </>}
     <g className={seated ? undefined : 'focus-portal-stance'}>
       {!seated && <g className="focus-portal-cape">
-        <path d="M8 16C12 13 22 13 25 18C16 21 15 39 15 54C10 54 7 50 1 50Q-1 50-2 49C5 38 2 22 8 16Z" fill={cloak}/>
+        <path d="M8 16C11 13 21 13 25 18C18 23 19 36 16 53Q10 54 6 51Q1 51-2 49C4 37 2 22 8 16Z" fill={cloak}/>
         <path d="M8 19C9 32 5 44 1 48Q6 39 8 19M6 50C12 43 11 31 17 24C12 33 15 44 6 50" fill={shade} opacity=".49"/>
         <path d="M-.8 48.5C5 47.5 9 52 14 52.5C14 38 15 21 25 18" fill="none" stroke="#bc886a" strokeWidth=".5"/>
         <path d="M12 22Q12 25 16 26Q12 26 11 30Q11 27 8 26Q11 26 12 22" fill="#d9a471"/>
       </g>}
-      <g transform={seated ? 'translate(2 1) scale(.9)' : 'translate(4.3 3.9) scale(.7)'}>
-      <path d={seated ? "M15 10L23 11 23 15 20 18 13 16Q15 13 15 10Z" : "M13 11L23 10 23 15 20 18 14 16Z"} fill={shadeHex(skin, .82)} />
-      <g transform={seated ? 'rotate(11 18 14)' : 'rotate(-6 18 12)'}>
-        <path d={seated ? "M10 7C10 3 14 0 19 0C24 0 26 4 26 8L25 11Q25 14 22 15L18 15Q13 14 11 11Z" : rearHeadProfile} fill={skin} />
-        {style !== 14 && <>
-          {longHair && <path d="M10 8H24L22 18 16 21 9 16Z" fill={hair}/>}
-          <g transform="translate(8 0)"><Locks hair={hair}/></g>
-          <path d="M23 10Q26 8 24 12L22 13Z" fill={mixHex(skin,'#ffba89',.38)}/>
-        </>}
-      </g>
-      {head === 'halo' ? <ellipse cx="18" cy="-2" rx="8" ry="2.2" fill="none" stroke="#e9c78e" strokeWidth="1.15" /> :
-        head && <g transform="translate(-6 -12)" dangerouslySetInnerHTML={{__html:paintWornHead(head)}}/>}
+      <g transform={seated ? 'translate(3.4 3.8) scale(.74)' : 'translate(4.7 5) scale(.64)'}>
+        <TravellerHead save={save} tilt={seated?12:-5} warm={seated}/>
       </g>
       {!seated && <g transform="translate(6.8 12.6) rotate(-5 9 4) scale(.67 .56)"><Cowl cloth={cloak}/></g>}
       {seated ? <g>
@@ -95,7 +83,7 @@ function Traveller({ save, seated }: { save: HeroSave; seated: boolean }) {
           <path d="M25 35Q30 32 31 30Q30 35 25 35" fill={light} />
           <path d="M32 29L33 28 35 31 34 32Z" fill="#ad815c" />
           <g className="focus-writing-hand">
-            <path d="M33 29L34 27 36 27Q37 28 36 29L37 30 35 32Q34 33 33 31Z" fill={skin} />
+            <path d="M32.5 29Q33 26.5 35.5 27Q37 27.3 36.3 29Q37.4 30.5 35 32Q34 32.4 32.5 29Z" fill={skin} />
             <path d="M34 28L36 27.5 36 29 34 30Z" fill={mixHex(skin, '#f2bb86', .28)} />
             <path d="M34 34L40 19" stroke="#c3a382" strokeWidth="1" strokeLinecap="round" />
             <path d="M36 26Q36 20 42 17Q41 22 38 24Z" fill="#ead6ad" />
@@ -123,7 +111,7 @@ function ReadingCape({cloth}:{cloth:string}) {
   const shade = shadeHex(cloth,.62);
   const light = mixHex(cloth,'#b68ab6',.28);
   return <g>
-    <path d="M75 213Q97 197 112 220C83 228 78 286 87 342Q59 335 30 321Q49 289 58 240Z" fill={cloth}/>
+    <path d="M75 213Q97 197 112 220C83 228 78 286 87 342Q59 335 30 321C48 295 48 267 58 240Q60 220 75 213Z" fill={cloth}/>
     <path d="M58 240Q53 283 32 320Q49 280 58 240M81 242Q69 301 80 333Q57 311 81 242" fill={shade} opacity=".45"/>
     <path d="M47 321Q55 262 69 251Q60 271 47 321" fill={light} opacity=".46"/>
     <path d="M33 320Q53 330 86 341C77 282 83 228 112 220" stroke="#be8668" strokeWidth="1.6" fill="none"/>
@@ -136,23 +124,20 @@ export const FocusScene = memo(function FocusScene({ active, studying, save, pet
   active: boolean; studying: boolean; save: HeroSave; pet: OwnedPet | null;
 }) {
   const id = useId();
-  useEffect(() => {
-    const nextScene = new Image();
-    nextScene.src = active ? portalArt : libraryArt;
-    void nextScene.decode().catch(() => {});
-  }, [active]);
   return <svg className="focus-scene" viewBox={active ? "0 14 294 441" : "0 -20 294 441"} preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-studying={studying}>
     <defs>
       <radialGradient id={`${id}-portal`}><stop stopColor="#3c215b" stopOpacity=".16" /><stop offset=".76" stopColor="#ad6bde" stopOpacity=".04" /><stop offset="1" stopColor="#df9cf9" stopOpacity=".55" /></radialGradient>
       <radialGradient id={`${id}-lamp`}><stop stopColor="#ffc27e" stopOpacity=".31" /><stop offset="1" stopColor="#ffc27e" stopOpacity="0" /></radialGradient>
     </defs>
-    <image href={active ? libraryArt : portalArt} width="294" height="441" />
+    {active ? <Study/> : <Gateway/>}
     {!active ? <>
-      <path d={portalShape} fill={`url(#${id}-portal)`} stroke="#aa7ac5" strokeWidth="1.8" className="focus-portal-glow" />
+      <g opacity=".42">
+      <path d={portalShape} fill={`url(#${id}-portal)`} stroke="#aa7ac5" strokeWidth=".95" className="focus-portal-glow" />
       <path d={portalShape} pathLength="100" fill="none" stroke="#e0b9ec" strokeLinecap="round" strokeWidth="1.2" strokeDasharray="12 28 5 55" className="focus-portal-current" />
       <path d="M145 136Q165 119 189 131M224 226Q219 253 205 270M131 263Q120 244 117 221" fill="none" stroke="#df9dee" strokeWidth="1.2" strokeLinecap="round" className="focus-portal-glow" />
       <g fill="#e6bbfc" className="focus-portal-motes">
         <circle cx="127" cy="164" r="1.3" /><circle cx="204" cy="161" r=".9" /><circle cx="212" cy="239" r="1.2" /><circle cx="145" cy="274" r="1.3" /><circle cx="176" cy="259" r=".8" />
+      </g>
       </g>
       <g transform="translate(80.7 197.6) scale(1.932)"><Traveller save={save} seated={false} /></g>
       {pet && (pet.sprite === 'fox'

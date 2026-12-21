@@ -1,3 +1,4 @@
+import { Arch, Ivy, Lamp, Oak } from "./SceneKit";
 import { useId } from "react";
 import { Plus } from "lucide-react";
 import { plants } from "../engine/legacy";
@@ -186,7 +187,21 @@ export function GrovePlot({
                 <path fill="#ac7872" d="M-53 -5H53L37 1H-37Z" />
               </>
             )}
-            {!path && !pond && (
+            {pavilion ? <g transform="translate(0 -45)">
+              <path fill="#4a4053" d="M-40 41V-15H40V41H32V-7H-32V41Z"/>
+              <Arch x={0} y={-4} scale={.49} rise={87}/>
+              <path fill="#65475d" d="M-47-18Q-26-22 0-49Q22-24 47-18L36-14H-36Z"/>
+              <path fill="#9b6874" d="M0-49Q-26-22-47-18L-19-21Z"/>
+              <path fill="#c09b77" d="M-43-18H43V-14H-43ZM-43 37H43V43H-43Z"/>
+              <Ivy x={-29} y={-17} s={.79}/>
+              <Lamp x={1} y={6} s={.53}/>
+            </g> : item===1 ? <Oak x={0} y={0} s={.68} shade={6}/>
+            : lamp ? <Lamp x={0} y={0} s={1.46}/>
+            : item===4 ? <g>
+              <path fill="#55393a" d="M-33 0V-39H-28V-17H28V-39H33V0H27V-10H-27V0Z"/>
+              <path fill="#8e5c44" d="M-35-38H35V-30H-35ZM-35-28H35V-21H-35ZM-38-15H38V-10H-38Z"/>
+              <path fill="#bf875c" d="M-38-15L-31-19H31L38-15Z"/>
+            </g> : !path && !pond && (
               <image
                 href={src}
                 x={-span / 2}

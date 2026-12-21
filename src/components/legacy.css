@@ -8,7 +8,7 @@
 }
 .legacy,
 .legacy-sheet {
-  color: #f8eadf;
+  color: #f5f4f6;
   font-family: var(--font-display);
 }
 .legacy {
@@ -66,15 +66,13 @@
     #15131e
   );
 }
-.forge:before {
-  background-image: url(../assets/legacy/forge.webp);
-}
-.hall {
-  --hall-art: url(../assets/legacy/hall.webp);
-  background: center/100% 100% var(--hall-art);
-}
-.hall.decor4 {
-  --hall-art: url(../assets/legacy/guardians.webp);
+.ls-world {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:-2;
+  pointer-events:none;
 }
 .ls-preview {
   position: absolute;
@@ -101,11 +99,10 @@
 }
 .ls-preview.future {
   left: 54%;
-  border-color: #ffcf86;
+  border-color: #a58bc8;
   box-shadow:
-    0 0 12px #ffaf5377,
-    inset 0 -15px 20px #ffac5233;
-  color: #ffd694;
+    inset 0 -15px 20px #a58bc819;
+  color: #f5f4f6;
 }
 .future svg {
   transform: scale(1.13);
@@ -117,7 +114,7 @@
   text-align: center;
   top: 40%;
   font: 7cqw serif;
-  color: #ffce80;
+  color: #a58bc8;
 }
 .ls-forgebar,
 .ls-controls,
@@ -216,7 +213,7 @@
   opacity: 0.62;
   transform: scale(0.77);
 }
-.ls-object svg {
+.ls-object > svg.lucide {
   width: 32px;
   height: 32px;
   padding: 6px;
@@ -348,7 +345,7 @@
   height: 8.7%;
   bottom: 49.8%;
   opacity: 0.77;
-  filter: drop-shadow(0 0 7px #ffae50);
+  filter: none;
   pointer-events: none;
 }
 .ls-hearth path {
@@ -450,21 +447,6 @@
   z-index: -2;
 }
 
-.hall.expanded {
-  --hall-art: url(../assets/legacy/gallery.webp);
-}
-.hall.expanded.decor4 {
-  --hall-art: url(../assets/legacy/gallery-guardians.webp);
-}
-.hall-floor {
-  position: absolute;
-  inset: 50% 0 0;
-  width: 100%;
-  height: 50%;
-  pointer-events: none;
-  z-index: -2;
-  opacity: 0.94;
-}
 .hall:after {
   background: linear-gradient(
     #161122ac,
