@@ -1,5 +1,9 @@
 import {
   Scene,
+  Color,
+  Float32BufferAttribute,
+  MathUtils,
+  DoubleSide,
   OrthographicCamera,
   DirectionalLight,
   HemisphereLight,
@@ -27,6 +31,35 @@ async function studio() {
   model.traverse((o) => {
     if (o instanceof Mesh) {
       o.material = o.material.clone();
+      o.material.roughness = Math.max(o.material.roughness, 0.78);
+      if (o.name === "Face") {
+        const pos = o.geometry.attributes.position;
+        const coverage = new Float32Array(pos.count);
+        // Model space along the jaw, excluding lips and the back of the neck.
+        for (let i = 0; i < pos.count; i++) {
+          const x = Math.abs(pos.getX(i) / 0.24),
+            y = pos.getY(i) / 0.24,
+            z = pos.getZ(i) / 0.24;
+          const cheek = 6.662 + 0.245 * Math.pow(x / 0.31, 2.1);
+          const moustache = 6.808 - 0.069 * Math.pow(x / 0.155, 2);
+          const lips = Math.hypot(x / 0.115, (y - 6.733) / 0.036);
+          coverage[i] =
+            MathUtils.smoothstep(z, 0.005, 0.115) *
+            MathUtils.smoothstep(lips, 0.85, 1.38) *
+            (1 -
+              MathUtils.smoothstep(
+                y,
+                Math.max(cheek, moustache) - 0.044,
+                Math.max(cheek, moustache) + 0.016,
+              ));
+        }
+        o.userData.coverage = coverage;
+        o.geometry.setAttribute(
+          "color",
+          new Float32BufferAttribute(new Float32Array(pos.count * 3), 3),
+        );
+        o.material.vertexColors = true;
+      }
     }
   });
   return { model, renderer, camera, scene };
@@ -51,15 +84,44 @@ export async function renderModel(s: ReturnType<typeof standingStyle>) {
       o.visible = s.halo;
       o.rotation.x = 0.18;
     }
-    if (/^(Lens|Temple_00[12]|Bridge)/.test(n)) o.visible = s.visor;
-    if (/^(Hair_cap|Windswept|Loose_forelock|Temple$)/.test(n)) {
-      o.visible = s.haircut === 0;
-      m.color.set(s.hair);
+    if (/^(Lens|Temple|Bridge)/.test(n)) o.visible = s.visor;
+    if (n.startsWith("Lens")) {
+      m.transparent = true;
+      m.opacity = 0.19;
+      m.depthWrite = false;
+    }
+    if (/^(Hair_cap|Windswept|Loose_forelock|Side_lock)/.test(n)) {
+      o.visible =
+        s.haircut === 0 || (s.haircut === 4 && !/^(Loose|Windswept)/.test(n));
+      m.color
+        .set(s.hair)
+        .multiplyScalar(
+          m.name === "Ebony" ? 0.78 : m.name === "Indigo" ? 1.32 : 1,
+        );
+    }
+    if (n.startsWith("Curl")) {
+      o.visible = s.haircut === 4;
+      m.color.set(s.hair).multiplyScalar(n.endsWith("3") ? 1.19 : 1);
     }
     if (n.startsWith("Brow")) m.color.set(s.hair);
     if (m.name === "Honey") m.color.set(s.skin);
+    if (n === "Face") {
+      const colors = o.geometry.attributes.color;
+      const base = new Color(s.skin),
+        beard = new Color(s.hair),
+        shade = new Color();
+      m.color.set(0xffffff);
+      for (let i = 0; i < colors.count; i++) {
+        shade
+          .copy(base)
+          .lerp(beard, s.stubble ? o.userData.coverage[i] * 0.33 : 0);
+        colors.setXYZ(i, shade.r, shade.g, shade.b);
+      }
+      colors.needsUpdate = true;
+    }
     if (m.name === "Iris") {
       m.color.set(s.iris);
+      m.side = DoubleSide;
       o.visible = s.eyes !== 5;
       const scale = [1, 0.74, 1.22, 0.84, 0.5, 0, 1.08][s.eyes] ?? 1;
       o.scale.y = scale;

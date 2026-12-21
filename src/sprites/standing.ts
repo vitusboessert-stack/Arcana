@@ -86,8 +86,8 @@ export function standingStyle(opts: HeroRenderOptions) {
         a.accessory === 6 ? "halo" : a.accessory === 7 ? "clover" : "gem",
       ),
     );
-  let face = paintBeard(a.beard, hair, skin);
-  if (style !== 0 && style !== 14 && !hood)
+  let face = a.beard > 1 ? paintBeard(a.beard, hair, skin) : "";
+  if (style !== 0 && style !== 4 && style !== 14 && !hood)
     face += layer(
       "translate(23.75 11.5) scale(1.06 1.24) translate(-23.75 -11.5)",
       paintPortraitHair(style, hair),
@@ -117,6 +117,7 @@ export function standingStyle(opts: HeroRenderOptions) {
     haircut: hood ? 14 : style,
     skin,
     hair,
+    stubble: a.beard === 1,
     eyes: a.eyes,
     iris: PALETTES.eye[a.eyeColor] ?? PALETTES.eye[0],
     cloak: (back && gearColors[back]) || classCloth[opts.className],
