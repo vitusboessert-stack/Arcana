@@ -87,7 +87,19 @@
 .focus-portal-glow { filter: drop-shadow(0 0 4px #a77ac4); animation: focus-portal-pulse 3s ease-in-out infinite alternate; }
 .focus-portal-current { filter: drop-shadow(0 0 2px #c996dd); animation: focus-portal-current 6s linear infinite; }
 .focus-portal-motes { animation: focus-portal-motes 3.5s ease-in-out infinite alternate; }
-.focus-lamp-light { animation: focus-portal-pulse 2.3s ease-in-out infinite alternate; }
+.focus-lamp-light, .focus-candle { animation: focus-firelight 8.3s ease-in-out infinite; }
+
+@keyframes focus-firelight {
+  0%, 100% { opacity: .62; }
+  14% { opacity: .84; }
+  23% { opacity: .51; }
+  29% { opacity: .67; }
+  41% { opacity: .42; }
+  59% { opacity: .88; }
+  68% { opacity: .57; }
+  75% { opacity: .74; }
+  90% { opacity: .48; }
+}
 .focus-writing-forearm { transform-origin: 26.5px 34.5px; animation: focus-writing 8s ease-in-out infinite; }
 .focus-writing-hand { transform-origin: 34.5px 30px; animation: focus-writing-hand 8s ease-in-out infinite; }
 .focus-book-page { transform-origin: 28px 11px; animation: focus-page 8s ease-in-out infinite; opacity: 0; }

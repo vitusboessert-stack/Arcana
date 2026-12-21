@@ -114,7 +114,20 @@ export const FocusScene = memo(function FocusScene({ active, studying, save, pet
         ? <g transform="translate(160 280) scale(1.52)"><FoxFromBehind color={pet.color} /></g>
         : <g transform="translate(160 280) scale(1.52)"><g dangerouslySetInnerHTML={{ __html: paintPetFromBehind(pet) }} /></g>)}
     </> : <>
-      <ellipse cx="248" cy="233" rx="64" ry="49" fill={`url(#${id}-lamp)`} className="focus-lamp-light" />
+      <g className="focus-lamp-light" fill={`url(#${id}-lamp)`}>
+        <ellipse cx="248" cy="233" rx="64" ry="49" />
+        <ellipse cx="263" cy="219" rx="23" ry="28" />
+        <ellipse cx="263" cy="219" rx="11" ry="15" fill="#ffedaa" opacity=".32" />
+      </g>
+      {/* Flame centres in the library artwork, in scene coordinates. */}
+      {[[38, 156, 0.62], [47, 144, 1], [58.5, 157, 0.95]].map(([x, y, size]) => (
+        <g key={x} transform={`translate(${x} ${y}) scale(${size})`}>
+          <g className="focus-candle" style={{ animationDuration: `${4.6 + size * 2}s`, animationDelay: `-${x / 4}s` }}>
+            <circle r="18" fill={`url(#${id}-lamp)`} />
+            <path d="M0 3.5Q-2.8 3 0-4Q2.8 3 0 3.5" fill="#fff1b3" />
+          </g>
+        </g>
+      ))}
       <ellipse cx="92" cy="345" rx="33" ry="7" fill="#302338" opacity=".37" />
       <path d="M75 286L81 285 77 327Q74 330 70 328Z" fill="#51353a" />
       <path d="M75 312L114 308V312L75 316Z" fill="#604039" />
