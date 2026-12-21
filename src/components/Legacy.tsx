@@ -1,6 +1,5 @@
 import { classStyles } from "./Progression";
 import { GrovePlot } from "./GrovePlot";
-import { HallFloor } from "./HallFloor";
 import { useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronDown, X, Plus } from "lucide-react";
 import { ITEMS, type HeroSave } from "../types/arcana";
@@ -543,7 +542,6 @@ function Hall({ save, update }: Props) {
         }
       >
         <HallBanners hero={save.className} expanded={expanded} sun={visible(2)} />
-        <HallFloor expanded={expanded} />
         {(expanded ? gallerySlots : originalSlots).map((p, i) => {
           if (i === 5 || i === 6) return null; // Reserved legacy wall slots
           const m = all.find((a) => a.id === l.hall[i]);

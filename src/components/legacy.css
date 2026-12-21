@@ -456,15 +456,6 @@
 .hall.expanded.decor4 {
   --hall-art: url(../assets/legacy/gallery-guardians.webp);
 }
-.hall-floor {
-  position: absolute;
-  inset: 50% 0 0;
-  width: 100%;
-  height: 50%;
-  pointer-events: none;
-  z-index: -2;
-  opacity: 0.94;
-}
 .hall:after {
   background: linear-gradient(
     #161122ac,
