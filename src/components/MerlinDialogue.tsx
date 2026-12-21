@@ -16,11 +16,11 @@ export function merlinRevealDuration(text: string) {
   );
 }
 
-export function MerlinDialogue({ text, emphasis, title, active = true, children }: {
-  text: string; emphasis?: string | null; title?: string; active?: boolean; children?: ReactNode;
+export function MerlinDialogue({ translucent, text, emphasis, title, active = true, children }: {
+  translucent?: boolean; text: string; emphasis?: string | null; title?: string; active?: boolean; children?: ReactNode;
 }) {
   return (
-    <div className="merlin-dialogue">
+    <div className={translucent ? "merlin-dialogue merlin-glass" : "merlin-dialogue"}>
       <div className="merlin-nameplate">
         <img src={merlin} alt="" className="merlin-portrait" />
         <span><strong>Merlin</strong> <span>The Wise</span></span>

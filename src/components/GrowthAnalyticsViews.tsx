@@ -922,7 +922,7 @@ export function WeeklyReviewSection({save, back, update, onEvaluateBoss, onSaveR
         {WEEKLY_BOSSES[save.weeklyBoss.bossIndex % WEEKLY_BOSSES.length].name} · {de?'Belohnung abholen':'Claim Boss Reward'}
       </button>}
     </section>
-    <MerlinDialogue key={weekKey} title={de?'Merlins Einschätzung':'Merlin’s Insight'} text={message}/>
+    <MerlinDialogue translucent key={weekKey} title={de?'Merlins Einschätzung':'Merlin’s Insight'} text={message}/>
     <section>
       <h2>{de?'Ziele für nächste Woche':'Next Week’s Goals'}</h2>
       {goals.map(({text,done},i) => {

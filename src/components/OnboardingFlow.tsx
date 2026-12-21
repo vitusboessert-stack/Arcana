@@ -59,7 +59,7 @@ export function OnboardingFlow({
 
   const canProceed = dialogDone && (step !== 0 || heroName.trim().length > 0);
   const dialogue = (
-    <MerlinDialogue key={step} title="Keeper of Arcana" text={DIALOGUES[step]} active={!dialogDone}>
+    <MerlinDialogue translucent key={step} title="Keeper of Arcana" text={DIALOGUES[step]} active={!dialogDone}>
       {!dialogDone && (
         <button type="button" className="mt-1 min-h-8 text-xs font-semibold text-[#d6c29d] underline-offset-4 hover:underline"
           onClick={() => setDialogDone(true)}>Skip dialogue</button>

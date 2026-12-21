@@ -749,6 +749,7 @@ export default function App() {
                   const insight = getMerlinWeeklyInsight(save, lang);
                   return (
                     <MerlinDialogue
+                      translucent
                       title={lang === 'de' ? 'Merlins Montags-Tipp' : "Merlin's Monday Insight"}
                       text={`${insight.headline} ${insight.analysis} ${insight.actionTip}`}
                       emphasis={insight.weakestDayName || insight.headline}>
