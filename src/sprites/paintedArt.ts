@@ -39,7 +39,7 @@ export const gearFamilies = {
   charm: ['clover','bell'],
 } as const satisfies Record<string, readonly GearSpriteId[]>;
 
-export const gearColors: Partial<Record<GearSpriteId, string>> = {
+const gearColors: Partial<Record<GearSpriteId, string>> = {
   'copper-sword': '#ad7454', moonblade: '#a5b4c7', candycane: '#a74351',
   emberstaff: '#ce8050', froststaff: '#92acc3', wardstaff: '#8fa68c', lumenstaff: '#d8ab64',
   scepter: '#ba9760', crozier: '#ba9760', 'dragonshield': '#934d55',
@@ -228,10 +228,10 @@ export function paintSupply(id: string) {
   }
 }
 
-export const classCloth = { Mage: '#49305a', Knight: '#62444d', Healer: '#75806b', Rogue: '#494452', Bowman: '#606749' };
+const classCloth = { Mage: '#49305a', Knight: '#62444d', Healer: '#75806b', Rogue: '#494452', Bowman: '#606749' };
 export const classWeapon = { Mage: 'staff', Knight: 'sword', Healer: 'lumenstaff', Rogue: 'dagger', Bowman: 'bow' } as const;
 
-export function paintBeard(style: number, hair: string, skin: string) {
+function paintBeard(style: number, hair: string, skin: string) {
   if (!style) return '';
   const mouth = 'M23.39 13.94Q24.42 13.55 25.42 13.94Q24.65 14.58 23.39 13.94Z';
   const lip = 'Q24.16 13.04 24.57 13.28Q25.12 13.08 25.64 13.66';
