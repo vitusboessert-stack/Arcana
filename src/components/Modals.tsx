@@ -729,7 +729,13 @@ function AvatarEditModal({ save, onClose, onSave, onView }: {
         <div className="pe-strip pe-choices" key={attr}>{AVATAR_OPTIONS[attr].map((name,i) =>
           (attr !== 'hair' || avatarHairAvailable(i)) && <button key={i} aria-label={name} aria-pressed={draft[attr] === i}
             ref={el => {if(el && draft[attr] === i) el.scrollIntoView({block:'nearest',inline:'nearest'});}}
-            onClick={() => {setDraft({...draft,[attr]:i}); setGear(false);}}>
+            onClick={() => {
+              const next = {...draft, [attr]: i};
+              // An explicit Appearance choice, including None, takes visual priority.
+              if (attr === 'glasses') next.hiddenEyewear = (save.costumeMode ? save.costume : save.equipped).Eyewear;
+              setDraft(next);
+              setGear(false);
+            }}>
             {current.isSwatch ? <span style={{background:getGridSwatchHex(attr,i)}}/> :
               <div><AvatarAttributeIcon attrKey={attr} value={i} avatar={draft}/></div>}
             <small>{name}</small>

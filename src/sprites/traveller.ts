@@ -12,11 +12,12 @@ export function traveller(
   coat: string,
   trousers: string,
   pose: Pose,
+  capeStyle?: string,
 ) {
   const rear = pose !== 'character';
   const shadow = shadeHex(cloak, 0.87),
     fold = mixHex(cloak, '#baa0b5', 0.07),
-    trim = mixHex(cloak, '#ffc18c', 0.56);
+    trim = mixHex(cloak, capeStyle === 'frostcloak' ? '#eefaff' : capeStyle === 'batcloak' ? '#a68bb8' : '#ffc18c', 0.62);
   const hairShadow = shadeHex(hair, 0.87),
     hairLight = mixHex(hair, '#b48992', 0.14);
   const locks = style === 0 || style === 2;
@@ -34,8 +35,8 @@ export function traveller(
  </g></g>`
     : paintPortraitHair(style, hair);
   const head = `<g>
- <path fill="${shadeHex(skin, 0.86)}" d="M21.89 13H25.3L25.6 17H21.39Z"/>
- <path fill="${skin}" d="M20.59 11.69C19.89 6.36 27.38 6.39 26.73 11.69C27.7 11.1 27.28 13.26 26.52 13.16C26.27 14.24 24.55 15.49 23.7 15.49C22.98 15.49 21.15 14.36 20.86 13.16C20.08 13.24 19.66 11.18 20.59 11.69"/>
+ <path fill="${shadeHex(skin, 0.86)}" d="M22.06 13H25.34L25.54 16.48Q23.7 17.64 21.86 16.48Z"/>
+ <path fill="${skin}" d="M20.59 11.69C19.89 6.36 27.38 6.39 26.73 11.69C27.7 11.1 27.28 13.26 26.52 13.16C26.27 14.24 24.55 15.49 23.7 15.49C22.85 15.49 21.13 14.24 20.88 13.16C20.08 13.24 19.66 11.18 20.59 11.69"/>
  ${rear ? `<path fill="${style === 14 ? skin : hairShadow}" d="M20.55 10Q23.5 7 26.6 10L26.1 12.86Q24.62 14.9 21.5 14.31L20.69 13Z"/>` : ''}
  </g>`;
   const halo = `<ellipse cx="23.7" cy="5.93" rx="4.07" ry=".93" stroke="#f1cd90" stroke-width=".31" fill="none"/><path fill="#ead2fc" d="M23.7 4.58Q23.82 5.75 24.68 5.89Q23.81 6.06 23.7 7.18Q23.53 6.08 22.72 5.89Q23.55 5.71 23.7 4.58"/>`;
@@ -45,15 +46,18 @@ export function traveller(
   const hood = `<path fill="${cloak}" d="M14.98 19.9Q16.1 15.34 19.9 15.68Q23.86 15.07 27.6 15.78Q30.97 16.43 32.19 20.29C28.49 19.38 26.64 24.32 23.12 24.05Q18.57 23.6 14.98 19.9"/>
  <path fill="${shadow}" d="M17.26 17.89Q22.94 21.79 28.99 17.47Q24.27 23.82 20.83 21.83Q18.36 20.46 17.26 17.89"/>
  <path fill="${fold}" d="M17.58 16.96Q19.76 14.98 25.43 15.49Q28.26 15.36 30.09 17.24Q25.18 15.65 17.58 16.96"/>`;
+  const border = capeStyle === 'frostcloak' ? 1.1 : capeStyle === 'crimsonmantle' ? .65 : .36;
+  const length = capeStyle === 'traveler' ? .79 : capeStyle === 'batcloak' ? .9 : 1;
+  const width = capeStyle === 'crimsonmantle' ? 1.1 : capeStyle === 'traveler' ? .92 : 1;
   const cape = rear
-    ? `<path fill="${cloak}" d="M16 18Q22 13.99 31 18.78C27.06 26.22 32.2 49.48 32.58 55.91Q23.38 54.3 11.32 55.63C14.77 45.92 13.23 28.5 16 18"/>
+    ? `<path fill="${cloak}" d="M16 18Q22 13.99 31 18.78C28.3 30 31.8 45 32.58 55.91C26 54.4 20 57.4 11.32 55.63C14.77 45.92 13.23 28.5 16 18"/>
  <path fill="${shadow}" d="M11.32 55.63C14.77 45.92 13.23 28.5 16 18C15.32 31.6 17.46 44.7 14.43 55.32ZM26.18 54.99C28.34 46.76 26.15 32.6 29.4 23.2C28.15 32.03 31.9 48 32.58 55.91Q29.57 55.29 26.18 54.99"/>
- <path stroke="${trim}" stroke-width=".36" stroke-linejoin="round" fill="none" d="M12 54.47Q21.5 52.98 31.99 54.72C30.69 44.71 27.27 24.84 30.94 18.74"/>
- <path fill="#d6a572" d="M22.5 25.4Q22.98 29.36 26.6 30.05Q22.99 30.8 22.5 34.97Q21.68 30.9 18.17 30.05Q21.9 29.17 22.5 25.4"/>`
+ <path stroke="${trim}" stroke-width="${border}" stroke-linejoin="round" fill="none" d="M12 54.6C20 56.2 26 53.3 31.99 54.72C30.69 44.71 27.27 24.84 30.94 18.74"/>
+ <path fill="${trim}" d="M22.5 25.4Q22.98 29.36 26.6 30.05Q22.99 30.8 22.5 34.97Q21.68 30.9 18.17 30.05Q21.9 29.17 22.5 25.4"/>`
     : `<g class="rpg-cloak">
  <path fill="${shadow}" d="M16.74 20C16 34 14.41 46 11.84 55.4Q11.63 56.62 12.93 56.1C18.6 54.1 25.15 56.72 30.51 55.08Q32.63 54.59 34.56 55.92Q35.6 56.5 35.26 55.22C32.36 43.73 31.41 32.9 30.39 20Z"/>
  <path fill="${cloak}" d="M16.74 20C14.88 32.2 14.31 42.7 9.49 52.54Q9.01 53.65 10.18 53.47Q13.2 53 15.57 51.79Q18.34 42.69 16.74 20M30.39 20C33.21 31.91 32.93 42.43 37.72 52.35Q38.25 53.62 36.95 53.36Q33.53 52.87 31.3 51.67Q28.74 41.66 30.39 20"/>
- <path stroke="${trim}" stroke-width=".31" fill="none" d="M9.74 52.22Q12.46 51.88 15.8 50.56M31.1 50.48Q34.16 51.8 37.61 52.1"/></g>`;
+ <path stroke="${trim}" stroke-width="${border}" fill="none" d="M9.74 52.22Q12.46 51.88 15.8 50.56M31.1 50.48Q34.16 51.8 37.61 52.1"/></g>`;
   const boots = `<path fill="${trousers}" d="M17.57 34Q16.46 40.76 17.88 48.83L21.73 49.24Q22.72 43.01 23.49 38.4Q24.86 43.64 25.03 49H29.03Q30.44 42.68 29.29 34Z"/>
  <path fill="${shadeHex(trousers, 0.89)}" d="M18.15 38L19.7 43.94Q21.5 41.51 22.77 38ZM24.33 37.99Q25.36 42.26 27.29 43.27L29.01 37.83Z"/>
  ${[false, true]
@@ -71,7 +75,7 @@ export function traveller(
     hairArt,
     halo,
     collar: rear ? hood : collar,
-    cape,
+    cape: capeStyle ? `<g data-cape="${capeStyle}" transform="translate(23 18) scale(${width} ${length}) translate(-23 -18)">${cape}</g>` : '',
     boots,
     coat,
     trim,
@@ -96,16 +100,25 @@ export function expression(
  <path d="M-.08-.39Q.26-.69 1.25-.45Q.71-.44-.08-.39" fill="${shadeHex(hair, 0.77)}"/></g>`,
       )
       .join('') +
-    `<path d="M23.7 12.28Q23.65 12.67 23.93 12.79Q23.24 12.77 23.7 12.28M23.03 13.72Q23.66 13.85 24.33 13.69Q23.77 14.09 23.03 13.72" fill="${shadeHex(skin, 0.72)}"/>`
+    `<path d="M23.7 12.28Q23.65 12.67 23.93 12.79Q23.24 12.77 23.7 12.28M23.05 13.72Q23.7 13.85 24.35 13.72Q23.7 14.06 23.05 13.72" fill="${shadeHex(skin, 0.72)}"/>`
   );
 }
+export function shirt(coat: string, shouldersOnly = false) {
+  const hem = shouldersOnly ? 'L30 23H17Z' : 'Q28.25 28 29.55 35.35Q23.5 36.82 17.45 35.35Q18.75 28 17.1 23Z';
+  return `<path fill="${coat}" d="M17.1 23L15.65 21.66Q16 18.03 18.72 17.42L21.96 16.16Q23.7 17.44 25.44 16.16L28.35 17.42Q31 18.03 31.35 21.66L29.9 23${hem}"/>
+    <path fill="${shadeHex(coat,.78)}" d="M21.66 16.21Q23.7 17.67 25.74 16.21Q23.7 18.69 21.66 16.21"/>`;
+}
+
 export function fieldTunic(coat: string) {
   return `<path fill="${coat}" d="M16.03 21.34Q16.53 18.3 22.89 17.83Q30.25 17.9 31.03 21.79C29.06 25.39 28.81 29.21 28.83 32.46L30.42 41.77Q27.86 42.24 24.21 42.11L23.32 35.56L22.39 42.09Q19.01 42.24 16.29 41.69L18.01 33.04Q17.88 25.16 16.03 21.34"/>
  <path fill="${shadeHex(coat, 0.89)}" d="M17.51 23.23Q18.91 26.29 19.27 29.53Q19.48 31 19.09 32.75H17.86ZM28.92 22.05Q26.94 27.9 27.45 31.77Q27.52 32.56 27.02 33.05H28.85Z"/>
  <path d="M17.62 32.41Q23.29 32.97 29.06 32.41V34Q23.2 34.54 17.62 34Z" fill="#664839"/>
  <rect x="22.18" y="32.63" width="2.42" height="1.65" rx=".25" fill="#49302e" stroke="#bc9067" stroke-width=".24"/>`;
 }
-export function relaxedArm(coat: string, skin: string) {
+export function relaxedArm(coat: string, skin: string, armored: boolean) {
+  if (!armored) return `<path fill="${skin}" d="M14.94 24.5Q14.35 27.43 14.17 29.24Q13.95 30.32 14.52 34.49Q14 36.65 14.81 37.57Q15.81 38.59 15.98 37.45L16 36.23Q16.65 37.32 16.48 36L16 34.66Q16.03 31.17 16.49 29.26L17.83 24.8Z"/>
+    <path fill="${shadeHex(coat,.94)}" d="M18.08 18.23Q15.43 18.95 14.54 25.01L17.84 25.82Q18.9 22.59 18.08 18.23"/>`;
+
   return `<path d="M15.65 21.66Q14.81 25.09 14.12 28.42Q13.89 30 14.27 31.25L16.87 30.56Q16.74 29.18 17.38 28.06L18.25 20.13Z" fill="${shadeHex(coat, 0.9)}"/>
  <path fill="${skin}" d="M14.43 34L16.06 34Q16.68 35.27 16.56 36.75Q16.32 37.13 16.01 36.34L15.87 37.91Q15.36 38.78 14.46 37.53Q13.92 36.58 14.43 34"/>
  <path fill="#553633" d="M14 29.97L16.92 29.12L16.31 34.67L14.29 34.89Z"/>

@@ -38,7 +38,7 @@ export function CampSeatedAvatar({ save }: { save: HeroSave }) {
         {head}
         <path
           fill={coat}
-          d="M119 85Q180 73 205 108L217 132Q185 145 157 202L85 205Z"
+          d="M85 205Q71 192 91 147Q96 82 133 80Q144 89 158 82Q185 83 205 108L217 132Q185 145 157 202Q121 217 85 205Z"
         />
         <path
           fill={skin}

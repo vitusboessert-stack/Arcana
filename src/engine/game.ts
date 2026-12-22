@@ -689,7 +689,7 @@ export function defaultSave(
     activePetId: null,
     owned: [starterWeapon],
     gearPurchasedCount: 0,
-    equipped: { Weapon: starterWeapon },
+    equipped: {},
     costumeMode: false,
     costume: {},
     relicsMigrated: true,
@@ -1003,6 +1003,9 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
     if (ITEMS.some(item => item.id === id) && !merged.owned.includes(id)) merged.owned.push(id);
   }
   merged.relicsMigrated = true;
+  for (const slots of [merged.equipped, merged.costume]) {
+    if (slots.Eyewear && !merged.owned.includes(slots.Eyewear)) delete slots.Eyewear;
+  }
   ensureValidClassWeapon(merged);
   syncDailyQuestBoard(merged);
   syncDailyChallenges(merged);
@@ -3202,8 +3205,7 @@ export function sellMarketItem(s: HeroSave, id: string): number {
 
   if (gear) {
     if (s.equipped[gear.slot] === id) {
-      if (gear.slot === 'Weapon') s.equipped.Weapon = getStarterWeaponId(s.className);
-      else delete s.equipped[gear.slot];
+      delete s.equipped[gear.slot];
     }
     if (s.costume[gear.slot] === id) delete s.costume[gear.slot];
   }
@@ -3259,11 +3261,8 @@ export function ensureValidClassWeapon(s: HeroSave): void {
     s.owned.unshift(starterId);
   }
   const eqWeapon = s.equipped.Weapon ? ITEMS.find((x) => x.id === s.equipped.Weapon) : undefined;
-  if (!eqWeapon || !isGearAllowedForClass(eqWeapon, s.className)) {
-    const allowedOwned = ITEMS.filter(
-      (x) => x.slot === 'Weapon' && s.owned.includes(x.id) && isGearAllowedForClass(x, s.className)
-    ).sort((a, b) => b.cost - a.cost);
-    s.equipped.Weapon = allowedOwned[0]?.id || starterId;
+  if (s.equipped.Weapon && (!eqWeapon || eqWeapon.slot !== 'Weapon' || !isGearAllowedForClass(eqWeapon, s.className))) {
+    delete s.equipped.Weapon;
   }
   const cosWeapon = s.costume.Weapon ? ITEMS.find((x) => x.id === s.costume.Weapon) : undefined;
   if (cosWeapon && !isGearAllowedForClass(cosWeapon, s.className)) {
@@ -3306,11 +3305,20 @@ export function equipGear(s: HeroSave, id: string, cosmetic = false): boolean {
   } else {
     s.equipped[item.slot] = id;
   }
+  if (item.slot === 'Eyewear') {
+    if (s.avatar.hiddenEyewear === id) delete s.avatar.hiddenEyewear;
+    if (cosmetic === Boolean(s.costumeMode)) s.avatar.glasses = 0;
+  }
   addLog(s, `${item.name} equipped ${cosmetic ? 'as vanity' : 'for battle'}`);
   return true;
 }
 
 export function unequipSlot(s: HeroSave, slot: keyof HeroSave['equipped'], cosmetic = false): void {
+  if (slot === 'Eyewear') {
+    const current = (cosmetic ? s.costume : s.equipped).Eyewear;
+    if (current === s.avatar.hiddenEyewear) delete s.avatar.hiddenEyewear;
+    else if (cosmetic === Boolean(s.costumeMode)) s.avatar.glasses = 0;
+  }
   if (cosmetic) {
     delete s.costume[slot];
   } else {

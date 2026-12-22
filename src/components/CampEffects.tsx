@@ -1,6 +1,6 @@
 import { useId, type CSSProperties } from 'react';
 import { ITEMS, type ClassName } from '../types/arcana';
-import { classWeapon, gearFamilies, paintGear } from '../sprites/paintedArt';
+import { gearFamilies, paintGear } from '../sprites/paintedArt';
 import type { WeatherKind } from '../engine/atmosphere';
 import { CAMP_MOUNTAIN_PATHS, CAMP_TREE_PATHS } from './campPixelArt';
 
@@ -536,8 +536,9 @@ export function CampForeground({ src }: { src: string }) {
   );
 }
 
-export function CampLeaningWeapon({ className, equippedWeapon }: { className: ClassName; equippedWeapon?: string }) {
-  const sprite = ITEMS.find(item => item.id === equippedWeapon)?.sprite ?? classWeapon[className];
+export function CampLeaningWeapon({ equippedWeapon }: { className: ClassName; equippedWeapon?: string }) {
+  const sprite = ITEMS.find(item => item.id === equippedWeapon)?.sprite;
+  if (!sprite) return null;
   const staff = (gearFamilies.staff as readonly string[]).includes(sprite);
   return <svg viewBox="0 0 240 144" className="camp-weapon-layer" aria-hidden="true">
     <ellipse cx="25" cy="112" rx="5" ry="1.2" fill="#130f1a" opacity=".55" />

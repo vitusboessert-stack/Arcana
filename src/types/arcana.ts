@@ -560,7 +560,7 @@ export interface HeroSave {
   version: number;
   name: string;
   className: ClassName;
-  avatar: AvatarConfig;
+  avatar: AvatarConfig & { hiddenEyewear?: string };
   ownedBackdrops?: string[];
   level: number;
   xp: number;

@@ -1,6 +1,6 @@
 import {forged, sceneOutfit} from '../sprites/paintedArt';
 import { posedTraveller } from './TravellerArt';
-import { classWeapon, crystalFork, gearFamilies, paintGear, staffHead } from '../sprites/paintedArt';
+import { crystalFork, gearFamilies, paintGear, staffHead } from '../sprites/paintedArt';
 import { memo, useEffect, useId, useRef } from 'react';
 import { ITEMS, type HeroSave, type OwnedPet } from '../types/arcana';
 import { mixHex, shadeHex } from '../sprites/PixelGrid';
@@ -30,8 +30,8 @@ function Traveller({ save, seated, studying = false }: { save: HeroSave; seated:
   const finish=save.legacy?.finishes[selected?.Weapon??''];
   const { cloak, coat, trousers, trousersLight } = sceneOutfit(save);
 
-  const weapon = ITEMS.find(item => item.id === selected?.Weapon)?.sprite ?? classWeapon[save.className];
-  const staff = (gearFamilies.staff as readonly string[]).includes(weapon);
+  const weapon = ITEMS.find(item => item.id === selected?.Weapon)?.sprite;
+  const staff = (gearFamilies.staff as readonly string[]).includes(weapon ?? '');
   const bow = [...gearFamilies.bow, ...gearFamilies.crossbow].some(id => id === weapon);
   return <g className="focus-traveller">
     {!seated && <ellipse cx="16" cy="61" rx="14" ry="3" fill="#251a28" opacity=".4" />}
@@ -40,7 +40,6 @@ function Traveller({ save, seated, studying = false }: { save: HeroSave; seated:
       <path d="M8 45Q7 29 12 17Q19 13 25 19C28 26 25 32 24 36Q24 41 26 45Q17 49 8 45Z" fill={coat}/>
       <path d="M17 24Q21 31 25 30Q24 34 17 31ZM14 34Q18 37 24 35Q21 39 14 37Z" fill={mixHex(coat,"#a89296",.24)}/>
       <path d="M12 41Q18 42 24 39L25 42Q19 45 12 44Z" fill="#67463c"/>
-      <path d="M21 40.5L23 40 23.5 42.4 21.5 43Z" fill="none" stroke="#bd946e" strokeWidth=".38"/>
       <path d="M12 42Q17 40 23 43L33 47Q36 49 35 54L32 71 27 72 26 68 28 54Q19 54 11 50Z" fill="#353039" />
       <path d="M9 45Q14 43 20 45L29 50Q31 52 29 57L26 74 20 75 19 70 22 56Q12 56 8 51Z" fill={trousers} />
       <path d="M17 49Q24 49 28 52L24 55 21 68 22 55Z" fill={trousersLight} />
@@ -49,21 +48,24 @@ function Traveller({ save, seated, studying = false }: { save: HeroSave; seated:
       <path d="M18 79L23 78 28 80 25 81 20 81Z" fill="#68504a" />
     </g> : <>
       {figure.legs}
-      <path d="M11 17Q18 12 23 17C25 22 22 26 22.5 31Q23 34 24 36Q19 38 12 37Z" fill={coat}/>
-      <path d="M15 30Q20 31 22.7 30L23 32Q20 33 15 32Z" fill="#69463b"/>
-      <path d="M19.8 30.5H22V32.2H20Z" fill="none" stroke="#c48d63" strokeWidth=".35"/>
+      {!figure.cape && <path fill={skin} d="M8.2 23Q7 29 8 35Q7 39 10 38L11 35V23Z"/>}
+      <path d="M8 24Q8 15 15 15Q19 14 23 17C25 22 22 26 22.5 31Q23 34 24 36Q19 38 10 37L11 25Z" fill={coat}/>
     </>}
     <g className={seated ? undefined : 'focus-portal-stance'}>
       <g data-upper-body="">
       {figure.head}
+      {!figure.cape && <path fill={coat} d={seated ? "M8 24Q8 16 15 15Q19 17 21 15Q27 16 27 23L23 31H10Z" : "M10 22Q9 16 14 15Q17 17 19 15Q24 16 24 22Z"}/>}
       <g className={seated?undefined:"focus-portal-cape"}>{figure.mantle}</g>
       </g>
       {seated ? <g>
-        <StudyWriting studying={studying} skin={skin} cloak={cloak} />
-      </g> : <>
+        <StudyWriting studying={studying} skin={skin} cloak={figure.cape ? cloak : coat} />
+      </g> : !weapon ? <>
+        <path fill={coat} d="M20 17Q25 15 25.8 24L22 25L20 21Z"/>
+        <path fill={skin} d="M22 24.8L25.6 24Q26.55 30 25.7 35.3Q25.5 38.5 23.9 38L23 35.4Q23.5 30 22 24.8"/>
+      </> : <>
         <path d="M20 21Q21 17 25 18C27 20 25 25 27 27L30 25.5 31 29C26 33 23.5 31 22.5 27Q22 23 20 21" fill={coat}/>
         <path d="M21 20Q24 16 25.5 20Q23 19 23.5 25Q22 22 21 20" fill={mixHex(coat,"#a89296",.24)}/>
-        <path d="M27.6 26.6L30.6 25Q32 26 31.6 28.5L29 30Q29 28 27.6 26.6" fill="#67443d"/>
+        <path d="M24 23Q24 32 29 29L32 27L31 25L27 26L26 23Z" fill={selected?.Armor ? '#67443d' : skin}/>
         {staff ? <g>
           <path d="M32 15H33L31 63H30Z" fill="#422a29"/>
           <path d="M32 16L30 62" stroke="#ac7857" strokeWidth=".28"/>

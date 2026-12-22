@@ -1,5 +1,5 @@
 import { PALETTES, normalizeAvatarHair, type HeroSave } from '../types/arcana';
-import { paintWornHead, sceneOutfit } from '../sprites/paintedArt';
+import { paintGear, paintWornHead, sceneOutfit } from '../sprites/paintedArt';
 import { traveller, type Pose } from '../sprites/traveller';
 
 export function posedTraveller(
@@ -7,11 +7,11 @@ export function posedTraveller(
   pose: Exclude<Pose, 'character'>,
 ) {
   const { avatar } = save;
-  const { head, cloak, coat, trousers } = sceneOutfit(save);
+  const { head, cape, back, cloak, coat, trousers } = sceneOutfit(save);
   const skin = PALETTES.skin[avatar.skin] ?? PALETTES.skin[0];
   const hair = PALETTES.hair[avatar.hairColor] ?? PALETTES.hair[0];
   const style = normalizeAvatarHair(avatar.hair);
-  const model = traveller(skin, hair, style, cloak, coat, trousers, pose);
+  const model = traveller(skin, hair, style, cloak, coat, trousers, pose, cape);
   const hood =
     head === 'hood' || head === 'paladinhelm' || head === 'pumpkinhelm';
   const hat = !head
@@ -42,8 +42,9 @@ export function posedTraveller(
     coat,
     trousers,
     head: part(profile, transforms[0] + ' translate(-23.7 -11)'),
+    cape,
     mantle: part(
-      model.cape + model.collar,
+      cape ? model.cape + model.collar : back ? `<g transform="translate(7 12)">${paintGear(back)}</g>` : '',
       transforms[1] + ' translate(-23 -16)',
     ),
     legs: part(model.boots, 'translate(-9.2 -5.1) scale(1.04 1.11)'),
