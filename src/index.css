@@ -1333,7 +1333,7 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
   /* Large iOS bottom insets can include a toolbar even in standalone mode.
      Keep the labels about 40px above the edge, including the dot row. */
   .game-shell[data-iphone-standalone] > .pixel-dock {
-    padding-bottom: clamp(4px, calc(env(safe-area-inset-bottom) - 6px), 28px);
+    padding-bottom: clamp(4px, calc(env(safe-area-inset-bottom) - 6px - var(--bottom-gap, 0px)), 28px);
   }
   .game-shell[data-iphone-standalone] .pixel-dock button {
     padding-top: .375rem;
@@ -2559,7 +2559,7 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
   /* Anchor the installed iPhone app to its viewport edges instead of sizing it
      from a dynamic viewport height that can differ in standalone WebKit. */
   .game-shell[data-iphone-standalone] {
-    min-height: 100lvh;
+    max-height: var(--visible-app-height, 100dvh);
     position: fixed;
     inset: 0;
     height: auto;
