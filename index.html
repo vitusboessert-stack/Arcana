@@ -16,6 +16,7 @@
       #arcana-boot { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #000; }
       #arcana-boot img { width: 6rem; height: auto; display: block; }
       @media (prefers-reduced-motion: no-preference) {
+        #arcana-boot { transition: opacity 320ms ease-in-out; }
         #arcana-boot img { animation: boot-logo-in 650ms cubic-bezier(.2, .75, .3, 1) both; }
       }
       @keyframes boot-logo-in {
@@ -32,12 +33,10 @@
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <!-- React replaces the loading mark on its first commit, even if animations are paused. -->
-    <div id="root">
-      <div id="arcana-boot" role="status" aria-label="Loading Arcana">
-        <img src="/src/assets/scenes/arcana-mark.svg" alt="" width="272" height="242" />
-      </div>
+    <div id="arcana-boot" role="status" aria-label="Loading Arcana">
+      <img src="/src/assets/scenes/arcana-mark.svg" alt="" width="272" height="242" />
     </div>
+    <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
