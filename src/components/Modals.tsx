@@ -424,7 +424,7 @@ function HabitFormModal({
   const [weekdays, setWeekdays] = useState<number[]>(
     initialHabit?.weekdays?.length ? initialHabit.weekdays : [1, 2, 3, 4, 5]
   );
-  const [priority, setPriority] = useState<TaskPriority>(initialHabit?.priority || 'B');
+  const [priority, setPriority] = useState<TaskPriority>(initialHabit?.priority ?? (save.journey?.effort === 0 ? 'C' : save.journey?.effort === 2 ? 'A' : 'B'));
   const [domain, setDomain] = useState<LifeDomain>(
     initialHabit?.domain || inferDomain(initialHabit?.title || '')
   );

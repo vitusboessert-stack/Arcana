@@ -556,7 +556,15 @@ export interface CampPlanning {
   reflections?: Record<string, CampReflection>;
 }
 
+export interface JourneyPlan {
+  selected: number[];
+  effort: number;
+  barrier: number;
+  times: { minutes: number; enabled: boolean }[];
+}
+
 export interface HeroSave {
+  journey?: JourneyPlan;
   legacy?: import('../engine/legacy').Legacy;
   journeys?: import('../engine/journeys').Journey[];
   journeyHonors?: LifeDomain[];

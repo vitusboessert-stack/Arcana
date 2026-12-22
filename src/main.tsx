@@ -13,6 +13,7 @@ function Launch() {
   useLayoutEffect(() => {
     const logo = document.getElementById('arcana-boot');
     if (!logo) return;
+    if (root.querySelector('.journey-start')) { logo.remove(); return; }
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       logo.remove();
       return;

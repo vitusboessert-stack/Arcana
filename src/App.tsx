@@ -105,6 +105,7 @@ import { getDomainLabel, getT, getTimeOfDayLabel } from './i18n/translations';
 import { CampView } from './components/CampView';
 import { FocusDungeonView, type FocusClaimResult } from './components/FocusDungeonView';
 import { Modals, type ActiveModal } from './components/Modals';
+import { goals, efforts } from './components/Journey';
 import { OnboardingFlow } from './components/OnboardingFlow';
 import { PWAInstallButton } from './components/PwaControls';
 import { BossSection, AmbientPlayerCard, RealmViews } from './components/RealmViews';
@@ -169,6 +170,26 @@ export default function App() {
     const animateExit = undo && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     toastTimer.current = window.setTimeout(() => setToast(null), animateExit ? 3100 : 2800);
   };
+
+  const [rating,rate] = useState<{id:string;mode?:'full'|'minimal'}>();
+  const lastReminder = useRef('');
+  useEffect(()=>{
+    if (screen !== 'game' || !save?.journey || modal || completedTask) return;
+    const check = () => {
+      const now = new Date();
+      const minute = now.getHours()*60+now.getMinutes();
+      const key = today()+'-'+minute;
+      if (document.hidden || key===lastReminder.current ||
+          !save.journey?.times.some(t=>t.enabled && t.minutes===minute)) return;
+      const habit = save.habits.find(h=>h.kind==='good' && isHabitDue(h) && !h.doneDates.includes(today()));
+      if (habit) {
+        lastReminder.current = key;
+        notify('Merlin · '+habit.title);
+      }
+    };
+    const timer = window.setInterval(check,15000);
+    return ()=>clearInterval(timer);
+  },[screen,save,modal,completedTask]);
 
   const showCompletion = (task: CompletedTask, snapshot: HeroSave) => {
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
@@ -405,18 +426,39 @@ export default function App() {
           existingHeroName={save?.name}
           initialAvatar={save?.avatar}
           initialClass={save?.className}
-          onBackToStart={() => setScreen('start')}
-          onComplete={(heroName: string, avatar: AvatarConfig, className: ClassName) => {
+          previous={save?.journey}
+          onExit={() => setScreen("game")}
+          onComplete={(heroName: string, avatar: AvatarConfig, className: ClassName, plan) => {
+            const applyPlan = (hero: HeroSave) => {
+              for (const i of [...plan.selected].reverse()) {
+                const title = goals[i][2];
+                const existing = hero.habits.find(h => h.kind === 'good' && h.title.toLowerCase() === title.toLowerCase());
+                const effort = efforts[plan.effort][3];
+                const priority = effort === 'ask' ? 'B' : effort;
+                if (hero.journey?.selected.includes(i)) {
+                  // Respect renamed or removed habits when replaying the introduction.
+                  if (existing && hero.journey.effort !== plan.effort) existing.priority = priority;
+                  continue;
+                }
+                if (existing) continue;
+                const slot = i === 1 ? 'evening' : i === 3 ? 'morning' : 'any';
+                addHabit(hero, title, 'good', 'daily', 1, [], priority, undefined, slot);
+              }
+              hero.journey = plan;
+              syncDailyQuestBoard(hero);
+            };
             if (save) {
               mutate((d) => {
                 d.name = heroName;
                 d.avatar = avatar;
                 d.className = className;
                 ensureValidClassWeapon(d);
+                applyPlan(d);
                 addLog(d, 'Updated hero via Merlin onboarding');
               });
             } else {
               const fresh = defaultSave(heroName, className, avatar);
+              applyPlan(fresh);
               persistSave(fresh);
               setSave(fresh);
             }
@@ -431,15 +473,19 @@ export default function App() {
     );
   }
 
-  const completeHabitWithUndo = (habitId: string, mode?: 'full' | 'minimal') => {
+  const completeHabitWithUndo = (habitId: string, mode?: 'full' | 'minimal', effort?: 'A'|'B'|'C') => {
     const habit = save.habits.find(({ id }) => id === habitId);
     if (!mode && habit?.minimalGoal) {
       setModal({ type: 'habit-complete', habit });
       return;
     }
+    if (save.journey?.effort===3 && !effort) {
+      rate({id:habitId, mode});
+      return;
+    }
     const snapshot = cloneSave(save);
     const out = mutate((d) => {
-      const res = completeHabit(d, habitId, mode);
+      const res = completeHabit(d, habitId, mode, effort);
       if (!res.ok) return null;
       const h = d.habits.find((x) => x.id === habitId);
       const speech = generateMerlinSpeech(d, 'good-habit', {
@@ -1426,6 +1472,10 @@ export default function App() {
         equip={id => { if (mutate(d => equipGear(d, id, d.costumeMode))) playSfx("equip", save.soundEnabled); }}
         use={id => mutate(d => useSupply(d, id))?.msg ?? ""} />}
 
+      {rating && <CompanionMotionSheet label="Habit effort" className="journey-sheet" onClose={()=>rate(undefined)}>
+        {dismiss=><><h2>How hard was it today?</h2>
+        <footer>{(['C','B','A'] as const).map((v,i)=><button key={v} onClick={()=>dismiss(()=>completeHabitWithUndo(rating.id,rating.mode,v))}>{['Small','Medium','Large'][i]}</button>)}</footer></>}
+      </CompanionMotionSheet>}
       <Modals
         modal={modal}
         save={save}

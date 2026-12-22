@@ -1410,13 +1410,14 @@ export function getHabitRewardPreview(s: HeroSave, priority: TaskPriority = 'B',
   };
 }
 
-export function getTodoRewardPreview(s: HeroSave, priority: TaskPriority = 'B', domain?: LifeDomain): { xp: number; gold: number } {
+export function getTodoRewardPreview(s: HeroSave, priority: TaskPriority = 'B', domain?: LifeDomain, effort?: HeroSave['todos'][number]['effort']): { xp: number; gold: number } {
   const st = calcStats(s);
   const skillB = getSkillTreeBonuses(s);
   const rankB = getRankBonuses(s);
   const specB = getClassSpecBonuses(s);
   const pCfg = getPriorityConfig(priority);
 
+  const effortFactor = effort === 'heavy' ? 1.3 : effort === 'medium' ? 1.15 : 1;
   const baseXp =
     18 +
     skillB.bonusQuestXp +
@@ -1429,8 +1430,8 @@ export function getTodoRewardPreview(s: HeroSave, priority: TaskPriority = 'B', 
     specB.bonusGoldPerQuest;
 
   return {
-    xp: Math.max(6, Math.round(baseXp * pCfg.xpMult * skillB.questXpMult * rankB.xpMult * specB.questXpMult)),
-    gold: Math.max(3, Math.round(baseGold * pCfg.goldMult)),
+    xp: Math.max(6, Math.round(baseXp * effortFactor * pCfg.xpMult * skillB.questXpMult * rankB.xpMult * specB.questXpMult)),
+    gold: Math.max(3, Math.round(baseGold * effortFactor * pCfg.goldMult)),
   };
 }
 
@@ -1496,7 +1497,7 @@ export function syncDailyQuestBoard(s: HeroSave): DailyQuestBoard {
     const reward =
       c.refType === 'habit'
         ? getHabitRewardPreview(s, c.priority, c.domain)
-        : getTodoRewardPreview(s, c.priority, c.domain);
+        : getTodoRewardPreview(s, c.priority, c.domain, s.todos.find(t=>t.id===c.refId)?.effort);
     return {
       id: `${c.refType}:${c.refId}`,
       refType: c.refType,
@@ -1676,7 +1677,8 @@ export function getRoutineProgress(
 export function completeHabit(
   s: HeroSave,
   id: string,
-  mode: 'full' | 'minimal' = 'full'
+  mode: 'full' | 'minimal' = 'full',
+  effort?: TaskPriority
 ): {
   ok: boolean;
   leveledUp: boolean;
@@ -1714,7 +1716,7 @@ export function completeHabit(
   const affinity = getWeeklyBossAffinity(s);
   const affinityHit = domain === affinity;
 
-  const { xp: baseXpGain, gold: goldGain } = getHabitRewardPreview(s, priority, domain);
+  const { xp: baseXpGain, gold: goldGain } = getHabitRewardPreview(s, effort ?? priority, domain);
   const isSpecial = priority === 'A';
   const rawDmg =
     Math.max(2, 6 + Math.floor(st.str / 2)) +
@@ -2117,7 +2119,7 @@ export function completeTodo(
   const affinity = getWeeklyBossAffinity(s);
   const affinityHit = domain === affinity;
 
-  const { xp: xpGain, gold: goldGain } = getTodoRewardPreview(s, priority, domain);
+  const { xp: xpGain, gold: goldGain } = getTodoRewardPreview(s, priority, domain, t.effort);
   const isSpecial = priority === 'A';
   const rawDmg =
     Math.max(4, 10 + Math.floor(st.str / 2)) +
