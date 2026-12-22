@@ -148,8 +148,14 @@ body:has(.journey) {
   min-height: 225px;
   background: center/cover;
   margin: 0 -16px;
-  mask-image: linear-gradient(black 73%, transparent);
+  mask-image: linear-gradient(black 81%, transparent);
   overflow: hidden;
+}
+.story-art[data-scene="1"] {
+  background-position: 16% center;
+}
+.story-art[data-scene="0"] {
+  background-position: 65% center;
 }
 .story-page section {
   margin-top: -18px;
@@ -180,7 +186,7 @@ body:has(.journey) {
   opacity: 0.68;
 }
 .story-page i,
-.journey-list button.journey-card i {
+.journey .journey-card i {
   position: relative;
   width: 40px;
   height: 40px;

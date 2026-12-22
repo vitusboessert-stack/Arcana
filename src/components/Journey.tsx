@@ -1,17 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Dumbbell,
-  BedDouble,
-  BookOpen,
-  Target,
-  Flower2,
-  Apple,
-  Droplet,
-  Brush,
-  Sunrise,
-  Sun,
-  Sunset,
-  Moon,
   Check,
   ChevronDown,
   X,
@@ -25,14 +13,14 @@ import reward from '../assets/journeys/story-reward.webp';
 import './journey.css';
 
 export const goals = [
-  ['Get fit', Dumbbell, 'Walk for 5 minutes'],
-  ['Sleep better', BedDouble, 'Put my phone away before bed'],
-  ['Read more', BookOpen, 'Read two pages'],
-  ['Get things done', Target, 'Plan my top task'],
-  ['Calm my mind', Flower2, 'Take five slow breaths'],
-  ['Eat better', Apple, 'Eat a piece of fruit'],
-  ['Drink more water', Droplet, 'Drink a glass of water'],
-  ['Keep a tidy home', Brush, 'Tidy one surface'],
+  ['Get fit', 'M1 9h2V6h4v12H3v-3H1zm7 1h8v4H8zm9-4h4v3h2v6h-2v3h-4Z', 'Walk for 5 minutes'],
+  ['Sleep better', 'M1 4h3v10h19v7h-3v-3H4v3H1zm4 6a3 3 0 1 0 6 0 3 3 0 1 0-6 0m7-3h7q4 0 4 6H12z', 'Put my phone away before bed'],
+  ['Read more', 'M1 4q6-2 10 1v16q-5-3-10-1zm22 0q-6-2-10 1v16q5-3 10-1z', 'Read two pages'],
+  ['Get things done', 'M12 1a11 11 0 1 0 0 22 11 11 0 1 0 0-22m0 4a7 7 0 1 0 0 14 7 7 0 1 0 0-14m0 3a4 4 0 1 0 0 8 4 4 0 1 0 0-8', 'Plan my top task'],
+  ['Calm my mind', 'M12 1Q4 10 12 19Q20 10 12 1M1 8q7 2 9 12Q1 19 1 8M23 8q-7 2-9 12Q23 19 23 8', 'Take five slow breaths'],
+  ['Eat better', 'M12 6Q12 1 18 1Q18 6 12 6M12 8C0 1 0 16 7 22Q9 23 12 21Q15 23 17 22C24 16 24 1 12 8', 'Eat a piece of fruit'],
+  ['Drink more water', 'M12 1C10 5 4 10 4 15a8 8 0 0 0 16 0C20 10 14 5 12 1', 'Drink a glass of water'],
+  ['Keep a tidy home', 'M13 10L20 1l3 2-8 9zM2 18q5 0 8-8l7 5-3 8H9l2-5-4 5q-4-2-5-5', 'Tidy one surface'],
 ] as const;
 export const efforts = [
   ['Easy enough', 'Habits count as Small effort', 1, 'C'],
@@ -78,10 +66,10 @@ const barriers = [
   ],
 ] as const;
 const slots = [
-  ['Morning', Sunrise],
-  ['Lunch', Sun],
-  ['Evening', Sunset],
-  ['Before bed', Moon],
+  ['Morning', 'M5 16a7 7 0 0 1 14 0zM1 18h22v3H1zM6 7l6-6 6 6h-4V6h-4v1z'],
+  ['Lunch', 'M12 5a7 7 0 1 0 0 14 7 7 0 1 0 0-14M11 0h2v4h-2zM11 20h2v4h-2zM0 11h4v2H0zm20 0h4v2h-4zM3 5l2-2 2 3-1 1zm14 1 2-3 2 2-3 2zM3 19l3-2 1 1-2 3zm14-1 1-1 3 2-2 2z'],
+  ['Evening', 'M5 16a7 7 0 0 1 14 0zM1 18h22v3H1zM6 2h4V1h4v1h4l-6 6z'],
+  ['Before bed', 'M10 1A11 11 0 1 0 23 14Q8 17 10 1'],
 ] as const;
 export const defaultTimes = [450, 750, 1110, 1290].map((minutes) => ({ minutes, enabled: false }));
 import type { JourneyPlan as Plan } from '../types/arcana';
@@ -91,21 +79,21 @@ const scenes = [
     'Get better in real life and have fun along the way.',
     'M11 22v-8C5 14 2 11 2 5c6 0 10 3 10 8 0-7 3-11 10-11 0 7-3 11-9 11v9z',
     seed,
-    'Merlin plants a sapling at sunrise',
+    'Merlin writes in his journal while a cat watches from the window',
   ],
   [
     'Grow your hero',
     'Earn XP with every habit, level up and unlock new skills.',
     'M12 2 23 13h-6v8H7v-8H1Z',
     stars,
-    'Merlin draws a constellation above the clouds',
+    'Merlin and a cat watch a floating crystal in the courtyard',
   ],
   [
     'Make your progress tangible',
     'Spend your quest gold on gear and rewards you love.',
     'M6 2h12v2h5q0 9-7 10l-2.5 2v3H18v3H6v-3h4.5v-3L8 14Q1 13 1 4h5zm0 4H3.5Q4 10 7 11zm12 0-1 5q3-1 3.5-5z',
     reward,
-    'Merlin offers a medal at the lantern market',
+    'Merlin and a cat beside gold and a trophy at the forge',
   ],
 ] as const;
 
@@ -148,7 +136,7 @@ function Stories({ next }: { next: () => void }) {
       <div
         role="img"
         aria-label={scenes[index][4]}
-        className="story-art"
+        className="story-art" data-scene={index}
         key={index}
         style={{ backgroundImage: 'url(' + scenes[index][3] + ')' }}
       ></div>
@@ -340,7 +328,7 @@ export function Journey({
       </p>
       {page === 2 ? (
         <div className="journey-grid">
-          {goals.map(([name, Icon], i) => {
+          {goals.map(([name, shape], i) => {
             const active = selected.includes(i);
             return (
               <button
@@ -353,7 +341,7 @@ export function Journey({
                 }
               >
                 <i>
-                  <Icon />
+                  <SymbolIcon shape={shape} />
                 </i>
                 {name}
                 {active && <Check />}
@@ -363,13 +351,13 @@ export function Journey({
         </div>
       ) : page === 5 ? (
         <div className="journey-list">
-          {slots.map(([name, Icon], i) => {
+          {slots.map(([name, shape], i) => {
             const { enabled, minutes } = times[i];
             return (
               <div key={name} className="journey-card" data-active={enabled}>
                 <button aria-pressed={enabled} onClick={() => update(i)}>
                   <i>
-                    <Icon />
+                    <SymbolIcon shape={shape} />
                   </i>
                   {name}
                   <b>{enabled && <Check />}</b>
