@@ -20,14 +20,22 @@ export function MerlinDialogue({ translucent, text, emphasis, title, active = tr
   translucent?: boolean; text: string; emphasis?: string | null; title?: string; active?: boolean; children?: ReactNode;
 }) {
   return (
+    <MerlinBubble translucent={translucent}>
+      {title && <p className="merlin-context">{title}</p>}
+      <DialogueCopy text={text} emphasis={emphasis} active={active} />
+      {children && <div className="merlin-actions">{children}</div>}
+    </MerlinBubble>
+  );
+}
+
+export function MerlinBubble({ translucent, children }: { translucent?: boolean; children: ReactNode }) {
+  return (
     <div className={translucent ? "merlin-dialogue merlin-glass" : "merlin-dialogue"}>
       <div className="merlin-nameplate">
         <img src={merlin} alt="" className="merlin-portrait" />
         <span><strong>Merlin</strong> <span>The Wise</span></span>
       </div>
-      {title && <p className="merlin-context">{title}</p>}
-      <DialogueCopy text={text} emphasis={emphasis} active={active} />
-      {children && <div className="merlin-actions">{children}</div>}
+      {children}
     </div>
   );
 }

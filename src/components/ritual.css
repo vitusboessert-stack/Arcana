@@ -29,17 +29,12 @@
   background: #aaa4ae;
 }
 .ritual-content header {
-  display: flex;
-  align-items: center;
-  gap: 4%;
-  margin-bottom: 10px;
+  display: flow-root;
+  margin-bottom: 12px;
 }
-.ritual-content header img {
-  width: 34%;
-  height: clamp(82px, 12vh, 128px);
-  object-fit: contain;
-  object-position: center bottom;
-  mask-image: linear-gradient(black 86%, transparent);
+.ritual-content .merlin-dialogue.merlin-glass {
+  background: rgb(255 255 255 / 5%);
+  padding-top: 1.9rem;
 }
 .ritual-content header small,
 .ritual-content h3,
@@ -102,21 +97,6 @@
 }
 .ritual-content.morning {
   --ritual-icon: var(--section-icon-color);
-}
-.briefing-bubble {
-  position: relative;
-  flex: 1;
-  padding: .8rem;
-  border-radius: 1.1rem;
-  background: rgb(255 255 255 / .06);
-}
-.briefing-bubble::before {
-  content: "";
-  position: absolute;
-  right: 100%;
-  top: 42%;
-  border-block: .48rem solid transparent;
-  border-right: .65rem solid rgb(255 255 255 / .06);
 }
 .ritual-content svg {
   color: var(--ritual-icon, var(--accent));
@@ -251,9 +231,6 @@
   }
   .ritual-content header {
     margin-bottom: 6px;
-  }
-  .ritual-content header img {
-    height: 74px;
   }
   .ritual-content h3,
   .ritual-goal,

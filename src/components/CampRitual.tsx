@@ -1,4 +1,4 @@
-import { DialogueCopy } from './MerlinDialogue';
+import { DialogueCopy, MerlinBubble } from './MerlinDialogue';
 import { useState, useRef } from 'react';
 import {
   campQuestConflicts,
@@ -12,8 +12,6 @@ import { getDomainLabel } from '../i18n/translations';
 import { LIFE_DOMAINS, type HeroSave, type LifeDomain } from '../types/arcana';
 import { CompanionMotionSheet } from './CompanionMotionSheet';
 import { FilledIcon, type FilledIconName } from './FilledIcon';
-import dawn from '../assets/journeys/merlin-0.webp';
-import dusk from '../assets/journeys/merlin-1.webp';
 import './ritual.css';
 
 export const duration = (m: number) =>
@@ -155,8 +153,7 @@ export function CampRitual({ save, date, evening, invite, update, close, strike 
             onClick={() => dismiss()}
           />
           <header>
-            <img src={evening ? dusk : dawn} alt="" />
-            <div className={evening ? undefined : 'briefing-bubble'}>
+            <MerlinBubble translucent>
               <small>
                 {evening ? (
                   <>
@@ -185,7 +182,7 @@ export function CampRitual({ save, date, evening, invite, update, close, strike 
                   : de
                     ? 'Guten Morgen! Was nehmen wir uns heute vor?'
                     : 'Good morning, Adventurer. What shall we accomplish today?'} />
-            </div>
+            </MerlinBubble>
           </header>
           <div className="ritual-stats">
             {stats.map(([name, value, label]) => (
