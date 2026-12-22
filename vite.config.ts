@@ -56,19 +56,19 @@ export default defineConfig(() => {
 
           icons: [
             {
-              src: `${base}pwa-192x192.png?v=card-a`,
+              src: `${base}pwa-192x192.png?v=plain-a`,
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: `${base}pwa-512x512.png?v=card-a`,
+              src: `${base}pwa-512x512.png?v=plain-a`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: `${base}pwa-maskable-512x512.png?v=card-a`,
+              src: `${base}pwa-maskable-512x512.png?v=plain-a`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
