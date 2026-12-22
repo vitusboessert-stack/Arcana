@@ -130,7 +130,7 @@ export default function App() {
   });
   const gameShellRef = useRef<HTMLDivElement>(null);
   const gameScrollRef = useRef<HTMLDivElement>(null);
-  const [screen, setScreen] = useState<AppScreen>(() => (save ? 'game' : 'start'));
+  const [screen, setScreen] = useState<AppScreen>(() => (save ? 'game' : 'onboarding'));
   const [tab, setTab] = useState<TabId>('camp');
   const tabScrollPositions = useRef(new Map<TabId, number>());
   const [realmSection, setRealmSection] = useState<RealmSection>('');
@@ -393,6 +393,7 @@ export default function App() {
           ? (lang === 'de' ? 'Arcana öffnen' : 'Open Arcana')
           : (lang === 'de' ? 'Abenteuer beginnen' : 'Begin Your Journey')}>
         <span className="welcome-mark" aria-hidden="true" />
+        <span className="absolute bottom-16 text-sm font-semibold text-white">{save ? (lang === 'de' ? 'Arcana öffnen' : 'Open Arcana') : (lang === 'de' ? 'Abenteuer beginnen' : 'Begin Your Journey')}</span>
       </button>
     );
   }
@@ -1597,7 +1598,7 @@ export default function App() {
           localStorage.removeItem(STORE_KEY);
           setSave(null);
           setModal(null);
-          setScreen('start');
+          setScreen('onboarding');
           notify('Progress deleted');
         }}
       />

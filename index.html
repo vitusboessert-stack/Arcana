@@ -32,10 +32,12 @@
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <div id="arcana-boot" role="status" aria-label="Loading Arcana">
-      <img src="/src/assets/scenes/arcana-mark.svg" alt="" width="272" height="242" />
+    <!-- React replaces the loading mark on its first commit, even if animations are paused. -->
+    <div id="root">
+      <div id="arcana-boot" role="status" aria-label="Loading Arcana">
+        <img src="/src/assets/scenes/arcana-mark.svg" alt="" width="272" height="242" />
+      </div>
     </div>
-    <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
