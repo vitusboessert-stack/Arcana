@@ -238,9 +238,11 @@ export function RealmViews(props: RealmViewsProps) {
     };
 
     const renderGroup = (
-      rows: { name: RealmSection | 'Avatar Customization'; icon: FilledIconName; badge?: string }[]
+      title: string, rows: { name: RealmSection | 'Avatar Customization'; icon: FilledIconName; badge?: string }[]
     ) => (
-      <div className="settings-row-group ui-card-radius border border-white/[0.07] bg-[#18181b]">
+      <section className="realm-group">
+      <h2>{title}</h2>
+      <div className="settings-row-group ui-card-radius bg-[#19191c]">
         {rows.map((row) => {
           const displayTitle =
             row.name === 'Avatar Customization'
@@ -279,12 +281,20 @@ export function RealmViews(props: RealmViewsProps) {
           );
         })}
       </div>
+      </section>
     );
 
     return (
       <div key="realm-home" className="space-y-[var(--ui-section-gap)]">
         <header className="page-top-bar task-workspace-header realm-profile-header">
           <h1>{t.realmTitle}</h1>
+          <div className="task-header-actions">
+            <button type="button" onClick={() => props.onOpenSection('Settings')} aria-label={t.settings}>
+              <FilledIcon name="realm" size={17} />
+            </button>
+          </div>
+        </header>
+        <section className="realm-profile-overview" aria-label={lang === 'de' ? 'Profilübersicht' : 'Profile overview'}>
           <HeroAvatar
             avatar={save.avatar}
             className={save.className}
@@ -299,13 +309,6 @@ export function RealmViews(props: RealmViewsProps) {
             hideWeapon
             classNameWrapper="realm-profile-avatar"
           />
-          <div className="task-header-actions">
-            <button type="button" onClick={() => props.onOpenSection('Settings')} aria-label={t.settings}>
-              <FilledIcon name="realm" size={17} />
-            </button>
-          </div>
-        </header>
-        <section className="realm-profile-overview" aria-label={lang === 'de' ? 'Profilübersicht' : 'Profile overview'}>
           <div className="realm-profile-identity">
             <h2>{save.name}</h2>
             <p>{save.journeyTitle && honors[save.journeyTitle] + " · "}Level {save.level}</p>
@@ -322,10 +325,10 @@ export function RealmViews(props: RealmViewsProps) {
           </div>
         </section>
 
-        {renderGroup(growthGroup)}
-        {renderGroup(worldGroup)}
-        {renderGroup(insightsGroup)}
-        {renderGroup(gearShopGroup)}
+        {renderGroup(lang === 'de' ? 'Deine Reise' : 'Your Journey', growthGroup)}
+        {renderGroup(lang === 'de' ? 'Deine Welt' : 'Your World', worldGroup)}
+        {renderGroup(lang === 'de' ? 'Reflexion' : 'Reflection', insightsGroup)}
+        {renderGroup(lang === 'de' ? 'Ausrüstung & Shop' : 'Gear & Shop', gearShopGroup)}
         {section === 'Pets' && <CompanionSheet save={save} onClose={onBack} onSetActivePet={props.onSetActivePet} />}
       </div>
     );

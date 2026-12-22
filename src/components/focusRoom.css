@@ -362,3 +362,11 @@ body:has(.focus-workspace),
   0%, 100% { transform: scaleY(1); }
   50% { transform: scaleY(.95); }
 }
+
+.focus-room[data-active=true] .focus-room-hero::after {
+  background: linear-gradient(180deg, #211d2766, transparent 19%, transparent 65%,
+    #38273e1a 73%, #38273e61 82%, #2c2231c4 92%, #2c2231);
+}
+.focus-room[data-active=true] {
+  background: linear-gradient(#2c2231 58%, var(--room-ink) 89%);
+}

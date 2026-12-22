@@ -182,7 +182,7 @@ export const FocusScene = memo(function FocusScene({ active, studying, save, pet
       </g>
       {pet && <g transform="translate(138 290) scale(2.8)">
         <g className="camp-pet-breathe" dangerouslySetInnerHTML={{ __html: paintPet(pet, true) }} />
-        <g transform="translate(5 4) scale(.85)"><PetSleepMarks /></g>
+        <g transform="translate(8.4 6) scale(.59)" opacity=".52"><PetSleepMarks /></g>
       </g>}
     </>}
   </svg>;

@@ -80,6 +80,6 @@ export function WorkspaceChestIcon() {
 
 
 export function TaskPriorityBadge({ priority, label }: { priority: TaskPriority; label: string }) {
-  const { color, bg } = PRIORITY_CONFIG[priority];
-  return <span className="task-priority-badge" style={{ color, backgroundColor: bg }} aria-label={`${label} ${priority}`}>{priority}</span>;
+  const { color } = PRIORITY_CONFIG[priority];
+  return <span className="task-priority-badge" style={{ color }} aria-label={`${label} ${priority}`}>{priority}</span>;
 }

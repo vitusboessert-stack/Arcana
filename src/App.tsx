@@ -938,7 +938,7 @@ export default function App() {
                                 return (
                                   <div key={h.id}>
                                   <div
-                                    className="habit-task-card border border-white/[0.07] bg-[#18181b] transition-colors hover:border-white/[0.14] hover:bg-[#1d1d22]"
+                                    className="habit-task-card bg-[#19191c] transition-colors hover:bg-[#1d1d22]"
                                   >
                                     <button type="button" className="habit-task-edit ui-touch" onClick={() => setModal({ type: 'habit-edit', habit: h })}>
                                       <HabitArt title={h.title} domain={domain} />
@@ -946,6 +946,7 @@ export default function App() {
                                         <span className={`compact-task-title block truncate ${done ? 'text-[#8e8e93]' : 'text-[#f5f5f7]'}`}>{h.title}</span>
                                         <span className="task-row-meta">
                                           <DomainBadgeIcon domain={domain} label={getDomainLabel(domain, lang)} />
+                                          <span aria-hidden="true">·</span>
                                           <TaskPriorityBadge priority={priority} label={t.priorityShort} />
                                           {h.minimalDates?.includes(today()) && (
                                             <span className="truncate text-[#cba9e8]">{lang === 'de' ? 'Minimalziel erreicht' : 'Minimum goal reached'}</span>
@@ -1478,7 +1479,7 @@ export default function App() {
                 aria-label={item.label}
                 aria-current={active ? 'page' : undefined}
                 className={`section-trigger ui-touch flex flex-col items-center justify-center gap-1 rounded-full py-1 ${
-                  active ? 'bg-[#27272c] text-[#f5f5f7]' : 'text-[#aaaab1] hover:text-[#f5f5f7]'
+                  active ? 'text-[var(--arcana-lavender)]' : 'text-[#aaaab1] hover:text-[#f5f5f7]'
                 }`}
               >
                 <FilledIcon name={item.id} className="ui-dock-icon" />

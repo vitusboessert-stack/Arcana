@@ -3,7 +3,7 @@ import { HabitArt } from './HabitArt';
 import type { AtmosphereOverride } from '../types/arcana';
 import { PaintedCamp } from './PaintedLocations';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Play, ChevronRight, X } from 'lucide-react';
+import { CirclePlay, ChevronRight, X } from 'lucide-react';
 import { CampRitual } from './CampRitual';
 import { inferDomain, computeAnalytics, getCurrentBossDef, getCurrentBossMaxHp, isHabitDue, shiftDate, today } from '../engine/game';
 import { ATMOSPHERE_PRESETS, useAtmosphere } from '../engine/atmosphere';
@@ -128,10 +128,6 @@ function CampDay({
     (a.task.priority ?? 'B').localeCompare(b.task.priority ?? 'B')
   );
   const next = queue[0];
-  const completed = habits.filter(h => h.kind === 'good' && h.doneDates.includes(date)).length
-    + (record?.todosCompleted ?? 0);
-  const total = completed + queue.length;
-  const progress = total ? completed / total : 0;
   const domain = next && (next.task.domain ?? inferDomain(next.task.title));
   const maxHp = getCurrentBossMaxHp(save);
   const bossHpPercent = Math.min(100, Math.max(0, save.bossHp / Math.max(1, maxHp) * 100));
@@ -230,25 +226,18 @@ function CampDay({
           <span className="camp-boss-row">
             <strong>{displayBossName(boss.name)}</strong>
             <span className="camp-boss-pct font-mono-num">{save.bossHp} / {maxHp}</span>
+            <ChevronRight size={16} className="camp-boss-chevron" aria-hidden="true" />
           </span>
           <span className="camp-boss-track" role="progressbar" aria-label={de ? 'Boss-Lebenspunkte' : 'Boss HP'} aria-valuemin={0} aria-valuemax={maxHp} aria-valuenow={save.bossHp}>
             <span className="camp-boss-fill" style={{ transform: `scaleX(${bossHpPercent / 100})` }} />
           </span>
         </span>
-        <ChevronRight size={16} className="camp-boss-chevron" aria-hidden="true" />
       </button>
 
       <section className="camp-next" aria-labelledby="camp-next-title">
         <div className="camp-next-heading">
           <h2 id="camp-next-title">{de ? 'Nächste Aufgabe' : 'Next Task'}</h2>
-          <div className="camp-next-progress" role="progressbar"
-            aria-label={de ? 'Tagesfortschritt' : 'Daily progress'}
-            aria-valuemin={0} aria-valuemax={total || 1} aria-valuenow={completed}>
-            {[0, 1, 2, 3].map(i => (
-              <span key={i}><i style={{ transform: `scaleX(${Math.max(0, Math.min(1, progress * 4 - i))})` }} /></span>
-            ))}
-          </div>
-          <small>{de ? `${queue.length} offen` : `${queue.length} left`}</small>
+          <small>{de ? `${queue.length} offen` : `${queue.length} remaining`}</small>
         </div>
         {next ? <button type="button" className="camp-next-task" onClick={() => onPrepareTask(`${next.type}:${next.task.id}`)}>
           <HabitArt title={next.task.title} domain={domain} />
@@ -256,9 +245,9 @@ function CampDay({
           <ChevronRight size={17} aria-hidden />
         </button> : <p className="py-3 text-sm">{de ? 'Keine offenen Aufgaben für heute.' : 'No open tasks for today.'}</p>}
         {save.focus.active ? <button onClick={onResume} type="button">
-          <Play size={14} fill="currentColor" />{de ? 'Zur Fokus-Sitzung' : 'Return to session'}
+          <CirclePlay size={16} />{de ? 'Zur Fokus-Sitzung' : 'Return to session'}
         </button> : next && <button type="button" onClick={() => onPrepareTask(`${next.type}:${next.task.id}`)}>
-          <Play size={14} fill="currentColor" />{de ? 'Jetzt starten' : 'Start now'}
+          <CirclePlay size={16} />{de ? 'Jetzt starten' : 'Start now'}
         </button>}
       </section>
 
