@@ -53,8 +53,14 @@ function Traveller({ save, seated, studying = false }: { save: HeroSave; seated:
       <g transform={offhand && figure.cape ? "translate(9 17) rotate(14) scale(1.1 1.08) translate(-16 -18.5)" : "translate(-8.7 -3) scale(1.1 1.08)"} dangerouslySetInnerHTML={{
         __html: offhand ? heldOffhand(offhand, coat, skin, armored, glove) : hangingArm
       }}/>
-      <path d="M8 24Q8 15 15 15Q19 14 23 17C25 22 22 26 22.5 31Q23 34 24 36Q19 38 10 37L11 25Z" fill={coat}/>
+
+      <path fill={coat} d="M9 23Q8 17 14 15H19Q25 17 24 23C22.6 28 22.8 32 23.6 36Q16.5 38 9.4 36C10.2 32 10.4 28 9 23Z"/>
     </>}
+    {seated && <g>
+      {/* Plant the left hand on the desk while the shoulders follow the quill. */}
+      <path fill={shadeHex(coat,.79)} d="M14 18C7 16 3 23 0 30Q-1.5 34.8 3.5 35L11 34L12 30L6 30L15 23Z"/>
+      <path fill={hand} d="M3.5 31Q6 29.5 10 30L12 32Q13 33 11 33L6 34Q3 35 3.5 31Z"/>
+    </g>}
     <g className={seated ? undefined : 'focus-portal-stance'}>
       <g data-upper-body="">
         {figure.head}
@@ -62,7 +68,7 @@ function Traveller({ save, seated, studying = false }: { save: HeroSave; seated:
           {/* Keep the whole back on the hip pivot, including the shirt hem. */}
           <path fill={coat} d="M14.8 14.8Q18 16.35 21.2 15C25 15.7 27.6 18.6 27.5 23.1C27.4 28.4 24.3 32.2 25 37.6Q25.3 40.5 26 43Q17 45.8 7.1 44C6.2 39 7.5 34.6 6.7 29.4C5.5 21.7 6.5 16.5 14.8 14.8Z"/>
           <path fill={shadeHex(coat, .91)} d="M22.6 24C22 31 18 35.7 12 36.9Q20 36.8 23.8 34Q21.7 38.8 16.1 40.4Q21 40.2 25 37.6C24.3 32.2 27.4 28.4 27.5 23.1Z"/>
-        </> : !figure.cape && <path fill={coat} d="M10 22Q9 16 14 15Q17 17 19 15Q24 16 24 22Z"/>}
+        </> : !figure.cape && <path fill={coat} d="M7 23Q7.5 16 14 15Q16.5 17 19 15Q25.5 16 26 23L22 24H11Z"/>}
         {tabard && <path fill={tabard} d={seated ? "M11 16Q18 19 23 16L21 42H10Z" : "M11 16Q17 18 21 16L20 33L21 39L16 41L11 39L12 32Z"}/>}
         <g className={seated?undefined:"focus-portal-cape"}>{figure.mantle}</g>
       </g>
@@ -71,10 +77,10 @@ function Traveller({ save, seated, studying = false }: { save: HeroSave; seated:
       </g> : !weapon ?
         <g transform="translate(41 -3) scale(-1.1 1.08)" dangerouslySetInnerHTML={{__html: hangingArm}}/>
       : <>
-        <path fill={armored ? shadeHex(coat,.91) : skin} d="M21.8 22.6Q22.88 29.99 26.5 29.96Q28.5 29.5 27.7 27L25.21 21.77Z"/>
+        <path fill={armored ? shadeHex(coat,.91) : skin} d="M22.2 23C22.8 26 23.6 30.4 26.5 29.96Q28 29 27.4 27L25.8 22Z"/>
         <path fill={glove ?? (armored ? '#67463d' : skin)} d="M25.24 27.1Q27.31 26.59 30.7 25.3L31.53 27.81Q28.71 30.32 26.11 29.95Q24.55 29.19 25.24 27.1Z"/>
         {armored && <path fill="#976e50" d="M25.24 27.1L25.97 26.92Q25.47 28.7 26.89 29.94L26.11 29.95Q24.55 29.19 25.24 27.1Z"/>}
-        <path fill={shadeHex(coat,.91)} d="M20 16.6Q24.55 15.81 26.85 22.37Q25.44 24.34 22.07 24.56Q19.71 20.18 20 16.6Z"/>
+        <path fill={shadeHex(coat,.91)} d="M20.5 16Q25.8 16.9 26.3 23.85Q24.6 24.7 22.2 24.8Z"/>
         {staff ? <g>
           <path d="M32 15H33L31 63H30Z" fill="#422a29"/>
           <path d="M32 16L30 62" stroke="#ac7857" strokeWidth=".28"/>

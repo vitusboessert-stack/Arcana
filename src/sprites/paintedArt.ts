@@ -553,6 +553,7 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
       facet('M22.3 14.85Q23.35 15.55 24.2 14.9L23.85 18.25Q22.7 17.2 22.3 14.85Z', '#e9dbcc') :
       paintBeard(avatar.beard, hair, skin)) +
     (eyewear || avatar.glasses ? `<g data-worn-eyewear="" transform="matrix(.205 0 .015 .205 20.5 7.95)">${eyewear ? paintGear(eyewear) : paintAppearanceEyewear(avatar.glasses)}</g>` : '')) +
+    (avatar.accessory === 6 && !head && !opts.hideHalo ? doll.halo : '') +
     (head && !(head === 'halo' && opts.hideHalo) ? detailed && head==='halo' ? doll.halo : `<g transform="${headFit}">${paintWornHead(head)}</g>` : '') +
     '</g>';
 
@@ -617,8 +618,14 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
     `<path d="M29.2 22.3Q30.4 23.45 30.3 25.3L30.03 28.5M31 31.35L32.35 32.5" fill="none" stroke="${rimTint}" stroke-opacity=".55" stroke-width=".33" stroke-linecap="round"/>`;
 
   // Frontal silhouette. The grip uses the same local coordinates as equipped weapons.
-  const jewelry = (jewel ? `<path d="M20 20Q20.7 24 23.5 25.2Q26.3 24 27 20" fill="none" stroke="${brass}" stroke-width=".23"/>` +
-    facet('M22.34 25.45L23.5 24.44L24.66 25.45L23.5 27.2Z',jewel) : '') +
+  const pendant = jewel ?? (avatar.accessory === 2 ? brass : undefined);
+  // Appearance accents must not create a second necklace.
+  const accent = avatar.accessory === 3 && !cape ?
+    facet('M20.7 16.6Q23.5 18 26.4 16.6L27 18Q23 20.4 20 18Z', '#896556') :
+    avatar.accessory === 4 ? facet('M27.6 19L30.1 18.9L30.8 20L28 20.2Z', '#984957') :
+    avatar.accessory === 8 ? facet('M30 18L30.3 19L31 19.3L30.3 19.6L30 20.5L29.7 19.6L29 19.3L29.7 19Z', '#cdb4e7') : '';
+  const jewelry = accent + (pendant ? `<path d="M21.45 16.25C20.6 18 20.9 23 23.5 25.2C26.1 23 26.4 18 25.75 16.25" fill="none" stroke="${brass}" stroke-width=".23"/>` +
+    facet('M22.34 25.45L23.5 24.44L24.66 25.45L23.5 27.2Z',pendant) : '') +
     (ring ? `<g transform="${holdsWeapon ? 'translate(35 26.13)' : 'translate(31.7 36.5)'}"><path stroke="${brass}" stroke-width=".29" d="M-.63 0H.63"/><circle r=".34" fill="${ring}"/></g>` : '');
   const clothPanel = tabard ? facet('M19.5 21L27.5 21L26.9 32L28 40L23.5 43L19 40L20.1 32Z',tabard) +
     facet('M23.5 27.4L24.73 29.5L23.5 31.6L22.27 29.5Z',brass) +
@@ -643,7 +650,7 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
       'M27.2 21.72 28.35 22.19Q24.6 28.49 19.77 35.68L18.18 35.47Q23.62 27.23 27.2 21.72Z', '#805f4d') +
     (warmCamp ? '' : '<path d="M24.08 26.74l1.18.6-.81 1.32-1.16-.58Z" fill="none" stroke="#b99068" stroke-width=".24"/>') +
     (satchel ? bag : '') : '') +
-    ([2, 3, 4, 6, 7, 8].includes(avatar.accessory) ? gear(avatar.accessory === 6 ? 'halo' : avatar.accessory === 7 ? 'clover' : 'gem', 'translate(19.2 21) scale(.17)') : '') +
+    (avatar.accessory === 7 ? gear('clover', 'translate(19.2 21) scale(.17)') : '') +
     (accessory ? gear(accessory, 'translate(22.7 30) scale(.23)') : '') +
     (warmCamp ? '' : offhand ? heldOffhand(offhand, coat, skin, Boolean(armor), glove) : detailed ? sleeve : nearArm) +
     (warmCamp ? `<g transform="translate(.1 -1.1)">${campSleeve}</g>` + campMantle +
