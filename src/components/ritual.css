@@ -247,3 +247,53 @@
     max-height: 18dvh;
   }
 }
+.ritual-plan {
+  background: #ffffff09;
+  border: 1px solid #ffffff19;
+  border-radius: 17px;
+  padding: 13px;
+  margin-top: 12px;
+}
+.plan-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+.plan-heading h3 { margin: 0 0 3px; }
+.plan-heading button {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  flex: none;
+  margin-left: auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--accent);
+}
+.plan-heading button svg { color: #1a1322; }
+.plan-heading button[aria-expanded=true] svg { transform: rotate(45deg); }
+.ritual-plan .ritual-list {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  border-radius: 9px;
+}
+.ritual-plan .ritual-list:empty { display: none; }
+.ritual-plan .ritual-list form { margin: 0; }
+.ritual-plan .ritual-list > div { padding: 0 2px; }
+.ritual-plan .ritual-goal {
+  border-top: 1px solid #ffffff1c;
+  margin-top: 11px;
+  padding-top: 11px;
+}
+.ritual-plan .ritual-goal select {
+  border-radius: 16px;
+  padding-inline: 7px;
+  color-scheme: dark;
+}
+@media (max-width: 370px) {
+  .ritual-plan .ritual-goal { flex-wrap: wrap; }
+  .ritual-plan .ritual-goal h3 { width: 100%; }
+  .ritual-plan .ritual-goal select { flex: auto; }
+}

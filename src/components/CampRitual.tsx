@@ -48,6 +48,7 @@ export function CampRitual({ save, date, evening, invite, update, close, strike 
           (plan?.priorities.indexOf(a.id) ?? 0) - (plan?.priorities.indexOf(b.id) ?? 0),
       ),
   );
+  const [editing, setEditing] = useState(Boolean(input));
   const [note, setNote] = useState(camp?.reflections?.[date]?.wentWell ?? '');
   const [error, setError] = useState('');
   const [additions, setAdditions] = useState<ReturnType<typeof parseCampQuests>>([]);
@@ -75,6 +76,7 @@ export function CampRitual({ save, date, evening, invite, update, close, strike 
       ...more.map((t) => ({ id: 'new:' + t.id, title: t.title, priority: t.dueDate <= date })),
     ]);
     setInput('');
+    setEditing(false);
     setError('');
   }
   function finish(begin: boolean) {
@@ -233,17 +235,23 @@ export function CampRitual({ save, date, evening, invite, update, close, strike 
               />
             </>
           ) : (
-            <>
-              <h3>
-                <FilledIcon name="sun" />
-                {de ? 'Plane deinen Tag' : 'Plan Your Day'}
-              </h3>
-              <p>
-                {de
-                  ? 'Markiere Prioritäten und verschiebe sie mit ≡ nach oben.'
-                  : 'Select priorities and tap ≡ to move them up.'}
-              </p>
-              <div className="ritual-list">
+            <section className="ritual-plan" aria-labelledby="plan-title">
+              <div className="plan-heading">
+                <FilledIcon name="sun" size={22} />
+                <div>
+                  <h3 id="plan-title">{de ? 'Plane deinen Tag' : 'Plan Your Day'}</h3>
+                  <p>{tasks.length
+                    ? de ? 'Markiere Prioritäten und verschiebe sie mit ≡ nach oben.' : 'Select priorities and tap ≡ to move them up.'
+                    : de ? 'Füge eine Aufgabe hinzu, um deinen Fokus zu setzen.' : 'Add a quest to set your focus.'}</p>
+                </div>
+                <button type="button" aria-expanded={editing} aria-controls="plan-quests"
+                  aria-label={editing ? (de ? 'Eingabe schließen' : 'Close input') : (de ? 'Aufgabe hinzufügen' : 'Add a quest')}
+                  onClick={() => { setEditing(!editing); setError(''); }}>
+                  <FilledIcon name="plus" size={18} />
+                </button>
+              </div>
+              <div id="plan-quests" className="ritual-list">
+                {editing && (
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -251,7 +259,7 @@ export function CampRitual({ save, date, evening, invite, update, close, strike 
                   }}
                 >
                   <FilledIcon name="edit" size={17} />
-                  <input
+                  <input autoFocus
                     placeholder={de ? 'Aufgabe hinzufügen …' : 'Add a quest…'}
                     value={input}
                     onChange={(e) => {
@@ -262,7 +270,7 @@ export function CampRitual({ save, date, evening, invite, update, close, strike 
                   <button aria-label="Add" type="submit">
                     <FilledIcon name="plus" size={16} />
                   </button>
-                </form>
+                </form>)}
                 {tasks.map((t, i) => (
                   <div key={t.id}>
                     <button
@@ -316,12 +324,13 @@ export function CampRitual({ save, date, evening, invite, update, close, strike 
                   ))}
                 </select>
               </div>
-            </>
+            </section>
           )}
           <button
             className="ritual-primary"
             onClick={() => {
               if (!evening && input.trim() && !parse().length) {
+                setEditing(true);
                 add();
                 return;
               }
