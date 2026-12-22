@@ -142,14 +142,13 @@ export function OnboardingFlow({
             </>
           )}
           {step === 7 && (
-            <div
-              className="chapter-scene"
-              style={{ backgroundImage: 'url(' + avatarLandscape(avatar.bg) + ')' }}
-            >
+            <div className="chapter-scene">
+              <img src={avatarLandscape(avatar.bg)} alt="" />
               <HeroAvatar
                 avatar={avatar}
                 className={selectedClass}
                 fullBody
+                grounded
                 includeBackground={false}
                 equipped={{ Weapon: getStarterWeaponId(selectedClass) }}
                 classNameWrapper="stage-avatar"

@@ -136,7 +136,8 @@ export function AvatarWorkshop({
 
   return (
     <div className="hero-workshop">
-      <div className="editor-scene" style={{ backgroundImage: 'url(' + avatarLandscape(avatar.bg) + ')' }}>
+      <div className="editor-scene">
+        <img src={avatarLandscape(avatar.bg)} alt="" />
         <HeroAvatar
           avatar={avatar}
           className={className}
@@ -146,6 +147,7 @@ export function AvatarWorkshop({
           activeCosmetics={activeCosmetics}
           showGear={false}
           fullBody
+          grounded
           includeBackground={false}
           classNameWrapper="stage-avatar"
         />

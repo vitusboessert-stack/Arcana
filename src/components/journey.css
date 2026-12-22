@@ -585,28 +585,46 @@ dialog.journey-sheet {
 }
 .chapter-scene,
 .editor-scene {
-  background-size: cover;
-  background-position: center;
+  overflow: hidden;
   position: relative;
   isolation: isolate;
   flex: 1;
 }
-.chapter-scene::before,
-.editor-scene::before {
+.chapter-scene > img,
+.editor-scene > img {
+  position: absolute;
+  width: 100%;
+  height: 110%;
+  object-fit: cover;
+  object-position: 50% 82%;
+}
+.chapter-scene > img {
+  height: 76%;
+}
+.chapter-scene::after,
+.editor-scene::after {
   content: '';
   position: absolute;
+  pointer-events: none;
   inset: 0;
-  background: linear-gradient(#100e19b3, #100e1955 16%, transparent 36%, transparent 70%, #101013a6 96%);
+  background: linear-gradient(#100e19b3, #100e1955 16%, transparent 36%, transparent 60%, #100e194d);
 }
-.chapter-scene::before {
-  background: linear-gradient(#100e19b3, transparent 29%, transparent 49%, #101013d9 78%, #101013);
+.chapter-scene::after {
+  background: linear-gradient(#100e19b3, transparent 28%, transparent 45%, #24182740 60%, #101013 76%);
+}
+.stage-avatar .pixel-character-pop {
+  filter: saturate(0.89) contrast(0.94) brightness(0.98);
+}
+.editor-actions,
+.chapter-title {
+  z-index: 1;
 }
 .journey .stage-avatar {
   position: absolute;
   inset: calc(env(safe-area-inset-top) + 44px) 0 24px;
 }
 .chapter-scene .stage-avatar {
-  bottom: 39%;
+  bottom: 35%;
 }
 .chapter-title {
   position: absolute;

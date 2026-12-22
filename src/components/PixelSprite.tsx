@@ -4,7 +4,7 @@ import { getBossPortrait } from '../sprites/bossPortraits';
 import { buildPaintedBoss } from '../sprites/paintedBosses';
 import { paintAppearanceEyewear, paintGear, paintHero, paintLandscape, paintMerlin, paintSupply } from '../sprites/paintedArt';
 import { buildChallengeMedallion } from '../sprites/challengeBadges';
-import { useMemo } from 'react';
+import { useId, useMemo } from 'react';
 import {
   type AvatarConfig,
   type ClassName,
@@ -37,6 +37,7 @@ interface HeroAvatarProps {
   activeCosmetics?: Partial<Record<'Frame' | 'Badge', string>>;
   showClassPreview?: boolean;
   showGear?: boolean;
+  grounded?: boolean;
   includeBackground?: boolean;
   useProfileLandscape?: boolean;
   activePet?: OwnedPet | null;
@@ -61,6 +62,7 @@ export function HeroAvatar({
   activeCosmetics,
   showClassPreview = false,
   showGear = true,
+  grounded = false,
   includeBackground = true,
   useProfileLandscape = false,
   activePet = null,
@@ -74,6 +76,7 @@ export function HeroAvatar({
   hideWeapon = false,
   campActivity,
 }: HeroAvatarProps) {
+  const shadow = useId();
   const showProfileLandscape = includeBackground && useProfileLandscape;
   const landscape = avatarLandscape(avatar.bg);
   const layers = useMemo(() => {
@@ -129,6 +132,20 @@ export function HeroAvatar({
         {showProfileLandscape && (headAndShoulders
           ? <image href={landscape} x="10" y="1" width="32" height="43" preserveAspectRatio="xMidYMin slice" />
           : <image href={landscape} width="48" height="64" preserveAspectRatio="xMidYMin slice" />)}
+        {grounded && (
+          <g fill={`url(#${shadow})`} aria-hidden="true">
+            <defs>
+              <radialGradient id={shadow}>
+                <stop stopColor="#211922" stopOpacity=".88" />
+                <stop offset=".56" stopColor="#291e2b" stopOpacity=".55" />
+                <stop offset="1" stopColor="#312338" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            <ellipse cx="22.4" cy="61" rx="15" ry="2.8" opacity=".56" />
+            <ellipse cx="18" cy="60.65" rx="5.4" ry=".94" />
+            <ellipse cx="29" cy="60.65" rx="5.4" ry=".94" />
+          </g>
+        )}
         {layers.bgRects && <g dangerouslySetInnerHTML={{ __html: layers.bgRects }} />}
         <g className="pixel-character-pop" data-painted-avatar="">
           <g className={layers.closed ? 'camp-eyes-open' : undefined} dangerouslySetInnerHTML={{ __html: layers.charRects }} />
