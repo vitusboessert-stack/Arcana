@@ -8,13 +8,6 @@ import {
   Apple,
   Droplet,
   Brush,
-  ChartNoAxesColumn,
-  Activity,
-  BatteryLow,
-  BellOff,
-  Layers,
-  Meh,
-  CalendarDays,
   Sunrise,
   Sun,
   Sunset,
@@ -22,16 +15,13 @@ import {
   Check,
   ChevronDown,
   X,
-  Swords,
-  Trophy,
-  Sprout,
 } from 'lucide-react';
 import { CompanionMotionSheet } from './CompanionMotionSheet';
-import wizard from '../assets/journeys/merlin-0.webp';
+
 import elder from '../assets/journeys/merlin-1.webp';
-import camp from '../assets/journeys/area-1.webp';
-import hall from '../assets/journeys/area-0.webp';
-import study from '../assets/journeys/area-2.webp';
+import seed from '../assets/journeys/story-seed.webp';
+import stars from '../assets/journeys/story-stars.webp';
+import reward from '../assets/journeys/story-reward.webp';
 import './journey.css';
 
 export const goals = [
@@ -45,40 +35,45 @@ export const goals = [
   ['Keep a tidy home', Brush, 'Tidy one surface'],
 ] as const;
 export const efforts = [
-  ['Easy enough', 'Habits count as Small effort', ChartNoAxesColumn, 'C'],
-  ['Some days are hard', 'Habits count as Medium effort', ChartNoAxesColumn, 'B'],
-  ['Most days are hard', 'Habits count as Large effort', ChartNoAxesColumn, 'A'],
-  ['It changes day to day', 'Rate each habit when you finish it', Activity, 'ask'],
+  ['Easy enough', 'Habits count as Small effort', 1, 'C'],
+  ['Some days are hard', 'Habits count as Medium effort', 2, 'B'],
+  ['Most days are hard', 'Habits count as Large effort', 3, 'A'],
+  [
+    'It changes day to day',
+    'Rate each habit when you finish it',
+    'M1 10h5L9 1h2l3 14 2-7h2l2 3h3v3h-5l-3 9h-2L10 9l-2 5H1z',
+    'ask',
+  ],
 ] as const;
 const barriers = [
   [
     'I start strong, then give up',
     'Usually in the second week',
-    BatteryLow,
+    'M4 5h14q3 0 3 3v1h2v6h-2v1q0 3-3 3H4q-3 0-3-3V8q0-3 3-3m5 3v8h9V8z',
     'Start small. Even one page counts on a difficult day.',
   ],
   [
     'I forget',
     'I only remember at bedtime',
-    BellOff,
+    'M2 1l21 21-2 2-6-6H2l3-5V8L0 3zM8 4Q10 2 12 2q7 0 7 8v5zM9 20h6q-3 6-6 0',
     'Let’s pick a time that fits your routine. I’ll remind you while Arcana is open.',
   ],
   [
     'I take on too much',
     'Then I stop doing any of it',
-    Layers,
+    'M1 7l11-6 11 6-11 6zM1 12l3-1.5 8 4.5 8-4.5 3 1.5-11 6zM1 17l3-1.5 8 4.5 8-4.5 3 1.5-11 6z',
     'One habit is enough to start. Add another when it feels easy.',
   ],
   [
     'It gets boring',
     'Habit apps start to feel like chores',
-    Meh,
+    'M12 1a11 11 0 1 0 0 22 11 11 0 1 0 0-22M7 8h3v3H7zm7 0h3v3h-3zM7 15h10v2H7z',
     'Spend the gold you earn on something special for your hero.',
   ],
   [
     'Life gets busy',
     'Work, family, travel and more',
-    CalendarDays,
+    'M3 4h3V1h3v3h6V1h3v3h3q1 0 1 2v14q0 2-2 2H4q-2 0-2-2V6q0-2 1-2M5 8h14v2H5zm1 5h3v3H6zm5 0h3v3h-3zm5 0h3v3h-3z',
     'Keep it short. Five minutes can still help your hero grow.',
   ],
 ] as const;
@@ -91,14 +86,26 @@ const slots = [
 export const defaultTimes = [450, 750, 1110, 1290].map((minutes) => ({ minutes, enabled: false }));
 import type { JourneyPlan as Plan } from '../types/arcana';
 const scenes = [
-  ['Build real-life habits', 'Get better in real life and have fun along the way.', Sprout, camp, wizard],
-  ['Grow your hero', 'Earn XP with every habit, level up and unlock new skills.', Swords, study, elder],
+  [
+    'Build real-life habits',
+    'Get better in real life and have fun along the way.',
+    'M11 22v-8C5 14 2 11 2 5c6 0 10 3 10 8 0-7 3-11 10-11 0 7-3 11-9 11v9z',
+    seed,
+    'Merlin plants a sapling at sunrise',
+  ],
+  [
+    'Grow your hero',
+    'Earn XP with every habit, level up and unlock new skills.',
+    'M12 2 23 13h-6v8H7v-8H1Z',
+    stars,
+    'Merlin draws a constellation above the clouds',
+  ],
   [
     'Make your progress tangible',
     'Spend your quest gold on gear and rewards you love.',
-    Trophy,
-    hall,
-    wizard,
+    'M6 2h12v2h5q0 9-7 10l-2.5 2v3H18v3H6v-3h4.5v-3L8 14Q1 13 1 4h5zm0 4H3.5Q4 10 7 11zm12 0-1 5q3-1 3.5-5z',
+    reward,
+    'Merlin offers a medal at the lantern market',
   ],
 ] as const;
 
@@ -113,25 +120,61 @@ function Guide({ text }: { text: string }) {
     </aside>
   );
 }
+function SymbolIcon({ shape }: { shape: string | number }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+      {typeof shape === 'number' ? (
+        [0, 1, 2].map((n) => (
+          <rect
+            key={n}
+            x={3 + n * 7}
+            y={13 - n * 5}
+            width="4"
+            height={8 + n * 5}
+            rx="2"
+            opacity={n < shape ? 1 : 0.22}
+          />
+        ))
+      ) : (
+        <path fillRule="evenodd" d={shape} />
+      )}
+    </svg>
+  );
+}
 function Stories({ next }: { next: () => void }) {
   const [index, set] = useState(0);
-  useEffect(() => {
-    const timer = setTimeout(() => set((index + 1) % 3), 5000);
-    return () => clearTimeout(timer);
-  }, [index]);
   return (
     <div className="story-page">
-      <div className="story-art" key={index} style={{ backgroundImage: 'url(' + scenes[index][3] + ')' }}>
-        <img alt="Merlin" src={scenes[index][4]} />
-      </div>
+      <div
+        role="img"
+        aria-label={scenes[index][4]}
+        className="story-art"
+        key={index}
+        style={{ backgroundImage: 'url(' + scenes[index][3] + ')' }}
+      ></div>
       <section>
         <small>HOW ARCANA WORKS</small>
         <h1>Make real life a game</h1>
         <p>Meet Merlin. He’ll be your guide on this journey.</p>
-        {scenes.map(([title, copy, Icon], i) => (
+        {scenes.map(([title, copy, shape], i) => (
           <button key={title} aria-pressed={index === i} onClick={() => set(i)}>
             <i>
-              <Icon />
+              <SymbolIcon shape={shape} />
+              {index === i && (
+                <svg className="scene-ring" viewBox="0 0 40 40" aria-hidden="true">
+                  <circle
+                    cx="20"
+                    cy="20"
+                    r="19"
+                    fill="none"
+                    stroke="var(--accent, #bb9ada)"
+                    strokeWidth="2"
+                    pathLength="1"
+                    strokeDasharray="1"
+                    onAnimationEnd={() => set((i + 1) % scenes.length)}
+                  />
+                </svg>
+              )}
             </i>
             <span>
               {title}
@@ -342,7 +385,7 @@ export function Journey({
         </div>
       ) : (
         <div className="journey-list">
-          {(page === 3 ? efforts : barriers).map(([name, copy, Icon], i) => {
+          {(page === 3 ? efforts : barriers).map(([name, copy, shape], i) => {
             const active = (page === 3 ? effort : barrier) === i;
             return (
               <button
@@ -352,7 +395,7 @@ export function Journey({
                 onClick={() => change({ ...plan, [page === 3 ? 'effort' : 'barrier']: i })}
               >
                 <i>
-                  <Icon />
+                  <SymbolIcon shape={shape} />
                 </i>
                 <span>
                   {name}
