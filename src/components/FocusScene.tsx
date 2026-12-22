@@ -36,10 +36,6 @@ function Traveller({ save, seated, studying = false }: { save: HeroSave; seated:
   return <g className="focus-traveller">
     {!seated && <ellipse cx="16" cy="61" rx="14" ry="3" fill="#251a28" opacity=".4" />}
     {seated ? <g>
-      {/* The tunic joins the seated hips to the shoulder behind the writing arm. */}
-      <path d="M8 45Q7 29 12 17Q19 13 25 19C28 26 25 32 24 36Q24 41 26 45Q17 49 8 45Z" fill={coat}/>
-      <path d="M17 24Q21 31 25 30Q24 34 17 31ZM14 34Q18 37 24 35Q21 39 14 37Z" fill={mixHex(coat,"#a89296",.24)}/>
-      <path d="M12 41Q18 42 24 39L25 42Q19 45 12 44Z" fill="#67463c"/>
       <path d="M12 42Q17 40 23 43L33 47Q36 49 35 54L32 71 27 72 26 68 28 54Q19 54 11 50Z" fill="#353039" />
       <path d="M9 45Q14 43 20 45L29 50Q31 52 29 57L26 74 20 75 19 70 22 56Q12 56 8 51Z" fill={trousers} />
       <path d="M17 49Q24 49 28 52L24 55 21 68 22 55Z" fill={trousersLight} />
@@ -53,9 +49,13 @@ function Traveller({ save, seated, studying = false }: { save: HeroSave; seated:
     </>}
     <g className={seated ? undefined : 'focus-portal-stance'}>
       <g data-upper-body="">
-      {figure.head}
-      {!figure.cape && <path fill={coat} d={seated ? "M8 24Q8 16 15 15Q19 17 21 15Q27 16 27 23L23 31H10Z" : "M10 22Q9 16 14 15Q17 17 19 15Q24 16 24 22Z"}/>}
-      <g className={seated?undefined:"focus-portal-cape"}>{figure.mantle}</g>
+        {figure.head}
+        {seated ? <>
+          {/* Keep the whole back on the hip pivot, including the shirt hem. */}
+          <path fill={coat} d="M14.8 14.8Q18 16.35 21.2 15C25 15.7 27.6 18.6 27.5 23.1C27.4 28.4 24.3 32.2 25 37.6Q25.3 40.5 26 43Q17 45.8 7.1 44C6.2 39 7.5 34.6 6.7 29.4C5.5 21.7 6.5 16.5 14.8 14.8Z"/>
+          <path fill={shadeHex(coat, .91)} d="M22.6 24C22 31 18 35.7 12 36.9Q20 36.8 23.8 34Q21.7 38.8 16.1 40.4Q21 40.2 25 37.6C24.3 32.2 27.4 28.4 27.5 23.1Z"/>
+        </> : !figure.cape && <path fill={coat} d="M10 22Q9 16 14 15Q17 17 19 15Q24 16 24 22Z"/>}
+        <g className={seated?undefined:"focus-portal-cape"}>{figure.mantle}</g>
       </g>
       {seated ? <g>
         <StudyWriting studying={studying} skin={skin} cloak={figure.cape ? cloak : coat} />
