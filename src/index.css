@@ -2504,6 +2504,38 @@ html:has(.motion-sheet[open]) .game-scroll { overflow: hidden; }
   left: 62%; bottom: 11%; width: 26%; height: 25%;
   filter: drop-shadow(0 2px 5px rgb(16 11 20 / .4));
 }
+.painted-camp-actions .camp-pet-seat[data-awake="true"] {
+  left: 66%; bottom: 11%; width: 23%; height: 20%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .camp-pet-seat[data-awake="true"] svg {
+    transform-origin: 50% 91%;
+    animation: companion-shift 5.8s ease-in-out infinite;
+  }
+  .camp-pet-seat[data-awake="true"] .pet-tail {
+    transform-origin: 20px 20px;
+    animation: companion-wag 2.4s ease-in-out infinite;
+  }
+  .camp-pet-seat[data-awake="true"] :is(.pet-step, .pet-step-near) {
+    transform-origin: 15px 17px;
+    animation: companion-step 5.8s ease-in-out infinite;
+  }
+  .camp-pet-seat[data-awake="true"] .pet-step-near { animation-delay: -.42s; }
+  @keyframes companion-step {
+    0%, 20%, 36%, 68%, 84%, 100% { transform: none; }
+    28%, 76% { transform: translate(-1px,-.55px) skewX(-7deg); }
+  }
+  @keyframes companion-shift {
+    0%, 48%, 100% { transform: none; }
+    22%, 78% { transform: skewX(2deg) scaleY(.96); }
+    62% { transform: skewX(-3deg) scaleY(1.03); }
+  }
+  @keyframes companion-wag {
+    0%, 60%, 100% { transform: rotate(0); }
+    21%, 82% { transform: rotate(-19deg); }
+    42% { transform: rotate(7deg); }
+  }
+}
 .painted-camp-actions .camp-lantern-seat { left: 9%; top: 40%; width: 11%; height: 11%; }
 .painted-camp-actions .camp-fire-seat { left: 50%; bottom: 26%; width: 22%; height: 20%; }
 .painted-camp-actions .camp-chest-seat { left: 7.5%; bottom: 35.5%; width: 17.5%; height: 10%; }

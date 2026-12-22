@@ -3,7 +3,7 @@
     --rpg-idle-cycle: 2.85s;
   }
 
-  .rpg-breath, .rpg-head, .rpg-hair, .rpg-grip, .rpg-staff, .rpg-cloak {
+  .rpg-breath, .rpg-head, .rpg-grip, .rpg-staff, .rpg-cloak {
     transform-box: view-box;
     animation-duration: var(--rpg-idle-cycle);
     animation-timing-function: ease-in-out;
@@ -12,7 +12,6 @@
 
   .rpg-breath { transform-origin: 22px 35px; animation-name: rpg-breathe; }
   .rpg-head { transform-origin: 23px 16px; animation-name: rpg-head-settle; animation-delay: -.13s; }
-  .rpg-hair { transform-origin: 23px 9px; animation-name: rpg-hair-settle; animation-delay: -.24s; }
   .rpg-grip { transform-origin: 29px 23px; animation-name: rpg-hand-settle; animation-delay: -.17s; }
   .rpg-staff { transform-origin: 34.8px 25.65px; animation-name: rpg-staff-settle; animation-delay: -.12s; }
   .rpg-cloak { transform-origin: 22px 18px; animation-name: rpg-cloak-settle; animation-delay: -.19s; }
@@ -28,11 +27,6 @@
   0%, 100% { transform: rotate(.4deg); }
   58% { transform: rotate(-1.35deg); }
   83% { transform: rotate(-.14deg); }
-}
-@keyframes rpg-hair-settle {
-  0%, 100% { transform: skewX(-.35deg); }
-  67% { transform: skewX(2deg); }
-  90% { transform: skewX(.25deg); }
 }
 @keyframes rpg-hand-settle {
   0%, 100% { transform: rotate(-.4deg); }

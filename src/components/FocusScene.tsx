@@ -1,4 +1,6 @@
-import {forged, sceneOutfit} from '../sprites/paintedArt';
+import { PetSleepMarks } from './PetSleepMarks';
+import { sleeveArt } from '../sprites/traveller';
+import {forged, heldOffhand, sceneOutfit} from '../sprites/paintedArt';
 import { posedTraveller } from './TravellerArt';
 import { crystalFork, gearFamilies, paintGear, staffHead } from '../sprites/paintedArt';
 import { memo, useEffect, useId, useRef } from 'react';
@@ -31,6 +33,9 @@ function Traveller({ save, seated, studying = false }: { save: HeroSave; seated:
   const { cloak, coat, trousers, trousersLight } = sceneOutfit(save);
 
   const weapon = ITEMS.find(item => item.id === selected?.Weapon)?.sprite;
+  const offhand = ITEMS.find(item => item.slot === 'Off-hand' && item.id === selected?.['Off-hand'])?.sprite;
+  const armored = Boolean(selected?.Armor);
+  const hangingArm = seated ? '' : sleeveArt(coat, skin, armored, false);
   const staff = (gearFamilies.staff as readonly string[]).includes(weapon ?? '');
   const bow = [...gearFamilies.bow, ...gearFamilies.crossbow].some(id => id === weapon);
   return <g className="focus-traveller">
@@ -44,7 +49,9 @@ function Traveller({ save, seated, studying = false }: { save: HeroSave; seated:
       <path d="M18 79L23 78 28 80 25 81 20 81Z" fill="#68504a" />
     </g> : <>
       {figure.legs}
-      {!figure.cape && <path fill={skin} d="M8.2 23Q7 29 8 35Q7 39 10 38L11 35V23Z"/>}
+      <g transform={offhand && figure.cape ? "translate(9 17) rotate(14) scale(1.1 1.08) translate(-16 -18.5)" : "translate(-8.7 -3) scale(1.1 1.08)"} dangerouslySetInnerHTML={{
+        __html: offhand ? heldOffhand(offhand, coat, skin, armored) : hangingArm
+      }}/>
       <path d="M8 24Q8 15 15 15Q19 14 23 17C25 22 22 26 22.5 31Q23 34 24 36Q19 38 10 37L11 25Z" fill={coat}/>
     </>}
     <g className={seated ? undefined : 'focus-portal-stance'}>
@@ -59,13 +66,13 @@ function Traveller({ save, seated, studying = false }: { save: HeroSave; seated:
       </g>
       {seated ? <g>
         <StudyWriting studying={studying} skin={skin} cloak={figure.cape ? cloak : coat} />
-      </g> : !weapon ? <>
-        <path fill={coat} d="M20 17Q25 15 25.8 24L22 25L20 21Z"/>
-        <path fill={skin} d="M22 24.8L25.6 24Q26.55 30 25.7 35.3Q25.5 38.5 23.9 38L23 35.4Q23.5 30 22 24.8"/>
-      </> : <>
-        <path d="M20 21Q21 17 25 18C27 20 25 25 27 27L30 25.5 31 29C26 33 23.5 31 22.5 27Q22 23 20 21" fill={coat}/>
-        <path d="M21 20Q24 16 25.5 20Q23 19 23.5 25Q22 22 21 20" fill={mixHex(coat,"#a89296",.24)}/>
-        <path d="M24 23Q24 32 29 29L32 27L31 25L27 26L26 23Z" fill={selected?.Armor ? '#67443d' : skin}/>
+      </g> : !weapon ?
+        <g transform="translate(41 -3) scale(-1.1 1.08)" dangerouslySetInnerHTML={{__html: hangingArm}}/>
+      : <>
+        <path fill={armored ? shadeHex(coat,.91) : skin} d="M21.8 22.6Q22.88 29.99 26.5 29.96Q28.5 29.5 27.7 27L25.21 21.77Z"/>
+        <path fill={armored ? '#67463d' : skin} d="M25.24 27.1Q27.31 26.59 30.7 25.3L31.53 27.81Q28.71 30.32 26.11 29.95Q24.55 29.19 25.24 27.1Z"/>
+        {armored && <path fill="#976e50" d="M25.24 27.1L25.97 26.92Q25.47 28.7 26.89 29.94L26.11 29.95Q24.55 29.19 25.24 27.1Z"/>}
+        <path fill={shadeHex(coat,.91)} d="M20 16.6Q24.55 15.81 26.85 22.37Q25.44 24.34 22.07 24.56Q19.71 20.18 20 16.6Z"/>
         {staff ? <g>
           <path d="M32 15H33L31 63H30Z" fill="#422a29"/>
           <path d="M32 16L30 62" stroke="#ac7857" strokeWidth=".28"/>
@@ -162,7 +169,10 @@ export const FocusScene = memo(function FocusScene({ active, studying, save, pet
         <ellipse cx="63" cy="345" rx="5" ry="1.5" fill="#302330" opacity=".55" />
         <ellipse cx="93" cy="350" rx="6" ry="1.5" fill="#302330" opacity=".55" />
       </g>
-      {pet && <g transform="translate(138 290) scale(2.8)" dangerouslySetInnerHTML={{ __html: paintPet(pet, true) }} />}
+      {pet && <g transform="translate(138 290) scale(2.8)">
+        <g className="camp-pet-breathe" dangerouslySetInnerHTML={{ __html: paintPet(pet, true) }} />
+        <g transform="translate(5 4) scale(.85)"><PetSleepMarks /></g>
+      </g>}
     </>}
   </svg>;
 });
@@ -298,27 +308,17 @@ function StudyWriting({ skin, cloak, studying }: { skin: string; cloak: string; 
       />
       <path data-shoulder="" d="M-14-6Q-11-17-4-13Q1-11 0-2Q-5-9-14-6" fill={cloak} />
       <g data-quill="">
-        {/* The curled fingers sit behind the shaft, the thumb crosses it. */}
-        <path
-          fill={shadeHex(skin, 0.79)}
-          d="M-11-7C-8-8-6-12-2-11L2-9Q5-8 3-5Q3-3 1-3Q0-1-2-1Q-4 1-7-1L-10-2Z"
-        />
-        <path
-          fill={skin}
-          d="M-11-7Q-9-8-7-10C-4-13-2-12 1-10L3-8Q4-6 2-6L-2-8Q-4-7-2-6L1-5Q2-4 0-3.8L-3-4.6Q0-2.7-2-2.3L-5-3Q-3-1.7-5-1.4L-9-2Z"
-        />
-        <path d="M-13-8Q-11-9-10-10Q-9-5-6-1L-9 .5Q-12-3-13-8" fill="#a47a58" />
-        <path d="M0 0L3-19" stroke="#805434" strokeWidth="1.25" />
-        <path d="M2-13Q-1-23 11-33Q10-25 8-22L6-21L7.5-21Q6-16 2-13" fill="#f3dfb7" />
-        <path d="M1-7Q3-22 10-31" stroke="#c69b68" strokeWidth=".7" fill="none" />
-        <path
-          fill={shadeHex(skin, 0.76)}
-          d="M-7-5Q-5-8-2-7L1-7Q3-6 1-4.5L-3-4Q-5-3-7-5"
-        />
-        <path
-          fill={mixHex(skin, '#ffe0c0', 0.12)}
-          d="M-8-6C-5-6-4-9-1-8L1-7.8C3-7.5 2.6-5.7 1-5.6L-2-5.5Q-6-3-8-6"
-        />
+        {/* The shaft rests in the web of the right hand. The thumb stays on the inside. */}
+        <path fill={shadeHex(skin,.8)} d="M-10-6Q-9-11-6-10L-2-8Q0-7-1-4Q-2-1-6-2L-10-3Z"/>
+        <path fill={skin} d="M-10-6Q-9-11-7-10L-4-7L-5-5Q-7-4-10-6"/>
+        <g transform="rotate(-42)">
+          <path d="M0 0L2-19" stroke="#825337" strokeWidth="1.25"/>
+          <path d="M1-13C-2-19 1-27 8-33Q8-26 6-22L4-21L6-21Q5-16 1-13" fill="#f3dfb7"/>
+          <path d="M.6-7Q1-22 7-31" stroke="#bd9163" strokeWidth=".7" fill="none"/>
+        </g>
+        <path fill={shadeHex(skin,.82)} d="M-10-5Q-8-10-5-10L-.7-8Q.9-6 0-5L-.6-3Q-1.4-.6-6-.95L-10-2Z"/>
+        <path fill={skin} d="M-10-5Q-8-9.8-5-9.8L-1-8.1Q.6-6.8-.3-5.8L-1-5.6L-3.8-7L-1-5.15Q-.6-4.35-1.87-4L-4.4-5.5L-2.2-3.55Q-2.3-2.7-3.3-2.6L-5.18-3.98Q-3.66-2.14-4.95-1.83Q-7.3-1.32-10-2.7Z"/>
+        <path d="M-13-8Q-11-9-10-10Q-9-5-6-1L-9 .5Q-12-3-13-8" fill="#a47a58"/>
       </g>
     </g>
   );

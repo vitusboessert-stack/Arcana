@@ -35,14 +35,15 @@ export function traveller(
  </g></g>`
     : paintPortraitHair(style, hair);
   const head = `<g>
- <path fill="${shadeHex(skin, 0.86)}" d="M22.06 13H25.34L25.54 16.48Q23.7 17.64 21.86 16.48Z"/>
+ <path fill="${shadeHex(skin, 0.86)}" d="M21.88 13H25.52Q25.38 15.72 26.13 16.3Q23.7 17.88 21.27 16.3Q22.02 15.72 21.88 13Z"/>
  <path fill="${skin}" d="M20.59 11.69C19.89 6.36 27.38 6.39 26.73 11.69C27.7 11.1 27.28 13.26 26.52 13.16C26.27 14.24 24.55 15.49 23.7 15.49C22.85 15.49 21.13 14.24 20.88 13.16C20.08 13.24 19.66 11.18 20.59 11.69"/>
  ${rear ? `<path fill="${style === 14 ? skin : hairShadow}" d="M20.55 10Q23.5 7 26.6 10L26.1 12.86Q24.62 14.9 21.5 14.31L20.69 13Z"/>` : ''}
  </g>`;
   const halo = `<ellipse cx="23.7" cy="5.93" rx="4.07" ry=".93" stroke="#f1cd90" stroke-width=".31" fill="none"/><path fill="#ead2fc" d="M23.7 4.58Q23.82 5.75 24.68 5.89Q23.81 6.06 23.7 7.18Q23.53 6.08 22.72 5.89Q23.55 5.71 23.7 4.58"/>`;
-  const collar = `<path fill="${cloak}" d="M15.24 23.66Q15.95 18.92 19.55 18.13Q20.25 17.73 20.06 15.74Q22.75 16.4 26.93 15.69Q26.73 17.33 27.77 18.17Q31.47 19.45 31.71 23.45Q27.08 20.84 23.61 20.46Q19.46 20.53 15.24 23.66"/>
- <path fill="${shadow}" d="M19.45 18.14C21.61 18.82 24.74 18.21 26.95 16.99Q23.24 20.99 19.45 18.14"/>
- <path fill="none" stroke="${trim}" stroke-width=".23" d="M15.21 23.67Q19.1 20.61 23.6 20.46Q27 20.92 31.68 23.45"/>`;
+  // The edges of the mantle run behind the neck and meet at the clasp.
+  const collar = `<path fill="${cloak}" d="M21.62 15.71C19.53 16.81 14.94 17.27 14.91 23.3Q17.34 21.68 19.17 20.42C21.17 18.9 21.6 17.8 21.62 15.71M25.8 15.71Q30.99 17.08 32.03 22.93Q24.47 21.9 19.17 20.42Q24.81 20.19 25.8 15.71"/>
+ <path fill="${shadow}" d="M15.64 21.27Q17.95 17.95 21.4 16.28Q19.48 18.83 15.64 21.27M26.04 16.22Q28.47 20.37 31 21.45Q27.35 21.06 26.04 16.22"/>
+ <path fill="none" stroke="${trim}" stroke-width=".21" d="M14.91 23.3Q17.34 21.68 19.17 20.42Q24.47 21.9 32.03 22.93"/>`;
   const hood = `<path fill="${cloak}" d="M14.98 19.9Q16.1 15.34 19.9 15.68Q23.86 15.07 27.6 15.78Q30.97 16.43 32.19 20.29C28.49 19.38 26.64 24.32 23.12 24.05Q18.57 23.6 14.98 19.9"/>
  <path fill="${shadow}" d="M17.26 17.89Q22.94 21.79 28.99 17.47Q24.27 23.82 20.83 21.83Q18.36 20.46 17.26 17.89"/>
  <path fill="${fold}" d="M17.58 16.96Q19.76 14.98 25.43 15.49Q28.26 15.36 30.09 17.24Q25.18 15.65 17.58 16.96"/>`;
@@ -97,7 +98,7 @@ export function expression(
           i,
         ) => `<g data-avatar-eye="${i ? 'far' : 'near'}" transform="translate(${i ? 25.61 : 21.76} 11.68) scale(${sign} 1)">
  <path d="M0 0Q.61 ${-depth} 1.17 .02Q.65 ${depth * 0.77} 0 0" fill="${iris}"/>
- <path d="M-.08-.39Q.26-.69 1.25-.45Q.71-.44-.08-.39" fill="${shadeHex(hair, 0.77)}"/></g>`,
+ <path d="M-.19-.43Q.25-.91 1.25-.56Q1.47-.36 1.15-.37Q.46-.59-.19-.43" fill="${mixHex(hair, '#231b20', .48)}"/></g>`,
       )
       .join('') +
     `<path d="M23.7 12.28Q23.65 12.67 23.93 12.79Q23.24 12.77 23.7 12.28M23.05 13.72Q23.7 13.85 24.35 13.72Q23.7 14.06 23.05 13.72" fill="${shadeHex(skin, 0.72)}"/>`
@@ -105,8 +106,7 @@ export function expression(
 }
 export function shirt(coat: string, shouldersOnly = false) {
   const hem = shouldersOnly ? 'L30 23H17Z' : 'Q28.25 28 29.55 35.35Q23.5 36.82 17.45 35.35Q18.75 28 17.1 23Z';
-  return `<path fill="${coat}" d="M17.1 23L15.65 21.66Q16 18.03 18.72 17.42L21.96 16.16Q23.7 17.44 25.44 16.16L28.35 17.42Q31 18.03 31.35 21.66L29.9 23${hem}"/>
-    <path fill="${shadeHex(coat,.78)}" d="M21.66 16.21Q23.7 17.67 25.74 16.21Q23.7 18.69 21.66 16.21"/>`;
+  return `<path fill="${coat}" d="M17.1 23L15.65 21.66Q16 18.03 18.72 17.42L21.96 16.16Q23.7 17.44 25.44 16.16L28.35 17.42Q31 18.03 31.35 21.66L29.9 23${hem}"/>`;
 }
 
 export function fieldTunic(coat: string) {
@@ -115,12 +115,18 @@ export function fieldTunic(coat: string) {
  <path d="M17.62 32.41Q23.29 32.97 29.06 32.41V34Q23.2 34.54 17.62 34Z" fill="#664839"/>
  <rect x="22.18" y="32.63" width="2.42" height="1.65" rx=".25" fill="#49302e" stroke="#bc9067" stroke-width=".24"/>`;
 }
-export function relaxedArm(coat: string, skin: string, armored: boolean) {
-  if (!armored) return `<path fill="${skin}" d="M14.94 24.5Q14.35 27.43 14.17 29.24Q13.95 30.32 14.52 34.49Q14 36.65 14.81 37.57Q15.81 38.59 15.98 37.45L16 36.23Q16.65 37.32 16.48 36L16 34.66Q16.03 31.17 16.49 29.26L17.83 24.8Z"/>
-    <path fill="${shadeHex(coat,.94)}" d="M18.08 18.23Q15.43 18.95 14.54 25.01L17.84 25.82Q18.9 22.59 18.08 18.23"/>`;
-
-  return `<path d="M15.65 21.66Q14.81 25.09 14.12 28.42Q13.89 30 14.27 31.25L16.87 30.56Q16.74 29.18 17.38 28.06L18.25 20.13Z" fill="${shadeHex(coat, 0.9)}"/>
- <path fill="${skin}" d="M14.43 34L16.06 34Q16.68 35.27 16.56 36.75Q16.32 37.13 16.01 36.34L15.87 37.91Q15.36 38.78 14.46 37.53Q13.92 36.58 14.43 34"/>
- <path fill="#553633" d="M14 29.97L16.92 29.12L16.31 34.67L14.29 34.89Z"/>
- <path fill="#89614a" d="M13.92 29.84L16.96 28.85L16.86 29.68L13.96 30.53Z"/>`;
+// Both arms use the same shoulder, sleeve and cuff. Reflect around x=23.5
+// for the main hand. The raised pose terminates at the weapon grip (12.5,26).
+export function sleeveArt(coat: string, skin: string, armored: boolean, raised: boolean) {
+  const sleeve = shadeHex(coat, .91);
+  const arm = armored ? sleeve : skin;
+  const cuff = armored ? '#67463d' : skin;
+  const shoulder = `<path fill="${sleeve}" d="M18.52 18.03C15.33 18.92 14.94 21.44 14.28 24.86Q15.92 25.65 18 25.81Q18.87 22.54 18.52 18.03"/>`;
+  if (raised) return `<path fill="${arm}" d="M14.57 23.82Q14.2 25.52 14.13 27.17Q14.02 29.25 15.84 29.41Q17.55 29.51 17.81 24.42Z"/>
+    <path fill="${cuff}" d="M13.29 25.21C14.49 25.85 15.58 25.69 16.91 26.23Q17.34 28.32 16.1 29.39Q14.3 29.55 12.46 27.19Z"/>
+    ${armored ? '<path fill="#976e50" d="M16.42 26.05L17.14 26.21Q17.46 28.38 16.11 29.5L15.51 29.38Q16.76 28.13 16.42 26.05"/>' : ''}${shoulder}`;
+  return `<path fill="${arm}" d="M14.67 23.93C14.41 26.16 13.56 28.69 13.94 30.66Q14.43 33.57 14.39 35Q14 36.65 14.81 37.57Q15.81 38.59 15.98 37.45L16 36.23Q16.65 37.32 16.48 36L16 34.66Q16.07 31.54 16.65 29.4Q17.52 27.3 17.88 24.34Z"/>
+  ${armored ? `<path fill="${skin}" d="M14.39 34L16.06 34Q16.68 35.27 16.56 36.75Q16.32 37.13 16.01 36.34L15.87 37.91Q15.36 38.78 14.46 37.53Q13.92 36.58 14.39 34"/>
+    <path fill="${cuff}" d="M13.81 29.5Q15.62 29.24 16.87 28.79Q16.25 32 16.32 34.64L14.22 34.88Q14.19 32.7 13.81 29.5Z"/>
+    <path fill="#976e50" d="M13.81 29.5Q15.62 29.24 16.87 28.79L16.74 29.54Q15.2 30.13 13.86 30.24Z"/>` : ''}${shoulder}`;
 }

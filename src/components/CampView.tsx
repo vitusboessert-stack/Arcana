@@ -136,6 +136,7 @@ function CampDay({
   const maxHp = getCurrentBossMaxHp(save);
   const bossHpPercent = Math.min(100, Math.max(0, save.bossHp / Math.max(1, maxHp) * 100));
   const fitViewport = !showReview;
+  const petSleeping = hour < 5 || hour >= 18;
   const phase = evening ? 'evening' : hour >= 12 || plan || camp?.briefingDate === date ? 'adventure' : 'morning';
   return (
     <section data-phase={phase} className={fitViewport ? 'camp-view-fit' : 'space-y-4 pb-4'} aria-label="Camp">
@@ -159,15 +160,16 @@ function CampDay({
             </button>
           )}
 
-          {/* 4. Pet -> Companion verwalten (schlafend mit drei Zs neben Charakter & Feuer) */}
+          {/* 4. Pet -> Companion verwalten */}
           {pet && (
             <button
               type="button"
               className="camp-pet-seat absolute"
+              data-awake={!petSleeping}
               aria-label={de ? `${pet.name} – Companion verwalten` : `${pet.name} – Manage companion`}
               onClick={() => onOpenRealm('Pets')}
             >
-              <PetSprite pet={pet} sleeping className="h-full w-full" />
+              <PetSprite pet={pet} sleeping={petSleeping} className="h-full w-full" />
             </button>
           )}
 

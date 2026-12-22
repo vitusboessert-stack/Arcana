@@ -48,9 +48,14 @@ export function paintPet({ sprite, color }: Pet, resting: boolean) {
       const muzzle = sprite === 'fox' || sprite === 'wolf'
         ? 'M3 15Q7 17 12 13Q14 18 10 20Q4 20 2 17Z'
         : 'M3 16Q6 13 10 15Q12 18 9 20L5 20Q2 19 3 16Z';
-      body = tail +
+      const paws = resting ? '' : `<g class="pet-step">
+        ${path('M10 16H14L12 22.7Q9 23 9 22L10 21ZM19 16H22L21 22.5Q18 23 18 22L19 21Z', shade)}
+      </g><g class="pet-step-near">
+        ${path('M12 17H15L14.5 22.9Q11 23.6 11 22.5L12 21.5ZM21 17H25L24 22.8Q20.4 23.3 20.8 22L22 21Z', mid)}
+      </g>`;
+      body = `<g class="pet-tail">${tail}</g>` + paws +
         path(resting ? 'M6 17Q10 12 18 13Q27 14 26 20Q23 24 12 22L5 21Z'
-          : 'M9 15Q15 11 22 13Q26 15 25 19L24 22H21L20 19 15 20 14 23H11L10 19Z', mid) +
+          : 'M9 15Q15 11 22 13Q26 15 25 18Q24 20 22 19.5Q18 18.6 15 19.5Q10 20 9 15Z', mid) +
         path('M12 15Q19 11 24 16Q19 14 12 15', light) +
         (sprite === 'deer' ? dot(17, 15, .55, pale) + dot(20, 15.5, .55, pale) + dot(22, 16.3, .45, pale) : '') +
         `<g transform="translate(0 ${resting ? 2 : 0})">${antlers}${ears}` +
