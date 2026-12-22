@@ -57,8 +57,8 @@ function Traveller({ save, seated, studying = false }: { save: HeroSave; seated:
       <path fill={coat} d="M9 23Q8 17 14 15H19Q25 17 24 23C22.6 28 22.8 32 23.6 36Q16.5 38 9.4 36C10.2 32 10.4 28 9 23Z"/>
     </>}
     {seated && <g>
-      {/* Plant the left hand on the desk while the shoulders follow the quill. */}
-      <path fill={shadeHex(coat,.79)} d="M14 18C7 16 3 23 0 30Q-1.5 34.8 3.5 35L11 34L12 30L6 30L15 23Z"/>
+      {/* Keep the left forearm planted beneath the moving shoulder. */}
+      <path fill={shadeHex(coat,.91)} d="M15 15.9C6 15.5 4.2 21.7 0.6 28.8C-1.3 32.6 0 35 4 35L10 34L11 30L6 30Q9 25 15 23Z"/>
       <path fill={hand} d="M3.5 31Q6 29.5 10 30L12 32Q13 33 11 33L6 34Q3 35 3.5 31Z"/>
     </g>}
     <g className={seated ? undefined : 'focus-portal-stance'}>
@@ -73,7 +73,7 @@ function Traveller({ save, seated, studying = false }: { save: HeroSave; seated:
         <g className={seated?undefined:"focus-portal-cape"}>{figure.mantle}</g>
       </g>
       {seated ? <g>
-        <StudyWriting studying={studying} skin={hand} cloak={figure.cape ? cloak : coat} />
+        <StudyReading studying={studying} skin={hand} cloak={figure.cape ? cloak : coat} />
       </g> : !weapon ?
         <g transform="translate(41 -3) scale(-1.1 1.08)" dangerouslySetInnerHTML={{__html: hangingArm}}/>
       : <>
@@ -140,7 +140,7 @@ export const FocusScene = memo(function FocusScene({ active, studying, save, pet
       <path d="M67 291L91 276L126 273 128 283 102 303 68 298Z" fill="#70483f" />
       <path d="M67 291L91 276 126 273 102 293Z" fill="#99674f" />
       <path d="M81 284Q97 278 108 281L102 288 77 290Z" fill="#543941" opacity=".51" />
-      <g transform="translate(112 231)" data-focus-book="">
+      <g transform="translate(102 231)" data-focus-book="">
         <path d="M1 7Q16 3 30 6Q43 1 59 3L55 22Q43 22 29 24Q15 22-1 23Z" fill="#332840" />
         <path d="M1 7Q16 3 30 6Q43 1 58 3L53 20Q41 19 29 22Q15 19 0 21Z" fill="#66506b" />
         <path d="M4 4Q17 0 29 4Q43-3 57 0L52 17Q39 16 28 20Q14 16 1 19Z" fill="#ba946d" />
@@ -197,14 +197,14 @@ const rows = [
 const clamp = (t: number) => Math.max(0, Math.min(1, t));
 const ease = (t: number) => t * t * (3 - 2 * t);
 
-function StudyWriting({ skin, cloak, studying }: { skin: string; cloak: string; studying: boolean }) {
+function StudyReading({ skin, cloak, studying }: { skin: string; cloak: string; studying: boolean }) {
   const root = useRef<SVGGElement>(null);
   const elapsed = useRef(0);
   useEffect(() => {
     const group = root.current!;
-    const lines = group.querySelectorAll<SVGPathElement>('[data-ink]');
+
     const leaf = group.querySelector('[data-leaf]')!;
-    const hand = group.querySelector('[data-quill]')!;
+    const hand = group.querySelector('[data-reading-hand]')!;
     const arm = group.querySelector('[data-sleeve]')!;
     const shoulder = group.querySelector('[data-shoulder]')!;
     const torso = group.closest('.focus-traveller')!.querySelector('[data-upper-body]')!;
@@ -213,56 +213,30 @@ function StudyWriting({ skin, cloak, studying }: { skin: string; cloak: string; 
     let last = performance.now();
 
     function draw(time: number) {
-      const turn = ease(clamp((time - 14) / 1.6));
+      const reach = ease(clamp((time - 12) / 1.1));
+      const turn = ease(clamp((time - 13.1) / 1.85));
+      const release = ease(clamp((time - 14.18) / .74));
       const angle = turn * Math.PI;
-      const progress = (time - 1) / 2;
-      lines.forEach((line, i) => {
-        const cleared = i < 3 ? turn === 1 : turn >= 0.5;
-        line.setAttribute('stroke-dashoffset', String(cleared ? 1 : 1 - clamp((progress - i) / 0.76)));
-      });
-      // Keep the fold anchored along the slanted spine as the leaf rises.
       const width = Math.cos(angle);
-      const lift = -0.72 * Math.sin(angle);
-      leaf.setAttribute(
-        'transform',
-        `translate(29 3) matrix(${width} ${lift} ${(width - 1) / 7} ${1 + lift / 7} 0 0) translate(-29 -3)`,
-      );
+      const lift = -.72 * Math.sin(angle);
+      // Rotate about the sloping spine. The printed spread stays underneath.
+      leaf.setAttribute('transform',
+        `translate(29 3) matrix(${width} ${lift} ${(width - 1) / 7} ${1 + lift / 7} 0 0) translate(-29 -3)`);
       leaf.setAttribute('opacity', turn === 1 ? '0' : '1');
 
-      const index = Math.min(5, Math.floor(Math.max(0, progress)));
-      const [x0, y0, x1, y1] = rows[index];
-      const [nx, ny] = rows[(index + 1) % rows.length];
-      const pen = clamp((progress - index) / 0.76);
-      const move = ease(clamp((progress - index - 0.76) / (index === 5 ? 0.56 : 0.24)));
-      const x = x0 + (x1 - x0) * pen + (nx - x1) * move;
-      const y =
-        y0 +
-        (y1 - y0) * pen -
-        4 * pen * (1 - pen) +
-        (ny - y1) * move -
-        5 * Math.sin(move * Math.PI) -
-        3 * (1 - clamp(time)) -
-        3 * clamp((time - 13.7) / 0.6) +
-        0.35 * Math.sin(pen * Math.PI * 12);
-      // Lean from the hips once per page, keeping the nib in book coordinates.
-      const lean = ease(clamp((time - 6.2) / 1.2)) - ease(clamp((time - 12.4) / 1.4));
-      torso.setAttribute('transform', `rotate(${10 * lean} 18 48)`);
-      const sx = -6 + 10 * lean;
-      const sy = -9 + 3 * lean;
+      // Follow the lower corner with the fingertips, then let the leaf settle.
+      const grip = reach * (1 - release);
+      const x = 26 + (27 + 23 * width - 8 - 26) * grip;
+      const y = 17 + (13 + 23 * lift - 17) * grip - 3 * Math.sin(Math.PI * reach);
+      const lean = reach * (1 - turn);
+      torso.setAttribute('transform', `rotate(${6 * lean} 18 48)`);
+      const sx = 1 + 5 * lean;
+      const sy = -8 + lean;
       shoulder.setAttribute('transform', `translate(${sx + 7} ${sy + 9})`);
-
-      // Two fixed-length bones. Project the elbow toward the viewer for near strokes.
-      const dx = x - 8 - sx;
-      const dy = y - 4 - sy;
-      const reach = Math.hypot(dx, dy);
-      const upper = 21, lower = 19;
-      const along = (reach * reach + upper * upper - lower * lower) / (2 * reach);
-      const depth = Math.sqrt(Math.max(0, upper * upper - along * along));
-      const bend = depth * (.38 + .62 * ease(clamp((reach - 11) / 24)));
-      const ex = sx + (along * dx - bend * dy) / reach;
-      const ey = sy + (along * dy + bend * dx) / reach;
-      arm.setAttribute('d', `M${sx} ${sy} L${ex} ${ey} L${x - 8} ${y - 4}`);
-      hand.setAttribute('transform', `translate(${x} ${y}) rotate(${3 * Math.sin(pen * Math.PI * 6)})`);
+      const elbowX = 9 + 11 * lean;
+      const elbowY = 15 - 10 * Math.sin(angle);
+      arm.setAttribute('d', `M${sx} ${sy} Q${sx+2} ${sy+9} ${elbowX} ${elbowY} L${x} ${y}`);
+      hand.setAttribute('transform', `translate(${x} ${y}) rotate(${-12 * grip})`);
     }
     function tick(now: number) {
       elapsed.current = (elapsed.current + Math.min(80, now - last) / 1000) % 16;
@@ -273,7 +247,7 @@ function StudyWriting({ skin, cloak, studying }: { skin: string; cloak: string; 
     function start() {
       cancelAnimationFrame(frame);
       last = performance.now();
-      draw(motion.matches ? 12.6 : elapsed.current);
+      draw(motion.matches ? 0 : elapsed.current);
       if (studying && !motion.matches) frame = requestAnimationFrame(tick);
     }
     start();
@@ -285,48 +259,21 @@ function StudyWriting({ skin, cloak, studying }: { skin: string; cloak: string; 
   }, [studying]);
 
   return (
-    <g ref={root} transform="scale(.54945055) translate(50 48)">
-      {[0, 3].map((start) => (
-        <g key={start} data-leaf={start ? '' : undefined}>
-          {start === 3 && (
-            <path d="M29 3Q42-3 56 0L51 14Q39 13 27 17Z" fill="#ecd0a4" stroke="#c5a27a" strokeWidth=".35" />
-          )}
-          {rows.slice(start, start + 3).map(([x, y, u, v], i) => (
-            <path
-              key={i}
-              data-ink=""
-              d={`M${x} ${y}Q${(x + u) / 2} ${(y + v) / 2 - 2} ${u} ${v}`}
-              fill="none"
-              stroke="#987350"
-              strokeWidth=".68"
-              pathLength="1"
-              strokeDasharray="1 1"
-              strokeDashoffset="1"
-            />
+    <g ref={root} transform="scale(.54945055) translate(40 48)">
+      {[false, true].map(turning => (
+        <g key={String(turning)} data-leaf={turning ? '' : undefined}>
+          {turning && <path d="M29 3Q42-3 56 0L51 14Q39 13 27 17Z" fill="#ecd0a4" stroke="#c5a27a" strokeWidth=".35" />}
+          {rows.slice(turning ? 3 : 0).map(([x,y,u,v]) => (
+            <path key={x} d={`M${x} ${y}Q${(x+u)/2} ${(y+v)/2-2} ${u} ${v}`} fill="none" stroke="#987350" strokeWidth=".68" strokeLinecap="round"/>
           ))}
         </g>
       ))}
-      <path
-        data-sleeve=""
-        fill="none"
-        stroke={shadeHex(cloak, 0.7)}
-        strokeWidth="11"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
-      <path data-shoulder="" d="M-14-6Q-11-17-4-13Q1-11 0-2Q-5-9-14-6" fill={cloak} />
-      <g data-quill="">
-        {/* The shaft rests in the web of the right hand. The thumb stays on the inside. */}
-        <path fill={shadeHex(skin,.8)} d="M-10-6Q-9-11-6-10L-2-8Q0-7-1-4Q-2-1-6-2L-10-3Z"/>
-        <path fill={skin} d="M-10-6Q-9-11-7-10L-4-7L-5-5Q-7-4-10-6"/>
-        <g transform="rotate(-42)">
-          <path d="M0 0L2-19" stroke="#825337" strokeWidth="1.25"/>
-          <path d="M1-13C-2-19 1-27 8-33Q8-26 6-22L4-21L6-21Q5-16 1-13" fill="#f3dfb7"/>
-          <path d="M.6-7Q1-22 7-31" stroke="#bd9163" strokeWidth=".7" fill="none"/>
-        </g>
-        <path fill={shadeHex(skin,.82)} d="M-10-5Q-8-10-5-10L-.7-8Q.9-6 0-5L-.6-3Q-1.4-.6-6-.95L-10-2Z"/>
-        <path fill={skin} d="M-10-5Q-8-9.8-5-9.8L-1-8.1Q.6-6.8-.3-5.8L-1-5.6L-3.8-7L-1-5.15Q-.6-4.35-1.87-4L-4.4-5.5L-2.2-3.55Q-2.3-2.7-3.3-2.6L-5.18-3.98Q-3.66-2.14-4.95-1.83Q-7.3-1.32-10-2.7Z"/>
-        <path d="M-13-8Q-11-9-10-10Q-9-5-6-1L-9 .5Q-12-3-13-8" fill="#a47a58"/>
+      <path data-sleeve="" fill="none" stroke={shadeHex(cloak,.8)} strokeWidth="10" strokeLinejoin="round" strokeLinecap="round"/>
+      <path data-shoulder="" d="M-14-6Q-11-17-4-13Q1-11 0-2Q-5-9-14-6" fill={cloak}/>
+      <g data-reading-hand="">
+        <path fill={skin} d="M-1-3Q2-5 5-4L9-3Q10-2 9-1L7-1Q10 0 8 1L6 2Q3 4 0 3Z"/>
+        <path fill={shadeHex(skin,.85)} d="M3-1Q6-1 9 0L8 .6Z"/>
+        <path fill={shadeHex(cloak,.72)} d="M-4-5Q-1-4 0-4L1 4L-4 5Z"/>
       </g>
     </g>
   );
