@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Dices, Glasses, Scissors, Shirt, User } from 'lucide-react';
+import { avatarLandscape } from '../sprites/paintedBackdrops';
+import { Undo2, Dices, Glasses, Scissors, Shirt, User } from 'lucide-react';
 import {
   AVATAR_OPTIONS,
   avatarHairAvailable,
@@ -108,20 +109,34 @@ export function AvatarWorkshop({
   const options = AVATAR_OPTIONS[activeKey];
   const currentVal = avatar[activeKey] ?? 0;
 
+  const [history, setHistory] = useState<AvatarConfig[]>([]);
+  const apply = (next: AvatarConfig) => {
+    setHistory((items) => [...items, avatar]);
+    onChange(next);
+  };
+  const undo = () => {
+    if (!history.length) return;
+    onChange(history[history.length - 1]);
+    setHistory(history.slice(0, -1));
+  };
+
   const handleRandomize = () => {
     const next: AvatarConfig = { ...avatar };
     (Object.keys(AVATAR_OPTIONS) as (keyof AvatarConfig)[]).forEach((k) => {
-      const choices = AVATAR_OPTIONS[k].map((_, index) => index).filter((index) =>
-        (k !== 'bg' || isAvatarBackdropAvailable(index)) && (k !== 'hair' || avatarHairAvailable(index)),
-      );
+      const choices = AVATAR_OPTIONS[k]
+        .map((_, index) => index)
+        .filter(
+          (index) =>
+            (k !== 'bg' || isAvatarBackdropAvailable(index)) && (k !== 'hair' || avatarHairAvailable(index)),
+        );
       next[k] = choices[Math.floor(Math.random() * choices.length)] ?? 0;
     });
-    onChange(next);
+    apply(next);
   };
 
   return (
-    <div className="mx-auto flex max-w-xl flex-col items-center">
-      <div className="relative aspect-[3/4] w-[min(31dvh,65vw)]">
+    <div className="hero-workshop">
+      <div className="editor-scene" style={{ backgroundImage: 'url(' + avatarLandscape(avatar.bg) + ')' }}>
         <HeroAvatar
           avatar={avatar}
           className={className}
@@ -131,28 +146,48 @@ export function AvatarWorkshop({
           activeCosmetics={activeCosmetics}
           showGear={false}
           fullBody
-          useProfileLandscape
-          classNameWrapper="h-full w-full rounded-3xl ring-1 ring-white/10 shadow-2xl"
+          includeBackground={false}
+          classNameWrapper="stage-avatar"
         />
-        <button
-          type="button"
-          aria-label="Randomize avatar"
-          onClick={handleRandomize}
-          className="absolute left-full top-0 ml-2 grid size-11 place-items-center rounded-xl bg-[#343438] text-white transition hover:bg-[#414145]"
-        >
-          <Dices size={20} aria-hidden="true" />
-        </button>
+        <div className="editor-actions">
+          <button type="button" aria-label="Undo last change" disabled={!history.length} onClick={undo}>
+            <Undo2 size={20} />
+          </button>
+          <button type="button" aria-label="Randomize avatar" onClick={handleRandomize}>
+            <Dices size={20} />
+          </button>
+        </div>
       </div>
-
-      {/* Optional Merlin Dialogue Positioned Between Hero & Option Strip */}
-      {merlinSection && <div className="mt-2 sm:mt-5 w-full">{merlinSection}</div>}
-
-      {/* Bottom Violet Horizontal Customization Deck */}
-      <div className="mt-2 sm:mt-5 w-full overflow-hidden rounded-3xl border border-[#77777a]/40 bg-[#202024] shadow-2xl">
+      {merlinSection}
+      <div className="editor-options">
+        {/* Bottom 4 Main Attribute Category Tabs (Skin, Body, Hair, Extras) */}
+        <div className="grid grid-cols-4 bg-[#202024]">
+          {CATEGORIES.map((cat) => {
+            const Icon = cat.icon;
+            const isActive = activeCategory === cat.id;
+            return (
+              <button
+                key={cat.id}
+                aria-pressed={isActive}
+                type="button"
+                onClick={() => setActiveCategory(cat.id)}
+                className={`relative flex min-h-[58px] flex-col items-center justify-center gap-1 px-2 py-2 text-[11px] font-semibold transition-colors ${
+                  isActive
+                    ? 'bg-[#353539] text-[#bfa4e3]'
+                    : 'text-[#cccccf]/70 hover:bg-[#353539] hover:text-white'
+                }`}
+              >
+                {isActive && <span className="absolute bottom-0 h-0.5 w-8 bg-[#a58bc8]" aria-hidden="true" />}
+                <Icon className="h-4.5 w-4.5" strokeWidth={1.9} />
+                <span>{cat.label}</span>
+              </button>
+            );
+          })}
+        </div>
         {/* Sub-Attribute Tabs (e.g., COLOR / EYES / EYE COLOR) */}
         <div className="flex items-center justify-center gap-6 border-b border-white/10 px-4 pt-2 sm:pt-3">
           {currentCat.attrs.map((attr, idx) => {
-            const isSubActive = (subAttrIndex[activeCategory] % currentCat.attrs.length) === idx;
+            const isSubActive = subAttrIndex[activeCategory] % currentCat.attrs.length === idx;
             return (
               <button
                 key={attr.key}
@@ -177,7 +212,7 @@ export function AvatarWorkshop({
 
         {/* Horizontal Scrollable Options Strip */}
         <div className="bg-[#29292d] px-3 py-2 sm:py-4">
-          <div className="arcana-scroll flex items-center gap-3 overflow-x-auto px-1 pb-1">
+          <div key={activeKey} className="arcana-scroll flex items-center gap-3 overflow-x-auto px-1 pb-1">
             {options.map((label, idx) => {
               if (activeKey === 'hair' && !avatarHairAvailable(idx)) return null;
               if (activeKey === 'bg' && !isAvatarBackdropAvailable(idx)) return null;
@@ -189,7 +224,7 @@ export function AvatarWorkshop({
                     type="button"
                     title={label}
                     aria-label={`${currentSub.label}: ${label}`}
-                    onClick={() => onChange({ ...avatar, [activeKey]: idx })}
+                    onClick={() => apply({ ...avatar, [activeKey]: idx })}
                     className={`relative h-12 w-12 shrink-0 rounded-full p-0.5 transition-transform ${
                       active
                         ? 'scale-105 bg-white ring-2 ring-[#a58bc8]'
@@ -209,11 +244,9 @@ export function AvatarWorkshop({
                   key={label}
                   type="button"
                   title={label}
-                  onClick={() => onChange({ ...avatar, [activeKey]: idx })}
+                  onClick={() => apply({ ...avatar, [activeKey]: idx })}
                   className={`flex w-16 shrink-0 flex-col items-center gap-1 rounded-2xl p-1.5 transition-all ${
-                    active
-                      ? 'bg-[#343438] ring-2 ring-[#a58bc8]'
-                      : 'bg-[#36363a]/90 hover:bg-[#48484c]'
+                    active ? 'bg-[#343438] ring-2 ring-[#a58bc8]' : 'bg-[#36363a]/90 hover:bg-[#48484c]'
                   }`}
                 >
                   <div className="h-11 w-11 overflow-hidden rounded-xl bg-[#202024] p-1">
@@ -226,32 +259,6 @@ export function AvatarWorkshop({
               );
             })}
           </div>
-        </div>
-
-        {/* Bottom 4 Main Attribute Category Tabs (Skin, Body, Hair, Extras) */}
-        <div className="grid grid-cols-4 bg-[#202024]">
-          {CATEGORIES.map((cat) => {
-            const Icon = cat.icon;
-            const isActive = activeCategory === cat.id;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setActiveCategory(cat.id)}
-                className={`relative flex min-h-[58px] flex-col items-center justify-center gap-1 px-2 py-2 text-[11px] font-semibold transition-colors ${
-                  isActive
-                    ? 'bg-[#353539] text-[#bfa4e3]'
-                    : 'text-[#cccccf]/70 hover:bg-[#353539] hover:text-white'
-                }`}
-              >
-                {isActive && (
-                  <span className="absolute -top-1.5 h-3 w-3 rotate-45 bg-[#29292d]" aria-hidden="true" />
-                )}
-                <Icon className="h-4.5 w-4.5" strokeWidth={1.9} />
-                <span>{cat.label}</span>
-              </button>
-            );
-          })}
         </div>
       </div>
     </div>

@@ -568,3 +568,102 @@ dialog.journey-sheet {
 .journey .onboarding-class-card[aria-pressed='false'] .onboarding-class-seal {
   filter: grayscale(1);
 }
+.journey:is([data-step='7'], [data-step='8']) {
+  position: relative;
+  padding: 0;
+  max-width: none;
+}
+.journey:is([data-step='7'], [data-step='8']) > header {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 8px);
+  left: 16px;
+  right: 16px;
+  z-index: 3;
+}
+.journey:is([data-step='7'], [data-step='8']) > header button {
+  color: white;
+}
+.chapter-scene,
+.editor-scene {
+  background-size: cover;
+  background-position: center;
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+}
+.chapter-scene::before,
+.editor-scene::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#100e19b3, #100e1955 16%, transparent 36%, transparent 70%, #101013a6 96%);
+}
+.chapter-scene::before {
+  background: linear-gradient(#100e19b3, transparent 29%, transparent 49%, #101013d9 78%, #101013);
+}
+.journey .stage-avatar {
+  position: absolute;
+  inset: calc(env(safe-area-inset-top) + 44px) 0 24px;
+}
+.chapter-scene .stage-avatar {
+  bottom: 39%;
+}
+.chapter-title {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0 12px 17dvh;
+  text-shadow: 0 1px 6px #000;
+}
+.hero-workshop {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.editor-scene {
+  min-height: 330px;
+}
+.editor-actions {
+  position: absolute;
+  bottom: 20px;
+  right: 12px;
+  display: flex;
+  gap: 8px;
+}
+.editor-actions button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #121216cb;
+  border: 1px solid #ffffff24;
+  backdrop-filter: blur(10px);
+}
+.editor-options {
+  margin-top: -12px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px 24px 0 0;
+  background: #202024;
+}
+.editor-options .arcana-scroll {
+  height: 88px;
+}
+.journey[data-step='8'] > footer {
+  padding-inline: 16px;
+  background: #202024;
+}
+@media (max-height: 700px) {
+  .editor-options .arcana-scroll {
+    height: 76px;
+  }
+  .journey[data-step='8'] > footer {
+    padding-top: 8px;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+}
