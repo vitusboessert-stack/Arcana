@@ -9,6 +9,12 @@ export type EquipSlot =
   | 'Off-hand'
   | 'Head'
   | 'Armor'
+  | 'Legs'
+  | 'Gloves'
+  | 'Boots'
+  | 'Tabard'
+  | 'Necklace'
+  | 'Ring'
   | 'Back'
   | 'Eyewear'
   | 'Accessory';
@@ -742,7 +748,7 @@ export type GearSpriteId =
   | 'lantern'
   | 'helm'
   | 'paladinhelm'
-  | 'hood'
+  | 'astralhat'
   | 'rangerhat'
   | 'crown'
   | 'pumpkinhelm'
@@ -762,10 +768,10 @@ export type GearSpriteId =
   | 'fedora'
   | 'halo'
   | 'aviators'
-  | 'ravenwings'
+  | 'ravencape'
   | 'cape'
   | 'crimsonmantle'
-  | 'wings'
+  | 'seraphcape'
   | 'batcloak'
   | 'frostcloak'
   | 'glasses'
@@ -774,6 +780,17 @@ export type GearSpriteId =
   | 'gem'
   | 'ruby'
   | 'clover'
+  | 'trailpants'
+  | 'greaves'
+  | 'hidegloves'
+  | 'runegloves'
+  | 'trailboots'
+  | 'ironboots'
+  | 'greentabard'
+  | 'royaltabard'
+  | 'jadechain'
+  | 'signet'
+  | 'amethyst'
   | 'bell';
 
 export interface GearItem {
@@ -1214,7 +1231,7 @@ const standardGear: GearItem[] = [
   { id: 'ironhelm', name: 'Iron Circlet', slot: 'Head', cost: 35, rarity: 'Common', stats: { def: 2 }, sprite: 'helm' },
   { id: 'ranger-hat', name: 'Featherwood Hat', slot: 'Head', cost: 46, rarity: 'Uncommon', stats: { agi: 3, str: 1 }, sprite: 'rangerhat' },
   { id: 'obsidian-fedora', name: 'Shadow Gentleman Fedora', slot: 'Head', cost: 50, rarity: 'Uncommon', stats: { agi: 3, int: 2 }, sprite: 'fedora' },
-  { id: 'silkhood', name: 'Astral Hood', slot: 'Head', cost: 48, rarity: 'Uncommon', stats: { int: 3, def: 1 }, sprite: 'hood' },
+  { id: 'astral-hat', name: 'Astral Hat', slot: 'Head', cost: 48, rarity: 'Uncommon', stats: { int: 3, def: 1 }, sprite: 'astralhat' },
   { id: 'paladin-helm', name: 'Paladin Greathelm', slot: 'Head', cost: 84, rarity: 'Rare', stats: { def: 5, str: 2 }, sprite: 'paladinhelm' },
   { id: 'astral-halo', name: 'Celestial Star Halo', slot: 'Head', cost: 115, rarity: 'Epic', stats: { int: 5, def: 3 }, sprite: 'halo' },
   { id: 'gold-crown', name: 'Sovereign Crown', slot: 'Head', cost: 130, rarity: 'Epic', stats: { int: 4, agi: 3, def: 2 }, sprite: 'crown' },
@@ -1233,8 +1250,8 @@ const standardGear: GearItem[] = [
   // Back
   { id: 'nightcloak', name: 'Nightfall Cape', slot: 'Back', cost: 42, rarity: 'Uncommon', stats: { agi: 2 }, sprite: 'cape' },
   { id: 'crimson-mantle', name: 'Royal Velvet Mantle', slot: 'Back', cost: 74, rarity: 'Rare', stats: { str: 2, def: 3 }, sprite: 'crimsonmantle' },
-  { id: 'feather-wings', name: 'Seraph Wings', slot: 'Back', cost: 135, rarity: 'Epic', stats: { agi: 5, int: 3 }, sprite: 'wings' },
-  { id: 'shadow-wings', name: 'Obsidian Raven Wings', slot: 'Back', cost: 140, rarity: 'Epic', stats: { agi: 6, str: 3 }, sprite: 'ravenwings' },
+  { id: 'seraph-cape', name: 'Seraph Cape', slot: 'Back', cost: 135, rarity: 'Epic', stats: { agi: 5, int: 3 }, sprite: 'seraphcape' },
+  { id: 'raven-cape', name: 'Obsidian Raven Cape', slot: 'Back', cost: 140, rarity: 'Epic', stats: { agi: 6, str: 3 }, sprite: 'ravencape' },
 
   // Eyewear
   { id: 'glasses', name: 'Scholar Lenses', slot: 'Eyewear', cost: 30, rarity: 'Common', stats: { int: 2 }, sprite: 'glasses' },
@@ -1243,16 +1260,27 @@ const standardGear: GearItem[] = [
   { id: 'arcane-visor', name: 'Rune Visor', slot: 'Eyewear', cost: 72, rarity: 'Rare', stats: { int: 4, str: 2 }, sprite: 'visor' },
 
   // Accessory
+  { id: 'trailpants', name: 'Trail Trousers', slot: 'Legs', cost: 32, rarity: 'Common', stats: { agi: 1 }, sprite: 'trailpants' },
+  { id: 'greaves', name: 'Slate Greaves', slot: 'Legs', cost: 78, rarity: 'Rare', stats: { def: 3 }, sprite: 'greaves' },
+  { id: 'hidegloves', name: 'Hide Gloves', slot: 'Gloves', cost: 30, rarity: 'Common', stats: { str: 1 }, sprite: 'hidegloves' },
+  { id: 'runegloves', name: 'Runesilk Gloves', slot: 'Gloves', cost: 72, rarity: 'Rare', stats: { int: 2, agi: 1 }, sprite: 'runegloves' },
+  { id: 'trailboots', name: 'Trail Boots', slot: 'Boots', cost: 36, rarity: 'Common', stats: { agi: 1 }, sprite: 'trailboots' },
+  { id: 'ironboots', name: 'Ironbound Boots', slot: 'Boots', cost: 82, rarity: 'Rare', stats: { def: 2, str: 1 }, sprite: 'ironboots' },
+  { id: 'greentabard', name: 'Forest Tabard', slot: 'Tabard', cost: 42, rarity: 'Common', stats: { def: 1 }, sprite: 'greentabard' },
+  { id: 'royaltabard', name: 'Royal Tabard', slot: 'Tabard', cost: 85, rarity: 'Rare', stats: { def: 2, int: 1 }, sprite: 'royaltabard' },
+  { id: 'jadechain', name: 'Jade Necklace', slot: 'Necklace', cost: 35, rarity: 'Common', stats: { int: 1 }, sprite: 'jadechain' },
+  { id: 'signet', name: 'Bronze Signet', slot: 'Ring', cost: 39, rarity: 'Common', stats: { str: 1 }, sprite: 'signet' },
+  { id: 'amethyst', name: 'Amethyst Ring', slot: 'Ring', cost: 80, rarity: 'Rare', stats: { int: 2, agi: 1 }, sprite: 'amethyst' },
   { id: 'lucky-clover', name: 'Four-Leaf Charm', slot: 'Accessory', cost: 38, rarity: 'Uncommon', stats: { agi: 3 }, sprite: 'clover' },
-  { id: 'moonpendant', name: 'Moon Pendant', slot: 'Accessory', cost: 58, rarity: 'Rare', stats: { int: 2, agi: 2 }, sprite: 'gem' },
-  { id: 'ruby-amulet', name: 'Heartfire Amulet', slot: 'Accessory', cost: 68, rarity: 'Rare', stats: { str: 3, def: 2 }, sprite: 'ruby' },
+  { id: 'moonpendant', name: 'Moon Pendant', slot: 'Necklace', cost: 58, rarity: 'Rare', stats: { int: 2, agi: 2 }, sprite: 'gem' },
+  { id: 'ruby-amulet', name: 'Heartfire Amulet', slot: 'Necklace', cost: 68, rarity: 'Rare', stats: { str: 3, def: 2 }, sprite: 'ruby' },
 
   // Seasonal: Fall & Halloween (Active Oct–Nov)
   { id: 'pumpkin-helm', name: "Jack-o'-Lantern Helm", slot: 'Head', cost: 65, rarity: 'Seasonal', stats: { def: 4, str: 2 }, sprite: 'pumpkinhelm', seasonal: 'fall' },
   { id: 'witch-hat', name: 'Harvest Witch Hat', slot: 'Head', cost: 70, rarity: 'Seasonal', stats: { int: 5, agi: 1 }, sprite: 'witchhat', seasonal: 'fall' },
   { id: 'reaper-scythe', name: 'Twilight Harvester Scythe', slot: 'Weapon', cost: 95, rarity: 'Seasonal', stats: { str: 5, agi: 4 }, sprite: 'scythe', seasonal: 'fall', allowedClasses: ['Rogue'] },
   { id: 'pumpkin-lantern', name: 'Wisp Jack-o-Lantern', slot: 'Off-hand', cost: 55, rarity: 'Seasonal', stats: { int: 4, def: 1 }, sprite: 'lantern', seasonal: 'fall' },
-  { id: 'bat-cloak', name: 'Midnight Batwing Cloak', slot: 'Back', cost: 75, rarity: 'Seasonal', stats: { agi: 4, int: 2 }, sprite: 'batcloak', seasonal: 'fall' },
+  { id: 'bat-cloak', name: 'Midnight Cape', slot: 'Back', cost: 75, rarity: 'Seasonal', stats: { agi: 4, int: 2 }, sprite: 'batcloak', seasonal: 'fall' },
   { id: 'autumn-cloak', name: 'Amber Leaf Coat', slot: 'Armor', cost: 72, rarity: 'Seasonal', stats: { def: 4, agi: 3 }, sprite: 'autumncoat', seasonal: 'fall' },
 
   // Seasonal: Christmas / Winter (Unlocks December 1)
@@ -1265,11 +1293,11 @@ const standardGear: GearItem[] = [
 ];
 
 export const levelTracks: Record<ClassName, string[]> = {
-  Mage: ['ember-rod','silkhood','runestaff','nightcloak','celestial-wand','pet','wardbook','star-robe','crystal-orb','astral-halo','moonpendant','astral-archstaff'],
+  Mage: ['ember-rod','astral-hat','runestaff','nightcloak','celestial-wand','pet','wardbook','star-robe','crystal-orb','astral-halo','moonpendant','astral-archstaff'],
   Knight: ['copper-broadsword','oakshield','iron-halberd','ironhelm','moonblade','pet','steelplate','paladin-helm','sunflare-axe','dragon-kite','gold-crown','obsidian-claymore'],
-  Rogue: ['viper-twinblades','starlight-shades','shadowdagger','obsidian-fedora','shadow-leathers','pet','arcane-visor','crimson-katana','ruby-amulet','cyber-trench','shadow-wings','nightfang-kris'],
-  Healer: ['olive-wardstaff','glasses','dawnlight-mace','moonpendant','seraph-crozier','pet','ruby-amulet','star-robe','crystal-orb','feather-wings','astral-halo','lumen-relic-staff'],
-  Bowman: ['hunter-crossbow','ranger-hat','huntingbow','emerald-tunic','windrunner-longbow','pet','lucky-clover','nightcloak','arcane-visor','crimson-mantle','feather-wings','starfall-arbalest'],
+  Rogue: ['viper-twinblades','starlight-shades','shadowdagger','obsidian-fedora','shadow-leathers','pet','arcane-visor','crimson-katana','ruby-amulet','cyber-trench','raven-cape','nightfang-kris'],
+  Healer: ['olive-wardstaff','glasses','dawnlight-mace','moonpendant','seraph-crozier','pet','ruby-amulet','star-robe','crystal-orb','seraph-cape','astral-halo','lumen-relic-staff'],
+  Bowman: ['hunter-crossbow','ranger-hat','huntingbow','emerald-tunic','windrunner-longbow','pet','lucky-clover','nightcloak','arcane-visor','crimson-mantle','seraph-cape','starfall-arbalest'],
 };
 
 const relicForms: Record<string, string> = { wardbook: 'Tome', 'ember-rod': 'Rod', 'dragon-kite': 'Kite Shield' };
@@ -1292,6 +1320,12 @@ export const EQUIP_SLOTS: EquipSlot[] = [
   'Off-hand',
   'Head',
   'Armor',
+  'Legs',
+  'Gloves',
+  'Boots',
+  'Tabard',
+  'Necklace',
+  'Ring',
   'Back',
   'Eyewear',
   'Accessory',

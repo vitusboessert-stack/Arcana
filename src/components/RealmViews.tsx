@@ -34,7 +34,7 @@ import {
   Map as MapIcon,
   Glasses,
   Gem,
-  Shirt,
+  Shirt, Footprints, Hand, CircleDot,
   Shield,
   Sword,
   VenetianMask,
@@ -624,8 +624,11 @@ function SkillsSection({
 
 const equipmentGroups = [
   { title: ['Weapons', 'Waffen'], slots: [{ id: 'Weapon', icon: Sword, label: ['Main hand', 'Haupthand'] }, { id: 'Off-hand', icon: Shield, label: ['Off hand', 'Nebenhand'] }] },
-  { title: ['Armor', 'Rüstung'], slots: [{ id: 'Head', icon: VenetianMask, label: ['Head', 'Kopf'] }, { id: 'Armor', icon: Shirt, label: ['Chest', 'Brust'] }] },
-  { title: ['Accessories', 'Accessoires'], slots: [{ id: 'Back', icon: Wind, label: ['Back', 'Rücken'] }, { id: 'Eyewear', icon: Glasses, label: ['Eyewear', 'Brille'] }, { id: 'Accessory', icon: Gem, label: ['Trinket', 'Schmuck'] }] },
+  { title: ['Armor', 'Rüstung'], slots: [{ id: 'Head', icon: VenetianMask, label: ['Head', 'Kopf'] }, { id: 'Armor', icon: Shirt, label: ['Chest', 'Brust'] },
+    { id: 'Legs', icon: Footprints, label: ['Legs', 'Beine'] }, { id: 'Gloves', icon: Hand, label: ['Gloves', 'Handschuhe'] },
+    { id: 'Boots', icon: Footprints, label: ['Boots', 'Stiefel'] }, { id: 'Tabard', icon: Shirt, label: ['Tabard', 'Wappenrock'] }] },
+  { title: ['Accessories', 'Accessoires'], slots: [{ id: 'Back', icon: Wind, label: ['Back', 'Rücken'] }, { id: 'Eyewear', icon: Glasses, label: ['Eyewear', 'Brille'] }, { id: 'Accessory', icon: Gem, label: ['Trinket', 'Schmuck'] },
+    { id: 'Necklace', icon: Gem, label: ['Necklace', 'Halskette'] }, { id: 'Ring', icon: CircleDot, label: ['Ring', 'Ring'] }] },
 ] as const;
 
 function EquipmentSection({
@@ -1476,7 +1479,7 @@ const shopClasses: Record<string, HeroSave['className'][]> = {
   wardbook: ['Mage', 'Healer'], 'crystal-orb': ['Mage', 'Healer'],
   ironhelm: ['Knight'], 'paladin-helm': ['Knight'], steelplate: ['Knight'],
   'ranger-hat': ['Bowman'], 'emerald-tunic': ['Bowman'],
-  silkhood: ['Mage', 'Healer', 'Rogue'], 'star-robe': ['Mage', 'Healer'],
+  'astral-hat': ['Mage', 'Healer', 'Rogue'], 'star-robe': ['Mage', 'Healer'],
   'shadow-leathers': ['Rogue'],
 };
 
@@ -1564,7 +1567,8 @@ function MarketSection({
     if (!item.cost || !isGearAllowedForClass(item, save.className)) continue;
     const classes = item.allowedClasses ?? shopClasses[item.id];
     if (classes && !classes.includes(save.className)) continue;
-    const group = item.seasonal && (classes || item.slot === 'Off-hand') ? 'Seasonal' : classes ? 'Gear' : 'Cosmetics';
+    const gear = classes || ['Legs', 'Boots', 'Gloves', 'Tabard', 'Necklace', 'Ring'].includes(item.slot);
+    const group = item.seasonal && (gear || item.slot === 'Off-hand') ? 'Seasonal' : gear ? 'Gear' : 'Cosmetics';
     if (category !== group || (!selling && item.seasonal && item.seasonal !== season)) continue;
     const owned = save.owned.includes(item.id);
     const equipped = save.equipped[item.slot] === item.id;

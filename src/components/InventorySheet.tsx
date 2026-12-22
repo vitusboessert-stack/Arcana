@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { ITEMS, QUEST_SHOP, type EquipSlot, type GearItem, type HeroSave } from '../types/arcana';
+import { ITEMS, QUEST_SHOP, type EquipSlot, type HeroSave } from '../types/arcana';
 import { calcStats, isGearAllowedForClass, maxHp, maxMp } from '../engine/game';
 import { AchievementArt } from './AchievementArt';
 import { FilledIcon, type FilledIconName } from './FilledIcon';
@@ -7,30 +7,23 @@ import { GearIcon } from './PixelSprite';
 import { CompanionMotionSheet } from './CompanionMotionSheet';
 import './inventory.css';
 
-type Place = [string, string, FilledIconName, EquipSlot?];
+type Place = [string, string, FilledIconName, EquipSlot];
 const groups: [string,string,Place[]][] = [
   ['Weapons','Waffen',[
     ['Main Hand','Haupthand','blade','Weapon'], ['Off Hand','Nebenhand','shield','Off-hand'],
   ]],
   ['Armor','Rüstung',[
     ['Head','Kopf','helm','Head'], ['Chest','Brust','shirt','Armor'],
-    ['Legs','Beine','pants'], ['Boots','Stiefel','boots'],
-    ['Gloves','Handschuhe','gloves'], ['Tabard','Wappenrock','tabard'],
+    ['Legs','Beine','pants','Legs'], ['Boots','Stiefel','boots','Boots'],
+    ['Gloves','Handschuhe','gloves','Gloves'], ['Tabard','Wappenrock','tabard','Tabard'],
   ]],
   ['Accessories','Accessoires',[
-    ['Cape','Umhang','cape','Back'], ['Necklace','Halskette','pendant','Accessory'],
-    ['Trinket','Schmuck','charm','Accessory'], ['Ring','Ring','ring'],
+    ['Cape','Umhang','cape','Back'], ['Necklace','Halskette','pendant','Necklace'],
+    ['Trinket','Schmuck','charm','Accessory'], ['Ring','Ring','ring','Ring'],
   ]],
 ];
 const eyewear: Place = ['Eyewear','Brille','glasses','Eyewear'];
 const places = groups.flatMap(group => group[2]);
-function fits(item: GearItem, place: Place) {
-  if (item.slot !== place[3]) return false;
-  if (item.slot !== 'Accessory') return true;
-  const necklace = item.sprite === 'gem' || item.sprite === 'ruby';
-  return necklace === (place[2] === 'pendant');
-}
-
 export function InventorySheet({save,close,equip,takeOff,use,chest,toggleCostume}:{
   save:HeroSave; close:()=>void; equip:(id:string)=>void;
   takeOff:(slot:EquipSlot)=>void; use:(id:string)=>string; chest:()=>void; toggleCostume:()=>void;
@@ -44,7 +37,7 @@ export function InventorySheet({save,close,equip,takeOff,use,chest,toggleCostume
   const lang = de ? 1 : 0;
   const active = save.costumeMode ? save.costume : save.equipped;
   const owned = ITEMS.filter(i => save.owned.includes(i.id) && isGearAllowedForClass(i, save.className));
-  const wearing = (p:Place) => owned.find(i => fits(i,p) && active[i.slot] === i.id);
+  const wearing = (p:Place) => owned.find(i => i.slot === p[3] && active[i.slot] === i.id);
   const count = places.filter(p => wearing(p) || (p[3]==='Head' && wearing(eyewear))).length;
   const values = calcStats(save);
   const available = QUEST_SHOP.filter(i => save.supplies?.[i.id]);
@@ -55,8 +48,7 @@ export function InventorySheet({save,close,equip,takeOff,use,chest,toggleCostume
 
   function detail(p:Place) {
     const worn = wearing(p);
-    const choices = owned.filter(i => fits(i,p) && i !== worn);
-    const replacing = p[3]==='Accessory' && !worn && active.Accessory;
+    const choices = owned.filter(i => i.slot === p[3] && i !== worn);
     return <>
       <h2>{de?'Aktuell getragen':'Wearing now'}</h2>
       <div className="eq-row">
@@ -66,7 +58,6 @@ export function InventorySheet({save,close,equip,takeOff,use,chest,toggleCostume
       </div>
       {choices.length ? <>
         <h2>{de?'Verfügbar':'Available'}</h2>
-        {replacing && <p>{de?'Halskette und Schmuck teilen einen Platz.':'Necklaces and trinkets share one slot.'}</p>}
         {choices.map(i=><div className="eq-row" key={i.id}>
           <span className="eq-icon"><GearIcon sprite={i.sprite}/></span>
           <div>{i.name}<small>{Object.entries(i.stats).map(([k,v])=>'+'+v+' '+k.toUpperCase()).join(' · ')}</small></div>

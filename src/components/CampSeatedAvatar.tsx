@@ -3,7 +3,7 @@ import type { HeroSave } from '../types/arcana';
 import { mixHex, shadeHex } from '../sprites/PixelGrid';
 
 export function CampSeatedAvatar({ save }: { save: HeroSave }) {
-  const { head, mantle, skin, coat, trousers } = posedTraveller(save, 'camp');
+  const { head, mantle, skin, coat, trousers, boot, glove, tabard } = posedTraveller(save, 'camp');
   return (
     <svg
       className="block h-full w-full"
@@ -23,11 +23,11 @@ export function CampSeatedAvatar({ save }: { save: HeroSave }) {
         d="M155 213Q188 203 218 161Q206 195 155 213"
       />
       <path
-        fill="#48302e"
+        fill={boot ?? '#48302e'}
         d="M229 197L262 188L279 231Q281 236 301 239Q316 242 313 253Q288 262 251 254Z"
       />
       <path
-        fill="#684638"
+        fill={boot ? mixHex(boot,'#d4b391',.23) : '#684638'}
         d="M225 191Q247 190 260 181L268 202Q250 212 233 212Z"
       />
       <path
@@ -48,6 +48,8 @@ export function CampSeatedAvatar({ save }: { save: HeroSave }) {
           fill={mixHex(coat, '#be907a', 0.1)}
           d="M151 113C162 89 195 95 216 112Q200 122 196 140Q165 143 151 113Z"
         />
+        {glove && <path fill={glove} d="M220 118Q248 124 242 142Q239 149 216 140Z"/>}
+        {tabard && <path fill={tabard} d="M112 85Q134 81 158 83Q135 145 129 209Q99 214 80 204Z"/>}
         {mantle}
       </g>
     </svg>

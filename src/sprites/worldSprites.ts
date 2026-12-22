@@ -384,10 +384,6 @@ export function buildItemSprite(sprite: GearItem['sprite']): {
     if (sprite === 'paladinhelm') {
       g.box(14, 6, 4, 4, '#c9425b');
     }
-  } else if (sprite === 'hood') {
-    g.poly([[6, 22], [10, 8], [21, 8], [26, 22]], '#58428c');
-    g.box(11, 13, 10, 7, '#291f42');
-    g.box(9, 19, 14, 2, '#e3c06b');
   } else if (sprite === 'rangerhat') {
     g.poly([[8, 19], [11, 11], [16, 8], [21, 10], [23, 19]], '#4e7342');
     g.poly([[9, 18], [12, 11], [16, 9], [15, 18]], '#6c9c5d');
@@ -410,7 +406,7 @@ export function buildItemSprite(sprite: GearItem['sprite']): {
     g.box(11, 14, 3, 2, '#fff08a');
     g.box(18, 14, 3, 2, '#fff08a');
     g.box(12, 19, 8, 2, '#fff08a');
-  } else if (sprite === 'witchhat') {
+  } else if (sprite === 'witchhat' || sprite === 'astralhat') {
     // Crooked pointed wizard hat with curved wide brim, sash & star
     g.poly([[9, 19], [11, 12], [15, 6], [20, 4], [24, 6], [21, 9], [23, 19]], '#4d367a');
     g.poly([[10, 19], [12, 12], [16, 7], [19, 5], [15, 13], [14, 19]], '#6e50a8');
@@ -540,7 +536,7 @@ export function buildItemSprite(sprite: GearItem['sprite']): {
     g.box(8, 19, 16, 2, sprite === 'holidaycoat' ? '#2c2529' : '#5c3f2e');
     g.box(15, 19, 3, 2, '#ebd07a');
   } else if (
-    sprite === 'cape' ||
+    sprite === 'cape' || sprite === 'seraphcape' || sprite === 'ravencape' ||
     sprite === 'crimsonmantle' ||
     sprite === 'batcloak' ||
     sprite === 'frostcloak'
@@ -564,16 +560,6 @@ export function buildItemSprite(sprite: GearItem['sprite']): {
     g.poly([[10, 7], [22, 7], [25, 25], [16, 27], [7, 25]], base);
     g.line(11, 9, 9, 24, hi, 1);
     g.box(11, 7, 10, 2, sprite === 'frostcloak' ? '#ffffff' : '#e3c06b');
-  } else if (sprite === 'wings') {
-    g.poly([[15, 16], [5, 7], [7, 19], [13, 22]], '#eef5fc');
-    g.poly([[17, 16], [27, 7], [25, 19], [19, 22]], '#eef5fc');
-    g.box(14, 15, 4, 4, '#ffd978');
-  } else if (sprite === 'ravenwings') {
-    g.poly([[15, 16], [4, 6], [6, 20], [13, 22]], '#231c33');
-    g.poly([[17, 16], [28, 6], [26, 20], [19, 22]], '#231c33');
-    g.line(7, 12, 13, 19, '#a855f7', 1);
-    g.line(25, 12, 19, 19, '#a855f7', 1);
-    g.box(14, 15, 4, 4, '#eab949');
   } else if (sprite === 'glasses' || sprite === 'monocle' || sprite === 'visor' || sprite === 'aviators') {
     if (sprite === 'monocle') {
       g.ellipse(16, 15, 6, 6, '#e8c45e');

@@ -750,6 +750,28 @@ export function addLog(s: HeroSave, msg: string): void {
   s.history = [{ id: uid(), at: new Date().toISOString(), text: msg }, ...(s.history || [])].slice(0, 80);
 }
 
+// The retired items have one-to-one replacements at the same cost and stats.
+// Relics retain their level-based IDs, including the former pendant rewards.
+const retiredGear = new Map([
+  ['silkhood', 'astral-hat'],
+  ['feather-wings', 'seraph-cape'],
+  ['shadow-wings', 'raven-cape'],
+]);
+const currentGear = (id: string) => retiredGear.get(id) ?? id;
+
+function migrateSlots(saved: HeroSave['equipped'] = {}) {
+  const slots = { ...saved };
+  for (const key of EQUIP_SLOTS) {
+    const id = slots[key];
+    if (id) slots[key] = currentGear(id);
+  }
+  if (slots.Accessory && ITEMS.some(item => item.id === slots.Accessory && item.slot === 'Necklace')) {
+    slots.Necklace ??= slots.Accessory;
+    delete slots.Accessory;
+  }
+  return slots;
+}
+
 export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroSave {
   const base = defaultSave(
     typeof raw.name === 'string' ? raw.name : 'Adventurer',
@@ -836,9 +858,9 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
       const count = raw.supplies?.[id] ?? 0;
       return [id, Number.isSafeInteger(count) && count > 0 ? count : 0];
     })),
-    owned: Array.isArray(raw.owned) ? raw.owned : base.owned,
-    equipped: raw.equipped || base.equipped,
-    costume: raw.costume || {},
+    owned: Array.isArray(raw.owned) ? [...new Set(raw.owned.map(currentGear))] : base.owned,
+    equipped: migrateSlots(raw.equipped || base.equipped),
+    costume: migrateSlots(raw.costume || {}),
     pets: Array.isArray(raw.pets) ? raw.pets : [],
     activePetId: typeof raw.activePetId === 'string' ? raw.activePetId : null,
     history: Array.isArray(raw.history) ? raw.history : [],

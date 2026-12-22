@@ -27,7 +27,8 @@ function FoxFromBehind({ color }: { color: string }) {
 }
 function Traveller({ save, seated, studying = false }: { save: HeroSave; seated: boolean; studying?: boolean }) {
   const figure=posedTraveller(save,seated?'study':'portal');
-  const {skin}=figure;
+  const {skin, glove, boot, tabard}=figure;
+  const hand = glove ?? skin;
   const selected = save.costumeMode ? save.costume : save.equipped;
   const finish=save.legacy?.finishes[selected?.Weapon??''];
   const { cloak, coat, trousers, trousersLight } = sceneOutfit(save);
@@ -35,7 +36,7 @@ function Traveller({ save, seated, studying = false }: { save: HeroSave; seated:
   const weapon = ITEMS.find(item => item.id === selected?.Weapon)?.sprite;
   const offhand = ITEMS.find(item => item.slot === 'Off-hand' && item.id === selected?.['Off-hand'])?.sprite;
   const armored = Boolean(selected?.Armor);
-  const hangingArm = seated ? '' : sleeveArt(coat, skin, armored, false);
+  const hangingArm = seated ? '' : sleeveArt(coat, skin, armored, false, glove);
   const staff = (gearFamilies.staff as readonly string[]).includes(weapon ?? '');
   const bow = [...gearFamilies.bow, ...gearFamilies.crossbow].some(id => id === weapon);
   return <g className="focus-traveller">
@@ -44,13 +45,13 @@ function Traveller({ save, seated, studying = false }: { save: HeroSave; seated:
       <path d="M12 42Q17 40 23 43L33 47Q36 49 35 54L32 71 27 72 26 68 28 54Q19 54 11 50Z" fill="#353039" />
       <path d="M9 45Q14 43 20 45L29 50Q31 52 29 57L26 74 20 75 19 70 22 56Q12 56 8 51Z" fill={trousers} />
       <path d="M17 49Q24 49 28 52L24 55 21 68 22 55Z" fill={trousersLight} />
-      <path d="M27 68L32 69 32 74 36 77 35 79 28 79 25 77Z" fill="#473437" />
-      <path d="M20 70L26 71 25 77 30 80 29 82 21 82 17 80Z" fill="#513b3a" />
-      <path d="M18 79L23 78 28 80 25 81 20 81Z" fill="#68504a" />
+      <path d="M27 68L32 69 32 74 36 77 35 79 28 79 25 77Z" fill={boot ?? '#473437'} />
+      <path d="M20 70L26 71 25 77 30 80 29 82 21 82 17 80Z" fill={boot ?? '#513b3a'} />
+      <path d="M18 79L23 78 28 80 25 81 20 81Z" fill={boot ? mixHex(boot,'#d4b391',.23) : '#68504a'} />
     </g> : <>
       {figure.legs}
       <g transform={offhand && figure.cape ? "translate(9 17) rotate(14) scale(1.1 1.08) translate(-16 -18.5)" : "translate(-8.7 -3) scale(1.1 1.08)"} dangerouslySetInnerHTML={{
-        __html: offhand ? heldOffhand(offhand, coat, skin, armored) : hangingArm
+        __html: offhand ? heldOffhand(offhand, coat, skin, armored, glove) : hangingArm
       }}/>
       <path d="M8 24Q8 15 15 15Q19 14 23 17C25 22 22 26 22.5 31Q23 34 24 36Q19 38 10 37L11 25Z" fill={coat}/>
     </>}
@@ -62,15 +63,16 @@ function Traveller({ save, seated, studying = false }: { save: HeroSave; seated:
           <path fill={coat} d="M14.8 14.8Q18 16.35 21.2 15C25 15.7 27.6 18.6 27.5 23.1C27.4 28.4 24.3 32.2 25 37.6Q25.3 40.5 26 43Q17 45.8 7.1 44C6.2 39 7.5 34.6 6.7 29.4C5.5 21.7 6.5 16.5 14.8 14.8Z"/>
           <path fill={shadeHex(coat, .91)} d="M22.6 24C22 31 18 35.7 12 36.9Q20 36.8 23.8 34Q21.7 38.8 16.1 40.4Q21 40.2 25 37.6C24.3 32.2 27.4 28.4 27.5 23.1Z"/>
         </> : !figure.cape && <path fill={coat} d="M10 22Q9 16 14 15Q17 17 19 15Q24 16 24 22Z"/>}
+        {tabard && <path fill={tabard} d={seated ? "M11 16Q18 19 23 16L21 42H10Z" : "M11 16Q17 18 21 16L20 33L21 39L16 41L11 39L12 32Z"}/>}
         <g className={seated?undefined:"focus-portal-cape"}>{figure.mantle}</g>
       </g>
       {seated ? <g>
-        <StudyWriting studying={studying} skin={skin} cloak={figure.cape ? cloak : coat} />
+        <StudyWriting studying={studying} skin={hand} cloak={figure.cape ? cloak : coat} />
       </g> : !weapon ?
         <g transform="translate(41 -3) scale(-1.1 1.08)" dangerouslySetInnerHTML={{__html: hangingArm}}/>
       : <>
         <path fill={armored ? shadeHex(coat,.91) : skin} d="M21.8 22.6Q22.88 29.99 26.5 29.96Q28.5 29.5 27.7 27L25.21 21.77Z"/>
-        <path fill={armored ? '#67463d' : skin} d="M25.24 27.1Q27.31 26.59 30.7 25.3L31.53 27.81Q28.71 30.32 26.11 29.95Q24.55 29.19 25.24 27.1Z"/>
+        <path fill={glove ?? (armored ? '#67463d' : skin)} d="M25.24 27.1Q27.31 26.59 30.7 25.3L31.53 27.81Q28.71 30.32 26.11 29.95Q24.55 29.19 25.24 27.1Z"/>
         {armored && <path fill="#976e50" d="M25.24 27.1L25.97 26.92Q25.47 28.7 26.89 29.94L26.11 29.95Q24.55 29.19 25.24 27.1Z"/>}
         <path fill={shadeHex(coat,.91)} d="M20 16.6Q24.55 15.81 26.85 22.37Q25.44 24.34 22.07 24.56Q19.71 20.18 20 16.6Z"/>
         {staff ? <g>
@@ -79,8 +81,8 @@ function Traveller({ save, seated, studying = false }: { save: HeroSave; seated:
           <path d="M31.5 16H33V17H31.5ZM30 61H31V62H30Z" fill="#e4b576"/>
           <g transform="translate(32.5 16) scale(1.04) translate(-35.3 -19)" dangerouslySetInnerHTML={{__html: forged(weapon,weapon==='staff'||weapon==='wand' ? crystalFork(weapon) : '<g transform="translate(28.14 8.43) scale(.42)">'+staffHead(weapon)+'</g>',finish)}}/>
         </g> : <g transform={bow ? 'translate(32 26.5) scale(-.78 .78) translate(-23 -16)' : 'translate(32 26.5) rotate(-32) scale(.65) translate(-7 -26)'} dangerouslySetInnerHTML={{__html:forged(weapon,paintGear(weapon),finish)}}/>}
-        <path d="M30 25.7Q31 24 33 24.4Q34.4 24.8 33.5 27.3L31 28.3Q30 27.6 30 25.7Z" fill={skin}/>
-        <path d="M30.5 26Q31 23.8 33.5 25Q31.8 25 30.5 26" fill={mixHex(skin,'#efbf94',.55)}/>
+        <path d="M30 25.7Q31 24 33 24.4Q34.4 24.8 33.5 27.3L31 28.3Q30 27.6 30 25.7Z" fill={hand}/>
+        <path d="M30.5 26Q31 23.8 33.5 25Q31.8 25 30.5 26" fill={mixHex(hand,'#efbf94',glove ? .15 : .55)}/>
       </>}
     </g>
   </g>;
