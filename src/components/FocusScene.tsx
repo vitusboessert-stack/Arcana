@@ -296,16 +296,26 @@ function StudyWriting({ skin, cloak, studying }: { skin: string; cloak: string; 
       />
       <path data-shoulder="" d="M-14-6Q-11-17-4-13Q1-11 0-2Q-5-9-14-6" fill={cloak} />
       <g data-quill="">
-        <path d="M-12-6L-9-9L-5-1L-8 1Z" fill="#a47a58" />
-        <path fill={skin} d="M-9-6Q-6-11-1-9Q3-9 2-5L0-2Q-4 0-8-2Z" />
+        {/* The curled fingers sit behind the shaft, the thumb crosses it. */}
+        <path
+          fill={shadeHex(skin, 0.79)}
+          d="M-11-7C-8-8-6-12-2-11L2-9Q5-8 3-5Q3-3 1-3Q0-1-2-1Q-4 1-7-1L-10-2Z"
+        />
+        <path
+          fill={skin}
+          d="M-11-7Q-9-8-7-10C-4-13-2-12 1-10L3-8Q4-6 2-6L-2-8Q-4-7-2-6L1-5Q2-4 0-3.8L-3-4.6Q0-2.7-2-2.3L-5-3Q-3-1.7-5-1.4L-9-2Z"
+        />
+        <path d="M-13-8Q-11-9-10-10Q-9-5-6-1L-9 .5Q-12-3-13-8" fill="#a47a58" />
         <path d="M0 0L3-19" stroke="#805434" strokeWidth="1.25" />
         <path d="M2-13Q-1-23 11-33Q10-25 8-22L6-21L7.5-21Q6-16 2-13" fill="#f3dfb7" />
         <path d="M1-7Q3-22 10-31" stroke="#c69b68" strokeWidth=".7" fill="none" />
         <path
-          d="M-5-6Q-1-9 2-7Q4-5 1-5L-2-4Q-4-2-5-6"
-          stroke={shadeHex(skin, 0.83)}
-          strokeWidth=".45"
-          fill={mixHex(skin, '#ffdeaa', 0.28)}
+          fill={shadeHex(skin, 0.76)}
+          d="M-7-5Q-5-8-2-7L1-7Q3-6 1-4.5L-3-4Q-5-3-7-5"
+        />
+        <path
+          fill={mixHex(skin, '#ffe0c0', 0.12)}
+          d="M-8-6C-5-6-4-9-1-8L1-7.8C3-7.5 2.6-5.7 1-5.6L-2-5.5Q-6-3-8-6"
         />
       </g>
     </g>
