@@ -65,6 +65,8 @@ function Traveller({ save, seated, studying = false }: { save: HeroSave; seated:
       <g data-upper-body="">
         {figure.head}
         {seated ? <>
+          <path fill={coat} d="M15 15C6 14.2 2.2 17.7 1.9 24.5Q5 26.6 9 26.4L15 20Z"/>
+          <path fill={mixHex(coat,"#af8e82",.09)} d="M1.9 24.5Q2 18.5 8 16.3Q4 19 6 26Z"/>
           {/* Keep the whole back on the hip pivot, including the shirt hem. */}
           <path fill={coat} d="M14.8 14.8Q18 16.35 21.2 15C25 15.7 27.6 18.6 27.5 23.1C27.4 28.4 24.3 32.2 25 37.6Q25.3 40.5 26 43Q17 45.8 7.1 44C6.2 39 7.5 34.6 6.7 29.4C5.5 21.7 6.5 16.5 14.8 14.8Z"/>
           <path fill={shadeHex(coat, .91)} d="M22.6 24C22 31 18 35.7 12 36.9Q20 36.8 23.8 34Q21.7 38.8 16.1 40.4Q21 40.2 25 37.6C24.3 32.2 27.4 28.4 27.5 23.1Z"/>

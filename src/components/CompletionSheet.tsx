@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { PromotionSheet, type Promotion } from "./PromotionSheet";
+import { CelebrationSparks, PromotionSheet, type Promotion } from "./PromotionSheet";
 import { rankAt } from "./Progression";
 import type { CSSProperties } from 'react';
 import { CompanionMotionSheet } from './CompanionMotionSheet';
@@ -17,6 +17,7 @@ export type CompletedTask = {
   details: string;
   event: CompletionEvent | null;
   streak?: number;
+  perfectDay?: boolean;
   domainReward?: { domain: LifeDomain; xp: number };
 };
 
@@ -35,14 +36,15 @@ export function CompletionSheet({ task, lang, undoLabel, progress, onUndo, onClo
   const de = lang === 'de';
   const domainLabel = task.domainReward ? getDomainLabel(task.domainReward.domain, lang) : '';
 
-  return <CompanionMotionSheet className="completion-sheet" labelledBy="completion-title" onClose={() => advance.current && promotion.to > promotion.from ? setPage("level") : onClose()}>{dismiss => (
+  return <CompanionMotionSheet className={task.perfectDay ? "completion-sheet daily-trophy" : "completion-sheet"} labelledBy="completion-title" onClose={() => advance.current && promotion.to > promotion.from ? setPage("level") : onClose()}>{dismiss => (
       <div className="completion-sheet-content">
+        {task.perfectDay && <CelebrationSparks/>}
         <div className="completion-toolbar">
           <button type="button" onClick={() => dismiss(onUndo)}><FilledIcon name="undo" size={16} />{undoLabel}</button>
-          <div className="completion-emblem" aria-hidden="true"><FilledIcon name="check" size={33} /></div>
+          <div className="completion-emblem" aria-hidden="true"><FilledIcon name={task.perfectDay ? "trophy" : "check"} size={33} /></div>
           <button type="button" onClick={() => dismiss()} aria-label={de ? 'Schließen' : 'Close'}><FilledIcon name="close" size={19} /></button>
         </div>
-        <p className="completion-divider">{task.key.startsWith('habit:')
+        <p className="completion-divider">{task.perfectDay ? (de ? 'Alle Gewohnheiten für heute erledigt' : 'All habits completed today') : task.key.startsWith('habit:')
           ? (de ? 'Gewohnheit erledigt' : 'Habit completed')
           : (de ? 'Aufgabe erledigt' : 'To-do completed')}</p>
         <h2 id="completion-title" tabIndex={-1} data-sheet-autofocus className="completion-task-name">{task.title}</h2>

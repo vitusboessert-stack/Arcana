@@ -95,12 +95,11 @@ type GameSound = 'quest' | 'level' | 'hit' | 'hatch' | 'slip' | 'equip' | 'porta
 
 const ORCHESTRAL_CUES = {
   portal: [
-    ['strings', 45, 0, .69, .05], ['flute', 57, .06, .54, .045],
-    ['flute', 64, .20, .50, .045], ['harp', 76, .35, .47, .033],
+    ['strings', 38, 0, 1.45, .083], ['flute', 45, .06, 1.26, .055],
+    ['flute', 52, .20, 1.12, .039], ['harp', 69, .42, .79, .023],
   ],
   completion: [
-    ['harp', 62, 0, .26, .040], ['harp', 69, .052, .32, .049],
-    ['flute', 74, .09, .29, .051], ['strings', 66, .11, .32, .030],
+    ['harp', 62, 0, .28, .038], ['flute', 69, .044, .29, .047],
   ],
   'focus-completion': [
     ['flute', 67, 0, .24, .052], ['flute', 64, .14, .32, .054],
@@ -112,10 +111,9 @@ const ORCHESTRAL_CUES = {
     ['strings', 52, .26, .38, .048], ['strings', 55, .26, .38, .039],
   ],
   level: [
-    ['horn', 60, 0, .19, .072], ['horn', 64, .16, .19, .063], ['horn', 67, .32, .20, .068],
-    ['horn', 76, .50, .46, .080], ['oboe', 72, .50, .43, .051],
-    ['harp', 48, 0, .36, .061], ['harp', 55, .32, .32, .047],
-    ['strings', 48, .50, .51, .060], ['strings', 55, .50, .48, .051], ['strings', 64, .50, .48, .043],
+    ['harp', 62, 0, .45, .051], ['harp', 69, .12, .42, .053],
+    ['flute', 73, .27, .32, .065], ['harp', 74, .46, .62, .06],
+    ['strings', 50, .38, .78, .046], ['strings', 69, .46, .64, .04],
   ],
   hit: [['horn', 38, 0, .16, .08], ['strings', 43, .012, .15, .043]],
   hatch: [['harp', 72, 0, .35, .044], ['flute', 76, .07, .27, .046], ['flute', 79, .22, .40, .055]],
@@ -185,14 +183,24 @@ function getEffectsBus(ctx: AudioContext) {
   return bus;
 }
 
-export function playSfx(kind: GameSound, enabled: boolean) {
+export function playSfx(kind: GameSound | 'gold' | 'forge', enabled: boolean) {
   if (!enabled) return;
+  const pulses: Partial<Record<typeof kind, number | number[]>> = { completion: 12, forge: 36, level: [18,55,28], portal: 24 };
+  const pulse = pulses[kind];
+  try { if (pulse) navigator.vibrate?.(pulse); } catch { /* Optional on mobile */ }
   try {
     const ctx = getCtx();
-    if (ctx) playOrchestralCue(ctx, getEffectsBus(ctx), kind);
-  } catch {
-    // Web Audio is optional when the browser has no available output device.
-  }
+    if (!ctx) return;
+    const bus = getEffectsBus(ctx);
+    if (kind !== 'forge' && kind !== 'gold') return playOrchestralCue(ctx, bus, kind);
+    const hammer = kind === 'forge';
+    const startTime = ctx.currentTime + (hammer ? 0 : .19);
+    scheduleNoiseBurst(ctx, bus, startTime, hammer ? .18 : .045, hammer ? 460 : 3100, .8, hammer ? .45 : .09);
+    const partials = hammer ? [[97,.17,.38],[183,.09,.24],[804,.035,.32],[1370,.015,.19]]
+                            : [[1480,.026,.12],[2230,.012,.16],[3410,.009,.08]];
+    for (const [freq,gain,duration] of partials)
+      scheduleLofiVoice(ctx,bus,{freq,gain,duration,startTime,attack:.003,type:'sine',cutoff:4800});
+  } catch { /* Web Audio is optional. */ }
 }
 
 // ============================================================
@@ -1018,4 +1026,57 @@ export function syncAmbientAudio(
     return;
   }
   startAmbientSoundscape(trackId, volume);
+}
+
+// Short, irregular layers keep the woods independent of the selected music.
+export function sceneSounds(scene: 'camp' | 'grove', volume: number, night: boolean) {
+  if (volume <= 0) return;
+  let ctx: AudioContext | null;
+  try { ctx = getCtx(); } catch { return; }
+  if (!ctx) return;
+  const audio = ctx;
+  const bus = audio.createGain();
+  bus.gain.value = volume;
+  bus.connect(audio.destination);
+  const camp = scene === 'camp';
+  let nextBird = 0;
+  function layer() {
+    if (document.hidden || audio.state !== 'running') return;
+    const t = audio.currentTime;
+    scheduleNoiseBurst(audio,bus,t,5,380+Math.random()*260,.6,.085);
+    scheduleNoiseBurst(audio,bus,t+.4,3,1900+900*Math.random(),.8,.042);
+    if (camp) {
+      for(let i=0;i<6;i++)
+        scheduleNoiseBurst(audio,bus,t+Math.random()*1.9,.045+Math.random()*.14,640+Math.random()*2700,1,.08+Math.random()*.13);
+    }
+    if (!night && t >= nextBird) {
+      nextBird = t + (camp ? 18 : 8) + Math.random()*9;
+      const pitch = 1450 + Math.random()*420;
+      for (const delay of [0,.22]) {
+        const start = t+.5+delay;
+        const bird = audio.createOscillator(), env = audio.createGain();
+        bird.frequency.setValueAtTime(pitch,start);
+        bird.frequency.linearRampToValueAtTime(pitch*1.38,start+.065);
+        bird.frequency.linearRampToValueAtTime(pitch*(delay ? .9 : 1.1),start+.16);
+        env.gain.setValueAtTime(0,start);
+        env.gain.linearRampToValueAtTime(.014,start+.04);
+        env.gain.linearRampToValueAtTime(0,start+.16);
+        bird.connect(env).connect(bus);
+        bird.start(start);
+        bird.stop(start+.17);
+      }
+    }
+  }
+  function visibility() {
+    bus.gain.setTargetAtTime(document.hidden ? 0 : volume,audio.currentTime,.08);
+  }
+  document.addEventListener('visibilitychange',visibility);
+  layer();
+  const interval = window.setInterval(layer,1900);
+  return () => {
+    clearInterval(interval);
+    document.removeEventListener('visibilitychange',visibility);
+    bus.gain.setTargetAtTime(0,audio.currentTime,.04);
+    window.setTimeout(() => bus.disconnect(),240);
+  };
 }

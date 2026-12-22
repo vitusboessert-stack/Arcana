@@ -1,3 +1,4 @@
+import { playSfx } from '../engine/sound';
 import { classStyles } from "./Progression";
 import { GrovePlot } from "./GrovePlot";
 import { HallFloor } from "./HallFloor";
@@ -268,7 +269,11 @@ function Forge({ save, update }: Props) {
                 className="ls-action"
                 disabled={save.gold < price || save.level < levels[next]}
                 onClick={() => {
-                  update((s) => upgrade(s, item.id, next));
+                  update((s) => {
+                    const before = s.gold;
+                    upgrade(s, item.id, next);
+                    if (s.gold < before) playSfx('forge', s.soundEnabled);
+                  });
                   open("");
                 }}
               >

@@ -144,6 +144,9 @@ function coat(sprite: GearSpriteId, color: string) {
 export function paintGear(sprite: GearSpriteId) {
   const shape = Object.entries(gearFamilies).find(([, list]) => (list as readonly string[]).includes(sprite))?.[0];
   const color = gearColors[sprite] ?? (shape === 'sword' || shape === 'helmet' || shape === 'dagger' ? iron : cloth);
+  // Shared upper-left light on the small equipment previews.
+  const lit = mixHex(color, paper, .24);
+  const shadow = shadeHex(color, .79);
   switch (shape) {
     case 'sword':
     case 'dagger': {
@@ -197,23 +200,27 @@ export function paintGear(sprite: GearSpriteId) {
       return facet('M6 13 9 7 17 4 25 9 27 15 24 26 19 24 15 28 7 25Z', color) +
         facet('M9 7 17 4 16 14 5 15Z', mixHex(color, '#ffefdf', .42)) + facet('M7 15 25 13 24 18 17 17 14 22 12 18 8 19Z', dark);
     case 'pants':
-      return facet('M8 4H24L27 28H19L16 13L13 28H5Z',color) +
+      return facet('M8 4Q16 5 24 4L27 28H19L16 13L13 28H5Z',color) +
+        facet('M8 6L6 26Q10 21 11 6Z',lit) +
+        facet('M21 6L24 6L27 28H24Z',shadow) +
         facet('M8 5H24V8H8ZM6 20H14V22H6ZM18 20H26V22H18Z',shadeHex(color,.72));
     case 'gloves':
       return [0,1].map(i => `<g transform="${i?'translate(32 0) scale(-1 1)':''}">
         ${facet('M4 25Q5 21 3 15V8Q4 6 5 8V13L6 5Q7 4 8 6V13L10 7Q12 6 11 11L10 16L13 13Q16 12 14 16L11 22V26H4Z',color)}
         ${facet('M4 22H11V24H4Z',brass)}</g>`).join('');
     case 'boots':
-      return [0,11].map(x=>`<g transform="translate(${x})">${facet('M8 6H18L16 26H2Q1 22 7 20Z',color)}${facet('M7 5H19V10H7Z',mixHex(color,paper,.24))}${facet('M2 25H16V27H2Z',dark)}</g>`).join('');
+      return [0,11].map(x=>`<g transform="translate(${x})">${facet('M8 6H18Q16 16 16 26H2Q1 22 5 21Q8 20 8 6Z',color)}${facet('M14 9H18Q16 17 16 25H10Q14 22 14 9Z',shadow)}${facet('M7 5H19V10H7Z',mixHex(color,paper,.24))}${facet('M2 25H16V27H2Z',dark)}</g>`).join('');
     case 'tabard':
       return facet('M7 6L13 4Q16 11 19 4L25 6L22 14V26L16 30L10 26V14Z',color) +
+        facet('M21 7L23 8Q20 17 22 26L19 28Z',shadow) +
+        facet('M8 6L13 4L11 11Z',lit) +
         facet('M16 10L19 16L16 22L13 16Z',brass);
     case 'ring':
       return `<circle cx="16" cy="18" r="9" stroke="${brass}" stroke-width="3" fill="none"/>` +
-        facet('M10 8L16 2L22 8L16 14Z',color);
+        facet('M10 8L16 2L22 8L16 14Z',color) + facet('M10 8L16 2V8Z',lit);
     case 'necklace':
       return `<path d="M5 5Q6 17 16 21Q26 17 27 5" stroke="${brass}" stroke-width="2" fill="none"/>` +
-        facet('M11 22L16 17L21 22L16 29Z',color);
+        facet('M11 22L16 17L21 22L16 29Z',color) + facet('M11 22L16 17V22Z',lit);
     case 'hat':
     case 'crown':
       return `<g transform="translate(16 16) scale(${shape === 'hat' ? 1.13 : 1.55}) translate(-24 ${sprite === 'halo' ? -8 : sprite === 'crown' ? -13 : -10})">${paintWornHead(sprite)}</g>`;

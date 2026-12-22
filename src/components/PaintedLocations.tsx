@@ -47,6 +47,10 @@ export function PaintedCamp({ phase, weather }: { phase: TimePhase; weather: Wea
 
         {/* Living firelight & lantern atmosphere over the painted scene */}
         <ellipse cx="222" cy="304" rx="76" ry="52" fill={`url(#${id}fireGlow)`} className="painted-camp-flame" />
+        <g className="camp-smoke" fill="#dbc9be">
+          {[0,1,2,3].map(i => <ellipse key={i} cx={228+i%2*4} cy="282" rx="5" ry="8"
+            style={{animationDelay: `-${i*1.7}s`}}/>)}
+        </g>
         <g className="camp-burn">
           <path fill="#ffbe60" opacity=".72" d="M216 322Q207 314 216 291Q216 302 221 302C217 284 232 276 230 262C245 280 226 292 239 305L244 295Q254 315 240 323Z"/>
           <path fill="#ffe699" d="M221 324Q213 317 218 304L223 310Q221 299 232 289Q229 300 236 307L239 303Q243 317 235 325Z"/>
@@ -55,7 +59,16 @@ export function PaintedCamp({ phase, weather }: { phase: TimePhase; weather: Wea
             <circle key={x} cx={x} cy={301 + i % 3 * 6} r={i % 2 ? .8 : 1.15} fill="#ffe8ab"
               style={{ animationDelay: (-i * .41) + 's' }}/>)}
         </g>
-        <circle cx="51" cy="218" r="28" fill={`url(#${id}lanternGlow)`} />
+        <g className="tent-light">
+          <circle cx="51" cy="218" r="28" fill={`url(#${id}lanternGlow)`} />
+          <rect x="46" y="211" width="10" height="13" rx="2" fill="#ffdd91" opacity=".47"/>
+        </g>
+        {(phase === 'night' || phase === 'dusk') && !storm && !snow && weather !== 'rain' &&
+          [[28,275],[61,300],[111,221],[182,241],[276,260],[317,239],[336,284],[297,304],[78,374],[215,389]].map(([x,y],i) =>
+            <g key={x} className="camp-firefly" style={{animationDelay:`-${i*2.71}s`,animationDuration:`${5+i%4*.87}s`}}>
+              <circle cx={x} cy={y} r="5" fill={`url(#${id}lanternGlow)`}/>
+              <circle cx={x} cy={y} r=".95" fill="#ffe7a3"/>
+            </g>)}
 
         {(weather === 'rain' || storm) && (
           <g stroke="#cdd4e4" strokeWidth=".65" opacity=".45">

@@ -2869,3 +2869,31 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
   background: #ffffff0d;
   border-color: #ffffff26;
 }
+
+.completion-sheet.daily-trophy { overflow:visible }
+.daily-trophy .completion-emblem { color:#f2d399 }
+.camp-smoke { opacity:0 }
+@media (prefers-reduced-motion: no-preference) {
+  .camp-smoke { opacity:1 }
+  .camp-smoke ellipse {
+    transform-box:fill-box; transform-origin:center;
+    animation:woodsmoke 6.8s ease-in-out infinite;
+  }
+  .tent-light { animation:tent-lamp 3.7s ease-in-out infinite }
+}
+@keyframes woodsmoke {
+  0% { opacity:0; transform:translateY(6px) scale(.5) }
+  25% { opacity:.13; transform:translate(-3px,-13px) scale(1.1) }
+  65% { opacity:.06; transform:translate(5px,-42px) scale(1.9) }
+  100% { opacity:0; transform:translate(17px,-68px) scale(2.7) }
+}
+@keyframes tent-lamp {
+  0%,100% { opacity:.63 }
+  16%,72% { opacity:.94 }
+  27% { opacity:.54 }
+  34%,88% { opacity:.78 }
+  50% { opacity:.47 }
+}
+@media (prefers-reduced-motion: reduce) {
+  .daily-trophy .promotion-sparks { display:none }
+}

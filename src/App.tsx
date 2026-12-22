@@ -100,7 +100,7 @@ import {
 } from './engine/game';
 import { useAtmosphere } from './engine/atmosphere';
 import { generateMerlinSpeech, type MerlinSpeech } from './engine/merlin';
-import { playSfx, setAmbientVolume, stopAmbientSoundscape, syncAmbientAudio } from './engine/sound';
+import { sceneSounds, playSfx, setAmbientVolume, stopAmbientSoundscape, syncAmbientAudio } from './engine/sound';
 import { getDomainLabel, getT, getTimeOfDayLabel } from './i18n/translations';
 import { CampView } from './components/CampView';
 import { FocusDungeonView, type FocusClaimResult } from './components/FocusDungeonView';
@@ -155,6 +155,11 @@ export default function App() {
   const slotTimersRef = useRef<Record<string, number>>({});
 
   const atmos = useAtmosphere(save?.atmosphereMode || 'auto');
+  const nature = tab === 'camp' ? 'camp' : tab === 'realm' && realmSection === 'The Grove' ? 'grove' : null;
+  useEffect(() => {
+    if (screen === 'game' && nature && save?.soundEnabled)
+      return sceneSounds(nature, save.ambientVolume ?? .45, atmos.timePhase === 'night');
+  }, [screen, nature, save?.soundEnabled, save?.ambientVolume, atmos.timePhase]);
 
   const notify = (msg: string, undo = false) => {
     setToast({ message: msg, undo, id: ++toastId.current });
@@ -324,6 +329,7 @@ export default function App() {
     const draft = cloneSave(save);
     const result = fn(draft);
     claimOnboardingReward(draft);
+    if (draft.gold > save.gold) playSfx("gold", draft.soundEnabled);
     persistSave(draft);
     setSave(draft);
     return result;
@@ -444,7 +450,10 @@ export default function App() {
         bossHpAfter: d.bossHp,
         bossName: getCurrentBossDef(d).name,
       });
-      return { res, speech, streak: h?.streak, event: awardCompletionEvent(d, `habit:${habitId}`) };
+      const day = today();
+      const perfectDay = h?.kind === 'good' && isHabitDue(h, day) &&
+        d.habits.every(item => item.kind !== 'good' || !isHabitDue(item, day) || item.doneDates.includes(day));
+      return { res, speech, perfectDay, streak: h?.streak, event: awardCompletionEvent(d, `habit:${habitId}`) };
     });
     if (out) {
       const { res, speech, streak, event } = out;
@@ -467,7 +476,7 @@ export default function App() {
         .filter(Boolean)
         .join(' · ');
       showCompletion({
-        key: `habit:${habitId}`, title: habit?.title ?? '', xp: res.xp, gold: res.gold, event, streak, domainReward: res.domainReward,
+        key: `habit:${habitId}`, perfectDay: out.perfectDay, title: habit?.title ?? '', xp: res.xp, gold: res.gold, event, streak, domainReward: res.domainReward,
         details: [extras, mode === 'minimal' && (lang === 'de' ? 'Minimalziel' : 'Minimum goal')].filter(Boolean).join(' · '),
       }, snapshot);
     }
