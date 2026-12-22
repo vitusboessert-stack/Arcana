@@ -121,7 +121,7 @@ export function AvatarWorkshop({
 
   return (
     <div className="mx-auto flex max-w-xl flex-col items-center">
-      <div className="relative aspect-[3/4] w-[clamp(176px,21.5dvh,224px)] max-w-[calc(100%-104px)]">
+      <div className="relative aspect-[3/4] w-[min(31dvh,65vw)]">
         <HeroAvatar
           avatar={avatar}
           className={className}
@@ -138,7 +138,7 @@ export function AvatarWorkshop({
           type="button"
           aria-label="Randomize avatar"
           onClick={handleRandomize}
-          className="absolute left-full top-0 ml-2 grid size-11 place-items-center rounded-xl bg-[#6d45c7] text-white transition hover:bg-[#7d56d6]"
+          className="absolute left-full top-0 ml-2 grid size-11 place-items-center rounded-xl bg-[#343438] text-white transition hover:bg-[#414145]"
         >
           <Dices size={20} aria-hidden="true" />
         </button>
@@ -148,7 +148,7 @@ export function AvatarWorkshop({
       {merlinSection && <div className="mt-2 sm:mt-5 w-full">{merlinSection}</div>}
 
       {/* Bottom Violet Horizontal Customization Deck */}
-      <div className="mt-2 sm:mt-5 w-full overflow-hidden rounded-3xl border border-[#5f3dc4]/40 bg-[#2d1e54] shadow-2xl">
+      <div className="mt-2 sm:mt-5 w-full overflow-hidden rounded-3xl border border-[#77777a]/40 bg-[#202024] shadow-2xl">
         {/* Sub-Attribute Tabs (e.g., COLOR / EYES / EYE COLOR) */}
         <div className="flex items-center justify-center gap-6 border-b border-white/10 px-4 pt-2 sm:pt-3">
           {currentCat.attrs.map((attr, idx) => {
@@ -165,8 +165,8 @@ export function AvatarWorkshop({
                 }
                 className={`border-b-2 pb-2 text-[11px] font-bold tracking-wider uppercase transition-colors ${
                   isSubActive
-                    ? 'border-[#b996ff] text-white'
-                    : 'border-transparent text-[#b8abdb]/65 hover:text-white'
+                    ? 'border-[#a58bc8] text-[#bfa4e3]'
+                    : 'border-transparent text-[#d0d0d4]/65 hover:text-white'
                 }`}
               >
                 {attr.label}
@@ -176,7 +176,7 @@ export function AvatarWorkshop({
         </div>
 
         {/* Horizontal Scrollable Options Strip */}
-        <div className="bg-[#3d2673] px-3 py-2 sm:py-4">
+        <div className="bg-[#29292d] px-3 py-2 sm:py-4">
           <div className="arcana-scroll flex items-center gap-3 overflow-x-auto px-1 pb-1">
             {options.map((label, idx) => {
               if (activeKey === 'hair' && !avatarHairAvailable(idx)) return null;
@@ -192,7 +192,7 @@ export function AvatarWorkshop({
                     onClick={() => onChange({ ...avatar, [activeKey]: idx })}
                     className={`relative h-12 w-12 shrink-0 rounded-full p-0.5 transition-transform ${
                       active
-                        ? 'scale-105 bg-white ring-2 ring-[#b996ff]'
+                        ? 'scale-105 bg-white ring-2 ring-[#a58bc8]'
                         : 'bg-white/25 hover:scale-105 hover:bg-white/50'
                     }`}
                   >
@@ -212,14 +212,14 @@ export function AvatarWorkshop({
                   onClick={() => onChange({ ...avatar, [activeKey]: idx })}
                   className={`flex w-16 shrink-0 flex-col items-center gap-1 rounded-2xl p-1.5 transition-all ${
                     active
-                      ? 'bg-[#6d45c7] ring-2 ring-white'
-                      : 'bg-[#2a1b4f]/90 hover:bg-[#4c3091]'
+                      ? 'bg-[#343438] ring-2 ring-[#a58bc8]'
+                      : 'bg-[#36363a]/90 hover:bg-[#48484c]'
                   }`}
                 >
-                  <div className="h-11 w-11 overflow-hidden rounded-xl bg-[#1d1438] p-1">
+                  <div className="h-11 w-11 overflow-hidden rounded-xl bg-[#202024] p-1">
                     <AvatarAttributeIcon attrKey={activeKey} value={idx} avatar={avatar} />
                   </div>
-                  <span className="w-full truncate text-center text-[10px] font-semibold text-[#f3efff]">
+                  <span className="w-full truncate text-center text-[10px] font-semibold text-[#fafafa]">
                     {label}
                   </span>
                 </button>
@@ -229,7 +229,7 @@ export function AvatarWorkshop({
         </div>
 
         {/* Bottom 4 Main Attribute Category Tabs (Skin, Body, Hair, Extras) */}
-        <div className="grid grid-cols-4 bg-[#4e2d96]">
+        <div className="grid grid-cols-4 bg-[#202024]">
           {CATEGORIES.map((cat) => {
             const Icon = cat.icon;
             const isActive = activeCategory === cat.id;
@@ -240,12 +240,12 @@ export function AvatarWorkshop({
                 onClick={() => setActiveCategory(cat.id)}
                 className={`relative flex min-h-[58px] flex-col items-center justify-center gap-1 px-2 py-2 text-[11px] font-semibold transition-colors ${
                   isActive
-                    ? 'bg-[#5c37ad] text-white'
-                    : 'text-[#d4c7f5]/70 hover:bg-[#5633a1] hover:text-white'
+                    ? 'bg-[#353539] text-[#bfa4e3]'
+                    : 'text-[#cccccf]/70 hover:bg-[#353539] hover:text-white'
                 }`}
               >
                 {isActive && (
-                  <span className="absolute -top-1.5 h-3 w-3 rotate-45 bg-[#3d2673]" aria-hidden="true" />
+                  <span className="absolute -top-1.5 h-3 w-3 rotate-45 bg-[#29292d]" aria-hidden="true" />
                 )}
                 <Icon className="h-4.5 w-4.5" strokeWidth={1.9} />
                 <span>{cat.label}</span>

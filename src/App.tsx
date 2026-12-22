@@ -427,8 +427,13 @@ export default function App() {
           initialAvatar={save?.avatar}
           initialClass={save?.className}
           previous={save?.journey}
+          unavailable={goals.flatMap((goal,i)=>{
+            const h = save?.habits.find(h=>h.kind==='good' && h.title.toLowerCase()===goal[2].toLowerCase());
+            return (h ? h.doneDates.includes(today()) || !isHabitDue(h,today()) : save?.journey?.selected.includes(i)) ? [i] : [];
+          })}
           onExit={() => setScreen("game")}
-          onComplete={(heroName: string, avatar: AvatarConfig, className: ClassName, plan) => {
+          onComplete={(heroName: string, avatar: AvatarConfig, className: ClassName, plan, first, effort) => {
+            if (first !== undefined && !plan.selected.includes(first)) plan = {...plan, selected: [first]};
             const applyPlan = (hero: HeroSave) => {
               for (const i of [...plan.selected].reverse()) {
                 const title = goals[i][2];
@@ -447,25 +452,38 @@ export default function App() {
               hero.journey = plan;
               syncDailyQuestBoard(hero);
             };
+            const hero = save ? cloneSave(save) : defaultSave(heroName, className, avatar);
             if (save) {
-              mutate((d) => {
-                d.name = heroName;
-                d.avatar = avatar;
-                d.className = className;
-                ensureValidClassWeapon(d);
-                applyPlan(d);
-                addLog(d, 'Updated hero via Merlin onboarding');
-              });
-            } else {
-              const fresh = defaultSave(heroName, className, avatar);
-              applyPlan(fresh);
-              persistSave(fresh);
-              setSave(fresh);
+              hero.name = heroName;
+              hero.avatar = avatar;
+              hero.className = className;
+              ensureValidClassWeapon(hero);
+              addLog(hero, 'Updated hero via Merlin onboarding');
             }
+            applyPlan(hero);
+            if (save) claimOnboardingReward(hero);
+            if (first !== undefined) {
+              const habit = hero.habits.find(h => h.kind === 'good' && h.title.toLowerCase() === goals[first][2].toLowerCase());
+              if (habit && !habit.doneDates.includes(today()) && isHabitDue(habit, today())) {
+                const snapshot = cloneSave(hero);
+                const result = completeHabit(hero, habit.id, 'full', effort);
+                if (result.ok) {
+                  const event = awardCompletionEvent(hero, 'habit:' + habit.id);
+                  claimOnboardingReward(hero);
+                  playSfx('completion', hero.soundEnabled);
+                  showCompletion({ details: '', key: 'habit:' + habit.id, title: habit.title, xp: result.xp, gold: result.gold,
+                    domainReward: result.domainReward, streak: habit.streak, event,
+                    perfectDay: hero.habits.every(h => h.kind !== 'good' || !isHabitDue(h, today()) || h.doneDates.includes(today()))
+                  }, snapshot);
+                }
+              }
+            }
+            persistSave(hero);
+            setSave(hero);
             setTab('camp');
             setScreen('game');
             setRealmSection('');
-            notify(lang === 'de' ? 'Dein Abenteuer beginnt!' : 'Your adventure begins!');
+            if (first === undefined) notify(lang === 'de' ? 'Dein Abenteuer beginnt!' : 'Your adventure begins!');
           }}
         />
         {toast && <ToastBanner key={toast.id} message={toast.message} undo={toast.undo} />}

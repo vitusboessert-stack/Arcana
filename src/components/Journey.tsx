@@ -108,7 +108,7 @@ function Guide({ text }: { text: string }) {
     </aside>
   );
 }
-function SymbolIcon({ shape }: { shape: string | number }) {
+export function SymbolIcon({ shape }: { shape: string | number }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
       {typeof shape === 'number' ? (
@@ -170,6 +170,10 @@ function Stories({ next }: { next: () => void }) {
             </span>
           </button>
         ))}
+        <aside className="journey-tip">
+          <SymbolIcon shape="M9 18c0-4-5-5-5-10a8 8 0 0 1 16 0c0 5-5 6-5 10zm0 2h6a3 3 0 0 1-6 0"/>
+          <span><strong>Your real-life actions fuel your adventure.</strong> Complete habits and tasks to earn XP, level up and unlock rewards.</span>
+        </aside>
         <button className="journey-next" onClick={next}>
           Let’s begin →
         </button>

@@ -1,6 +1,7 @@
 import { getStarterWeaponId } from '../engine/game';
-import { Journey, defaultTimes } from './Journey';
+import { Journey, defaultTimes, goals, SymbolIcon } from './Journey';
 import type { JourneyPlan } from '../types/arcana';
+import profile from '../assets/journeys/merlin-0.webp';
 import { ClassSeal } from './ClassSeal';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Check, ChevronRight } from 'lucide-react';
@@ -19,15 +20,24 @@ interface OnboardingFlowProps {
   existingHeroName?: string;
   initialAvatar?: AvatarConfig;
   initialClass?: ClassName;
+  unavailable: number[];
   previous?: JourneyPlan;
   onExit: () => void;
-  onComplete: (name: string, avatar: AvatarConfig, className: ClassName, plan: JourneyPlan) => void;
+  onComplete: (
+    name: string,
+    avatar: AvatarConfig,
+    className: ClassName,
+    plan: JourneyPlan,
+    first?: number,
+    effort?: 'A' | 'B' | 'C',
+  ) => void;
 }
 
 export function OnboardingFlow({
   existingHeroName,
   initialAvatar,
   initialClass = 'Knight',
+  unavailable,
   previous,
   onExit,
   onComplete,
@@ -39,11 +49,23 @@ export function OnboardingFlow({
   const [plan, change] = useState<JourneyPlan>(
     previous ?? { selected: [], effort: -1, barrier: -1, times: defaultTimes },
   );
+  const [first, setFirst] = useState<number>();
+  const [effort, setEffort] = useState<'A' | 'B' | 'C'>();
+  const choices = (plan.selected.length ? plan.selected : [6]).filter((i) => !unavailable.includes(i));
+  const times = plan.times
+    .filter((t) => t.enabled)
+    .map((t) => Math.floor(t.minutes / 60) + ':' + String(t.minutes % 60).padStart(2, '0'));
+  const finish = (tick: boolean) =>
+    onComplete(heroName.trim(), avatar, selectedClass, plan, tick ? first : undefined, effort);
   useEffect(() => {
+    if (step === 8) {
+      const timer = setTimeout(() => setStep(9), 3200);
+      return () => clearTimeout(timer);
+    }
     window.scrollTo(0, 0);
   }, [step]);
   return (
-    <main className="journey" key={step}>
+    <main className="journey" data-step={step} key={step}>
       {step < 2 && (step === 1 || initialAvatar) && (
         <button
           className="journey-close"
@@ -55,20 +77,41 @@ export function OnboardingFlow({
       )}
       {step >= 2 && (
         <header>
-          <button aria-label="Back" onClick={() => setStep(step - 1)}>
+          <button
+            aria-label="Back"
+            onClick={() => {
+              setFirst(undefined);
+              setEffort(undefined);
+              setStep(step === 9 ? 7 : step - 1);
+            }}
+          >
             ‹
           </button>
-          <progress value={step - 1} max={7} />
+          <progress value={step - 1} max={11} />
         </header>
       )}
       {step < 6 ? (
         <Journey page={step} plan={plan} change={change} go={setStep} />
       ) : (
         <>
-          {step === 6 && (
+          {[8, 11, 12].includes(step) && (
+            <HeroAvatar
+              avatar={avatar}
+              className={selectedClass}
+              fullBody
+              useProfileLandscape
+              equipped={{ Weapon: getStarterWeaponId(selectedClass) }}
+              classNameWrapper="chapter-hero"
+            />
+          )}
+          {(step === 6 || step === 11) && (
             <>
-              <h1>What should Merlin call you?</h1>
-              <p>Choose a name for your hero.</p>
+              <h1>{step === 6 ? 'What should Merlin call you?' : 'What should we call you?'}</h1>
+              <p>
+                {step === 6
+                  ? 'Merlin will use this name for your first adventures.'
+                  : 'Confirm your hero’s name or choose a new one.'}
+              </p>
               <input
                 id="hero-name-input"
                 aria-label="Hero name"
@@ -82,11 +125,39 @@ export function OnboardingFlow({
           )}
           {step === 7 && (
             <>
+              <div className="journal-art" role="img" aria-label="Merlin reads with his cat in the library" />
+              <div className="journal-note">
+                <div>
+                  <img src={profile} alt="" />
+                  <strong>MERLIN</strong> The Wise
+                </div>
+                Got it, {heroName.trim()}.{' '}
+                {plan.selected.length ? (
+                  <>
+                    Here’s what I’ve written down for you.{' '}
+                    <strong>{plan.selected.map((i) => goals[i][2]).join(' · ')}</strong>.
+                  </>
+                ) : (
+                  'Let’s try a glass of water. You can skip it if you like.'
+                )}{' '}
+                {times.length ? 'Reminders set for ' + times.join(', ') + '.' : 'No reminders for now.'}
+              </div>
+            </>
+          )}
+          {step === 8 && (
+            <button className="chapter-title" onClick={() => setStep(9)}>
+              <small>CHAPTER 2</small>
+              <h1>Your hero</h1>
+              <span>✦</span>Make your hero, then watch them grow.
+            </button>
+          )}
+          {step === 9 && (
+            <>
               <h1>Shape your hero</h1>
               <AvatarWorkshop avatar={avatar} className={selectedClass} onChange={setAvatar} />
             </>
           )}
-          {step === 8 && (
+          {step === 10 && (
             <>
               <h1>Choose your combat class</h1>
               <div className="grid gap-3 md:grid-cols-2" role="group" aria-label="Combat classes">
@@ -131,17 +202,68 @@ export function OnboardingFlow({
               </div>
             </>
           )}
-          <footer>
-            <button
-              className="journey-next"
-              disabled={!heroName.trim()}
-              onClick={() =>
-                step < 8 ? setStep(step + 1) : onComplete(heroName.trim(), avatar, selectedClass, plan)
-              }
-            >
-              {step === 8 ? 'Enter the Realm' : 'Continue'} →
-            </button>
-          </footer>
+          {step === 12 && (
+            <>
+              <h1>Tick off your first habit</h1>
+              <p>
+                {choices.length
+                  ? 'Choose one you’ve already done today.'
+                  : 'No starter habits are due. You’re all set!'}
+              </p>
+              <div className="journey-list">
+                {choices.map((i) => (
+                  <button
+                    className="journey-card"
+                    key={i}
+                    aria-pressed={first === i}
+                    onClick={() => setFirst(first === i ? undefined : i)}
+                  >
+                    <i>
+                      <SymbolIcon shape={goals[i][1]} />
+                    </i>
+                    <span>{goals[i][2]}</span>
+                    <b>{first === i && <Check />}</b>
+                  </button>
+                ))}
+              </div>
+              {plan.effort === 3 && first !== undefined && (
+                <div className="first-effort">
+                  How much effort?
+                  {(['C', 'B', 'A'] as const).map((v, i) => (
+                    <button key={v} aria-pressed={effort === v} onClick={() => setEffort(v)}>
+                      {['Small', 'Medium', 'Large'][i]}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+          {step !== 8 && (
+            <footer>
+              <button
+                className="journey-next"
+                disabled={
+                  !heroName.trim() ||
+                  (step === 12 &&
+                    choices.length > 0 &&
+                    (first === undefined || (plan.effort === 3 && !effort)))
+                }
+                onClick={() => (step === 12 ? finish(choices.length > 0) : setStep(step + 1))}
+              >
+                {step === 7
+                  ? 'Make my hero'
+                  : step === 9
+                    ? 'Looks good'
+                    : step === 12 && choices.length
+                      ? 'Complete habit'
+                      : 'Continue'}{' '}
+                →
+              </button>
+              {step === 12 && choices.length > 0 && (
+                <button onClick={() => finish(false)}>Maybe later</button>
+              )}
+            </footer>
+          )}
         </>
       )}
     </main>

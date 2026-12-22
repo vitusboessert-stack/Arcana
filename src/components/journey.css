@@ -151,10 +151,10 @@ body:has(.journey) {
   mask-image: linear-gradient(black 81%, transparent);
   overflow: hidden;
 }
-.story-art[data-scene="1"] {
+.story-art[data-scene='1'] {
   background-position: 16% center;
 }
-.story-art[data-scene="0"] {
+.story-art[data-scene='0'] {
   background-position: 65% center;
 }
 .story-page section {
@@ -449,4 +449,122 @@ dialog.journey-sheet {
   .journey-list div.journey-card i {
     width: 26px;
   }
+}
+.journey-tip,
+.journal-note,
+.journal-note > div {
+  background: #a7a7ad16;
+  border: 1px solid #ffffff19;
+  border-radius: 16px;
+  backdrop-filter: blur(14px);
+}
+.journey-tip {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 11px 12px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: #c6c6cb;
+  line-height: 1.45;
+}
+.journey-tip svg {
+  width: 20px;
+  flex: none;
+  color: white;
+}
+.journey-tip strong {
+  color: white;
+}
+.journey[data-step='7'] header,
+.journey[data-step='8'] header {
+  position: relative;
+  z-index: 2;
+}
+.journal-art {
+  margin: calc(-50px - env(safe-area-inset-top)) -16px 0;
+  flex: 1;
+  min-height: 360px;
+  background: url('../assets/journeys/merlin-journal.webp') center 52% / cover;
+  mask-image: linear-gradient(black 72%, transparent);
+}
+.journey .journal-note {
+  display: block;
+  padding: 28px 16px 16px;
+  position: relative;
+  font: 16px/1.55 var(--font-display);
+  overflow-wrap: anywhere;
+}
+.journal-note > div {
+  position: absolute;
+  top: -22px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  padding: 4px 12px 4px 4px;
+  gap: 7px;
+  border-radius: 30px;
+  background: #252529ed;
+  font-size: 14px;
+}
+.journal-note img {
+  width: 34px;
+  border-radius: 50%;
+  background: #ffffff10;
+}
+.journal-note strong {
+  color: #e9c88c;
+}
+.journey .chapter-hero {
+  margin: 0 -16px;
+  flex: 1;
+  min-height: 220px;
+  mask-image: linear-gradient(transparent, black 13%, black 85%, transparent);
+}
+.chapter-hero > svg {
+  position: absolute;
+  inset: 0;
+}
+.chapter-title {
+  padding: 15px 0 13dvh;
+  font: 16px var(--font-display);
+}
+.chapter-title small {
+  letter-spacing: 0.22em;
+  color: #e9c88c;
+}
+.chapter-title span {
+  display: block;
+  color: #e9c88c;
+  margin-bottom: 12px;
+}
+.chapter-title h1 {
+  font-size: 36px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-title {
+    animation: journey-in 0.7s both;
+  }
+}
+.first-effort {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0;
+}
+.first-effort button {
+  padding: 10px 6px;
+  border-radius: 10px;
+  background: var(--card);
+}
+.first-effort button[aria-pressed='true'] {
+  background: var(--accent);
+  color: #111;
+}
+.journey .onboarding-class-seal {
+  background: #313134;
+  border-color: #ffffff20;
+}
+.journey .onboarding-class-card[aria-pressed='false'] .onboarding-class-seal {
+  filter: grayscale(1);
 }
