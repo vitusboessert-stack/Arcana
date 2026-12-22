@@ -1,3 +1,4 @@
+import { getStarterWeaponId } from '../engine/game';
 import { merlinRevealDuration, MerlinDialogue } from './MerlinDialogue';
 import { ClassSeal } from './ClassSeal';
 import { useEffect, useState, type CSSProperties } from 'react';
@@ -104,7 +105,7 @@ export function OnboardingFlow({
                   <button key={c} type="button" onClick={() => setSelectedClass(c)} aria-pressed={active}
                     style={{ '--onboarding-class-color': CLASS_COLORS[c] } as CSSProperties}
                     className="onboarding-class-card relative isolate flex min-h-48 min-w-0 flex-col items-start overflow-hidden rounded-2xl border p-3.5 text-left sm:p-4">
-                    <HeroAvatar avatar={{ ...avatar, bg: 0 }} className={c} showClassPreview
+                    <HeroAvatar avatar={{ ...avatar, bg: 0 }} className={c} equipped={{ Weapon: getStarterWeaponId(c) }} fullBody
                       classNameWrapper="onboarding-class-scene" />
                     <span className="onboarding-class-seal grid h-9 w-9 place-items-center rounded-lg border">
                       <ClassSeal className={c} />
