@@ -29,7 +29,6 @@ import {
   X,
 } from 'lucide-react';
 import {
-  STORE_KEY,
   type AvatarConfig,
   type ClassName,
   type EquipSlot,
@@ -76,6 +75,9 @@ import {
   joinDailyChallenge,
   joinWeeklyChallenge,
   loadSave,
+  clearSave,
+  flushSave,
+  hasPendingSave,
   markCutsceneSeen,
   migrateV1,
   persistSave,
@@ -129,6 +131,20 @@ export default function App() {
     }
     return loaded;
   });
+  const [, refreshStorage] = useState(0);
+  useEffect(() => {
+    function retry() {
+      if (!hasPendingSave()) return;
+      flushSave();
+      if (!hasPendingSave()) refreshStorage(n => n + 1);
+    }
+    window.addEventListener('pagehide', retry);
+    document.addEventListener('visibilitychange', retry);
+    return () => {
+      window.removeEventListener('pagehide', retry);
+      document.removeEventListener('visibilitychange', retry);
+    };
+  }, []);
   const gameShellRef = useRef<HTMLDivElement>(null);
   const gameScrollRef = useRef<HTMLDivElement>(null);
   const [screen, setScreen] = useState<AppScreen>(() => (save ? 'game' : 'onboarding'));
@@ -146,7 +162,6 @@ export default function App() {
   const toastId = useRef(0);
   const [completedTask, setCompletedTask] = useState<CompletedTask | null>(null);
   const [undoSnapshot, setUndoSnapshot] = useState<HeroSave | null>(null);
-  const [focusNowMs, setFocusNowMs] = useState(() => Date.now());
   const [focusQuestKey, setFocusQuestKey] = useState("free");
   const [lastFocusResult, setLastFocusResult] = useState<FocusClaimResult | null>(null);
   const toastTimer = useRef<number | null>(null);
@@ -308,13 +323,6 @@ export default function App() {
     save?.ambientAutoWeather,
     atmos.recommendedTrack,
   ]);
-
-  useEffect(() => {
-    if (screen !== 'game' || !save?.focus.active || save.focus.active.pausedAt !== undefined) return;
-    setFocusNowMs(Date.now());
-    const id = window.setInterval(() => setFocusNowMs(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, [screen, Boolean(save?.focus.active), save?.focus.active?.pausedAt]);
 
   // Auto-rollover check when app regains focus or midnight passes while open
   useEffect(() => {
@@ -690,7 +698,7 @@ export default function App() {
                 className={`shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 transition-colors ${
                   tab === item.id
                     ? 'bg-[#f5f5f7] font-semibold text-[#111113]'
-                    : 'text-[#8e8e93] hover:text-[#f5f5f7]'
+                    : 'text-[#aaaab1] hover:text-[#f5f5f7]'
                 }`}
               >
                 {item.label}
@@ -1078,7 +1086,7 @@ export default function App() {
                           notify(label);
                         }}
                         className={`min-h-[34px] truncate rounded-xl px-2 py-1 text-[11px] font-semibold whitespace-nowrap transition-colors sm:px-3 ${
-                          active ? 'bg-[#f5f5f7] text-[#111113]' : 'text-[#8e8e93] hover:text-[#f5f5f7]'
+                          active ? 'bg-[#f5f5f7] text-[#111113]' : 'text-[#aaaab1] hover:text-[#f5f5f7]'
                         }`}
                       >
                         {label}
@@ -1099,7 +1107,6 @@ export default function App() {
             <FocusDungeonView
               initialQuestKey={focusQuestKey}
               save={save}
-              nowMs={focusNowMs}
               lastResult={lastFocusResult}
               onStartFocus={(durationMin, questRefType, questRefId, questTitle, domain, pomodoroMode) => {
                 mutate((d) =>
@@ -1113,7 +1120,6 @@ export default function App() {
                     Boolean(pomodoroMode)
                   )
                 );
-                setFocusNowMs(Date.now());
 
               }}
               onCompleteFocus={() => {
@@ -1152,7 +1158,6 @@ export default function App() {
                     delete active.pausedAt;
                   }
                 });
-                setFocusNowMs(now);
               }}
               onDismissResult={() => setLastFocusResult(null)}
             />
@@ -1263,7 +1268,6 @@ export default function App() {
                   return true;
                 });
                 if (started && route === 0) {
-                  setFocusNowMs(Date.now());
                   handleTabSwitch('focus');
                 }
               }}
@@ -1458,6 +1462,10 @@ export default function App() {
       </div>
       </div>
 
+      {hasPendingSave() && <button className="storage-warning" role="alert" onClick={() => {
+        flushSave();
+        refreshStorage(n => n + 1);
+      }}>{lang === 'de' ? 'Nicht gespeichert. Speicher prüfen und erneut versuchen.' : 'Not saved. Check storage and tap to retry.'}</button>}
       <nav className="pixel-dock z-30 px-3 pt-1.5 shadow-[0_-8px_24px_#0d0d0f66] lg:hidden">
         <div className="mx-auto grid max-w-md grid-cols-5 items-center gap-1">
           {navItems.map((item) => {
@@ -1470,7 +1478,7 @@ export default function App() {
                 aria-label={item.label}
                 aria-current={active ? 'page' : undefined}
                 className={`section-trigger ui-touch flex flex-col items-center justify-center gap-1 rounded-full py-1 ${
-                  active ? 'bg-[#27272c] text-[#f5f5f7]' : 'text-[#8e8e93] hover:text-[#f5f5f7]'
+                  active ? 'bg-[#27272c] text-[#f5f5f7]' : 'text-[#aaaab1] hover:text-[#f5f5f7]'
                 }`}
               >
                 <FilledIcon name={item.id} className="ui-dock-icon" />
@@ -1663,7 +1671,7 @@ export default function App() {
           setModal({ type: 'story-cutscene', arcId, stageId, mode });
         }}
         onConfirmResetGame={() => {
-          localStorage.removeItem(STORE_KEY);
+          clearSave();
           setSave(null);
           setModal(null);
           setScreen('onboarding');

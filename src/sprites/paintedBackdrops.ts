@@ -1,4 +1,4 @@
-import moonmist from '../assets/images/arcana_character_meadow_1797179056363.jpg';
+import moonmist from '../assets/images/arcana_character_meadow_1797179056363.webp';
 import sunMeadow from '../assets/images/avatar-sunMeadow.webp';
 import arcaneHall from '../assets/images/avatar-arcaneHall.webp';
 import twilightRuins from '../assets/images/avatar-twilightRuins.webp';

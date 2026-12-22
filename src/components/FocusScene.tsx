@@ -241,22 +241,40 @@ function StudyReading({ skin, cloak, studying }: { skin: string; cloak: string; 
       arm.setAttribute('d', `M${sx} ${sy} Q${sx+2} ${sy+9} ${elbowX} ${elbowY} L${x} ${y}`);
       hand.setAttribute('transform', `translate(${x} ${y}) rotate(${-12 * grip})`);
     }
+    // The book and hand are stationary for the first twelve seconds.
+    let wake: number | undefined;
+    function schedule() {
+      if (!studying || motion.matches || document.hidden) return;
+      if (elapsed.current < 12) {
+        wake = window.setTimeout(() => {
+          elapsed.current = 12;
+          last = performance.now();
+          frame = requestAnimationFrame(tick);
+        }, (12 - elapsed.current) * 1000);
+      } else {
+        frame = requestAnimationFrame(tick);
+      }
+    }
     function tick(now: number) {
       elapsed.current = (elapsed.current + Math.min(80, now - last) / 1000) % 16;
       last = now;
       draw(elapsed.current);
-      frame = requestAnimationFrame(tick);
+      schedule();
     }
     function start() {
+      window.clearTimeout(wake);
       cancelAnimationFrame(frame);
       last = performance.now();
       draw(motion.matches ? 0 : elapsed.current);
-      if (studying && !motion.matches) frame = requestAnimationFrame(tick);
+      schedule();
     }
     start();
     motion.addEventListener('change', start);
+    document.addEventListener('visibilitychange', start);
     return () => {
       cancelAnimationFrame(frame);
+      window.clearTimeout(wake);
+      document.removeEventListener('visibilitychange', start);
       motion.removeEventListener('change', start);
     };
   }, [studying]);

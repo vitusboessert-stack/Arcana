@@ -1065,22 +1065,62 @@ export function migrateV1(o: Record<string, unknown>): HeroSave {
   return hydrate({ ...s, habits: o.habits as HabitItem[], todos: o.todos as HeroSave['todos'] });
 }
 
+const BACKUP_KEY = STORE_KEY + '-backup';
+let pendingSave: string | null = null;
+
 export function loadSave(): HeroSave | null {
-  try {
-    const current = localStorage.getItem(STORE_KEY);
-    if (current) return hydrate(JSON.parse(current));
-    const old = localStorage.getItem(OLD_STORE_KEY);
-    if (old) return migrateV1(JSON.parse(old));
-  } catch (e) {
-    console.error('Save read issue', e);
+  for (const key of [STORE_KEY, BACKUP_KEY, OLD_STORE_KEY]) {
+    try {
+      const serialized = localStorage.getItem(key);
+      if (!serialized) continue;
+      const raw = JSON.parse(serialized);
+      if (key === OLD_STORE_KEY) return migrateV1(raw);
+      if (!Array.isArray(raw?.habits) || !Array.isArray(raw?.todos)) continue;
+      return hydrate(raw);
+    } catch (error) {
+      console.warn('Unable to read save', key, error);
+    }
   }
   return null;
+}
+
+export function clearSave() {
+  for (const key of [BACKUP_KEY, OLD_STORE_KEY, STORE_KEY]) localStorage.removeItem(key);
+  pendingSave = null;
+}
+
+export function hasPendingSave() {
+  return pendingSave !== null;
+}
+
+export function flushSave() {
+  if (pendingSave === null) return;
+  try {
+    try {
+      localStorage.setItem(STORE_KEY, pendingSave);
+    } catch (error) {
+      // Under quota pressure prioritize the current game over its redundant copy.
+      if (!(error instanceof DOMException) || error.name !== 'QuotaExceededError') throw error;
+      localStorage.removeItem(BACKUP_KEY);
+      localStorage.setItem(STORE_KEY, pendingSave);
+    }
+    const committed = pendingSave;
+    pendingSave = null;
+    try {
+      localStorage.setItem(BACKUP_KEY, committed);
+    } catch {
+      // A second copy is optional on low-storage devices.
+    }
+  } catch (error) {
+    console.warn('Save pending', error);
+  }
 }
 
 export function persistSave(s: HeroSave): void {
   syncLegacy(s,today());
   syncCompanions(s);
-  localStorage.setItem(STORE_KEY, JSON.stringify(s));
+  pendingSave = JSON.stringify(s);
+  flushSave();
 }
 
 export function cloneSave(s: HeroSave): HeroSave {

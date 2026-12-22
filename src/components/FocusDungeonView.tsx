@@ -1,7 +1,7 @@
 import { FilledIcon } from './FilledIcon';
 import { FocusChest } from './AchievementArt';
 import { playSfx } from '../engine/sound';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChevronRight, Link2, Pause, Play, RotateCcw, Square, Timer, X } from 'lucide-react';
 import { getActivePet, getClassSpecBonuses, getCurrentBossDef, getRankBonuses, getSkillTreeBonuses, isHabitDue, today } from '../engine/game';
 import { getDomainLabel } from '../i18n/translations';
@@ -24,7 +24,6 @@ export interface FocusClaimResult {
 interface FocusDungeonViewProps {
   initialQuestKey: string;
   save: HeroSave;
-  nowMs: number;
   lastResult: FocusClaimResult | null;
   onStartFocus: (
     durationMin: number,
@@ -42,8 +41,40 @@ interface FocusDungeonViewProps {
 
 const DURATIONS = { classic: [15, 25, 35, 50, 90, 120], pomodoro: [30, 60, 90, 120] };
 
+// Recalculate from the persisted deadline. Browser timers can be suspended for hours.
+function useFocusClock(active: HeroSave['focus']['active']) {
+  const [now, setNow] = useState(Date.now);
+  const start = active?.startedAt;
+  const pausedAt = active?.pausedAt;
+  const duration = active?.durationMin;
+  useLayoutEffect(() => {
+    if (start === undefined || pausedAt !== undefined || !duration) return;
+    const deadline = start + duration * 60000;
+    let timer: number | undefined;
+    function sync() {
+      window.clearTimeout(timer);
+      if (document.hidden) return;
+      const time = Date.now();
+      setNow(time);
+      const left = deadline - time;
+      if (left > 0) timer = window.setTimeout(sync, left % 1000 || 1000);
+    }
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    window.addEventListener('pageshow', sync);
+    window.addEventListener('focus', sync);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', sync);
+      window.removeEventListener('pageshow', sync);
+      window.removeEventListener('focus', sync);
+    };
+  }, [start, pausedAt, duration]);
+  return pausedAt ?? now;
+}
+
 export function FocusDungeonView({
-  save, nowMs, lastResult, onStartFocus, onCompleteFocus, onCancelFocus, onDismissResult,
+  save, lastResult, onStartFocus, onCompleteFocus, onCancelFocus, onDismissResult,
   onTimerAction, initialQuestKey,
 }: FocusDungeonViewProps) {
   const lang = save.language || 'en';
@@ -63,7 +94,8 @@ export function FocusDungeonView({
   const isPomodoro = active ? Boolean(active.pomodoroMode) : pomodoroSetup;
   const activeDuration = active?.durationMin ?? selectedDuration;
   const paused = active?.pausedAt !== undefined;
-  const elapsedSec = active ? Math.floor(Math.max(0, (active.pausedAt ?? nowMs) - active.startedAt) / 1000) : 0;
+  const nowMs = useFocusClock(active);
+  const elapsedSec = active ? Math.floor(Math.max(0, nowMs - active.startedAt) / 1000) : 0;
   const remaining = Math.max(0, activeDuration * 60 - elapsedSec);
   const complete = Boolean(active && remaining === 0);
   const rest = Boolean(active && isPomodoro && !complete && elapsedSec % 1800 >= 1500);

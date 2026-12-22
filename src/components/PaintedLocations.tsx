@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import campPlaceholder from '../assets/images/camp-scene-placeholder.webp?inline';
-import campDuskBg from '../assets/images/arcana_camp_dusk_1797179056761.jpg';
+import campDuskBg from '../assets/images/arcana_camp_dusk_1797179056761.webp';
 import type { TimePhase, WeatherKind } from '../engine/atmosphere';
 
 const phaseTint: Record<TimePhase, string> = {

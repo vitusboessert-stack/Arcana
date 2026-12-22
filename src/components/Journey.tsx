@@ -131,6 +131,13 @@ export function SymbolIcon({ shape }: { shape: string | number }) {
 }
 function Stories({ next }: { next: () => void }) {
   const [index, set] = useState(0);
+  useEffect(() => {
+    for (const [, , , src] of scenes) {
+      const image = new Image();
+      image.src = src;
+      void image.decode().catch(() => {});
+    }
+  }, []);
   return (
     <div className="story-page">
       <div

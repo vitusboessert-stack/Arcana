@@ -1377,18 +1377,6 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
   padding-bottom: max(.375rem, env(safe-area-inset-bottom));
 }
 @media (max-width: 1023px) and (orientation: portrait) {
-  /* WebKit can reserve an inset even when standalone detection is unavailable.
-     Use the upper part of that inset for the dock; leave any excess below it. */
-  @supports (-webkit-touch-callout: none) {
-    .pixel-dock {
-      padding-bottom: max(0px, calc(env(safe-area-inset-bottom) - 2.125rem));
-    }
-  }
-  .game-shell[data-iphone-standalone] .pixel-dock {
-    padding-top: .25rem;
-    padding-bottom: max(0px, calc(env(safe-area-inset-bottom) - 2.125rem));
-  }
-  .game-shell[data-iphone-standalone] .pixel-dock > div { translate: 0 1px; }
   .game-shell[data-iphone-standalone] .pixel-dock button {
     padding-top: .375rem;
     padding-bottom: 0;
@@ -2896,4 +2884,41 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
 }
 @media (prefers-reduced-motion: reduce) {
   .daily-trophy .promotion-sparks { display:none }
+}
+
+.storage-warning {
+  background: #512c28;
+  color: white;
+  padding: .75rem 1rem;
+  min-height: 44px;
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .game-shell, .journey, .companion-sheet {
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+  }
+}
+.pixel-dock button, .journey > header button, .editor-actions button,
+.task-header-actions button, .ritual-plan .plan-heading button,
+.ritual-plan .ritual-goal select, .ritual-plan .ritual-list button {
+  min-height: 44px;
+  min-width: 44px;
+  touch-action: manipulation;
+}
+:where(button, a, input, textarea, select):focus-visible {
+  outline: 2px solid #d9bfff;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.pixel-dock, .task-header-actions, .editor-actions, .ritual-content, .journey) button:not(:disabled) {
+    transition: scale 190ms cubic-bezier(.2,.8,.25,1), background-color 160ms ease-out, color 160ms ease-out;
+  }
+  :is(.pixel-dock, .task-header-actions, .editor-actions, .ritual-content, .journey) button:not(:disabled):active {
+    scale: .975;
+    transition-duration: 55ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-shell button, .journey button { transition: none; }
+  .merlin-reveal .merlin-letter { animation: none; opacity: 1; }
 }
