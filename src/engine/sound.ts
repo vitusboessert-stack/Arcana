@@ -1,3 +1,4 @@
+import type { TimePhase } from './atmosphere';
 import type { AmbientSoundscapeId } from '../types/arcana';
 
 import { NEW_SOUNDSCAPES, type SoundscapeArrangement, type SoundscapeVoice } from './soundscapeTracks';
@@ -193,11 +194,19 @@ export function playSfx(kind: GameSound | 'gold' | 'forge', enabled: boolean) {
     if (!ctx) return;
     const bus = getEffectsBus(ctx);
     if (kind !== 'forge' && kind !== 'gold') return playOrchestralCue(ctx, bus, kind);
-    const hammer = kind === 'forge';
-    const startTime = ctx.currentTime + (hammer ? 0 : .19);
-    scheduleNoiseBurst(ctx, bus, startTime, hammer ? .18 : .045, hammer ? 460 : 3100, .8, hammer ? .45 : .09);
-    const partials = hammer ? [[97,.17,.38],[183,.09,.24],[804,.035,.32],[1370,.015,.19]]
-                            : [[1480,.026,.12],[2230,.012,.16],[3410,.009,.08]];
+    const startTime = ctx.currentTime + (kind === 'forge' ? 0 : .19);
+    if (kind === 'forge') {
+      // Hammer contact, then independently decaying, inharmonic steel modes.
+      scheduleNoiseBurst(ctx,bus,startTime,.056,3450,.65,.48);
+      scheduleNoiseBurst(ctx,bus,startTime,.15,490,.8,.36);
+      for (const [freq,gain,duration] of [
+        [132,.16,.19], [361,.094,.32], [923,.087,.93], [931,.036,.76],
+        [1537,.076,1.35], [2381,.042,.87], [3641,.034,.46], [4889,.024,.25],
+      ]) scheduleLofiVoice(ctx,bus,{freq,gain,duration,startTime,attack:.001,type:'sine',cutoff:7600});
+      return;
+    }
+    scheduleNoiseBurst(ctx,bus,startTime,.045,3100,.8,.09);
+    const partials = [[1480,.026,.12],[2230,.012,.16],[3410,.009,.08]];
     for (const [freq,gain,duration] of partials)
       scheduleLofiVoice(ctx,bus,{freq,gain,duration,startTime,attack:.003,type:'sine',cutoff:4800});
   } catch { /* Web Audio is optional. */ }
@@ -1029,7 +1038,7 @@ export function syncAmbientAudio(
 }
 
 // Short, irregular layers keep the woods independent of the selected music.
-export function sceneSounds(scene: 'camp' | 'grove', volume: number, night: boolean) {
+export function sceneSounds(scene: 'camp' | 'grove', volume: number, phase: TimePhase) {
   if (volume <= 0) return;
   let ctx: AudioContext | null;
   try { ctx = getCtx(); } catch { return; }
@@ -1039,17 +1048,45 @@ export function sceneSounds(scene: 'camp' | 'grove', volume: number, night: bool
   bus.gain.value = volume;
   bus.connect(audio.destination);
   const camp = scene === 'camp';
+  const evening = phase === 'night' || phase === 'dusk';
+  const wind = camp ? audio.createBufferSource() : null;
+  const breeze = audio.createBiquadFilter();
+  if (wind) {
+    wind.buffer = getPinkNoiseBuffer(audio);
+    wind.loop = true;
+    breeze.type = 'bandpass';
+    breeze.frequency.value = 440;
+    breeze.Q.value = .58;
+    const air = audio.createGain();
+    air.gain.value = 0;
+    air.gain.linearRampToValueAtTime(.068,audio.currentTime+1.4);
+    wind.connect(breeze).connect(air).connect(bus);
+    wind.start();
+  }
+  let nextChirp = 0;
   let nextBird = 0;
   function layer() {
     if (document.hidden || audio.state !== 'running') return;
     const t = audio.currentTime;
-    scheduleNoiseBurst(audio,bus,t,5,380+Math.random()*260,.6,.085);
-    scheduleNoiseBurst(audio,bus,t+.4,3,1900+900*Math.random(),.8,.042);
     if (camp) {
-      for(let i=0;i<6;i++)
-        scheduleNoiseBurst(audio,bus,t+Math.random()*1.9,.045+Math.random()*.14,640+Math.random()*2700,1,.08+Math.random()*.13);
+      breeze.frequency.setTargetAtTime(350+Math.random()*290,t,1.8);
+      if (evening && t >= nextChirp) {
+        nextChirp = t + 2.3 + Math.random()*4;
+        const pitch = 3550 + Math.random()*570;
+        for (let i=0; i<4; i++) {
+          const startTime = t + .16 + i*.067;
+          scheduleLofiVoice(audio,bus,{freq:pitch+Math.random()*65,startTime,
+            duration:.059,attack:.012,gain:.006,type:'sine',cutoff:5300});
+          scheduleNoiseBurst(audio,bus,startTime,.056,pitch,7,.023);
+        }
+      } else if (!evening && Math.random() < .32) {
+        scheduleNoiseBurst(audio,bus,t+.6,1.8,1600,.7,.015);
+      }
+    } else {
+      scheduleNoiseBurst(audio,bus,t,5,380+Math.random()*260,.6,.085);
+      scheduleNoiseBurst(audio,bus,t+.4,3,1900+900*Math.random(),.8,.042);
     }
-    if (!night && t >= nextBird) {
+    if ((camp ? !evening : phase !== 'night') && t >= nextBird) {
       nextBird = t + (camp ? 18 : 8) + Math.random()*9;
       const pitch = 1450 + Math.random()*420;
       for (const delay of [0,.22]) {
@@ -1059,7 +1096,7 @@ export function sceneSounds(scene: 'camp' | 'grove', volume: number, night: bool
         bird.frequency.linearRampToValueAtTime(pitch*1.38,start+.065);
         bird.frequency.linearRampToValueAtTime(pitch*(delay ? .9 : 1.1),start+.16);
         env.gain.setValueAtTime(0,start);
-        env.gain.linearRampToValueAtTime(.014,start+.04);
+        env.gain.linearRampToValueAtTime(camp ? .006 : .014,start+.04);
         env.gain.linearRampToValueAtTime(0,start+.16);
         bird.connect(env).connect(bus);
         bird.start(start);
@@ -1077,6 +1114,7 @@ export function sceneSounds(scene: 'camp' | 'grove', volume: number, night: bool
     clearInterval(interval);
     document.removeEventListener('visibilitychange',visibility);
     bus.gain.setTargetAtTime(0,audio.currentTime,.04);
+    wind?.stop(audio.currentTime+.22);
     window.setTimeout(() => bus.disconnect(),240);
   };
 }

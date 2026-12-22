@@ -33,6 +33,7 @@ function Traveller({ save, seated, studying = false }: { save: HeroSave; seated:
   const finish=save.legacy?.finishes[selected?.Weapon??''];
   const { cloak, coat, trousers, trousersLight } = sceneOutfit(save);
 
+  const shoulderFabric = figure.cape ? cloak : coat;
   const weapon = ITEMS.find(item => item.id === selected?.Weapon)?.sprite;
   const offhand = ITEMS.find(item => item.slot === 'Off-hand' && item.id === selected?.['Off-hand'])?.sprite;
   const armored = Boolean(selected?.Armor);
@@ -58,15 +59,15 @@ function Traveller({ save, seated, studying = false }: { save: HeroSave; seated:
     </>}
     {seated && <g>
       {/* Keep the left forearm planted beneath the moving shoulder. */}
-      <path fill={shadeHex(coat,.91)} d="M15 15.9C6 15.5 4.2 21.7 0.6 28.8C-1.3 32.6 0 35 4 35L10 34L11 30L6 30Q9 25 15 23Z"/>
+      <path fill={shadeHex(shoulderFabric,.8)} d="M15 15.9C6 15.5 4.2 21.7 0.6 28.8C-1.3 32.6 0 35 4 35L10 34L11 30L6 30Q9 25 15 23Z"/>
       <path fill={hand} d="M3.5 31Q6 29.5 10 30L12 32Q13 33 11 33L6 34Q3 35 3.5 31Z"/>
     </g>}
     <g className={seated ? undefined : 'focus-portal-stance'}>
       <g data-upper-body="">
         {figure.head}
         {seated ? <>
-          <path fill={coat} d="M15 15C6 14.2 2.2 17.7 1.9 24.5Q5 26.6 9 26.4L15 20Z"/>
-          <path fill={mixHex(coat,"#af8e82",.09)} d="M1.9 24.5Q2 18.5 8 16.3Q4 19 6 26Z"/>
+          <path fill={shoulderFabric} d="M15 15C6 14.2 2.2 17.7 1.9 24.5Q5 26.6 9 26.4L15 20Z"/>
+          <path fill={mixHex(shoulderFabric,"#af8e82",.09)} d="M1.9 24.5Q2 18.5 8 16.3Q4 19 6 26Z"/>
           {/* Keep the whole back on the hip pivot, including the shirt hem. */}
           <path fill={coat} d="M14.8 14.8Q18 16.35 21.2 15C25 15.7 27.6 18.6 27.5 23.1C27.4 28.4 24.3 32.2 25 37.6Q25.3 40.5 26 43Q17 45.8 7.1 44C6.2 39 7.5 34.6 6.7 29.4C5.5 21.7 6.5 16.5 14.8 14.8Z"/>
           <path fill={shadeHex(coat, .91)} d="M22.6 24C22 31 18 35.7 12 36.9Q20 36.8 23.8 34Q21.7 38.8 16.1 40.4Q21 40.2 25 37.6C24.3 32.2 27.4 28.4 27.5 23.1Z"/>
@@ -75,7 +76,7 @@ function Traveller({ save, seated, studying = false }: { save: HeroSave; seated:
         <g className={seated?undefined:"focus-portal-cape"}>{figure.mantle}</g>
       </g>
       {seated ? <g>
-        <StudyReading studying={studying} skin={hand} cloak={figure.cape ? cloak : coat} />
+        <StudyReading studying={studying} skin={hand} cloak={shoulderFabric} />
       </g> : !weapon ?
         <g transform="translate(41 -3) scale(-1.1 1.08)" dangerouslySetInnerHTML={{__html: hangingArm}}/>
       : <>

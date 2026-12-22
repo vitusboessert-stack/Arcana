@@ -158,7 +158,7 @@ export default function App() {
   const nature = tab === 'camp' ? 'camp' : tab === 'realm' && realmSection === 'The Grove' ? 'grove' : null;
   useEffect(() => {
     if (screen === 'game' && nature && save?.soundEnabled)
-      return sceneSounds(nature, save.ambientVolume ?? .45, atmos.timePhase === 'night');
+      return sceneSounds(nature, save.ambientVolume ?? .45, atmos.timePhase);
   }, [screen, nature, save?.soundEnabled, save?.ambientVolume, atmos.timePhase]);
 
   const notify = (msg: string, undo = false) => {
