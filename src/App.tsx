@@ -1,4 +1,3 @@
-import { ViewportDiagnostics } from './components/ViewportDiagnostics';
 import { showOpening } from './opening';
 import { InventorySheet } from './components/InventorySheet';
 import { HabitArt } from './components/HabitArt';
@@ -669,7 +668,6 @@ export default function App() {
   return (
     <div ref={gameShellRef} className={`game-shell w-full max-w-full lg:min-h-dvh ${tab === 'camp' ? 'lg:pb-4' : 'lg:pb-14'}`}>
 
-      {document.documentElement.dataset.startHeight && <ViewportDiagnostics />}
       {/* Desktop Top Navigation — Apple Dark Glass */}
       <header className="desktop-top-bar hidden border-b border-white/[0.07] bg-[#121215]/90 backdrop-blur-xl lg:block">
         <div className="mx-auto flex h-full max-w-4xl items-center justify-between gap-6 px-6">

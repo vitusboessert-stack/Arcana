@@ -2527,8 +2527,7 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
   padding-bottom: 0;
 }
 @media (max-width: 1023px) {
-  /* The default iPhone status bar sits above the web view. Only add the
-     portion of the top inset that still overlaps the document. */
+  /* Keep controls below the status bar while the scene fills the screen. */
   .game-shell[data-iphone-standalone] .arcana-ui {
     --top-bar-offset: env(safe-area-inset-top, 0px);
   }
