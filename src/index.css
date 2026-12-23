@@ -2527,8 +2527,14 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
   padding-bottom: 0;
 }
 @media (max-width: 1023px) {
-  /* Keep the dock in the document. WebKit can inset fixed layers separately
-     from the full-height page in Home Screen apps. */
+  /* The default iPhone status bar sits above the web view. Only add the
+     portion of the top inset that still overlaps the document. */
+  .game-shell[data-iphone-standalone] .arcana-ui {
+    --top-bar-offset: env(safe-area-inset-top, 0px);
+  }
+  .game-shell[data-iphone-standalone] .game-scroll > .arcana-ui:not(.camp-workspace, .focus-workspace) {
+    padding-top: var(--top-bar-offset);
+  }
   :is(html, body, #root):has(.game-shell[data-iphone-standalone]) {
     overflow: visible;
   }
