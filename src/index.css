@@ -1980,14 +1980,21 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
   background: #19161c;
 }
 .task-create-sheet .task-create-intro label { color: #b6aebc; }
-.task-create-sheet .task-create-intro input[type=text] {
-  margin-top: 0;
+.task-create-sheet .task-form-title {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: .65rem 0;
   border: 0;
-  padding-inline: 0;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  overflow-wrap: anywhere;
   background: transparent;
-  font: 700 1.25rem/1.2 'Averia Serif Libre', Georgia, serif;
+  font: 700 1.25rem/1.4 'Averia Serif Libre', Georgia, serif;
 }
-.task-create-sheet .task-create-intro input[type=text]:focus-visible { outline: 1px solid var(--arcana-lavender); outline-offset: 3px; }
+.task-create-sheet .task-form-title:focus::placeholder { color: #ccc5d2; }
 .task-create-sheet .task-create-step {
   display: flex;
   align-items: center;

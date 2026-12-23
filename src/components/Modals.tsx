@@ -9,7 +9,7 @@ import type { TodoEffort } from '../types/arcana';
 import { effortLabels } from './TodoWorkspace';
 import { MerlinDialogue } from './MerlinDialogue';
 import { ClassSeal } from './ClassSeal';
-import { useRef, useState, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Check, ChevronLeft, ChevronRight, Lock, Dices, X } from 'lucide-react';
 import { FilledIcon, type FilledIconName } from './FilledIcon';
 import {
@@ -386,6 +386,39 @@ function TaskCreateHeader({ title, onClose }: { title: string; onClose: () => vo
   );
 }
 
+function TaskTitle({ id, de, value, maxLength, onChange }: {
+  id: string;
+  de: boolean;
+  value: string;
+  maxLength: number;
+  onChange: (title: string) => void;
+}) {
+  const field = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const element = field.current!;
+    const fit = () => {
+      element.style.height = 'auto';
+      element.style.height = element.scrollHeight + 'px';
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [value]);
+
+  const label = de ? 'Titel' : 'Title';
+  return (
+    <textarea ref={field} className="task-form-title" id={id} rows={1}
+      aria-label={label} placeholder={label} required maxLength={maxLength}
+      value={value} enterKeyHint="done"
+      onChange={event => onChange(event.target.value.replace(/[\r\n]+/g, ' '))}
+      onKeyDown={event => {
+        if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
+        event.preventDefault();
+        event.currentTarget.form?.requestSubmit();
+      }} />
+  );
+}
+
 function HabitFormModal({
   save,
   lang,
@@ -449,11 +482,10 @@ function HabitFormModal({
           kind === 'good' ? minimalGoal.trim() : '', fields.data());
       }}>
         <div className="task-create-intro">
-          <input type="text" id="habit-title" aria-label={de ? 'Titel' : 'Title'} required maxLength={70}
-            placeholder={de ? 'Titel' : 'Title'} value={title} onChange={event => {
-              setTitle(event.target.value);
-              if (!domainManual) setDomain(inferDomain(event.target.value));
-            }} />
+          <TaskTitle id="habit-title" de={de} value={title} maxLength={70} onChange={next => {
+            setTitle(next);
+            if (!domainManual) setDomain(inferDomain(next));
+          }} />
           <input className="task-form-description" aria-label={de ? 'Beschreibung' : 'Description'}
             placeholder={de ? 'Beschreibung hinzufügen' : 'Add a description'} maxLength={240}
             value={fields.description} onChange={event => fields.setDescription(event.target.value)} />
@@ -551,11 +583,10 @@ function TodoFormModal({
         onSubmit(title.trim(), dueDate, priority, domain, timeOfDay, effort, fields.data());
       }}>
         <div className="task-create-intro">
-          <input type="text" id="todo-title" aria-label={de ? 'Titel' : 'Title'} required maxLength={90}
-            placeholder={de ? 'Titel' : 'Title'} value={title} onChange={event => {
-              setTitle(event.target.value);
-              if (!domainManual) setDomain(inferDomain(event.target.value));
-            }} />
+          <TaskTitle id="todo-title" de={de} value={title} maxLength={90} onChange={next => {
+            setTitle(next);
+            if (!domainManual) setDomain(inferDomain(next));
+          }} />
           <input className="task-form-description" aria-label={de ? 'Beschreibung' : 'Description'}
             placeholder={de ? 'Beschreibung hinzufügen' : 'Add a description'} maxLength={240}
             value={fields.description} onChange={event => fields.setDescription(event.target.value)} />
