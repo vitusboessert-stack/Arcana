@@ -1275,7 +1275,7 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
     background: var(--app-bottom-surface);
   }
   html:has(.game-shell), body:has(.game-shell) { overflow: hidden; }
-  .game-shell {
+  .game-shell:not([data-iphone-standalone]) {
     display: flex;
     flex-direction: column;
     height: 100vh;
@@ -1291,14 +1291,14 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
     overscroll-behavior-y: contain;
     padding-bottom: 1rem;
   }
-  .pixel-dock {
+  .game-shell:not([data-iphone-standalone]) > .pixel-dock,
+  .character-dock {
     position: relative;
     flex: none;
   }
 }
 .pixel-dock {
   background: var(--dock-surface);
-  padding-bottom: 0;
 }
 .character-dock {
   padding-bottom: max(.375rem, env(safe-area-inset-bottom));
@@ -2519,7 +2519,7 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
   }
 }
 
-.game-shell:has(.realm-navigation-shell) {
+.game-shell:not([data-iphone-standalone]):has(.realm-navigation-shell) {
   display: flex;
   flex-direction: column;
   height: 100dvh;
@@ -2535,18 +2535,20 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
   .game-shell[data-iphone-standalone] .game-scroll > .arcana-ui:not(.camp-workspace, .focus-workspace) {
     padding-top: var(--top-bar-offset);
   }
-  :is(html, body, #root):has(.game-shell[data-iphone-standalone]) {
-    overflow: visible;
-  }
+  /* Both boxes use the viewport as their containing block. Only the
+     scrolling content needs to account for the dock's rendered height. */
   .game-shell[data-iphone-standalone] {
-    height: 100vh;
-    height: 100dvh;
+    position: fixed;
+    inset: 0;
     display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) var(--dock-height, 0px);
   }
   .game-shell[data-iphone-standalone] > .pixel-dock {
-    grid-row: 2;
-    position: static;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 }
 .game-shell:has(.realm-navigation-shell) > .desktop-top-bar { flex: none; }

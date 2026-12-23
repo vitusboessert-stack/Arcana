@@ -387,7 +387,20 @@ export default function App() {
     if (!shell || !standalone || !/iPhone/.test(navigator.userAgent)) return;
 
     shell.setAttribute('data-iphone-standalone', '');
-    return () => shell.removeAttribute('data-iphone-standalone');
+    const dock = shell.querySelector<HTMLElement>(':scope > .pixel-dock');
+    // Keep the last scrollable item above the fixed tabs, including when
+    // the character menu hides them or the device rotates.
+    const sizeContent = () => {
+      shell.style.setProperty('--dock-height', `${dock?.getBoundingClientRect().height ?? 0}px`);
+    };
+    const observer = new ResizeObserver(sizeContent);
+    if (dock) observer.observe(dock, { box: 'border-box' });
+    sizeContent();
+    return () => {
+      observer.disconnect();
+      shell.style.removeProperty('--dock-height');
+      shell.removeAttribute('data-iphone-standalone');
+    };
   }, [screen]);
 
   const lang = save?.language || 'en';
