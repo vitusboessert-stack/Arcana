@@ -11,7 +11,21 @@
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%icon.svg?v=plain-a" />
     <link rel="icon" type="image/png" sizes="192x192" href="%BASE_URL%pwa-192x192.png?v=plain-a" />
     <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%apple-touch-icon.png?v=plain-a" />
+    <script>
+      // Temporary standalone diagnostics. Apply the one-shot test before first layout.
+      if ((navigator.standalone || matchMedia('(display-mode: standalone)').matches) && /iPhone/.test(navigator.userAgent)) {
+        const root = document.documentElement;
+        root.dataset.startHeight = String(innerHeight);
+        try {
+          if (sessionStorage.getItem('arcana-test-100vh') === 'once') {
+            sessionStorage.removeItem('arcana-test-100vh');
+            root.dataset.testVh = 'true';
+          }
+        } catch {}
+      }
+    </script>
     <style>
+      html[data-test-vh], html[data-test-vh] body, html[data-test-vh] #root { height: 100vh; }
       html, body { margin: 0; background: #0d0d0f; color: #f5f5f7; color-scheme: dark; }
       html.opening, html.opening body { background: #19191c !important; }
       @font-face {
