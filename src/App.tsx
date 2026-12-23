@@ -387,30 +387,7 @@ export default function App() {
     if (!shell || !standalone || !/iPhone/.test(navigator.userAgent)) return;
 
     shell.setAttribute('data-iphone-standalone', '');
-    // The initial containing block can be shorter than the usable display.
-    // Expand only into screen coordinates that WebKit accepts for taps.
-    const measure = () => {
-      const viewport = window.visualViewport;
-      if (viewport && viewport.scale !== 1) return;
-      const visible = viewport?.height ?? window.innerHeight;
-      const full = window.screen.height;
-      const bottom = document.elementFromPoint(window.innerWidth / 2, full - 1);
-      const height = bottom && full >= visible && full - visible < 100 ? full : visible;
-      shell.style.setProperty('--app-height', `${height}px`);
-      shell.style.setProperty('--reserved-bottom', `${Math.max(0, full - height)}px`);
-    };
-    measure();
-    window.addEventListener('resize', measure);
-    window.addEventListener('pageshow', measure);
-    window.visualViewport?.addEventListener('resize', measure);
-    return () => {
-      window.removeEventListener('resize', measure);
-      window.removeEventListener('pageshow', measure);
-      window.visualViewport?.removeEventListener('resize', measure);
-      shell.style.removeProperty('--app-height');
-      shell.style.removeProperty('--reserved-bottom');
-      shell.removeAttribute('data-iphone-standalone');
-    };
+    return () => shell.removeAttribute('data-iphone-standalone');
   }, [screen]);
 
   const lang = save?.language || 'en';

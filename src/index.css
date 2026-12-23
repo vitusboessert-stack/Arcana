@@ -1298,13 +1298,15 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
 }
 .pixel-dock {
   background: var(--dock-surface);
+  padding-bottom: 0;
+}
+.character-dock {
   padding-bottom: max(.375rem, env(safe-area-inset-bottom));
 }
 @media (max-width: 1023px) and (orientation: portrait) {
   .game-shell > .pixel-dock {
     display: grid;
     align-items: center;
-    padding-bottom: clamp(0px, calc(env(safe-area-inset-bottom) - var(--reserved-bottom, 0px)), 20px);
   }
   .game-shell > .pixel-dock > div {
     width: 100%;
@@ -2531,7 +2533,8 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
     overflow: visible;
   }
   .game-shell[data-iphone-standalone] {
-    height: var(--app-height, 100dvh);
+    height: 100vh;
+    height: 100dvh;
     display: grid;
     grid-template-rows: minmax(0, 1fr) auto;
   }

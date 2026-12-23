@@ -28,6 +28,7 @@
       #arcana-boot[hidden] { display: none; }
       @media (prefers-reduced-motion: no-preference) {
         #arcana-boot span { animation: reveal-mark 500ms 100ms cubic-bezier(.22,1,.36,1) both; }
+        html:has(#arcana-boot.closing), body:has(#arcana-boot.closing) { transition: background-color 340ms ease-in-out; }
         #arcana-boot.closing { opacity: 0; transition: opacity 340ms ease-in-out; }
       }
       @keyframes reveal-mark {
