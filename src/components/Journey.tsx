@@ -297,15 +297,6 @@ export function Journey({
   const [edit, setEdit] = useState<number | null>(null);
   const { selected, effort, barrier, times } = plan;
   const next = () => go(page + 1);
-  if (page === 0)
-    return (
-      <div className="journey-start">
-        <strong>A</strong>
-        <button className="journey-next" onClick={next}>
-          Start your journey
-        </button>
-      </div>
-    );
   if (page === 1) return <Stories next={next} />;
   const disabled = page === 2 ? !selected.length : page === 3 ? effort < 0 : page === 4 ? barrier < 0 : false;
   const update = (i: number, minutes?: number) =>

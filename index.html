@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0d0d0f" />
+    <meta name="theme-color" content="#19191c" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13,17 +13,26 @@
     <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%apple-touch-icon.png?v=plain-a" />
     <style>
       html, body { margin: 0; background: #0d0d0f; color: #f5f5f7; color-scheme: dark; }
-      #arcana-boot { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #000; }
-      #arcana-boot img { width: 6rem; height: auto; display: block; }
-      @media (prefers-reduced-motion: no-preference) {
-        #arcana-boot { transition: opacity 320ms ease-in-out; }
-        #arcana-boot img { animation: boot-logo-in 650ms cubic-bezier(.2, .75, .3, 1) both; }
+      @font-face {
+        font-family: 'Averia Serif Libre';
+        src: url('/src/assets/fonts/averia-serif-libre-bold.ttf') format('truetype');
+        font-weight: 700;
+        font-display: block;
       }
-      @keyframes boot-logo-in {
-        from { opacity: 0; transform: scale(.96); }
-        to { opacity: 1; transform: scale(1); } }
-      .first-visit #arcana-boot { background: #222225; }
-      .first-visit #arcana-boot img { display: none; }
+      #arcana-boot {
+        position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center;
+        background: #19191c; color: white;
+        font: 700 clamp(64px, 18vw, 84px)/1 'Averia Serif Libre', serif;
+      }
+      #arcana-boot[hidden] { display: none; }
+      @media (prefers-reduced-motion: no-preference) {
+        #arcana-boot span { animation: reveal-mark 500ms 100ms cubic-bezier(.22,1,.36,1) both; }
+        #arcana-boot.closing { opacity: 0; transition: opacity 340ms ease-in-out; }
+      }
+      @keyframes reveal-mark {
+        from { opacity: 0; transform: scale(.95); }
+        to { opacity: 1; transform: scale(1); }
+      }
     </style>
     <link rel="preload" as="font" type="font/ttf" href="/src/assets/fonts/averia-serif-libre-bold.ttf" crossorigin />
     <link rel="preload" as="font" type="font/ttf" href="/src/assets/fonts/inter-latin-variable.ttf" crossorigin />
@@ -38,10 +47,7 @@
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <script>try { if (!localStorage.getItem("arcana-v2-save")) document.documentElement.classList.add("first-visit"); } catch {}</script>
-    <div id="arcana-boot" role="status" aria-label="Loading Arcana">
-      <img src="/src/assets/scenes/arcana-mark.svg" alt="" width="272" height="242" />
-    </div>
+    <div id="arcana-boot" role="status" aria-label="Arcana"><span aria-hidden="true">A</span></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -43,7 +43,7 @@ export function OnboardingFlow({
   onExit,
   onComplete,
 }: OnboardingFlowProps) {
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(1);
   const [heroName, setHeroName] = useState(existingHeroName || '');
   const [avatar, setAvatar] = useState<AvatarConfig>(initialAvatar || { ...AVATAR_DEFAULT });
   const [selectedClass, setSelectedClass] = useState<ClassName>(initialClass);
@@ -67,11 +67,11 @@ export function OnboardingFlow({
   }, [step]);
   return (
     <main className="journey" data-step={step} key={step}>
-      {step < 2 && (step === 1 || initialAvatar) && (
+      {step === 1 && initialAvatar && (
         <button
           className="journey-close"
           aria-label="Back"
-          onClick={() => (step === 1 ? setStep(0) : onExit())}
+          onClick={onExit}
         >
           ×
         </button>

@@ -1,3 +1,4 @@
+import { showOpening } from './opening';
 import { InventorySheet } from './components/InventorySheet';
 import { HabitArt } from './components/HabitArt';
 import { CompanionMotionSheet } from './components/CompanionMotionSheet';
@@ -118,7 +119,7 @@ import {
   RewardValue,
 } from './components/RewardIcons';
 
-type AppScreen = 'start' | 'onboarding' | 'game';
+type AppScreen = 'onboarding' | 'game';
 
 const TIME_SLOT_ORDER: TimeOfDay[] = ['morning', 'day', 'evening', 'any'];
 
@@ -370,8 +371,7 @@ export default function App() {
     const mobile = window.matchMedia('(max-width: 1023px)');
     const previousColor = themeColor.content;
     const updateColor = () => {
-      if (screen === 'start') themeColor.content = '#000000';
-      else if (screen === 'game' && mobile.matches) themeColor.content = getComputedStyle(document.documentElement).getPropertyValue('--app-bottom-surface').trim();
+      if (screen === 'game' && mobile.matches) themeColor.content = getComputedStyle(document.documentElement).getPropertyValue('--app-bottom-surface').trim();
       else themeColor.content = previousColor;
     };
     updateColor();
@@ -389,15 +389,27 @@ export default function App() {
     if (!shell || !standalone || !/iPhone/.test(navigator.userAgent)) return;
 
     shell.setAttribute('data-iphone-standalone', '');
-    // Reserve only the rendered dock height, including its gesture inset.
-    const dock = shell.querySelector<HTMLElement>(':scope > .pixel-dock');
-    const measure = () => shell.style.setProperty('--dock-height', `${dock?.getBoundingClientRect().height ?? 0}px`);
-    const observer = new ResizeObserver(measure);
-    if (dock) observer.observe(dock, { box: 'border-box' });
-    measure();
+    // Some Home Screen launches start with a stale browser-sized viewport.
+    // Ask WebKit to re-evaluate cover once, without pushing controls offscreen.
+    const viewport = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
+    const original = viewport?.content;
+    const measure = () => {
+      const reserved = Math.max(0, window.screen.height - document.documentElement.clientHeight);
+      shell.style.setProperty('--reserved-bottom', `${reserved}px`);
+      return reserved;
+    };
+    const gap = measure();
+    if (viewport && original && gap > 30 && gap < 100 && !document.activeElement?.matches('input, textarea')) {
+      viewport.content = original.replace('viewport-fit=cover', 'viewport-fit=auto');
+      void document.documentElement.clientHeight;
+      viewport.content = original;
+    }
+    window.addEventListener('resize', measure);
+    window.addEventListener('pageshow', measure);
     return () => {
-      observer.disconnect();
-      shell.style.removeProperty('--dock-height');
+      window.removeEventListener('resize', measure);
+      window.removeEventListener('pageshow', measure);
+      shell.style.removeProperty('--reserved-bottom');
       shell.removeAttribute('data-iphone-standalone');
     };
   }, [screen]);
@@ -415,27 +427,6 @@ export default function App() {
     setModal((current) => current?.type === 'rank-up' ? null : current);
     notify(t.undone, true);
   };
-
-  if (screen === 'start') {
-    const enter = () => {
-      if (save) {
-        mutate((draft) => resolveDays(draft));
-        setTab('camp');
-        setScreen('game');
-      } else {
-        setScreen('onboarding');
-      }
-    };
-    return (
-      <button type="button" onClick={enter} className="welcome-scene"
-        aria-label={save
-          ? (lang === 'de' ? 'Arcana öffnen' : 'Open Arcana')
-          : (lang === 'de' ? 'Abenteuer beginnen' : 'Begin Your Journey')}>
-        <span className="welcome-mark" aria-hidden="true" />
-        <span className="absolute bottom-16 text-sm font-semibold text-white">{save ? (lang === 'de' ? 'Arcana öffnen' : 'Open Arcana') : (lang === 'de' ? 'Abenteuer beginnen' : 'Begin Your Journey')}</span>
-      </button>
-    );
-  }
 
   if (screen === 'onboarding' || !save) {
     return (
@@ -1414,7 +1405,7 @@ export default function App() {
                 });
                 notify(nextLang === 'de' ? 'Sprache auf Deutsch umgestellt' : 'Language set to English');
               }}
-              onReplayOnboarding={() => setScreen('onboarding')}
+              onReplayOnboarding={() => { showOpening(); setScreen('onboarding'); }}
               onExportSave={() => {
                 exportSaveJson(save);
                 notify('Save backup exported');
@@ -1435,7 +1426,7 @@ export default function App() {
                   notify('Invalid or unsupported save file');
                 }
               }}
-              onGoStart={() => setScreen('start')}
+              onGoStart={() => { showOpening(); setTab('camp'); }}
               onOpenResetConfirm={() => setModal({ type: 'confirm-reset' })}
               onSelectStoryArc={(mapId: WorldMapId) => {
                 const res = mutate((d) => {
@@ -1682,6 +1673,7 @@ export default function App() {
           setModal({ type: 'story-cutscene', arcId, stageId, mode });
         }}
         onConfirmResetGame={() => {
+          showOpening();
           clearSave();
           setSave(null);
           setModal(null);

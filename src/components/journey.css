@@ -86,39 +86,7 @@ body:has(.journey) {
 .journey button:disabled {
   opacity: 0.45;
 }
-.journey-start {
-  position: fixed;
-  inset: 0;
-  background: radial-gradient(ellipse at 46% 0, #353538, #18181b 85%);
-  display: grid;
-  place-items: center;
-}
-.journey-start strong {
-  font: 700 min(34vw, 19dvh) / 1 var(--font-display);
-  color: #eeeef1;
-  text-shadow:
-    0 2px 1px #bbb,
-    0 7px 16px #0006;
-  transform: translateY(-5vh);
-}
-.journey-start .journey-next {
-  position: absolute;
-  bottom: calc(5.3dvh + env(safe-area-inset-bottom));
-  width: min(79%, 430px);
-  background: #756788;
-  color: white;
-  letter-spacing: 0.17em;
-  text-transform: uppercase;
-  font: 600 13px var(--font-sans, sans-serif);
-  border-radius: 20px;
-}
 @media (prefers-reduced-motion: no-preference) {
-  .journey-start strong {
-    animation: journey-in 0.75s 0.34s both;
-  }
-  .journey-start .journey-next {
-    animation: journey-in 0.55s 1.08s both;
-  }
   .story-art {
     animation: journey-in 0.48s both;
   }
@@ -430,9 +398,6 @@ dialog.journey-sheet {
 }
 .journey .onboarding-class-card[aria-pressed='true'] {
   border-color: var(--accent);
-}
-.journey-start .journey-next {
-  letter-spacing: 0.17em;
 }
 @media (max-width: 355px) {
   .journey-list div.journey-card {

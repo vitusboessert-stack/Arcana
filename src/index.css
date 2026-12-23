@@ -414,37 +414,8 @@
   overscroll-behavior-x: contain;
 }
 
-html:has(.welcome-scene),
-body:has(.welcome-scene) {
-  background: #000;
-}
-.welcome-scene {
-  position: fixed;
-  inset: 0;
-  display: grid;
-  width: 100%;
-  place-items: center;
-  background: #000;
-  touch-action: manipulation;
-}
-.welcome-scene:focus-visible {
-  outline: 1px solid #fff;
-  outline-offset: -.5rem;
-}
-.welcome-mark,
 .onboarding-mark {
   background: url('./assets/scenes/arcana-mark.svg') center / contain no-repeat;
-}
-.welcome-mark {
-  width: 6rem;
-  aspect-ratio: 272 / 242;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .welcome-mark { animation: arcana-logo-appear 650ms cubic-bezier(.2, .75, .3, 1) both; }
-}
-@keyframes arcana-logo-appear {
-  from { opacity: 0; transform: scale(.92); }
-  to { opacity: 1; transform: scale(1); }
 }
 .market-stone-wall { background: #302936; }
 .market-wall-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -1331,7 +1302,7 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
 }
 @media (max-width: 1023px) and (orientation: portrait) {
   .game-shell[data-iphone-standalone] > .pixel-dock {
-    padding-bottom: clamp(4px, calc(env(safe-area-inset-bottom) - 14px), 20px);
+    padding-bottom: clamp(4px, calc(env(safe-area-inset-bottom) - 14px - var(--reserved-bottom, 0px)), 20px);
   }
   .game-shell[data-iphone-standalone] .pixel-dock button {
     padding-top: .375rem;
@@ -1520,12 +1491,6 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
   .expedition-sheet[data-setup=true] .atlas-sheet-body { gap:.3rem; padding-top:.35rem; padding-bottom:max(.45rem,env(safe-area-inset-bottom)); }
 }
 
-@font-face {
-  font-family: 'Averia Serif Libre';
-  src: url('./assets/fonts/averia-serif-libre-bold.ttf') format('truetype');
-  font-weight: 700;
-  font-display: swap;
-}
 .arcana-ui {
   --top-bar-offset: max(1.25rem, env(safe-area-inset-top));
   overflow-x: clip;
@@ -2554,23 +2519,20 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
   padding-bottom: 0;
 }
 @media (max-width: 1023px) {
-  /* Let WebKit place the dock at the viewport edge independently of the
-     scrollable page. Keep the document itself free of clipping layers. */
+  /* Keep the dock in the document. WebKit can inset fixed layers separately
+     from the full-height page in Home Screen apps. */
   :is(html, body, #root):has(.game-shell[data-iphone-standalone]) {
-    overflow: visible;
+    height: 100%;
+    overflow: clip;
   }
   .game-shell[data-iphone-standalone] {
-    position: fixed;
-    inset: 0;
-    height: auto;
-    overflow: visible;
-  }
-  .game-shell[data-iphone-standalone] > .game-scroll {
-    margin-bottom: var(--dock-height, 0px);
+    height: 100%;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
   }
   .game-shell[data-iphone-standalone] > .pixel-dock {
-    position: fixed;
-    inset: auto 0 0;
+    grid-row: 2;
+    position: static;
   }
 }
 .game-shell:has(.realm-navigation-shell) > .desktop-top-bar { flex: none; }
