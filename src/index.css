@@ -28,7 +28,7 @@
     --accent-primary: #a78bfa;
     --accent-gold: #eab949;
     --boss-hp-fill: #fa666d;
-    --dock-surface: #101015;
+    --dock-surface: var(--bg-canvas);
     --character-dock-surface: #1b181f;
     --avatar-edit-backdrop: #09090c;
     --app-bottom-surface: var(--dock-surface);
@@ -1301,8 +1301,14 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
   padding-bottom: max(.375rem, env(safe-area-inset-bottom));
 }
 @media (max-width: 1023px) and (orientation: portrait) {
-  .game-shell[data-iphone-standalone] > .pixel-dock {
-    padding-bottom: clamp(4px, calc(env(safe-area-inset-bottom) - 14px - var(--reserved-bottom, 0px)), 20px);
+  .game-shell > .pixel-dock {
+    display: grid;
+    align-items: center;
+    padding-bottom: clamp(0px, calc(env(safe-area-inset-bottom) - var(--reserved-bottom, 0px)), 20px);
+  }
+  .game-shell > .pixel-dock > div {
+    width: 100%;
+    min-height: 56px;
   }
   .game-shell[data-iphone-standalone] .pixel-dock button {
     padding-top: .375rem;
@@ -2522,11 +2528,10 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
   /* Keep the dock in the document. WebKit can inset fixed layers separately
      from the full-height page in Home Screen apps. */
   :is(html, body, #root):has(.game-shell[data-iphone-standalone]) {
-    height: 100%;
-    overflow: clip;
+    overflow: visible;
   }
   .game-shell[data-iphone-standalone] {
-    height: 100%;
+    height: var(--app-height, 100dvh);
     display: grid;
     grid-template-rows: minmax(0, 1fr) auto;
   }

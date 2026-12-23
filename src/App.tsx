@@ -368,18 +368,16 @@ export default function App() {
   useEffect(() => {
     const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     if (!themeColor) return;
-    const mobile = window.matchMedia('(max-width: 1023px)');
-    const previousColor = themeColor.content;
+    const root = document.documentElement;
     const updateColor = () => {
-      if (screen === 'game' && mobile.matches) themeColor.content = getComputedStyle(document.documentElement).getPropertyValue('--app-bottom-surface').trim();
-      else themeColor.content = previousColor;
+      themeColor.content = root.classList.contains('opening')
+        ? '#19191c'
+        : getComputedStyle(root).getPropertyValue('--app-bottom-surface').trim();
     };
     updateColor();
-    mobile.addEventListener('change', updateColor);
-    return () => {
-      mobile.removeEventListener('change', updateColor);
-      themeColor.content = previousColor;
-    };
+    const observer = new MutationObserver(updateColor);
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
   }, [screen, tab, realmSection, modal?.type]);
 
   useLayoutEffect(() => {
@@ -389,26 +387,27 @@ export default function App() {
     if (!shell || !standalone || !/iPhone/.test(navigator.userAgent)) return;
 
     shell.setAttribute('data-iphone-standalone', '');
-    // Some Home Screen launches start with a stale browser-sized viewport.
-    // Ask WebKit to re-evaluate cover once, without pushing controls offscreen.
-    const viewport = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
-    const original = viewport?.content;
+    // The initial containing block can be shorter than the usable display.
+    // Expand only into screen coordinates that WebKit accepts for taps.
     const measure = () => {
-      const reserved = Math.max(0, window.screen.height - document.documentElement.clientHeight);
-      shell.style.setProperty('--reserved-bottom', `${reserved}px`);
-      return reserved;
+      const viewport = window.visualViewport;
+      if (viewport && viewport.scale !== 1) return;
+      const visible = viewport?.height ?? window.innerHeight;
+      const full = window.screen.height;
+      const bottom = document.elementFromPoint(window.innerWidth / 2, full - 1);
+      const height = bottom && full >= visible && full - visible < 100 ? full : visible;
+      shell.style.setProperty('--app-height', `${height}px`);
+      shell.style.setProperty('--reserved-bottom', `${Math.max(0, full - height)}px`);
     };
-    const gap = measure();
-    if (viewport && original && gap > 30 && gap < 100 && !document.activeElement?.matches('input, textarea')) {
-      viewport.content = original.replace('viewport-fit=cover', 'viewport-fit=auto');
-      void document.documentElement.clientHeight;
-      viewport.content = original;
-    }
+    measure();
     window.addEventListener('resize', measure);
     window.addEventListener('pageshow', measure);
+    window.visualViewport?.addEventListener('resize', measure);
     return () => {
       window.removeEventListener('resize', measure);
       window.removeEventListener('pageshow', measure);
+      window.visualViewport?.removeEventListener('resize', measure);
+      shell.style.removeProperty('--app-height');
       shell.style.removeProperty('--reserved-bottom');
       shell.removeAttribute('data-iphone-standalone');
     };
@@ -1468,7 +1467,7 @@ export default function App() {
         flushSave();
         refreshStorage(n => n + 1);
       }}>{lang === 'de' ? 'Nicht gespeichert. Speicher prüfen und erneut versuchen.' : 'Not saved. Check storage and tap to retry.'}</button>}
-      <nav className="pixel-dock z-30 px-3 pt-1.5 shadow-[0_-8px_24px_#0d0d0f66] lg:hidden">
+      <nav className="pixel-dock z-30 px-3 lg:hidden">
         <div className="mx-auto grid max-w-md grid-cols-5 items-center gap-1">
           {navItems.map((item) => {
             const active = tab === item.id;
