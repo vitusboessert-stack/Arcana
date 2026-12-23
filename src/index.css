@@ -1330,10 +1330,8 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
   padding-bottom: max(.375rem, env(safe-area-inset-bottom));
 }
 @media (max-width: 1023px) and (orientation: portrait) {
-  /* Large iOS bottom insets can include a toolbar even in standalone mode.
-     Keep the labels about 40px above the edge, including the dot row. */
   .game-shell[data-iphone-standalone] > .pixel-dock {
-    padding-bottom: clamp(4px, calc(env(safe-area-inset-bottom) - 6px - var(--bottom-gap, 0px)), 28px);
+    padding-bottom: clamp(4px, calc(env(safe-area-inset-bottom) - 14px), 20px);
   }
   .game-shell[data-iphone-standalone] .pixel-dock button {
     padding-top: .375rem;
@@ -2556,13 +2554,23 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
   padding-bottom: 0;
 }
 @media (max-width: 1023px) {
-  /* Anchor the installed iPhone app to its viewport edges instead of sizing it
-     from a dynamic viewport height that can differ in standalone WebKit. */
+  /* Let WebKit place the dock at the viewport edge independently of the
+     scrollable page. Keep the document itself free of clipping layers. */
+  :is(html, body, #root):has(.game-shell[data-iphone-standalone]) {
+    overflow: visible;
+  }
   .game-shell[data-iphone-standalone] {
-    max-height: var(--visible-app-height, 100dvh);
     position: fixed;
     inset: 0;
     height: auto;
+    overflow: visible;
+  }
+  .game-shell[data-iphone-standalone] > .game-scroll {
+    margin-bottom: var(--dock-height, 0px);
+  }
+  .game-shell[data-iphone-standalone] > .pixel-dock {
+    position: fixed;
+    inset: auto 0 0;
   }
 }
 .game-shell:has(.realm-navigation-shell) > .desktop-top-bar { flex: none; }

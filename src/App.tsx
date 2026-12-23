@@ -389,26 +389,15 @@ export default function App() {
     if (!shell || !standalone || !/iPhone/.test(navigator.userAgent)) return;
 
     shell.setAttribute('data-iphone-standalone', '');
-    const viewport = window.visualViewport;
-    const syncHeight = () => {
-      if (viewport && viewport.scale !== 1) return;
-      const height = Math.min(window.innerHeight, viewport?.height ?? window.innerHeight);
-      if (height <= 0) return;
-      // Some installed iPhones reserve a strip below the visible WebKit area.
-      const gap = Math.max(0, window.screen.height - height);
-      shell.style.setProperty('--visible-app-height', `${height}px`);
-      shell.style.setProperty('--bottom-gap', `${gap}px`);
-    };
-    syncHeight();
-    viewport?.addEventListener('resize', syncHeight);
-    window.addEventListener('resize', syncHeight);
-    window.addEventListener('pageshow', syncHeight);
+    // Reserve only the rendered dock height, including its gesture inset.
+    const dock = shell.querySelector<HTMLElement>(':scope > .pixel-dock');
+    const measure = () => shell.style.setProperty('--dock-height', `${dock?.getBoundingClientRect().height ?? 0}px`);
+    const observer = new ResizeObserver(measure);
+    if (dock) observer.observe(dock, { box: 'border-box' });
+    measure();
     return () => {
-      viewport?.removeEventListener('resize', syncHeight);
-      window.removeEventListener('resize', syncHeight);
-      window.removeEventListener('pageshow', syncHeight);
-      shell.style.removeProperty('--visible-app-height');
-      shell.style.removeProperty('--bottom-gap');
+      observer.disconnect();
+      shell.style.removeProperty('--dock-height');
       shell.removeAttribute('data-iphone-standalone');
     };
   }, [screen]);
