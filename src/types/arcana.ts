@@ -567,7 +567,24 @@ export interface JourneyPlan {
   times: { minutes: number; enabled: boolean }[];
 }
 
+export interface EncounterWork {
+  minutes: number;
+  sessions: number;
+  habits: number;
+  tasks: number;
+}
+export interface Encounter extends EncounterWork {
+  discovered: string;
+  started?: string;
+  partial?: boolean;
+  progress: number;
+  lastDay?: string;
+  sources: string[];
+}
 export interface HeroSave {
+  encounter?: Encounter;
+  pausedBattles?: Record<string, Pick<HeroSave, 'encounter'|'bossHp'|'bossBonusMaxHp'|'bossEnrageCount'|'bossHealedTotal'|'damageQueued'>>;
+  bossHistory?: (EncounterWork & { name: string; date: string; days: number; partial?: boolean })[];
   archivedTasks?: (HabitItem | TodoItem)[];
   journey?: JourneyPlan;
   legacy?: import('../engine/legacy').Legacy;
@@ -639,7 +656,6 @@ export interface HeroSave {
   routineCombosDate?: string;
   routineCombosDone?: ('morning' | 'day' | 'evening')[];
   merlinSeenQuotes?: string[];
-  bossWeekKey?: string;
   bossRotationIndex?: number;
   bossBonusMaxHp?: number;
   bossEnrageCount?: number;
@@ -1778,6 +1794,8 @@ export const BOSSES: {
   { name: 'NYX, THE SHADOWBLADE', subtitle: 'Abyssal phantom stalking hesitant minds', hp: 420, color: '#f43f5e', art: 'shadowblade' },
   { name: 'THE IRONWARD COLOSSUS', subtitle: 'Forged from broken routines and rust', hp: 450, color: '#fb923c', art: 'titan' },
   { name: 'THE ECLIPSE HARBINGER', subtitle: 'Phantom reaper of slipping resolve', hp: 490, color: '#e879f9', art: 'reaper' },
+  { name: 'The Stone Guardian', subtitle: 'A sentinel clad in granite', hp: 520, color: '#b7a4ea', art: 'golem' },
+  { name: 'The Hollow King', subtitle: 'A crown sustained by broken routines', hp: 560, color: '#efbc71', art: 'lich' },
 ];
 
 export const PRIORITY_CONFIG: Record<

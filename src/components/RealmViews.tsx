@@ -376,7 +376,7 @@ export function RealmViews(props: RealmViewsProps) {
 
       {section === 'Analytics' && <AnalyticsSection save={save} period={analyticsPeriod} />}
       {section === 'Boss' && (
-        <BossSection
+        <BossSection update={props.updateHero}
           save={save}
           onBack={onBack}
           onOpenResolve={props.onOpenResolveDay}
@@ -779,6 +779,7 @@ function PetsSection({ save, onSetActivePet }: { save: HeroSave; onSetActivePet:
 }
 
 export function BossSection({
+  update,
   save,
   onBack,
   onOpenResolve,
@@ -791,6 +792,7 @@ export function BossSection({
   onOpenResolve: () => void;
   onOpenCutscene?: (arcId: WorldMapId, stageId?: string, mode?: 'stage' | 'victory') => void;
   onOpenWorldMap?: () => void;
+  update: (fn: (s: HeroSave) => void) => void;
   fullFigure?: boolean;
 }) {
   const briefing = useRef<HTMLDialogElement>(null);
@@ -809,7 +811,7 @@ export function BossSection({
 
   return (
     <div>
-      <RaidBossCard
+      <RaidBossCard update={update}
         fullFigure={fullFigure}
         save={save}
         onBack={onBack}

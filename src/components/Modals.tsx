@@ -947,7 +947,7 @@ function ResolvePreviewModal({
   const rankXpPenalty = doubleMisses.length > 0 ? doubleMisses.length * getRankSlipPenalty(save) : 0;
   const activeBoss = getCurrentBossDef(save);
   const mechInfo = getBossMechanicInfo(activeBoss.mechanic, activeBoss.mechanicDomain, lang);
-  const cleanOathBonus = activeBoss.mechanic === 'clean-oath' ? cleanBad.length * 14 : 0;
+  const cleanOathBonus = save.encounter?.started && activeBoss.mechanic === 'clean-oath' ? cleanBad.length * 14 : 0;
 
   return (
     <div>
@@ -1200,21 +1200,6 @@ function ResolutionSummaryModal({
               {lang === 'de'
                 ? 'durch offene Gewohnheiten.'
                 : 'from unfinished daily habits.'}
-            </p>
-          </div>
-        )}
-
-        {summary.bossVanished && (
-          <div className="rounded-xl border border-[#c084fc]/35 bg-[#20192b] p-4 text-[#e9d5ff]">
-            <p className="font-semibold text-[#c084fc]">
-              {lang === 'de'
-                ? `${summary.bossVanished} ist verschwunden!`
-                : `${summary.bossVanished} Vanished!`}
-            </p>
-            <p className="mt-1 text-xs">
-              {lang === 'de'
-                ? 'Die Woche ist vorbei — ein neuer wöchentlicher Raid-Boss erwartet dich.'
-                : 'The week ended before defeat. A new weekly Raid Boss has appeared!'}
             </p>
           </div>
         )}

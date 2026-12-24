@@ -1,3 +1,4 @@
+import { type Action, armorProgress, discover, recordWork, phase, power } from './encounters';
 import {syncLegacy,recordUse,legacy,trainingCount} from './legacy';
 import { advanceJourneys } from './journeys';
 import { companionQuestCount, syncCompanions } from './companions';
@@ -293,12 +294,11 @@ export function selectStoryArc(
     s.storyArc = defaultStoryArcState();
   }
   const prevArcId = s.storyArc.activeArcId;
-  s.storyArc.activeArcId = mapId;
   if (prevArcId !== mapId) {
-    s.bossBonusMaxHp = 0;
-    s.bossEnrageCount = 0;
-    s.bossHealedTotal = 0;
-    s.bossHp = getCurrentBossMaxHp(s);
+    const { encounter, bossHp, bossBonusMaxHp, bossHealedTotal, bossEnrageCount, damageQueued } = s;
+    (s.pausedBattles ??= {})[battleKey(s)] = { encounter, bossHp, bossBonusMaxHp, bossHealedTotal, bossEnrageCount, damageQueued };
+    s.storyArc.activeArcId = mapId;
+    resumeBattle(s);
   }
   const active = getActiveStoryArc(s);
   const cutsceneId = active.stage ? active.stage.id : `victory:${active.arc.id}`;
@@ -391,12 +391,12 @@ export function getBossMechanicInfo(
     };
   }
   return {
-    title: de ? 'Freie Jagd' : 'Open Assault',
-    shortHint: de ? 'Alle Angriffe 100%' : 'Standard Defenses',
+    title: de ? 'Rüstung' : 'Armor',
+    shortHint: de ? 'Rüstung durchbrechen' : 'Break the armor',
     detail: de
-      ? 'Alle Gewohnheiten, To-Dos und Fokus-Sitzungen treffen diesen Endlos-Boss mit voller Kraft.'
-      : 'All habits, to-dos, and Focus Sessions deal full damage to this endless encounter.',
-    emphasis: de ? `mit voller Kraft` : `deal full damage`,
+      ? 'Jede Phase verstärkt die Rüstung. Erfülle das Ziel des Bosses, um sie zu brechen und mehr Schaden zu verursachen.'
+      : 'Armor hardens with each phase. Complete the boss objective to break it and deal extra damage.',
+    emphasis: de ? 'mehr Schaden' : 'extra damage',
     accent: '#9c9cb0',
   };
 }
@@ -515,10 +515,7 @@ export function applyBossMechanicMultiplier(
   return { dmg: baseDmg, impact: 'normal' };
 }
 
-export function getBossRemainingDays(dateStr = today()): number {
-  const dow = new Date(`${dateStr}T12:00:00`).getDay() || 7;
-  return Math.max(1, 8 - dow);
-}
+
 
 export function inferDomain(title: string): LifeDomain {
   const t = title.toLowerCase();
@@ -722,7 +719,6 @@ export function defaultSave(
     routineCombosDate: today(),
     routineCombosDone: [],
     merlinSeenQuotes: [],
-    bossWeekKey: weekKey,
     bossRotationIndex: 0,
     bossBonusMaxHp: 0,
     bossEnrageCount: 0,
@@ -965,7 +961,6 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
     routineCombosDate: raw.routineCombosDate || today(),
     routineCombosDone: Array.isArray(raw.routineCombosDone) ? raw.routineCombosDone : [],
     merlinSeenQuotes: Array.isArray(raw.merlinSeenQuotes) ? raw.merlinSeenQuotes : [],
-    bossWeekKey: typeof raw.bossWeekKey === 'string' && raw.bossWeekKey ? raw.bossWeekKey : getIsoWeekKey(),
     bossRotationIndex: typeof raw.bossRotationIndex === 'number' ? raw.bossRotationIndex : Number(raw.bossWins) || 0,
     bossBonusMaxHp: typeof raw.bossBonusMaxHp === 'number' ? raw.bossBonusMaxHp : 0,
     bossEnrageCount: typeof raw.bossEnrageCount === 'number' ? raw.bossEnrageCount : 0,
@@ -1021,6 +1016,11 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
     merged.bossHp = Math.min(capHp, Math.max(1, merged.bossHp || capHp));
   }
 
+  if (!merged.encounter && (merged.bossHp < capHp || merged.damageQueued > 0 || merged.bossBonusMaxHp)) {
+    const e = discover(merged, today());
+    e.started = e.discovered;
+    e.partial = true;
+  }
   legacy(merged).training = trainingCount(merged);
   // Upgrade legacy claims without replacing a currently equipped shop item.
   if (!raw.relicsMigrated) for (const [level, cls] of Object.entries(merged.levelRewards ?? {})) {
@@ -1036,7 +1036,6 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
   syncDailyChallenges(merged);
   syncWeeklyChallenges(merged);
   ensureWeeklyBoss(merged);
-  ensureRaidBossWeek(merged);
   if (merged.world.atlas) delete merged.world.atlas.expedition;
   merged.companionQuestChecks = Object.fromEntries(LIFE_DOMAINS.map((domain) => [domain, companionQuestCount(merged)]));
   syncCompanions(merged);
@@ -1809,7 +1808,7 @@ export function completeHabit(
   });
   dmgGain = mechRes.dmg;
 
-  s.damageQueued += dmgGain;
+  queueRaid(s, dmgGain, { source: 'habit', priority, domain, combo: !!routineCombo }, d);
   s.mp = Math.min(maxMp(s.level), s.mp + 1 + Math.floor(st.int / 8) + skillB.bonusMpOnHabit);
   s.habitChecks++;
   recordUse(s,'tasks',d);
@@ -1839,48 +1838,37 @@ export function completeHabit(
   };
 }
 
-export function ensureRaidBossWeek(
-  s: HeroSave,
-  targetDay = today()
-): { vanished: boolean; prevBossName?: string; nextBossName?: string } {
-  const wk = getIsoWeekKey(targetDay);
-  if (!s.bossWeekKey) {
-    s.bossWeekKey = wk;
-    return { vanished: false };
-  }
-  if (s.bossWeekKey === wk) {
-    return { vanished: false };
-  }
+function battleKey(s: HeroSave) {
+  const boss = getCurrentBossDef(s);
+  return boss.arcId ? boss.arcId + ':' + boss.stageIndex : 'endless';
+}
 
-  const prevBoss = getCurrentBossDef(s);
-  const vanished = s.bossHp > 0;
-  const activeArc = getActiveStoryArc(s);
-
-  // In Endless mode, rotate weekly bosses. In Story Arc mode, keep the campaign chapter boss until slain!
-  if (!activeArc.stage) {
-    s.bossRotationIndex = (s.bossRotationIndex ?? s.bossWins ?? 0) + 1;
-  }
-  s.bossBonusMaxHp = 0;
-  s.bossEnrageCount = 0;
-  s.bossHealedTotal = 0;
-  const nextBoss = getCurrentBossDef(s);
+function resumeBattle(s: HeroSave) {
+  const key = battleKey(s);
+  s.bossBonusMaxHp = s.bossEnrageCount = s.bossHealedTotal = s.damageQueued = 0;
+  delete s.encounter;
   s.bossHp = getCurrentBossMaxHp(s);
-  s.bossWeekKey = wk;
-
-  if (vanished) {
-    const text = activeArc.stage
-      ? `${prevBoss.name} recovered to full strength for the new week of Chapter ${activeArc.arc.chapterNumeral}!`
-      : `${prevBoss.name} vanished as the week ended! ${nextBoss.name} takes the field.`;
-    s.combatLog.unshift({
-      id: uid(),
-      day: targetDay,
-      text,
-      type: 'hurt',
-    });
-    s.combatLog = s.combatLog.slice(0, 50);
-    addLog(s, text);
+  if (s.pausedBattles?.[key]) {
+    Object.assign(s, s.pausedBattles[key]);
+    delete s.pausedBattles[key];
   }
-  return { vanished, prevBossName: prevBoss.name, nextBossName: nextBoss.name };
+}
+
+export function discoverBoss(s: HeroSave) {
+  discover(s, today());
+}
+
+// Camp encounters persist independently of the weekly challenge.
+function queueRaid(s: HeroSave, damage: number, action?: Action, day = today()) {
+  const e = s.encounter;
+  if (!e) return 0;
+  const active = !!e.started;
+  const name = getCurrentBossDef(s).name;
+  if (action) recordWork(e, name, day, shiftDate(day, -1), action);
+  if (!active) return 0;
+  const amount = Math.round(damage * power(name, armorProgress(e, name, shiftDate(day, -1)), phase(s.bossHp, getCurrentBossMaxHp(s))) / 100);
+  s.damageQueued += amount;
+  return amount;
 }
 
 export function applyBossPunishment(
@@ -1890,6 +1878,7 @@ export function applyBossPunishment(
   day = today()
 ): { healedAmount: number; fortifiedAmount: number; bossName: string } {
   const boss = getCurrentBossDef(s);
+  if (!s.encounter?.started) return { healedAmount: 0, fortifiedAmount: 0, bossName: boss.name };
   const maxBefore = getCurrentBossMaxHp(s);
   let healedAmount = 0;
   let fortifiedAmount = 0;
@@ -2200,7 +2189,7 @@ export function completeTodo(
   }
   s.todoChecks++;
   recordUse(s,'tasks',date);
-  s.damageQueued += dmgGain;
+  queueRaid(s, dmgGain, { source: 'todo', priority, domain }, date);
   ensureDailyRecord(s).completedTasks += 1;
 
   strikeWeeklyBoss(s, dmgGain, isSpecial || mechRes.impact === 'weakness', t.title);
@@ -2386,7 +2375,7 @@ export function exploreRegion(
       const bossDmg = 14 + region.reqLevel * 2;
       const xpReward = (18 + region.reqLevel * 3) * 2;
       const goldReward = (14 + region.reqLevel * 3) * 2;
-      s.damageQueued += bossDmg;
+      queueRaid(s, bossDmg);
       strikeWeeklyBoss(s, bossDmg, true, `Guardian Trial: ${region.name}`);
       s.world.regionMastery[regionId] += 1;
       const leveledUp = earnRewards(
@@ -2456,7 +2445,7 @@ export function exploreRegion(
       s.hp = Math.max(1, s.hp - hpGraze);
     }
     const bossDmg = 8 + region.reqLevel * 2 + (wonCleanly ? 6 : 0);
-    s.damageQueued += bossDmg;
+    queueRaid(s, bossDmg);
     const xpReward = 18 + region.reqLevel * 3;
     const goldReward = 14 + region.reqLevel * 3;
     leveledUp = earnRewards(
@@ -2693,7 +2682,7 @@ export function completeFocusSession(s: HeroSave): {
 
 
   ensureDailyRecord(s, d).focusMinutes += active.durationMin;
-  s.damageQueued += bossDmg;
+  const raidDamage = queueRaid(s, bossDmg, { source: 'focus', minutes: active.durationMin, domain: active.domain }, d);
   strikeWeeklyBoss(
     s,
     bossDmg,
@@ -2722,7 +2711,7 @@ export function completeFocusSession(s: HeroSave): {
     s,
     xpGain,
     totalGold,
-    `Dungeon Focus ${active.durationMin}m (${roomsCleared} rooms · ${active.questTitle}) · +${xpGain} XP +${totalGold}G · +${bossDmg} DMG`
+    `Dungeon Focus ${active.durationMin}m (${roomsCleared} rooms · ${active.questTitle}) · +${xpGain} XP +${totalGold}G · +${raidDamage} DMG`
   );
   return {
     ok: true,
@@ -2732,7 +2721,7 @@ export function completeFocusSession(s: HeroSave): {
     leveledUp,
     questCompleted,
     roomsCleared,
-    bossDmg,
+    bossDmg: raidDamage,
     mechanicImpact: focusMech.impact,
   };
 }
@@ -3434,7 +3423,7 @@ export function useClassSkill(s: HeroSave, index: number): { ok: boolean; msg: s
   }
   if (skillDmg > 0) {
     const boosted = Math.round(skillDmg * specB.skillDmgMult);
-    s.damageQueued += applyBossMechanicMultiplier(s, boosted, { source: 'skill' }).dmg;
+    queueRaid(s, applyBossMechanicMultiplier(s, boosted, { source: 'skill' }).dmg);
   }
   addLog(s, `${skill[0]} activated`);
   return { ok: true, msg: `${skill[0]} cast!` };
@@ -3457,7 +3446,6 @@ export interface DayResolutionSummary {
   bossMaxHpBefore: number;
   bossHealedAmount: number;
   bossFortifiedAmount: number;
-  bossVanished: string | null;
   todosResetCount: number;
   firstMissForgivenCount: number;
   doubleMissedCount: number;
@@ -3497,7 +3485,6 @@ export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = f
   let bossDefeated: string | null = null;
   let bossHealedAmount = 0;
   let bossFortifiedAmount = 0;
-  let bossVanished: string | null = null;
   let milestoneChestLoot: string | null = null;
   let storyCutsceneId: string | null = null;
   let storyCutsceneArcId: WorldMapId | null = null;
@@ -3524,7 +3511,9 @@ export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = f
     const clean = s.habits.filter((h) => h.kind === 'bad' && isHabitDue(h, day) && !h.slips.includes(day));
     const activeBossForDay = getCurrentBossDef(s);
     const cleanOathDmg = activeBossForDay.mechanic === 'clean-oath' && clean.length > 0 ? clean.length * 14 : 0;
-    const dmg = (daysApplied === 1 ? s.damageQueued : 0) + cleanOathDmg;
+    const dmg = s.encounter?.started && (s.encounter.partial || day >= s.encounter.started)
+      ? (daysApplied === 1 ? s.damageQueued : 0) + cleanOathDmg : 0;
+    if (daysApplied === 1) s.damageQueued = 0;
 
     let dayDoubleMissed = 0;
     for (const h of missed) {
@@ -3604,6 +3593,14 @@ export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = f
         const vanquished = getCurrentBossDef(s);
         const activeArc = getActiveStoryArc(s);
         bossDefeated = vanquished.name;
+        const work = s.encounter;
+        if (work?.started) {
+          (s.bossHistory ??= []).unshift({
+            name: vanquished.name, date: day, days: Math.max(1, 1 + dayBetween(work.started, day)),
+            minutes: work.minutes, sessions: work.sessions, habits: work.habits,
+            tasks: work.tasks, partial: work.partial,
+          });
+        }
         s.bossWins++;
         recordUse(s,'bosses',day);
         s.bossBonusMaxHp = 0;
@@ -3679,7 +3676,7 @@ export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = f
         }
 
         const nextBoss = getCurrentBossDef(s);
-        s.bossHp = getCurrentBossMaxHp(s);
+        resumeBattle(s);
         s.combatLog.unshift({
           id: uid(),
           day,
@@ -3747,20 +3744,14 @@ export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = f
     addLog(s, `Daily To-Do reset: ${todosResetCount} task(s) refreshed for the new day.`);
   }
 
-  const weekRollover = ensureRaidBossWeek(s, targetDay);
-  if (weekRollover.vanished && weekRollover.prevBossName) {
-    bossVanished = weekRollover.prevBossName;
-  }
-
   const bossHpAfter = bossDefeated ? 0 : s.bossHp;
 
-  if (daysApplied > 0) s.damageQueued = 0;
   s.lastDay = targetDay;
   syncDailyQuestBoard(s);
   syncDailyChallenges(s, targetDay);
   syncWeeklyChallenges(s, getIsoWeekKey(targetDay));
   ensureWeeklyBoss(s);
-  if (!daysApplied && !bossVanished) return null;
+  if (!daysApplied) return null;
 
   let fainted = false;
   if (s.hp <= 0) {
@@ -3797,7 +3788,6 @@ export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = f
     bossMaxHpBefore,
     bossHealedAmount,
     bossFortifiedAmount,
-    bossVanished,
     todosResetCount,
     firstMissForgivenCount,
     doubleMissedCount: totalDoubleMissedCount,
@@ -3889,12 +3879,12 @@ export function useSupply(s: HeroSave, id: string) {
   }
 
   if (id === 'bounty-writ') {
-    s.damageQueued += 10;
+    queueRaid(s, 10);
     earnRewards(s, 6, 0, `Used ${item.name} (+10 DMG, +6 XP)`);
     return { ok: true, msg: "Merlin's Bounty Writ: +10 Boss DMG · +6 XP!" };
   }
 
-  if (id === 'scroll-damage') s.damageQueued += 15;
+  if (id === 'scroll-damage') queueRaid(s, 15);
   if (id === 'healing-elixir') s.hp = Math.min(maxHp(s.level), s.hp + 12);
   if (id === 'mana-tonic') s.mp = Math.min(maxMp(s.level), s.mp + 8);
   addLog(s, `Used ${item.name}`);

@@ -850,7 +850,7 @@ export default function App() {
             <CompanionMotionSheet label={lang === 'de' ? 'Boss-Begegnung' : 'Boss encounter'}
               className="companion-sheet camp-boss-sheet" onClose={() => setCampBossOpen(false)}>
               {dismiss => (
-                <BossSection fullFigure save={save} onBack={() => dismiss()}
+                <BossSection update={fn => mutate(fn)} fullFigure save={save} onBack={() => dismiss()}
                   onOpenResolve={() => dismiss(() => setModal({ type: 'resolve-preview' }))}
                   onOpenCutscene={(...args) => dismiss(() => openStoryCutscene(...args))} />
               )}

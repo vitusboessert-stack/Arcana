@@ -1,3 +1,4 @@
+import { displayBossName } from './RaidBossCard';
 import { playSfx } from '../engine/sound';
 import { classStyles } from "./Progression";
 import { GrovePlot } from "./GrovePlot";
@@ -525,12 +526,21 @@ function HallBanners({ hero, expanded, sun }: {
 }
 
 function Hall({ save, update }: Props) {
+  const de = save.language === 'de';
+  const history = save.bossHistory ?? [];
+  const trophies = history.map((win,index) => ({
+    id: 'raid-' + (history.length-index), name: displayBossName(win.name), date: win.date,
+    art: 8, kind: 'raid', target: de ? 'Besiegt' : 'Defeated',
+    description: win.partial ? (de ? 'Seit dem Update erfasst' : 'Tracked since update') :
+      (de ? 'Inklusive Vorbereitung' : 'Includes preparation'),
+  }));
   const l = legacy(save),
-    all = [...awards.map((m) => ({ ...m, date: l.dates[m.id] })), ...l.goals];
+    all = [...trophies, ...awards.map((m) => ({ ...m, date: l.dates[m.id] })), ...l.goals];
   const [panel, open] = useState(""),
     [slot, focus] = useState(1),
     [id, select] = useState(""),
     [artwork, choose] = useState(1);
+  const win = history[trophies.findIndex(m => m.id === id)];
   const current = all.find((g) => g.id === id);
   const expanded = l.purchases.includes(0);
   const visible = (i: number) => l.visible.includes(i);
@@ -574,6 +584,7 @@ function Hall({ save, update }: Props) {
       </div>
       <div className="ls-controls">
         <button onClick={() => open("Milestones")}>Milestones</button>
+        <button onClick={() => open("Bosses")}>{de ? "Bosse" : "Bosses"}</button>
         <button onClick={() => open("Gallery")}>Gallery</button>
         <button className="ls-action" onClick={() => open("New milestone")}>
           + New
@@ -581,6 +592,12 @@ function Hall({ save, update }: Props) {
       </div>
       {panel && (
         <Sheet close={() => open("")} title={panel}>
+          {panel === "Bosses" && <>
+            {!trophies.length && <p>{de ? 'Dein nächster Camp-Sieg erscheint hier.' : 'Your next Camp victory will appear here.'}</p>}
+            {trophies.map(m => <button className="ls-line" key={m.id} onClick={()=>show(m)}>
+              <img src={image('t'+m.art)} alt="" />{m.name}<small>{m.date}</small>
+            </button>)}
+          </>}
           {panel === "Gallery" && (
             <>
               <p>{save.gold} gold · Gallery upgrades</p>
@@ -740,6 +757,12 @@ function Hall({ save, update }: Props) {
               <p>
                 {current.target} · {current.date || "In progress"}
               </p>
+              {win && <dl className="raid-legacy">
+                <dt>{de ? 'Fokuszeit' : 'Focus time'}</dt><dd>{Math.floor(win.minutes/60)}h {win.minutes%60}m</dd>
+                <dt>{de ? 'Habits erledigt' : 'Habits completed'}</dt><dd>{win.habits}</dd>
+                <dt>{de ? 'Aufgaben erledigt' : 'Tasks completed'}</dt><dd>{win.tasks}</dd>
+                <dt>{de ? 'Kampfdauer' : 'Battle duration'}</dt><dd>{win.days} {de ? (win.days===1?'Tag':'Tage') : (win.days===1?'day':'days')}</dd>
+              </dl>}
               {!current.date ? (
                 <button
                   className="ls-action"

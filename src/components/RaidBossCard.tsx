@@ -1,6 +1,7 @@
+import { armorProgress, phase, preparation, discipline, power } from '../engine/encounters';
 import { ArrowLeft, BookOpen, Play } from 'lucide-react';
 import type { CSSProperties } from 'react';
-import { getActiveStoryArc, getBossRemainingDays, getCurrentBossDef, getCurrentBossMaxHp } from '../engine/game';
+import { getActiveStoryArc, discoverBoss, today, shiftDate, getCurrentBossDef, getCurrentBossMaxHp } from '../engine/game';
 import { getT } from '../i18n/translations';
 import type { HeroSave } from '../types/arcana';
 import { BossSprite } from './PixelSprite';
@@ -13,6 +14,7 @@ export function displayBossName(name: string) {
 }
 
 export function RaidBossCard({
+  update,
   save,
   onStrike,
   onBack,
@@ -20,6 +22,7 @@ export function RaidBossCard({
   onBriefing,
   fullFigure = false,
 }: {
+  update: (fn: (s: HeroSave) => void) => void;
   save: HeroSave;
   onStrike: () => void;
   onBack?: () => void;
@@ -30,12 +33,16 @@ export function RaidBossCard({
   const boss = getCurrentBossDef(save);
   const maxHp = getCurrentBossMaxHp(save);
   const de = save.language === 'de';
-  const days = getBossRemainingDays();
+  const work = save.encounter;
+  const stage = phase(save.bossHp, maxHp);
+  const rule = discipline(boss.name);
+  const progress = work ? armorProgress(work, boss.name, shiftDate(today(), -1)) : 0;
+  const done = preparation.filter(([key, goal]) => work && work[key] >= goal).length;
   const arc = boss.arcId ? getActiveStoryArc(save).arc : undefined;
   const title = arc ? (de ? arc.titleDe : arc.titleEn) : (de ? 'Endlos-Raid' : 'Endless Raid');
   const encounter = arc
     ? `${de ? 'Kapitel' : 'Chapter'} ${boss.arcChapter} · ${(boss.stageIndex ?? 0) + 1}/${boss.totalStages}`
-    : `${de ? 'Begegnung' : 'Encounter'} ${save.bossWins + 1} · ${days}${de ? ' T übrig' : 'd left'}`;
+    : `${de ? 'Begegnung' : 'Encounter'} ${save.bossWins + 1}`;
   const hp = Math.max(0, Math.min(save.bossHp, maxHp));
   const hpPercent = 100 * hp / Math.max(1, maxHp);
   const name = displayBossName(boss.name);
@@ -56,7 +63,7 @@ export function RaidBossCard({
         </div>
       </header>
 
-      <div className="raid-hero">
+      <div className="raid-hero" data-phase={work?.started ? stage : work ? 1 : 0}>
         <div className="raid-hero-art" aria-hidden="true">
           <BossSprite portrait={!fullFigure} wins={save.bossRotationIndex ?? save.bossWins} art={boss.art} name={boss.name} className="block h-auto w-full" />
         </div>
@@ -72,14 +79,31 @@ export function RaidBossCard({
 
       <div className="mt-3">
         <div className="mb-2 flex justify-between gap-2 text-[13px] font-semibold text-[#f5f5f7]">
-          <span>Boss HP</span><span className="font-mono-num">{save.bossHp} / {maxHp}</span>
+          <span>{work?.started ? 'Phase ' + 'I'.repeat(stage) + ' · ' : ''}Boss HP</span><span className="font-mono-num">{save.bossHp} / {maxHp}</span>
         </div>
-        <div className="h-[7px] overflow-hidden rounded-full bg-[#2c2024]" role="meter" aria-label="Boss HP" aria-valuemin={0} aria-valuemax={maxHp} aria-valuenow={hp}>
+        <div className="raid-meter h-[7px] overflow-hidden rounded-full bg-[#2c2024]" role="meter" aria-label="Boss HP" aria-valuemin={0} aria-valuemax={maxHp} aria-valuenow={hp}>
           <div className="h-full rounded-full bg-[var(--boss-hp-fill)] transition-[width]" style={{ width: `${hpPercent}%` }} />
         </div>
       </div>
 
-      {!onOpenRaid && (
+      {work?.started ? <section className="raid-guard">
+        <strong>{de ? 'Rüstung' : 'Armor'} · {rule[2]-progress}/{rule[2]}</strong>
+        <b>{de ? 'Schaden' : 'Damage'} × {power(boss.name,progress,stage)/100}</b>
+        <p>{rule[de ? 1 : 0]} · {progress}/{rule[2]}</p>
+        <p>{progress === rule[2] ? (de ? 'Rüstung zerstört' : 'Armor broken') :
+          (de ? 'Zerstöre die Rüstung für mehr Schaden.' : 'Break the armor to increase damage.')}
+          {' '}{stage < 3 && (de ? 'Nächste Phase bei ' : 'Next phase at ') + (stage === 1 ? '60%' : '25%') + ' HP.'}</p>
+      </section> : <section className="raid-guard">
+        <strong>{de ? 'Vorbereitung' : 'Preparation'} · {done}/3</strong>
+        {preparation.map(([key,goal,en,german]) => {
+          const count = Math.min(work?.[key] ?? 0,goal);
+          return <p key={key}><b>{count===goal ? '✓' : count+'/'+goal}</b>{goal} {de ? german : en}</p>;
+        })}
+        <p>{!work ? (de ? 'Entdecke den Boss, um zu beginnen.' : 'Discover the boss to start tracking.')
+          : (de ? 'Nach allen drei Zielen beginnt der Kampf.' : 'Complete all three goals to unlock damage.')}</p>
+      </section>}
+
+      {!onOpenRaid && work?.started && (
         <dl className="raid-stats mt-5 grid grid-cols-2 gap-2">
           <div>
             <dt>{de ? 'Vorgemerkt' : 'Queued'}</dt>
@@ -101,9 +125,9 @@ export function RaidBossCard({
             <BookOpen className="h-5 w-5" aria-hidden="true" />
           </button>
         )}
-        <button type="button" onClick={onStrike}
+        <button type="button" onClick={!work ? () => update(discoverBoss) : work.started ? onStrike : onBack}
           className="flex min-h-[50px] min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-[#f5f5f7] px-3 py-2 text-sm leading-tight font-bold text-[#141416] hover:bg-white">
-          <Play className="h-4 w-4 shrink-0 fill-current" aria-hidden="true" />{getT(save.language ?? 'en').endDayStrike}
+          <Play className="h-4 w-4 shrink-0 fill-current" aria-hidden="true" />{!work ? (de ? 'Boss entdecken' : 'Discover boss') : !work.started ? (de ? 'Verstanden' : 'Got it') : getT(save.language ?? 'en').endDayStrike}
         </button>
       </div>
     </article>
