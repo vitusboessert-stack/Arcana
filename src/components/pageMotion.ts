@@ -2,14 +2,14 @@ import { flushSync } from 'react-dom';
 
 let pending: ViewTransition | undefined;
 
-// Capture only the scroll viewport. The dock and its hit targets stay in place.
+// Keep the dock in the same full-viewport snapshot as the page it belongs to.
 export function navigatePage(change: () => void, back = false) {
   if (document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) {
     change();
     return;
   }
   if (!document.startViewTransition) {
-    const viewport = document.querySelector<HTMLElement>('.game-scroll');
+    const viewport = document.querySelector<HTMLElement>('.game-shell');
     if (!viewport?.animate) return change();
     // Older WebKit can blend the two pages without a snapshot.
     viewport.getAnimations().forEach(animation => animation.cancel());
