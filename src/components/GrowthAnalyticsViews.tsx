@@ -34,14 +34,10 @@ import {
 import {
   computeAnalytics,
   DOMAIN_XP_PER_LEVEL,
-  getIsoWeekKey,
-  getMerlinWeeklyInsight,
-  getWeeklyReviewSummary,
   inferDomain,
-  isSunday,
   today,
 } from '../engine/game';
-import './weeklyReview.css';
+import { WeekdayInsight } from './WeekdayInsight';
 import { buildHeroSpriteLayers } from '../sprites/heroSprite';
 import { mixHex } from '../sprites/PixelGrid';
 import { RewardList, RewardValue } from './RewardIcons';
@@ -724,6 +720,7 @@ export function AnalyticsSection({ save, period }: { save: HeroSave; period: Ana
           <div><dt>{de ? 'Fokusminuten' : 'Focus minutes'}</dt><dd>{report.focusMinutes.toLocaleString(locale)}</dd></div>
         </dl>
       </section>
+      <WeekdayInsight save={save} />
 
       {/* Per-Habit Consistency Heatmaps */}
       <div className="space-y-3">
@@ -859,94 +856,4 @@ export function AnalyticsSection({ save, period }: { save: HeroSave; period: Ana
 
     </div>
   );
-}
-
-export function WeeklyReviewSection({save, back, update, onEvaluateBoss, onSaveReview}: {
-  save: HeroSave;
-  back: () => void;
-  update: (fn: (draft: HeroSave) => void) => void;
-  onEvaluateBoss: () => void;
-  onSaveReview: (goals: string[]) => void;
-}) {
-  const [offset, setOffset] = useState(0);
-  const de = save.language === 'de';
-  const locale = de ? 'de-DE' : 'en-US';
-  const summary = getWeeklyReviewSummary(save, offset);
-  const {weekKey, monday, sunday} = summary;
-  const date = (day: string) => new Date(day + 'T12:00:00').toLocaleDateString(locale, {month:'short', day:'numeric'});
-  const insight = getMerlinWeeklyInsight(save, save.language, summary);
-  const message = !insight.hasData
-    ? de ? 'Für diese Woche fehlen mir noch Daten zu deinen Gewohnheiten.' : 'I need a few more habit entries to spot a pattern this week.'
-    : insight.weakestDayRate === 100
-      ? de ? 'Alle fälligen Gewohnheiten geschafft. **100 %** – stark!' : 'You met every habit goal. **100%** – well done!'
-      : (de ? 'Schwächster Tag: ' : 'Weakest weekday: ') + '**' + insight.weakestDayName + '** (' + insight.weakestDayRate + '%)';
-  const reflections = Object.entries(save.campPlanning?.reflections ?? {})
-    .filter(([day]) => getIsoWeekKey(day) === weekKey).sort(([a],[b]) => b.localeCompare(a));
-  const metrics = [
-    [de ? 'Erledigt' : 'Tasks Done', summary.questsDone.toLocaleString(locale)],
-    [de ? 'Erfolgsrate' : 'Success Rate', summary.successRate + '%'],
-    [de ? 'HP-Verlust' : 'HP Lost', summary.hpLost.toLocaleString(locale)],
-    [de ? 'Boss-DMG' : 'Boss DMG', summary.bossDmg.toLocaleString(locale)],
-  ];
-  const goals = save.weeklyReview.plans?.[weekKey] ?? Array.from({length:3}, (_,i) => ({
-    text: summary.currentGoals[i] ?? '', done: false,
-  }));
-  function edit(index: number, change: Partial<typeof goals[number]>) {
-    update(draft => {
-      const review = draft.weeklyReview;
-      const plan = goals.map((goal,i) => i === index ? {...goal, ...change} : goal);
-      (review.plans ??= {})[weekKey] = plan;
-      if (review.lastReviewedWeek === weekKey) {
-        review.nextWeekGoals = plan.map(g => g.text.trim()).filter(Boolean);
-        const entry = review.pastReviews.find(r => r.weekKey === weekKey);
-        if (entry) entry.goals = review.nextWeekGoals;
-      }
-    });
-  }
-  return <article className="review-page">
-    <header>
-      <button onClick={back} aria-label={de?'Zurück':'Back'}><ChevronLeft size={21}/></button>
-      <h1>{de?'Wochenrückblick':'Weekly Review'}</h1>
-    </header>
-    <nav aria-label={de?'Wochenauswahl':'Choose week'}>
-      <button aria-label={de?'Vorige Woche':'Previous week'} onClick={() => setOffset(offset-1)}><ChevronLeft size={19}/></button>
-      <CalendarDays size={18}/>
-      <div aria-live="polite">{de?'Woche':'Week'} {Number(weekKey.split('W')[1])}
-        <small>{date(monday)} – {date(sunday)}</small></div>
-      <button disabled={!offset} aria-label={de?'Nächste Woche':'Next week'} onClick={() => setOffset(offset+1)}><ChevronRight size={19}/></button>
-    </nav>
-    <section>
-      <h2>{de?'Wochenbilanz':'Weekly Summary'}</h2>
-      <dl>{metrics.map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-      {summary.bossNeedsEvaluation && <button className="review-action" onClick={onEvaluateBoss}>
-        {WEEKLY_BOSSES[save.weeklyBoss.bossIndex % WEEKLY_BOSSES.length].name} · {de?'Belohnung abholen':'Claim Boss Reward'}
-      </button>}
-    </section>
-    <MerlinDialogue translucent key={weekKey} title={de?'Merlins Einschätzung':'Merlin’s Insight'} text={message}/>
-    <section>
-      <h2>{de?'Ziele für nächste Woche':'Next Week’s Goals'}</h2>
-      {goals.map(({text,done},i) => {
-        const label = (de?'Ziel ':'Goal ') + (i+1);
-        return <div className="review-goal" key={weekKey+i}>
-          <input type="checkbox" aria-label={text || label} checked={done} disabled={!text.trim()}
-            onChange={e => edit(i,{done:e.target.checked})}/>
-          <input type="text" maxLength={80} value={text} aria-label={label} placeholder={offset?'—':label}
-            readOnly={!!offset} onChange={e => edit(i,{text:e.target.value,done:false})}/>
-        </div>;
-      })}
-      {!offset && isSunday() && !summary.alreadyReviewed &&
-        <button className="review-action" onClick={() => onSaveReview(goals.map(g=>g.text))}>
-          {de?'Woche abschließen':'Complete review'}
-          <RewardList items={[{kind:'xp',value:'+35'},{kind:'gold',value:'+25'}]}/>
-        </button>}
-    </section>
-    {!!reflections.length && <details>
-      <summary>{de?'Reflexionen aus dem Camp':'Camp reflections'}</summary>
-      {reflections.map(([day,entry]) => <div key={day} className="mt-3 text-sm">
-        <strong>{date(day)}</strong>
-        {[entry.wentWell,entry.improve,entry.tomorrow].filter(Boolean).map((text,i) =>
-          <p key={i} className="whitespace-pre-wrap break-words">{text}</p>)}
-      </div>)}
-    </details>}
-  </article>;
 }

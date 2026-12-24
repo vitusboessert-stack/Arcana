@@ -97,6 +97,10 @@ export interface StatBlock {
 export type TaskStakeChoice = { kind: 'gold'; amount: number } | { kind: 'item'; itemId: string };
 
 export interface TaskExtras {
+  addedOn?: string;
+  completedOn?: string;
+  snoozedOn?: string;
+  skippedDates?: string[];
   description?: string;
   steps?: { title: string; checkedOn?: string }[];
   stake?: TaskStakeChoice & { day: string };
@@ -564,6 +568,7 @@ export interface JourneyPlan {
 }
 
 export interface HeroSave {
+  archivedTasks?: (HabitItem | TodoItem)[];
   journey?: JourneyPlan;
   legacy?: import('../engine/legacy').Legacy;
   journeys?: import('../engine/journeys').Journey[];

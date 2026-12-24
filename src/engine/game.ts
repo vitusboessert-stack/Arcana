@@ -798,6 +798,7 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
   const merged: HeroSave = {
     ...base,
     ...savedFields,
+    archivedTasks: Array.isArray(raw.archivedTasks) ? raw.archivedTasks : [],
     adventure: hydrateAdventure(raw.adventure),
     version: 2,
     avatar: {
@@ -1419,7 +1420,7 @@ function addChallengeProgress(s: HeroSave, kind: string, amount = 1) {
 }
 
 export function isHabitDue(h: HabitItem, d = today()): boolean {
-  if (d < h.createdDate) return false;
+  if (h.skippedDates?.includes(d) || d < h.createdDate) return false;
   if (h.rhythm === 'daily') return true;
   if (h.rhythm === 'monthly') return Number(d.slice(8)) === Number(h.createdDate.slice(8));
   if (h.rhythm === 'weekdays') return (h.weekdays || []).includes(new Date(`${d}T12:00:00`).getDay());
@@ -1511,6 +1512,7 @@ export function syncDailyQuestBoard(s: HeroSave): DailyQuestBoard {
   }
 
   for (const t of s.todos) {
+    if (t.skippedDates?.includes(d)) continue;
     if (!t.done || s.dailyBoard.quests.some((q) => q.refType === 'todo' && q.refId === t.id)) {
       candidates.push({
         refType: 'todo',
@@ -2176,6 +2178,7 @@ export function completeTodo(
 
   (s.companionQuestChecks ??= {})[domain] = companionQuestCount(s) + 1;
   t.done = true;
+  t.completedOn = today();
   settleTaskStake(s, t, true);
   const date = today();
   const dailyRecord = ensureDailyRecord(s, date);

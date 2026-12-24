@@ -1,3 +1,4 @@
+import { HabitArt } from './HabitArt';
 import { honors } from '../engine/journeys';
 import { avatarLandscape } from '../sprites/paintedBackdrops';
 import { AchievementArt } from './AchievementArt';
@@ -144,7 +145,7 @@ function ModalContent(props: ModalsProps) {
   const isPresent = useIsPresent();
   const reduceMotion = useReducedMotion();
   if (!modal) return null;
-  const animateSheet = !reduceMotion && (modal.type === 'avatar-edit' || modal.type === 'habit-add' || modal.type === 'todo-add');
+  const animateSheet = !reduceMotion && (modal.type.endsWith('-edit') || modal.type === 'habit-add' || modal.type === 'todo-add');
   const lang = save.language || 'en';
   const t = getT(lang);
   const isTaskCreate = modal.type === 'habit-add' || modal.type === 'todo-add' || modal.type === 'habit-edit' || modal.type === 'todo-edit';
@@ -173,7 +174,7 @@ function ModalContent(props: ModalsProps) {
 
         className={`arcana-modal arcana-scroll ${isAvatarEdit ? 'avatar-edit-sheet' : 'max-h-[92dvh]'} w-full overflow-y-auto ui-card-radius border shadow-2xl ${
           isTaskCreate
-            ? 'task-create-sheet'
+            ? modal.type.endsWith('-edit') ? 'task-create-sheet task-edit-sheet' : 'task-create-sheet'
             : isRankView
             ? 'max-w-lg border-white/[0.08] bg-[#09090c] ui-card-padding'
             : 'max-w-2xl border-white/[0.1] bg-[#18181b] ui-card-padding'
@@ -482,10 +483,13 @@ function HabitFormModal({
           kind === 'good' ? minimalGoal.trim() : '', fields.data());
       }}>
         <div className="task-create-intro">
+          <div className="task-title-row">
+            {initialHabit && <HabitArt title={title} domain={domain}/>}
           <TaskTitle id="habit-title" de={de} value={title} maxLength={70} onChange={next => {
             setTitle(next);
             if (!domainManual) setDomain(inferDomain(next));
           }} />
+          </div>
           <input className="task-form-description" aria-label={de ? 'Beschreibung' : 'Description'}
             placeholder={de ? 'Beschreibung hinzufügen' : 'Add a description'} maxLength={240}
             value={fields.description} onChange={event => fields.setDescription(event.target.value)} />
@@ -533,7 +537,7 @@ function HabitFormModal({
               {WEEKDAY_NAMES.map((day, index) => <option key={day} value={index}>{new Intl.DateTimeFormat(lang, { weekday: 'short' }).format(new Date(2026, 0, 4 + index))}</option>)}
             </select>
           </TaskOption>}
-          <StakeFields fields={fields} save={save} de={de} editable={!initialHabit} initial={initialHabit?.stake} />
+          <StakeFields fields={fields} save={save} de={de} editable={!initialHabit?.doneDates.includes(today()) && !initialHabit?.slips.includes(today())} initial={initialHabit?.stake} />
         </div>
         {onDelete && <button className="task-form-delete" type="button" onClick={onDelete}>{t.deleteHabit}</button>}
         <button type="submit"><Check size={17} aria-hidden="true" />{submitLabel}</button>
@@ -583,10 +587,13 @@ function TodoFormModal({
         onSubmit(title.trim(), dueDate, priority, domain, timeOfDay, effort, fields.data());
       }}>
         <div className="task-create-intro">
+          <div className="task-title-row">
+            {initialTodo && <HabitArt title={title} domain={domain}/>}
           <TaskTitle id="todo-title" de={de} value={title} maxLength={90} onChange={next => {
             setTitle(next);
             if (!domainManual) setDomain(inferDomain(next));
           }} />
+          </div>
           <input className="task-form-description" aria-label={de ? 'Beschreibung' : 'Description'}
             placeholder={de ? 'Beschreibung hinzufügen' : 'Add a description'} maxLength={240}
             value={fields.description} onChange={event => fields.setDescription(event.target.value)} />
@@ -616,7 +623,7 @@ function TodoFormModal({
           <TaskOption label={de ? 'Frist' : 'Deadline'}>
             <input type="date" value={dueDate} disabled={Boolean(initialTodo?.stake)} onChange={event => setDueDate(event.target.value)} />
           </TaskOption>
-          <StakeFields fields={fields} save={save} de={de} editable={!initialTodo} initial={initialTodo?.stake} />
+          <StakeFields fields={fields} save={save} de={de} editable={!initialTodo?.done} initial={initialTodo?.stake} />
         </div>
         {onDelete && <button className="task-form-delete" type="button" onClick={onDelete}>{de ? 'Aufgabe löschen' : 'Delete To-Do'}</button>}
         <button type="submit"><Check size={17} aria-hidden="true" />{submitLabel}</button>

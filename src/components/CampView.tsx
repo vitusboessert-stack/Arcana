@@ -1,3 +1,4 @@
+import { weekdayInsight } from './WeekdayInsight';
 import { FilledIcon } from './FilledIcon';
 import { HabitArt } from './HabitArt';
 import type { AtmosphereOverride } from '../types/arcana';
@@ -86,30 +87,11 @@ function CampDay({
   const region = WORLD_REGIONS.find((item) => item.id === save.world.currentRegionId) ?? WORLD_REGIONS[0];
   const boss = getCurrentBossDef(save);
   const habits = save.habits.filter((habit) => isHabitDue(habit, date));
-  const pending = save.todos.filter((task) => !task.done);
-  const weekly = showReview ? computeAnalytics(save, 'week', shiftDate(date, -1)) : null;
-  const bestHabit = weekly && save.habits
-    .filter((habit) => habit.kind === 'good')
-    .map((habit) => ({
-      title: habit.title,
-      completions: new Set(habit.doneDates.filter((day) => day >= weekly.dailyCompletions[0].date && day < date)).size,
-    }))
-    .filter((habit) => habit.completions > 0)
-    .sort((a, b) => b.completions - a.completions)[0];
-  const reviewHighlight = bestHabit
-    ? (de ? `${bestHabit.completions} von 7 Tagen` : `${bestHabit.completions} of the last 7 days`)
-    : weekly?.totalCompleted
-      ? (de ? `${weekly.totalCompleted} Abschlüsse` : `${weekly.totalCompleted} completions`)
-      : weekly?.focusMinutes ? `${weekly.focusMinutes} ${de ? 'Fokusminuten' : 'focus minutes'}` : '';
-  const reviewText = bestHabit
-    ? (de ? `„${bestHabit.title}“ hast du an ${reviewHighlight} erledigt.` : `You completed “${bestHabit.title}” on ${reviewHighlight}.`)
-    : reviewHighlight
-      ? (de ? `Du hast in den letzten sieben Tagen ${reviewHighlight} gesammelt.` : `You logged ${reviewHighlight} over the last seven days.`)
-      : (de ? 'Für die letzten sieben Tage sind keine Abschlüsse oder Fokusminuten erfasst. Was möchtest du diese Woche angehen?' : 'There are no completions or focus minutes logged for the last seven days. What would you like to tackle this week?');
+  const pending = save.todos.filter((task) => !task.done && !task.skippedDates?.includes(date));
   const queue = [
     ...habits.filter(h => h.kind === 'good' && !h.doneDates.includes(date))
       .map(task => ({ type: 'habit' as const, task, overdue: false })),
-    ...pending.filter(t => !t.dueDate || t.dueDate <= date)
+    ...pending.filter(t => t.pinnedToBoard || !t.dueDate || t.dueDate <= date)
       .map(task => ({ type: 'todo' as const, task, overdue: !!task.dueDate && task.dueDate < date })),
   ];
   const slot = { morning: 0, day: 1, evening: 2, any: 0 };
@@ -122,8 +104,9 @@ function CampDay({
     return index < 0 ? Infinity : index;
   };
   queue.sort((a, b) =>
-    priorityIndex(a) - priorityIndex(b) ||
+    Number(a.task.snoozedOn === date) - Number(b.task.snoozedOn === date) ||
     Number(!!b.task.pinnedToBoard) - Number(!!a.task.pinnedToBoard) ||
+    priorityIndex(a) - priorityIndex(b) ||
     rank(a) - rank(b) ||
     (a.task.priority ?? 'B').localeCompare(b.task.priority ?? 'B')
   );
@@ -187,7 +170,7 @@ function CampDay({
           />
 
           {merlinAtFire && <button type="button" className="camp-merlin-seat absolute"
-            aria-label={de ? 'Merlins Wochenrückblick öffnen' : "Open Merlin’s weekly review"} onClick={() => {
+            aria-label={de ? 'Merlins Tipp öffnen' : "Open Merlin’s tip"} onClick={() => {
               setReplayReview(true);
               scrollToReview();
             }}>
@@ -208,9 +191,8 @@ function CampDay({
       </div>
 
       {showReview && (
-        <div ref={reviewCard} className="scroll-mt-24">
-          <MerlinDialogue title={de ? 'Wochenrückblick am Lagerfeuer' : 'Weekly Review by the Fire'}
-            emphasis={reviewHighlight} text={reviewText}>
+        <div ref={reviewCard} className="scroll-mt-24 weekday-insight">
+          <MerlinDialogue active={false} text={weekdayInsight(save)}>
             <button type="button" onClick={() => {
               onMerlinReviewDismissed(date);
               setReplayReview(false);

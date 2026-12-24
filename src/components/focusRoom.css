@@ -22,13 +22,15 @@
 .focus-room {
   position: relative;
   isolation: isolate;
-  min-height: calc(100dvh - 5rem);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+  min-height: 0;
   margin-inline: -1rem;
   background: var(--room-ink);
   color: #efe1d2;
 }
-.focus-room-hero { position: relative; height: clamp(21rem, 51svh, 36rem); overflow: hidden; background: #403043; }
-.focus-room[data-active=true] .focus-room-hero { height: clamp(26rem, 63svh, 43rem); }
+.focus-room-hero { position: relative; min-height: 0; overflow: hidden; background: #403043; }
 .focus-scene { display: block; width: 100%; height: 100%; }
 .focus-room-hero::after {
   content: '';
@@ -151,14 +153,13 @@
 }
 
 /* Portal setup card. The active session keeps its own transport controls. */
-.focus-room[data-active=false] { --room-ink:#171719; }
+.focus-room[data-active=false] { --room-ink:#1f1f23; }
 .focus-room[data-active=false] .focus-room-panel {
   border-radius:clamp(1.8rem,8vw,3rem) clamp(1.8rem,8vw,3rem) 0 0;
   border-top:1px solid #ffffff32;
   box-shadow:inset 0 1px 0 #ffffff0a,0 -12px 24px #09090933;
-  background:rgb(33 33 36 / .74);
-  -webkit-backdrop-filter:blur(14px);
-  backdrop-filter:blur(14px);
+  background:var(--room-ink);
+
   padding:clamp(1.4rem,4.5svh,3rem) 4.5% .85rem;
   text-align:left;
   gap:clamp(.75rem,1.8svh,1.2rem);
@@ -312,37 +313,30 @@ body:has(.focus-workspace),
   .focus-abandon-sheet, .focus-abandon-sheet::backdrop { transition: none; }
 }
 
-.game-scroll:has(.focus-room[data-active=true]) {
+.game-scroll:has(.focus-room) {
   overflow: clip;
   padding-bottom: 0;
 }
-.focus-workspace:has(.focus-room[data-active=true]) {
+.focus-workspace:has(.focus-room) {
   height: 100%;
   grid-template-rows: minmax(0, 1fr);
 }
-.focus-workspace:has(.focus-room[data-active=true]) > main { height: 100%; }
-.focus-room[data-active=true] {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  height: 100%;
-  min-height: 0;
-}
-.focus-room[data-active=true] .focus-room-hero { height: auto; min-height: 0; }
+.focus-workspace:has(.focus-room) > main { height: 100%; }
 .focus-room[data-active=true] .focus-room-panel {
   gap: clamp(.35rem, 1.3svh, .72rem);
   padding-bottom: clamp(.5rem, 2svh, 1.65rem);
 }
 @media (min-width: 1024px) {
-  .game-shell:has(.focus-room[data-active=true]) {
+  .game-shell:has(.focus-room) {
     display: flex;
     flex-direction: column;
     height: 100dvh;
     overflow: clip;
     padding-bottom: 0;
   }
-  .game-shell:has(.focus-room[data-active=true]) > .desktop-top-bar { flex: none; }
-  .game-scroll:has(.focus-room[data-active=true]) { flex: 1; min-height: 0; }
-  .focus-workspace:has(.focus-room[data-active=true]) { padding-block: 0; }
+  .game-shell:has(.focus-room) > .desktop-top-bar { flex: none; }
+  .game-scroll:has(.focus-room) { flex: 1; min-height: 0; }
+  .focus-workspace:has(.focus-room) { padding-block: 0; }
 }
 .focus-pet-tail {
   transform-origin: 17px 17px;

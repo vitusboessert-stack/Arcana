@@ -10,7 +10,7 @@ export interface CampQuest {
 }
 
 export function addTodo(save: HeroSave, title: string, dueDate: string, priority: TaskPriority, domain: LifeDomain, timeOfDay: HeroSave['todos'][number]['timeOfDay'] = 'any', effort?: TodoEffort) {
-  save.todos.unshift({ id: uid(), title, dueDate, priority, domain, timeOfDay, effort, done: false });
+  save.todos.unshift({ addedOn: today(), id: uid(), title, dueDate, priority, domain, timeOfDay, effort, done: false });
 }
 
 export function campQuestKey(title: string) {
@@ -66,7 +66,7 @@ export function importCampQuests(save: HeroSave, quests: CampQuest[]) {
 
 export function dailyPriorities(save: HeroSave, date: string) {
   const plan = save.campPlanning?.plan;
-  const tasks = save.todos.filter(t => !t.dueDate || t.dueDate <= date);
+  const tasks = save.todos.filter(t => (!t.dueDate || t.dueDate <= date) && !t.skippedDates?.includes(date));
   if (plan?.date !== date) return tasks;
   return plan.priorities.flatMap(id => tasks.filter(t => t.id === id));
 }
@@ -75,6 +75,6 @@ export function campRecap(save: HeroSave, date: string) {
   const tasks = dailyPriorities(save,date).map(({title,done})=>({title,done}));
   const completed = save.dailyHistory[date]?.completedTasks ?? 0;
   const remaining = save.habits.filter(h=>h.kind==='good' && isHabitDue(h,date) && !h.doneDates.includes(date)).length +
-    save.todos.filter(t=>!t.done && (!t.dueDate || t.dueDate<=date)).length;
+    save.todos.filter(t=>!t.done && !t.skippedDates?.includes(date) && (!t.dueDate || t.dueDate<=date)).length;
   return {date,completed,total:completed+remaining,tasks};
 }

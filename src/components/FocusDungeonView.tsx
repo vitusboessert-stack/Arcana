@@ -102,7 +102,7 @@ export function FocusDungeonView({
   const clock = `${String(Math.floor(remaining / 60)).padStart(2, '0')}:${String(remaining % 60).padStart(2, '0')}`;
   const hasFocusWeakness = getCurrentBossDef(save).mechanic === 'focus-ward';
   const openHabits = save.habits.filter(habit => habit.kind === 'good' && isHabitDue(habit) && !habit.doneDates.includes(today()));
-  const openTodos = save.todos.filter(todo => !todo.done);
+  const openTodos = save.todos.filter(todo => !todo.done && !todo.skippedDates?.includes(today()));
 
   const linkedQuest = openHabits.find(h => selectedQuestKey === `habit:${h.id}`)
     ?? openTodos.find(t => selectedQuestKey === `todo:${t.id}`);

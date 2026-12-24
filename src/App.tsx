@@ -12,6 +12,7 @@ import { TodoWorkspace } from './components/TodoWorkspace';
 import { acceptAtlasContract, discoverAtlasPlace, reportAtlasContract } from './world/progress';
 import { TaskPriorityBadge } from './components/PixelWorkspace';
 import { merlinRevealDuration, MerlinDialogue } from './components/MerlinDialogue';
+import { TaskDetails, type Task, type TaskAction } from './components/TaskDetails';
 import { addTodo, campRecap } from './engine/camp';
 import { TaskChecklist } from './components/TaskFormFields';
 import { reserveTaskStake, settleTaskStake } from './engine/taskExtras';
@@ -19,7 +20,6 @@ import type { TaskExtras } from './types/arcana';
 import { CAMP_QUESTS, campProgress, completedChapters, writeAdventure } from './engine/adventure';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
-  CalendarCheck2,
   Check,
   ChevronDown,
   ChevronRight,
@@ -42,6 +42,7 @@ import {
 } from './types/arcana';
 import {
   activateCosmetic,
+  toggleQuestPin,
   addHabit,
   isMapUnlocked,
   addLog,
@@ -58,21 +59,17 @@ import {
   completeHabit,
   completeTodo,
   defaultSave,
-  dismissMerlinWeeklyTip,
   ensureValidClassWeapon,
   equipGear,
-  evaluateWeeklyBoss,
   exploreRegion,
   exportSaveJson,
   getCurrentBossDef,
   getIsoWeekKey,
-  getMerlinWeeklyInsight,
   claimOnboardingReward,
   hydrate,
   inferDomain,
   isHabitDue,
   shiftDate,
-  isSunday,
   joinDailyChallenge,
   joinWeeklyChallenge,
   loadSave,
@@ -90,7 +87,6 @@ import {
   setTodoResetMode,
   startFocusSession,
   xpNeeded,
-  submitWeeklyReview,
   switchHeroClass,
   syncDailyQuestBoard,
   today,
@@ -157,6 +153,7 @@ export default function App() {
   const [centerWorldOnHero, setCenterWorldOnHero] = useState(false);
   const [selectedHabitDate, setSelectedHabitDate] = useState<string>();
   const habitDate = selectedHabitDate ?? today();
+  const [details, setDetails] = useState<Task | null>(null);
   const [modal, setModal] = useState<ActiveModal>(null);
   const [merlinSpeech, setMerlinSpeech] = useState<MerlinSpeech | null>(null);
   const [toast, setToast] = useState<{ message: string; undo: boolean; id: number } | null>(null);
@@ -587,9 +584,6 @@ export default function App() {
   };
 
 
-  const needsSundayReview =
-    isSunday() && save.weeklyReview?.lastReviewedWeek !== getIsoWeekKey();
-
   const navItems: { id: TabId; label: string }[] = [
     { id: 'habits', label: t.navHabits },
     { id: 'todos', label: t.navTodos },
@@ -656,6 +650,79 @@ export default function App() {
     const clamped = Math.max(0, Math.min(1, volume));
     setAmbientVolume(clamped);
     mutate((draft) => { draft.ambientVolume = clamped; });
+  };
+
+  const logSlip = (h: HeroSave['habits'][number]) => {
+    const out = mutate((d) => {
+      const slipRes = recordSlip(d, h.id);
+      if (!slipRes.ok) return null;
+      const speech = generateMerlinSpeech(d, 'bad-habit-slip', {
+        title: h.title,
+        bossHpAfter: d.bossHp,
+        bossName: getCurrentBossDef(d).name,
+      });
+      return { slipRes, speech };
+    });
+    if (out?.slipRes.ok) {
+      setMerlinSpeech(out.speech);
+      playSfx('slip', save.soundEnabled);
+      notify(
+        lang === 'de'
+          ? `Ausrutscher · −${out.slipRes.rankXpLost} Rang-XP · Boss gestärkt`
+          : `Slip logged · −${out.slipRes.rankXpLost} Rank XP · Boss strengthened`
+      );
+    }
+  };
+
+  const handleTask = (task: Task, action: TaskAction) => {
+    const type = 'kind' in task ? 'habit' : 'todo';
+    const de = lang === 'de';
+    if (action === 'edit' || action === 'notes' || action === 'stake') {
+      setModal('kind' in task ? {type:'habit-edit', habit:task} : {type:'todo-edit', todo:task});
+      if (action !== 'edit') requestAnimationFrame(() => {
+        const field = document.querySelector<HTMLElement>(action === 'notes' ? '.task-form-description' : '.task-stake-select, .task-stake-note');
+        field?.scrollIntoView({block:'center'});
+        field?.focus({preventScroll:true});
+      });
+      return;
+    }
+    if (action === 'focus') return handleTabSwitch('focus', type + ':' + task.id);
+    if (action === 'complete') {
+      if ('kind' in task) return task.kind === 'bad' ? logSlip(task) : completeHabitWithUndo(task.id);
+      return completeTodoWithUndo(task.id);
+    }
+    const message = mutate(d => {
+      const item = (type === 'habit' ? d.habits : d.todos).find(t => t.id === task.id);
+      if (!item) return;
+      if (action === 'pin') {
+        const result = toggleQuestPin(d,type,item.id);
+        if (!result.ok) return de ? 'Maximal drei Aufgaben' : 'Pin up to three tasks';
+        if (result.pinned) delete item.snoozedOn;
+        return result.pinned ? (de ? 'Im Camp angeheftet' : 'Pinned in Camp') : (de ? 'Gelöst' : 'Unpinned');
+      }
+      if (action === 'duplicate') {
+        const domain = item.domain ?? inferDomain(item.title);
+        if ('kind' in item) addHabit(d,item.title,item.kind,item.rhythm,item.everyDays ?? 2,item.weekdays,item.priority ?? 'B',domain,item.timeOfDay,item.minimalGoal);
+        else addTodo(d,item.title,item.dueDate,item.priority ?? 'B',domain,item.timeOfDay,item.effort);
+        const copy = 'kind' in item ? d.habits[0] : d.todos[0];
+        copy.description = item.description;
+        copy.steps = item.steps?.map(({title}) => ({title}));
+      } else if (action === 'archive') {
+        (d.archivedTasks ??= []).push({...item,pinnedToBoard:false});
+        if ('kind' in item) d.habits = d.habits.filter(h => h.id !== item.id);
+        else d.todos = d.todos.filter(t => t.id !== item.id);
+      } else if (action === 'skip') {
+        (item.skippedDates ??= []).push(today());
+      } else {
+        item.snoozedOn = item.snoozedOn === today() ? undefined : today();
+        return item.snoozedOn ? (de ? 'Für heute ans Ende verschoben' : 'Moved to the end for today') : (de ? 'Zurückgeholt' : 'Resumed');
+      }
+      syncDailyQuestBoard(d);
+      if (action === 'archive') return de ? 'Im Realm archiviert' : 'Archived in Realm';
+      if (action === 'duplicate') return de ? 'Dupliziert' : 'Duplicated';
+      return de ? 'Heute ausgelassen' : 'Skipped today';
+    });
+    if (message) notify(message);
   };
 
   const handleQuickAdd = () => {
@@ -790,49 +857,6 @@ export default function App() {
                   }) : <p>{lang==='de'?'Für diesen Tag sind keine Habits geplant.':'No habits scheduled for this date.'}</p>}
                 </div>
               ) : <>
-              {/* Sunday Weekly Review Prompt */}
-              {needsSundayReview && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.1] bg-[#18181b] p-4">
-                  <div className="flex items-center gap-3">
-                    <CalendarCheck2 className="h-5 w-5 shrink-0 text-[#f5f5f7]" />
-                    <div>
-                      <p className="text-sm font-semibold text-[#f5f5f7]">{t.sundayReviewReady}</p>
-                      <p className="text-xs text-[#8e8e93]">{t.sundayReviewDesc}</p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTab('realm');
-                      setRealmSection('Weekly Review');
-                    }}
-                    className="min-h-[36px] rounded-full bg-[#f5f5f7] px-4 py-1.5 text-xs font-semibold text-[#111113] hover:bg-white"
-                  >
-                    {t.openReview}
-                  </button>
-                </div>
-              )}
-
-              {/* Monday Login Merlin Weekly Insight Card (once per week until dismissed) */}
-              {new Date().getDay() === 1 &&
-                save.merlinWeeklyTipDismissedWeek !== getIsoWeekKey() &&
-                save.habits.length > 0 &&
-                (() => {
-                  const insight = getMerlinWeeklyInsight(save, lang);
-                  return (
-                    <MerlinDialogue
-                      translucent
-                      title={lang === 'de' ? 'Merlins Montags-Tipp' : "Merlin's Monday Insight"}
-                      text={`${insight.headline} ${insight.analysis} ${insight.actionTip}`}
-                      emphasis={insight.weakestDayName || insight.headline}>
-                      <button type="button" onClick={() => mutate((draft) => dismissMerlinWeeklyTip(draft))}
-                        className="mt-1 min-h-8 text-xs font-semibold text-[#d9c7e9]">
-                        {lang === 'de' ? 'Tipp schließen' : 'Dismiss insight'}
-                      </button>
-                    </MerlinDialogue>
-                  );
-                })()}
-
               {merlinSpeech && (
                 <MerlinDialogue title={merlinSpeech.title} text={merlinSpeech.text} emphasis={merlinSpeech.emphasis}>
                   {merlinSpeech.tip && <p className="mt-1.5 text-xs text-[#b8abdb]">{merlinSpeech.tip}</p>}
@@ -845,7 +869,8 @@ export default function App() {
               {dueHabits.length > 0 ? (
                 <div className="space-y-[var(--ui-section-gap)]">
                   {TIME_SLOT_ORDER.filter(slot => dueHabits.some(h => (h.timeOfDay || 'any') === slot)).map((slot) => {
-                    const slotHabits = dueHabits.filter((h) => (h.timeOfDay || 'any') === slot);
+                    const slotHabits = dueHabits.filter((h) => (h.timeOfDay || 'any') === slot)
+                      .sort((a,b) => Number(a.snoozedOn === today()) - Number(b.snoozedOn === today()));
                     const slotGood = slotHabits.filter((h) => h.kind === 'good');
                     const slotDoneCount = slotGood.filter((h) => h.doneDates.includes(today())).length;
                     const isSlotComplete = slotGood.length > 0 && slotDoneCount === slotGood.length;
@@ -930,7 +955,7 @@ export default function App() {
                                   <div
                                     className="habit-task-card bg-[#19191c] transition-colors hover:bg-[#1d1d22]"
                                   >
-                                    <button type="button" className="habit-task-edit ui-touch" onClick={() => setModal({ type: 'habit-edit', habit: h })}>
+                                    <button type="button" className="habit-task-edit ui-touch" onClick={() => setDetails(h)}>
                                       <HabitArt title={h.title} domain={domain} />
                                       <span className="min-w-0 flex-1">
                                         <span className={`compact-task-title block truncate ${done ? 'text-[#8e8e93]' : 'text-[#f5f5f7]'}`}>{h.title}</span>
@@ -951,25 +976,7 @@ export default function App() {
                                         if (isGood) {
                                           completeHabitWithUndo(h.id);
                                         } else {
-                                          const out = mutate((d) => {
-                                            const slipRes = recordSlip(d, h.id);
-                                            if (!slipRes.ok) return null;
-                                            const speech = generateMerlinSpeech(d, 'bad-habit-slip', {
-                                              title: h.title,
-                                              bossHpAfter: d.bossHp,
-                                              bossName: getCurrentBossDef(d).name,
-                                            });
-                                            return { slipRes, speech };
-                                          });
-                                          if (out?.slipRes.ok) {
-                                            setMerlinSpeech(out.speech);
-                                            playSfx('slip', save.soundEnabled);
-                                            notify(
-                                              lang === 'de'
-                                                ? `Ausrutscher · −${out.slipRes.rankXpLost} Rang-XP · Boss gestärkt`
-                                                : `Slip logged · −${out.slipRes.rankXpLost} Rank XP · Boss strengthened`
-                                            );
-                                          }
+                                          logSlip(h);
                                         }
                                       }}
                                       aria-label={
@@ -1044,7 +1051,7 @@ export default function App() {
           {tab === 'todos' && (
             <section className="space-y-[var(--ui-section-gap)]">
               <TodoWorkspace save={save} onAdd={handleQuickAdd}
-                onEdit={(todo) => setModal({type:'todo-edit',todo})} onComplete={completeTodoWithUndo} onToggleStep={(id, index) => mutate(d => {
+                onEdit={(todo) => setDetails(todo)} onComplete={completeTodoWithUndo} onToggleStep={(id, index) => mutate(d => {
                   const step = d.todos.find(todo => todo.id === id)?.steps?.[index];
                   if (step) step.checkedOn = step.checkedOn ? undefined : today();
                 })}
@@ -1317,30 +1324,6 @@ export default function App() {
                 if (res?.msg) notify(res.msg);
                 return res?.encounter;
               }}
-              onEvaluateWeeklyBoss={() => {
-                const res = mutate((d) => evaluateWeeklyBoss(d));
-                if (res?.ok) {
-                  playSfx('level', save.soundEnabled);
-                  notify(
-                    `Weekly Boss ${res.victory ? 'Defeated' : 'Evaluated'}! +${res.xp} XP · +${res.gold} Gold`
-                  );
-                } else {
-                  notify('Weekly Boss evaluates on Sunday or upon defeat');
-                }
-              }}
-              onSaveWeeklyReview={(goals) => {
-                const res = mutate((d) => submitWeeklyReview(d, goals));
-                if (res?.ok) {
-                  playSfx(res.leveledUp ? 'level' : 'quest', save.soundEnabled);
-                  notify(
-                    res.xp > 0
-                      ? `Weekly Review saved! +${res.xp} XP · +${res.gold} Gold`
-                      : 'Weekly goals updated!'
-                  );
-                } else {
-                  notify(t.sundayOnlyGoalsNotice);
-                }
-              }}
               onSellItem={(id) => {
                 const gold = mutate((d) => sellMarketItem(d, id));
                 if (gold) notify(save.language === 'de' ? `Verkauft · +${gold} Gold` : `Sold · +${gold} Gold`);
@@ -1489,6 +1472,8 @@ export default function App() {
         equip={id => { if (mutate(d => equipGear(d, id, d.costumeMode))) playSfx("equip", save.soundEnabled); }}
         use={id => mutate(d => useSupply(d, id))?.msg ?? ""} />}
 
+      {details && <TaskDetails save={save} task={details} close={() => setDetails(null)}
+        act={action => handleTask(details, action)} />}
       {rating && <CompanionMotionSheet label="Habit effort" className="journey-sheet" onClose={()=>rate(undefined)}>
         {dismiss=><><h2>How hard was it today?</h2>
         <footer>{(['C','B','A'] as const).map((v,i)=><button key={v} onClick={()=>dismiss(()=>completeHabitWithUndo(rating.id,rating.mode,v))}>{['Small','Medium','Large'][i]}</button>)}</footer></>}
@@ -1521,11 +1506,20 @@ export default function App() {
           notify(lang === 'de' ? 'Gewohnheit hinzugefügt' : 'Habit added');
         }}
         onUpdateHabit={(id, title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal, extras) => {
-          mutate(d => {
+          const updated = mutate(d => {
+            const existing = d.habits.find(h => h.id === id);
+            if (!existing) return false;
+            if (extras.stakeChoice) {
+              const schedule = {...existing,rhythm,everyDays,weekdays};
+              const day = Array.from({length: 65}, (_,i) => shiftDate(today(),i)).find(day => isHabitDue(schedule,day));
+              if (!day || existing.stake || !reserveTaskStake(d, existing, extras.stakeChoice, day)) return false;
+            }
             updateHabit(d, id, title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal);
             const habit = d.habits.find(h => h.id === id);
             if (habit) Object.assign(habit, { description: extras.description, steps: extras.steps });
+            return true;
           });
+          if (!updated) return notify(lang === 'de' ? 'Einsatz nicht verfügbar' : 'Stake unavailable');
           setModal(null);
           notify(lang === 'de' ? 'Gewohnheit aktualisiert' : 'Habit updated');
         }}
@@ -1561,8 +1555,10 @@ export default function App() {
           notify(lang === 'de' ? 'Aufgabe hinzugefügt' : 'To-Do added');
         }}
         onUpdateTodo={(id, title, dueDate, priority, domain, timeOfDay, effort, extras) => {
-          mutate((d) => {
+          const updated = mutate((d) => {
             const item = d.todos.find((t) => t.id === id);
+            if (!item) return false;
+            if (extras.stakeChoice && (item.stake || item.done || !reserveTaskStake(d, item, extras.stakeChoice, dueDate > today() ? dueDate : today()))) return false;
             if (item) {
               item.title = title;
               item.dueDate = dueDate;
@@ -1574,7 +1570,9 @@ export default function App() {
               item.timeOfDay = timeOfDay;
               syncDailyQuestBoard(d);
             }
+            return true;
           });
+          if (!updated) return notify(lang === 'de' ? 'Einsatz nicht verfügbar' : 'Stake unavailable');
           setModal(null);
           notify(lang === 'de' ? 'Aufgabe aktualisiert' : 'To-Do updated');
         }}

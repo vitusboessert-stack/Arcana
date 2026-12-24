@@ -37,6 +37,10 @@ export function hydrateTaskExtras(source: Partial<TaskExtras>): TaskExtras {
     ? Number.isSafeInteger(stake.amount) && stake.amount > 0
     : stake.kind === 'item' && ITEMS.some(item => item.id === stake.itemId));
   return {
+    addedOn: typeof source.addedOn === 'string' ? source.addedOn : undefined,
+    completedOn: typeof source.completedOn === 'string' ? source.completedOn : undefined,
+    snoozedOn: typeof source.snoozedOn === 'string' ? source.snoozedOn : undefined,
+    skippedDates: Array.isArray(source.skippedDates) ? source.skippedDates.filter(d => typeof d === 'string') : undefined,
     description: typeof source.description === 'string' ? source.description.slice(0, 240) : undefined,
     steps: Array.isArray(source.steps) ? source.steps.slice(0, 12).flatMap(step =>
       typeof step?.title === 'string' && step.title.trim() ? [{

@@ -48,7 +48,7 @@ export function TaskStepFields({ fields, de }: { fields: Fields; de: boolean }) 
 export function StakeFields({ fields, save, initial, de, editable }: {
   fields: Fields; save: HeroSave; initial?: TaskExtras['stake']; de: boolean; editable: boolean;
 }) {
-  if (initial) return <p className="task-option-row">
+  if (initial) return <p className="task-option-row task-stake-select">
     <span>{de ? 'Einsatz' : 'Stakes'}</span>
     <span>{initial.kind === 'gold' ? `${initial.amount} Gold` : ITEMS.find(item => item.id === initial.itemId)?.name} · {initial.day}</span>
   </p>;
@@ -56,7 +56,7 @@ export function StakeFields({ fields, save, initial, de, editable }: {
   const items = availableStakeItems(save);
   return <>
     <TaskOption label={de ? 'Einsatz' : 'Stakes'}>
-      <select value={fields.stakeKind} onChange={event => fields.setStakeKind(event.target.value as Fields['stakeKind'])}>
+      <select className="task-stake-select" value={fields.stakeKind} onChange={event => fields.setStakeKind(event.target.value as Fields['stakeKind'])}>
         <option value="none">{de ? 'Keiner' : 'None'}</option>
         <option value="gold" disabled={save.gold < 1}>Gold</option>
         <option value="item" disabled={!items.length}>{de ? 'Gegenstand' : 'Item'}</option>

@@ -27,15 +27,16 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
     !query.trim() && save.todos.every(todo => todo.done && !recentlyChecked.includes(todo.id));
   const date=today();
   const todos=save.todos.filter(todo => {
+    if (todo.skippedDates?.includes(date)) return false;
     const justChecked = status === 'unfinished' && recentlyChecked.includes(todo.id);
     if (!justChecked && status !== 'all' && todo.done !== (status === 'done')) return false;
     if (effort!=='all' && (todo.effort ?? 'varies')!==effort) return false;
     if (range==='today' && todo.dueDate!==date || range==='week' && (!todo.dueDate || todo.dueDate<date || todo.dueDate>shiftDate(date,6))
       || range==='undated' && todo.dueDate || range==='overdue' && (!todo.dueDate || todo.dueDate>=date)) return false;
     return todo.title.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
-  }).sort((a,b)=>sort==='title' ? a.title.localeCompare(b.title,save.language)
+  }).sort((a,b)=>Number(a.snoozedOn===date)-Number(b.snoozedOn===date) || (sort==='title' ? a.title.localeCompare(b.title,save.language)
     : sort==='priority' ? (a.priority ?? 'B').localeCompare(b.priority ?? 'B')
-      : (a.dueDate || '9999').localeCompare(b.dueDate || '9999'));
+      : (a.dueDate || '9999').localeCompare(b.dueDate || '9999')));
   const dateLabel=(value:string)=>new Date(`${value}T12:00:00`).toLocaleDateString(de?'de-DE':'en-US',{day:'numeric',month:'short'});
   return <section className="todo-workspace">
     <header className="page-top-bar task-workspace-header todo-workspace-header">

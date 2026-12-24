@@ -65,6 +65,7 @@ const art: Record<string, ReactNode> = {
     {layer(gold,'M3 18H45V22H3ZM5 38H43V42H5ZM10 7H14V38H10ZM34 7H38V38H34Z')}
     {layer(light,'M18 17H30V30H18Z')}{disc(ink,3,24,23)}{star(39,9,7)}
   </>,
+  xp: <>{star(24,24,22,brass)}{star(24,22,19,gold)}{star(24,22,11,light)}</>,
   checkoff: <>
     {layer('#62478b','M24 1L44 12V34L24 47 4 34V12Z')}
     {layer(lilac,'M24 1L44 12 39 30 24 40 9 30 4 12Z')}

@@ -1,3 +1,5 @@
+import { syncDailyQuestBoard } from '../engine/game';
+import { WeekdayInsight } from './WeekdayInsight';
 import { LegacyPage } from './Legacy';
 import { Progression } from './Progression';
 import { MarketSheet, type MarketRow } from './MarketSheet';
@@ -106,7 +108,7 @@ import {
   PetSprite,
 } from './PixelSprite';
 import { RankEmblem } from './RankBadgeArt';
-import { AnalyticsPeriodSwitch, AnalyticsSection, SkillTreeSection, WeeklyReviewSection } from './GrowthAnalyticsViews';
+import { AnalyticsPeriodSwitch, AnalyticsSection, SkillTreeSection } from './GrowthAnalyticsViews';
 import type { WorldCameraState } from '../types/arcana';
 import { PWAInstallButton } from './PwaControls';
 import { RewardList, RewardValue, type RewardChipItem } from './RewardIcons';
@@ -151,8 +153,6 @@ interface RealmViewsProps {
   onPlaceCamp: (item: { banner: WorldMapId | null } | { statue: CampStatue | null }) => void;
   onSaveMemory: (id: WorldMapId, note: string) => void;
   onExploreRegion: (regionId: string, mode?: 'scout' | 'trial') => RegionEncounterResult | undefined;
-  onEvaluateWeeklyBoss: () => void;
-  onSaveWeeklyReview: (goals: string[]) => void;
   onSellItem: (id: string) => void;
   onBuyItem: (id: string) => void;
   onBuyQuestItem: (id: string, quantity?: number) => void;
@@ -176,8 +176,6 @@ export function RealmViews(props: RealmViewsProps) {
   const { save, section, onBack } = props;
   const lang = save.language || 'en';
   const t = getT(lang);
-  if (section === 'Weekly Review') return <WeeklyReviewSection save={save} back={onBack}
-    update={props.updateHero} onEvaluateBoss={props.onEvaluateWeeklyBoss} onSaveReview={props.onSaveWeeklyReview}/>;
   if(section==='The Forge'||section==='The Grove'||section==='Hall of Honour') return <LegacyPage section={section} save={save} back={onBack} update={props.updateHero}/>;
   if (section === 'Stats') return <Progression save={save} back={onBack} update={props.updateHero}><StatsSection save={save}/></Progression>;
   if (section === 'Quests') return <Journeys save={save} update={props.updateHero} back={onBack} />;
@@ -208,7 +206,6 @@ export function RealmViews(props: RealmViewsProps) {
     const insightsGroup: { name: RealmSection; icon: FilledIconName; badge?: string }[] = [
       { name: 'Analytics', icon: 'analytics' },
       { name: 'Adventurer Journal', icon: 'journal' },
-      { name: 'Weekly Review', icon: 'review' },
     ];
 
     const gearShopGroup: { name: RealmSection | 'Avatar Customization'; icon: FilledIconName; badge?: string }[] = [
@@ -328,6 +325,18 @@ export function RealmViews(props: RealmViewsProps) {
         {renderGroup(lang === 'de' ? 'Deine Reise' : 'Your Journey', growthGroup)}
         {renderGroup(lang === 'de' ? 'Deine Welt' : 'Your World', worldGroup)}
         {renderGroup(lang === 'de' ? 'Reflexion' : 'Reflection', insightsGroup)}
+        <WeekdayInsight save={save} />
+        {!!save.archivedTasks?.length && <details className="task-archive">
+          <summary>{lang === 'de' ? 'Archiv' : 'Archive'} ({save.archivedTasks.length})</summary>
+          {save.archivedTasks.map(task => <button key={task.id} onClick={() => props.updateHero(d => {
+            const item = d.archivedTasks?.find(t => t.id === task.id);
+            if (!item) return;
+            d.archivedTasks = d.archivedTasks?.filter(t => t.id !== item.id);
+            if ('kind' in item) d.habits.unshift(item);
+            else d.todos.unshift(item);
+            syncDailyQuestBoard(d);
+          })}>{task.title}<span>{lang === 'de' ? 'Wiederherstellen' : 'Restore'}</span></button>)}
+        </details>}
         {renderGroup(lang === 'de' ? 'Ausrüstung & Shop' : 'Gear & Shop', gearShopGroup)}
         {section === 'Pets' && <CompanionSheet save={save} onClose={onBack} onSetActivePet={props.onSetActivePet} />}
       </div>
