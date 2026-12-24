@@ -922,11 +922,11 @@
 }
 .camp-next {flex:none;display:grid;gap:.72rem;font-family:var(--font-sans)}
 .camp-next-heading,.camp-next button {display:flex;align-items:center;gap:.65rem}
-.camp-next-heading h2 {font:600 1rem/1.3 var(--font-sans)}
-.camp-next-heading small {margin-left:auto;flex:none;font-size:.82rem;color:#ababaf}
+.camp-next-heading h2 {font:600 var(--ui-section-title)/1.3 var(--font-sans)}
+.camp-next-heading small {margin-left:auto;flex:none;font-size:var(--ui-caption);color:#ababaf}
 .camp-next-task {width:100%;min-height:3.15rem;padding:.42rem .85rem;text-align:left;background:#19191c;border-radius:1rem}
 .camp-next-task .habit-art {flex:none;padding:.22rem}
-.camp-next-task [title] {flex:1;font-size:.96rem;font-weight:500;line-height:1.22;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.camp-next-task [title] {flex:1;font-size:var(--ui-body);font-weight:500;line-height:1.22;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .camp-next-task > svg:last-child {margin-left:auto;flex:none}
 .camp-next button:not(.camp-next-task) {width:100%;min-height:2.75rem;justify-content:center;font-weight:600;font-size:1rem;border-radius:.9rem;background:var(--arcana-lavender);color:#1c1425}
 .camp-next button:active { filter: brightness(.92); }
@@ -976,7 +976,7 @@
 .camp-dialog::backdrop { background: #09070dbb; }
 
 .merlin-dialogue {
-  --merlin-copy-size: .875rem;
+  --merlin-copy-size: var(--ui-body);
   font-family: var(--font-sans);
   position: relative;
   margin-top: 1.65rem;
@@ -1000,7 +1000,7 @@
   border: 1px solid #756079;
   border-radius: 999px;
   background: linear-gradient(140deg, #393043, #231d2b);
-  font-size: calc(var(--merlin-copy-size) + .0625rem);
+  font-size: var(--ui-caption);
   line-height: 1.3;
   color: #ebdcd3;
   box-shadow: 0 4px 12px #100c1666;
@@ -1121,8 +1121,8 @@
 }
 .camp-boss-meta { display:grid; gap:.65rem }
 .camp-boss-row { display:flex;align-items:center;gap:.5rem }
-.camp-boss-row strong { flex:1;min-width:0;font-size:.94rem;font-weight:500;line-height:1.22;overflow-wrap:anywhere }
-.camp-boss-pct { flex:none;font-size:.82rem;color:#ababaf }
+.camp-boss-row strong { flex:1;min-width:0;font-size:var(--ui-body);font-weight:500;line-height:1.22;overflow-wrap:anywhere }
+.camp-boss-pct { flex:none;font-size:var(--ui-caption);color:#ababaf }
 .camp-boss-track { display:block;height:.28rem;overflow:hidden;border-radius:1rem;background:#302b37 }
 .camp-boss-fill { display:block;height:100%;border-radius:inherit;background:var(--arcana-lavender);transform-origin:left center }
 .camp-boss-chevron { flex:none;color:#99999f;transition:transform .16s ease,color .16s ease }
@@ -1137,11 +1137,11 @@
   padding: clamp(.85rem, 3.8vw, 24px);
   background: rgb(255 255 255 / 4%);
 }
-.analytics-range { color: #a1a1aa; font-size: .73rem; }
-.analytics-summary h2 { margin-top: .25rem; font-size: clamp(1.05rem, 4vw, 1.5rem); font-weight: 750; color: #f5f5f7; }
-.analytics-comparison { margin-top: .2rem; color: #a1a1aa; font-size: .75rem; }
+.analytics-range { color: #a1a1aa; font-size: var(--ui-caption); }
+.analytics-summary h2 { margin-top: .25rem; font-size: var(--ui-section-title); font-weight: 750; color: #f5f5f7; }
+.analytics-comparison { margin-top: .2rem; color: #a1a1aa; font-size: var(--ui-caption); }
 .analytics-comparison strong { color: #e2e2e7; }
-.analytics-summary h3 { margin: 1rem 0 .45rem; color: #a1a1aa; font-size: .67rem; text-transform: uppercase; letter-spacing: .12em; font-weight: 700; }
+.analytics-summary h3 { margin: 1rem 0 .45rem; color: #a1a1aa; font-size: var(--ui-section-label); text-transform: uppercase; letter-spacing: .12em; font-weight: 700; }
 .analytics-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .28rem; }
 .analytics-days.analytics-month { grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 2px; }
 .analytics-day { min-width: 0; display: flex; flex-direction: column; gap: .25rem; text-align: center; color: #a1a1aa; font-size: .61rem; }
@@ -1150,8 +1150,8 @@
 .analytics-track > span { position: absolute; inset: auto 0 0; border-radius: inherit; background: var(--arcana-lavender); }
 .analytics-summary dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .45rem; margin-top: .85rem; padding-top: .7rem; border-top: 1px solid rgb(255 255 255 / 8%); }
 .analytics-summary dl div { display: flex; flex-direction: column-reverse; gap: .1rem; }
-.analytics-summary dt { font-size: .7rem; color: #a1a1aa; }
-.analytics-summary dd { color: #f5f5f7; font-size: 1.05rem; font-weight: 750; }
+.analytics-summary dt { font-size: var(--ui-caption); color: #a1a1aa; }
+.analytics-summary dd { color: #f5f5f7; font-size: var(--ui-card-title); font-weight: 750; }
 
 .camp-merlin-seat {
   left: 71%;
@@ -1525,7 +1525,7 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
   background: var(--top-bar-surface, var(--bg-canvas));
   pointer-events: none;
 }
-.habit-workspace > .habit-workspace-header { margin-block-end: 1.05rem; }
+.habit-workspace > .habit-workspace-header { margin-block-end: var(--ui-heading-gap); }
 .habit-workspace > .habit-calendar { margin-block-start: 0; }
 @media (min-width: 640px) {
   .page-top-bar::before { inset-inline: -1.5rem; }
@@ -1542,7 +1542,7 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
 }
 .task-workspace-header { display:flex; align-items:center; justify-content:space-between; gap:.45rem; }
 .task-workspace-header h1 {
-  margin:0; font:700 clamp(1.65rem,6.6vw,2.4rem)/1.04 var(--font-display); color:#f5f4f3;
+  margin:0; font:700 var(--ui-page-title)/1.12 var(--font-display); color:#f5f4f3;
 }
 .task-header-actions { display: flex; align-items: center; gap: .075rem; margin-left: auto; }
 .task-header-actions button,.habit-month-heading button,.ui-icon-control {
@@ -1572,7 +1572,7 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
 .habit-calendar[data-expanded=true] { padding:.6rem; border-radius:1rem; background:#121214; }
 .habit-header-day { font-variant-numeric: lining-nums tabular-nums; }
 .habit-calendar { font-family: var(--font-display); font-weight: 700; }
-.habit-workspace h3.ui-section-label { font-size: .95rem; font-weight: 700; letter-spacing: 0; }
+.habit-workspace h3.ui-section-label { font-size: var(--ui-section-title); font-weight: 700; letter-spacing: 0; }
 .habit-task-card { font-family: var(--font-sans); }
 .habit-calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:.28rem; text-align:center; }
 .habit-week { margin-top:0; }
@@ -1582,8 +1582,8 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
   min-height:var(--ui-touch); display:grid; align-content:center; gap:.12rem;
   border-radius:.78rem; background:#171719; color:#f3f3f4;
 }
-.habit-day span { font-size:.65rem; color:#c8c7c9; }
-.habit-day strong { font-size:.94rem; font-variant-numeric:tabular-nums; font-weight:700; }
+.habit-day span { font-size:var(--ui-caption); color:#c8c7c9; }
+.habit-day strong { font-size:var(--ui-card-title); font-variant-numeric:tabular-nums; font-weight:700; }
 .habit-today-dot {
   position: absolute;
   bottom: .17rem;
@@ -1607,7 +1607,7 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
 .habit-history-list > div { display:flex; justify-content:space-between; align-items:center; gap:.5rem; border-radius:.8rem; padding:.75rem; background:#18181b; }
 .habit-history-list strong { font-size:.85rem; }
 .habit-history-list span,.habit-history-list p { color:#b4b1b8; font-size:.76rem; }
-.todo-workspace { display:grid; gap:.55rem; }
+.todo-workspace { display:grid; gap:.375rem; }
 .todo-filter-strip {
   display:flex; gap:.4rem; overflow-x:auto;
   margin-inline:-.15rem; padding-inline:.15rem;
@@ -1654,7 +1654,7 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
   display: flex;
   align-items: center;
   min-height: var(--ui-todo-height);
-  padding-inline: .75rem .25rem;
+  padding-inline: var(--ui-heading-gap) .25rem;
   border-radius: var(--ui-card-radius);
   background: #18181b;
 }
@@ -1882,7 +1882,7 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
   align-items: center;
   min-height: var(--ui-habit-height);
   border-radius: var(--ui-card-radius);
-  padding-inline: .75rem .25rem;
+  padding-inline: var(--ui-heading-gap) .25rem;
 }
 .habit-task-check { width: var(--ui-check); height: var(--ui-check); }
 .habit-task-edit { flex: 1; min-width: 0; text-align: left; padding-block: .23rem; padding-inline-end: .3rem; }
@@ -1902,7 +1902,7 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
   display: inline-grid;
   place-items: center;
   height: .94rem;
-  font-size: .68rem;
+  font-size: var(--ui-caption);
   font-weight: var(--ui-semibold);
 }
 .ui-dock-label { font-size: var(--ui-navigation-text); font-weight: var(--ui-medium); line-height: 1; }
@@ -1921,7 +1921,13 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
 }
 
 :root { --section-icon-color: #d2d2d6; --arcana-lavender: #A58BC8; --arcana-lavender-surface: #2A2234; }
-.habit-workspace-header h1, .character-toolbar h1 { font-size: clamp(1.38rem, 6.35vw, 2.15rem); }
+.character-toolbar h1, .realm-section .page-top-bar h1 { font-size: var(--ui-page-title); line-height: 1.12; overflow-wrap: anywhere; }
+.realm-section > .page-top-bar > div:has(h1) { max-width: calc(100% - var(--ui-touch) - .75rem); }
+.realm-section .page-top-bar { flex-wrap: wrap; row-gap: var(--ui-row-gap); }
+.task-workspace-header { padding-block-start: var(--ui-row-gap); }
+@media (max-height: 650px) {
+  .task-workspace-header { padding-block-start: 0; }
+}
 .task-header-actions button { color: var(--arcana-lavender); }
 .task-header-actions button::before { border-color: transparent; background: var(--arcana-lavender-surface); }
 .task-header-actions button:is(:hover,:focus-visible)::before { background: #392e46; }
@@ -1952,7 +1958,7 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
   text-align: center;
 }
 .task-create-header h2 {
-  font: 700 1.45rem/1.1 'Averia Serif Libre', Georgia, serif;
+  font: 700 var(--ui-sheet-title)/1.1 'Averia Serif Libre', Georgia, serif;
   grid-column: 2;
 }
 .task-create-grabber {
@@ -2097,7 +2103,7 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
   text-align: center;
 }
 .arcana-ui .todo-empty-merlin h2 {
-  font: 700 1.65rem/1.1 'Averia Serif Libre', Georgia, serif;
+  font: 700 var(--ui-sheet-title)/1.1 'Averia Serif Libre', Georgia, serif;
 }
 .todo-empty-scene { position: relative; width: 10.5rem; height: 10.5rem; }
 .todo-empty-sprite { position: absolute; width: 7.5rem; height: 10rem; left: 1.5rem; bottom: 0; }
@@ -2136,7 +2142,7 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
   border-radius: .75rem;
   background: var(--arcana-lavender-surface);
   color: #e8dbf5;
-  font-size: .85rem;
+  font-size: var(--ui-card-title);
   font-weight: var(--ui-semibold);
 }
 .todo-empty-merlin button:hover { background: #392e46; }
@@ -2145,13 +2151,14 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
 .realm-profile-header + .realm-profile-overview { margin-top:1rem }
 .realm-profile-overview { display:grid;justify-items:center;gap:.55rem;text-align:center }
 .realm-profile-avatar { width:4.7rem;aspect-ratio:1;border-radius:50%;border:1px solid var(--arcana-lavender);background:var(--arcana-lavender-surface) }
-.arcana-ui .realm-group h2 { margin:0 0 .58rem;color:#ababaf;text-transform:uppercase;letter-spacing:.055em;font:500 .76rem/1.4 var(--font-sans) }
+.arcana-ui .realm-group h2 { margin:0 0 .58rem;color:#ababaf;text-transform:uppercase;letter-spacing:.055em;font:500 var(--ui-section-label)/1.4 var(--font-sans) }
+.realm-group .section-trigger { min-height: 3.375rem; }
 .realm-group .settings-section-icon { border:1px solid #ffffff29;background:#28282d;color:#dedde4 }
 .realm-group .settings-row-group > :not(:last-child)::after {background:#ffffff12}
 .realm-profile-identity { min-width: 0; max-width: 100%; }
 .arcana-ui .realm-profile-identity h2 {
   overflow-wrap: anywhere;
-  font: 700 1.15rem/1.2 'Averia Serif Libre', Georgia, serif;
+  font: 700 var(--ui-card-title)/1.2 'Averia Serif Libre', Georgia, serif;
 }
 .realm-profile-identity p {
   margin-top: .32rem;
@@ -2173,7 +2180,7 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
   min-height: var(--ui-touch);
   padding-inline: .5rem;
   color: #d3bfe9;
-  font-size: .73rem;
+  font-size: var(--ui-caption);
   font-weight: var(--ui-medium);
 }
 .realm-profile-actions button:hover { color:white; }
@@ -2733,15 +2740,15 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
 .habit-task-edit, .todo-row-edit {
   display: flex;
   align-items: center;
-  gap: .7rem;
+  gap: var(--ui-row-gap);
 }
 :is(.habit-task-edit, .todo-row-edit) .habit-art {
-  width: 2.3rem;
+  width: 1.875rem;
   aspect-ratio: 1;
   background: rgb(255 255 255 / .045);
   border-radius: .7rem;
 }
-:is(.habit-task-edit, .todo-row-edit) .habit-art svg { width: 1.55rem; height: 1.55rem; }
+:is(.habit-task-edit, .todo-row-edit) .habit-art svg { width: 1.375rem; height: 1.375rem; }
 
 .market-greeting {
   display: grid;

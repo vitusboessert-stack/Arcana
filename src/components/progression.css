@@ -13,7 +13,7 @@
   border-radius:.65rem;color:#cfb7e8;background:#211c30da;
 }
 .progression header button+button,.pg-close {left:auto;right:4cqw}
-.progression h1 {position:absolute;top:max(1.25rem,env(safe-area-inset-top));left:calc(4cqw + 3rem);z-index:1;font-size:var(--text-xl);line-height:2.2rem;font-weight:650;text-shadow:0 2px 8px #171223}
+.progression h1 {position:absolute;top:max(1.25rem,env(safe-area-inset-top));left:calc(4cqw + 3rem);z-index:1;font-size:var(--ui-page-title);line-height:2.2rem;font-weight:650;text-shadow:0 2px 8px #171223}
 .progression>h2,.pg-end {position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:4cqw}
 .progression>h2:before,.progression>h2:after,.pg-end:before,.pg-end:after {
   content:'';width:13cqw;height:1px;background:linear-gradient(90deg,transparent,#ecc3a1);
@@ -70,8 +70,8 @@
 .pg-prize {display:flex;justify-content:center}
 .pg-prize button {padding:1rem;font-size:1rem}
 .progression dialog p {margin:.8rem auto;font:500 .85rem var(--font-sans)}
-.progression>.pg-grid .pg-card {font-size:2.45cqw}
-.progression>h2 {font-size:3.15cqw}
-.pg-ranks {font-size:2.85cqw}
+.progression>.pg-grid .pg-card {font-size:min(2.85cqw,var(--ui-caption))}
+.progression>h2 {font-size:var(--ui-card-title)}
+.pg-ranks {font-size:min(3cqw,var(--ui-caption))}
 .pg-art b {width:8.8%}
 .pg-card:disabled {opacity:1}

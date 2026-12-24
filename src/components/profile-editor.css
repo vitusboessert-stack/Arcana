@@ -8,7 +8,7 @@
 .pe-grip::before { display:block; content:''; margin:auto; width:2.5rem; height:4px; background:#ffffff45; border-radius:4px; }
 .profile-editor header,.pe-controls,.pe-list button { display:flex; align-items:center; gap:.65rem; }
 .profile-editor header { margin-bottom:1rem; position:relative; z-index:1; }
-.profile-editor header h2 { flex:1; color:var(--arcana-lavender); font:650 1.45rem/1.3 var(--font-display); }
+.profile-editor header h2 { flex:1; color:var(--arcana-lavender); font:650 var(--ui-sheet-title)/1.3 var(--font-display); }
 .profile-editor.pe-menu header h2 { color:#f5f5f7; }
 .profile-editor header button { display:grid; place-items:center; background:#ffffff0e; width:2.2rem; height:2.2rem; border-radius:.8rem; }
 .pe-label { color:#bfbbca; font-size:.8rem; margin:1rem 0 .6rem; }
@@ -30,7 +30,7 @@
 .pe-scenes span { position:absolute; inset:auto 0 0; padding:2.2rem .25rem .65rem; font-size:.73rem; background:linear-gradient(transparent,#100e14 72%); }
 .pe-scenes small { font-size:.63rem; }
 .pe-appearance { display:grid; grid-template: auto auto minmax(0,1fr) auto auto / minmax(0,1fr); isolation:isolate; height: min(93dvh,54rem); min-height:34rem; }
-.pe-appearance header h2 { text-align:left; color:white; font-size:1.15rem; }
+.pe-appearance header h2 { text-align:left; color:white; font-size:var(--ui-section-title); }
 .pe-appearance > * { grid-column:1; }
 .pe-landscape { grid-row:1 / 4; z-index:-1; width:calc(100% + 2rem); max-width:none; height:100%; min-height:0; margin-inline:-1rem; object-fit:cover; mask-image:linear-gradient(#000 92%,transparent); }
 .pe-appearance .pe-grip { grid-row:1; }

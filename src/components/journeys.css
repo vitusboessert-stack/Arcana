@@ -3,18 +3,18 @@
   padding-bottom: 24px;
   overflow-wrap: anywhere;
   --lilac: var(--arcana-lavender);
-  font-size: 0.91rem;
+  font-size: var(--ui-body);
 }
 .journeys h1 {
-  font: 700 var(--text-xl)/1.1 var(--font-display);
+  font: 700 var(--ui-page-title)/1.12 var(--font-display);
 }
 .journeys h2 {
-  font: 700 1.25rem/1.12 var(--font-display);
+  font: 700 var(--ui-section-title)/1.12 var(--font-display);
 }
 .journeys p,
 .j-count {
   color: #bbb6c2;
-  font-size: 0.88rem;
+  font-size: var(--ui-body);
   margin: 0.45rem 0;
 }
 .journeys header,
@@ -70,7 +70,7 @@
   flex: 1;
   border-radius: 32px;
   padding: 8px 0;
-  font-size: 0.85rem;
+  font-size: var(--ui-body);
 }
 .j-card {
   display: grid;
@@ -91,7 +91,7 @@
 .j-card p,
 .j-count,
 .j-meter {
-  font-size: 0.8rem;
+  font-size: var(--ui-caption);
 }
 .j-meter {
   flex: 1;
@@ -162,7 +162,7 @@
 .j-step-edit select {
   grid-column: 1/-1;
   color: var(--lilac);
-  font-size: 0.85rem;
+  font-size: var(--ui-body);
 }
 .j-step-edit input,
 .j-step-edit select {
@@ -259,7 +259,7 @@
   border-radius: 25px;
   background: #100e1ada;
   padding: 6px 13px;
-  font-size: 0.81rem;
+  font-size: var(--ui-caption);
   max-width: min(43vw, 230px);
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -294,6 +294,6 @@
   transform: translateX(-50%);
 }
 .j-path footer button {
-  font-size: 22px;
+  font-size: var(--ui-sheet-title);
   width: 30px;
 }

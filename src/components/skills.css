@@ -31,7 +31,7 @@
 }
 .skill-navigation .ui-icon-control { color: var(--ink); }
 .skill-navigation .ui-icon-control::before { background: #2c2636cf; border: var(--line); color: var(--ink); }
-.skill-navigation h1 { font-size: 1.45rem; line-height: 1.2; font-weight: 700; }
+.skill-navigation h1 { font-size: var(--ui-page-title); line-height: 1.2; font-weight: 700; }
 .skill-navigation p { font: 600 .65rem/1.6 var(--font-sans); text-transform: uppercase; letter-spacing: .23em; color: #dfcde7; }
 .skill-content {
   position: relative;
@@ -46,7 +46,7 @@
   gap: .36rem;
 }
 .skill-content header { gap: 2.5cqw; margin-bottom: 3cqw; }
-.skill-content h2 { flex: 1; font-size: clamp(.91rem, 4cqw, 1.19rem); line-height: 1.18; overflow-wrap: anywhere; }
+.skill-content h2 { flex: 1; font-size: var(--ui-section-title); line-height: 1.18; overflow-wrap: anywhere; }
 .skill-content h2 span { font-size: .91em; color: #e1d5ec; font-weight: 500; }
 .skill-mana, .skill-art, .skill-spell, .skill-stats { border: var(--line); background: var(--panel); }
 .skill-mana { padding: .26rem .6rem; border-radius: 2rem; }
@@ -63,7 +63,7 @@
 }
 .skill-art { display: grid; place-items: center; aspect-ratio: 1; border-radius: .62rem; background: #bb8fe22b; color: var(--ink); }
 .skill-art svg { width: 80%; height: 80%; }
-.skill-spell h3 { overflow-wrap: anywhere; font-size: clamp(.88rem, 3.65cqw, 1.12rem); line-height: 1.25; }
+.skill-spell h3 { overflow-wrap: anywhere; font-size: var(--ui-body); line-height: 1.25; }
 .skill-spell p { margin-top: .16rem; font-size: clamp(.7rem, 2.72cqw, .88rem); line-height: 1.28; color: #c4b8cb; }
 .skill-action {
   min-width: 14.6cqw;

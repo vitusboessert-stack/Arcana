@@ -13,7 +13,7 @@
 }
 .ritual-content {
   padding: 0 clamp(16px, 5vw, 26px) max(20px, env(safe-area-inset-bottom));
-  font-size: 0.88rem;
+  font-size: var(--ui-body);
 }
 .ritual-grip {
   display: grid;
@@ -56,7 +56,7 @@
   font-weight: 700;
 }
 .ritual-content h2 {
-  font: 700 clamp(1.24rem, 5vw, 1.7rem)/1.12 var(--font-display);
+  font: 700 var(--ui-sheet-title)/1.12 var(--font-display);
   margin: 4px 0;
 }
 .ritual-content p,
@@ -79,7 +79,7 @@
   text-align: center;
   padding: 9px 0;
   color: #d4cedc;
-  font-size: 0.76rem;
+  font-size: var(--ui-caption);
 }
 .ritual-stats > div + div {
   border-left: 1px solid #ffffff29;
@@ -87,7 +87,7 @@
 .ritual-stats b {
   justify-content: center;
   color: #fff;
-  font: 700 1.1rem var(--font-display);
+  font: 700 var(--ui-section-title) var(--font-display);
   margin-bottom: 3px;
   gap: 0.3rem;
 }

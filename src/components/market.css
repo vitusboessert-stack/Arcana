@@ -8,14 +8,14 @@
   mask-image:linear-gradient(black 58%,transparent 99%);
 }
 .market-content .market-keeper { height:72%; bottom:4%; }
-.market-content h1 { position:relative; margin-top:-2rem; font:700 1.5rem/1.3 var(--font-display); }
+.market-content h1 { position:relative; margin-top:-2rem; font:700 var(--ui-page-title)/1.12 var(--font-display); }
 .trade-switch { display:flex; padding:4px; background:#ffffff10; border-radius:2rem; }
-.trade-switch button { flex:1; padding:.45rem; font-size:.8rem; font-weight:600; border-radius:2rem; color:#ffffff90; }
+.trade-switch button { flex:1; padding:.45rem; font-size:var(--ui-caption); font-weight:600; border-radius:2rem; color:#ffffff90; }
 .trade-switch button[aria-pressed=true] { color:white; background:#ac92c849; }
 .market-content [aria-pressed] svg { width:26px; height:26px; }
 .market-list > button {
   width:100%; display:flex; align-items:center; gap:.75rem; padding:.65rem 0;
-  text-align:left; font-size:.83rem; border-bottom:1px solid #ffffff12;
+  text-align:left; font-size:var(--ui-body); border-bottom:1px solid #ffffff12;
 }
 .market-list > button:active { background:#ffffff08; }
 .market-art { display:grid; place-items:center; width:2.75rem; height:2.75rem; flex:none; border:1px solid #ffffff17; background:#ffffff0d; border-radius:.8rem; }
@@ -31,7 +31,7 @@
 .trade-grip { touch-action:none; padding:.7rem; margin-bottom:-.6rem; cursor:grab; }
 .trade-grip::before { content:''; display:block; margin:auto; width:2.35rem; height:4px; border-radius:1rem; background:#ffffff40; }
 .trade-panel h2 { font:600 1.2rem/1.4 var(--font-display); color:var(--arcana-lavender); }
-.trade-panel p,.trade-panel small { font-size:.77rem; color:#bdb8c6; }
+.trade-panel p,.trade-panel small { font-size:var(--ui-caption); color:#bdb8c6; }
 .trade-panel button { display:grid; place-items:center; min-width:2rem; min-height:2rem; border-radius:.6rem; background:#ffffff0d; }
 .trade-panel button:disabled { opacity:.42; }
 .trade-box { background:#ffffff0a; padding:.75rem; border-radius:.9rem; }

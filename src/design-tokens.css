@@ -1,11 +1,19 @@
 :root {
+  /* Mobile type scale at the standard 16px root. */
+  --ui-page-title: 1.6875rem;
+  --ui-sheet-title: 1.375rem;
+  --ui-section-title: 1.1875rem;
   --ui-card-title: 1rem;
-  --ui-task-title: .9375rem;
-  --ui-compact-task-title: .875rem;
+  --ui-body: .875rem;
+  --ui-caption: .75rem;
+  --ui-heading-gap: .625rem;
+  --ui-row-gap: .5rem;
+  --ui-task-title: var(--ui-body);
+  --ui-compact-task-title: var(--ui-task-title);
   --ui-section-label: .71875rem;
   --ui-section-tracking: .09375rem;
-  --ui-filter-text: .8125rem;
-  --ui-secondary-text: .78125rem;
+  --ui-filter-text: var(--ui-caption);
+  --ui-secondary-text: var(--ui-caption);
   --ui-navigation-text: .65625rem;
 
   --ui-regular: 400;
@@ -14,11 +22,11 @@
 
   --ui-card-radius: .9375rem;
   --ui-card-padding: .8125rem;
-  --ui-card-gap: .5rem;
+  --ui-card-gap: .4375rem;
   --ui-section-gap: 1.375rem;
-  --ui-habit-height: 3.375rem;
-  --ui-todo-height: 3.125rem;
-  --ui-header-control: 2.1875rem;
+  --ui-habit-height: 3rem;
+  --ui-todo-height: var(--ui-habit-height);
+  --ui-header-control: 2rem;
   --ui-icon: 1.0625rem;
   --ui-pixel-icon: 1.25rem;
   --ui-check: 1.125rem;
@@ -28,6 +36,12 @@
 }
 
 @theme inline {
+  --text-xs: var(--ui-caption);
+  --text-sm: var(--ui-body);
+  --text-base: var(--ui-card-title);
+  --text-lg: var(--ui-section-title);
+  --text-xl: var(--ui-sheet-title);
+  --text-2xl: var(--ui-page-title);
   --font-weight-medium: var(--ui-medium);
   --font-weight-semibold: var(--ui-semibold);
   --font-weight-bold: var(--ui-semibold);

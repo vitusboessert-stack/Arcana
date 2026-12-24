@@ -37,7 +37,7 @@
   border: 1px solid #ffffff1d;
 }
 .legacy h1 {
-  font: 700 var(--text-xl)/1.04 var(--font-display);
+  font: 700 var(--ui-page-title)/1.12 var(--font-display);
   color: #f5f4f3;
   text-shadow: 0 1px 5px #191221;
 }

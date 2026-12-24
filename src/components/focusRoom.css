@@ -54,7 +54,7 @@
 .focus-room-divider::after { transform: scaleX(-1); }
 .focus-room-kicker { font-size: .73rem; font-weight: 650; letter-spacing: .24em; text-transform: uppercase; color: #c9b8cb; }
 .focus-room-clock { font: 700 clamp(3.1rem, 12vw, 5rem) / .95 var(--font-display); color: #f3e2cf; font-variant-numeric: tabular-nums; }
-.focus-room-caption { width: 100%; min-height: 1.3em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #bcadbf; font-size: .8rem; }
+.focus-room-caption { width: 100%; min-height: 1.3em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #bcadbf; font-size: var(--ui-caption); }
 .focus-room :is(.focus-mode-options, .focus-mode-option, .focus-enter)::before { content: none; }
 .focus-room .focus-mode-options { margin: .25rem auto 0; width: min(100%, 19rem); border-radius: 2rem; background: #2c2632; }
 .focus-room .focus-mode-option[aria-pressed=true] { border-radius: 2rem; background: #83698c; color: #fff3f4; }
@@ -173,7 +173,7 @@
 .focus-room .focus-setup .focus-options-card > * + * {border-top:1px solid #ffffff18}
 .focus-room .focus-setup .focus-option-row {
   padding:.55rem 5%;min-height:clamp(2.5rem,5.3svh,3rem);gap:.85rem;
-  font:500 .88rem var(--font-display);color:#f2eaf3;
+  font:500 var(--ui-body) var(--font-display);color:#f2eaf3;
 }
 .focus-room .focus-setup .focus-option-row svg {color:#c7a6e4}
 .focus-room .focus-setup .focus-reward-row {
@@ -187,7 +187,7 @@
 .focus-room .focus-setup button.focus-setup-start {
   display:flex;align-items:center;justify-content:center;gap:.7rem;min-height:clamp(2.85rem,6svh,3.4rem);
   background:linear-gradient(#ffffff1c,#20133418),var(--arcana-lavender);
-  border:1px solid #ffffff52;border-radius:2rem;color:#1b1426;font:700 1.05rem var(--font-display);
+  border:1px solid #ffffff52;border-radius:2rem;color:#1b1426;font:700 var(--ui-card-title) var(--font-display);
 }
 .focus-setup-start:disabled {opacity:.7}
 .focus-room .focus-setup .focus-quest-row {grid-template-columns:1rem auto minmax(0,1fr) 1rem}
@@ -275,7 +275,7 @@ body:has(.focus-workspace),
   background: #332a3c;
 }
 .focus-abandon-portal { display: block; margin: .25rem auto .5rem; }
-.focus-abandon-sheet h2 { font: 700 1.55rem var(--font-display); }
+.focus-abandon-sheet h2 { font: 700 var(--ui-sheet-title) var(--font-display); }
 .focus-abandon-sheet p { color: #c8b7c8; margin: .55rem auto 1.5rem; max-width: 24rem; }
 .focus-abandon-keep,
 .focus-abandon-hold {
