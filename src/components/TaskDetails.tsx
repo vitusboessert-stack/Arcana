@@ -35,7 +35,7 @@ export function TaskDetails({save,task,close,act}:{
   })[task.rhythm] : task.dueDate ? new Date(task.dueDate+'T12:00:00').toLocaleDateString(lang,{day:'numeric',month:'short'}) : t('No deadline','Ohne Frist');
   const pin = task.pinnedToBoard;
   const locked = !!task.stake || ('chainId' in task && !!task.chainId);
-  return <CompanionMotionSheet label={task.title} className="companion-sheet task-details" onClose={close}>
+  return <CompanionMotionSheet dragToClose label={task.title} className="companion-sheet task-details" onClose={close}>
     {dismiss=>{
       const run=(action:TaskAction)=>dismiss(()=>act(action));
       return <div className="td-body">

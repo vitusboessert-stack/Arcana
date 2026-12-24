@@ -1,7 +1,8 @@
+import { enableSheetDrag } from './sheetDrag';
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
-export function CompanionMotionSheet({ label, labelledBy, className = '', onClose, children }: {
-  label?: string;
+export function CompanionMotionSheet({ label, labelledBy, className = '', dragToClose, onClose, children }: {
+  dragToClose?: boolean; label?: string;
   labelledBy?: string;
   className?: string;
   onClose: () => void;
@@ -14,6 +15,11 @@ export function CompanionMotionSheet({ label, labelledBy, className = '', onClos
     openMotionSheet(dialog);
     dialog.querySelector<HTMLElement>('[data-sheet-autofocus]')?.focus({ preventScroll: true });
   }, []);
+
+  useLayoutEffect(() => {
+    const dialog = panel.current;
+    if (dragToClose && dialog) return enableSheetDrag(dialog, () => dismiss());
+  }, [dragToClose]);
 
   function dismiss(afterClose?: () => void) {
     const dialog = panel.current;
@@ -28,7 +34,10 @@ export function CompanionMotionSheet({ label, labelledBy, className = '', onClos
   return <dialog ref={panel} className={`motion-sheet ${className}`} aria-label={label} aria-labelledby={labelledBy}
 
     onCancel={(event) => { event.preventDefault(); dismiss(); }}
-    onClick={(event) => { if (event.target === event.currentTarget) dismiss(); }}>
+    onClick={(event) => { if (event.target !== event.currentTarget) return;
+      const rect = event.currentTarget.getBoundingClientRect();
+      if (!dragToClose || event.clientY < rect.top || event.clientY > rect.bottom ||
+          event.clientX < rect.left || event.clientX > rect.right) dismiss(); }}>
     {children(dismiss)}
   </dialog>;
 }
@@ -60,10 +69,12 @@ export function dismissMotionSheet(dialog: HTMLDialogElement, onClose?: () => vo
   }
 
   const start = getComputedStyle(dialog).transform;
+  const dragged = dialog.style.transform !== '';
+  const remaining = dialog.getBoundingClientRect().height - (dragged ? new DOMMatrix(start).m42 : 0);
   dialog.dataset.closing = 'true';
   const animation = dialog.animate(
     [{ transform: start }, { transform: 'translateY(100%)' }],
-    { duration: 440, easing: 'cubic-bezier(.4, 0, .6, 1)', fill: 'forwards' },
+    { duration: dragged ? Math.max(120, Math.min(280, remaining * .55)) : 440, easing: dragged ? 'ease-out' : 'cubic-bezier(.4, 0, .6, 1)', fill: 'forwards' },
   );
   const finish = () => {
     close();
