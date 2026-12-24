@@ -829,7 +829,7 @@ export default function App() {
           {tab === 'camp' && (
             <CampView save={save}
               updatePlan={fn => mutate(fn)}
-              blocked={!!modal || campBossOpen}
+              blocked={!!modal || campBossOpen || inventoryOpen}
               onOpenRealm={openCampDestination}
               onResume={() => handleTabSwitch('focus')}
               onPrepareTask={key => handleTabSwitch('focus', key)}

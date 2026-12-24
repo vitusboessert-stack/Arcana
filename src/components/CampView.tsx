@@ -63,8 +63,18 @@ function CampDay({
   const recap = camp?.evening?.date === date ? camp.evening : undefined;
   const record = save.dailyHistory[date];
   const evening = hour >= 18 || !!record?.resolved;
-  const [sheet, setSheet] = useState<'morning'|'evening'|null>(hour < 12 && !evening && camp?.briefingDate !== date ? 'morning' : null);
-  const openSheet = sheet ?? (recap && !recap.dismissed ? 'evening' : null);
+  const [openSheet, setSheet] = useState<'morning'|'evening'|null>(null);
+  useEffect(() => {
+    if (blocked || openSheet || document.hidden) return;
+    if (hour >= 6 && hour < 12 && !record?.resolved && camp?.briefingDate !== date) {
+      setSheet('morning');
+      updatePlan(s => { (s.campPlanning ??= {}).briefingDate = date; });
+    } else if (hour >= 18 && !recap?.dismissed && camp?.reflectionShownDate !== date) {
+      setSheet('evening');
+      updatePlan(s => { (s.campPlanning ??= {}).reflectionShownDate = date; });
+    }
+  }, [blocked, openSheet, now, hour, date, record?.resolved, recap?.dismissed,
+      camp?.briefingDate, camp?.reflectionShownDate, updatePlan]);
   const merlinAtFire = sunday && save.campPlanning?.merlinVisitDate === date;
   const canInviteMerlin = sunday && hour >= 6 && hour < 12 && !merlinAtFire;
   const atmosphereDialog = useRef<HTMLDialogElement>(null);
@@ -139,15 +149,6 @@ function CampDay({
             </button>
           )}
 
-          {/* 5. Lagerfeuer -> Daily Reflection */}
-          <button
-            type="button"
-            className="camp-fire-seat absolute"
-            aria-haspopup="dialog"
-            aria-label={de ? 'Tagesreflexion öffnen' : 'Open daily reflection'}
-            onClick={() => setSheet('evening')}
-          />
-
           {/* 6. Schatztruhe -> Inventar */}
           <button
             type="button"
@@ -168,7 +169,6 @@ function CampDay({
       {openSheet && !blocked && <CampRitual save={save} date={date} evening={openSheet==='evening'} invite={canInviteMerlin} update={updatePlan} close={()=>setSheet(null)} strike={onStrike} />}
 
       <section className="camp-encounter">
-        <button className="camp-grip" type="button" aria-label={de ? 'Tagesplan' : 'Daily briefing'} onClick={()=>setSheet(evening?'evening':'morning')} />
         <button type="button" onClick={event => { event.currentTarget.focus({ preventScroll: true }); onOpenRealm('Boss'); }} className="camp-boss-card" aria-haspopup="dialog">
           <span className="camp-boss-row" data-concealed={!save.encounter?.started}>
             <BossSprite className="camp-boss-icon" glow={false} name={boss.name} art={boss.art}

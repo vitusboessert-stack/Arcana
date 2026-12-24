@@ -865,14 +865,6 @@
   border-radius: .45rem;
   transition: filter .18s ease;
 }
-.camp-fire-seat {
-  left: 62%;
-  bottom: 18%;
-  width: 12%;
-  height: 26%;
-  z-index: 3;
-  border-radius: .75rem;
-}
 .camp-chest-seat {
   left: 76.5%;
   bottom: 19%;
@@ -881,16 +873,16 @@
   z-index: 4;
   border-radius: .45rem;
 }
-:is(.camp-tent-entry, .camp-avatar, .camp-lantern-seat, .camp-pet-seat, .camp-fire-seat, .camp-chest-seat) {
+:is(.camp-tent-entry, .camp-avatar, .camp-lantern-seat, .camp-pet-seat, .camp-chest-seat) {
   cursor: pointer;
 }
 :is(.camp-avatar, .camp-pet-seat):hover {
   filter: brightness(1.1);
 }
-:is(.camp-lantern-seat, .camp-fire-seat, .camp-chest-seat):hover {
+:is(.camp-lantern-seat, .camp-chest-seat):hover {
   box-shadow: inset 0 0 0 1px rgba(246, 214, 155, 0.28), 0 0 14px rgba(246, 194, 108, 0.16);
 }
-:is(.camp-tent-entry, .camp-avatar, .camp-lantern-seat, .camp-pet-seat, .camp-fire-seat, .camp-chest-seat):focus-visible {
+:is(.camp-tent-entry, .camp-avatar, .camp-lantern-seat, .camp-pet-seat, .camp-chest-seat):focus-visible {
   outline: 2px solid #e7c57c;
   outline-offset: 2px;
 }
@@ -908,14 +900,12 @@
   position: relative;
   flex: none;
   margin: 0 -.3rem .2rem;
-  padding: 0 13px 15px;
+  padding: 15px 13px;
   border-radius: 27px;
   border: 1px solid var(--border-hairline);
   background: var(--surface-elevated);
   color: var(--text-primary);
 }
-.camp-grip { width: 100%; height: 22px; display:grid; place-items:center }
-.camp-grip::after { content:""; width:33px;height:4px;border-radius:4px;background:#66666a }
 .camp-health,.camp-next-task,.camp-start,.camp-boss-row {display:flex;align-items:center;gap:10px}
 .camp-next-task {width:100%;padding-inline:6px;min-height:58px;text-align:left}
 .camp-next-task .habit-art {flex:none;background:none}
@@ -2400,7 +2390,6 @@ html:has(.motion-sheet[open]) .game-scroll { overflow: hidden; }
   }
 }
 .painted-camp-actions .camp-lantern-seat { left: 9%; top: 40%; width: 11%; height: 11%; }
-.painted-camp-actions .camp-fire-seat { left: 50%; bottom: 26%; width: 22%; height: 20%; }
 .painted-camp-actions .camp-chest-seat { left: 7.5%; bottom: 35.5%; width: 17.5%; height: 10%; }
 .painted-camp-weapon { position: absolute; inset: auto auto 19.5% 1.5%; width: 32%; height: 21%; pointer-events: none; }
 .painted-camp-weapon .camp-weapon-layer { height: 100%; }

@@ -82,7 +82,6 @@ export function CampRitual({ save, date, evening, invite, update, close, strike 
   function finish(begin: boolean) {
     update((s) => {
       const daily = (s.campPlanning ??= {});
-      daily.briefingDate = date;
       if (evening) {
         if (note.trim() || daily.reflections?.[date])
           (daily.reflections ??= {})[date] = {

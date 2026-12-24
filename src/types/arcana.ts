@@ -552,6 +552,7 @@ export interface CampReflection {
 
 export interface CampPlanning {
   briefingDate?: string;
+  reflectionShownDate?: string;
   plan?: { date: string; minutes: number; domain: LifeDomain; priorities: string[] };
   evening?: { date: string; completed: number; total: number; tasks: {title:string; done:boolean}[]; dismissed?: boolean; rested?: boolean };
   merlinVisitDate?: string;
