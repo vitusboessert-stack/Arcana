@@ -9,7 +9,7 @@ import { inferDomain, computeAnalytics, getCurrentBossDef, getCurrentBossMaxHp, 
 import { ATMOSPHERE_PRESETS, useAtmosphere } from '../engine/atmosphere';
 import { type HeroSave, type RealmSection } from '../types/arcana';
 import { CampSeatedAvatar } from './CampSeatedAvatar';
-import { MerlinAvatar, PetSprite } from './PixelSprite';
+import { BossSprite, MerlinAvatar, PetSprite } from './PixelSprite';
 import { displayBossName } from './RaidBossCard';
 
 const SECONDARY = 'min-h-10 rounded-full border border-white/12 bg-[#24212c] px-3 py-2 text-xs font-semibold text-[#eae3f5]';
@@ -171,14 +171,8 @@ function CampDay({
         <button className="camp-grip" type="button" aria-label={de ? 'Tagesplan' : 'Daily briefing'} onClick={()=>setSheet(evening?'evening':'morning')} />
         <button type="button" onClick={event => { event.currentTarget.focus({ preventScroll: true }); onOpenRealm('Boss'); }} className="camp-boss-card" aria-haspopup="dialog">
           <span className="camp-boss-row">
-            <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
-              <path fill="#815795" d="M4 44 12 20 27 10 40 4 35 19 20 37Z"/>
-              <path fill="#e0c4eb" d="M4 44 16 23 40 4 22 30Z"/>
-              <path fill="#b18fc9" d="M4 44 22 30 20 37ZM12 20 27 10 16 23Z"/>
-              <path fill="#98749f" d="M13 8 23 12 34 40 25 43Z"/>
-              <path fill="#f3d6ed" d="M13 8 23 12 19 15ZM20 26 29 21 23 31Z"/>
-              <path fill="#fff5e4" d="m33 4 1 5 5 1-5 1-1 5-1-5-5-1 5-1Z"/>
-            </svg>
+            <BossSprite className="camp-boss-icon" glow={false} name={boss.name} art={boss.art}
+              wins={save.bossRotationIndex ?? save.bossWins} />
             <span className="camp-boss-copy">
               <small>{!save.encounter ? (de ? 'Nächste Begegnung' : 'Upcoming encounter') :
                 save.encounter.started ? 'Phase ' + 'I'.repeat(battlePhase(save.bossHp,maxHp)) :
@@ -197,7 +191,7 @@ function CampDay({
         {next ? <button type="button" className="camp-next-task" onClick={() => onPrepareTask(`${next.type}:${next.task.id}`)}>
           <HabitArt title={next.task.title} domain={domain} />
           <span title={next.task.title}>{next.task.title}</span>
-          <small>{de ? `${queue.length} offen` : `${queue.length} remaining`}</small>
+          <ChevronRight size={17} strokeWidth={3} className="camp-boss-chevron" aria-hidden />
         </button> : <p className="py-3 text-sm">{de ? 'Keine offenen Aufgaben für heute.' : 'No open tasks for today.'}</p>}
         {(save.focus.active || next) && <button className="camp-start" type="button" onClick={save.focus.active ? onResume : () => onPrepareTask(`${next.type}:${next.task.id}`)}>
           <Play size={17} fill="currentColor" />{save.focus.active ? (de ? 'Zur Fokus-Sitzung' : 'Return to session') : (de ? 'Jetzt starten' : 'Start now')}
