@@ -49,7 +49,7 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
       <div className="task-header-actions">
         <button type="button" aria-label={de?'To-Do hinzufügen':'Add to-do'} onClick={onAdd}><FilledIcon name="plus" /></button>
         <button type="button" aria-label={de?'Aufgabenoptionen':'Task options'} aria-expanded={stack} onClick={()=>setStack(!stack)}><FilledIcon name="layers" size={19} /></button>
-        <button type="button" aria-label={de?'Aufgaben suchen':'Search tasks'} aria-expanded={searchOpen}
+        <button type="button" aria-label={de?'Aufgaben suchen':'Search tasks'} className="todo-search-toggle" aria-expanded={searchOpen}
           onClick={()=>{setSearchOpen(!searchOpen);if(searchOpen)setQuery('');}}><FilledIcon name="search" size={19} /></button>
       </div>
     </header>

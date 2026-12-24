@@ -283,6 +283,10 @@ export function RealmViews(props: RealmViewsProps) {
     return (
       <div key="realm-home" className="space-y-[var(--ui-section-gap)]">
         <header className="page-top-bar task-workspace-header realm-profile-header">
+          <button type="button" className="realm-back ui-touch" onClick={onBack}
+            aria-label={lang === 'de' ? 'Zurück' : 'Go back'}>
+            <FilledIcon name="back" size={22} />
+          </button>
           <h1>{t.realmTitle}</h1>
           <div className="task-header-actions">
             <button type="button" onClick={() => props.onOpenSection('Settings')} aria-label={t.settings}>

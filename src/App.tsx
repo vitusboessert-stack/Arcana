@@ -147,6 +147,8 @@ export default function App() {
   const gameScrollRef = useRef<HTMLDivElement>(null);
   const [screen, setScreen] = useState<AppScreen>(() => (save ? 'game' : 'onboarding'));
   const [tab, setTab] = useState<TabId>('camp');
+  const realmOrigin = useRef<TabId>('camp');
+  const showDock = tab !== 'realm';
   const tabScrollPositions = useRef(new Map<TabId, number>());
   const [realmSection, setRealmSection] = useState<RealmSection>('');
   const [inventoryOpen, setInventoryOpen] = useState(false);
@@ -402,7 +404,7 @@ export default function App() {
       shell.style.removeProperty('--dock-height');
       shell.removeAttribute('data-iphone-standalone');
     };
-  }, [screen]);
+  }, [screen, showDock]);
 
   const lang = save?.language || 'en';
   const t = getT(lang);
@@ -611,6 +613,7 @@ export default function App() {
       if (realmSection) openRealmSection('');
       return;
     }
+    if (nextTab === 'realm' && tab !== 'realm') realmOrigin.current = tab;
     if (gameScrollRef.current) tabScrollPositions.current.set(tab, gameScrollRef.current.scrollTop);
     const change = () => {
       if (nextTab === 'focus') setFocusQuestKey(questKey);
@@ -1184,7 +1187,7 @@ export default function App() {
               ambientSettings={realmSection === 'Settings' ? <AmbientPlayerCard lang={lang} enabled={Boolean(save.ambientEnabled)}
                 trackId={ambientTrackId} volume={ambientVolume} onToggle={toggleAmbient}
                 onSelectTrack={selectAmbientTrack} onChangeVolume={changeAmbientVolume} /> : undefined}
-              onBack={() => openRealmSection('')}
+              onBack={() => realmSection ? openRealmSection('') : handleTabSwitch(realmOrigin.current, focusQuestKey)}
               onOpenSection={openRealmSection}
               onOpenAvatarEdit={() => { setToast(null); setModal({ type: 'avatar-edit' }); }}
               onOpenClassSwitch={() => setModal({ type: 'class-switch' })}
@@ -1451,7 +1454,7 @@ export default function App() {
         flushSave();
         refreshStorage(n => n + 1);
       }}>{lang === 'de' ? 'Nicht gespeichert. Speicher prüfen und erneut versuchen.' : 'Not saved. Check storage and tap to retry.'}</button>}
-      <nav className="pixel-dock z-30 px-3 lg:hidden">
+      {showDock && <nav className="pixel-dock z-30 px-3 lg:hidden">
         <div className="mx-auto grid max-w-md grid-cols-5 items-center gap-1">
           {navItems.map((item) => {
             const active = tab === item.id;
@@ -1474,7 +1477,7 @@ export default function App() {
             );
           })}
         </div>
-      </nav>
+      </nav>}
 
       {inventoryOpen && <InventorySheet save={save} close={() => setInventoryOpen(false)}
         chest={() => { setInventoryOpen(false); setModal({ type: 'inventory' }); }}

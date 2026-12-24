@@ -1648,6 +1648,9 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
   padding-inline: .7rem;
 }
 .todo-filter-strip option { background:#242428; color:#f0eef2; }
+.todo-search:focus {outline:none;border-color:#85858c}
+.task-header-actions .todo-search-toggle[aria-expanded=true]::before {border-color:transparent}
+.task-header-actions .todo-search-toggle:focus-visible {outline-color:#85858c}
 .todo-search { min-height:var(--ui-touch); width:100%; border:1px solid #4f4e54; border-radius:.75rem; padding-inline:.7rem; background:#18181b; font-size:16px; }
 .todo-flat-list { display:grid; gap:var(--ui-card-gap); padding:0; margin:0; list-style:none; }
 .todo-flat-row {
@@ -2110,7 +2113,8 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
 .todo-empty .merlin-actions button:hover {background:var(--arcana-lavender)}
 .todo-empty button:disabled {opacity:.45}
 
-.task-workspace-header.realm-profile-header { display:flex;justify-content:space-between;align-items:center }
+.realm-back {display:grid;place-items:center;border-radius:50%;background:#1b1b1e;color:#f5f5f7}
+.realm-profile-header h1 {margin-inline-start:.25rem}
 .realm-profile-header + .realm-profile-overview { margin-top:1rem }
 .realm-profile-overview { display:grid;justify-items:center;gap:.75rem;text-align:center }
 .realm-profile-avatar { width:4.7rem;aspect-ratio:1;border-radius:50%;border:1px solid var(--arcana-lavender);background:var(--arcana-lavender-surface) }
@@ -2343,7 +2347,6 @@ html:has(.motion-sheet[open]) .game-scroll { overflow: hidden; }
   .character-view { margin-inline: -1rem; }
 }
 @media (max-width: 1023px) {
-  .game-shell:has(.character-view) > .pixel-dock { display: none; }
   .game-scroll:has(.character-view) { padding-bottom: 0; }
   .arcana-ui:has(.character-view) { padding-top: 0; }
   .character-view { min-height: 100dvh; }
@@ -2544,7 +2547,7 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
   inset: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  padding-bottom: 1rem;
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
   background: var(--bg-canvas);
 }
 .navigation-page:has(.character-view) { padding-bottom: 0; }
