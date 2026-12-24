@@ -103,7 +103,7 @@ export function RaidBossCard({
           return <div className="raid-prep-row" key={key}>
             <span aria-hidden="true" className={count === goal
               ? 'grid place-items-center rounded-md border border-white bg-white text-[#111114] shadow-[0_0_12px_rgba(255,255,255,0.22)]'
-              : 'rounded-md border border-[var(--arcana-lavender)]'}>
+              : 'rounded-md border border-white/[0.16] bg-white/[0.08]'}>
               {count === goal && <Check size={16} strokeWidth={3} />}
             </span>
             {de ? `${goal} ${german} abschließen` : `Complete ${goal} ${en}`}
