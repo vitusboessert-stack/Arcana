@@ -282,7 +282,7 @@ export function RealmViews(props: RealmViewsProps) {
 
     return (
       <div key="realm-home" className="space-y-[var(--ui-section-gap)]">
-        <header className="page-top-bar task-workspace-header realm-profile-header">
+        <header className="task-workspace-header realm-profile-header">
           <button type="button" className="realm-back ui-touch" onClick={onBack}
             aria-label={lang === 'de' ? 'Zurück' : 'Go back'}>
             <FilledIcon name="back" size={22} />
