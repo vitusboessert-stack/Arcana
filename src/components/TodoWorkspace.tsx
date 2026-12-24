@@ -1,8 +1,8 @@
 import { HabitArt } from './HabitArt';
 import { FilledIcon } from './FilledIcon';
-import { MerlinAvatar } from './PixelSprite';
+import { MerlinDialogue, merlinRevealDuration } from './MerlinDialogue';
 import { TaskChecklist } from './TaskFormFields';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Check, Search, Weight } from 'lucide-react';
 import { TaskPriorityBadge } from './PixelWorkspace';
 import { inferDomain, shiftDate, today } from '../engine/game';
@@ -23,6 +23,11 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
   const [query,setQuery]=useState('');
   const [stack,setStack]=useState(false);
   const [recentlyChecked, setRecentlyChecked] = useState<string[]>([]);
+  useEffect(() => {
+    if (!recentlyChecked.length) return;
+    const timer = window.setTimeout(() => setRecentlyChecked([]), 650);
+    return () => clearTimeout(timer);
+  }, [recentlyChecked]);
   const allClear = status === 'unfinished' && range === 'all' && effort === 'all' &&
     !query.trim() && save.todos.every(todo => todo.done && !recentlyChecked.includes(todo.id));
   const date=today();
@@ -85,18 +90,39 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
       </div>
       {todo.steps && todo.steps.length > 0 && <TaskChecklist steps={todo.steps} de={de} onToggle={index=>onToggleStep(todo.id,index)} />}
     </li>)}</ul> : allClear ? (
-      <div className="todo-empty-merlin">
-        <div className="todo-empty-scene" aria-hidden="true">
-          <span className="todo-empty-stars" />
-          <span className="todo-empty-ground" />
-          <MerlinAvatar includeBackground={false} classNameWrapper="todo-empty-sprite" />
-        </div>
-        <h2>{de ? 'Alles erledigt' : 'All clear'}</h2>
-        <button type="button" onClick={onAdd}>
-          <FilledIcon name="plus" size={16} />
-          {de ? 'Aufgabe erstellen' : 'Create task'}
-        </button>
-      </div>
+      <EmptyTodos de={de} completed={save.todos.length > 0} onAdd={onAdd}/>
     ) : <p className="todo-workspace-empty">{de?'Keine Aufgaben in dieser Ansicht.':'No tasks in this view.'}</p>}
   </section>;
+}
+
+function EmptyTodos({de,completed,onAdd}:{de:boolean;completed:boolean;onAdd:()=>void}) {
+  const [hidden,setHidden] = useState(() => {
+    try { return localStorage.getItem('arcana-todo-tip-dismissed') === 'yes'; }
+    catch { return false; }
+  });
+  const [ready,setReady] = useState(false);
+  const text = de
+    ? 'Du kannst eine Aufgabe auch **ohne Frist** anlegen. Wenn du weißt, wann du Zeit dafür hast, ergänze das Datum über „Bearbeiten“.'
+    : 'Have a task in mind? **Leave the deadline blank** for now. When you’re ready, tap Edit to give it a date.';
+  useEffect(() => {
+    if (hidden) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return setReady(true);
+    setReady(false);
+    const timer = window.setTimeout(()=>setReady(true),merlinRevealDuration(text));
+    return () => clearTimeout(timer);
+  },[text,hidden]);
+  return <div className="todo-empty">
+    <div className="todo-empty-main">
+      <div className="todo-empty-icon"><FilledIcon name="todos" size={32}/></div>
+      <h2>{completed ? (de?'Alles erledigt':'All clear') : (de?'Noch keine Aufgaben':'No todos yet')}</h2>
+      <p>{de?'Eine Sache, die du erledigen möchtest.':'One thing you want to finish.'}</p>
+      <button onClick={onAdd}>{de?'Aufgabe erstellen':'Create a todo'}</button>
+    </div>
+    {!hidden && <MerlinDialogue key={text} text={text}>
+      <button disabled={!ready} onClick={()=>{
+        setHidden(true);
+        try { localStorage.setItem('arcana-todo-tip-dismissed','yes'); } catch { /* Session only */ }
+      }}>{de?'Verstanden':'Got it'}</button>
+    </MerlinDialogue>}
+  </div>;
 }

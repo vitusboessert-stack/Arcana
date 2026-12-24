@@ -155,9 +155,9 @@ function ModalContent(props: ModalsProps) {
   return (
     <motion.div
       inert={!isPresent}
-      initial={animateSheet ? { opacity: 0 } : false}
-      animate={animateSheet ? { opacity: 1 } : undefined}
-      exit={animateSheet ? { opacity: 0, transition: { duration: .19 } } : undefined}
+      initial={reduceMotion ? false : { opacity: 0 }}
+      animate={reduceMotion ? undefined : { opacity: 1 }}
+      exit={reduceMotion ? undefined : { opacity: 0, transition: { duration: .19 } }}
       transition={animateSheet ? { duration: .24 } : undefined}
       className={`fixed inset-0 z-50 grid bg-black/80 backdrop-blur-md ${isTaskCreate ? 'task-create-overlay' : isAvatarEdit ? 'avatar-edit-overlay' : 'place-items-center p-3 sm:p-4'}`}
       onClick={(e) => {
@@ -165,9 +165,9 @@ function ModalContent(props: ModalsProps) {
       }}
     >
       <motion.div
-        initial={animateSheet ? { y: '100%' } : false}
-        animate={animateSheet ? { y: 0 } : undefined}
-        exit={animateSheet ? { y: '100%', transition: { duration: .2, ease: [.4, 0, 1, 1] } } : undefined}
+        initial={reduceMotion ? false : animateSheet ? { y: '100%' } : {scale:.97,y:10}}
+        animate={reduceMotion ? undefined : { y: 0, scale: 1 }}
+        exit={reduceMotion ? undefined : animateSheet ? { y: '100%', transition: { duration: .2, ease: [.4, 0, 1, 1] } } : {scale:.97,y:10,transition:{duration:.17}}}
         transition={animateSheet ? { duration: .3, ease: [.22, .82, .32, 1] } : undefined}
         role="dialog"
         aria-modal="true"

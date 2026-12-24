@@ -131,6 +131,26 @@ const INSTRUMENTS = {
 };
 
 let effectsBus: GainNode | null = null;
+let output: GainNode | null = null;
+let masterLevel = 1;
+let effectsLevel = .75;
+
+function masterOutput(ctx: AudioContext) {
+  if (!output) {
+    output = ctx.createGain();
+    output.gain.value = masterLevel;
+    output.connect(ctx.destination);
+  }
+  return output;
+}
+
+export function setAudioMix(master: number, effects: number) {
+  masterLevel = master;
+  effectsLevel = effects;
+  if (!audioCtx) return;
+  output?.gain.setTargetAtTime(master, audioCtx.currentTime, .025);
+  effectsBus?.gain.setTargetAtTime(effects, audioCtx.currentTime, .025);
+}
 const instrumentWaves = new Map<string, PeriodicWave>();
 
 function playOrchestralCue(ctx: AudioContext, dest: AudioNode, kind: GameSound) {
@@ -178,8 +198,10 @@ function getEffectsBus(ctx: AudioContext) {
   }
   room.buffer = impulse;
   tail.gain.value = .17;
-  bus.connect(ctx.destination);
-  bus.connect(room).connect(tail).connect(ctx.destination);
+  bus.gain.value = effectsLevel;
+  const mix = masterOutput(ctx);
+  bus.connect(mix);
+  bus.connect(room).connect(tail).connect(mix);
   effectsBus = bus;
   return bus;
 }
@@ -192,7 +214,13 @@ export function playSfx(kind: GameSound | 'gold' | 'forge', enabled: boolean) {
   try {
     const ctx = getCtx();
     if (!ctx) return;
-    const bus = getEffectsBus(ctx);
+    // Balance existing cues so coins sit behind completion and quiet actions stay subtle.
+    const bus = ctx.createGain();
+    const trim: Partial<Record<typeof kind, number>> = {
+      gold: .48, equip: .58, forge: .46, level: .82, completion: .92, portal: .82, 'focus-completion': .86,
+    };
+    bus.gain.value = trim[kind] ?? .8;
+    bus.connect(getEffectsBus(ctx));
     if (kind !== 'forge' && kind !== 'gold') return playOrchestralCue(ctx, bus, kind);
     const startTime = ctx.currentTime + (kind === 'forge' ? 0 : .19);
     if (kind === 'forge') {
@@ -534,7 +562,7 @@ export function startAmbientSoundscape(trackId: AmbientSoundscapeId, volume = 0.
   masterGain.gain.linearRampToValueAtTime(Math.max(0.0001, clampedVol * 0.42), ctx.currentTime + 0.45);
 
   lowpass.connect(masterGain);
-  masterGain.connect(ctx.destination);
+  masterGain.connect(masterOutput(ctx));
 
   const stopNodes: (() => void)[] = [];
 
@@ -1046,7 +1074,7 @@ export function sceneSounds(scene: 'camp' | 'grove', volume: number, phase: Time
   const audio = ctx;
   const bus = audio.createGain();
   bus.gain.value = volume;
-  bus.connect(audio.destination);
+  bus.connect(getEffectsBus(audio));
   const camp = scene === 'camp';
   const evening = phase === 'night' || phase === 'dusk';
   const wind = camp ? audio.createBufferSource() : null;

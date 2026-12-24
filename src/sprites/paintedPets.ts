@@ -23,7 +23,7 @@ export function paintPet({ sprite, color }: Pet, resting: boolean) {
   const pale = '#ead1b1';
   const eye = (x: number, y: number) => resting
     ? `<path d="M${x-1.15} ${y}q1.15 1.15 2.3 0" fill="none" stroke="${ink}" stroke-width=".42" stroke-linecap="round"/>`
-    : dot(x, y, .83, ink);
+    : `<g class="pet-eye">${dot(x, y, .83, ink)}</g>`;
   let body: string;
 
   switch (shapes[sprite]) {
@@ -58,7 +58,7 @@ export function paintPet({ sprite, color }: Pet, resting: boolean) {
           : 'M9 15Q15 11 22 13Q26 15 25 18Q24 20 22 19.5Q18 18.6 15 19.5Q10 20 9 15Z', mid) +
         path('M12 15Q19 11 24 16Q19 14 12 15', light) +
         (sprite === 'deer' ? dot(17, 15, .55, pale) + dot(20, 15.5, .55, pale) + dot(22, 16.3, .45, pale) : '') +
-        `<g transform="translate(0 ${resting ? 2 : 0})">${antlers}${ears}` +
+        `<g class="pet-head" transform="translate(0 ${resting ? 2 : 0})">${antlers}${ears}` +
         path('M3 13Q5 9 10 10Q15 10 15 15Q14 20 9 20Q3 20 2 17Z', mid) +
         path('M4 12Q8 8 13 13Q9 11 4 12', light) +
         path(muzzle, sprite === 'fox' || sprite === 'bunny' ? pale : light) +
@@ -141,7 +141,7 @@ export function paintPet({ sprite, color }: Pet, resting: boolean) {
     scarecrow: path('M9 6L20 5 21 6 10 7ZM13 13L15 16 19 13 17 17 13 17Z','#deb175')+path('M13 19L16 18 17 21 14 22Z','#b88761')
   };
   body += shapes[sprite] === 'mammal'
-    ? `<g transform="translate(0 ${resting ? 2 : 0})">${markings[sprite]}${eye(8,14.4)}</g>`
+    ? `<g class="pet-head" transform="translate(0 ${resting ? 2 : 0})">${markings[sprite]}${eye(8,14.4)}</g>`
     : markings[sprite];
   if (resting && sprite === 'fox') {
     body = path('M4 20C6 8 27 7 27 17Q27 24 13 23Z',mid) +
@@ -157,7 +157,7 @@ export function paintPet({ sprite, color }: Pet, resting: boolean) {
     `<linearGradient id="${gid}fur" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${light}"/><stop offset=".55" stop-color="${mid}"/><stop offset="1" stop-color="${shade}"/></linearGradient>` +
     `<radialGradient id="${gid}sh" cx="50%" cy="50%" r="50%"><stop stop-color="#1d1620" stop-opacity=".42"/><stop offset="1" stop-color="#1d1620" stop-opacity="0"/></radialGradient>` +
     `</defs>`;
-  return `${defs}<g shape-rendering="geometricPrecision" data-painted-pet="${sprite}"><ellipse cx="14" cy="22.8" rx="11.5" ry="2.0" fill="url(#${gid}sh)"/>${body.replaceAll(`fill="${mid}"`, `fill="url(#${gid}fur)"`)}</g>`;
+  return `${defs}<g shape-rendering="geometricPrecision" data-painted-pet="${sprite}"><ellipse cx="14" cy="22.8" rx="11.5" ry="2.0" fill="url(#${gid}sh)"/><g class="pet-body">${body.replaceAll(`fill="${mid}"`, `fill="url(#${gid}fur)"`)}</g></g>`;
 }
 
 // Portal poses show the back of the head and put tails and folded wings in the foreground.

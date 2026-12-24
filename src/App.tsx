@@ -1,3 +1,4 @@
+import { navigatePage } from './components/pageMotion';
 import { showOpening } from './opening';
 import { InventorySheet } from './components/InventorySheet';
 import { HabitArt } from './components/HabitArt';
@@ -99,7 +100,7 @@ import {
 } from './engine/game';
 import { useAtmosphere } from './engine/atmosphere';
 import { generateMerlinSpeech, type MerlinSpeech } from './engine/merlin';
-import { sceneSounds, playSfx, setAmbientVolume, stopAmbientSoundscape, syncAmbientAudio } from './engine/sound';
+import { setAudioMix, sceneSounds, playSfx, setAmbientVolume, stopAmbientSoundscape, syncAmbientAudio } from './engine/sound';
 import { getDomainLabel, getT, getTimeOfDayLabel } from './i18n/translations';
 import { CampView } from './components/CampView';
 import { FocusDungeonView, type FocusClaimResult } from './components/FocusDungeonView';
@@ -169,11 +170,14 @@ export default function App() {
   const slotTimersRef = useRef<Record<string, number>>({});
 
   const atmos = useAtmosphere(save?.atmosphereMode || 'auto');
+  useLayoutEffect(() => {
+    setAudioMix(save?.masterVolume ?? 1, save?.soundEnabled ? save.effectsVolume ?? .75 : 0);
+  }, [save?.masterVolume, save?.effectsVolume, save?.soundEnabled]);
   const nature = tab === 'camp' ? 'camp' : tab === 'realm' && realmSection === 'The Grove' ? 'grove' : null;
   useEffect(() => {
     if (screen === 'game' && nature && save?.soundEnabled)
-      return sceneSounds(nature, save.ambientVolume ?? .45, atmos.timePhase);
-  }, [screen, nature, save?.soundEnabled, save?.ambientVolume, atmos.timePhase]);
+      return sceneSounds(nature, .45, atmos.timePhase);
+  }, [screen, nature, save?.soundEnabled, atmos.timePhase]);
 
   const notify = (msg: string, undo = false) => {
     setToast({ message: msg, undo, id: ++toastId.current });
@@ -594,18 +598,28 @@ export default function App() {
 
   const openRealmSection = (section: RealmSection) => {
     if (section === "Equipment") { setInventoryOpen(true); return; }
-    setCenterWorldOnHero(false);
-    setRealmSection(section);
+    const change = () => {
+      setCenterWorldOnHero(false);
+      setRealmSection(section);
+    };
+    if (section === 'Pets' || realmSection === 'Pets' || section === realmSection) change();
+    else navigatePage(change, !section);
   };
 
-  const handleTabSwitch = (nextTab: TabId, questKey = "free") => {
-    if (nextTab === "focus") setFocusQuestKey(questKey);
-    if (tab !== nextTab) {
-      if (gameScrollRef.current) tabScrollPositions.current.set(tab, gameScrollRef.current.scrollTop);
-      setTab(nextTab);
-      window.scrollTo({ top: 0, behavior: 'instant' });
+  const handleTabSwitch = (nextTab: TabId, questKey = "free", section: RealmSection = '') => {
+    if (tab === nextTab && !section) {
+      if (realmSection) openRealmSection('');
+      return;
     }
-    setRealmSection('');
+    if (gameScrollRef.current) tabScrollPositions.current.set(tab, gameScrollRef.current.scrollTop);
+    const back = navItems.findIndex(item=>item.id===nextTab) < navItems.findIndex(item=>item.id===tab);
+    navigatePage(() => {
+      if (nextTab === 'focus') setFocusQuestKey(questKey);
+      setTab(nextTab);
+      setCenterWorldOnHero(false);
+      setRealmSection(section);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    },back);
   };
 
   const pageTitle = navItems.find((item) => item.id === tab)?.label;
@@ -616,8 +630,7 @@ export default function App() {
       setCampBossOpen(true);
       return;
     }
-    handleTabSwitch('realm');
-    openRealmSection(section);
+    handleTabSwitch('realm', 'free', section);
   };
 
   const openStoryCutscene: NonNullable<Parameters<typeof BossSection>[0]['onOpenCutscene']> = (arcId, stageId, mode = 'stage') => {
@@ -1479,7 +1492,7 @@ export default function App() {
         modal={modal}
         save={save}
         onClose={() => setModal(null)}
-        onViewProfile={() => { setModal(null); setTab('realm'); openRealmSection('Profile'); }}
+        onViewProfile={() => { setModal(null); handleTabSwitch('realm', 'free', 'Profile'); }}
         onCreateHabit={(title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal, extras) => {
           const created = mutate(d => {
             const taskExtras: TaskExtras = { description: extras.description, steps: extras.steps };
@@ -1605,8 +1618,7 @@ export default function App() {
         }}
         onGoMarket={() => {
           setModal(null);
-          setTab('realm');
-          setRealmSection('Market');
+          handleTabSwitch('realm', 'free', 'Market');
         }}
         onToggleInventoryItem={(itemId, currentlyEquipped, slot) => {
           if (currentlyEquipped) {

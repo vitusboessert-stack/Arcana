@@ -622,6 +622,8 @@ export interface HeroSave {
   activeCosmetics: Partial<Record<'Frame' | 'Badge', string>>;
   friends: string[];
   soundEnabled: boolean;
+  masterVolume?: number;
+  effectsVolume?: number;
   faintCount: number;
   welcomeShown: boolean;
   onboardingRewardClaimed: boolean;

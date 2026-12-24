@@ -413,6 +413,22 @@ export function RealmViews(props: RealmViewsProps) {
             onGoStart={props.onGoStart}
             onReset={props.onOpenResetConfirm}
           />
+          <div className="audio-mix">
+            {(['masterVolume','effectsVolume'] as const).map(key => {
+              const master = key === 'masterVolume';
+              const value = save[key] ?? (master ? 1 : .75);
+              return <label key={key}>
+                <span>{master ? (lang==='de'?'Gesamtlautstärke':'Master Volume') : (lang==='de'?'Soundeffekte':'Sound Effects')}</span>
+                <output>{Math.round(value*100)}%</output>
+                <input type="range" min="0" max="100" value={Math.round(value*100)}
+                  onChange={event=>{
+                    const volume = event.currentTarget.valueAsNumber / 100;
+                    props.updateHero(draft=>{draft[key]=volume;});
+                  }}/>
+              </label>;
+            })}
+          </div>
+          <h2>{lang==='de'?'Hintergrundmusik':'Ambient Music'}</h2>
           {props.ambientSettings}
         </div>
       )}
@@ -2180,8 +2196,8 @@ function SettingsSection({
 
       <div className="flex flex-wrap items-center justify-between gap-4 p-5">
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-[#f5f5f7]">{t.soundLabel}</p>
-          <p className="text-xs text-[#8e8e93]">{t.soundDesc}</p>
+          <p className="text-sm font-semibold text-[#f5f5f7]">{lang==='de'?'Soundeffekte':'Sound Effects'}</p>
+          <p className="text-xs text-[#8e8e93]">{lang==='de'?'Aktionen und Naturgeräusche':'Action cues and nature sounds'}</p>
         </div>
         <button
           type="button"

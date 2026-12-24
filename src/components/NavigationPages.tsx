@@ -17,7 +17,7 @@ export function NavigationPages({ id, children }: { id: string; children: ReactE
       committedContent.current = children;
     } else {
       if (page.current) scrollPositions.current.set(frame.id, page.current.scrollTop);
-      const animate = track.current?.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const animate = !document.documentElement.dataset.pageMotion && track.current?.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       // Replace the source before painting, so neither edge can reveal it.
       setFrame({ id, motion: animate ? (id === '' ? 'back' : 'open') : undefined });
     }
@@ -32,9 +32,9 @@ export function NavigationPages({ id, children }: { id: string; children: ReactE
     const back = frame.motion === 'back';
     const animation = track.current.animate(
       back
-        ? [{ opacity: 0.85 }, { opacity: 1 }]
+        ? [{ transform: "translateX(-12%)", opacity: .5 }, { transform: "none", opacity: 1 }]
         : [
-            { transform: 'translate3d(8px, 0, 0)', opacity: 0.85 },
+            { transform: 'translate3d(18%, 0, 0)', opacity: 0.85 },
             { transform: 'translate3d(0, 0, 0)', opacity: 1 },
           ],
       { duration: back ? 180 : 260, easing: 'cubic-bezier(.2, .8, .25, 1)' },

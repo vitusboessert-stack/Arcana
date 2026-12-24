@@ -876,6 +876,8 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
     activeCosmetics: raw.activeCosmetics || {},
     friends: Array.isArray(raw.friends) ? raw.friends : [],
     soundEnabled: raw.soundEnabled ?? true,
+    masterVolume: Number.isFinite(raw.masterVolume) ? Math.max(0, Math.min(1, raw.masterVolume!)) : 1,
+    effectsVolume: Number.isFinite(raw.effectsVolume) ? Math.max(0, Math.min(1, raw.effectsVolume!)) : .75,
     faintCount: raw.faintCount ?? 0,
     gearPurchasedCount:
       typeof raw.gearPurchasedCount === 'number'
