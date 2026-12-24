@@ -1,5 +1,5 @@
 import { armorProgress, phase, preparation, discipline, power } from '../engine/encounters';
-import { ArrowLeft, BookOpen, Play } from 'lucide-react';
+import { ArrowLeft, BookOpen, Check, Play } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { getActiveStoryArc, discoverBoss, today, shiftDate, getCurrentBossDef, getCurrentBossMaxHp } from '../engine/game';
 import { getT } from '../i18n/translations';
@@ -93,17 +93,26 @@ export function RaidBossCard({
         <p>{progress === rule[2] ? (de ? 'Rüstung zerstört' : 'Armor broken') :
           (de ? 'Zerstöre die Rüstung für mehr Schaden.' : 'Break the armor to increase damage.')}
           {' '}{stage < 3 && (de ? 'Nächste Phase bei ' : 'Next phase at ') + (stage === 1 ? '60%' : '25%') + ' HP.'}</p>
-      </section> : <section className="raid-guard">
-        <strong>{de ? 'Vorbereitung' : 'Preparation'} · {done}/3</strong>
-        {preparation.map(([key,goal,en,german]) => {
-          const count = Math.min(work?.[key] ?? 0,goal);
-          return <p key={key}><b>{count===goal ? '✓' : count+'/'+goal}</b>{goal} {de ? german : en}</p>;
+      </section> : <section className="raid-preparation">
+        <h3>{de ? 'Vorbereitung' : 'Preparation'}<span>{done} / {preparation.length}</span></h3>
+        <div className="raid-prep-track" aria-hidden="true">
+          <div style={{ width: (done / preparation.length * 100) + '%' }} />
+        </div>
+        {preparation.map(([key, goal, en, german]) => {
+          const count = Math.min(work?.[key] ?? 0, goal);
+          return <div className="raid-prep-row" key={key}>
+            <span aria-hidden="true" className={count === goal
+              ? 'grid place-items-center rounded-md border border-white bg-white text-[#111114] shadow-[0_0_12px_rgba(255,255,255,0.22)]'
+              : 'rounded-md border border-[var(--arcana-lavender)]'}>
+              {count === goal && <Check size={16} strokeWidth={3} />}
+            </span>
+            {de ? `${goal} ${german} abschließen` : `Complete ${goal} ${en}`}
+            <span>{count} / {goal}</span>
+          </div>;
         })}
-        <p>{!work ? (de ? 'Entdecke den Boss, um zu beginnen.' : 'Discover the boss to start tracking.')
-          : (de ? 'Nach allen drei Zielen beginnt der Kampf.' : 'Complete all three goals to unlock damage.')}</p>
       </section>}
 
-      {!onOpenRaid && work?.started && (
+      {!onOpenRaid && (
         <dl className="raid-stats mt-5 grid grid-cols-2 gap-2">
           <div>
             <dt>{de ? 'Vorgemerkt' : 'Queued'}</dt>
@@ -126,7 +135,7 @@ export function RaidBossCard({
           </button>
         )}
         <button type="button" onClick={!work ? () => update(discoverBoss) : work.started ? onStrike : onBack}
-          className="flex min-h-[50px] min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-[#f5f5f7] px-3 py-2 text-sm leading-tight font-bold text-[#141416] hover:bg-white">
+          className="flex min-h-[50px] min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--arcana-lavender)] px-3 py-2 text-sm leading-tight font-bold text-[#141416] active:brightness-95">
           <Play className="h-4 w-4 shrink-0 fill-current" aria-hidden="true" />{!work ? (de ? 'Boss entdecken' : 'Discover boss') : !work.started ? (de ? 'Verstanden' : 'Got it') : getT(save.language ?? 'en').endDayStrike}
         </button>
       </div>

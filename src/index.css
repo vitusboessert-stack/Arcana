@@ -2177,6 +2177,7 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
 .navigation-page:has(.companion-sheet[open]),
 html:has(.motion-sheet[open]) .game-scroll { overflow: hidden; }
 .camp-boss-sheet {
+  max-height: calc(100dvh - max(20px, env(safe-area-inset-top)));
   width: min(100%, 32rem);
   padding-bottom: env(safe-area-inset-bottom);
   border: 0;
@@ -2862,7 +2863,25 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
   @keyframes page-return {from {transform:translateX(-30%);opacity:.8}}
 }
 
-.raid-hero[data-phase="0"] .raid-hero-art { filter: brightness(.16) drop-shadow(0 0 10px #c997ee66); }
+.raid-hero[data-phase="0"] .raid-hero-art > svg {
+  filter: brightness(0)
+    drop-shadow(1px 0 0 var(--arcana-lavender)) drop-shadow(-1px 0 0 var(--arcana-lavender))
+    drop-shadow(0 1px 0 var(--arcana-lavender)) drop-shadow(0 -1px 0 var(--arcana-lavender))
+    drop-shadow(0 0 5px color-mix(in srgb, var(--arcana-lavender) 45%, transparent));
+}
+.camp-boss-sheet .raid-hero[data-phase="0"] .raid-hero-art { height: clamp(130px, 100dvh - 635px, 260px); }
+.raid-preparation {
+  margin-top: 14px; padding: 13px 17px 6px; border-radius: 19px;
+  background: var(--surface-elevated); border: 1px solid var(--border-hairline);
+  color: var(--text-primary); font-variant-numeric: tabular-nums;
+}
+.raid-preparation h3 {display:flex;justify-content:space-between;font:700 16px/1.3 var(--font-display)}
+.raid-preparation h3 span {color:var(--arcana-lavender);font:600 14px/1.4 var(--font-sans)}
+.raid-prep-track {margin:9px 0 10px;background:#ffffff12;border-radius:8px;height:7px}
+.raid-prep-track > div {height:100%;background:var(--arcana-lavender);border-radius:inherit}
+.raid-prep-row {display:grid;grid-template-columns:21px 1fr auto;align-items:center;gap:14px;min-height:42px;font-size:13px;border-top:1px solid #ffffff12}
+.raid-prep-row > span:first-child {height:21px}
+
 .raid-hero[data-phase="2"] .raid-hero-art { filter: saturate(1.45) hue-rotate(36deg) drop-shadow(0 0 9px #e69745aa); }
 .raid-hero[data-phase="3"] .raid-hero-art { filter: sepia(.7) saturate(3) hue-rotate(310deg) drop-shadow(0 0 14px #ff4545bb); }
 .raid-meter {position:relative}
