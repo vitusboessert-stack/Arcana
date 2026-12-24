@@ -17,8 +17,8 @@
 .td-body h2 {font-size:1.35rem;line-height:1.15;overflow-wrap:anywhere}
 .td-body button,.td-body h3,.td-body h3 span,.task-archive button {display:flex;align-items:center;gap:9px}
 .td-body :is(button,h3) svg {width:18px;height:18px}
-.td-body .td-time {color:#bebcc4;font-size:.8rem;gap:2px}
-.td-time svg,.td-options svg:last-child {width:14px;color:#b6b3bb}
+.td-body .td-time {display:block;color:#bebcc4;font-size:.8rem}
+.td-options svg:last-child {width:14px;color:#b6b3bb}
 .td-more,.td-tags span,.td-body section,.td-body footer button,.task-archive {background:#232326;border-radius:14px}
 .td-more {height:44px;justify-content:center}
 .td-dismiss {position:absolute;inset:0;z-index:1}
@@ -57,4 +57,3 @@
 .task-edit-sheet.task-create-sheet .task-create-options :is(input,select) {background:#232326}
 .task-archive summary {cursor:pointer;line-height:44px}
 .task-archive button {text-align:left;overflow-wrap:anywhere}
-.td-body .td-time:focus-visible {outline:none;text-decoration:underline;text-underline-offset:3px}
