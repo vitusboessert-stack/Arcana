@@ -39,9 +39,9 @@ export function RaidBossCard({
   const done = preparation.filter(([key, goal]) => work && work[key] >= goal).length;
   const arc = boss.arcId ? getActiveStoryArc(save).arc : undefined;
   const title = arc ? (de ? arc.titleDe : arc.titleEn) : (de ? 'Endlos-Raid' : 'Endless Raid');
-  const encounter = arc
+  const chapter = arc
     ? `${de ? 'Kapitel' : 'Chapter'} ${boss.arcChapter} · ${(boss.stageIndex ?? 0) + 1}/${boss.totalStages}`
-    : `${de ? 'Begegnung' : 'Encounter'} ${save.bossWins + 1}`;
+    : null;
   const hp = Math.max(0, Math.min(save.bossHp, maxHp));
   const hpPercent = 100 * hp / Math.max(1, maxHp);
   const name = displayBossName(boss.name);
@@ -58,7 +58,7 @@ export function RaidBossCard({
         )}
         <div className="min-w-0">
           <Heading className="text-[17px] leading-tight font-semibold text-[#f5f5f7]">{title}</Heading>
-          <p className="mt-0.5 text-[13px] leading-tight text-[#a6a6ad]">{encounter}</p>
+          {chapter && <p className="mt-0.5 text-[13px] leading-tight text-[#a6a6ad]">{chapter}</p>}
         </div>
       </header>
 
