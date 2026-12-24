@@ -1698,12 +1698,6 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
   color: #f5f3f6;
 }
 .motion-sheet[open] { animation: completion-enter 280ms cubic-bezier(.2,.8,.2,1) both; }
-.completion-sheet::backdrop {
-  background: #08080ba6;
-  -webkit-backdrop-filter: blur(7px);
-  backdrop-filter: blur(7px);
-  touch-action: none;
-}
 .completion-sheet-content {
   display: grid;
   justify-items: center;
@@ -2192,6 +2186,13 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
   margin: 0 auto; padding: 0; color: #f5f0f9; background: #151219; border: 1px solid #53445f; border-radius: 1rem 1rem 0 0; }
 .companion-sheet { overflow-y: auto; overscroll-behavior: contain; }
 .companion-sheet::backdrop { background: #08060bc0; touch-action: none; }
+.camp-boss-sheet::backdrop,
+.completion-sheet::backdrop {
+  background: #08080ba6;
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  touch-action: none;
+}
 .motion-sheet::backdrop { transition: background-color 440ms ease; }
 .motion-sheet[data-closing]::backdrop { background-color: transparent; }
 .motion-sheet[data-closing] > * { pointer-events: none; }
