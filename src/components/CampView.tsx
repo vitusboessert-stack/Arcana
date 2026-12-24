@@ -170,7 +170,7 @@ function CampDay({
       <section className="camp-encounter">
         <button className="camp-grip" type="button" aria-label={de ? 'Tagesplan' : 'Daily briefing'} onClick={()=>setSheet(evening?'evening':'morning')} />
         <button type="button" onClick={event => { event.currentTarget.focus({ preventScroll: true }); onOpenRealm('Boss'); }} className="camp-boss-card" aria-haspopup="dialog">
-          <span className="camp-boss-row">
+          <span className="camp-boss-row" data-concealed={!save.encounter?.started}>
             <BossSprite className="camp-boss-icon" glow={false} name={boss.name} art={boss.art}
               wins={save.bossRotationIndex ?? save.bossWins} />
             <span className="camp-boss-copy">

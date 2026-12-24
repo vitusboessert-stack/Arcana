@@ -940,6 +940,8 @@
   width: 44px;
   height: 44px;
   flex: none;
+}
+.camp-boss-row[data-concealed="true"] .camp-boss-icon {
   filter: brightness(0) drop-shadow(0 0 1px var(--arcana-lavender)) drop-shadow(0 0 2px var(--arcana-lavender));
 }
 .camp-start {width:100%;min-height:45px;justify-content:center;font-weight:650;font-size:16px;border-radius:30px;background:var(--arcana-lavender);color:#1c1425}
