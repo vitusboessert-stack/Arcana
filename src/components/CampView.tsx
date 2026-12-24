@@ -1,4 +1,3 @@
-import { weekdayInsight } from './WeekdayInsight';
 import { FilledIcon } from './FilledIcon';
 import { HabitArt } from './HabitArt';
 import type { AtmosphereOverride } from '../types/arcana';
@@ -11,7 +10,6 @@ import { ATMOSPHERE_PRESETS, useAtmosphere } from '../engine/atmosphere';
 import { WORLD_REGIONS, type HeroSave, type RealmSection } from '../types/arcana';
 import { CampSeatedAvatar } from './CampSeatedAvatar';
 import { MerlinAvatar, PetSprite } from './PixelSprite';
-import { MerlinDialogue } from './MerlinDialogue';
 import { displayBossName } from './RaidBossCard';
 
 const SECONDARY = 'min-h-10 rounded-full border border-white/12 bg-[#24212c] px-3 py-2 text-xs font-semibold text-[#eae3f5]';
@@ -19,7 +17,6 @@ interface CampProps {
   save: HeroSave;
   updatePlan: (fn: (s:HeroSave)=>void)=>void;
   blocked: boolean;
-  onMerlinReviewDismissed: (date: string) => void;
   onOpenRealm: (section: RealmSection) => void;
   onPrepareTask: (key: string) => void;
   onResume: () => void;
@@ -53,7 +50,6 @@ function CampDay({
   hour,
   sunday,
   updatePlan, blocked,
-  onMerlinReviewDismissed,
   onOpenRealm,
   onPrepareTask, onResume,
   onOpenInventory,
@@ -69,15 +65,8 @@ function CampDay({
   const evening = hour >= 18 || !!record?.resolved;
   const [sheet, setSheet] = useState<'morning'|'evening'|null>(hour < 12 && !evening && camp?.briefingDate !== date ? 'morning' : null);
   const openSheet = sheet ?? (recap && !recap.dismissed ? 'evening' : null);
-  const reviewCard = useRef<HTMLDivElement>(null);
-  const [replayReview, setReplayReview] = useState(false);
   const merlinAtFire = sunday && save.campPlanning?.merlinVisitDate === date;
-  const showReview = merlinAtFire && (replayReview || save.campPlanning?.merlinReviewDismissedDate !== date);
   const canInviteMerlin = sunday && hour >= 6 && hour < 12 && !merlinAtFire;
-  const scrollToReview = () => requestAnimationFrame(() => reviewCard.current?.scrollIntoView({
-    block: 'nearest',
-    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-  }));
   const atmosphereDialog = useRef<HTMLDialogElement>(null);
   const pet = save.pets.find((item) => item.id === save.activePetId) ?? null;
 
@@ -114,11 +103,10 @@ function CampDay({
   const domain = next && (next.task.domain ?? inferDomain(next.task.title));
   const maxHp = getCurrentBossMaxHp(save);
   const bossHpPercent = Math.min(100, Math.max(0, save.bossHp / Math.max(1, maxHp) * 100));
-  const fitViewport = !showReview;
   const petSleeping = hour < 5 || hour >= 18;
   const phase = evening ? 'evening' : hour >= 12 || plan || camp?.briefingDate === date ? 'adventure' : 'morning';
   return (
-    <section data-phase={phase} className={fitViewport ? 'camp-view-fit' : 'space-y-4 pb-4'} aria-label="Camp">
+    <section data-phase={phase} className="camp-view-fit" aria-label="Camp">
       <div className="camp-hero">
         <div className="camp-stage painted-camp-stage">
           <div className="camp-scene-frame painted-camp-frame">
@@ -170,10 +158,7 @@ function CampDay({
           />
 
           {merlinAtFire && <button type="button" className="camp-merlin-seat absolute"
-            aria-label={de ? 'Merlins Tipp öffnen' : "Open Merlin’s tip"} onClick={() => {
-              setReplayReview(true);
-              scrollToReview();
-            }}>
+            aria-label={de ? "Merlins Tipp öffnen" : "Open Merlin’s tip"} onClick={() => onOpenRealm("Analytics")}>
             <MerlinAvatar seated includeBackground={false} classNameWrapper="h-full w-full" />
           </button>}
             </div>
@@ -190,16 +175,6 @@ function CampDay({
         </div>
       </div>
 
-      {showReview && (
-        <div ref={reviewCard} className="scroll-mt-24 weekday-insight">
-          <MerlinDialogue active={false} text={weekdayInsight(save)}>
-            <button type="button" onClick={() => {
-              onMerlinReviewDismissed(date);
-              setReplayReview(false);
-            }}>{de ? 'Schließen' : 'Close'}</button>
-          </MerlinDialogue>
-        </div>
-      )}
 
       {openSheet && !blocked && <CampRitual save={save} date={date} evening={openSheet==='evening'} invite={canInviteMerlin} update={updatePlan} close={()=>setSheet(null)} strike={onStrike} />}
 

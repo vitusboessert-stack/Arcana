@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Archive, Check, ChevronRight, Copy, Ellipsis, Flame, Moon, Pencil, Pin, PinOff, SkipForward, Timer, FileText, Coins, X } from 'lucide-react';
+import { FilledIcon } from './FilledIcon';
 import { getDomainLabel, getTimeOfDayLabel } from '../i18n/translations';
 import { getHabitRewardPreview, getTodoRewardPreview, getPriorityConfig, inferDomain, isHabitDue, shiftDate, today } from '../engine/game';
 import type { HabitItem, TodoItem, HeroSave } from '../types/arcana';
@@ -42,23 +42,23 @@ export function TaskDetails({save,task,close,act}:{
         <div className="td-handle"/>
         <header>
           <HabitArt title={task.title} domain={domain}/>
-          <div><button className="td-time" onClick={()=>run('edit')}>{getTimeOfDayLabel(task.timeOfDay ?? 'any',lang)} <ChevronRight/></button>
+          <div><button className="td-time" onClick={()=>run('edit')}>{getTimeOfDayLabel(task.timeOfDay ?? 'any',lang)} <FilledIcon name="next"/></button>
           <h2>{task.title}</h2></div>
-          <button aria-label={t('More actions','Weitere Aktionen')} aria-expanded={menu} className="td-more" onClick={()=>setMenu(!menu)}><Ellipsis/></button>
+          <button aria-label={t('More actions','Weitere Aktionen')} aria-expanded={menu} className="td-more" onClick={()=>setMenu(!menu)}><FilledIcon name="more"/></button>
         </header>
         {menu && <>
           <button className="td-dismiss" aria-label={t('Close menu','Menü schließen')} onClick={()=>setMenu(false)}/>
           <div className="td-menu">
-            {!bad && !done && <button onClick={()=>run('pin')}>{pin?<PinOff/>:<Pin/>}{pin?t('Unpin','Loslösen'):t('Pin to top of Camp','Im Camp anheften')}</button>}
-            <button onClick={()=>run('duplicate')}><Copy/>{t('Duplicate','Duplizieren')}</button>
-            <button disabled={locked} onClick={()=>run('archive')}><Archive/>{t('Archive','Archivieren')}</button>
+            {!bad && !done && <button onClick={()=>run('pin')}>{pin?<FilledIcon name="unpin"/>:<FilledIcon name="pin"/>}{pin?t('Unpin','Loslösen'):t('Pin to top of Camp','Im Camp anheften')}</button>}
+            <button onClick={()=>run('duplicate')}><FilledIcon name="duplicate"/>{t('Duplicate','Duplizieren')}</button>
+            <button disabled={locked} onClick={()=>run('archive')}><FilledIcon name="archive"/>{t('Archive','Archivieren')}</button>
             {locked && <small>{t('Finish the stake or quest first.','Schließe erst den Einsatz oder die Quest ab.')}</small>}
           </div>
         </>}
         <div className="td-tags"><span>{schedule}</span><span>{getDomainLabel(domain,lang)}</span><span>{t('Priority','Priorität')} {priority}</span>
           {'done' in task && <span>{effortLabels[task.effort ?? 'varies'][de?0:1]}</span>}</div>
         {task.description && <p className="td-note">{task.description}</p>}
-        <h3>{t('History','Verlauf')}{habit && !bad && <span><Flame/>{habit.streak}</span>}</h3>
+        <h3>{t('History','Verlauf')}{habit && !bad && <span><span className={habit.streak > 0 ? 'streak-flame' : undefined}><AchievementArt id="rare-streak-7"/></span>{habit.streak}</span>}</h3>
         <section className="td-history">
           <div>{days.map(d=><div key={d}><i data-state={events.includes(d)?(bad?'slip':'active'):eligible.includes(d)?'open':'off'}/>
             {new Date(d+'T12:00:00').toLocaleDateString(lang,{weekday:'narrow'})}</div>)}</div>
@@ -74,19 +74,19 @@ export function TaskDetails({save,task,close,act}:{
         </>}
         <h3>{t('Options','Optionen')}</h3>
         <section className="td-options">
-          {!bad && !done && !save.focus.active && <button onClick={()=>run('focus')}><Timer/>{t('Start a focus session','Fokus vorbereiten')}<ChevronRight/></button>}
-          {!done && <button onClick={()=>run('stake')}><Coins/>{task.stake?t('View stake','Einsatz ansehen'):t('Add a stake','Einsatz hinzufügen')}<ChevronRight/></button>}
-          <button onClick={()=>run('notes')}><FileText/>{t('Notes & steps','Notizen & Schritte')}<ChevronRight/></button>
+          {!bad && !done && !save.focus.active && <button onClick={()=>run('focus')}><FilledIcon name="timer"/>{t('Start a focus session','Fokus vorbereiten')}<FilledIcon name="next"/></button>}
+          {!done && <button onClick={()=>run('stake')}><FilledIcon name="coins"/>{task.stake?t('View stake','Einsatz ansehen'):t('Add a stake','Einsatz hinzufügen')}<FilledIcon name="next"/></button>}
+          <button onClick={()=>run('notes')}><FilledIcon name="notes"/>{t('Notes & steps','Notizen & Schritte')}<FilledIcon name="next"/></button>
         </section>
         <footer>
           {!done && !bad && <>
-            <button onClick={()=>run('snooze')}><Moon/>{task.snoozedOn===date?t('Resume','Zurückholen'):t('Snooze','Später')}</button>
-            {!locked && <button onClick={()=>run('skip')}><SkipForward/>{t('Skip today','Heute auslassen')}</button>}
+            <button onClick={()=>run('snooze')}><FilledIcon name="moon"/>{task.snoozedOn===date?t('Resume','Zurückholen'):t('Snooze','Später')}</button>
+            {!locked && <button onClick={()=>run('skip')}><FilledIcon name="skip"/>{t('Skip today','Heute auslassen')}</button>}
           </>}
-          <button onClick={()=>run('edit')}><Pencil/>{t('Edit','Bearbeiten')}</button>
+          <button onClick={()=>run('edit')}><FilledIcon name="edit"/>{t('Edit','Bearbeiten')}</button>
         </footer>
         <button className="td-complete" onClick={()=>done?dismiss():run('complete')}>
-          {bad&&!done?<X/>:<Check/>}{done?t('Close','Schließen'):bad?t('Log slip','Ausrutscher erfassen'):t('Complete','Erledigen')}
+          {bad&&!done?<FilledIcon name="close"/>:<FilledIcon name="check"/>}{done?t('Close','Schließen'):bad?t('Log slip','Ausrutscher erfassen'):t('Complete','Erledigen')}
         </button>
       </div>;
     }}

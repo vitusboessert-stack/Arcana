@@ -57,3 +57,4 @@
 .task-edit-sheet.task-create-sheet .task-create-options :is(input,select) {background:#232326}
 .task-archive summary {cursor:pointer;line-height:44px}
 .task-archive button {text-align:left;overflow-wrap:anywhere}
+.td-body .td-time:focus-visible {outline:none;text-decoration:underline;text-underline-offset:3px}

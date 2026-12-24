@@ -1,5 +1,4 @@
 import { syncDailyQuestBoard } from '../engine/game';
-import { WeekdayInsight } from './WeekdayInsight';
 import { LegacyPage } from './Legacy';
 import { Progression } from './Progression';
 import { MarketSheet, type MarketRow } from './MarketSheet';
@@ -325,7 +324,6 @@ export function RealmViews(props: RealmViewsProps) {
         {renderGroup(lang === 'de' ? 'Deine Reise' : 'Your Journey', growthGroup)}
         {renderGroup(lang === 'de' ? 'Deine Welt' : 'Your World', worldGroup)}
         {renderGroup(lang === 'de' ? 'Reflexion' : 'Reflection', insightsGroup)}
-        <WeekdayInsight save={save} />
         {!!save.archivedTasks?.length && <details className="task-archive">
           <summary>{lang === 'de' ? 'Archiv' : 'Archive'} ({save.archivedTasks.length})</summary>
           {save.archivedTasks.map(task => <button key={task.id} onClick={() => props.updateHero(d => {

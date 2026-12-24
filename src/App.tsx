@@ -813,9 +813,6 @@ export default function App() {
             <CampView save={save}
               updatePlan={fn => mutate(fn)}
               blocked={!!modal || campBossOpen}
-              onMerlinReviewDismissed={(date) => mutate((draft) => {
-                (draft.campPlanning ??= {}).merlinReviewDismissedDate = date;
-              })}
               onOpenRealm={openCampDestination}
               onResume={() => handleTabSwitch('focus')}
               onPrepareTask={key => handleTabSwitch('focus', key)}
