@@ -13,10 +13,10 @@ export function navigatePage(change: () => void, back = false) {
     if (!viewport?.animate) return change();
     // Older WebKit can blend the two pages without a snapshot.
     viewport.getAnimations().forEach(animation => animation.cancel());
-    const exit = viewport.animate([{opacity:1},{opacity:.3}], {duration:90,easing:'ease-in'});
+    const exit = viewport.animate([{opacity:1},{opacity:.3}], {duration:130,easing:'ease-in'});
     void exit.finished.then(() => {
       flushSync(change);
-      viewport.animate([{opacity:.3},{opacity:1}], {duration:170,easing:'ease-out'});
+      viewport.animate([{opacity:.3},{opacity:1}], {duration:270,easing:'ease-out'});
     }, () => {});
     return;
   }

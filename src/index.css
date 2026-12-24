@@ -2851,23 +2851,24 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
 .audio-mix input {width:100%;min-height:44px;grid-column:1/-1;accent-color:var(--arcana-lavender)}
 
 @media (prefers-reduced-motion: no-preference) {
+  html[data-page-motion] {--page-duration:400ms}
   html[data-page-motion] .game-scroll {view-transition-name:arcana-page}
   html[data-page-motion] .section-enter {animation:none}
   html[data-page-motion]::view-transition {pointer-events:none}
   html[data-page-motion]::view-transition-group(root),
   html[data-page-motion]::view-transition-new(root) {animation:none}
   html[data-page-motion]::view-transition-old(root) {display:none}
-  html[data-page-motion]::view-transition-group(arcana-page) {animation-duration:310ms;overflow:clip}
+  html[data-page-motion]::view-transition-group(arcana-page) {animation-duration:var(--page-duration);overflow:clip}
   html[data-page-motion]::view-transition-image-pair(arcana-page) {isolation:isolate;overflow:clip;background:var(--bg-canvas)}
   html[data-page-motion]::view-transition-old(arcana-page),
   html[data-page-motion]::view-transition-new(arcana-page) {
-    mix-blend-mode:normal;animation:page-in 310ms cubic-bezier(.22,.72,.24,1) both;
+    mix-blend-mode:normal;animation:page-in var(--page-duration) cubic-bezier(.28,.68,.26,1) both;
   }
   html[data-page-motion=open]::view-transition-old(arcana-page) {animation-name:page-recede}
   html[data-page-motion=back]::view-transition-old(arcana-page) {animation-name:page-out;z-index:1}
   html[data-page-motion=back]::view-transition-new(arcana-page) {animation-name:page-return}
   @keyframes page-in {from {transform:translateX(100%)}}
   @keyframes page-out {to {transform:translateX(100%)}}
-  @keyframes page-recede {to {transform:translateX(-23%);opacity:.64}}
-  @keyframes page-return {from {transform:translateX(-23%);opacity:.64}}
+  @keyframes page-recede {to {transform:translateX(-30%);opacity:.8}}
+  @keyframes page-return {from {transform:translateX(-30%);opacity:.8}}
 }

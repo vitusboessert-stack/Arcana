@@ -612,14 +612,15 @@ export default function App() {
       return;
     }
     if (gameScrollRef.current) tabScrollPositions.current.set(tab, gameScrollRef.current.scrollTop);
-    const back = navItems.findIndex(item=>item.id===nextTab) < navItems.findIndex(item=>item.id===tab);
-    navigatePage(() => {
+    const change = () => {
       if (nextTab === 'focus') setFocusQuestKey(questKey);
       setTab(nextTab);
       setCenterWorldOnHero(false);
       setRealmSection(section);
       window.scrollTo({ top: 0, behavior: 'instant' });
-    },back);
+    };
+    if (nextTab === 'realm' || tab === 'realm') navigatePage(change, tab === 'realm');
+    else change();
   };
 
   const pageTitle = navItems.find((item) => item.id === tab)?.label;
@@ -821,7 +822,7 @@ export default function App() {
         )}
 
         {/* Active Tab Workspace */}
-        <main key={tab} className={`min-w-0 section-enter${tab === 'camp' || tab === 'focus' ? ' relative z-[1]' : ''}`}>
+        <main key={tab} className={`min-w-0${tab === 'camp' || tab === 'focus' ? ' relative z-[1]' : ''}`}>
           {tab === 'camp' && (
             <CampView save={save}
               updatePlan={fn => mutate(fn)}
