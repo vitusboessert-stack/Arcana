@@ -80,3 +80,44 @@ test('Hollow King counts unique consecutive days and resets a broken streak', ()
     assert.equal(work.progress, progress);
   }
 });
+
+test('attack skills hit immediately and never enter the day-end damage queue', () => {
+  for (const [cls, index] of [['Knight',1], ['Mage',0], ['Rogue',0], ['Bowman',0], ['Bowman',1]]) {
+    const save = game.defaultSave('Hero', cls);
+    save.level = 10;
+    save.mp = 20;
+    game.discoverBoss(save);
+    assert.equal(game.useClassSkill(save, index).ok, false);
+    assert.equal(save.mp, 20);
+    save.encounter.started = game.today();
+    save.damageQueued = 7;
+    const before = save.bossHp;
+    assert(game.useClassSkill(save, index).ok);
+    assert(save.bossHp < before);
+    assert.equal(save.damageQueued, 7);
+    const after = save.bossHp;
+    game.resolveDays(save, game.today(), true);
+    assert.equal(save.bossHp, after - 7);
+  }
+});
+
+test('a lethal skill awards the victory once, without ending the day', () => {
+  const save = game.defaultSave();
+  save.level = 10;
+  save.mp = 20;
+  assert(game.useClassSkill(save, 0).ok);
+  assert.equal(save.protection, 8);
+  game.discoverBoss(save);
+  save.encounter.started = game.today();
+  save.bossHp = 1;
+  save.damageQueued = 12;
+  const boss = game.getCurrentBossDef(save).name;
+  assert(game.useClassSkill(save, 1).ok);
+  assert.equal(save.bossHistory[0].name, boss);
+  assert.notEqual(game.getCurrentBossDef(save).name, boss);
+  assert.equal(save.damageQueued, 0);
+  assert(!save.encounter);
+  assert(game.resolveDays(save, game.today(), true));
+  assert.equal(save.bossWins, 1);
+  assert.equal(save.bossHistory.length, 1);
+});

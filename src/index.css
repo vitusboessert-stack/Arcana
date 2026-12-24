@@ -574,22 +574,6 @@
   padding: 142px 4px 3px;
   overflow-wrap: anywhere;
 }
-.raid-stats > div {
-  display: flex;
-  min-width: 0;
-  min-height: 68px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 6px 3px;
-  border: 1px solid #ffffff0c;
-  border-radius: 12px;
-  background: #151517;
-  text-align: center;
-}
-.raid-stats dd { order: -1; font-size: 16px; font-weight: 650; line-height: 1.15; }
-.raid-stats dt { color: #b3b3bb; font-size: 11px; }
 .raid-briefing {
   position: fixed;
   inset: auto 0 0;
@@ -2208,9 +2192,7 @@ html:has(.motion-sheet[open]) .game-scroll { overflow: hidden; }
 }
 .camp-boss-sheet .raid-hero-art > svg { width: 100%; height: 100%; }
 .camp-boss-sheet .raid-hero-copy { padding: .25rem 0 0; }
-.camp-boss-sheet .raid-stats { margin-top: .75rem; }
-.camp-boss-sheet .raid-stats > div { min-height: 52px; }
-.camp-boss-sheet .raid-actions { margin-top: 1rem; }
+
 .companion-sheet-body { display: grid; gap: .9rem; padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom)); }
 .companion-sheet-body > header { align-items: center; }
 .cosmetic-collection { display: grid; gap: .8rem; }
@@ -2869,9 +2851,8 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
     drop-shadow(0 1px 0 var(--arcana-lavender)) drop-shadow(0 -1px 0 var(--arcana-lavender))
     drop-shadow(0 0 5px color-mix(in srgb, var(--arcana-lavender) 45%, transparent));
 }
-.camp-boss-sheet .raid-hero[data-phase="0"] .raid-hero-art { height: clamp(130px, 100dvh - 635px, 260px); }
 .raid-preparation {
-  margin-top: 14px; padding: 13px 17px 6px; border-radius: 19px;
+  margin-top: 1rem; padding: 13px 17px 6px; border-radius: 19px;
   background: var(--surface-elevated); border: 1px solid var(--border-hairline);
   color: var(--text-primary); font-variant-numeric: tabular-nums;
 }
@@ -2886,7 +2867,7 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
 .raid-hero[data-phase="3"] .raid-hero-art { filter: sepia(.7) saturate(3) hue-rotate(310deg) drop-shadow(0 0 14px #ff4545bb); }
 .raid-meter {position:relative}
 .raid-meter::after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 25%,#20171c 25% calc(25% + 2px),transparent calc(25% + 2px) 60%,#20171c 60% calc(60% + 2px),transparent calc(60% + 2px))}
-.raid-guard {background:#ffffff09;border:1px solid #ffffff0e;border-radius:16px;margin-top:12px;padding:12px 15px;font-size:13px}
+.raid-guard {background:#ffffff09;border:1px solid #ffffff0e;border-radius:16px;margin-top:1rem;padding:12px 15px;font-size:13px}
 .raid-guard b {float:right;color:var(--arcana-lavender)}
 .raid-guard p {margin-top:5px}
 .raid-guard p:last-child {color:#bbb3c3;font-size:12px}

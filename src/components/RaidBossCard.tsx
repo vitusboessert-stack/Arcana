@@ -5,7 +5,6 @@ import { getActiveStoryArc, discoverBoss, today, shiftDate, getCurrentBossDef, g
 import { getT } from '../i18n/translations';
 import type { HeroSave } from '../types/arcana';
 import { BossSprite } from './PixelSprite';
-import { RewardValue } from './RewardIcons';
 
 export function displayBossName(name: string) {
   if (name !== name.toUpperCase()) return name;
@@ -77,7 +76,7 @@ export function RaidBossCard({
         </div>
       </div>
 
-      <div className="mt-3">
+      <div className="mt-4">
         <div className="mb-2 flex justify-between gap-2 text-[13px] font-semibold text-[#f5f5f7]">
           <span>{work?.started ? 'Phase ' + 'I'.repeat(stage) + ' · ' : ''}Boss HP</span><span className="font-mono-num">{save.bossHp} / {maxHp}</span>
         </div>
@@ -112,20 +111,7 @@ export function RaidBossCard({
         })}
       </section>}
 
-      {!onOpenRaid && (
-        <dl className="raid-stats mt-5 grid grid-cols-2 gap-2">
-          <div>
-            <dt>{de ? 'Vorgemerkt' : 'Queued'}</dt>
-            <dd className="text-[#e7c171]"><RewardValue kind="dmg" value={save.damageQueued} /></dd>
-          </div>
-          <div>
-            <dt>{de ? 'Siege' : 'Victories'}</dt>
-            <dd className="font-mono-num text-[#f5f5f7]">{save.bossWins}</dd>
-          </div>
-        </dl>
-      )}
-
-      <div className="raid-actions mt-7 flex items-center gap-2.5">
+      <div className="raid-actions mt-4 flex items-center gap-2.5">
         {(onBriefing || onOpenRaid) && (
           <button type="button" onClick={onBriefing ?? onOpenRaid}
             aria-label={onBriefing ? (de ? 'Merlins Briefing' : "Merlin's Briefing") : (de ? 'Begegnungsdetails' : 'Encounter details')}

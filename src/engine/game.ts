@@ -1858,6 +1858,13 @@ export function discoverBoss(s: HeroSave) {
   discover(s, today());
 }
 
+function raidDamageAmount(s: HeroSave, damage: number, day: string) {
+  if (!s.encounter?.started) return 0;
+  const name = getCurrentBossDef(s).name;
+  const progress = armorProgress(s.encounter, name, shiftDate(day, -1));
+  return Math.round(damage * power(name, progress, phase(s.bossHp, getCurrentBossMaxHp(s))) / 100);
+}
+
 // Camp encounters persist independently of the weekly challenge.
 function queueRaid(s: HeroSave, damage: number, action?: Action, day = today()) {
   const e = s.encounter;
@@ -1866,7 +1873,7 @@ function queueRaid(s: HeroSave, damage: number, action?: Action, day = today()) 
   const name = getCurrentBossDef(s).name;
   if (action) recordWork(e, name, day, shiftDate(day, -1), action);
   if (!active) return 0;
-  const amount = Math.round(damage * power(name, armorProgress(e, name, shiftDate(day, -1)), phase(s.bossHp, getCurrentBossMaxHp(s))) / 100);
+  const amount = raidDamageAmount(s, damage, day);
   s.damageQueued += amount;
   return amount;
 }
@@ -3396,12 +3403,132 @@ export function buyCityBuilding(s: HeroSave, id: string): boolean {
   return true;
 }
 
+// Daily attacks and instant skills share the same damage and victory handling.
+function strikeCampBoss(s: HeroSave, dmg: number, day: string, source: string, cleanOathDmg = 0) {
+  let leveledUp = false;
+  let bossDefeated: string | null = null;
+  let milestoneChestLoot: string | null = null;
+  let storyCutsceneId: string | null = null;
+  let storyCutsceneArcId: WorldMapId | null = null;
+  let storyTrophyUnlocked: string | null = null;
+  const damageDealt = Math.min(dmg, s.bossHp);
+  s.bossHp -= damageDealt;
+  s.combatLog.unshift({
+    id: uid(),
+    day,
+    text: `${source} struck for ${damageDealt} damage${cleanOathDmg > 0 ? ` (+${cleanOathDmg} Purification Oath)` : ''}`,
+    type: 'hit',
+  });
+  if (s.bossHp === 0) {
+    const vanquished = getCurrentBossDef(s);
+    const activeArc = getActiveStoryArc(s);
+    bossDefeated = vanquished.name;
+    const work = s.encounter;
+    if (work?.started) {
+      (s.bossHistory ??= []).unshift({
+        name: vanquished.name, date: day, days: Math.max(1, 1 + dayBetween(work.started, day)),
+        minutes: work.minutes, sessions: work.sessions, habits: work.habits,
+        tasks: work.tasks, partial: work.partial,
+      });
+    }
+    s.bossWins++;
+    recordUse(s,'bosses',day);
+    s.bossBonusMaxHp = 0;
+    s.bossEnrageCount = 0;
+    s.bossHealedTotal = 0;
+    unlockTrophy(s, 'boss-slayer');
+    if (s.guild.name) s.guild.xp += 45;
+    if (earnRewards(s, 65, 55, `${vanquished.name} defeated!`)) {
+      leveledUp = true;
+    }
+    addChallengeProgress(s, 'boss');
+
+    // Advance Map-Linked Story Arc if defeating a Campaign Stage Boss
+    if (activeArc.stage) {
+      if (!s.storyArc) s.storyArc = defaultStoryArcState();
+      const nextStageIdx = activeArc.stageIndex + 1;
+      s.storyArc.stageByArc[activeArc.arc.id] = nextStageIdx;
+
+      if (nextStageIdx >= activeArc.arc.stages.length) {
+        if (!s.storyArc.completedArcs.includes(activeArc.arc.id)) {
+          s.storyArc.completedArcs.push(activeArc.arc.id);
+          if (
+            earnRewards(
+              s,
+              activeArc.arc.rewardXp,
+              activeArc.arc.rewardGold,
+              `Chapter ${activeArc.arc.chapterNumeral} Complete: ${activeArc.arc.titleEn}!`
+            )
+          ) {
+            leveledUp = true;
+          }
+          unlockTrophy(s, activeArc.arc.rewardTrophyId);
+          storyTrophyUnlocked = activeArc.arc.rewardTrophyId;
+        }
+        storyCutsceneId = `victory:${activeArc.arc.id}`;
+        storyCutsceneArcId = activeArc.arc.id;
+
+        const mapIndex = WORLD_MAPS.findIndex(({ id }) => id === activeArc.arc.id);
+        const nextMapId = WORLD_MAPS[mapIndex + 1]?.id;
+        if (nextMapId && isMapUnlocked(s, nextMapId) && !s.storyArc.completedArcs.includes(nextMapId)) {
+          s.storyArc.activeArcId = nextMapId;
+        }
+      } else {
+        storyCutsceneId = activeArc.arc.stages[nextStageIdx].id;
+        storyCutsceneArcId = activeArc.arc.id;
+      }
+    } else {
+      s.bossRotationIndex = (s.bossRotationIndex ?? (s.bossWins - 1)) + 1;
+    }
+
+    // Boss Milestone Chest every 3rd victory
+    if (s.bossWins % 3 === 0) {
+      const unownedGear = ITEMS.filter(
+        (g) => !g.seasonal && g.cost > 0 && !s.owned.includes(g.id) && isGearAllowedForClass(g, s.className)
+      );
+      if (unownedGear.length > 0) {
+        const picked = unownedGear[Math.floor(Math.random() * unownedGear.length)];
+        s.owned.push(picked.id);
+        s.gearPurchasedCount++;
+        milestoneChestLoot = `${picked.name} (${picked.rarity})`;
+        addLog(s, `Boss Milestone Chest (#${s.bossWins}): Unlocked ${picked.name}!`);
+      } else {
+        s.gold += 50;
+        milestoneChestLoot = '+50 Gold';
+        addLog(s, `Boss Milestone Chest (#${s.bossWins}): +50 Gold!`);
+      }
+      s.combatLog.unshift({
+        id: uid(),
+        day,
+        text: `Boss Milestone Chest (#${s.bossWins}): ${milestoneChestLoot}`,
+        type: 'victory',
+      });
+    }
+
+    const nextBoss = getCurrentBossDef(s);
+    resumeBattle(s);
+    s.combatLog.unshift({
+      id: uid(),
+      day,
+      text: `${vanquished.name} vanquished! ${nextBoss.name} approaches.`,
+      type: 'victory',
+    });
+  }
+
+  s.combatLog = s.combatLog.slice(0, 50);
+  return { damageDealt, leveledUp, bossDefeated, milestoneChestLoot, storyCutsceneId, storyCutsceneArcId, storyTrophyUnlocked };
+}
+
 export function useClassSkill(s: HeroSave, index: number): { ok: boolean; msg: string } {
   if (s.level < 10) return { ok: false, msg: 'Unlocks at Level 10' };
   const skill = CLASS_SKILLS[s.className][index];
   if (!skill || s.mp < skill[1]) return { ok: false, msg: 'Not enough MP' };
-  s.mp -= skill[1];
   const cls = s.className;
+  const attack = cls === 'Bowman' || (cls === 'Knight' ? index === 1 : (cls === 'Mage' || cls === 'Rogue') && index === 0);
+  if (attack && !s.encounter?.started) {
+    return { ok: false, msg: s.language === 'de' ? 'Schließe zuerst die Boss-Vorbereitung ab.' : 'Complete boss preparation first.' };
+  }
+  s.mp -= skill[1];
   const st = calcStats(s);
   const specB = getClassSpecBonuses(s);
   let skillDmg = 0;
@@ -3423,7 +3550,14 @@ export function useClassSkill(s: HeroSave, index: number): { ok: boolean; msg: s
   }
   if (skillDmg > 0) {
     const boosted = Math.round(skillDmg * specB.skillDmgMult);
-    queueRaid(s, applyBossMechanicMultiplier(s, boosted, { source: 'skill' }).dmg);
+    const day = today();
+    const damage = applyBossMechanicMultiplier(s, boosted, { source: 'skill' }).dmg;
+    const hit = strikeCampBoss(s, raidDamageAmount(s, damage, day), day, skill[0]);
+    const msg = hit.bossDefeated
+      ? `${hit.bossDefeated} ${s.language === 'de' ? 'besiegt' : 'defeated'}!`
+      : `${skill[0]} · −${hit.damageDealt} Boss HP`;
+    addLog(s, msg);
+    return { ok: true, msg };
   }
   addLog(s, `${skill[0]} activated`);
   return { ok: true, msg: `${skill[0]} cast!` };
@@ -3579,111 +3713,14 @@ export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = f
     for (const h of clean) h.streak++;
 
     if (dmg > 0) {
-      const beforeBoss = s.bossHp;
-      const landed = Math.min(dmg, beforeBoss);
-      s.bossHp = Math.max(0, s.bossHp - dmg);
-      totalDealt += landed;
-      s.combatLog.unshift({
-        id: uid(),
-        day,
-        text: `${s.name} struck for ${landed} damage${cleanOathDmg > 0 ? ` (+${cleanOathDmg} Purification Oath)` : ''}`,
-        type: 'hit',
-      });
-      if (s.bossHp === 0) {
-        const vanquished = getCurrentBossDef(s);
-        const activeArc = getActiveStoryArc(s);
-        bossDefeated = vanquished.name;
-        const work = s.encounter;
-        if (work?.started) {
-          (s.bossHistory ??= []).unshift({
-            name: vanquished.name, date: day, days: Math.max(1, 1 + dayBetween(work.started, day)),
-            minutes: work.minutes, sessions: work.sessions, habits: work.habits,
-            tasks: work.tasks, partial: work.partial,
-          });
-        }
-        s.bossWins++;
-        recordUse(s,'bosses',day);
-        s.bossBonusMaxHp = 0;
-        s.bossEnrageCount = 0;
-        s.bossHealedTotal = 0;
-        unlockTrophy(s, 'boss-slayer');
-        if (s.guild.name) s.guild.xp += 45;
-        if (earnRewards(s, 65, 55, `${vanquished.name} defeated!`)) {
-          leveledUp = true;
-        }
-        addChallengeProgress(s, 'boss');
-
-        // Advance Map-Linked Story Arc if defeating a Campaign Stage Boss
-        if (activeArc.stage) {
-          if (!s.storyArc) s.storyArc = defaultStoryArcState();
-          const nextStageIdx = activeArc.stageIndex + 1;
-          s.storyArc.stageByArc[activeArc.arc.id] = nextStageIdx;
-
-          if (nextStageIdx >= activeArc.arc.stages.length) {
-            if (!s.storyArc.completedArcs.includes(activeArc.arc.id)) {
-              s.storyArc.completedArcs.push(activeArc.arc.id);
-              if (
-                earnRewards(
-                  s,
-                  activeArc.arc.rewardXp,
-                  activeArc.arc.rewardGold,
-                  `Chapter ${activeArc.arc.chapterNumeral} Complete: ${activeArc.arc.titleEn}!`
-                )
-              ) {
-                leveledUp = true;
-              }
-              unlockTrophy(s, activeArc.arc.rewardTrophyId);
-              storyTrophyUnlocked = activeArc.arc.rewardTrophyId;
-            }
-            storyCutsceneId = `victory:${activeArc.arc.id}`;
-            storyCutsceneArcId = activeArc.arc.id;
-
-            const mapIndex = WORLD_MAPS.findIndex(({ id }) => id === activeArc.arc.id);
-            const nextMapId = WORLD_MAPS[mapIndex + 1]?.id;
-            if (nextMapId && isMapUnlocked(s, nextMapId) && !s.storyArc.completedArcs.includes(nextMapId)) {
-              s.storyArc.activeArcId = nextMapId;
-            }
-          } else {
-            storyCutsceneId = activeArc.arc.stages[nextStageIdx].id;
-            storyCutsceneArcId = activeArc.arc.id;
-          }
-        } else {
-          s.bossRotationIndex = (s.bossRotationIndex ?? (s.bossWins - 1)) + 1;
-        }
-
-        // Boss Milestone Chest every 3rd victory
-        if (s.bossWins % 3 === 0) {
-          const unownedGear = ITEMS.filter(
-            (g) => !g.seasonal && g.cost > 0 && !s.owned.includes(g.id) && isGearAllowedForClass(g, s.className)
-          );
-          if (unownedGear.length > 0) {
-            const picked = unownedGear[Math.floor(Math.random() * unownedGear.length)];
-            s.owned.push(picked.id);
-            s.gearPurchasedCount++;
-            milestoneChestLoot = `${picked.name} (${picked.rarity})`;
-            addLog(s, `Boss Milestone Chest (#${s.bossWins}): Unlocked ${picked.name}!`);
-          } else {
-            s.gold += 50;
-            milestoneChestLoot = '+50 Gold';
-            addLog(s, `Boss Milestone Chest (#${s.bossWins}): +50 Gold!`);
-          }
-          s.combatLog.unshift({
-            id: uid(),
-            day,
-            text: `Boss Milestone Chest (#${s.bossWins}): ${milestoneChestLoot}`,
-            type: 'victory',
-          });
-        }
-
-        const nextBoss = getCurrentBossDef(s);
-        resumeBattle(s);
-        s.combatLog.unshift({
-          id: uid(),
-          day,
-          text: `${vanquished.name} vanquished! ${nextBoss.name} approaches.`,
-          type: 'victory',
-        });
-      }
+      const hit = strikeCampBoss(s, dmg, day, s.name, cleanOathDmg);
+      totalDealt += hit.damageDealt;
+      leveledUp ||= hit.leveledUp;
+      bossDefeated ??= hit.bossDefeated;
+      milestoneChestLoot ??= hit.milestoneChestLoot;
+      storyCutsceneId ??= hit.storyCutsceneId;
+      storyCutsceneArcId ??= hit.storyCutsceneArcId;
+      storyTrophyUnlocked ??= hit.storyTrophyUnlocked;
     }
 
     if (dayDoubleMissed > 0) {
