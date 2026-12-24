@@ -1,5 +1,5 @@
 import { FilledIcon } from './FilledIcon';
-import { FocusChest } from './AchievementArt';
+import { AchievementArt, FocusChest } from './AchievementArt';
 import { playSfx } from '../engine/sound';
 import { useLayoutEffect, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChevronRight, Link2, Pause, Play, RotateCcw, Square, Timer, X } from 'lucide-react';
@@ -82,6 +82,7 @@ export function FocusDungeonView({
   const [selectedDuration, setSelectedDuration] = useState(25);
   const [pomodoroSetup, setPomodoroSetup] = useState(false);
   const [selectedQuestKey, setSelectedQuestKey] = useState(initialQuestKey);
+  const [showDetails, setShowDetails] = useState(false);
   const abandonSheet = useRef<HTMLDialogElement>(null);
   const [entering, setEntering] = useState(false);
   const entranceTimer = useRef<number | null>(null);
@@ -99,7 +100,13 @@ export function FocusDungeonView({
   const remaining = Math.max(0, activeDuration * 60 - elapsedSec);
   const complete = Boolean(active && remaining === 0);
   const rest = Boolean(active && isPomodoro && !complete && elapsedSec % 1800 >= 1500);
-  const clock = `${String(Math.floor(remaining / 60)).padStart(2, '0')}:${String(remaining % 60).padStart(2, '0')}`;
+  const elapsed = activeDuration * 60 - remaining;
+  const clock = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+  const focusTitle = active?.questRefType === 'free' ? (de ? 'Freier Fokus' : 'Free focus') : active?.questTitle;
+  const sessionState = complete ? (de ? 'Abgeschlossen' : 'Session complete')
+    : paused ? (de ? 'Pausiert' : 'Paused')
+    : rest ? (de ? 'Pomodoro-Pause' : 'Pomodoro break')
+    : isPomodoro ? 'Pomodoro' : (de ? 'Konzentriertes Arbeiten' : 'Deep Work Session');
   const hasFocusWeakness = getCurrentBossDef(save).mechanic === 'focus-ward';
   const openHabits = save.habits.filter(habit => habit.kind === 'good' && isHabitDue(habit) && !habit.doneDates.includes(today()));
   const openTodos = save.todos.filter(todo => !todo.done && !todo.skippedDates?.includes(today()));
@@ -170,22 +177,46 @@ export function FocusDungeonView({
       <div className="focus-room-hero">
         <FocusScene active={Boolean(active || lastResult)} studying={Boolean(active && !paused && !rest && !complete && !entering)} save={save} pet={pet} />
       </div>
-      <div className="focus-room-panel" hidden={Boolean(lastResult && !active)}>
-        {active && <>
-          <div className="focus-room-divider" aria-hidden="true"><FilledIcon name="crystal" size={14}/></div>
-          <p className="focus-room-kicker">{de ? 'Fokus-Sitzung' : 'Focus Session'}</p>
-        </>}
-        <p className="focus-room-clock" role="timer">{clock}</p>
-        {active && <p className="focus-room-caption">{complete ? (de ? 'Sitzung abgeschlossen' : 'Session complete') : paused ? (de ? 'Pausiert' : 'Paused') : rest ? (de ? 'Pomodoro-Pause' : 'Pomodoro break') : active?.questRefType !== 'free' && active ? active.questTitle : (de ? 'Zeit für konzentriertes Arbeiten' : 'Deep Work Session')}</p>}
-        {active ? <>
-          {complete ? <button className="focus-enter w-full" type="button" onClick={onCompleteFocus}>{de ? 'Belohnung abholen' : 'Claim rewards'}</button> :
-            <div className="focus-room-transport">
-              <button type="button" onClick={event => { if (abandonSheet.current) openMotionSheet(abandonSheet.current, event.currentTarget); }} aria-label={de ? 'Sitzung beenden' : 'End session'}><Square size={18} fill="currentColor" /></button>
-              <button type="button" className="focus-timer-toggle" onClick={() => onTimerAction('toggle')} aria-label={paused ? (de ? 'Fortsetzen' : 'Resume') : (de ? 'Pausieren' : 'Pause')}>{paused ? <Play size={24} fill="currentColor" /> : <Pause size={24} fill="currentColor" />}</button>
-              <button type="button" onClick={() => onTimerAction('restart')} aria-label={de ? 'Timer neu starten' : 'Restart timer'}><RotateCcw size={19} /></button>
-            </div>}
-          {!complete && <FocusAbandonSheet key={active.startedAt} dialog={abandonSheet} de={de} onConfirm={onCancelFocus} />}
-        </> : <>
+      {active ? <div className="camp-encounter focus-session-card">
+        <div className="camp-boss-card">
+          <div className="camp-boss-row">
+            <span className="session-hourglass"><AchievementArt id="epic-focus-120" /></span>
+            <div className="camp-boss-copy">
+              <small>{de ? 'Fokus-Sitzung' : 'Focus Session'}</small>
+              <strong role="timer">{clock(elapsed)}</strong>
+              <p>{sessionState}</p>
+            </div>
+            {!complete && <button type="button" className="focus-timer-toggle" onClick={() => onTimerAction('toggle')}
+              aria-label={paused ? (de ? 'Fortsetzen' : 'Resume') : (de ? 'Pausieren' : 'Pause')}>
+              {paused ? <Play size={18} fill="currentColor" /> : <Pause size={18} fill="currentColor" />}
+            </button>}
+          </div>
+          <div className="camp-health">
+            <span className="camp-boss-track" role="progressbar" aria-label={de ? 'Fokuszeit' : 'Focus time'} aria-valuenow={elapsed} aria-valuemax={activeDuration * 60}>
+              <span className="camp-boss-fill" style={{transform: `scaleX(${elapsed / (activeDuration * 60)})`}} />
+            </span>
+            <span>{clock(elapsed)} / {clock(activeDuration * 60)}</span>
+          </div>
+        </div>
+        <button className="session-quest" type="button" onClick={() => setShowDetails(true)} aria-haspopup="dialog">
+          <AchievementArt id="rare-challenge-1" />
+          <span><small>{de ? 'Aktueller Fokus' : 'Current Focus'}</small><strong>{focusTitle}</strong></span>
+          <ChevronRight size={17} strokeWidth={3} className="camp-boss-chevron" />
+        </button>
+        {showDetails && <CompanionMotionSheet dragToClose className="companion-sheet task-details" label={focusTitle} onClose={() => setShowDetails(false)}>
+          {dismiss => <div className="companion-sheet-body">
+            <header className="flex items-center justify-between gap-3"><h2 className="break-words min-w-0">{focusTitle}</h2><button className="shrink-0" aria-label={de ? 'Schließen' : 'Close'} onClick={() => dismiss()}><X /></button></header>
+            <p>{de ? 'Verbleibend' : 'Remaining'} · {clock(remaining)}</p>
+            {!complete && <button className="camp-start" onClick={() => dismiss(() => onTimerAction('restart'))}><RotateCcw size={17}/>{de ? 'Timer neu starten' : 'Restart timer'}</button>}
+          </div>}
+        </CompanionMotionSheet>}
+        {complete ? <button className="camp-start" type="button" onClick={onCompleteFocus}>{de ? 'Belohnung abholen' : 'Claim rewards'}</button> :
+          <button className="camp-start" type="button" onClick={event => { if (abandonSheet.current) openMotionSheet(abandonSheet.current, event.currentTarget); }}>
+            <Square size={15} fill="currentColor" />{de ? 'Sitzung beenden' : 'End Session'}
+          </button>}
+        {!complete && <FocusAbandonSheet key={active.startedAt} dialog={abandonSheet} de={de} onConfirm={onCancelFocus} />}
+      </div> : <div className="focus-room-panel" hidden={Boolean(lastResult)}>
+        <p className="focus-room-clock" role="timer">{clock(remaining)}</p>
         <div className="focus-settings focus-setup">
           <div className="focus-options-card">
             <details className="focus-duration">
@@ -276,8 +307,7 @@ export function FocusDungeonView({
             <Play size={17} fill="currentColor" />{de ? 'Fokus starten' : 'Start Focus'}
           </button>
         </div>
-        </>}
-      </div>
+      </div>}
       {lastResult && !active && <FocusRewardSheet result={lastResult} de={de} onClose={onDismissResult} />}
       {entering && <div className="focus-portal-transition" aria-hidden="true"><div /></div>}
     </section>

@@ -894,7 +894,6 @@
   .camp-hero { width: auto; margin: 0 -16px 0; }
   .camp-stage { border-radius: 0; }
 }
-.focus-room-divider svg { width: .9rem; height: .9rem; flex: none; }
 .camp-encounter {
   z-index: 1;
   position: relative;
