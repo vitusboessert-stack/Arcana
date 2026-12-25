@@ -1,21 +1,34 @@
+let cancelOpening: (() => void) | undefined;
+
 export function showOpening() {
-  const mark = document.getElementById('arcana-boot');
-  if (!mark) return;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const elapsed = mark.hidden ? 0 : performance.now();
+  const screen = document.getElementById('arcana-boot');
+  const logo = screen?.querySelector('span');
+  if (!screen || !logo) return;
+
+  const elapsed = screen.hidden ? 0 : performance.now();
+  cancelOpening?.();
   document.documentElement.classList.add('opening');
-  mark.classList.remove('closing');
-  mark.hidden = false;
-  const hold = Math.max(0, (reduced ? 450 : 1100) - elapsed);
-  const fade = window.setTimeout(() => {
+  screen.hidden = false;
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hold = Math.max(0, (reduced ? 450 : 500) - elapsed);
+  let fade: Animation | undefined;
+  const finish = () => {
+    clearTimeout(timer);
+    fade?.cancel();
+    screen.hidden = true;
     document.documentElement.classList.remove('opening');
-    mark.classList.add('closing');
-  }, hold);
-  const finish = window.setTimeout(() => {
-    mark.hidden = true;
-  }, hold + (reduced ? 0 : 350));
-  return () => {
-    clearTimeout(fade);
-    clearTimeout(finish);
+    cancelOpening = undefined;
   };
+
+  const timer = window.setTimeout(() => {
+    if (reduced) return finish();
+    // Keep the backdrop opaque until the letter has completely disappeared.
+    fade = logo.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 260, easing: 'ease-in-out', fill: 'forwards',
+    });
+    fade.onfinish = finish;
+  }, hold);
+  cancelOpening = finish;
+  return finish;
 }
