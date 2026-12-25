@@ -1,3 +1,4 @@
+import { Village, VillageSwitch } from './components/Village';
 import { navigatePage } from './components/pageMotion';
 import { showOpening } from './opening';
 import { InventorySheet } from './components/InventorySheet';
@@ -147,6 +148,9 @@ export default function App() {
   const gameScrollRef = useRef<HTMLDivElement>(null);
   const [screen, setScreen] = useState<AppScreen>(() => (save ? 'game' : 'onboarding'));
   const [tab, setTab] = useState<TabId>('camp');
+  const [inVillage, setInVillage] = useState(false);
+  const villageOpen = tab === 'camp' && inVillage;
+  const villageDestination = useRef<RealmSection>('');
   const realmOrigin = useRef<TabId>('camp');
   const showDock = tab !== 'realm';
   const tabScrollPositions = useRef(new Map<TabId, number>());
@@ -610,6 +614,8 @@ export default function App() {
   };
 
   const handleTabSwitch = (nextTab: TabId, questKey = "free", section: RealmSection = '') => {
+    if (nextTab === 'realm' && tab !== 'realm') villageDestination.current = villageOpen ? section : '';
+    if (nextTab !== 'realm' && (tab !== 'realm' || nextTab !== 'camp')) setInVillage(false);
     if (tab === nextTab && !section) {
       if (realmSection) openRealmSection('');
       return;
@@ -627,7 +633,11 @@ export default function App() {
     else change();
   };
 
-  const pageTitle = navItems.find((item) => item.id === tab)?.label;
+  const toggleVillage = () => {
+    if (tab !== 'camp') handleTabSwitch('camp');
+    setInVillage(!villageOpen);
+  };
+  const pageTitle = villageOpen ? 'Village' : navItems.find((item) => item.id === tab)?.label;
 
   const openCampDestination = (section: RealmSection) => {
     if (section === "Equipment") { setInventoryOpen(true); return; }
@@ -779,6 +789,7 @@ export default function App() {
                 {item.label}
               </button>
             ))}
+            <button type="button" onClick={toggleVillage}>{villageOpen ? 'Tasks' : 'Village'}</button>
           </nav>
 
           <div className="flex items-center gap-2">
@@ -827,7 +838,8 @@ export default function App() {
 
         {/* Active Tab Workspace */}
         <main key={tab} className={`min-w-0${tab === 'camp' || tab === 'focus' ? ' relative z-[1]' : ''}`}>
-          {tab === 'camp' && (
+          {villageOpen && <Village save={save} update={fn => mutate(fn)} open={openCampDestination} />}
+          {tab === 'camp' && !inVillage && (
             <CampView save={save}
               eveningRequested={eveningRequested} onCloseEvening={() => setEveningRequested(false)}
               updatePlan={fn => mutate(fn)}
@@ -1189,7 +1201,10 @@ export default function App() {
               ambientSettings={realmSection === 'Settings' ? <AmbientPlayerCard lang={lang} enabled={Boolean(save.ambientEnabled)}
                 trackId={ambientTrackId} volume={ambientVolume} onToggle={toggleAmbient}
                 onSelectTrack={selectAmbientTrack} onChangeVolume={changeAmbientVolume} /> : undefined}
-              onBack={() => realmSection ? openRealmSection('') : handleTabSwitch(realmOrigin.current, focusQuestKey)}
+              onBack={() => {
+                if (realmSection && realmSection !== villageDestination.current) openRealmSection('');
+                else handleTabSwitch(realmOrigin.current, focusQuestKey);
+              }}
               onOpenSection={openRealmSection}
               onOpenAvatarEdit={() => { setToast(null); setModal({ type: 'avatar-edit' }); }}
               onOpenClassSwitch={() => setModal({ type: 'class-switch' })}
@@ -1224,7 +1239,7 @@ export default function App() {
                 syncCompanions(draft);
                 if (petId === null || draft.pets.some((pet) => pet.id === petId)) draft.activePetId = petId;
               })}
-              onEvening={() => { handleTabSwitch("camp"); setEveningRequested(true); }}
+              onEvening={() => { setInVillage(false); handleTabSwitch("camp"); setEveningRequested(true); }}
               onOpenResolveDay={() => setModal({ type: 'resolve-preview' })}
               onJoinWeeklyChallenge={(id) => {
                 if (mutate((d) => joinWeeklyChallenge(d, id))) {
@@ -1460,6 +1475,8 @@ export default function App() {
       {showDock && <nav className="pixel-dock z-30 px-3 lg:hidden">
         <div className="mx-auto grid max-w-md grid-cols-5 items-center gap-1">
           {navItems.map((item) => {
+            if (item.id === 'camp') return <VillageSwitch key="camp" villageOpen={villageOpen}
+              active={tab === 'camp'} toggle={toggleVillage} camp={() => handleTabSwitch('camp')} />;
             const active = tab === item.id;
             return (
               <button

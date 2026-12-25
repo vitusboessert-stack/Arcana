@@ -595,6 +595,7 @@ export interface HeroSave {
   journeyTitle?: LifeDomain;
   campPlanning?: CampPlanning;
   adventure?: AdventureState;
+  village?: import("../engine/village").VillageState;
   version: number;
   name: string;
   className: ClassName;
