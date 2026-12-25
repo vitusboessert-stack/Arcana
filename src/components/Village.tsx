@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Beer, Castle, Check, Compass, Gift, Hammer, House, Landmark, Lock, Map, Repeat2, Store, Anvil, X } from 'lucide-react';
+import { ArrowLeft, Check, Compass, Lock, Repeat2, X } from 'lucide-react';
 import type { HeroSave, RealmSection } from '../types/arcana';
 import { earnRewards, maxHp, today } from '../engine/game';
 import { collect, depart, minutes, prices, regionOf, reward, unlock, village } from '../engine/village';
 import { CompanionMotionSheet } from './CompanionMotionSheet';
 import town from '../assets/village.webp';
-import campArt from '../assets/scenes/camp-eldoria.webp';
+import { FilledIcon } from './FilledIcon';
 import './village.css';
 
 export function VillageSwitch({ active, villageOpen, toggle, camp }: {
@@ -14,22 +14,21 @@ export function VillageSwitch({ active, villageOpen, toggle, camp }: {
   const label = villageOpen ? 'Tasks' : 'Village';
   return <div className="v-switch">
     <button type="button" aria-label={active ? label : 'Camp'} onClick={active ? toggle : camp}>
-      <img src={villageOpen ? campArt : town} alt="" />
-      {villageOpen && <Repeat2 size={22} />}
+      {villageOpen ? <Repeat2 size={27} strokeWidth={3} /> : <FilledIcon name="camp" size={26} />}
     </button>
     <button type="button" onClick={toggle}><Repeat2 size={12} />{label}</button>
   </div>;
 }
 
 const places = [
-  ['House','Haus', House, 19, 29],
-  ['Expeditions','Expeditionen', Map, 77, 24],
-  ['Advent','Advent', Gift, 55, 46],
-  ['Guild','Gilde', Landmark, 18, 54],
-  ['Forge','Schmiede', Anvil, 83, 55],
-  ['Shop','Laden', Store, 15, 79],
-  ['Carpenter','Tischler', Hammer, 48, 74],
-  ['Tavern','Taverne', Beer, 83, 80],
+  ['House','Haus', 'camp', 20, 28],
+  ['Expeditions','Expeditionen', 'trailMap', 80, 21],
+  ['Advent','Advent', 'present', 56, 44],
+  ['Guild','Gilde', 'shield', 19, 56],
+  ['Forge','Schmiede', 'anvil', 80, 56],
+  ['Shop','Laden', 'purse', 17, 84],
+  ['Carpenter','Tischler', 'mallet', 45, 75],
+  ['Tavern','Taverne', 'tankard', 83, 84],
 ] as const;
 
 type Props = { save: HeroSave; update: (fn: (s: HeroSave) => void) => void };
@@ -51,10 +50,10 @@ export function Village({save, update, open}: Props & {open: (section: RealmSect
 
   return <section className="camp-view-fit v-town" aria-label="Village">
     <img className="v-town-art" src={town} alt="" />
-    {places.map(([name, german, Icon, x, y]) => (
+    {places.map(([name, german, icon, x, y]) => (
       <button className="v-pin" key={name} style={{ left: x+'%', top: y+'%' }}
         onClick={() => { const target = links[name]; if (target) open(target); else choose(name); }}>
-        <span><Icon size={20} strokeWidth={2.3} /></span>
+        <span><FilledIcon name={icon} size={20} /></span>
         <b>{de ? german : name}</b>
         {((name === 'Expeditions' && state.trip) || (name === 'Advent' && state.giftDay !== day)) && <i />}
       </button>
