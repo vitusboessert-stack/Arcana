@@ -24,6 +24,13 @@ export default defineConfig(() => {
     plugins: [
       react(),
       {
+        name: 'inline-launch-image',
+        transformIndexHtml(html) {
+          const image = fs.readFileSync(path.resolve(__dirname, 'public/apple-touch-startup-image.png'));
+          return html.replace('__ARCANA_LAUNCH__', image.toString('base64'));
+        },
+      },
+      {
         name: 'paint-launch-before-app-styles',
         apply: 'build',
         transformIndexHtml: {
