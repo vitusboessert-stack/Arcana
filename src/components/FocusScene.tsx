@@ -137,53 +137,8 @@ export const FocusScene = memo(function FocusScene({ active, studying, save, pet
           </g>
         </g>
       ))}
-      <ellipse cx="92" cy="345" rx="33" ry="7" fill="#302338" opacity=".37" />
-      <path d="M75 286L81 285 77 327Q74 330 70 328Z" fill="#51353a" />
-      <path d="M75 312L114 308V312L75 316Z" fill="#604039" />
-      <path d="M67 291L91 276L126 273 128 283 102 303 68 298Z" fill="#70483f" />
-      <path d="M67 291L91 276 126 273 102 293Z" fill="#99674f" />
-      <path d="M81 284Q97 278 108 281L102 288 77 290Z" fill="#543941" opacity=".51" />
-      <g transform="translate(102 231)" data-focus-book="">
-        <path d="M1 7Q16 3 30 6Q43 1 59 3L55 22Q43 22 29 24Q15 22-1 23Z" fill="#332840" />
-        <path d="M1 7Q16 3 30 6Q43 1 58 3L53 20Q41 19 29 22Q15 19 0 21Z" fill="#66506b" />
-        <path d="M4 4Q17 0 29 4Q43-3 57 0L52 17Q39 16 28 20Q14 16 1 19Z" fill="#ba946d" />
-        <path d="M4 2Q17-2 29 3L27 17Q14 13 3 16ZM29 3Q42-3 56 0L51 14Q39 13 27 17Z" fill="#ecd0a4" />
-        <path d="M29 3L27 17" fill="none" stroke="#ac8867" strokeWidth=".56" strokeLinecap="round" />
-        <path d="M37 20L44 19 43 35 40 33 37 36Z" fill="#6d507e" />
-        <path d="M40.5 25L41 27 43 28 41 28.5 40 30 39.8 28.5 38 28 40 27Z" fill="#cca275" />
-      </g>
-      <ellipse cx="110" cy="331" rx="13" ry="2" fill="#302330" opacity=".27" />
-      <g transform="translate(62 183) scale(1.82)"><Traveller save={save} seated studying={studying} /></g>
-      <g>
-        <path d="M96 295L128 278 128 285 103 305Z" fill="#90604b" />
-        <path d="M100 295L127 278 127 281 102 298Z" fill="#b78160" />
-        <path d="M123 286L128 283 128 335 123 338 119 336Z" fill="#79503f" />
-        <path d="M125 286L128 283 128 335 125 337Z" fill="#a06c51" />
-        <path d="M98 326L124 311 124 317 98 332Z" fill="#704a3e" />
-        <ellipse cx="124" cy="337" rx="6" ry="1.5" fill="#302330" opacity=".5" />
-        <path d="M67 254Q81 248 97 253L103 294 100 298 97 349 91 351 88 348 92 299 71 295 67 344 62 346 59 343 64 291Z" fill="#69453d" />
-        <path d="M67 254Q81 247 97 253L98 257Q81 252 67 259Z" fill="#ad7a5a" />
-        <path d="M71 261Q82 256 94 259L98 286 94 291 72 287Z" fill="#53373a" />
-        <path d="M74 263Q83 260 92 262L96 286 92 288 75 285Z" fill="#8e5d49" />
-        <path d="M74 264L77 263 78 283 93 287 92 288 75 285Z" fill="#75483f" />
-        <path d="M84 267Q85 273 90 275Q85 276 85 282Q83 276 79 275Q83 273 84 267Z" fill="#624039" />
-        <path d="M85 269Q86 273 90 275Q86 276 85 280Q85 276 82 275Z" fill="#a16b50" />
-        <path d="M79 265L80 270M90 278L91 284" stroke="#a36c51" strokeWidth=".55" strokeLinecap="round" />
-        <path d="M95 254L98 254 104 294 100 298 97 349 91 351 95 298 99 293Z" fill="#99664e" />
-        <path d="M67 257L70 258 68 291 65 344 62 346 64 291Z" fill="#8d5d49" />
-        <path d="M67 290L100 294 98 301 67 296Z" fill="#855743" />
-        <path d="M68 291L100 294 99 296 68 293Z" fill="#ab7456" />
-        <path d="M67 321L94 325 94 330 67 326Z" fill="#735043" />
-        <path d="M70 255Q83 250 95 255M76 263L77 281M92 264L95 283M105 295L123 284M124 295L123 323M65 307L62 335" fill="none" stroke="#c18b64" strokeOpacity=".65" strokeWidth=".6" strokeLinecap="round" />
-        <path d="M80 267L81 272M89 280L90 284M107 293L116 288M71 323L87 326" fill="none" stroke="#644137" strokeWidth=".55" strokeLinecap="round" />
-        <circle cx="69" cy="294" r=".9" fill="#563a38" /><circle cx="96" cy="297" r=".9" fill="#563a38" />
-        <ellipse cx="63" cy="345" rx="5" ry="1.5" fill="#302330" opacity=".55" />
-        <ellipse cx="93" cy="350" rx="6" ry="1.5" fill="#302330" opacity=".55" />
-      </g>
-      {pet && <g transform="translate(138 290) scale(2.8)">
-        <g className="camp-pet-breathe" dangerouslySetInnerHTML={{ __html: paintPet(pet, true) }} />
-        <g transform="translate(8.4 6) scale(.59)" opacity=".52"><PetSleepMarks /></g>
-      </g>}
+      <SeatedTraveller save={save} studying={studying} />
+      {pet && <SleepingPet pet={pet} />}
     </>}
   </svg>;
 });
@@ -298,4 +253,59 @@ function StudyReading({ skin, cloak, studying }: { skin: string; cloak: string; 
       </g>
     </g>
   );
+}
+
+export function SeatedTraveller({save, studying}: {save: HeroSave; studying: boolean}) {
+  return <>
+      <ellipse cx="92" cy="345" rx="33" ry="7" fill="#302338" opacity=".37" />
+      <path d="M75 286L81 285 77 327Q74 330 70 328Z" fill="#51353a" />
+      <path d="M75 312L114 308V312L75 316Z" fill="#604039" />
+      <path d="M67 291L91 276L126 273 128 283 102 303 68 298Z" fill="#70483f" />
+      <path d="M67 291L91 276 126 273 102 293Z" fill="#99674f" />
+      <path d="M81 284Q97 278 108 281L102 288 77 290Z" fill="#543941" opacity=".51" />
+      <g transform="translate(102 231)" data-focus-book="">
+        <path d="M1 7Q16 3 30 6Q43 1 59 3L55 22Q43 22 29 24Q15 22-1 23Z" fill="#332840" />
+        <path d="M1 7Q16 3 30 6Q43 1 58 3L53 20Q41 19 29 22Q15 19 0 21Z" fill="#66506b" />
+        <path d="M4 4Q17 0 29 4Q43-3 57 0L52 17Q39 16 28 20Q14 16 1 19Z" fill="#ba946d" />
+        <path d="M4 2Q17-2 29 3L27 17Q14 13 3 16ZM29 3Q42-3 56 0L51 14Q39 13 27 17Z" fill="#ecd0a4" />
+        <path d="M29 3L27 17" fill="none" stroke="#ac8867" strokeWidth=".56" strokeLinecap="round" />
+        <path d="M37 20L44 19 43 35 40 33 37 36Z" fill="#6d507e" />
+        <path d="M40.5 25L41 27 43 28 41 28.5 40 30 39.8 28.5 38 28 40 27Z" fill="#cca275" />
+      </g>
+      <ellipse cx="110" cy="331" rx="13" ry="2" fill="#302330" opacity=".27" />
+      <g transform="translate(62 183) scale(1.82)"><Traveller save={save} seated studying={studying} /></g>
+      <g>
+        <path d="M96 295L128 278 128 285 103 305Z" fill="#90604b" />
+        <path d="M100 295L127 278 127 281 102 298Z" fill="#b78160" />
+        <path d="M123 286L128 283 128 335 123 338 119 336Z" fill="#79503f" />
+        <path d="M125 286L128 283 128 335 125 337Z" fill="#a06c51" />
+        <path d="M98 326L124 311 124 317 98 332Z" fill="#704a3e" />
+        <ellipse cx="124" cy="337" rx="6" ry="1.5" fill="#302330" opacity=".5" />
+        <path d="M67 254Q81 248 97 253L103 294 100 298 97 349 91 351 88 348 92 299 71 295 67 344 62 346 59 343 64 291Z" fill="#69453d" />
+        <path d="M67 254Q81 247 97 253L98 257Q81 252 67 259Z" fill="#ad7a5a" />
+        <path d="M71 261Q82 256 94 259L98 286 94 291 72 287Z" fill="#53373a" />
+        <path d="M74 263Q83 260 92 262L96 286 92 288 75 285Z" fill="#8e5d49" />
+        <path d="M74 264L77 263 78 283 93 287 92 288 75 285Z" fill="#75483f" />
+        <path d="M84 267Q85 273 90 275Q85 276 85 282Q83 276 79 275Q83 273 84 267Z" fill="#624039" />
+        <path d="M85 269Q86 273 90 275Q86 276 85 280Q85 276 82 275Z" fill="#a16b50" />
+        <path d="M79 265L80 270M90 278L91 284" stroke="#a36c51" strokeWidth=".55" strokeLinecap="round" />
+        <path d="M95 254L98 254 104 294 100 298 97 349 91 351 95 298 99 293Z" fill="#99664e" />
+        <path d="M67 257L70 258 68 291 65 344 62 346 64 291Z" fill="#8d5d49" />
+        <path d="M67 290L100 294 98 301 67 296Z" fill="#855743" />
+        <path d="M68 291L100 294 99 296 68 293Z" fill="#ab7456" />
+        <path d="M67 321L94 325 94 330 67 326Z" fill="#735043" />
+        <path d="M70 255Q83 250 95 255M76 263L77 281M92 264L95 283M105 295L123 284M124 295L123 323M65 307L62 335" fill="none" stroke="#c18b64" strokeOpacity=".65" strokeWidth=".6" strokeLinecap="round" />
+        <path d="M80 267L81 272M89 280L90 284M107 293L116 288M71 323L87 326" fill="none" stroke="#644137" strokeWidth=".55" strokeLinecap="round" />
+        <circle cx="69" cy="294" r=".9" fill="#563a38" /><circle cx="96" cy="297" r=".9" fill="#563a38" />
+        <ellipse cx="63" cy="345" rx="5" ry="1.5" fill="#302330" opacity=".55" />
+        <ellipse cx="93" cy="350" rx="6" ry="1.5" fill="#302330" opacity=".55" />
+      </g>
+  </>;
+}
+
+export function SleepingPet({pet}: {pet: OwnedPet}) {
+  return <g transform="translate(138 290) scale(2.8)">
+    <g className="camp-pet-breathe" dangerouslySetInnerHTML={{ __html: paintPet(pet, true) }} />
+    <g transform="translate(8.4 6) scale(.59)" opacity=".52"><PetSleepMarks /></g>
+  </g>;
 }

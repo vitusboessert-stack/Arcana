@@ -1,3 +1,5 @@
+import { getActivePet } from '../engine/game';
+import { SeatedTraveller, SleepingPet } from './FocusScene';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, Check, ChevronRight, Plus } from 'lucide-react';
 import type { HeroSave, RealmSection } from '../types/arcana';
@@ -30,6 +32,7 @@ export function HouseView({save, update, close, open, children}: {
   const [panel, show] = useState<keyof typeof palettes | 'upgrade'>();
   const de = save.language === 'de';
   const locale = de ? 1 : 0;
+  const pet = getActivePet(save);
   const finishes = save.home.finishes ?? {};
   const title = de ? 'Haus' : 'House';
   const upgrade = de ? 'Haus ausbauen' : 'Upgrade House';
@@ -48,6 +51,10 @@ export function HouseView({save, update, close, open, children}: {
           <img src={hearth} alt="" />
           {categories.map(key => <i key={key} className={'finish-'+key}
             style={{background:palettes[key][finishes[key] ?? 0]?.[2]}} />)}
+          <svg className="house-occupants" viewBox="0 0 380 380" aria-hidden="true">
+            <g transform="translate(29 -45) scale(1.11)"><SeatedTraveller save={save} studying /></g>
+            {pet && <g transform="translate(95 -24)"><SleepingPet pet={pet} /></g>}
+          </svg>
         </div>
         <header>
           <button aria-label={de ? 'Zurück' : 'Back'} onClick={back}><ArrowLeft size={18}/></button>

@@ -36,3 +36,4 @@
 .house-panel .v-body {padding:8px 0}
 .house-option {justify-content:space-between;font-size:15px;min-height:46px}
 .house-option[aria-pressed=true] {border-color:var(--arcana-lavender);color:white}
+.house-occupants {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}

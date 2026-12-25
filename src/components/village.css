@@ -61,12 +61,13 @@
 .v-trip p {font-variant-numeric:tabular-nums;color:#c9bdde}
 
 @media (prefers-reduced-motion: no-preference) {
+  html:root[data-page-motion=village] {--iris-close: 720ms}
   html:root[data-page-motion=village]::view-transition-image-pair(root) {background:#26212f}
   html:root[data-page-motion=village]::view-transition-old(root) {
-    animation: place-iris 310ms cubic-bezier(.35,.18,.74,.7) both;
+    animation: place-iris var(--iris-close) cubic-bezier(.4,.05,.55,1) both;
   }
   html:root[data-page-motion=village]::view-transition-new(root) {
-    animation: place-iris 280ms 300ms ease-in reverse both;
+    animation: place-iris 620ms var(--iris-close) cubic-bezier(.4,.05,.55,1) reverse both;
   }
   html:root[data-page-motion=village] .v-sheet[open] {animation:none}
   @keyframes place-iris {
