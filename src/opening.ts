@@ -15,8 +15,8 @@ export function showOpening() {
   let fade: Animation | undefined;
   const finish = () => {
     clearTimeout(timer);
-    fade?.cancel();
     screen.hidden = true;
+    fade?.cancel();
     document.documentElement.classList.remove('opening');
     cancelOpening = undefined;
   };

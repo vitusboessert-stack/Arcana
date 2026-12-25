@@ -23,6 +23,18 @@ export default defineConfig(() => {
 
     plugins: [
       react(),
+      {
+        name: 'paint-launch-before-app-styles',
+        apply: 'build',
+        transformIndexHtml: {
+          order: 'post',
+          handler(html) {
+            // Only the inline launch screen needs to paint before the app CSS arrives.
+            return html.replace(/<link rel="stylesheet" /g,
+              '<link rel="stylesheet" data-app-style media="print" fetchpriority="high" ');
+          },
+        },
+      },
       tailwindcss(),
 
       VitePWA({
@@ -78,7 +90,7 @@ export default defineConfig(() => {
 
         injectManifest: {
           globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,woff2,ttf}'],
-          globIgnores: ['launch/**', 'assets/aistudio/**', 'src/assets/**'],
+          globIgnores: ['assets/aistudio/**', 'src/assets/**'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         },
 

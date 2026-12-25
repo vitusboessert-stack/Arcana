@@ -15,4 +15,17 @@ function Launch() {
   return <App />;
 }
 
-createRoot(root).render(<Launch />);
+async function mount() {
+  const styles = document.querySelectorAll<HTMLLinkElement>('link[data-app-style]');
+  await Promise.all(Array.from(styles, link => {
+    if (link.sheet || document.readyState === "complete") return;
+    return new Promise<void>(resolve => {
+      link.addEventListener('load', () => resolve(), { once: true });
+      window.addEventListener('load', () => resolve(), { once: true });
+    });
+  }));
+  styles.forEach(link => { link.media = "all"; });
+  createRoot(root).render(<Launch />);
+}
+
+void mount();
