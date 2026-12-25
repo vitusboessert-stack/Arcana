@@ -613,7 +613,7 @@ export default function App() {
     else navigatePage(change, !section);
   };
 
-  const handleTabSwitch = (nextTab: TabId, questKey = "free", section: RealmSection = '') => {
+  const handleTabSwitch = (nextTab: TabId, questKey = "free", section: RealmSection = '', origin?: DOMRect) => {
     if (nextTab === 'realm' && tab !== 'realm') villageDestination.current = villageOpen ? section : '';
     if (nextTab !== 'realm' && (tab !== 'realm' || nextTab !== 'camp')) setInVillage(false);
     if (tab === nextTab && !section) {
@@ -629,7 +629,7 @@ export default function App() {
       setRealmSection(section);
       window.scrollTo({ top: 0, behavior: 'instant' });
     };
-    if (nextTab === 'realm' || tab === 'realm') navigatePage(change, tab === 'realm');
+    if (nextTab === 'realm' || tab === 'realm') navigatePage(change, tab === 'realm', origin);
     else change();
   };
 
@@ -639,13 +639,13 @@ export default function App() {
   };
   const pageTitle = villageOpen ? 'Village' : navItems.find((item) => item.id === tab)?.label;
 
-  const openCampDestination = (section: RealmSection) => {
+  const openCampDestination = (section: RealmSection, origin?: DOMRect) => {
     if (section === "Equipment") { setInventoryOpen(true); return; }
     if (section === 'Boss' && tab === 'camp') {
       setCampBossOpen(true);
       return;
     }
-    handleTabSwitch('realm', 'free', section);
+    handleTabSwitch('realm', 'free', section, origin);
   };
 
   const openStoryCutscene: NonNullable<Parameters<typeof BossSection>[0]['onOpenCutscene']> = (arcId, stageId, mode = 'stage') => {

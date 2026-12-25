@@ -38,3 +38,13 @@ test('locked regions require gold once and begin at their first route', () => {
   depart(save, 3);
   assert.equal(save.village.trip.route, 3);
 });
+
+test('house finishes persist without changing room levels or older homes', () => {
+  const save = defaultSave();
+  const rooms = { ...save.home.rooms };
+  assert.equal(hydrate(JSON.parse(JSON.stringify(save))).home.finishes, undefined);
+  save.home.finishes = { decor: 1, wall: 2, light: 1 };
+  const loaded = hydrate(JSON.parse(JSON.stringify(save)));
+  assert.deepEqual(loaded.home.finishes, save.home.finishes);
+  assert.deepEqual(loaded.home.rooms, rooms);
+});

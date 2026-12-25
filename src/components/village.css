@@ -49,6 +49,7 @@
 .v-list {display:grid;gap:12px;max-height:50dvh;overflow-y:auto;scrollbar-width:none}
 .v-land {position:relative;border-radius:18px;overflow:hidden;isolation:isolate;min-height:155px;display:flex;flex-direction:column;justify-content:end;align-items:start;padding:16px;gap:6px;text-align:left;text-shadow:0 1px 4px #000}
 .v-land i,.v-land:before {position:absolute;inset:0;z-index:-2;background:url('../assets/trails.webp') no-repeat;background-size:202% auto;}
+.v-land i {inset:50% 0 auto;aspect-ratio:1;translate:0 -50%;background-size:202% 303%}
 .v-land:before {content:'';z-index:-1;background:linear-gradient(transparent 5%,#100c1eef)}
 .v-land:has(svg.lucide-lock) i {filter:saturate(.45) brightness(.6)}
 .v-land b {position:absolute;right:14px;top:14px;background:#1e182dea;color:#efdeff;padding:6px 14px}
@@ -58,3 +59,18 @@
 .v-body progress::-webkit-progress-value {background:var(--arcana-lavender)}
 .v-trip {display:grid;gap:10px;border-radius:14px;padding:14px;background:#ffffff0c}
 .v-trip p {font-variant-numeric:tabular-nums;color:#c9bdde}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:root[data-page-motion=village]::view-transition-image-pair(root) {background:#26212f}
+  html:root[data-page-motion=village]::view-transition-old(root) {
+    animation: place-iris 310ms cubic-bezier(.35,.18,.74,.7) both;
+  }
+  html:root[data-page-motion=village]::view-transition-new(root) {
+    animation: place-iris 280ms 300ms ease-in reverse both;
+  }
+  html:root[data-page-motion=village] .v-sheet[open] {animation:none}
+  @keyframes place-iris {
+    from {clip-path:circle(var(--place-radius) at var(--place-center))}
+    to {clip-path:circle(0 at var(--place-center))}
+  }
+}

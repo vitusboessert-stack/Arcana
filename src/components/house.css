@@ -1,0 +1,38 @@
+.house-view {
+  position:fixed; inset:0; width:100%; max-width:none; height:100dvh; max-height:none;
+  background:#141318; color:#f7f3fb; padding:0; margin:0; border:0; overscroll-behavior:contain;
+}
+.house-view::backdrop {background:#141318}
+.house-interior {max-width:560px;margin:auto}
+.house-scene {position:relative;height:min(100vw,48dvh,550px)}
+.house-art,.house-art img,.house-art i {position:absolute;inset:0;width:100%;height:100%}
+.house-art {isolation:isolate}
+.house-art img {object-fit:fill}
+.house-art i {mix-blend-mode:color;opacity:.8}
+.finish-wall {clip-path:polygon(33% 23%,74% 22%,74% 37%,60% 37%,60% 56%,74% 56%,74% 67%,67% 67%,67% 61%,44% 61%,37% 45%,37% 30%,33% 30%)}
+.finish-decor {clip-path:polygon(36% 29%,55% 29%,55% 48%,45% 53%,36% 48%)}
+.finish-floor {clip-path:polygon(0 86%,63% 82%,68% 91%,87% 91%,88% 82%,100% 96%,0 98%)}
+.finish-furniture {clip-path:polygon(39% 62%,69% 62%,68% 67%,62% 67%,62% 82%,57% 82%,57% 68%,45% 68%)}
+.house-scene header {position:absolute;inset:0 0 auto;padding:calc(env(safe-area-inset-top) + 15px) 16px 24px;display:flex;gap:9px;align-items:center;background:linear-gradient(#100c17bb,transparent)}
+.house-scene header button {display:grid;place-items:center;width:32px;height:32px;background:#1a1724e6;color:var(--arcana-lavender);border-radius:10px}
+.house-scene h1 {font-size:25px;margin-right:auto}
+.house-point {position:absolute;transform:translate(-50%,-50%);width:42px;height:42px;display:grid;place-items:center}
+.house-point svg {border-radius:50%;border:2px solid #c2a4d5;background:#2b1f37d9;color:#dec5ee;box-shadow:0 2px 8px #0006}
+.house-panel {position:relative;margin-top:-12px;border-radius:28px 28px 0 0;border-top:1px solid #ffffff25;background:linear-gradient(#1b1921,#141318);padding:22px 5% max(24px,env(safe-area-inset-bottom));display:grid;gap:12px}
+.house-panel:before {content:'';position:absolute;top:10px;left:46%;width:8%;height:4px;border-radius:4px;background:var(--arcana-lavender)}
+.house-panel .merlin-dialogue,.house-row,.house-option {background:#24222b;border:1px solid #ffffff16;border-radius:16px}
+.house-panel .merlin-dialogue {padding:26px 15px 13px}
+.house-panel .merlin-nameplate {background:#282630;border-color:#ffffff26}
+.house-panel small {font:700 10px var(--font-sans);color:var(--arcana-lavender);text-transform:uppercase;letter-spacing:.06em}
+.house-panel h2 {font-size:21px;margin:3px 0}
+.house-panel .merlin-copy {font-size:13px;color:#ccc6d2}
+.house-grid {display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.house-grid button {display:grid;place-items:center;gap:7px;padding:12px 1px;background:#292631;border-radius:14px;font:600 clamp(10px,2.9vw,13px) var(--font-sans)}
+.house-grid svg,.house-row>svg:first-child {color:var(--arcana-lavender)}
+.house-row,.house-option {display:flex;align-items:center;gap:14px;padding:10px 12px;text-align:left;font:500 12px/1.4 var(--font-sans);color:#bdb8ca}
+.house-row strong {display:block;font:600 15px/1.4 Georgia,serif;color:white}
+.house-row svg {box-sizing:content-box;background:#ffffff0d;border-radius:10px;padding:9px;flex:none}
+.house-row svg:last-child {margin-left:auto;border-radius:50%;width:15px;height:15px;padding:6px}
+.house-panel .v-body {padding:8px 0}
+.house-option {justify-content:space-between;font-size:15px;min-height:46px}
+.house-option[aria-pressed=true] {border-color:var(--arcana-lavender);color:white}

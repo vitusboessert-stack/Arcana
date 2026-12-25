@@ -1,3 +1,5 @@
+import { HouseView } from './HouseView';
+import { navigatePage } from './pageMotion';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Check, Compass, Lock, Repeat2, X } from 'lucide-react';
 import type { HeroSave, RealmSection } from '../types/arcana';
@@ -35,7 +37,7 @@ type Props = { save: HeroSave; update: (fn: (s: HeroSave) => void) => void };
 type Place = typeof places[number][0];
 const links: Partial<Record<Place, RealmSection>> = { Forge: 'The Forge', Shop: 'Market', Guild: 'Challenges' };
 
-export function Village({save, update, open}: Props & {open: (section: RealmSection) => void}) {
+export function Village({save, update, open}: Props & {open: (section: RealmSection, origin?: DOMRect) => void}) {
   const [place, choose] = useState<Place>();
   const de = save.language === 'de';
   const label = places.find(p => p[0] === place)?.[de ? 1 : 0];
@@ -44,43 +46,31 @@ export function Village({save, update, open}: Props & {open: (section: RealmSect
   const gift = place === 'Advent';
   const used = (gift ? state.giftDay : state.innDay) === day;
   const full = save.hp >= maxHp(save.level);
-  const house = place === 'House';
-  const rooms = [['living','Hearth','Wohnzimmer'],['library','Library','Bibliothek'],
-    ['training','Training hall','Trainingshalle'],['garden','Garden','Garten'],['basement','Cellar','Keller']] as const;
-
   return <section className="camp-view-fit v-town" aria-label="Village">
     <img className="v-town-art" src={town} alt="" />
     {places.map(([name, german, icon, x, y]) => (
       <button className="v-pin" key={name} style={{ left: x+'%', top: y+'%' }}
-        onClick={() => { const target = links[name]; if (target) open(target); else choose(name); }}>
+        onClick={event => {
+          const origin = event.currentTarget.getBoundingClientRect();
+          const target = links[name];
+          if (target) open(target, origin);
+          else navigatePage(() => choose(name), false, origin);
+        }}>
         <span><FilledIcon name={icon} size={20} /></span>
         <b>{de ? german : name}</b>
         {((name === 'Expeditions' && state.trip) || (name === 'Advent' && state.giftDay !== day)) && <i />}
       </button>
     ))}
-    {place && <CompanionMotionSheet className="companion-sheet v-sheet" label={label} onClose={() => choose(undefined)}>
+    {place === 'House' ? <HouseView save={save} update={update} close={() => choose(undefined)}
+      open={section => { choose(undefined); open(section); }}>
+      <Rooms save={save} update={update} />
+    </HouseView> : place && <CompanionMotionSheet className="companion-sheet v-sheet" label={label} onClose={() => choose(undefined)}>
       {dismiss => <div className="v-body">
         <header><h2>{label}</h2><span>{save.gold} Gold</span>
           <button aria-label={de ? 'Schließen' : 'Close'} onClick={() => dismiss()}><X size={18}/></button>
         </header>
         {place === 'Expeditions' ? <Expeditions save={save} update={update}/> :
-          house || place === 'Carpenter' ? <>
-            <h3>{save.home.houseName}</h3>
-            {rooms.map(([id,en,german]) => {
-              const level = save.home.rooms[id];
-              const cost = (level+1)*50;
-              return <div key={id} className="v-room">
-                {de ? german : en} · Lv. {level}
-                {!house && level < 5 && <button disabled={save.gold < cost} onClick={() => update(s => {
-                  if (s.gold >= cost && s.home.rooms[id] === level) {
-                    s.gold -= cost;
-                    s.home.rooms[id]++;
-                  }
-                })}>+1 · {cost} Gold</button>}
-              </div>;
-            })}
-            {house && <button className="v-action" onClick={() => choose('Carpenter')}>{de ? 'Zum Tischler' : 'Visit carpenter'}</button>}
-          </> : <>
+          place === 'Carpenter' ? <Rooms save={save} update={update} /> : <>
             <h3>{gift ? (de ? 'Geschenk unter dem Baum' : 'A gift beneath the tree') : (de ? 'Eine warme Mahlzeit' : 'A warm meal')}</h3>
             <p>{de ? 'Einmal täglich' : 'Once a day'} · {gift ? '+10 XP · +10 Gold' : '+10 HP'}</p>
             <button className="v-action" disabled={used || (!gift && full)} onClick={() => update(s => {
@@ -154,7 +144,7 @@ function Expeditions({save, update}: Props) {
             tick(start);
             update(s => depart(s,id,start));
           }}>
-            <i style={{...style, transform:'scale('+(1+j*.22)+')',transformOrigin: j===1 ? 'left' : 'right'}}/>
+            <i style={{...style, transform:'scale('+(1+j*.22)+')',transformOrigin: j===1 ? 'left center' : 'right center'}}/>
             <h3>{cleared.includes(id) && <Check size={17}/>}{name(id)}</h3>
             <span>{minutes(id)} min · {loot(id)}</span>
             {locked ? <span><Lock size={13}/> {de ? 'Zuerst' : 'Complete'} {name(id-1)}</span> :
@@ -163,5 +153,28 @@ function Expeditions({save, update}: Props) {
         });
       })}
     </div>
+  </>;
+}
+
+function Rooms({save, update}: Props) {
+  const de = save.language === 'de';
+  const rooms = [['living','Hearth','Wohnzimmer'],['library','Library','Bibliothek'],
+    ['training','Training hall','Trainingshalle'],['garden','Garden','Garten'],['basement','Cellar','Keller']] as const;
+
+  return <>
+    <h3>{save.home.houseName}</h3>
+    {rooms.map(([id,en,german]) => {
+      const level = save.home.rooms[id];
+      const cost = (level+1)*50;
+      return <div key={id} className="v-room">
+        {de ? german : en} · Lv. {level}
+        {level < 5 && <button disabled={save.gold < cost} onClick={() => update(s => {
+          if (s.gold >= cost && s.home.rooms[id] === level) {
+            s.gold -= cost;
+            s.home.rooms[id]++;
+          }
+        })}>+1 · {cost} Gold</button>}
+      </div>;
+    })}
   </>;
 }

@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 let pending: ViewTransition | undefined;
 
 // Keep the dock in the same full-viewport snapshot as the page it belongs to.
-export function navigatePage(change: () => void, back = false) {
+export function navigatePage(change: () => void, back = false, origin?: DOMRect) {
   if (document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) {
     change();
     return;
@@ -22,7 +22,15 @@ export function navigatePage(change: () => void, back = false) {
   }
   pending?.skipTransition();
   const root = document.documentElement;
-  root.dataset.pageMotion = back ? 'back' : 'open';
+  root.dataset.pageMotion = origin ? 'village' : back ? 'back' : 'open';
+  if (origin) {
+    const x = origin.x + origin.width / 2;
+    const y = origin.y + origin.height / 2;
+    // Use the farthest corner so the iris starts moving immediately.
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.style.setProperty('--place-center', x + 'px ' + y + 'px');
+    root.style.setProperty('--place-radius', Math.ceil(radius) + 'px');
+  }
   const transition = document.startViewTransition(() => flushSync(change));
   pending = transition;
   // Backgrounding or a second tap may skip the snapshots while the update still commits.
@@ -31,6 +39,8 @@ export function navigatePage(change: () => void, back = false) {
     if (transition !== pending) return;
     pending = undefined;
     delete root.dataset.pageMotion;
+    root.style.removeProperty('--place-center');
+    root.style.removeProperty('--place-radius');
   };
   void transition.finished.then(clear, clear);
 }

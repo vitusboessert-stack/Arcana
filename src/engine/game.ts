@@ -934,6 +934,7 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
     home: {
       houseName: (raw.home?.houseName === 'Oakage Estate' ? 'Oakhearth Cottage' : raw.home?.houseName) || (raw.guild?.name ? `${raw.guild.name} Manor` : base.home.houseName),
       rooms: migratedHomeRooms,
+      finishes: raw.home?.finishes,
       estate: raw.home?.estate,
       furniture: Array.isArray(raw.home?.furniture) ? raw.home.furniture : [],
       trophies: Array.isArray(raw.home?.trophies) ? raw.home.trophies : [],
