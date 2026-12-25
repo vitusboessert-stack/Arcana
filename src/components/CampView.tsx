@@ -33,10 +33,12 @@ export function CampView(props: CampProps) {
     const timer = window.setInterval(refresh, 15000);
     window.addEventListener('focus', refresh);
     document.addEventListener('visibilitychange', refresh);
+    document.addEventListener('arcana:opened', refresh);
     return () => {
       window.clearInterval(timer);
       window.removeEventListener('focus', refresh);
       document.removeEventListener('visibilitychange', refresh);
+      document.removeEventListener('arcana:opened', refresh);
     };
   }, []);
   const date = today(now);
@@ -65,7 +67,7 @@ function CampDay({
   const evening = hour >= 18 || !!record?.resolved;
   const [openSheet, setSheet] = useState<'morning'|'evening'|null>(null);
   useEffect(() => {
-    if (blocked || openSheet || document.hidden) return;
+    if (blocked || openSheet || document.hidden || document.documentElement.classList.contains('opening')) return;
     if (hour >= 6 && hour < 12 && !record?.resolved && camp?.briefingDate !== date) {
       setSheet('morning');
       updatePlan(s => { (s.campPlanning ??= {}).briefingDate = date; });

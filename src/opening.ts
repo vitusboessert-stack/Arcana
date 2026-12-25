@@ -1,34 +1,79 @@
 let cancelOpening: (() => void) | undefined;
 
+const frame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+
+async function prepareScreen(root: HTMLElement, splash: HTMLElement) {
+  // Allow React's layout effects (including iOS dock measurement) to commit.
+  await frame();
+  const images = Array.from(root.querySelectorAll('img')).filter(img => img.getClientRects().length);
+  images.push(...splash.querySelectorAll('img'));
+
+  // CSS scenery and SVG sprites aren't included in document.images.
+  const urls = new Set<string>();
+  for (const node of root.querySelectorAll<SVGImageElement>('svg image')) {
+    if (node.getClientRects().length && node.href.baseVal) urls.add(node.href.baseVal);
+  }
+  for (const node of root.querySelectorAll<HTMLElement>('[style*="background-image"]')) {
+    if (!node.getClientRects().length) continue;
+    for (const match of node.style.backgroundImage.matchAll(/url\("([^"]+)"\)/g)) {
+      urls.add(match[1]);
+    }
+  }
+  for (const url of urls) {
+    const img = new Image();
+    img.src = url;
+    images.push(img);
+  }
+
+  // Flush layout so fonts used by this screen are included in fonts.ready.
+  root.getBoundingClientRect();
+  await Promise.allSettled([document.fonts.ready, ...images.map(img => img.decode())]);
+  // Let final font metrics, ResizeObservers and decoded textures reach a paint.
+  await frame();
+  await frame();
+}
+
 export function showOpening() {
   const screen = document.getElementById('arcana-boot');
-  const logo = screen?.querySelector('img');
-  if (!screen || !logo) return;
+  const root = document.getElementById('root');
+  if (!screen || !root) return;
 
-  const elapsed = screen.hidden ? 0 : performance.now();
   cancelOpening?.();
   document.documentElement.classList.add('opening');
-  screen.classList.remove('exiting');
   screen.hidden = false;
 
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const hold = Math.max(150, (reduced ? 450 : 500) - elapsed);
-  let timer: number;
-  const finish = () => {
-    clearTimeout(timer);
-    logo.removeEventListener('transitionend', finish);
+  let fade: Animation | undefined;
+  // An interrupted launch resumes in place. A warm return after completion
+  // leaves the mounted destination alone and never replays the splash.
+  const syncVisibility = () => {
+    if (document.hidden) fade?.pause();
+    else if (fade?.playState === 'paused') fade.play();
+  };
+  const cancel = () => {
+    document.removeEventListener('visibilitychange', syncVisibility);
     screen.hidden = true;
+    fade?.cancel();
     document.documentElement.classList.remove('opening');
     cancelOpening = undefined;
   };
+  cancelOpening = cancel;
 
-  timer = window.setTimeout(() => {
-    if (reduced) return finish();
-    // Keep opacity at zero even after hiding, until a new launch starts.
-    logo.addEventListener('transitionend', finish);
-    screen.classList.add('exiting');
-    timer = window.setTimeout(finish, 400);
-  }, hold);
-  cancelOpening = finish;
-  return finish;
+  const reveal = async () => {
+    await prepareScreen(root, screen);
+    if (cancelOpening !== cancel) return;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      fade = screen.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 350, easing: 'ease-out', fill: 'forwards',
+      });
+      document.addEventListener('visibilitychange', syncVisibility);
+      syncVisibility();
+      await fade.finished.catch(() => {});
+    }
+    if (cancelOpening !== cancel) return;
+    cancel();
+    document.dispatchEvent(new Event('arcana:opened'));
+  };
+
+  void reveal();
+  return cancel;
 }

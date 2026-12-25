@@ -46,7 +46,6 @@
         width: calc(var(--mark-size, clamp(44px, 12.66vw, 58px)) * 1320 / 168);
         max-width: none; height: auto; aspect-ratio: 1320 / 2868;
       }
-      #arcana-boot.exiting img { opacity: 0; transition: opacity 300ms ease-in-out; }
       /* Match the full launch image while iOS settles its viewport. */
       @media (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) { #arcana-boot { height: 956px; --mark-size: 56.0px; } }
       @media (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) { #arcana-boot { height: 932px; --mark-size: 54.6667px; } }
@@ -66,7 +65,7 @@
     <link rel="preload" as="font" type="font/ttf" href="/src/assets/fonts/averia-serif-libre-bold.ttf" crossorigin />
     <link rel="preload" as="font" type="font/ttf" href="/src/assets/fonts/inter-latin-variable.ttf" crossorigin />
     <link rel="preload" as="image" href="/src/assets/focus/portal.webp" fetchpriority="low" />
-    <link rel="preload" as="image" href="/src/assets/images/arcana_camp_dusk_1797179056761.webp" fetchpriority="low" />
+    <link rel="preload" as="image" href="/src/assets/images/arcana_camp_dusk_1797179056761.webp" fetchpriority="high" />
     <link rel="preload" as="image" href="/src/assets/images/arcana_character_meadow_1797179056363.webp" />
     <title>ARCANA — Pixel RPG Habit Tracker</title>
     <meta name="description" content="An offline Terraria-inspired pixel RPG habit tracker where daily habits fuel hero gear, boss battles, companions, and your guild city." />
