@@ -61,9 +61,11 @@ export function showOpening() {
   const reveal = async () => {
     await prepareScreen(root, screen);
     if (cancelOpening !== cancel) return;
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      fade = screen.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: 1200, easing: 'ease-out', fill: 'forwards',
+    const logo = screen.querySelector('img');
+    if (logo && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // The matching solid gray beneath the artwork stays opaque.
+      fade = logo.animate([{ opacity: 1 }, { opacity: 0 }], {
+        delay: 1000, duration: 1200, easing: 'ease-out', fill: 'forwards',
       });
       document.addEventListener('visibilitychange', syncVisibility);
       syncVisibility();
