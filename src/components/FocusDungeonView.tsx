@@ -82,6 +82,7 @@ export function FocusDungeonView({
   const [selectedDuration, setSelectedDuration] = useState(25);
   const [pomodoroSetup, setPomodoroSetup] = useState(false);
   const [selectedQuestKey, setSelectedQuestKey] = useState(initialQuestKey);
+  const [setupOpen, setSetupOpen] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const abandonSheet = useRef<HTMLDialogElement>(null);
   const [entering, setEntering] = useState(false);
@@ -172,6 +173,19 @@ export function FocusDungeonView({
     }, 560);
   }
 
+  const rewardPreview = (
+    <RewardList
+      className="focus-reward-values"
+      separator=""
+      iconClassName="h-5 w-5"
+      items={[
+        { kind: 'xp', value: `+${previewRewards.xp}` },
+        { kind: 'gold', value: `+${previewRewards.gold}` },
+        { kind: 'dmg', value: `+${previewRewards.dmg}` },
+      ]}
+    />
+  );
+
   return (
     <section className="focus-room" data-active={Boolean(active || lastResult)} data-entering={entering}>
       <div className="focus-room-hero">
@@ -214,99 +228,117 @@ export function FocusDungeonView({
             <Square size={15} fill="currentColor" />{de ? 'Sitzung beenden' : 'End Session'}
           </button>}
         {!complete && <FocusAbandonSheet key={active.startedAt} dialog={abandonSheet} de={de} onConfirm={onCancelFocus} />}
-      </div> : <div className="focus-room-panel" hidden={Boolean(lastResult)}>
-        <p className="focus-room-clock" role="timer">{clock(remaining)}</p>
-        <div className="focus-settings focus-setup">
-          <div className="focus-options-card">
-            <details className="focus-duration">
-              <summary className="focus-option-row">
-                <Timer size={16} aria-hidden="true" />
-                <span>{de ? 'Dauer' : 'Duration'}</span>
-                <span className="focus-option-value">{selectedDuration} min</span>
-                <ChevronRight className="focus-duration-chevron" size={15} aria-hidden="true" />
-              </summary>
-              {pomodoroSetup && <div className="focus-duration-detail">
-                <span>{de ? '25 Min Fokus · 5 Min Pause' : '25m focus · 5m rest'}</span>
-              </div>}
-              <div className="focus-duration-options" role="group" aria-label={de ? 'Dauer' : 'Duration'}>
-                {(pomodoroSetup ? DURATIONS.pomodoro : DURATIONS.classic).map((min) => (
-                  <button key={min} type="button" onClick={() => setSelectedDuration(min)}
-                    aria-pressed={selectedDuration === min} className="focus-duration-option font-mono-num">
-                    {min}m
-                  </button>
-                ))}
-              </div>
-            </details>
-            <details className="focus-duration">
-              <summary className="focus-option-row">
-                <FilledIcon name="layers" size={18} />
-                <span>{de ? 'Modus' : 'Mode'}</span>
-                <span className="focus-option-value">{pomodoroSetup ? 'Pomodoro' : 'Focus'}</span>
-                <ChevronRight className="focus-duration-chevron" size={15} aria-hidden="true" />
-              </summary>
-              <div className="focus-duration-options" role="group" aria-label={de ? 'Fokus-Rhythmus' : 'Focus rhythm'}>
-                {[false, true].map(mode => <button key={String(mode)} type="button" className="focus-duration-option" aria-pressed={pomodoroSetup === mode} onClick={() => {
-                  setPomodoroSetup(mode);
-                  if (!DURATIONS[mode ? 'pomodoro' : 'classic'].includes(selectedDuration)) setSelectedDuration(mode ? 30 : 25);
-                }}>{mode ? 'Pomodoro' : 'Focus'}</button>)}
-              </div>
-            </details>
-            <div className="focus-option-row focus-quest-row">
-              <Link2 size={16} aria-hidden="true" />
-              <label htmlFor="focus-quest-select">{de ? 'Verknüpfte Quest' : 'Linked Quest'}</label>
-              <span className="focus-option-value" aria-hidden="true">
-                {linkedQuest ? `${linkedQuest.title} · ${getDomainLabel(linkedQuest.domain || 'Discipline', lang)}` : (de ? 'Keine' : 'None')}
-              </span>
-              <ChevronRight size={15} aria-hidden="true" />
-              <select
-                id="focus-quest-select"
-                value={selectedQuestKey}
-                onChange={(e) => setSelectedQuestKey(e.target.value)}
-                className="focus-quest-select"
-              >
-                <option value="free">
-                  {de ? 'Keine' : 'None'}
-                </option>
-                {openHabits.length > 0 && (
-                  <optgroup label={de ? 'Offene Gewohnheiten' : 'Due Habits'}>
-                    {openHabits.map((h) => (
-                      <option key={h.id} value={`habit:${h.id}`}>
-                        {h.title} · {getDomainLabel(h.domain || 'Discipline', lang)}
-                      </option>
+      </div> : !lastResult && <>
+        <button type="button" className="camp-encounter focus-session-card portal-card"
+          aria-haspopup="dialog" aria-expanded={setupOpen} disabled={entering} onClick={() => setSetupOpen(true)}>
+          <span className="camp-boss-row">
+            <span className="session-hourglass"><AchievementArt id="epic-focus-120" /></span>
+            <span className="camp-boss-copy">
+              <small>{de ? 'Fokus-Sitzung' : 'Focus Session'}</small>
+              <strong>{clock(remaining)}</strong>
+              <span>{pomodoroSetup ? 'Pomodoro' : de ? 'Konzentriertes Arbeiten' : 'Deep Work'}</span>
+            </span>
+            <span className="focus-timer-toggle"><Play size={18} fill="currentColor" /></span>
+          </span>
+          <span className="portal-quest">
+            <Link2 size={18} aria-hidden="true" />
+            <span>{linkedQuest?.title ?? (de ? 'Quest verknüpfen' : 'Link a quest')}</span>
+            <ChevronRight size={16} aria-hidden="true" />
+          </span>
+          <span className="portal-rewards">
+            <span>{de ? 'Belohnungen' : 'Rewards'}</span>
+            {rewardPreview}
+          </span>
+        </button>
+        {setupOpen && <CompanionMotionSheet dragToClose className="companion-sheet portal-sheet"
+          label={de ? 'Fokus-Sitzung' : 'Focus Session'} onClose={() => setSetupOpen(false)}>
+          {dismiss => <div className="focus-room-panel">
+            <button type="button" className="portal-grip" data-sheet-autofocus aria-label={de ? 'Schließen' : 'Close'} onClick={() => dismiss()} />
+            <p className="focus-room-clock" role="timer">{clock(remaining)}</p>
+            <div className="focus-settings focus-setup">
+              <div className="focus-options-card">
+                <details className="focus-duration">
+                  <summary className="focus-option-row">
+                    <Timer size={16} aria-hidden="true" />
+                    <span>{de ? 'Dauer' : 'Duration'}</span>
+                    <span className="focus-option-value">{selectedDuration} min</span>
+                    <ChevronRight className="focus-duration-chevron" size={15} aria-hidden="true" />
+                  </summary>
+                  {pomodoroSetup && <div className="focus-duration-detail">
+                    <span>{de ? '25 Min Fokus · 5 Min Pause' : '25m focus · 5m rest'}</span>
+                  </div>}
+                  <div className="focus-duration-options" role="group" aria-label={de ? 'Dauer' : 'Duration'}>
+                    {(pomodoroSetup ? DURATIONS.pomodoro : DURATIONS.classic).map((min) => (
+                      <button key={min} type="button" onClick={() => setSelectedDuration(min)}
+                        aria-pressed={selectedDuration === min} className="focus-duration-option font-mono-num">
+                        {min}m
+                      </button>
                     ))}
-                  </optgroup>
-                )}
-                {openTodos.length > 0 && (
-                  <optgroup label={de ? 'Offene Aufgaben' : 'Open To-Dos'}>
-                    {openTodos.map((td) => (
-                      <option key={td.id} value={`todo:${td.id}`}>
-                        {td.title} · {getDomainLabel(td.domain || 'Discipline', lang)}
-                      </option>
-                    ))}
-                  </optgroup>
-                )}
-              </select>
-            </div>
-          </div>
+                  </div>
+                </details>
+                <details className="focus-duration">
+                  <summary className="focus-option-row">
+                    <FilledIcon name="layers" size={18} />
+                    <span>{de ? 'Modus' : 'Mode'}</span>
+                    <span className="focus-option-value">{pomodoroSetup ? 'Pomodoro' : 'Focus'}</span>
+                    <ChevronRight className="focus-duration-chevron" size={15} aria-hidden="true" />
+                  </summary>
+                  <div className="focus-duration-options" role="group" aria-label={de ? 'Fokus-Rhythmus' : 'Focus rhythm'}>
+                    {[false, true].map(mode => <button key={String(mode)} type="button" className="focus-duration-option" aria-pressed={pomodoroSetup === mode} onClick={() => {
+                      setPomodoroSetup(mode);
+                      if (!DURATIONS[mode ? 'pomodoro' : 'classic'].includes(selectedDuration)) setSelectedDuration(mode ? 30 : 25);
+                    }}>{mode ? 'Pomodoro' : 'Focus'}</button>)}
+                  </div>
+                </details>
+                <div className="focus-option-row focus-quest-row">
+                  <Link2 size={16} aria-hidden="true" />
+                  <label htmlFor="focus-quest-select">{de ? 'Verknüpfte Quest' : 'Linked Quest'}</label>
+                  <span className="focus-option-value" aria-hidden="true">
+                    {linkedQuest ? `${linkedQuest.title} · ${getDomainLabel(linkedQuest.domain || 'Discipline', lang)}` : (de ? 'Keine' : 'None')}
+                  </span>
+                  <ChevronRight size={15} aria-hidden="true" />
+                  <select
+                    id="focus-quest-select"
+                    value={selectedQuestKey}
+                    onChange={(e) => setSelectedQuestKey(e.target.value)}
+                    className="focus-quest-select"
+                  >
+                    <option value="free">
+                      {de ? 'Keine' : 'None'}
+                    </option>
+                    {openHabits.length > 0 && (
+                      <optgroup label={de ? 'Offene Gewohnheiten' : 'Due Habits'}>
+                        {openHabits.map((h) => (
+                          <option key={h.id} value={`habit:${h.id}`}>
+                            {h.title} · {getDomainLabel(h.domain || 'Discipline', lang)}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    {openTodos.length > 0 && (
+                      <optgroup label={de ? 'Offene Aufgaben' : 'Open To-Dos'}>
+                        {openTodos.map((td) => (
+                          <option key={td.id} value={`todo:${td.id}`}>
+                            {td.title} · {getDomainLabel(td.domain || 'Discipline', lang)}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                  </select>
+                </div>
+              </div>
 
-          <div className="focus-reward-row">
-            <p className="focus-reward-title">{de ? 'Belohnungen' : 'Rewards'}</p>
-            <RewardList
-              className="focus-reward-values"
-              separator=""
-              iconClassName="h-5 w-5"
-              items={[
-                { kind: 'xp', value: `+${previewRewards.xp}` },
-                { kind: 'gold', value: `+${previewRewards.gold}` },
-                { kind: 'dmg', value: `+${previewRewards.dmg}` },
-              ]}
-            />
-          </div>
-          <button type="button" className="focus-setup-start" onClick={handleBegin} disabled={entering} aria-busy={entering}>
-            <Play size={17} fill="currentColor" />{de ? 'Fokus starten' : 'Start Focus'}
-          </button>
-        </div>
-      </div>}
+              <div className="focus-reward-row">
+                <p className="focus-reward-title">{de ? 'Belohnungen' : 'Rewards'}</p>
+                {rewardPreview}
+              </div>
+              <button type="button" className="focus-setup-start" onClick={() => dismiss(handleBegin)} disabled={entering} aria-busy={entering}>
+                <Play size={17} fill="currentColor" />{de ? 'Fokus starten' : 'Start Focus'}
+              </button>
+            </div>
+          </div>}
+        </CompanionMotionSheet>}
+      </>}
       {lastResult && !active && <FocusRewardSheet result={lastResult} de={de} onClose={onDismissResult} />}
       {entering && <div className="focus-portal-transition" aria-hidden="true"><div /></div>}
     </section>

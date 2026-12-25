@@ -40,14 +40,11 @@
   background: linear-gradient(180deg, #211d2780, transparent 20%, transparent 76%, var(--room-ink));
 }
 .focus-room-panel {
-  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: .72rem;
-  width: min(100%, 34rem);
-  margin: -1.65rem auto 0;
-  padding: 0 clamp(1.05rem, 5vw, 2rem) 1.65rem;
-  text-align: center;
+  padding: 0 4.5% 1rem;
+  text-align: left;
+  gap: 1rem;
 }
 .focus-room-clock { font: 700 clamp(3.1rem, 12vw, 5rem) / .95 var(--font-display); color: #f3e2cf; font-variant-numeric: tabular-nums; }
 .focus-room :is(.focus-mode-options, .focus-mode-option, .focus-enter)::before { content: none; }
@@ -133,18 +130,41 @@
   74% { transform: skewX(1deg); }
 }
 
-/* Portal setup card. The active session keeps its own transport controls. */
+/* Portal preview and setup sheet */
 .focus-room[data-active=false] { --room-ink:#1f1f23; }
-.focus-room[data-active=false] .focus-room-panel {
-  border-radius:clamp(1.8rem,8vw,3rem) clamp(1.8rem,8vw,3rem) 0 0;
-  border-top:1px solid #ffffff32;
-  box-shadow:inset 0 1px 0 #ffffff0a,0 -12px 24px #09090933;
-  background:var(--room-ink);
-
-  padding:clamp(1.4rem,4.5svh,3rem) 4.5% .85rem;
-  text-align:left;
-  gap:clamp(.75rem,1.8svh,1.2rem);
+.focus-room .portal-card {
+  display: grid;
+  grid-template-rows: 1fr 52px 48px;
+  height: 219.5px;
+  text-align: left;
+  padding-inline: 19px;
 }
+.focus-room .portal-card .camp-boss-row { height: auto; gap: 15px; }
+.portal-card .session-hourglass { width: 56px; height: 56px; border-radius: 18px; }
+.portal-card .session-hourglass svg { width: 37px; height: 37px; }
+.portal-card .camp-boss-copy strong { margin: 4px 0; }
+.portal-card .camp-boss-copy > span { display:block; color:#c2bacb; font-size:12px; }
+.portal-quest,.portal-rewards {
+  display:flex; align-items:center; gap:10px; border-top:1px solid var(--border-hairline);
+  font-size:14px; font-weight:500;
+}
+.portal-quest svg { color:var(--arcana-lavender); flex:none; }
+.portal-quest span { flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.portal-rewards { justify-content:space-between; padding-top:8px; font-family:var(--font-display); }
+.portal-rewards .focus-reward-values > span + span { margin-left:8px; padding-left:8px; }
+.portal-rewards .focus-reward-values > span { font-size:14px; }
+.focus-room .portal-sheet {
+  --portal-bottom:var(--dock-height, env(safe-area-inset-bottom, 0px));
+  bottom:var(--portal-bottom);
+  max-height:calc(100dvh - var(--portal-bottom) - env(safe-area-inset-top) - 1rem);
+  border:1px solid #ffffff16; border-bottom:0;
+  border-radius:1.6rem 1.6rem 0 0;
+  background:var(--room-ink);
+}
+.focus-room .portal-sheet::backdrop { background:#09070d33; }
+.portal-grip { width:100%; height:30px; display:grid; place-items:center; margin-bottom:-12px; outline:none; }
+.portal-grip::before { content:""; width:44px; height:4px; border-radius:10px; background:#ab94bb; }
+.portal-grip:focus-visible::before { background:#d3c1df; }
 .focus-room[data-active=false] .focus-room-clock {font-size:clamp(2.55rem,10.25vw,4rem);color:#f1e6da}
 .focus-room .focus-setup {gap:clamp(.8rem,2.1svh,1.3rem)}
 .focus-room .focus-setup :is(.focus-options-card,.focus-reward-row) {
@@ -173,7 +193,7 @@
 .focus-setup-start:disabled {opacity:.7}
 .focus-room .focus-setup .focus-quest-row {grid-template-columns:1rem auto minmax(0,1fr) 1rem}
 @media (max-height:760px) {
-  .focus-room[data-active=false] .focus-room-panel {padding-block:.92rem .5rem;gap:.5rem}
+  .focus-room[data-active=false] .focus-room-panel {padding-block:0 .75rem;gap:.75rem}
   .focus-room .focus-setup {gap:.55rem}
   .focus-room .focus-setup .focus-option-row {padding-block:.4rem;gap:.5rem;min-height:2.4rem}
   .focus-room .focus-setup .focus-reward-row {min-height:2.5rem}
