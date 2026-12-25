@@ -318,7 +318,7 @@ body:has(.focus-workspace),
 .session-hourglass svg { width: 28px; height: 28px; }
 .focus-timer-toggle { background: var(--arcana-lavender); color: #1c1425; }
 .session-quest {
-  display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center;
+  display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center;
   gap: 10px; width: 100%; min-height: 58px; padding-inline: 6px; text-align: left;
 }
 .session-quest small { display:block; color:var(--arcana-lavender); font: 500 11px/14px var(--font-sans); }

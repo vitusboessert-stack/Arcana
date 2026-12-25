@@ -199,7 +199,6 @@ export function FocusDungeonView({
           </div>
         </div>
         <button className="session-quest" type="button" onClick={() => setShowDetails(true)} aria-haspopup="dialog">
-          <AchievementArt id="rare-challenge-1" />
           <span><small>{de ? 'Aktueller Fokus' : 'Current Focus'}</small><strong>{focusTitle}</strong></span>
           <ChevronRight size={17} strokeWidth={3} className="camp-boss-chevron" />
         </button>
