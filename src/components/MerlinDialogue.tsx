@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
-import merlin from '../assets/journeys/merlin-0.webp';
+import merlin from '../assets/journeys/merlin-0.webp?inline';
 
 const LETTER_MS = 44;
 const FADE_MS = 170;

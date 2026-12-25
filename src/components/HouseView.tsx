@@ -5,7 +5,8 @@ import { ArrowLeft, Check, ChevronRight, Plus } from 'lucide-react';
 import type { HeroSave, RealmSection } from '../types/arcana';
 import { FilledIcon } from './FilledIcon';
 import { DialogueCopy, MerlinBubble } from './MerlinDialogue';
-import hearth from '../assets/hearth.webp';
+// Keep the room and its occupants in the same cached app version.
+import hearth from '../assets/hearth.webp?inline';
 import './house.css';
 
 const styles = {
