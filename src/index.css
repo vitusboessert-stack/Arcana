@@ -914,6 +914,7 @@
   height: 44px;
   flex: none;
 }
+img.camp-boss-icon { object-fit: contain; object-position: center top; padding: 4px 1px; }
 .camp-boss-row[data-concealed="true"] .camp-boss-icon {
   filter: brightness(0) drop-shadow(0 0 1px var(--arcana-lavender)) drop-shadow(0 0 2px var(--arcana-lavender));
 }

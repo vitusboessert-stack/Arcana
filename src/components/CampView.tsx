@@ -10,6 +10,7 @@ import { inferDomain, computeAnalytics, getCurrentBossDef, getCurrentBossMaxHp, 
 import { ATMOSPHERE_PRESETS, useAtmosphere } from '../engine/atmosphere';
 import { type HeroSave, type RealmSection } from '../types/arcana';
 import { CampSeatedAvatar } from './CampSeatedAvatar';
+import { getBossPortrait } from '../sprites/bossPortraits';
 import { BossSprite, MerlinAvatar, PetSprite } from './PixelSprite';
 import { displayBossName } from './RaidBossCard';
 
@@ -96,6 +97,7 @@ function CampDay({
 
 
   const boss = getCurrentBossDef(save);
+  const bossPortrait = getBossPortrait(boss.name, boss.art);
   const habits = save.habits.filter((habit) => isHabitDue(habit, date));
   const pending = save.todos.filter((task) => !task.done && !task.skippedDates?.includes(date));
   const queue = [
@@ -185,8 +187,13 @@ function CampDay({
       <section className="camp-encounter">
         <button type="button" onClick={event => { event.currentTarget.focus({ preventScroll: true }); onOpenRealm('Boss'); }} className="camp-boss-card" aria-haspopup="dialog">
           <span className="camp-boss-row" data-concealed={!save.encounter?.started}>
-            <BossSprite className="camp-boss-icon" glow={false} name={boss.name} art={boss.art}
-              wins={save.bossRotationIndex ?? save.bossWins} />
+            {/* Let prepareScreen decode the displayed portrait directly before Camp appears. */}
+            {bossPortrait ? (
+              <img className="camp-boss-icon" src={bossPortrait} alt="" loading="eager" fetchPriority="high" />
+            ) : (
+              <BossSprite className="camp-boss-icon" glow={false} name={boss.name} art={boss.art}
+                wins={save.bossRotationIndex ?? save.bossWins} />
+            )}
             <span className="camp-boss-copy">
               <small>{!save.encounter ? (de ? 'Nächste Begegnung' : 'Upcoming encounter') :
                 save.encounter.started ? 'Phase ' + 'I'.repeat(battlePhase(save.bossHp,maxHp)) :
