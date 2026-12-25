@@ -63,7 +63,7 @@ export function showOpening() {
     if (cancelOpening !== cancel) return;
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       fade = screen.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: 350, easing: 'ease-out', fill: 'forwards',
+        duration: 1200, easing: 'ease-out', fill: 'forwards',
       });
       document.addEventListener('visibilitychange', syncVisibility);
       syncVisibility();
