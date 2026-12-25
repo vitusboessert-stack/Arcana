@@ -28,10 +28,14 @@
       }
       #arcana-boot {
         position: fixed; inset: 0; min-height: 100dvh; z-index: 10000; display: grid; place-items: center;
-        background: #19191c; color: var(--arcana-lavender, #b39ace);
+        background: #19191c; color: #fff;
         font: 700 clamp(64px, 18vw, 84px)/1 'Averia Serif Libre', serif;
       }
       #arcana-boot[hidden] { display: none; }
+      @media (prefers-reduced-motion: no-preference) {
+        #arcana-boot span { animation: arcana-enter 650ms ease-in-out both; }
+      }
+      @keyframes arcana-enter { from { opacity: 0; } to { opacity: 1; } }
     </style>
     <link rel="preload" as="font" type="font/ttf" href="/src/assets/fonts/averia-serif-libre-bold.ttf" crossorigin />
     <link rel="preload" as="font" type="font/ttf" href="/src/assets/fonts/inter-latin-variable.ttf" crossorigin />
