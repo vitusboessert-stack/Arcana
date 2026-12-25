@@ -2,7 +2,8 @@ import { phase as battlePhase, preparationProgress } from '../engine/encounters'
 import { HabitArt } from './HabitArt';
 import type { AtmosphereOverride } from '../types/arcana';
 import { PaintedCamp } from './PaintedLocations';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Play, ChevronRight, X } from 'lucide-react';
 import { CampRitual } from './CampRitual';
 import { inferDomain, computeAnalytics, getCurrentBossDef, getCurrentBossMaxHp, isHabitDue, shiftDate, today } from '../engine/game';
@@ -33,12 +34,14 @@ export function CampView(props: CampProps) {
     const timer = window.setInterval(refresh, 15000);
     window.addEventListener('focus', refresh);
     document.addEventListener('visibilitychange', refresh);
-    document.addEventListener('arcana:opened', refresh);
+    // Commit any due modal in the same paint as the splash handoff.
+    const onOpened = () => flushSync(refresh);
+    document.addEventListener('arcana:opened', onOpened);
     return () => {
       window.clearInterval(timer);
       window.removeEventListener('focus', refresh);
       document.removeEventListener('visibilitychange', refresh);
-      document.removeEventListener('arcana:opened', refresh);
+      document.removeEventListener('arcana:opened', onOpened);
     };
   }, []);
   const date = today(now);
@@ -66,17 +69,21 @@ function CampDay({
   const record = save.dailyHistory[date];
   const evening = hour >= 18 || !!record?.resolved;
   const [openSheet, setSheet] = useState<'morning'|'evening'|null>(null);
-  useEffect(() => {
-    if (blocked || openSheet || document.hidden || document.documentElement.classList.contains('opening')) return;
-    if (hour >= 6 && hour < 12 && !record?.resolved && camp?.briefingDate !== date) {
-      setSheet('morning');
-      updatePlan(s => { (s.campPlanning ??= {}).briefingDate = date; });
-    } else if (hour >= 18 && !recap?.dismissed && camp?.reflectionShownDate !== date) {
-      setSheet('evening');
-      updatePlan(s => { (s.campPlanning ??= {}).reflectionShownDate = date; });
-    }
-  }, [blocked, openSheet, now, hour, date, record?.resolved, recap?.dismissed,
-      camp?.briefingDate, camp?.reflectionShownDate, updatePlan]);
+  // Paint the final scene lighting under the splash. Native modal dialogs
+  // enter the browser top layer, so only open them when the splash is gone.
+  const dueSheet = hour >= 6 && hour < 12 && !record?.resolved && camp?.briefingDate !== date
+    ? 'morning'
+    : hour >= 18 && !recap?.dismissed && camp?.reflectionShownDate !== date ? 'evening' : null;
+  const sceneSheet = openSheet ?? (blocked ? null : dueSheet);
+  useLayoutEffect(() => {
+    if (blocked || openSheet || !dueSheet || document.hidden || document.documentElement.classList.contains('opening')) return;
+    setSheet(dueSheet);
+    updatePlan(s => {
+      const planning = s.campPlanning ??= {};
+      if (dueSheet === 'morning') planning.briefingDate = date;
+      else planning.reflectionShownDate = date;
+    });
+  }, [blocked, openSheet, dueSheet, now, date, updatePlan]);
   const merlinAtFire = sunday && save.campPlanning?.merlinVisitDate === date;
   const canInviteMerlin = sunday && hour >= 6 && hour < 12 && !merlinAtFire;
   const atmosphereDialog = useRef<HTMLDialogElement>(null);
@@ -123,7 +130,7 @@ function CampDay({
       <div className="camp-hero">
         <div className="camp-stage painted-camp-stage">
           <div className="camp-scene-frame painted-camp-frame">
-            <PaintedCamp phase={openSheet && (!save.atmosphereMode || save.atmosphereMode === 'auto') ? openSheet === 'morning' ? 'dawn' : 'dusk' : atmos.timePhase} weather={atmos.weather} />
+            <PaintedCamp phase={sceneSheet && (!save.atmosphereMode || save.atmosphereMode === 'auto') ? sceneSheet === 'morning' ? 'dawn' : 'dusk' : atmos.timePhase} weather={atmos.weather} />
             <div className="painted-camp-actions">
               <button type="button" className="camp-lantern-seat"
                 aria-haspopup="dialog" aria-label={de ? 'Musik und Atmosphäre öffnen' : 'Open music and atmosphere'}
