@@ -1,4 +1,4 @@
-import { type Action, armorProgress, discover, recordWork, phase, power } from './encounters';
+import { type Action, armorProgress, discover, preparationProgress, recordWork, phase, power } from './encounters';
 import {syncLegacy,recordUse,legacy,trainingCount} from './legacy';
 import { advanceJourneys } from './journeys';
 import { companionQuestCount, syncCompanions } from './companions';
@@ -680,6 +680,7 @@ export function defaultSave(
     damageQueued: 0,
     protection: 0,
     bossWins: 0,
+    preparationTracking: true,
     bossHp: STORY_ARCS[0].stages[0].hp,
     combatLog: [],
     pets: [],
@@ -1021,6 +1022,25 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
     e.started = e.discovered;
     e.partial = true;
   }
+  // Recover today's pre-discovery work on old saves only when there is no
+  // other encounter that could already own those completions.
+  if (!merged.encounter?.started && (!merged.encounter || merged.encounter.discovered === today()) &&
+      !merged.bossWins && !merged.bossHistory?.length &&
+      !merged.pausedBattles && !raw.preparationTracking) {
+    const date = today();
+    const sessions = merged.focus.history.filter(item => item.date === date);
+    const habits = merged.habits.filter(h => h.kind === 'good' && h.doneDates.includes(date)).length;
+    const tasks = merged.todos.filter(t => t.done && t.completedOn === date).length;
+    if (sessions.length || habits || tasks) {
+      const work = discover(merged, date);
+      work.sessions = Math.max(work.sessions, sessions.length);
+      work.minutes = Math.max(work.minutes, sessions.reduce((sum, item) => sum + item.minutes, 0));
+      work.habits = Math.max(work.habits, habits);
+      work.tasks = Math.max(work.tasks, tasks);
+      if (preparationProgress(work).ready) work.started = date;
+    }
+  }
+  merged.preparationTracking = true;
   legacy(merged).training = trainingCount(merged);
   // Upgrade legacy claims without replacing a currently equipped shop item.
   if (!raw.relicsMigrated) for (const [level, cls] of Object.entries(merged.levelRewards ?? {})) {
@@ -1867,7 +1887,8 @@ function raidDamageAmount(s: HeroSave, damage: number, day: string) {
 
 // Camp encounters persist independently of the weekly challenge.
 function queueRaid(s: HeroSave, damage: number, action?: Action, day = today()) {
-  const e = s.encounter;
+  // Only real completions start preparation. Skills, scrolls and map rewards cannot.
+  const e = action ? discover(s, day) : s.encounter;
   if (!e) return 0;
   const active = !!e.started;
   const name = getCurrentBossDef(s).name;

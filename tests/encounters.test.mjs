@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as game from '../src/engine/game.ts';
-import { discover, phase, power, recordWork } from '../src/engine/encounters.ts';
+import { discover, phase, power, preparationProgress, recordWork } from '../src/engine/encounters.ts';
 
 test('Camp progress survives reload, travel and week changes, and is archived once', () => {
   let save = game.defaultSave();
@@ -24,13 +24,19 @@ test('Camp progress survives reload, travel and week changes, and is archived on
     assert(!game.completeTodo(save, id).ok);
   }
   focus();
+  const first = preparationProgress(save.encounter);
+  assert(first.fraction > 0 && first.done === 0);
   habit();
+  const second = preparationProgress(save.encounter);
+  assert(second.fraction > first.fraction);
   task();
+  assert(preparationProgress(save.encounter).fraction > second.fraction);
+  assert.deepEqual([save.encounter.sessions, save.encounter.habits, save.encounter.tasks], [1, 1, 1]);
   assert.equal(save.damageQueued, 0);
   game.discoverBoss(save);
-  for (let i = 0; i < 3; i++) focus();
-  for (let i = 0; i < 10; i++) habit();
-  for (let i = 0; i < 4; i++) task();
+  for (let i = 0; i < 2; i++) focus();
+  for (let i = 0; i < 9; i++) habit();
+  for (let i = 0; i < 3; i++) task();
   assert(!save.encounter.started);
   save = game.hydrate(JSON.parse(JSON.stringify(save)));
   task();
@@ -120,4 +126,26 @@ test('a lethal skill awards the victory once, without ending the day', () => {
   assert(game.resolveDays(save, game.today(), true));
   assert.equal(save.bossWins, 1);
   assert.equal(save.bossHistory.length, 1);
+});
+
+test('old first encounter recovers same-day work once without duplicating tracked completions', () => {
+  const save = game.defaultSave();
+  delete save.preparationTracking;
+  game.addHabit(save, 'Read', 'good', 'daily', 1, []);
+  game.completeHabit(save, save.habits[0].id);
+  save.todos.push({ id: 'old', title: 'Submit', done: true, completedOn: game.today(), priority: 'B' });
+  save.focus.history.push({date: game.today(), minutes: 25});
+  const restored = game.hydrate(game.hydrate(save));
+  const {sessions, habits, tasks, minutes} = restored.encounter;
+  assert.deepEqual([sessions, habits, tasks, minutes], [1,1,1,25]);
+});
+
+test('extra completions cannot replace an unfinished goal', () => {
+  const work = discover({}, game.today());
+  Object.assign(work, {sessions: 20, habits: 20, tasks: 4});
+  assert.equal(preparationProgress(work).done, 2);
+  assert(preparationProgress(work).fraction < 1);
+  recordWork(work, 'Kragor', game.today(), '', {source:'todo'});
+  assert.equal(preparationProgress(work).fraction, 1);
+  assert.equal(work.started, game.today());
 });

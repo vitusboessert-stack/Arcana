@@ -1,4 +1,4 @@
-import { phase as battlePhase, preparation } from '../engine/encounters';
+import { phase as battlePhase, preparationProgress } from '../engine/encounters';
 import { HabitArt } from './HabitArt';
 import type { AtmosphereOverride } from '../types/arcana';
 import { PaintedCamp } from './PaintedLocations';
@@ -111,6 +111,8 @@ function CampDay({
   const next = queue[0];
   const domain = next && (next.task.domain ?? inferDomain(next.task.title));
   const maxHp = getCurrentBossMaxHp(save);
+  const preparing = save.encounter && !save.encounter.started;
+  const prep = preparationProgress(save.encounter);
   const bossHpPercent = Math.min(100, Math.max(0, save.bossHp / Math.max(1, maxHp) * 100));
   const petSleeping = hour < 5 || hour >= 18;
   const phase = evening ? 'evening' : hour >= 12 || plan || camp?.briefingDate === date ? 'adventure' : 'morning';
@@ -176,16 +178,16 @@ function CampDay({
             <span className="camp-boss-copy">
               <small>{!save.encounter ? (de ? 'Nächste Begegnung' : 'Upcoming encounter') :
                 save.encounter.started ? 'Phase ' + 'I'.repeat(battlePhase(save.bossHp,maxHp)) :
-                (de ? 'Vorbereitung' : 'Preparation') + ' · ' + preparation.filter(([k,n]) => save.encounter![k]>=n).length + '/3'}</small>
+                (de ? 'Vorbereitung' : 'Preparation') + ' · ' + prep.done + '/3'}</small>
               <strong>{displayBossName(boss.name)}</strong>
             </span>
             <ChevronRight size={17} strokeWidth={3} className="camp-boss-chevron" aria-hidden />
           </span>
           <span className="camp-health">
-            <span className="camp-boss-track" role="progressbar" aria-label="Boss HP" aria-valuemin={0} aria-valuemax={maxHp} aria-valuenow={save.bossHp}>
-              <span className="camp-boss-fill" style={{ transform: `scaleX(${bossHpPercent / 100})` }} />
+            <span className="camp-boss-track" role="progressbar" aria-label={preparing ? (de ? 'Vorbereitung' : 'Preparation') : 'Boss HP'} aria-valuemin={0} aria-valuemax={preparing ? 100 : maxHp} aria-valuenow={preparing ? Math.round(prep.fraction * 100) : save.bossHp}>
+              <span className="camp-boss-fill" style={{ transform: `scaleX(${preparing ? prep.fraction : bossHpPercent / 100})` }} />
             </span>
-            <span className="font-mono-num">{save.bossHp} / {maxHp}</span>
+            <span className="font-mono-num">{preparing ? Math.round(prep.fraction * 100) + "%" : `${save.bossHp} / ${maxHp}`}</span>
           </span>
         </button>
         {next ? <button type="button" className="camp-next-task" onClick={() => onPrepareTask(`${next.type}:${next.task.id}`)}>

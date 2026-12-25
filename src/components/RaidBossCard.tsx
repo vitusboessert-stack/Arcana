@@ -1,4 +1,4 @@
-import { armorProgress, phase, preparation, discipline, power } from '../engine/encounters';
+import { armorProgress, phase, preparation, preparationProgress, discipline, power } from '../engine/encounters';
 import { ArrowLeft, BookOpen, Check, Play } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { getActiveStoryArc, discoverBoss, today, shiftDate, getCurrentBossDef, getCurrentBossMaxHp } from '../engine/game';
@@ -36,7 +36,7 @@ export function RaidBossCard({
   const stage = phase(save.bossHp, maxHp);
   const rule = discipline(boss.name);
   const progress = work ? armorProgress(work, boss.name, shiftDate(today(), -1)) : 0;
-  const done = preparation.filter(([key, goal]) => work && work[key] >= goal).length;
+  const { done, fraction } = preparationProgress(work);
   const arc = boss.arcId ? getActiveStoryArc(save).arc : undefined;
   const title = arc ? (de ? arc.titleDe : arc.titleEn) : (de ? 'Endlos-Raid' : 'Endless Raid');
   const chapter = arc
@@ -94,8 +94,8 @@ export function RaidBossCard({
           {' '}{stage < 3 && (de ? 'Nächste Phase bei ' : 'Next phase at ') + (stage === 1 ? '60%' : '25%') + ' HP.'}</p>
       </section> : <section className="raid-preparation">
         <h3>{de ? 'Vorbereitung' : 'Preparation'}<span>{done} / {preparation.length}</span></h3>
-        <div className="raid-prep-track" aria-hidden="true">
-          <div style={{ width: (done / preparation.length * 100) + '%' }} />
+        <div className="raid-prep-track" role="progressbar" aria-label={de ? 'Vorbereitung' : 'Preparation'} aria-valuenow={Math.round(fraction * 100)}>
+          <div style={{ width: (fraction * 100) + '%' }} />
         </div>
         {preparation.map(([key, goal, en, german]) => {
           const count = Math.min(work?.[key] ?? 0, goal);

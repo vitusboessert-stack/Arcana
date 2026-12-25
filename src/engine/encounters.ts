@@ -6,6 +6,14 @@ export const preparation = [
   ['tasks', 5, 'Tasks', 'Aufgaben'],
 ] as const;
 
+// Each category contributes one third. Extra completions cannot replace another goal.
+export function preparationProgress(work?: Encounter) {
+  const fractions = preparation.map(([key, goal]) => Math.min(work?.[key] ?? 0, goal) / goal);
+  const done = fractions.filter(value => value === 1).length;
+  const fraction = fractions.reduce((sum, value) => sum + value, 0) / preparation.length;
+  return { done, fraction, ready: done === preparation.length };
+}
+
 export function phase(hp: number, max: number) {
   return hp <= max * .25 ? 3 : hp <= max * .6 ? 2 : 1;
 }
@@ -64,7 +72,7 @@ export function recordWork(e: Encounter, name: string, day: string, yesterday: s
   } else if (action.source === 'habit') e.habits++;
   else e.tasks++;
   if (!e.started) {
-    if (preparation.every(([key, goal]) => e[key] >= goal)) e.started = day;
+    if (preparationProgress(e).ready) e.started = day;
     return;
   }
   const rule = discipline(name);

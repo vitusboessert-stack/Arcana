@@ -584,6 +584,7 @@ export interface Encounter extends EncounterWork {
 }
 export interface HeroSave {
   encounter?: Encounter;
+  preparationTracking?: boolean;
   pausedBattles?: Record<string, Pick<HeroSave, 'encounter'|'bossHp'|'bossBonusMaxHp'|'bossEnrageCount'|'bossHealedTotal'|'damageQueued'>>;
   bossHistory?: (EncounterWork & { name: string; date: string; days: number; partial?: boolean })[];
   archivedTasks?: (HabitItem | TodoItem)[];
