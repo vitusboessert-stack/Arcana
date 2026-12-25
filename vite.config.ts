@@ -78,7 +78,7 @@ export default defineConfig(() => {
 
         injectManifest: {
           globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,woff2,ttf}'],
-          globIgnores: ['assets/aistudio/**', 'src/assets/**'],
+          globIgnores: ['launch/**', 'assets/aistudio/**', 'src/assets/**'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         },
 

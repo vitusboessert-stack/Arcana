@@ -2,7 +2,7 @@ let cancelOpening: (() => void) | undefined;
 
 export function showOpening() {
   const screen = document.getElementById('arcana-boot');
-  const logo = screen?.querySelector('span');
+  const logo = screen?.querySelector('svg');
   if (!screen || !logo) return;
 
   const elapsed = screen.hidden ? 0 : performance.now();
@@ -11,7 +11,7 @@ export function showOpening() {
   screen.hidden = false;
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const hold = Math.max(0, (reduced ? 450 : 500) - elapsed);
+  const hold = Math.max(150, (reduced ? 450 : 500) - elapsed);
   let fade: Animation | undefined;
   const finish = () => {
     clearTimeout(timer);

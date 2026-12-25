@@ -11,6 +11,19 @@
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%icon.svg?v=plain-a" />
     <link rel="icon" type="image/png" sizes="192x192" href="%BASE_URL%pwa-192x192.png?v=plain-a" />
     <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%apple-touch-icon.png?v=plain-a" />
+    <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="%BASE_URL%launch/1320x2868.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="%BASE_URL%launch/1290x2796.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="%BASE_URL%launch/1284x2778.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="%BASE_URL%launch/1242x2688.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="%BASE_URL%launch/828x1792.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="%BASE_URL%launch/1242x2208.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="%BASE_URL%launch/1206x2622.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="%BASE_URL%launch/1179x2556.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="%BASE_URL%launch/1170x2532.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="%BASE_URL%launch/1125x2436.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="%BASE_URL%launch/750x1334.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="%BASE_URL%launch/640x1136.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="%BASE_URL%launch/1260x2736.png" />
     <style>
       html, body { margin: 0; background: #0d0d0f; color: #f5f5f7; color-scheme: dark; }
       /* Let the installed iOS page paint behind the status bar from launch. */
@@ -20,17 +33,25 @@
         }
       }
       html.opening, html.opening body { background: #19191c !important; }
-      @font-face {
-        font-family: 'Averia Serif Libre';
-        src: url('/src/assets/fonts/averia-serif-libre-bold.ttf') format('truetype');
-        font-weight: 700;
-        font-display: block;
-      }
       #arcana-boot {
-        position: fixed; inset: 0; min-height: 100dvh; z-index: 10000; display: grid; place-items: center;
+        position: fixed; inset: 0; height: 100vh; z-index: 10000; display: grid; place-items: center;
         background: #19191c; color: #fff;
-        font: 700 clamp(64px, 18vw, 84px)/1 'Averia Serif Libre', serif;
       }
+      #arcana-boot svg { width: var(--mark-size, clamp(44px, 12.66vw, 58px)); height: auto; }
+      /* Match the full launch image while iOS settles its viewport. */
+      @media (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) { #arcana-boot { height: 956px; --mark-size: 56.0px; } }
+      @media (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) { #arcana-boot { height: 932px; --mark-size: 54.6667px; } }
+      @media (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) { #arcana-boot { height: 926px; --mark-size: 54.0px; } }
+      @media (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) { #arcana-boot { height: 896px; --mark-size: 52.6667px; } }
+      @media (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) { #arcana-boot { height: 896px; --mark-size: 52.0px; } }
+      @media (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) { #arcana-boot { height: 736px; --mark-size: 52.6667px; } }
+      @media (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) { #arcana-boot { height: 874px; --mark-size: 50.6667px; } }
+      @media (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) { #arcana-boot { height: 852px; --mark-size: 50.0px; } }
+      @media (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) { #arcana-boot { height: 844px; --mark-size: 49.3333px; } }
+      @media (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) { #arcana-boot { height: 812px; --mark-size: 47.3333px; } }
+      @media (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) { #arcana-boot { height: 667px; --mark-size: 47.0px; } }
+      @media (device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) { #arcana-boot { height: 568px; --mark-size: 45.0px; } }
+      @media (device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) { #arcana-boot { height: 912px; --mark-size: 53.3333px; } }
       #arcana-boot[hidden] { display: none; }
     </style>
     <link rel="preload" as="font" type="font/ttf" href="/src/assets/fonts/averia-serif-libre-bold.ttf" crossorigin />
@@ -46,7 +67,7 @@
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <div id="arcana-boot" role="status" aria-label="Arcana"><span aria-hidden="true">A</span></div>
+    <div id="arcana-boot" role="status" aria-label="Arcana"><svg aria-hidden="true" viewBox="0 0 1440 1440" fill="#fff"><path transform="translate(-7 1408) scale(1 -1)" d="M503 604V594Q503 582 596 582H711Q848 582 848 598Q848 641 763.0 862.0Q678 1083 675.5 1083.0Q673 1083 588.0 861.5Q503 640 503 604ZM700 1390H729Q803 1390 895 1232Q927 1177 991.0 1004.0Q1055 831 1101.0 717.0Q1147 603 1201.5 445.5Q1256 288 1280.5 236.5Q1305 185 1368.0 138.0Q1431 91 1431.0 56.5Q1431 22 1388 11Q1318 -6 1041 -6Q915 -6 915 48Q915 62 935.0 116.5Q955 171 955 197Q955 320 896 404Q872 438 745 438Q512 438 481.5 423.0Q451 408 419.5 347.0Q388 286 388.0 234.0Q388 182 416.5 122.0Q445 62 445 28Q445 -14 355 -14Q141 -14 69 6Q23 19 23 71Q23 78 114 158Q164 202 194 273Q410 788 468.5 1019.5Q527 1251 568.0 1320.5Q609 1390 700 1390Z"/></svg></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
