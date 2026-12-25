@@ -2,11 +2,10 @@ let cancelOpening: (() => void) | undefined;
 
 const frame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
 
-async function prepareScreen(root: HTMLElement, splash: HTMLElement) {
+async function prepareScreen(root: HTMLElement) {
   // Allow React's layout effects (including iOS dock measurement) to commit.
   await frame();
   const images = Array.from(root.querySelectorAll('img')).filter(img => img.getClientRects().length);
-  images.push(...splash.querySelectorAll('img'));
 
   // CSS scenery and SVG sprites aren't included in document.images.
   const urls = new Set<string>();
@@ -59,13 +58,13 @@ export function showOpening() {
   cancelOpening = cancel;
 
   const reveal = async () => {
-    await prepareScreen(root, screen);
+    await prepareScreen(root);
     if (cancelOpening !== cancel) return;
-    const logo = screen.querySelector('img');
+    const logo = screen.querySelector('svg');
     if (logo && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       // The matching solid gray beneath the artwork stays opaque.
       fade = logo.animate([{ opacity: 1 }, { opacity: 0 }], {
-        delay: 1000, duration: 1200, easing: 'ease-out', fill: 'forwards',
+        delay: 1000, duration: 800, easing: 'ease-out', fill: 'forwards',
       });
       document.addEventListener('visibilitychange', syncVisibility);
       syncVisibility();

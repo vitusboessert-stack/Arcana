@@ -2,6 +2,7 @@
 <html lang="en" class="opening">
   <head>
     <meta charset="UTF-8" />
+    <style>html.opening, html.opening body { background: #19191c !important; }</style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#19191c" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -11,8 +12,8 @@
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%icon.svg?v=plain-a" />
     <link rel="icon" type="image/png" sizes="192x192" href="%BASE_URL%pwa-192x192.png?v=plain-a" />
     <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%apple-touch-icon.png?v=plain-a" />
-    <!-- iOS can resolve the launch artwork before it knows the viewport. -->
-    <link rel="apple-touch-startup-image" href="%BASE_URL%apple-touch-startup-image.png" />
+    <!-- Match the installed iPhone launch artwork to the inline mark. -->
+    <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3)" href="%BASE_URL%apple-touch-startup-image.png" />
     <link rel="preload" as="image" href="%BASE_URL%apple-touch-startup-image.png" media="(device-width: 440px) and (-webkit-device-pixel-ratio: 3)" />
     <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)" href="%BASE_URL%launch/1290x2796.png" />
     <link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3)" href="%BASE_URL%launch/1284x2778.png" />
@@ -34,18 +35,12 @@
           html, body { height: 100vh; }
         }
       }
-      html.opening, html.opening body { background: #19191c !important; }
       #arcana-boot {
         position: fixed; inset: 0; height: 100vh; z-index: 10000; display: grid; place-items: center;
         background: #19191c; color: #fff;
       }
       #arcana-boot { overflow: hidden; }
-      #arcana-boot img {
-        position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-        /* The 1320px launch image contains a 168px mark. */
-        width: calc(var(--mark-size, clamp(44px, 12.66vw, 58px)) * 1320 / 168);
-        max-width: none; height: auto; aspect-ratio: 1320 / 2868;
-      }
+      #arcana-boot svg { display: block; width: var(--mark-size, clamp(44px, 12.66vw, 58px)); height: auto; }
       /* Match the full launch image while iOS settles its viewport. */
       @media (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) { #arcana-boot { height: 956px; --mark-size: 56.0px; } }
       @media (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) { #arcana-boot { height: 932px; --mark-size: 54.6667px; } }
@@ -75,7 +70,7 @@
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <div id="arcana-boot" role="status" aria-label="Arcana"><img alt="" src="data:image/png;base64,__ARCANA_LAUNCH__" /></div>
+    <div id="arcana-boot" role="status" aria-label="Arcana"><svg aria-hidden="true" viewBox="0 0 1440 1440" fill="#fff"><path transform="translate(-7 1408) scale(1 -1)" d="M503 604V594Q503 582 596 582H711Q848 582 848 598Q848 641 763.0 862.0Q678 1083 675.5 1083.0Q673 1083 588.0 861.5Q503 640 503 604ZM700 1390H729Q803 1390 895 1232Q927 1177 991.0 1004.0Q1055 831 1101.0 717.0Q1147 603 1201.5 445.5Q1256 288 1280.5 236.5Q1305 185 1368.0 138.0Q1431 91 1431.0 56.5Q1431 22 1388 11Q1318 -6 1041 -6Q915 -6 915 48Q915 62 935.0 116.5Q955 171 955 197Q955 320 896 404Q872 438 745 438Q512 438 481.5 423.0Q451 408 419.5 347.0Q388 286 388.0 234.0Q388 182 416.5 122.0Q445 62 445 28Q445 -14 355 -14Q141 -14 69 6Q23 19 23 71Q23 78 114 158Q164 202 194 273Q410 788 468.5 1019.5Q527 1251 568.0 1320.5Q609 1390 700 1390Z"/></svg></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
