@@ -37,6 +37,8 @@ export function showOpening() {
   const root = document.getElementById('root');
   if (!screen || !root) return;
 
+  const initial = !screen.hidden && !cancelOpening;
+  const started = performance.now();
   cancelOpening?.();
   document.documentElement.classList.add('opening');
   screen.hidden = false;
@@ -60,11 +62,13 @@ export function showOpening() {
   const reveal = async () => {
     await prepareScreen(root);
     if (cancelOpening !== cancel) return;
+    const shownAt = initial ? (performance.getEntriesByName('arcana-splash')[0]?.startTime ?? started) : started;
     const logo = screen.querySelector('svg');
     if (logo && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       // The matching solid gray beneath the artwork stays opaque.
       fade = logo.animate([{ opacity: 1 }, { opacity: 0 }], {
-        delay: 1000, duration: 800, easing: 'ease-out', fill: 'forwards',
+        delay: Math.max(0, 500 - (performance.now() - shownAt)),
+        duration: 500, easing: 'ease-out', fill: 'forwards',
       });
       document.addEventListener('visibilitychange', syncVisibility);
       syncVisibility();
