@@ -1,3 +1,4 @@
+import { DialogueCopy } from './MerlinDialogue';
 import { getStarterWeaponId } from '../engine/game';
 import { Journey, defaultTimes, goals, SymbolIcon } from './Journey';
 import type { JourneyPlan } from '../types/arcana';
@@ -128,16 +129,10 @@ export function OnboardingFlow({
                   <img src={profile} alt="" />
                   <strong>MERLIN</strong> The Wise
                 </div>
-                Got it.{' '}
-                {plan.selected.length ? (
-                  <>
-                    Here’s what I’ve written down for you.{' '}
-                    <strong>{plan.selected.map((i) => goals[i][2]).join(' · ')}</strong>.
-                  </>
-                ) : (
-                  'Let’s try a glass of water. You can skip it if you like.'
-                )}{' '}
-                {times.length ? 'Reminders set for ' + times.join(', ') + '.' : 'No reminders for now.'}
+                <DialogueCopy text={`Got it. ${plan.selected.length
+                  ? 'Here’s what I’ve written down for you. **' + plan.selected.map(i => goals[i][2]).join(' · ') + '**.'
+                  : 'Let’s try a glass of water. You can skip it if you like.'} ${times.length
+                    ? 'Reminders set for ' + times.join(', ') + '.' : 'No reminders for now.'}`} />
               </div>
             </>
           )}

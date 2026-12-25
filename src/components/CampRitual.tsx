@@ -83,6 +83,7 @@ export function CampRitual({ save, date, evening, invite, update, close, strike 
     update((s) => {
       const daily = (s.campPlanning ??= {});
       if (evening) {
+        daily.reflectionShownDate = date;
         if (note.trim() || daily.reflections?.[date])
           (daily.reflections ??= {})[date] = {
             improve: daily.reflections?.[date]?.improve ?? '',
@@ -142,7 +143,7 @@ export function CampRitual({ save, date, evening, invite, update, close, strike 
   return (
     <CompanionMotionSheet
       className="companion-sheet camp-ritual"
-      labelledBy="ritual-title"
+      label={evening ? (de ? 'Abendreflexion' : 'Evening reflection') : (de ? 'Tagesplanung' : 'Daily briefing')}
       onClose={() => finish(submitting.current)}
     >
       {(dismiss) => (
@@ -155,34 +156,13 @@ export function CampRitual({ save, date, evening, invite, update, close, strike 
           />
           <header>
             <MerlinBubble translucent>
-              <small>
-                {evening ? (
-                  <>
-                    <FilledIcon name="moon" size={14} />
-                    {de ? 'Abendreflexion' : 'Evening Reflection'}
-                  </>
-                ) : de ? (
-                  'Merlins Tagesbriefing'
-                ) : (
-                  'Merlin’s Daily Briefing'
-                )}
-              </small>
-              <h2 id="ritual-title">
-                {evening
-                  ? de
-                    ? 'Ruh dich aus, Abenteurer.'
-                    : 'Rest well, Adventurer.'
-                  : de
-                    ? 'Ein neuer Tag'
-                    : 'A New Dawn'}
-              </h2>
-              <DialogueCopy active={!evening} text={evening
-                  ? de
-                    ? 'Ein weiterer Tag deiner Reise geht zu Ende.'
-                    : 'Another day on your journey comes to a close.'
-                  : de
-                    ? 'Guten Morgen! Was nehmen wir uns heute vor?'
-                    : 'Good morning, Adventurer. What shall we accomplish today?'} />
+              <DialogueCopy text={evening
+                ? de
+                  ? 'Der Tag klingt aus. Was ist dir heute gut gelungen? Halte einen kleinen Erfolg fest und überlege, was du morgen anders machen möchtest.'
+                  : 'The day is drawing to a close. What went well today? Take a moment to remember one small win and decide what you’d like to try tomorrow.'
+                : de
+                  ? 'Guten Morgen! Was möchtest du heute schaffen? Wähle zuerst eine wichtige Aufgabe und plane etwas Zeit ein, in der du dich ganz darauf konzentrierst.'
+                  : 'Good morning, Adventurer. What would you like to accomplish today? Pick one important quest and set aside a little time to give it your full attention.'} />
             </MerlinBubble>
           </header>
           <div className="ritual-stats">
@@ -343,7 +323,9 @@ export function CampRitual({ save, date, evening, invite, update, close, strike 
                 ? de
                   ? 'Im Camp ausruhen'
                   : 'Rest at camp'
-                : de
+                : !save.encounter?.started
+                  ? (de ? 'Tag beenden' : 'End Day')
+                  : de
                   ? 'Tag beenden & Boss angreifen'
                   : 'End Day & Strike Boss'
               : de

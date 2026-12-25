@@ -1,6 +1,6 @@
 import { computeAnalytics, shiftDate, today } from '../engine/game';
 import type { HeroSave } from '../types/arcana';
-import { MerlinBubble } from './MerlinDialogue';
+import { MerlinDialogue } from './MerlinDialogue';
 
 export function weekdayInsight(save: HeroSave) {
   const de = save.language === 'de';
@@ -28,5 +28,5 @@ export function weekdayInsight(save: HeroSave) {
 }
 
 export function WeekdayInsight({ save }: { save: HeroSave }) {
-  return <div className="weekday-insight"><MerlinBubble><p>{weekdayInsight(save)}</p></MerlinBubble></div>;
+  return <div className="weekday-insight"><MerlinDialogue text={weekdayInsight(save)} /></div>;
 }

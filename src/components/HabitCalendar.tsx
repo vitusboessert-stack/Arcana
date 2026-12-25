@@ -1,5 +1,5 @@
 import { FilledIcon } from './FilledIcon';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { shiftDate } from '../engine/game';
 import type { HeroSave } from '../types/arcana';
@@ -19,6 +19,31 @@ export function HabitCalendar({date,today,lang,onDate,onRank,onAdd}: {
   const monthDate=toDate(month);
   const monthCount=new Date(monthDate.getFullYear(),monthDate.getMonth()+1,0).getDate();
   const weekStart=shiftDate(date,-mondayOffset(date));
+  const weeks = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const rail = weeks.current;
+    if (!rail || expanded) return;
+    // The left page is newer, so dragging left reveals the previous week.
+    const center = () => { rail.scrollLeft = rail.clientWidth; };
+    center();
+    const resize = new ResizeObserver(center);
+    resize.observe(rail);
+    let settle: number;
+    const scroll = () => {
+      clearTimeout(settle);
+      settle = window.setTimeout(() => {
+        if (!rail.clientWidth) return;
+        const offset = 1 - Math.round(rail.scrollLeft / rail.clientWidth);
+        if (offset) onDate(shiftDate(date, offset * 7));
+      }, 90);
+    };
+    rail.addEventListener('scroll', scroll);
+    return () => {
+      clearTimeout(settle);
+      rail.removeEventListener('scroll', scroll);
+      resize.disconnect();
+    };
+  }, [date, expanded]);
   const weekday=(day:string) => toDate(day).toLocaleDateString(locale,{weekday:'short'});
   const selectedLabel=new Intl.DateTimeFormat(locale,{weekday:'short',month:'short',day:'numeric',numberingSystem:'latn'}).formatToParts(toDate(date));
   const changeMonth=(by:number)=>setMonth(keyFor(new Date(monthDate.getFullYear(),monthDate.getMonth()+by,1,12)));
@@ -59,9 +84,19 @@ export function HabitCalendar({date,today,lang,onDate,onRank,onAdd}: {
           {Array.from({length:monthCount},(_,i)=>dayButton(shiftDate(month,i),false))}
         </div>
       </div></div>
-      <div className="habit-calendar-reveal habit-week-reveal" inert={expanded}><div><div className="habit-calendar-grid habit-week">
-        {Array.from({length:7},(_,i)=>dayButton(shiftDate(weekStart,i),true))}
-      </div></div></div>
+      <div className="habit-calendar-reveal habit-week-reveal" inert={expanded}><div>
+        <div className="habit-weeks" ref={weeks} onKeyDown={event => {
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+          event.preventDefault();
+          onDate(shiftDate(date, event.key === 'ArrowLeft' ? -7 : 7));
+        }}>
+          {[1, 0, -1].map(offset => (
+            <div className="habit-calendar-grid habit-week" key={offset} inert={offset !== 0}>
+              {Array.from({length:7}, (_,i) => dayButton(shiftDate(weekStart, offset * 7 + i), true))}
+            </div>
+          ))}
+        </div>
+      </div></div>
     </section>
   </>;
 }

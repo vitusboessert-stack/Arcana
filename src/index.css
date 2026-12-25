@@ -1017,7 +1017,9 @@
 .merlin-actions > button:hover { background: #a64b46; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .merlin-reveal .merlin-letter { animation: merlin-letter-in 110ms ease-out both; }
+  .merlin-copy[role=button] { cursor: pointer; }
+  .merlin-reveal[data-visible=false] { opacity: 0; }
+  .merlin-reveal[data-visible=true] .merlin-letter { animation: merlin-letter-in 170ms ease-out both; }
   @keyframes merlin-letter-in { from { opacity: 0; } to { opacity: 1; } }
 }
 
@@ -1269,16 +1271,6 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
   }
 }
 .pixel-dock button { touch-action: manipulation; position:relative; padding-bottom: .65rem; }
-.pixel-dock button[aria-current=page] { color:var(--arcana-lavender); }
-.pixel-dock button[aria-current=page]::after {
-  content:"";
-  position:absolute;
-  bottom:1px;
-  width:5px;
-  height:5px;
-  background:currentColor;
-  border-radius:50%;
-}
 .pixel-dock button[aria-current=page] .ui-dock-icon { color: var(--arcana-lavender); }
 .action-feedback-position {
   --feedback-gutter: 1rem;
@@ -1526,7 +1518,19 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
 .habit-workspace h3.ui-section-label { font-size: var(--ui-section-title); font-weight: 700; letter-spacing: 0; }
 .habit-task-card { font-family: var(--font-sans); }
 .habit-calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:.28rem; text-align:center; }
-.habit-week { margin-top:0; }
+.habit-weeks {
+  display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain; scrollbar-width: none;
+}
+.habit-weeks::-webkit-scrollbar { display: none; }
+.habit-week { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; margin-top:0; }
+.habit-calendar :is(.habit-day, .habit-day strong, .habit-day span, .habit-weekdays span) {
+  font-family: var(--font-sans);
+}
+.todo-filter-strip select:focus { outline: none; }
+@media (hover:hover) {
+  .todo-filter-strip label:has(select:focus-visible) { border-radius: 2rem; box-shadow: inset 0 0 0 2px #aaaab1; }
+}
 .habit-calendar[data-expanded=true] .habit-week { margin-top:.55rem; }
 .habit-day {
   position: relative;
@@ -1882,9 +1886,10 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
 .task-header-actions button[aria-expanded=true] { color: #eee1ff; }
 .task-header-actions button[aria-expanded=true]::before { border-color: var(--arcana-lavender); background: var(--arcana-lavender-surface); }
 .task-header-actions button svg { width: 1rem; height: 1rem; }
-.habit-week .habit-day { min-height: 3.05rem; align-content: start; padding-top: .2rem; }
-.habit-week .habit-day span:not(.habit-today-dot) { font-size: .68rem; }
-.habit-week .habit-day strong { font-size: .95rem; line-height: 1.16; }
+.habit-week .habit-day { min-height: 3.45rem; align-content: center; padding-bottom: .3rem; gap:.15rem; }
+.habit-week .habit-day span:not(.habit-today-dot) { font-size: .72rem; font-weight: 500; }
+.habit-week .habit-day[aria-pressed=true] strong { font-weight: 700; }
+.habit-week .habit-day strong { font-size: 1rem; font-weight: 500; line-height: 1.16; }
 .habit-today-dot { bottom: .28rem; background: var(--arcana-lavender); }
 
 .task-create-overlay { place-items: end center; }
@@ -2068,7 +2073,6 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
   background: linear-gradient(var(--bg-canvas) 40%, transparent);
   pointer-events: none;
 }
-.realm-profile-header h1 {margin-inline-start:.25rem}
 .realm-profile-header + .realm-profile-overview { margin-top:1rem }
 .realm-profile-overview { display:grid;justify-items:center;gap:.75rem;text-align:center }
 .realm-profile-avatar { width:4.7rem;aspect-ratio:1;border-radius:50%;border:1px solid var(--arcana-lavender);background:var(--arcana-lavender-surface) }

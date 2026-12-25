@@ -152,6 +152,7 @@ export default function App() {
   const tabScrollPositions = useRef(new Map<TabId, number>());
   const [realmSection, setRealmSection] = useState<RealmSection>('');
   const [inventoryOpen, setInventoryOpen] = useState(false);
+  const [eveningRequested, setEveningRequested] = useState(false);
   const [campBossOpen, setCampBossOpen] = useState(false);
   const [centerWorldOnHero, setCenterWorldOnHero] = useState(false);
   const [selectedHabitDate, setSelectedHabitDate] = useState<string>();
@@ -237,7 +238,7 @@ export default function App() {
 
   useEffect(() => {
     if (!merlinSpeech || tab !== 'habits') return;
-    const duration = Math.max(10000, merlinRevealDuration(merlinSpeech.text) + 4500);
+    const duration = Math.max(10000, merlinRevealDuration([merlinSpeech.text, merlinSpeech.tip].filter(Boolean).join(' ')) + 4500);
     const timer = window.setTimeout(() => setMerlinSpeech(null), duration);
     return () => window.clearTimeout(timer);
   }, [tab, merlinSpeech]);
@@ -828,6 +829,7 @@ export default function App() {
         <main key={tab} className={`min-w-0${tab === 'camp' || tab === 'focus' ? ' relative z-[1]' : ''}`}>
           {tab === 'camp' && (
             <CampView save={save}
+              eveningRequested={eveningRequested} onCloseEvening={() => setEveningRequested(false)}
               updatePlan={fn => mutate(fn)}
               blocked={!!modal || campBossOpen || inventoryOpen}
               onOpenRealm={openCampDestination}
@@ -851,6 +853,7 @@ export default function App() {
               className="companion-sheet camp-boss-sheet" onClose={() => setCampBossOpen(false)}>
               {dismiss => (
                 <BossSection update={fn => mutate(fn)} fullFigure save={save} onBack={() => dismiss()}
+                  onEvening={() => dismiss(() => setEveningRequested(true))}
                   onOpenResolve={() => dismiss(() => setModal({ type: 'resolve-preview' }))}
                   onOpenCutscene={(...args) => dismiss(() => openStoryCutscene(...args))} />
               )}
@@ -872,8 +875,7 @@ export default function App() {
                 </div>
               ) : <>
               {merlinSpeech && (
-                <MerlinDialogue title={merlinSpeech.title} text={merlinSpeech.text} emphasis={merlinSpeech.emphasis}>
-                  {merlinSpeech.tip && <p className="mt-1.5 text-xs text-[#b8abdb]">{merlinSpeech.tip}</p>}
+                <MerlinDialogue title={merlinSpeech.title} text={[merlinSpeech.text, merlinSpeech.tip].filter(Boolean).join(' ')} emphasis={merlinSpeech.emphasis}>
                   <button type="button" className="mt-1 min-h-8 text-xs font-semibold text-[#d9c7e9]"
                     onClick={() => setMerlinSpeech(null)}>{lang === 'de' ? 'Verstanden' : 'Got it'}</button>
                 </MerlinDialogue>
@@ -1222,6 +1224,7 @@ export default function App() {
                 syncCompanions(draft);
                 if (petId === null || draft.pets.some((pet) => pet.id === petId)) draft.activePetId = petId;
               })}
+              onEvening={() => { handleTabSwitch("camp"); setEveningRequested(true); }}
               onOpenResolveDay={() => setModal({ type: 'resolve-preview' })}
               onJoinWeeklyChallenge={(id) => {
                 if (mutate((d) => joinWeeklyChallenge(d, id))) {
@@ -1466,7 +1469,7 @@ export default function App() {
                 aria-label={item.label}
                 aria-current={active ? 'page' : undefined}
                 className={`section-trigger ui-touch flex flex-col items-center justify-center gap-1 rounded-full py-1 ${
-                  active ? 'text-[var(--arcana-lavender)]' : 'text-[#aaaab1] hover:text-[#f5f5f7]'
+                  active ? 'text-[#aaaab1]' : 'text-[#aaaab1] hover:text-[#f5f5f7]'
                 }`}
               >
                 <FilledIcon name={item.id} className="ui-dock-icon" />

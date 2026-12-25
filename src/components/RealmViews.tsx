@@ -134,6 +134,7 @@ interface RealmViewsProps {
   onEquipItem: (id: string) => void;
   onSetActivePet: (petId: string | null) => void;
   onOpenResolveDay: () => void;
+  onEvening: () => void;
   onJoinWeeklyChallenge: (id: string) => void;
   onClaimWeeklyChallenge: (id: string) => void;
   onJoinDailyChallenge: (id: string) => void;
@@ -287,7 +288,6 @@ export function RealmViews(props: RealmViewsProps) {
             aria-label={lang === 'de' ? 'Zurück' : 'Go back'}>
             <FilledIcon name="back" size={22} />
           </button>
-          <h1>{t.realmTitle}</h1>
           <div className="task-header-actions">
             <button type="button" onClick={() => props.onOpenSection('Settings')} aria-label={t.settings}>
               <FilledIcon name="realm" size={17} />
@@ -380,6 +380,7 @@ export function RealmViews(props: RealmViewsProps) {
           save={save}
           onBack={onBack}
           onOpenResolve={props.onOpenResolveDay}
+          onEvening={props.onEvening}
           onOpenCutscene={props.onOpenStoryCutscene}
         />
       )}
@@ -779,6 +780,7 @@ function PetsSection({ save, onSetActivePet }: { save: HeroSave; onSetActivePet:
 }
 
 export function BossSection({
+  onEvening,
   update,
   save,
   onBack,
@@ -790,6 +792,7 @@ export function BossSection({
   save: HeroSave;
   onBack: () => void;
   onOpenResolve: () => void;
+  onEvening: () => void;
   onOpenCutscene?: (arcId: WorldMapId, stageId?: string, mode?: 'stage' | 'victory') => void;
   onOpenWorldMap?: () => void;
   update: (fn: (s: HeroSave) => void) => void;
@@ -811,7 +814,7 @@ export function BossSection({
 
   return (
     <div>
-      <RaidBossCard update={update}
+      <RaidBossCard update={update} onEvening={onEvening}
         fullFigure={fullFigure}
         save={save}
         onBack={onBack}

@@ -1,6 +1,6 @@
 import { HabitArt } from './HabitArt';
 import { FilledIcon } from './FilledIcon';
-import { MerlinDialogue, merlinRevealDuration } from './MerlinDialogue';
+import { MerlinDialogue } from './MerlinDialogue';
 import { TaskChecklist } from './TaskFormFields';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Check, Search, Weight } from 'lucide-react';
@@ -104,13 +104,6 @@ function EmptyTodos({de,completed,onAdd}:{de:boolean;completed:boolean;onAdd:()=
   const text = de
     ? 'Du kannst eine Aufgabe auch **ohne Frist** anlegen. Wenn du weißt, wann du Zeit dafür hast, ergänze das Datum über „Bearbeiten“.'
     : 'Have a task in mind? **Leave the deadline blank** for now. When you’re ready, tap Edit to give it a date.';
-  useEffect(() => {
-    if (hidden) return;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return setReady(true);
-    setReady(false);
-    const timer = window.setTimeout(()=>setReady(true),merlinRevealDuration(text));
-    return () => clearTimeout(timer);
-  },[text,hidden]);
   return <div className="todo-empty">
     <div className="todo-empty-main">
       <div className="todo-empty-icon"><FilledIcon name="todos" size={32}/></div>
@@ -118,7 +111,7 @@ function EmptyTodos({de,completed,onAdd}:{de:boolean;completed:boolean;onAdd:()=
       <p>{de?'Eine Sache, die du erledigen möchtest.':'One thing you want to finish.'}</p>
       <button onClick={onAdd}>{de?'Aufgabe erstellen':'Create a todo'}</button>
     </div>
-    {!hidden && <MerlinDialogue key={text} text={text}>
+    {!hidden && <MerlinDialogue key={text} text={text} onReveal={() => setReady(true)}>
       <button disabled={!ready} onClick={()=>{
         setHidden(true);
         try { localStorage.setItem('arcana-todo-tip-dismissed','yes'); } catch { /* Session only */ }

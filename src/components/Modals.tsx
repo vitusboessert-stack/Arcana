@@ -951,33 +951,41 @@ function ResolvePreviewModal({
 
   return (
     <div>
-      <ModalHeader title={lang === 'de' ? 'Tag abschließen & Kampf auswerten' : 'End Day & Resolve Battle'} onClose={onClose} />
-      <p className="text-sm text-[#8e8e93]">
-        {lang === 'de'
-          ? 'Beim Tagesabschluss greift dein Held den Raid-Boss an. Regel „Never Miss Twice“: 1× Aussetzen kostet 0 HP; 2× in Folge zieht HP & Rank-XP ab und stärkt den Boss.'
-          : 'Resolving the day strikes the Raid Boss. Never Miss Twice: your 1st missed day is forgiven (0 HP), while 2+ consecutive misses deal slip damage, drain Rank XP, and strengthen the Boss.'}
-      </p>
-
+      {!save.encounter?.started ? <>
+        <ModalHeader title={lang === 'de' ? 'Tag beenden' : 'End Day'} onClose={onClose} />
+        <p className="text-sm text-[#b5b5bb]">{lang === 'de'
+          ? 'Deine Gewohnheiten werden ausgewertet. Die Boss-Vorbereitung läuft morgen weiter.'
+          : 'Your habits will be reviewed. Boss preparation continues tomorrow.'}</p>
+      </> : <>
+        <ModalHeader title={lang === 'de' ? 'Tag abschließen & Kampf auswerten' : 'End Day & Resolve Battle'} onClose={onClose} />
+        <p className="text-sm text-[#8e8e93]">
+          {lang === 'de'
+            ? 'Beim Tagesabschluss greift dein Held den Raid-Boss an. Regel „Never Miss Twice“: 1× Aussetzen kostet 0 HP; 2× in Folge zieht HP & Rank-XP ab und stärkt den Boss.'
+            : 'Resolving the day strikes the Raid Boss. Never Miss Twice: your 1st missed day is forgiven (0 HP), while 2+ consecutive misses deal slip damage, drain Rank XP, and strengthen the Boss.'}
+        </p>
+      </>}
       <div className="mt-4 space-y-2.5 rounded-xl border border-white/[0.07] bg-[#111114] p-4 text-sm">
-        <div className="flex justify-between">
-          <span className="text-[#8e8e93]">{lang === 'de' ? 'Aktiver Boss' : 'Target Boss'}</span>
-          <span className="font-semibold text-[#f5f5f7]">{activeBoss.name}</span>
-        </div>
-        {activeBoss.mechanic !== 'none' && (
-          <div className="flex justify-between gap-2 text-xs">
-            <span className="text-[#8e8e93]">{lang === 'de' ? 'Boss-Mechanik' : 'Boss Mechanic'}</span>
-            <span className="font-semibold" style={{ color: mechInfo.accent }}>
-              {mechInfo.title} · {mechInfo.shortHint}
+        {save.encounter?.started && <>
+          <div className="flex justify-between">
+            <span className="text-[#8e8e93]">{lang === 'de' ? 'Aktiver Boss' : 'Target Boss'}</span>
+            <span className="font-semibold text-[#f5f5f7]">{activeBoss.name}</span>
+          </div>
+          {activeBoss.mechanic !== 'none' && (
+            <div className="flex justify-between gap-2 text-xs">
+              <span className="text-[#8e8e93]">{lang === 'de' ? 'Boss-Mechanik' : 'Boss Mechanic'}</span>
+              <span className="font-semibold" style={{ color: mechInfo.accent }}>
+                {mechInfo.title} · {mechInfo.shortHint}
+              </span>
+            </div>
+          )}
+          <div className="flex justify-between">
+            <span className="text-[#8e8e93]">{lang === 'de' ? 'Boss-Schaden bereit' : 'Queued Boss Damage'}</span>
+            <span className="font-mono-num inline-flex items-center gap-1 font-semibold text-[#e8b84b]">
+              <RewardValue kind="dmg" value={save.damageQueued + cleanOathBonus} iconClassName="h-3.5 w-3.5" />
+              {cleanOathBonus > 0 ? <span>(+{cleanOathBonus} Oath)</span> : null}
             </span>
           </div>
-        )}
-        <div className="flex justify-between">
-          <span className="text-[#8e8e93]">{lang === 'de' ? 'Boss-Schaden bereit' : 'Queued Boss Damage'}</span>
-          <span className="font-mono-num inline-flex items-center gap-1 font-semibold text-[#e8b84b]">
-            <RewardValue kind="dmg" value={save.damageQueued + cleanOathBonus} iconClassName="h-3.5 w-3.5" />
-            {cleanOathBonus > 0 ? <span>(+{cleanOathBonus} Oath)</span> : null}
-          </span>
-        </div>
+        </>}
         <div className="flex justify-between">
           <span className="text-[#8e8e93]">{lang === 'de' ? 'Standhaft geblieben' : 'Resisted Bad Habits'} ({cleanBad.length})</span>
           <span className="font-mono-num font-semibold text-[#30d158]">
@@ -1032,7 +1040,7 @@ function ResolvePreviewModal({
           onClick={onConfirm}
           className="min-h-[42px] rounded-full bg-[#f5f5f7] px-6 py-2 text-xs font-semibold text-[#111113] hover:bg-white"
         >
-          {t.resolveStrikeBtn}
+          {save.encounter?.started ? t.resolveStrikeBtn : lang === 'de' ? 'Tag beenden' : 'End Day'}
         </button>
       </div>
     </div>

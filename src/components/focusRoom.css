@@ -161,10 +161,11 @@
   border-radius:1.6rem 1.6rem 0 0;
   background:var(--room-ink);
 }
-.focus-room .portal-sheet::backdrop { background:#09070d33; }
+.focus-room .portal-sheet::backdrop { background:#09070d55; -webkit-backdrop-filter:blur(9px); backdrop-filter:blur(9px); }
 .portal-grip { width:100%; height:30px; display:grid; place-items:center; margin-bottom:-12px; outline:none; }
-.portal-grip::before { content:""; width:44px; height:4px; border-radius:10px; background:#ab94bb; }
-.portal-grip:focus-visible::before { background:#d3c1df; }
+.portal-grip::before { content:""; width:44px; height:4px; border-radius:10px; background:#77777c; }
+.focus-room .portal-grip:focus-visible { outline:none; }
+.portal-grip:focus-visible::before { background:#a0a0a5; }
 .focus-room[data-active=false] .focus-room-clock {font-size:clamp(2.55rem,10.25vw,4rem);color:#f1e6da}
 .focus-room .focus-setup {gap:clamp(.8rem,2.1svh,1.3rem)}
 .focus-room .focus-setup :is(.focus-options-card,.focus-reward-row) {

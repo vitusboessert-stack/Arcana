@@ -1,5 +1,6 @@
 import { armorProgress, phase, preparation, preparationProgress, discipline, power } from '../engine/encounters';
-import { ArrowLeft, BookOpen, Check, Play } from 'lucide-react';
+import { FilledIcon } from './FilledIcon';
+import { ArrowLeft, Check, Play } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { getActiveStoryArc, discoverBoss, today, shiftDate, getCurrentBossDef, getCurrentBossMaxHp } from '../engine/game';
 import { getT } from '../i18n/translations';
@@ -15,7 +16,7 @@ export function displayBossName(name: string) {
 export function RaidBossCard({
   update,
   save,
-  onStrike,
+  onStrike, onEvening,
   onBack,
   onOpenRaid,
   onBriefing,
@@ -24,6 +25,7 @@ export function RaidBossCard({
   update: (fn: (s: HeroSave) => void) => void;
   save: HeroSave;
   onStrike: () => void;
+  onEvening: () => void;
   onBack?: () => void;
   onOpenRaid?: () => void;
   onBriefing?: () => void;
@@ -38,7 +40,7 @@ export function RaidBossCard({
   const progress = work ? armorProgress(work, boss.name, shiftDate(today(), -1)) : 0;
   const { done, fraction } = preparationProgress(work);
   const arc = boss.arcId ? getActiveStoryArc(save).arc : undefined;
-  const title = arc ? (de ? arc.titleDe : arc.titleEn) : (de ? 'Endlos-Raid' : 'Endless Raid');
+  const title = arc ? (de ? arc.titleDe : arc.titleEn) : null;
   const chapter = arc
     ? `${de ? 'Kapitel' : 'Chapter'} ${boss.arcChapter} · ${(boss.stageIndex ?? 0) + 1}/${boss.totalStages}`
     : null;
@@ -56,10 +58,17 @@ export function RaidBossCard({
             <ArrowLeft className="h-[18px] w-[18px]" aria-hidden="true" />
           </button>
         )}
-        <div className="min-w-0">
+        {title && <div className="min-w-0">
           <Heading className="text-[17px] leading-tight font-semibold text-[#f5f5f7]">{title}</Heading>
           {chapter && <p className="mt-0.5 text-[13px] leading-tight text-[#a6a6ad]">{chapter}</p>}
-        </div>
+        </div>}
+        <button type="button" className="raid-round-action ml-auto shrink-0 text-[#f5f5f7]"
+          aria-label={de ? 'Abendreflexion und Tagesabschluss' : 'Evening reflection and end day'}
+          onClick={onEvening}>
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true">
+            <path d="M2 11h10v2.4L6.4 19H12v3H2v-2.5L7.6 14H2zm11-5h9v2l-5 5h5v2.5h-9v-2l5-5h-5zM5 1h7v1.8L8.5 6H12v2H5V6.2L8.5 3H5z"/>
+          </svg>
+        </button>
       </header>
 
       <div className="raid-hero" data-phase={work?.started ? stage : 0}>
@@ -116,8 +125,8 @@ export function RaidBossCard({
           <button type="button" onClick={onBriefing ?? onOpenRaid}
             aria-label={onBriefing ? (de ? 'Merlins Briefing' : "Merlin's Briefing") : (de ? 'Begegnungsdetails' : 'Encounter details')}
             aria-haspopup={onBriefing ? 'dialog' : undefined}
-            className="raid-round-action h-[50px] w-[50px] shrink-0 text-[#caa8fa]">
-            <BookOpen className="h-5 w-5" aria-hidden="true" />
+            className="raid-round-action h-[50px] w-[50px] shrink-0 text-[var(--arcana-lavender)]">
+            <FilledIcon name="journal" size={21} />
           </button>
         )}
         <button type="button" onClick={!work ? () => update(discoverBoss) : work.started ? onStrike : onBack}

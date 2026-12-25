@@ -15,6 +15,8 @@ import { displayBossName } from './RaidBossCard';
 
 const SECONDARY = 'min-h-10 rounded-full border border-white/12 bg-[#24212c] px-3 py-2 text-xs font-semibold text-[#eae3f5]';
 interface CampProps {
+  eveningRequested: boolean;
+  onCloseEvening: () => void;
   save: HeroSave;
   updatePlan: (fn: (s:HeroSave)=>void)=>void;
   blocked: boolean;
@@ -54,7 +56,7 @@ function CampDay({
   date,
   hour,
   sunday,
-  updatePlan, blocked,
+  updatePlan, blocked, eveningRequested, onCloseEvening,
   onOpenRealm,
   onPrepareTask, onResume,
   onOpenInventory,
@@ -68,7 +70,8 @@ function CampDay({
   const recap = camp?.evening?.date === date ? camp.evening : undefined;
   const record = save.dailyHistory[date];
   const evening = hour >= 18 || !!record?.resolved;
-  const [openSheet, setSheet] = useState<'morning'|'evening'|null>(null);
+  const [automaticSheet, setSheet] = useState<'morning'|'evening'|null>(null);
+  const openSheet = eveningRequested ? 'evening' : automaticSheet;
   // Paint the final scene lighting under the splash. Native modal dialogs
   // enter the browser top layer, so only open them when the splash is gone.
   const dueSheet = hour >= 6 && hour < 12 && !record?.resolved && camp?.briefingDate !== date
@@ -177,7 +180,7 @@ function CampDay({
         </div>
       </div>
 
-      {openSheet && !blocked && <CampRitual save={save} date={date} evening={openSheet==='evening'} invite={canInviteMerlin} update={updatePlan} close={()=>setSheet(null)} strike={onStrike} />}
+      {openSheet && !blocked && <CampRitual save={save} date={date} evening={openSheet==='evening'} invite={canInviteMerlin} update={updatePlan} close={() => { setSheet(null); if (eveningRequested) onCloseEvening(); }} strike={onStrike} />}
 
       <section className="camp-encounter">
         <button type="button" onClick={event => { event.currentTarget.focus({ preventScroll: true }); onOpenRealm('Boss'); }} className="camp-boss-card" aria-haspopup="dialog">
