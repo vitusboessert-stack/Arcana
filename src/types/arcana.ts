@@ -515,6 +515,8 @@ export interface JournalEntry {
 }
 
 export interface DailyStatsRecord {
+  journalMood?: number;
+  journalPrompt?: number;
   entries?: JournalEntry[];
   note?: string;
   date: string;

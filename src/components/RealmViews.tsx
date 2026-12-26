@@ -122,7 +122,6 @@ import { Journeys } from './Journeys';
 import { honors } from '../engine/journeys';
 interface RealmViewsProps {
   updateHero: (fn:(save:HeroSave)=>void)=>void;
-  onJournalNote: (date: string, note: string) => void;
   save: HeroSave;
   section: RealmSection;
   onBack: () => void;
@@ -182,7 +181,7 @@ export function RealmViews(props: RealmViewsProps) {
   if (section === 'Stats') return <Progression save={save} back={onBack} update={props.updateHero}><StatsSection save={save}/></Progression>;
   if (section === 'Quests') return <Journeys save={save} update={props.updateHero} back={onBack} />;
   if (section === 'Adventurer Journal') {
-    return <AdventurerJournal save={save} back={onBack} onNote={props.onJournalNote} />;
+    return <AdventurerJournal save={save} back={onBack} update={props.updateHero} />;
   }
   if (section === 'Skills') {
     return <SkillsSection save={save} onBack={onBack} onCast={props.onCastSkill}

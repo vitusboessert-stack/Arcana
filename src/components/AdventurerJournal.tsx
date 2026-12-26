@@ -1,21 +1,86 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Hourglass, SquareCheck } from 'lucide-react';
 import { FilledIcon } from "./FilledIcon";
-import { journalEntries, shiftDate, today } from '../engine/game';
+import { CompanionMotionSheet } from "./CompanionMotionSheet";
+import { ensureDailyRecord, journalEntries, shiftDate, today } from '../engine/game';
 import type { HeroSave } from '../types/arcana';
 import './journal.css';
 
-type Props = { save: HeroSave; back: () => void; onNote: (date: string, note: string) => void };
+type Props = { save: HeroSave; back: () => void; update: (fn:(draft:HeroSave)=>void)=>void };
 
-export function AdventurerJournal({ save, back, onNote }: Props) {
+const prompts = [
+  ['What small victory would you tell Merlin about tonight?', 'Von welchem kleinen Sieg würdest du Merlin heute Abend erzählen?'],
+  ['When did you feel most like yourself today?', 'Wann hast du dich heute ganz wie du selbst gefühlt?'],
+  ['What would you leave behind at the campfire?', 'Was möchtest du am Lagerfeuer zurücklassen?'],
+  ['Who made your path a little easier today?', 'Wer hat dir heute den Weg etwas leichter gemacht?'],
+  ['Which moment would you like to live through twice?', 'Welchen Moment würdest du gern noch einmal erleben?'],
+  ['What took more courage than anyone noticed?', 'Was hat mehr Mut gekostet, als andere bemerkt haben?'],
+  ['Where did you find a moment of quiet?', 'Wo hast du einen Moment Ruhe gefunden?'],
+  ['What could you make easier for yourself tomorrow?', 'Was könntest du dir morgen leichter machen?'],
+  ['What surprised you about yourself today?', 'Womit hast du dich heute selbst überrascht?'],
+  ['Which thought kept coming back to you?', 'Welcher Gedanke ist heute immer wieder aufgetaucht?'],
+];
+const faces = [
+  ['#c7a9e2','Very bad','Sehr schlecht','M14 34Q24 21 34 34'],
+  ['#9cbbe1','Bad','Schlecht','M15 33Q24 25 33 33'],
+  ['#a8cec9','Okay','Okay','M16 31H32'],
+  ['#c2d994','Good','Gut','M14 28Q24 40 34 28'],
+  ['#f7cf78','Very good','Sehr gut','M13 27H35C33 41 15 41 13 27Z'],
+] as const;
+
+function MoodScale({de, value, select}: {de:boolean; value?:number; select:(n:number)=>void}) {
+  const label = de ? 2 : 1;
+  return <div className="journal-moods" role="group" aria-labelledby="journal-question">
+    <div>{faces.map(([color,en,german,mouth],i) =>
+      <button key={en} aria-label={de ? german : en} aria-pressed={value === i} onClick={()=>select(i)}>
+        <svg viewBox="0 0 48 48" aria-hidden fill="#302633">
+          <circle cx="24" cy="24" r="23" fill={color}/>
+          <path opacity=".14" d="M38 6A23 23 0 0 1 6 38A23 23 0 0 0 38 6"/>
+          {i===4 ? <path d="M12 20q4-8 8 0m8 0q4-8 8 0" fill="none" stroke="#302633" strokeWidth="3.6" strokeLinecap="round"/> :
+            <><ellipse cx="16" cy="20" rx="2.6" ry="3.4"/><ellipse cx="32" cy="20" rx="2.6" ry="3.4"/></>}
+          {i===0 && <path d="M11 13l8-3m10 0 8 3" stroke="#302633" strokeWidth="3" strokeLinecap="round"/>}
+          <path d={mouth} fill={i===4?'#302633':'none'} stroke="#302633" strokeWidth="3.3" strokeLinecap="round" strokeLinejoin="round"/>
+          {i===4 && <path d="M18 34Q24 29 30 34Q24 39 18 34" fill="#ed9276"/>}
+        </svg>
+      </button>)}</div>
+    <small>{faces[0][label]}<span>{faces[4][label]}</span></small>
+  </div>;
+}
+
+function dayNote(save:HeroSave, day:string) {
+  const reflection = save.campPlanning?.reflections?.[day];
+  return save.dailyHistory[day]?.note ?? (reflection ? [reflection.wentWell, reflection.improve, reflection.tomorrow].filter(Boolean).join(' ') : '');
+}
+
+export function AdventurerJournal({ save, back, update }: Props) {
   const [date, setDate] = useState(() => today());
   const [from, setFrom] = useState('');
   const paper = useRef<HTMLDivElement>(null);
-  const offsets = useRef([0,0]);
+  const offsets = useRef(0);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const de = save.language === 'de';
   const locale = de ? 'de-DE' : 'en-GB';
   const now = today();
+  const [editing, setEditing] = useState(false);
+  // On iOS the keyboard shrinks the visual viewport without resizing the dialog.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const editor = document.querySelector<HTMLDialogElement>('dialog.journal-editor');
+    if (!editing || !viewport || !editor) return;
+    const fitEditor = () => {
+      editor.style.maxHeight = viewport.height + 'px';
+      editor.style.bottom = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop) + 'px';
+    };
+    fitEditor();
+    viewport.addEventListener('resize', fitEditor);
+    viewport.addEventListener('scroll', fitEditor);
+    return () => {
+      viewport.removeEventListener('resize', fitEditor);
+      viewport.removeEventListener('scroll', fitEditor);
+    };
+  }, [editing]);
+  const record = save.dailyHistory[date];
+  const prompt = record?.journalPrompt ?? Math.abs(Date.parse(date) / 86400000) % prompts.length;
   const next = from < date;
   // Unblock navigation if the OS interrupts a page turn or disables animations.
   useEffect(() => {
@@ -27,7 +92,7 @@ export function AdventurerJournal({ save, back, onNote }: Props) {
   function turn(to: string) {
     if (from || !to || to === date || to > now || to < '0001-01-01') return;
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      offsets.current = ['ol','textarea'].map(selector => paper.current?.querySelector(selector)?.scrollTop ?? 0);
+      offsets.current = paper.current?.querySelector('ol')?.scrollTop ?? 0;
       setFrom(date);
     }
     setDate(to);
@@ -36,11 +101,11 @@ export function AdventurerJournal({ save, back, onNote }: Props) {
     const stats = save.dailyHistory[day];
     const rows = journalEntries(save, day);
     const count = Math.max(stats?.completedTasks || 0, rows.filter(r => !r.minutes).length);
-    const reflection = save.campPlanning?.reflections?.[day];
-    const note = stats?.note ?? (reflection ? [reflection.wentWell, reflection.improve, reflection.tomorrow].filter(Boolean).join(' ') : '');
+    const note = dayNote(save, day);
     const stamp = new Date(day + 'T12:00:00');
     return <div className="journal-sheet" ref={copy ? el => {
-      if (el) el.querySelectorAll('ol,textarea').forEach((node,i) => { node.scrollTop = offsets.current[i]; });
+      const list = el?.querySelector('ol');
+      if (list) list.scrollTop = offsets.current;
     } : undefined} key={day} inert={copy || !!from}>
       <h1>{de ? 'Abenteuertagebuch' : 'Adventurer Journal'}</h1>
       <div className="journal-star" aria-hidden><FilledIcon name="crystal" size={14} /></div>
@@ -64,9 +129,9 @@ export function AdventurerJournal({ save, back, onNote }: Props) {
         </li>)}
         {!rows.length && <li>{de ? 'Keine Einträge für diesen Tag.' : 'No entries for this day.'}</li>}
       </ol>
-      <label className="journal-note"><FilledIcon name="feather" /><strong>{de ? 'Notizen' : 'Notes'}</strong>
-        <textarea rows={2} maxLength={2000} value={note} onChange={e => onNote(day,e.target.value)} placeholder={de ? 'Notiz schreiben …' : 'Write a note…'} />
-      </label>
+      <button className="journal-note" onClick={()=>setEditing(true)}><FilledIcon name="feather" /><strong>{de ? 'Notizen' : 'Notes'}</strong>
+        <ChevronRight/><span>{note || (de ? 'Notiz schreiben …' : 'Write a note…')}</span>
+      </button>
     </div>;
   }
   return <section className="journal-view">
@@ -80,6 +145,12 @@ export function AdventurerJournal({ save, back, onNote }: Props) {
       touch.current = null;
     }}>
       <button className="journal-back" aria-label={de ? 'Zurück' : 'Back'} onClick={back}><ArrowLeft /></button>
+      <header className="journal-hero">
+        <h2 id="journal-question">{date === now ? (de ? 'Wie war dein Tag?' : 'How was your day?') :
+          new Date(date+'T12:00:00').toLocaleDateString(locale,{weekday:'long', month:'long',day:'numeric'})}</h2>
+      </header>
+      <MoodScale de={de} value={record?.journalMood} select={n=>update(d=>{ensureDailyRecord(d,date).journalMood=n;})}/>
+      <div className="journal-cover">
       <div ref={paper} className="journal-paper">
         {sheet(date)}
         {from && <div aria-hidden className="journal-turn" data-back={!next}
@@ -88,6 +159,25 @@ export function AdventurerJournal({ save, back, onNote }: Props) {
           <div className="journal-curl" />
         </div>}
       </div>
+      </div>
     </div>
+    {editing && <CompanionMotionSheet className="journal-editor" label={de?'Notizen':'Notes'} onClose={()=>setEditing(false)}>
+      {dismiss=><>
+        <header>
+          <time>{new Date(date+'T12:00:00').toLocaleDateString(locale,{weekday:'long',day:'numeric',month:'long'})}</time>
+          <small>{de?'Frage des Tages':'Prompt of the day'}</small>
+          <h2>{prompts[prompt][de?1:0]}</h2>
+        </header>
+        <textarea aria-label={de?'Notiz':'Note'} maxLength={2000} value={dayNote(save,date)}
+          placeholder={de?'Was geht dir durch den Kopf?':'What’s on your mind?'}
+          onChange={e=>{const text=e.currentTarget.value; update(d=>{ensureDailyRecord(d,date).note=text;});}}/>
+        <footer>
+          <button onClick={()=>update(d=>{ensureDailyRecord(d,date).journalPrompt=(prompt+1)%prompts.length;})}>
+            ↻ {de?'Andere Frage':'Another prompt'}
+          </button>
+          <button onClick={()=>dismiss()}>{de?'Speichern':'Save'}</button>
+        </footer>
+      </>}
+    </CompanionMotionSheet>}
   </section>;
 }

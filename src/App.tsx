@@ -98,7 +98,6 @@ import {
   unlockSkillNode,
   updateHabit,
   useClassSkill,
-  ensureDailyRecord,
 } from './engine/game';
 import { useAtmosphere } from './engine/atmosphere';
 import { generateMerlinSpeech, type MerlinSpeech } from './engine/merlin';
@@ -1335,9 +1334,6 @@ export default function App() {
                 }
               })}
               updateHero={fn => mutate(fn)}
-              onJournalNote={(date, note) => mutate(draft => {
-                ensureDailyRecord(draft, date).note = note;
-              })}
               onSaveMemory={(id, note) => mutate((draft) => {
                 if (completedChapters(draft).some((chapter) => chapter.id === id)) {
                   writeAdventure(draft).memories[id] = note.trim().slice(0, 360);
