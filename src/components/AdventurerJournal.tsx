@@ -1,3 +1,4 @@
+import { JournalLandscape } from './JournalLandscape';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Hourglass, SquareCheck } from 'lucide-react';
 import { FilledIcon } from "./FilledIcon";
@@ -28,11 +29,11 @@ const faces = [
   ['#f7cf78','Very good','Sehr gut','M13 27H35C33 41 15 41 13 27Z'],
 ] as const;
 
-function MoodScale({de, value, select}: {de:boolean; value?:number; select:(n:number)=>void}) {
+function MoodScale({de, value, select, change, write, compact}: {compact:boolean; change:()=>void; write:()=>void; de:boolean; value?:number; select:(n:number)=>void}) {
   const label = de ? 2 : 1;
-  return <div className="journal-moods" role="group" aria-labelledby="journal-question">
+  return <div className="journal-moods" role="group" aria-label={de?'Stimmung':'Mood'} data-compact={compact}>
     <div>{faces.map(([color,en,german,mouth],i) =>
-      <button key={en} aria-label={de ? german : en} aria-pressed={value === i} onClick={()=>select(i)}>
+      <button key={en} aria-label={de ? german : en} aria-pressed={value === i} disabled={compact && value !== i} onClick={()=>compact ? write() : select(i)}>
         <svg viewBox="0 0 48 48" aria-hidden fill="#302633">
           <circle cx="24" cy="24" r="23" fill={color}/>
           <path opacity=".14" d="M38 6A23 23 0 0 1 6 38A23 23 0 0 0 38 6"/>
@@ -43,6 +44,10 @@ function MoodScale({de, value, select}: {de:boolean; value?:number; select:(n:nu
           {i===4 && <path d="M18 34Q24 29 30 34Q24 39 18 34" fill="#ed9276"/>}
         </svg>
       </button>)}</div>
+    {compact && value !== undefined && <section>
+      <button onClick={write}><strong>{faces[value][label]}</strong>{de?'Gefühle notieren':'Add what you felt'}</button>
+      <button onClick={change}>{de?'Ändern':'Change'}</button>
+    </section>}
     <small>{faces[0][label]}<span>{faces[4][label]}</span></small>
   </div>;
 }
@@ -61,6 +66,7 @@ export function AdventurerJournal({ save, back, update }: Props) {
   const de = save.language === 'de';
   const locale = de ? 'de-DE' : 'en-GB';
   const now = today();
+  const [changing, setChanging] = useState(false);
   const [editing, setEditing] = useState(false);
   // On iOS the keyboard shrinks the visual viewport without resizing the dialog.
   useEffect(() => {
@@ -68,7 +74,8 @@ export function AdventurerJournal({ save, back, update }: Props) {
     const editor = document.querySelector<HTMLDialogElement>('dialog.journal-editor');
     if (!editing || !viewport || !editor) return;
     const fitEditor = () => {
-      editor.style.maxHeight = viewport.height + 'px';
+      editor.style.maxHeight = 'calc(' + viewport.height + 'px - max(14px, env(safe-area-inset-top)) - 8px)';
+      editor.dataset.keyboard = String(viewport.height < window.innerHeight * .84);
       editor.style.bottom = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop) + 'px';
     };
     fitEditor();
@@ -80,6 +87,7 @@ export function AdventurerJournal({ save, back, update }: Props) {
     };
   }, [editing]);
   const record = save.dailyHistory[date];
+  const compact = record?.journalMood !== undefined && !changing;
   const prompt = record?.journalPrompt ?? Math.abs(Date.parse(date) / 86400000) % prompts.length;
   const next = from < date;
   // Unblock navigation if the OS interrupts a page turn or disables animations.
@@ -95,6 +103,7 @@ export function AdventurerJournal({ save, back, update }: Props) {
       offsets.current = paper.current?.querySelector('ol')?.scrollTop ?? 0;
       setFrom(date);
     }
+    setChanging(false);
     setDate(to);
   }
   function sheet(day: string, copy = false) {
@@ -145,11 +154,14 @@ export function AdventurerJournal({ save, back, update }: Props) {
       touch.current = null;
     }}>
       <button className="journal-back" aria-label={de ? 'Zurück' : 'Back'} onClick={back}><ArrowLeft /></button>
-      <header className="journal-hero">
+      <header className="journal-hero" data-compact={compact}>
+        <JournalLandscape mood={record?.journalMood}/>
         <h2 id="journal-question">{date === now ? (de ? 'Wie war dein Tag?' : 'How was your day?') :
           new Date(date+'T12:00:00').toLocaleDateString(locale,{weekday:'long', month:'long',day:'numeric'})}</h2>
       </header>
-      <MoodScale de={de} value={record?.journalMood} select={n=>update(d=>{ensureDailyRecord(d,date).journalMood=n;})}/>
+      <MoodScale de={de} value={record?.journalMood} compact={compact}
+        write={()=>setEditing(true)} change={()=>setChanging(true)}
+        select={n=>{setChanging(false); update(d=>{ensureDailyRecord(d,date).journalMood=n;});}}/>
       <div className="journal-cover">
       <div ref={paper} className="journal-paper">
         {sheet(date)}
@@ -164,6 +176,7 @@ export function AdventurerJournal({ save, back, update }: Props) {
     {editing && <CompanionMotionSheet className="journal-editor" label={de?'Notizen':'Notes'} onClose={()=>setEditing(false)}>
       {dismiss=><>
         <header>
+          <JournalLandscape mood={record?.journalMood}/>
           <time>{new Date(date+'T12:00:00').toLocaleDateString(locale,{weekday:'long',day:'numeric',month:'long'})}</time>
           <small>{de?'Frage des Tages':'Prompt of the day'}</small>
           <h2>{prompts[prompt][de?1:0]}</h2>
