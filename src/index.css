@@ -1271,6 +1271,9 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
   }
 }
 .pixel-dock button { touch-action: manipulation; position:relative; padding-bottom: .65rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .pixel-dock .ui-dock-icon { transition: color 240ms ease-in-out; }
+}
 .pixel-dock button[aria-current=page] .ui-dock-icon { color: var(--arcana-lavender); }
 .action-feedback-position {
   --feedback-gutter: 1rem;

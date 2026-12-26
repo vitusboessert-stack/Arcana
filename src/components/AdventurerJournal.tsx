@@ -1,3 +1,4 @@
+import { playSfx } from '../engine/sound';
 import { JournalLandscape } from './JournalLandscape';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, Hourglass, SquareCheck } from 'lucide-react';
@@ -110,6 +111,7 @@ export function AdventurerJournal({ save, back, update }: Props) {
 
   function turn(to: string) {
     if (from || !to || to === date || to > now || to < '0001-01-01') return;
+    playSfx('page-turn', save.soundEnabled);
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       offsets.current = paper.current?.querySelector('ol')?.scrollTop ?? 0;
       setFrom(date);

@@ -248,10 +248,19 @@ function quenchBlade(ctx: AudioContext, dest: AudioNode, t: number) {
   steam.stop(t + 2.61);
 }
 
-type NavigationSound = 'navigate' | 'to-camp' | 'to-village';
+type NavigationSound = 'page-turn' | 'navigate' | 'to-camp' | 'to-village';
 
 function navigationSound(ctx: AudioContext, bus: AudioNode, kind: NavigationSound) {
   const t = ctx.currentTime;
+  if (kind === 'page-turn') {
+    // Lift the edge, flex the page, then settle it against the book.
+    const pitch = .92 + Math.random() * .16;
+    scheduleNoiseBurst(ctx, bus, t, .14, 3800 * pitch, .7, .095);
+    scheduleNoiseBurst(ctx, bus, t + .05, .44, 1850 * pitch, .48, .19, .16);
+    scheduleNoiseBurst(ctx, bus, t + .19, .36, 3200 * pitch, .65, .12, .09);
+    scheduleNoiseBurst(ctx, bus, t + .42, .22, 850 * pitch, .6, .12, .024);
+    return;
+  }
   if (kind === 'navigate') {
     // A padded tap with a short wooden resonance.
     scheduleNoiseBurst(ctx, bus, t, .045, 680, .8, .14);
@@ -303,7 +312,7 @@ export function playSfx(kind: GameSound | NavigationSound | 'gold' | 'forge', en
     };
     bus.gain.value = trim[kind] ?? .8;
     bus.connect(getEffectsBus(ctx));
-    if (kind === 'navigate' || kind === 'to-camp' || kind === 'to-village')
+    if (kind === 'page-turn' || kind === 'navigate' || kind === 'to-camp' || kind === 'to-village')
       return navigationSound(ctx, bus, kind);
     if (kind !== 'forge' && kind !== 'gold') return playOrchestralCue(ctx, bus, kind);
     const startTime = ctx.currentTime + (kind === 'forge' ? 0 : .19);
