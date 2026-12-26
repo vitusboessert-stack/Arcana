@@ -74,7 +74,9 @@ export function AdventurerJournal({ save, back, update }: Props) {
     const editor = document.querySelector<HTMLDialogElement>('dialog.journal-editor');
     if (!editing || !viewport || !editor) return;
     const fitEditor = () => {
-      editor.style.maxHeight = 'calc(' + viewport.height + 'px - max(14px, env(safe-area-inset-top)) - 8px)';
+      // Preserve the header's position and dimensions as the keyboard slides in.
+      if (viewport.scale !== 1) return;
+      editor.style.setProperty('--visible-height', viewport.height + 'px');
       editor.dataset.keyboard = String(viewport.height < window.innerHeight * .84);
       editor.style.bottom = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop) + 'px';
     };
