@@ -206,7 +206,57 @@ function getEffectsBus(ctx: AudioContext) {
   return bus;
 }
 
-export function playSfx(kind: GameSound | 'gold' | 'forge', enabled: boolean) {
+function strikeAnvil(ctx: AudioContext, dest: AudioNode, startTime: number) {
+  // Hammer contact, then independently decaying, inharmonic steel modes.
+  scheduleNoiseBurst(ctx,dest,startTime,.056,3450,.65,.48);
+  scheduleNoiseBurst(ctx,dest,startTime,.15,490,.8,.36);
+  for (const [freq,gain,duration] of [
+    [132,.16,.19], [361,.094,.32], [923,.087,.93], [931,.036,.76],
+    [1537,.076,1.35], [2381,.042,.87], [3641,.034,.46], [4889,.024,.25],
+  ]) scheduleLofiVoice(ctx,dest,{freq,gain,duration,startTime,attack:.001,type:'sine',cutoff:7600});
+}
+
+type NavigationSound = 'navigate' | 'to-camp' | 'to-village';
+
+function navigationSound(ctx: AudioContext, bus: AudioNode, kind: NavigationSound) {
+  const t = ctx.currentTime;
+  if (kind === 'navigate') {
+    // A padded tap with a short wooden resonance.
+    scheduleNoiseBurst(ctx, bus, t, .045, 680, .8, .14);
+    scheduleLofiVoice(ctx, bus, {freq: 205, startTime:t, attack:.004, duration:.085, gain:.085, type:'sine'});
+    return;
+  }
+
+  // Follow the veil up to its opaque frame, then open into the destination.
+  const arriving = t + .165;
+  const village = kind === 'to-village';
+  const air = ctx.createBufferSource();
+  air.buffer = getPinkNoiseBuffer(ctx);
+  const sweep = ctx.createBiquadFilter();
+  sweep.type = 'bandpass';
+  sweep.Q.value = .72;
+  sweep.frequency.setValueAtTime(village ? 190 : 1050, t);
+  sweep.frequency.exponentialRampToValueAtTime(village ? 1250 : 155, t + .46);
+  const level = ctx.createGain();
+  level.gain.setValueAtTime(0,t);
+  level.gain.linearRampToValueAtTime(.36, arriving);
+  level.gain.exponentialRampToValueAtTime(.0001,t + .74);
+  air.connect(sweep).connect(level).connect(bus);
+  air.start(t, Math.random()*3);
+  air.stop(t + .75);
+  if (village) {
+    // Distant gate bell.
+    for (const [freq,gain] of [[587,.034],[1178,.012],[1605,.006]])
+      scheduleLofiVoice(ctx,bus,{freq,gain,startTime:arriving,attack:.012,duration:.95,type:'sine'});
+  } else {
+    // Low landing and a few sparks from the fire.
+    scheduleLofiVoice(ctx,bus,{freq:132,gain:.072,startTime:arriving,attack:.024,duration:.42,type:'sine'});
+    for (const offset of [.04,.12,.29,.34])
+      scheduleNoiseBurst(ctx,bus,arriving+offset,.066,900+Math.random()*1300,1,.07);
+  }
+}
+
+export function playSfx(kind: GameSound | NavigationSound | 'gold' | 'forge', enabled: boolean) {
   if (!enabled) return;
   const pulses: Partial<Record<typeof kind, number | number[]>> = { completion: 12, forge: 36, level: [18,55,28], portal: 24 };
   const pulse = pulses[kind];
@@ -221,16 +271,12 @@ export function playSfx(kind: GameSound | 'gold' | 'forge', enabled: boolean) {
     };
     bus.gain.value = trim[kind] ?? .8;
     bus.connect(getEffectsBus(ctx));
+    if (kind === 'navigate' || kind === 'to-camp' || kind === 'to-village')
+      return navigationSound(ctx, bus, kind);
     if (kind !== 'forge' && kind !== 'gold') return playOrchestralCue(ctx, bus, kind);
     const startTime = ctx.currentTime + (kind === 'forge' ? 0 : .19);
     if (kind === 'forge') {
-      // Hammer contact, then independently decaying, inharmonic steel modes.
-      scheduleNoiseBurst(ctx,bus,startTime,.056,3450,.65,.48);
-      scheduleNoiseBurst(ctx,bus,startTime,.15,490,.8,.36);
-      for (const [freq,gain,duration] of [
-        [132,.16,.19], [361,.094,.32], [923,.087,.93], [931,.036,.76],
-        [1537,.076,1.35], [2381,.042,.87], [3641,.034,.46], [4889,.024,.25],
-      ]) scheduleLofiVoice(ctx,bus,{freq,gain,duration,startTime,attack:.001,type:'sine',cutoff:7600});
+      strikeAnvil(ctx, bus, startTime);
       return;
     }
     scheduleNoiseBurst(ctx,bus,startTime,.045,3100,.8,.09);
@@ -1066,7 +1112,7 @@ export function syncAmbientAudio(
 }
 
 // Short, irregular layers keep the woods independent of the selected music.
-export function sceneSounds(volume: number, phase: TimePhase, scene: 'camp'|'village'|'tavern' = 'camp') {
+export function sceneSounds(volume: number, phase: TimePhase, scene: 'camp'|'village'|'tavern'|'forge' = 'camp') {
   if (volume <= 0) return;
   let ctx: AudioContext | null;
   try { ctx = getCtx(); } catch { return; }
@@ -1112,10 +1158,11 @@ export function sceneSounds(volume: number, phase: TimePhase, scene: 'camp'|'vil
     breeze.Q.value = .58;
     const air = audio.createGain();
     air.gain.value = 0;
-    air.gain.linearRampToValueAtTime(.068,audio.currentTime+1.4);
+    air.gain.linearRampToValueAtTime(scene === 'forge' ? .19 : .068,audio.currentTime+1.4);
     wind.connect(breeze).connect(air).connect(bus);
     wind.start();
   }
+  let nextHammer = 0;
   let nextChirp = 0;
   let nextBird = 0;
   function layer() {
@@ -1124,6 +1171,25 @@ export function sceneSounds(volume: number, phase: TimePhase, scene: 'camp'|'vil
     {
       if (scene === 'village') {
         breeze.frequency.setTargetAtTime(170 + Math.random()*150, t, 2);
+        return;
+      }
+      if (scene === 'forge') {
+        breeze.frequency.setTargetAtTime(145 + Math.random()*170, t, .65);
+        for (let i=0; i<9; i++)
+          scheduleNoiseBurst(audio,bus,t+Math.random()*1.88,.025+Math.random()*.1,650+Math.random()*1700,1,.025+Math.random()*.065);
+        if (t >= nextHammer) {
+          nextHammer = t + 4 + Math.random()*5;
+          const first = t + .35 + Math.random()*.4;
+          const hammer = audio.createGain();
+          hammer.connect(bus);
+          const count = 2 + Math.floor(Math.random()*2);
+          for (let i=0; i<count; i++) {
+            const hit = first + i*.49 + Math.random()*.065;
+            hammer.gain.setValueAtTime(.19 + Math.random()*.14,hit);
+            strikeAnvil(audio,hammer,hit);
+          }
+          scheduleNoiseBurst(audio,bus,first+count*.49,.48,1850,1.4,.105);
+        }
         return;
       }
       if (scene === 'tavern') {

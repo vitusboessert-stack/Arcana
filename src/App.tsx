@@ -187,11 +187,12 @@ export default function App() {
   useLayoutEffect(() => {
     setAudioMix(save?.masterVolume ?? 1, save?.soundEnabled ? save.effectsVolume ?? .75 : 0);
   }, [save?.masterVolume, save?.effectsVolume, save?.soundEnabled]);
-  const nature = tab === 'camp' && !inVillage;
+  const soundScene = tab === 'camp' && !inVillage ? 'camp'
+    : tab === 'realm' && realmSection === 'The Forge' ? 'forge' : null;
   useEffect(() => {
-    if (screen === 'game' && nature && save?.soundEnabled)
-      return sceneSounds(.45, atmos.timePhase);
-  }, [screen, nature, save?.soundEnabled, atmos.timePhase]);
+    if (screen === 'game' && soundScene && save?.soundEnabled)
+      return sceneSounds(.45, atmos.timePhase, soundScene);
+  }, [screen, soundScene, save?.soundEnabled, atmos.timePhase]);
 
   const notify = (msg: string, undo = false) => {
     setToast({ message: msg, undo, id: ++toastId.current });
@@ -604,6 +605,7 @@ export default function App() {
   ];
 
   const openRealmSection = (section: RealmSection) => {
+    if (section !== realmSection) playSfx("navigate", save.soundEnabled);
     if (section === "Equipment") { setInventoryOpen(true); return; }
     const change = () => {
       setCenterWorldOnHero(false);
@@ -620,6 +622,7 @@ export default function App() {
       if (realmSection) openRealmSection('');
       return;
     }
+    playSfx('navigate', save.soundEnabled);
     if (nextTab === 'realm' && tab !== 'realm') realmOrigin.current = tab;
     if (gameScrollRef.current) tabScrollPositions.current.set(tab, gameScrollRef.current.scrollTop);
     const change = () => {
@@ -635,8 +638,9 @@ export default function App() {
 
   const toggleVillage = async () => {
     const veil = switchVeil.current;
+    if (veil?.dataset.busy) return;
+    playSfx(villageOpen ? 'to-camp' : 'to-village', save.soundEnabled);
     if (veil?.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      if (veil.dataset.busy) return;
       veil.dataset.busy = 'true';
       const arrows = gameShellRef.current?.querySelector('.v-switch button:last-child svg');
       arrows?.animate([{transform:'rotate(0)'}, {transform:'rotate(180deg)'}],
