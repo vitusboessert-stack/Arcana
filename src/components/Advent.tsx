@@ -73,9 +73,9 @@ export function Advent({save,update,close}:{save:HeroSave;update:(fn:(s:HeroSave
       <div className="fir">
         <img src={scene} alt=""/>
         {state.lights!==false && <svg className="fairy" preserveAspectRatio="none" viewBox="0 0 100 150" aria-hidden="true">
-          {[34,48,62,76,90,104].map((y,i)=>{
-            const w = 5+i*6;
-            return <path key={y} d={`M${50-w} ${y} Q50 ${y+9} ${50+w} ${y}`} fill="none" stroke="#ffdd95" strokeWidth="1.25" strokeLinecap="round" strokeDasharray=".1 4"/>;
+          {[32,45,58,72,85,99].map((y,i)=>{
+            const w = 3+i*6;
+            return <path key={y} d={`M${50-w} ${y} Q50 ${y+5} ${50+w} ${y}`} fill="none" stroke="#ffdd95" strokeWidth="1.25" strokeLinecap="round" strokeDasharray=".1 4"/>;
           })}
           <path fill="#ffe194" d="M50 20L51 24L55 25L51 26L50 31L49 26L45 25L49 24Z"/>
         </svg>}
