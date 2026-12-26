@@ -126,6 +126,7 @@
 .inn-exit {position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 14px);background:#16131be6;border-radius:12px;padding:11px}
 .inn-lines {position:relative;margin:-4vh 5% 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 .inn-lines .merlin-dialogue {background:#24222b;border-color:#ffffff21;margin:0}
+.inn-lines .merlin-nameplate,.inn-lines .merlin-portrait {background:inherit;border-color:inherit}
 .inn-answers {display:grid;gap:8px;margin-top:14px}
 .inn-answers>button {display:flex;gap:12px;align-items:center;text-align:left;padding:12px 16px;min-height:46px;background:#232129;border-radius:14px;font:500 14px/1.4 var(--font-sans)}
 .inn-answers>button:before {content:'›';color:var(--arcana-lavender);font-size:19px}
