@@ -17,7 +17,7 @@
 .td-body h2 {font-size:var(--ui-sheet-title);line-height:1.15;overflow-wrap:anywhere}
 .td-body button,.td-body h3,.td-body h3 span,.task-archive button {display:flex;align-items:center;gap:9px}
 .td-body :is(button,h3) svg {width:18px;height:18px}
-.td-body .td-time {display:block;color:#bebcc4;font-size:var(--ui-caption)}
+.td-body .td-time {display:flex;align-items:center;gap:5px;color:#bebcc4;font-size:var(--ui-caption)}
 .td-options svg:last-child {width:14px;color:#b6b3bb}
 .td-more,.td-tags span,.td-body section,.td-body footer button,.task-archive {background:#232326;border-radius:14px}
 .td-more {height:44px;justify-content:center}

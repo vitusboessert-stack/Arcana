@@ -1,3 +1,4 @@
+import { TimeOfDayIcon } from './components/TimeOfDayIcon';
 import { flushSync } from 'react-dom';
 import { Village, VillageSwitch } from './components/Village';
 import { navigatePage } from './components/pageMotion';
@@ -26,7 +27,6 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
-  Clock,
   Minus,
   RotateCcw,
   Settings,
@@ -595,14 +595,6 @@ export default function App() {
   const dueHabits = save.habits.filter((h) => isHabitDue(h));
   const viewedHabits = save.habits.filter(habit => isHabitDue(habit,habitDate));
 
-  const renderSlotIcon = (slot: TimeOfDay) => {
-    if (slot === 'morning') return <FilledIcon name="sun" className="h-3.5 w-3.5 text-[#eab949]" />;
-    if (slot === 'day') return <FilledIcon name="sun" className="h-3.5 w-3.5 text-[#ffd679]" />;
-    if (slot === 'evening') return <FilledIcon name="moon" className="h-3.5 w-3.5 text-[#b993ff]" />;
-    return <Clock className="h-3 w-3 text-[#8e8e93]" strokeWidth={1.8} />;
-  };
-
-
   const navItems: { id: TabId; label: string }[] = [
     { id: 'habits', label: t.navHabits },
     { id: 'todos', label: t.navTodos },
@@ -958,7 +950,7 @@ export default function App() {
                               className="ui-touch flex w-full items-center justify-between gap-2 text-left"
                             >
                               <div className="flex min-w-0 items-center gap-2">
-                                {renderSlotIcon(slot)}
+                                <TimeOfDayIcon slot={slot} />
                                 <h3 className="ui-section-label text-[#f5f5f7]">
                                   {getTimeOfDayLabel(slot, lang)}
                                 </h3>
@@ -979,7 +971,7 @@ export default function App() {
                           ) : (
                             <>
                               <div className="flex items-center gap-2">
-                                {renderSlotIcon(slot)}
+                                <TimeOfDayIcon slot={slot} />
                                 <h3 className="ui-section-label text-[#f5f5f7]">
                                   {getTimeOfDayLabel(slot, lang)}
                                 </h3>

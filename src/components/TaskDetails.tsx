@@ -1,3 +1,4 @@
+import { TimeOfDayIcon } from './TimeOfDayIcon';
 import { useState } from 'react';
 import { FilledIcon } from './FilledIcon';
 import { getDomainLabel, getTimeOfDayLabel } from '../i18n/translations';
@@ -42,7 +43,7 @@ export function TaskDetails({save,task,close,act}:{
         <div className="td-handle"/>
         <header>
           <HabitArt title={task.title} domain={domain}/>
-          <div><span className="td-time">{getTimeOfDayLabel(task.timeOfDay ?? "any",lang)}</span>
+          <div><span className="td-time"><TimeOfDayIcon slot={task.timeOfDay ?? "any"} />{getTimeOfDayLabel(task.timeOfDay ?? "any",lang)}</span>
           <h2>{task.title}</h2></div>
           <button aria-label={t('More actions','Weitere Aktionen')} aria-expanded={menu} className="td-more" onClick={()=>setMenu(!menu)}><FilledIcon name="more"/></button>
         </header>
