@@ -140,8 +140,8 @@ export function AdventurerJournal({ save, back, update }: Props) {
         </li>)}
         {!rows.length && <li>{de ? 'Keine Einträge für diesen Tag.' : 'No entries for this day.'}</li>}
       </ol>
-      <button className="journal-note" onClick={()=>setEditing(true)}><FilledIcon name="feather" /><strong>{de ? 'Notizen' : 'Notes'}</strong>
-        <ChevronRight/><span>{note || (de ? 'Notiz schreiben …' : 'Write a note…')}</span>
+      <button className="journal-note-link" onClick={()=>setEditing(true)}><FilledIcon name="feather" /><strong>{de ? 'Notizen' : 'Notes'}</strong>
+        <span>{note || (de ? 'Notiz schreiben …' : 'Write a note…')}</span>
       </button>
     </div>;
   }

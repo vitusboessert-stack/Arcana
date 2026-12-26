@@ -51,7 +51,7 @@ export function JournalLandscape({mood=2}:{mood?:number}) {
       <path fill="#666e82" d="M0 88Q48 83 83 103Q176 113 242 91L300 98L400 87V132H0Z"/>
       <path fill="#97a1b0" d="M0 109H329V176H0Z"/>
       <path fill="#fbe1bf" opacity=".68" d="M106 110h46l-32 2 21 2-47 1 30-2zm9 9h49l-44 2 15 3-36-1zm-67 9h67l-37 2z"/>
-      <path fill="#505663" d="M0 95Q31 108 63 112T90 118L0 126ZM400 96Q262 96 175 115Q167 117 208 119T215 124L146 134H400Z"/>
+      <path fill="#505663" d="M0 95Q31 108 63 112T90 118L0 126ZM400 96Q272 96 190 110Q175 112 197 114L235 117L270 123H400Z"/>
       <g fill="#414854">
         {[0,11,18,28,39,53,213,226,234,248,260].map((x,i)=>
           <use key={x} href={'#'+id+'pine'} transform={`translate(${x} ${x<60?112:111}) scale(${.45+(i*7%9)/12}) translate(0 -27)`}/>)}
@@ -63,18 +63,34 @@ export function JournalLandscape({mood=2}:{mood?:number}) {
         {branches.slice(0,5).map(([x,y,r,angle])=>
           <use key={x} href={'#'+id+'bough'} transform={`translate(${x} ${y}) rotate(${angle}) scale(${r})`}/>)}
         <path fill={`url(#${id}bark)`} d="M295 121Q325 108 307 86Q298 73 269 70L294 71L278 49Q295 68 314 76Q318 61 299 37L321 58L337 28Q325 60 327 79Q346 72 364 41L352 66L373 57Q306 96 343 111L361 115L331 114L337 118L319 115L310 120L312 116Z"/>
-        <path fill="#b58362" opacity=".57" d="M308 114Q325 104 306 82Q331 102 308 114M295 69L315 78L316 82Z"/>
+        <path fill="#513d3d" d="M307 119Q324 106 314 86L299 74Q314 80 318 88Q332 77 347 76Q319 91 329 105Q332 112 354 114L328 113L317 118L321 110Z"/>
+        <path fill="#9b7154" d="M296 120Q318 108 311 92Q322 104 309 113ZM312 117Q324 106 319 95L324 105Z"/>
+        <g fill="none" strokeLinecap="round" strokeWidth="1.15">
+          <path stroke="#b18a64" d="M278 71Q303 73 312 89M315 77Q319 69 312 57M305 115Q315 109 314 99"/>
+          <path stroke="#423439" d="M316 92Q324 103 315 112M329 111Q319 102 331 87M322 81Q321 70 326 58M304 78L292 65M326 93Q324 88 321 94T326 93Z"/>
+          <path stroke="#765641" d="M325 109L335 113M321 85Q335 74 344 73M316 83L309 76"/>
+        </g>
         {branches.slice(5).map(([x,y,r,angle])=>
           <use key={x} href={'#'+id+'bough'} transform={`translate(${x} ${y}) rotate(${angle}) scale(${r})`}/>)}
-        <g transform="translate(248 109) rotate(-6)">
-          <ellipse cx="29" cy="23" rx="32" ry="2.4" opacity=".4"/>
-          <path d="M3-2h3l2 24H4ZM42-2h3l2 24h-4ZM1 14h4l-3 10h-3ZM39 14h4l-2 10h-4Z"/>
-          <rect width="49" height="6" rx="1" fill="#845e4c"/>
-          <rect y="7" width="49" height="5" rx="1" fill="#735044"/>
-          <path fill="#ae805c" d="M0 12H49L45 15H-5Z"/>
-          <path fill="#64463e" d="M-5 15H45V18H-5Z"/>
-          <path fill="#d8a574" opacity=".7" d="M0 0H48L2 1.5ZM0 7H39L0 8ZM-5 15H44L-4 16Z"/>
-          <path fill="#593f39" d="M1 3Q9 2 24 4L12 4ZM34 9L48 8V10Z"/>
+        {/* Seen from behind the right-hand end. The seat projects toward the lake. */}
+        <g transform="translate(231 104)">
+          <path fill="#3d3340" opacity=".38" d="M1 28L41 18L82 20L31 35L12 34Z"/>
+          <path fill="#45373a" d="M2 16H5L4 29H1ZM40 9H43V21H40ZM12 20L16 19L17 34H13ZM54 12H57L59 25H55Z"/>
+          <path fill="#b3825e" d="M0 16L42 8L57 13L14 22Z"/>
+          <path stroke="#725044" strokeWidth=".85" d="M5 18L47 10M9 20L52 11.5"/>
+          <path fill="#634639" d="M0 16L14 22L57 13V16L14 25L0 19Z"/>
+          <path fill="#946b50" d="M0 16L14 22V25L0 19Z"/>
+          <path fill="#503a37" d="M12 8L60 0L59 5L12 13ZM11 15L59 7L58 11L11 20Z"/>
+          <path fill="#88604a" d="M12 8L60 0L59 3L12 11ZM11 15L59 7L58 9L11 18Z"/>
+          <path stroke="#d9ae81" strokeWidth=".8" d="M12 8L60 0M11 15L59 7M0 16L14 22"/>
+          <path fill="#403339" d="M13 23L17 4L21 3L16 23ZM53 15L57-2L60-3L56 16Z"/>
+          <path fill="#a57958" d="M13 22L17 4L18 4L14 22ZM53 14L57-2H58L54 14Z"/>
+          <path fill="none" stroke="#514041" strokeWidth="1.7" strokeLinejoin="round" d="M3 17V10L15 15M43 8V3L55 7"/>
+          <path fill="#cfaa7f" d="M1 10L3 9L16 14L14 15Z"/>
+          <g fill="#bc9770">
+            <circle cx="18" cy="9" r=".78"/><circle cx="16.5" cy="16" r=".78"/>
+            <circle cx="57" cy="3" r=".72"/><circle cx="55.5" cy="9" r=".72"/>
+          </g>
         </g>
         <path stroke="#302934" d="M281 70v17"/>
         <path d="M275 88l6-5 6 5-2 12h-8Z"/>
