@@ -7,8 +7,31 @@ on:
 permissions:
   contents: read
 jobs:
+  project:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm ci --prefix native
+      - run: npm --prefix native run sync
+      - name: Prepare standalone Xcode project
+        working-directory: native
+        run: |
+          zip -qr Arcana-Xcode.zip ios/App ios/debug.xcconfig capacitor.config.json \
+            node_modules/@capacitor/splash-screen/{Package.swift,LICENSE,ios} \
+            -x '*/public/assets/aistudio/*'
+          unzip -tq Arcana-Xcode.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Arcana-Xcode
+          path: native/Arcana-Xcode.zip
   simulator:
-    runs-on: macos-26
+    runs-on: macos-15
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
