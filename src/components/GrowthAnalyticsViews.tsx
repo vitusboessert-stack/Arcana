@@ -738,7 +738,7 @@ export function AnalyticsSection({ save, period }: { save: HeroSave; period: Ana
             return (
               <div
                 key={habit.id}
-                style={{ backgroundColor: cardBg }}
+                style={{ backgroundColor: cardBg, contain: 'layout paint' }}
                 className="rounded-[24px] border border-white/[0.08] p-4 sm:p-5"
               >
                 {/* Card Header: Domain Icon + Habit Title */}
@@ -832,7 +832,7 @@ export function AnalyticsSection({ save, period }: { save: HeroSave; period: Ana
                                 key={dateStr}
                                 title={`${dateStr}: ${stateLabel}`}
                                 style={{ backgroundColor: cellColor }}
-                                className={`aspect-square rounded-[3px] transition-colors ${
+                                className={`aspect-square rounded-[3px] ${
                                   isToday ? 'ring-[1.5px] ring-white' : ''
                                 }`}
                               />

@@ -2505,13 +2505,13 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
 .game-shell:has(.realm-navigation-shell) > .desktop-top-bar { flex: none; }
 .game-scroll:has(.realm-navigation-shell) { flex: 1; min-height: 0; overflow: clip; padding: 0; }
 .realm-navigation-shell, .realm-navigation-shell > main, .navigation-viewport { height: 100%; }
-.navigation-viewport { position: relative; overflow: hidden; overflow: clip; contain: paint; clip-path: inset(0); isolation: isolate; background: var(--bg-canvas); }
+.navigation-viewport { position: relative; overflow: hidden; overflow: clip; isolation: isolate; background: var(--bg-canvas); }
 .navigation-track { position: absolute; inset: 0; }
 .navigation-page {
   position: absolute;
   inset: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
+  overflow-x: hidden;
+  overflow-y: auto;
   padding-bottom: max(1rem, env(safe-area-inset-bottom));
   background: var(--bg-canvas);
 }
@@ -2899,4 +2899,18 @@ html[data-touch] :focus { outline: none !important; }
   white-space: normal;
   overflow: visible;
   -webkit-line-clamp: unset;
+}
+
+
+/* Keep native momentum on the inner scroller without bouncing its parent. */
+.game-scroll, .navigation-page, .motion-sheet, .arcana-modal, .atlas-sheet, .market-sheet {
+  overscroll-behavior-y: none;
+  scroll-behavior: auto;
+}
+@media (pointer: coarse) {
+  .page-top-bar { will-change: transform; }
+  /* A swipe starting on a control should not shrink the row under the finger. */
+  .game-scroll button:enabled:active, .arcana-modal button:enabled:active {
+    transition-delay: 75ms;
+  }
 }
