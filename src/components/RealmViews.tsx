@@ -1,3 +1,4 @@
+import { HeaderSlot } from './HeaderSlot';
 import { useDraggableDialog } from './sheetDrag';
 import { hasPendingSave, syncDailyQuestBoard } from '../engine/game';
 import { LegacyPage } from './Legacy';
@@ -330,7 +331,7 @@ export function RealmViews(props: RealmViewsProps) {
 
   return (
     <div key={section} className={section === 'Market' ? 'realm-section market-page' : 'realm-section'}>
-      {section !== 'Boss' && <div className="page-top-bar mb-5 flex items-center gap-3">
+      {section !== 'Boss' && <HeaderSlot pinned={section !== 'Market'} className="mb-5"><div className="page-top-bar flex items-center gap-3">
         <button
           type="button"
           onClick={onBack}
@@ -350,7 +351,7 @@ export function RealmViews(props: RealmViewsProps) {
         {section === 'Market' && (
           <RewardValue kind="gold" value={save.gold} className="ml-auto rounded-full border border-[#e7c583]/35 bg-[#272117] px-3 py-1.5 text-sm font-bold text-[#e7c583]" />
         )}
-      </div>}
+      </div></HeaderSlot>}
 
       {section === 'Skill Tree' && (
         <SkillTreeSection save={save} onUnlockNode={props.onUnlockSkillNode} />

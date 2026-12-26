@@ -1,3 +1,4 @@
+import { HeaderSlot } from './HeaderSlot';
 import { HabitArt } from './HabitArt';
 import { FilledIcon } from './FilledIcon';
 import { MerlinDialogue } from './MerlinDialogue';
@@ -44,7 +45,7 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
       : (a.dueDate || '9999').localeCompare(b.dueDate || '9999')));
   const dateLabel=(value:string)=>new Date(`${value}T12:00:00`).toLocaleDateString(de?'de-DE':'en-US',{day:'numeric',month:'short'});
   return <section className="todo-workspace">
-    <header className="page-top-bar task-workspace-header todo-workspace-header">
+    <HeaderSlot><header className="page-top-bar task-workspace-header todo-workspace-header">
       <h1>Todos</h1>
       <div className="task-header-actions">
         <button type="button" aria-label={de?'To-Do hinzufügen':'Add to-do'} onClick={onAdd}><FilledIcon name="plus" /></button>
@@ -52,7 +53,7 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
         <button type="button" aria-label={de?'Aufgaben suchen':'Search tasks'} className="todo-search-toggle" aria-expanded={searchOpen}
           onClick={()=>{setSearchOpen(!searchOpen);if(searchOpen)setQuery('');}}><FilledIcon name="search" size={19} /></button>
       </div>
-    </header>
+    </header></HeaderSlot>
     {searchOpen && <input className="todo-search" type="search" autoFocus aria-label={de?'Aufgaben suchen':'Search tasks'}
       placeholder={de?'Aufgaben suchen':'Search tasks'} value={query} onChange={event=>setQuery(event.target.value)} />}
     <div className="todo-filter-strip" role="group" aria-label={de?'Aufgabenfilter':'Task filters'}>

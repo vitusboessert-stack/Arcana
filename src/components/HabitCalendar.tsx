@@ -1,3 +1,4 @@
+import { HeaderSlot } from './HeaderSlot';
 import { FilledIcon } from './FilledIcon';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -56,7 +57,7 @@ export function HabitCalendar({date,today,lang,onDate,onRank,onAdd}: {
   </button>;
 
   return <>
-    <header className="page-top-bar task-workspace-header habit-workspace-header">
+    <HeaderSlot><header className="page-top-bar task-workspace-header habit-workspace-header">
       <h1>{selectedLabel.map(({ type, value }, i) => type === 'day'
         ? <span className="habit-header-day" key={i}>{value}</span>
         : value)}</h1>
@@ -68,7 +69,7 @@ export function HabitCalendar({date,today,lang,onDate,onRank,onAdd}: {
           onClick={()=>{if(!expanded)setMonth(startOfMonth(date));setExpanded(!expanded);}}><FilledIcon name="calendar" size={19} /></button>
         <button type="button" aria-label={de?'Habit hinzufügen':'Add habit'} onClick={onAdd}><FilledIcon name="plus" /></button>
       </div>
-    </header>
+    </header></HeaderSlot>
     <section className="habit-calendar" data-expanded={expanded}>
       <div id="habit-month-calendar" className="habit-calendar-reveal" inert={!expanded}><div>
         <div className="habit-month-heading">

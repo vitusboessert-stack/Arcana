@@ -1,3 +1,4 @@
+import { HeaderSlot } from './HeaderSlot';
 import { armorProgress, phase, preparation, preparationProgress, discipline, power } from '../engine/encounters';
 import { FilledIcon } from './FilledIcon';
 import { ArrowLeft, Check, Play } from 'lucide-react';
@@ -51,7 +52,7 @@ export function RaidBossCard({
 
   return (
     <article className="raid-encounter raid-backdrop mx-auto w-full max-w-[32rem]" style={{ '--boss-color': boss.color } as CSSProperties}>
-      <header className={`flex min-h-11 items-center gap-3 ${onBack && !fullFigure ? "page-top-bar" : "relative z-10"}`}>
+      <HeaderSlot pinned={Boolean(onBack && !fullFigure)}><header className={`flex min-h-11 items-center gap-3 ${onBack && !fullFigure ? "page-top-bar" : "relative z-10"}`}>
         {onBack && (
           <button type="button" onClick={onBack} aria-label={getT(save.language ?? 'en').backToRealm}
             className="raid-round-action shrink-0 text-[#f5f5f7]">
@@ -69,7 +70,7 @@ export function RaidBossCard({
             <path d="M2 11h10v2.4L6.4 19H12v3H2v-2.5L7.6 14H2zm11-5h9v2l-5 5h5v2.5h-9v-2l5-5h-5zM5 1h7v1.8L8.5 6H12v2H5V6.2L8.5 3H5z"/>
           </svg>
         </button>
-      </header>
+      </header></HeaderSlot>
 
       <div className="raid-hero" style={{"--discover":fraction*.8} as CSSProperties} data-phase={work?.started ? stage : 0}>
         <div className="raid-hero-art" aria-hidden="true">

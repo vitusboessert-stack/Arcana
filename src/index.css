@@ -1469,7 +1469,7 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
   background: var(--top-bar-surface, var(--bg-canvas));
   pointer-events: none;
 }
-.habit-workspace > .habit-workspace-header { margin-block-end: var(--ui-heading-gap); }
+.habit-workspace > .header-slot { margin-block-end: var(--ui-heading-gap); }
 .habit-workspace > .habit-calendar { margin-block-start: 0; }
 @media (min-width: 640px) {
   .page-top-bar::before { inset-inline: -1.5rem; }
@@ -1875,7 +1875,7 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
 
 :root { --section-icon-color: #d2d2d6; --arcana-lavender: #A58BC8; --arcana-lavender-surface: #2A2234; }
 .character-toolbar h1, .realm-section .page-top-bar h1 { font-size: var(--ui-page-title); line-height: 1.12; overflow-wrap: anywhere; }
-.realm-section > .page-top-bar > div:has(h1) { max-width: calc(100% - var(--ui-touch) - .75rem); }
+.realm-section .page-top-bar > div:has(h1) { max-width: calc(100% - var(--ui-touch) - .75rem); }
 .realm-section .page-top-bar { flex-wrap: wrap; row-gap: var(--ui-row-gap); }
 .task-workspace-header { padding-block-start: var(--ui-row-gap); }
 @media (max-height: 650px) {
@@ -2908,9 +2908,28 @@ html[data-touch] :focus { outline: none !important; }
   scroll-behavior: auto;
 }
 @media (pointer: coarse) {
-  .page-top-bar { will-change: transform; }
+
   /* A swipe starting on a control should not shrink the row under the finger. */
   .game-scroll button:enabled:active, .arcana-modal button:enabled:active {
     transition-delay: 75ms;
   }
+}
+
+.header-slot { display: contents; }
+@media (max-width: 1023px) {
+  .navigation-page > .arcana-ui:has(.header-slot) { padding-top: var(--top-bar-offset); }
+  .header-slot { display: block; height: var(--bar-height); }
+  .header-slot > .page-top-bar {
+    position: fixed;
+    inset-inline: 0;
+    margin-inline: auto;
+    width: calc(min(100%, 56rem) - 2rem);
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .header-slot > .page-top-bar { width: calc(min(100%, 56rem) - 3rem); }
+}
+@media (min-width: 1024px) {
+  .header-slot.mb-5 > .page-top-bar { margin-bottom: 1.25rem; }
+  .habit-workspace .habit-workspace-header { margin-block-end: var(--ui-heading-gap); }
 }
