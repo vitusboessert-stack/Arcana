@@ -1075,6 +1075,32 @@ export function sceneSounds(volume: number, phase: TimePhase, scene: 'camp'|'vil
   const bus = audio.createGain();
   bus.gain.value = volume;
   bus.connect(getEffectsBus(audio));
+  // Oculus Audio Pack 01, CC BY 4.0. See public/tavern-credits.txt.
+  const crowd = scene === 'tavern' ? audio.createBufferSource() : null;
+  const request = new AbortController();
+  if (crowd) {
+    const url = new URL('../assets/tavern-crowd.mp3', import.meta.url);
+    void fetch(url, {signal: request.signal})
+      .then(response => {
+        if (!response.ok) throw new Error(response.statusText);
+        return response.arrayBuffer();
+      })
+      .then(data => audio.decodeAudioData(data))
+      .then(buffer => {
+        // A fast exit can happen while WebKit is still decoding the recording.
+        if (request.signal.aborted) return;
+        const level = audio.createGain();
+        level.gain.value = 0;
+        level.gain.linearRampToValueAtTime(.42, audio.currentTime + .85);
+        crowd.buffer = buffer;
+        crowd.loop = true;
+        crowd.connect(level).connect(bus);
+        crowd.start(0, Math.random() * buffer.duration);
+      })
+      .catch(error => {
+        if (!request.signal.aborted) console.warn('Tavern ambience unavailable', error);
+      });
+  }
   const evening = phase === 'night' || phase === 'dusk';
   const wind = audio.createBufferSource();
   const breeze = audio.createBiquadFilter();
@@ -1103,28 +1129,7 @@ export function sceneSounds(volume: number, phase: TimePhase, scene: 'camp'|'vil
       if (scene === 'tavern') {
         // Scatter short wood crackles over the low, continuous hearth noise.
         for (let i=0; i<4; i++)
-          scheduleNoiseBurst(audio,bus,t+Math.random()*1.88,.02+Math.random()*.08,800+Math.random()*1700,1,.018+Math.random()*.045);
-        // Overlapping, indistinct voices with shifting vowel resonances.
-        for (const pitch of [108, 145, 188, 215]) {
-          const voice = audio.createOscillator();
-          const vowel = audio.createBiquadFilter();
-          const level = audio.createGain();
-          const start = t + Math.random()*.95;
-          voice.type = 'sawtooth';
-          vowel.type = 'bandpass';
-          vowel.Q.value = 2;
-          level.gain.value = 0;
-          for (let i=0; i<5; i++) {
-            const at = start + i*.21;
-            voice.frequency.setTargetAtTime(pitch*(.88+Math.random()*.24),at,.05);
-            vowel.frequency.setTargetAtTime(330+Math.random()*490,at,.06);
-            level.gain.linearRampToValueAtTime(.004+Math.random()*.013,at+.08);
-            level.gain.linearRampToValueAtTime(i===4 ? 0 : .003,at+.2);
-          }
-          voice.connect(vowel).connect(level).connect(bus);
-          voice.start(start);
-          voice.stop(start+1.07);
-        }
+          scheduleNoiseBurst(audio,bus,t+Math.random()*1.88,.02+Math.random()*.08,620+Math.random()*1300,1,.009+Math.random()*.021);
         return;
       }
       breeze.frequency.setTargetAtTime(350+Math.random()*290,t,1.8);
@@ -1169,6 +1174,8 @@ export function sceneSounds(volume: number, phase: TimePhase, scene: 'camp'|'vil
     clearInterval(interval);
     document.removeEventListener('visibilitychange',visibility);
     bus.gain.setTargetAtTime(0,audio.currentTime,.04);
+    request.abort();
+    if (crowd?.buffer) crowd.stop(audio.currentTime+.22);
     wind?.stop(audio.currentTime+.22);
     window.setTimeout(() => bus.disconnect(),240);
   };

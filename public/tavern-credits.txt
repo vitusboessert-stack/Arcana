@@ -1,0 +1,5 @@
+Arcana — Tavern ambience
+"Oculus Audio Pack 01" © 2015 Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Files renamed to the UCS naming convention; OGG previews transcoded from the original WAVs.
+Source: https://github.com/facebookincubator/Meta-open-sound/blob/main/corpora/oculus-audio-pack/ogg/CRWDConv_Restaurant_LOOP_01.ogg
+Arcana edits: EQ, MP3 encoding, variable starting position and mix with fireplace effects.
