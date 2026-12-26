@@ -54,12 +54,12 @@ export function TavernTalk({guest,de,boss,hint,leave,quests,bounty,children}: {
   const portrait = {backgroundImage:'url('+guests+')', backgroundPosition:person.position};
   const next = (n:number) => {reveal(false); choose(n);};
   return <section className="inn-talk" aria-label={person.name}>
-    <div className="inn-face" style={portrait}/>
+    <div className="inn-frame"><div className="inn-face" style={portrait}/></div>
     <button className="inn-exit" aria-label={t('Close','Schließen')} onClick={leave}><X size={18}/></button>
     <div className="inn-lines">
       <div className="merlin-dialogue">
         <div className="merlin-nameplate">
-          <span className="merlin-portrait" style={portrait}/>
+          <span className="merlin-portrait"><span className="inn-face" style={portrait}/></span>
           <span><strong>{person.name}</strong> {person.role}</span>
         </div>
         <DialogueCopy key={step} text={person.lines[step]} onReveal={() => reveal(true)}/>
