@@ -1,3 +1,4 @@
+import { TavernView } from './TavernView';
 import { VillageEffects } from './VillageEffects';
 import { HouseView } from './HouseView';
 import { navigatePage } from './pageMotion';
@@ -50,6 +51,21 @@ export function Village({save, update, open}: Props & {open: (section: RealmSect
   const gift = place === 'Advent';
   const used = (gift ? state.giftDay : state.innDay) === day;
   const full = save.hp >= maxHp(save.level);
+  const meal = <>
+            <h3>{gift ? (de ? 'Geschenk unter dem Baum' : 'A gift beneath the tree') : (de ? 'Eine warme Mahlzeit' : 'A warm meal')}</h3>
+            <p>{de ? 'Einmal täglich' : 'Once a day'} · {gift ? '+10 XP · +10 Gold' : '+10 HP'}</p>
+            <button className="v-action" disabled={used || (!gift && full)} onClick={() => update(s => {
+              const v = s.village = village(s);
+              if (gift && v.giftDay !== day) {
+                v.giftDay = day;
+                earnRewards(s, 10, 10, 'Advent');
+              } else if (!gift && v.innDay !== day && s.hp < maxHp(s.level)) {
+                v.innDay = day;
+                s.hp = Math.min(maxHp(s.level), s.hp+10);
+              }
+            })}>{used ? (de ? 'Morgen wieder' : 'Come back tomorrow') : gift ? (de ? 'Auspacken' : 'Open gift') :
+              full ? (de ? 'Volle Gesundheit' : 'Full health') : (de ? 'Essen' : 'Eat')}</button>
+          </>;
   return <section className="camp-view-fit v-town" aria-label="Village">
     <img className="v-town-art" src={town} alt="" />
     <VillageEffects />
@@ -66,7 +82,8 @@ export function Village({save, update, open}: Props & {open: (section: RealmSect
         {((name === 'Expeditions' && state.trip) || (name === 'Advent' && state.giftDay !== day)) && <i />}
       </button>
     ))}
-    {place === 'House' ? <HouseView save={save} update={update} close={() => choose(undefined)}
+    {place === 'Tavern' ? <TavernView save={save} update={update} close={() => choose(undefined)}
+      open={section => { choose(undefined); open(section); }}>{meal}</TavernView> : place === 'House' ? <HouseView save={save} update={update} close={() => choose(undefined)}
       open={section => { choose(undefined); open(section); }}>
       <Rooms save={save} update={update} />
     </HouseView> : place && <CompanionMotionSheet className="companion-sheet v-sheet" label={label} onClose={() => choose(undefined)}>
@@ -75,21 +92,7 @@ export function Village({save, update, open}: Props & {open: (section: RealmSect
           <button aria-label={de ? 'Schließen' : 'Close'} onClick={() => dismiss()}><X size={18}/></button>
         </header>
         {place === 'Expeditions' ? <Expeditions save={save} update={update}/> :
-          <>
-            <h3>{gift ? (de ? 'Geschenk unter dem Baum' : 'A gift beneath the tree') : (de ? 'Eine warme Mahlzeit' : 'A warm meal')}</h3>
-            <p>{de ? 'Einmal täglich' : 'Once a day'} · {gift ? '+10 XP · +10 Gold' : '+10 HP'}</p>
-            <button className="v-action" disabled={used || (!gift && full)} onClick={() => update(s => {
-              const v = s.village = village(s);
-              if (gift && v.giftDay !== day) {
-                v.giftDay = day;
-                earnRewards(s, 10, 10, 'Advent');
-              } else if (!gift && v.innDay !== day && s.hp < maxHp(s.level)) {
-                v.innDay = day;
-                s.hp = Math.min(maxHp(s.level), s.hp+10);
-              }
-            })}>{used ? (de ? 'Morgen wieder' : 'Come back tomorrow') : gift ? (de ? 'Auspacken' : 'Open gift') :
-              full ? (de ? 'Volle Gesundheit' : 'Full health') : (de ? 'Essen' : 'Eat')}</button>
-          </>}
+          meal}
       </div>}
     </CompanionMotionSheet>}
   </section>;

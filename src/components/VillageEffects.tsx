@@ -27,8 +27,8 @@ export function VillageEffects() {
     {windows.map(([x,y], i) => <ellipse key={x} cx={x} cy={y} rx="15" ry="19"
       className="v-shimmer" fill={glow} style={{ animationDelay: -i*1.3+'s' }} />)}
     {fires.map(([x,y,size], i) => <g key={x} transform={`translate(${x} ${y}) scale(${size/10})`}>
-      <g className="v-flame" style={{ animationDelay: -i*.37+'s' }}>
-        <circle cy="-9" r="29" fill={glow}/>
+      <circle cy="-9" r="25" fill={glow} opacity=".32"/>
+      <g className="v-flame" style={{ animationDelay: -i*1.71+'s' }}>
         <path fill="#fff3a0" d="M-5 0 Q-9 -5 -4 -12 L-3 -7 Q2 -12 0 -19 Q11 -7 5 0Z"/>
       </g>
     </g>)}

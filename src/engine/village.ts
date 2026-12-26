@@ -7,6 +7,7 @@ export interface VillageState {
   trip?: { route: number; start: number; end: number };
   giftDay?: string;
   innDay?: string;
+  bounty?: { name: string; wins: number };
 }
 
 export const prices = [0, 120, 250, 450, 700, 1000];
