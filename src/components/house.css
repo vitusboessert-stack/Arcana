@@ -19,6 +19,7 @@
 }
 .house-scene header {position:absolute;inset:0 0 auto;padding:calc(env(safe-area-inset-top) + 15px) 16px 24px;display:flex;gap:9px;align-items:center;background:linear-gradient(#100c17bb,transparent)}
 .house-scene header button {display:grid;place-items:center;width:32px;height:32px;background:#1a1724e6;color:var(--arcana-lavender);border-radius:10px}
+.house-scene header button:first-child::after {color:#fff}
 .house-scene h1 {font-size:25px;margin-right:auto}
 .house-point {position:absolute;transform:translate(-50%,-50%);width:42px;height:42px;display:grid;place-items:center}
 .house-point svg {border-radius:50%;border:2px solid #c2a4d5;background:#2b1f37d9;color:#dec5ee;box-shadow:0 2px 8px #0006}
