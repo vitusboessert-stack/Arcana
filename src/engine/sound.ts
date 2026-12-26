@@ -1091,7 +1091,7 @@ export function sceneSounds(volume: number, phase: TimePhase, scene: 'camp'|'vil
         if (request.signal.aborted) return;
         const level = audio.createGain();
         level.gain.value = 0;
-        level.gain.linearRampToValueAtTime(.42, audio.currentTime + .85);
+        level.gain.linearRampToValueAtTime(.32, audio.currentTime + .85);
         crowd.buffer = buffer;
         crowd.loop = true;
         crowd.connect(level).connect(bus);

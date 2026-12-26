@@ -209,8 +209,15 @@
 .ritual-grip:focus {
   outline: none;
 }
-.ritual-grip:focus-visible:before {
-  background: var(--accent);
+.ritual-content :is(input, textarea, select):focus {
+  outline: none !important;
+  border-color: #ffffff40;
+  box-shadow: none;
+}
+.ritual-stats b {
+  font-family: var(--font-sans);
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.2;
 }
 @media (max-width: 700px) and (orientation: portrait) {
   .camp-hero .painted-camp-frame {

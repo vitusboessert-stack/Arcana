@@ -142,6 +142,7 @@
 .focus-room .portal-card .camp-boss-row { height: auto; gap: 15px; }
 .portal-card .session-hourglass { width: 56px; height: 56px; border-radius: 18px; }
 .portal-card .session-hourglass svg { width: 37px; height: 37px; }
+.focus-session-card .camp-boss-copy { display:grid; grid-template-rows:1fr auto 1fr; align-items:center; }
 .portal-card .camp-boss-copy strong { margin: 4px 0; }
 .portal-card .camp-boss-copy > span { display:block; color:#c2bacb; font-size:12px; }
 .portal-quest,.portal-rewards {
@@ -152,7 +153,7 @@
 .portal-quest span { flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .portal-rewards { justify-content:space-between; padding-top:8px; font-family:var(--font-display); }
 .portal-rewards .focus-reward-values > span + span { margin-left:8px; padding-left:8px; }
-.portal-rewards .focus-reward-values > span { font-size:14px; }
+.portal-rewards .focus-reward-values > span { font:700 14px/1 var(--font-sans); font-variant-numeric: lining-nums tabular-nums; }
 .focus-room .portal-sheet {
   --portal-bottom:var(--dock-height, env(safe-area-inset-bottom, 0px));
   bottom:var(--portal-bottom);
@@ -328,7 +329,7 @@ body:has(.focus-workspace),
 @media (min-width:640px) { .focus-room .focus-session-card { margin-inline: -.3rem; } }
 .focus-session-card .camp-boss-row { height: 54px; }
 .focus-session-card .camp-boss-copy small { line-height: 13px; }
-.focus-session-card .camp-boss-copy strong { font-size: 28px; line-height: 28px; font-variant-numeric: tabular-nums; }
+.focus-session-card .camp-boss-copy strong { font:700 28px/28px var(--font-sans); font-variant-numeric: lining-nums tabular-nums; }
 .focus-session-card .camp-boss-copy p { color: #c2bacb; font: 11px/13px var(--font-sans); }
 .focus-session-card .camp-health { margin-top: 5px; font-variant-numeric: tabular-nums; }
 .focus-session-card .camp-boss-card { padding-bottom: 8px; }
