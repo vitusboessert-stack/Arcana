@@ -10,31 +10,34 @@ let desiredAmbient: { enabled: boolean; trackId: AmbientSoundscapeId; volume: nu
   trackId: 'guild-hall',
   volume: 0.45,
 };
-let gestureUnlockBound = false;
-
-function setPlaybackAudioSession() {
-  if (typeof navigator === 'undefined') return;
+// Ambient allows iOS to mix game sounds with media from other apps.
+// Set it before creating or resuming Web Audio, including after interruptions.
+function ambientContext(): AudioContext | null {
+  if (typeof window === 'undefined') return null;
   try {
-    const nav = navigator as unknown as { audioSession?: { type: string } };
-    if (nav.audioSession && nav.audioSession.type !== 'playback') {
-      nav.audioSession.type = 'playback';
-    }
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+    if (session && session.type !== 'ambient') session.type = 'ambient';
   } catch {
-    // Ignore on browsers without navigator.audioSession
+    // Keep the browser default if the session type is unavailable.
   }
+  if (!audioCtx) {
+    const AudioContextClass = window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioContextClass) return null;
+    audioCtx = new AudioContextClass();
+    const onGesture = () => {
+      if (audioCtx?.state !== 'running') unlockAudio();
+    };
+    for (const event of ['touchstart', 'pointerdown', 'click']) {
+      window.addEventListener(event, onGesture, { passive: true, capture: true });
+    }
+  }
+  return audioCtx;
 }
 
 export function unlockAudio() {
-  if (typeof window === 'undefined') return;
-  setPlaybackAudioSession();
-  const AudioContextClass =
-    window.AudioContext ||
-    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!AudioContextClass) return;
-  if (!audioCtx) {
-    audioCtx = new AudioContextClass();
-  }
-  const ctx = audioCtx;
+  const ctx = ambientContext();
+  if (!ctx) return;
   if (ctx.state === 'suspended' || (ctx.state as string) === 'interrupted') {
     ctx
       .resume()
@@ -47,49 +50,14 @@ export function unlockAudio() {
       })
       .catch(() => {});
   }
-  // Wake iOS Safari hardware audio output synchronously inside user gesture
-  try {
-    const silent = ctx.createBuffer(1, 1, ctx.sampleRate || 22050);
-    const src = ctx.createBufferSource();
-    src.buffer = silent;
-    src.connect(ctx.destination);
-    src.start(0);
-  } catch {
-    // Ignore
-  }
 }
-
-function ensureGestureUnlockListener() {
-  if (typeof window === 'undefined' || gestureUnlockBound) return;
-  gestureUnlockBound = true;
-  const onGesture = () => {
-    if (!audioCtx || audioCtx.state !== 'running') {
-      unlockAudio();
-    }
-  };
-  window.addEventListener('touchstart', onGesture, { passive: true, capture: true });
-  window.addEventListener('pointerdown', onGesture, { passive: true, capture: true });
-  window.addEventListener('click', onGesture, { passive: true, capture: true });
-}
-
-ensureGestureUnlockListener();
 
 function getCtx(): AudioContext | null {
-  if (typeof window === 'undefined') return null;
-  setPlaybackAudioSession();
-  ensureGestureUnlockListener();
-  if (!audioCtx) {
-    const AudioContextClass =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (AudioContextClass) {
-      audioCtx = new AudioContextClass();
-    }
+  const ctx = ambientContext();
+  if (ctx && (ctx.state === 'suspended' || (ctx.state as string) === 'interrupted')) {
+    ctx.resume().catch(() => {});
   }
-  if (audioCtx && (audioCtx.state === 'suspended' || (audioCtx.state as string) === 'interrupted')) {
-    audioCtx.resume().catch(() => {});
-  }
-  return audioCtx;
+  return ctx;
 }
 
 type GameSound = 'quest' | 'level' | 'hit' | 'hatch' | 'slip' | 'equip' | 'portal' | 'completion' | 'focus-completion';
