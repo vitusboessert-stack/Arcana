@@ -1,0 +1,30 @@
+name: Arcana iOS simulator
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['native/**', '.github/workflows/ios.yml']
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm ci --prefix native
+      - run: npm --prefix native run sync
+      - name: Compile iOS storyboard and app
+        run: |
+          xcodebuild -project native/ios/App/App.xcodeproj -scheme App \
+            -destination 'generic/platform=iOS Simulator' -configuration Debug \
+            -derivedDataPath "$RUNNER_TEMP/Arcana" CODE_SIGNING_ALLOWED=NO build
+          ditto -c -k --keepParent "$RUNNER_TEMP/Arcana/Build/Products/Debug-iphonesimulator/App.app" Arcana-Simulator.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Arcana-iOS-Simulator
+          path: Arcana-Simulator.zip
