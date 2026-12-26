@@ -15,8 +15,10 @@ export function VillageSwitch({ active, villageOpen, toggle, camp }: {
 }) {
   const label = villageOpen ? 'Tasks' : 'Village';
   return <div className="v-switch">
-    <button type="button" aria-current={active ? "page" : undefined} aria-label={active ? label : 'Camp'} onClick={active ? toggle : camp}>
-      {villageOpen ? <Repeat2 className="ui-dock-icon" strokeWidth={3} /> : <FilledIcon name="camp" className="ui-dock-icon" />}
+    <button className="section-trigger ui-touch flex w-full flex-col items-center justify-center gap-1 rounded-full py-1 text-[#aaaab1]"
+      type="button" aria-current={active ? "page" : undefined} aria-label={active ? label : 'Camp'} onClick={active ? toggle : camp}>
+      <FilledIcon name="camp" className="ui-dock-icon" />
+      <span aria-hidden="true" className="ui-dock-label invisible">{label}</span>
     </button>
     <button type="button" onClick={toggle}><Repeat2 size={12} />{label}</button>
   </div>;
