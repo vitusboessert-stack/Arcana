@@ -5,7 +5,7 @@ import type { JourneyPlan } from '../types/arcana';
 import profile from '../assets/journeys/merlin-0.webp';
 import { ClassSeal } from './ClassSeal';
 import { useEffect, useState, type CSSProperties } from 'react';
-import { Check, ChevronRight } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   AVATAR_DEFAULT,
   CLASS_COLORS,
@@ -87,7 +87,7 @@ export function OnboardingFlow({
               setStep(step === 8 ? 6 : step - 1);
             }}
           >
-            ‹
+            <ChevronLeft className="mx-auto" size={20} strokeWidth={2.75} aria-hidden="true" />
           </button>
           <progress value={step - 1} max={10} />
         </header>

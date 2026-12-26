@@ -339,7 +339,7 @@ export function RealmViews(props: RealmViewsProps) {
           aria-label={t.backToRealm}
           className="section-trigger ui-icon-control ui-touch grid shrink-0 place-items-center text-[#f5f5f7] transition-colors hover:bg-[#242429]"
         >
-          ‹
+          <ChevronLeft size={20} strokeWidth={2.75} aria-hidden="true" />
         </button>
         {section !== 'Market' && <div>
           {!['Equipment', 'Analytics', 'Achievements'].includes(section) && <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8e8e93]">{t.realmTitle}</p>}

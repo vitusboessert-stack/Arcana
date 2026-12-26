@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Map, MoreHorizontal, List, Trash2 } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Map, MoreHorizontal, List, Trash2 } from 'lucide-react';
 import { LIFE_DOMAINS, type HeroSave } from '../types/arcana';
 import { uid } from '../engine/game';
 import { honors, updateHonor, type Journey } from '../engine/journeys';
@@ -262,12 +262,12 @@ export function Journeys({
         })}
         {nodes.length > points.length && (
           <footer>
-            <button disabled={!page} onClick={() => setPage(page - 1)}>
-              ‹
+            <button aria-label={de ? "Vorherige Seite" : "Previous page"} disabled={!page} onClick={() => setPage(page - 1)}>
+              <ChevronLeft className="mx-auto" size={20} strokeWidth={2.75} aria-hidden="true" />
             </button>
             {page + 1} / {Math.ceil(nodes.length / points.length)}
-            <button disabled={start + points.length >= nodes.length} onClick={() => setPage(page + 1)}>
-              ›
+            <button aria-label={de ? "Nächste Seite" : "Next page"} disabled={start + points.length >= nodes.length} onClick={() => setPage(page + 1)}>
+              <ChevronRight className="mx-auto" size={20} strokeWidth={2.75} aria-hidden="true" />
             </button>
           </footer>
         )}

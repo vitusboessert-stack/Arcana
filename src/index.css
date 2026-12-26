@@ -2873,10 +2873,11 @@ body button:is([aria-label="Back"],[aria-label="Zurück"],[aria-label="Go back"]
   [aria-label="Back to Realm"],[aria-label="Zurück zu Realm"],.focus-session-back button):not(.journey-close) {
   width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
   padding:0!important;display:grid;place-items:center;flex:none;font-size:0!important;
+  grid-template: 1fr / 1fr; line-height:0;
   & > svg {display:none!important}
   &::after {
     content:"";grid-area:1 / 1;width:20px;height:20px;background:currentColor;
-    clip-path:polygon(60% 12%,69% 21%,40% 50%,69% 79%,60% 88%,22% 50%);
+    clip-path:polygon(64% 12%,73% 21%,44% 50%,73% 79%,64% 88%,27% 50%);
   }
 }
 body .house-scene header, body .winter header {padding:calc(env(safe-area-inset-top) + 14px) 16px 24px}
