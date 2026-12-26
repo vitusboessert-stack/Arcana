@@ -207,13 +207,45 @@ function getEffectsBus(ctx: AudioContext) {
 }
 
 function strikeAnvil(ctx: AudioContext, dest: AudioNode, startTime: number) {
-  // Hammer contact, then independently decaying, inharmonic steel modes.
-  scheduleNoiseBurst(ctx,dest,startTime,.056,3450,.65,.48);
-  scheduleNoiseBurst(ctx,dest,startTime,.15,490,.8,.36);
-  for (const [freq,gain,duration] of [
-    [132,.16,.19], [361,.094,.32], [923,.087,.93], [931,.036,.76],
-    [1537,.076,1.35], [2381,.042,.87], [3641,.034,.46], [4889,.024,.25],
-  ]) scheduleLofiVoice(ctx,dest,{freq,gain,duration,startTime,attack:.001,type:'sine',cutoff:7600});
+  // The workpiece damps the anvil. Most energy is in the initial contact.
+  const hardness = .88 + Math.random() * .24;
+  scheduleNoiseBurst(ctx, dest, startTime, .059, 3700 * hardness, .48, 1.65, .0006);
+  scheduleNoiseBurst(ctx, dest, startTime, .135, 720, .65, 1.18, .001);
+  scheduleNoiseBurst(ctx, dest, startTime + .004, .21, 195, .8, .88, .003);
+  for (const [freq, gain, duration] of [
+    [148,.15,.115], [389,.09,.083], [1127,.054,.118], [1784,.047,.152],
+    [2631,.041,.19], [3197,.035,.126], [4540,.028,.081], [6270,.021,.05],
+  ]) scheduleLofiVoice(ctx, dest, {freq, gain, duration:duration * hardness,
+    startTime, attack:.0007, type:'sine', cutoff:8200, detuneCents:Math.random()*35-17});
+  // A lighter rebound on the steel.
+  scheduleNoiseBurst(ctx, dest, startTime + .034 + Math.random()*.035, .085, 2250, .85, .46, .001);
+}
+
+function quenchBlade(ctx: AudioContext, dest: AudioNode, t: number) {
+  scheduleNoiseBurst(ctx, dest, t, .42, 270, .64, .87);
+  scheduleNoiseBurst(ctx, dest, t + .032, .52, 1060, .52, .68);
+  for (let i = 0; i < 18; i++) {
+    const offset = Math.random() ** 2;
+    scheduleNoiseBurst(ctx, dest, t + offset, .04 + Math.random()*.12,
+      440 + Math.random()*2400, 2.4, .36 - offset*.22, .003);
+  }
+
+  // Steam builds as the blade submerges, then thins out above the water.
+  const steam = ctx.createBufferSource();
+  steam.buffer = getPinkNoiseBuffer(ctx);
+  const hiss = ctx.createBiquadFilter();
+  hiss.type = 'bandpass';
+  hiss.Q.value = .48;
+  hiss.frequency.setValueAtTime(1500, t);
+  hiss.frequency.exponentialRampToValueAtTime(5600, t + 1.8);
+  const level = ctx.createGain();
+  level.gain.setValueAtTime(0, t);
+  level.gain.linearRampToValueAtTime(.6, t + .14);
+  level.gain.linearRampToValueAtTime(.39, t + .63);
+  level.gain.exponentialRampToValueAtTime(.0001, t + 2.6);
+  steam.connect(hiss).connect(level).connect(dest);
+  steam.start(t, Math.random());
+  steam.stop(t + 2.61);
 }
 
 type NavigationSound = 'navigate' | 'to-camp' | 'to-village';
@@ -490,7 +522,8 @@ function scheduleNoiseBurst(
   duration: number,
   filterFreq: number,
   q: number,
-  gainVal: number
+  gainVal: number,
+  attack = .008
 ) {
   const src = ctx.createBufferSource();
   src.buffer = getPinkNoiseBuffer(ctx);
@@ -501,7 +534,7 @@ function scheduleNoiseBurst(
   filt.Q.setValueAtTime(q, startTime);
   const env = ctx.createGain();
   env.gain.setValueAtTime(0.0001, startTime);
-  env.gain.linearRampToValueAtTime(gainVal, startTime + 0.008);
+  env.gain.linearRampToValueAtTime(gainVal, startTime + attack);
   env.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
 
   src.connect(filt);
@@ -1163,6 +1196,7 @@ export function sceneSounds(volume: number, phase: TimePhase, scene: 'camp'|'vil
     wind.start();
   }
   let nextHammer = 0;
+  let roundsUntilQuench = 2;
   let nextChirp = 0;
   let nextBird = 0;
   function layer() {
@@ -1178,17 +1212,21 @@ export function sceneSounds(volume: number, phase: TimePhase, scene: 'camp'|'vil
         for (let i=0; i<9; i++)
           scheduleNoiseBurst(audio,bus,t+Math.random()*1.88,.025+Math.random()*.1,650+Math.random()*1700,1,.025+Math.random()*.065);
         if (t >= nextHammer) {
-          nextHammer = t + 4 + Math.random()*5;
-          const first = t + .35 + Math.random()*.4;
-          const hammer = audio.createGain();
-          hammer.connect(bus);
-          const count = 2 + Math.floor(Math.random()*2);
-          for (let i=0; i<count; i++) {
-            const hit = first + i*.49 + Math.random()*.065;
-            hammer.gain.setValueAtTime(.19 + Math.random()*.14,hit);
-            strikeAnvil(audio,hammer,hit);
+          let hit = t + .25 + Math.random()*.25;
+          const count = 3 + Math.floor(Math.random()*3);
+          for (let i = 0; i < count; i++) {
+            if (i) hit += .39 + Math.random()*.23;
+            const hammer = audio.createGain();
+            hammer.gain.value = i === 0 ? .48 : .27 + Math.random()*.18;
+            hammer.connect(bus);
+            strikeAnvil(audio, hammer, hit);
           }
-          scheduleNoiseBurst(audio,bus,first+count*.49,.48,1850,1.4,.105);
+          nextHammer = hit + 1.6 + Math.random()*1.8;
+          if (--roundsUntilQuench === 0) {
+            quenchBlade(audio, bus, hit + .85);
+            nextHammer = hit + 4.1;
+            roundsUntilQuench = 2 + Math.floor(Math.random()*3);
+          }
         }
         return;
       }
