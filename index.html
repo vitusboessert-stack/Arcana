@@ -8,8 +8,18 @@
     <style>
       /* Set the WebKit canvas before any resource links or app styles. */
       :root { color-scheme: only dark; }
-      html, body { margin: 0; background: #0d0d0f; color: #f5f5f7; }
-      html.opening, html.opening body, html.opening #root { background: #19191c !important; }
+      html, body { margin: 0; color: #f5f5f7; }
+      html:where(:not(.opening)), html:where(:not(.opening)) body { background: #0d0d0f; }
+      /* The fixed logo and iOS game shell contribute no intrinsic height.
+         Keep a full, opaque canvas through the first app stylesheet and mount. */
+      html.opening, html.opening body, html.opening #root {
+        min-height: 100vh;
+        background: #19191c !important;
+      }
+      html.opening, html.opening body { overflow: hidden; }
+      @media (display-mode: standalone) {
+        html, body, #root { min-height: 100vh; }
+      }
     </style>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -46,12 +56,6 @@
     <link rel="preload" as="image" href="%BASE_URL%launch/1260x2736.png?launchVersion=2" media="screen and (device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
     <link rel="apple-touch-startup-image" href="%BASE_URL%launch/1260x2736.png?launchVersion=2" media="screen and (device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
     <style>
-      /* Let the installed iOS page paint behind the status bar from launch. */
-      @supports (-webkit-touch-callout: none) {
-        @media (display-mode: standalone) {
-          html, body { height: 100vh; }
-        }
-      }
       #arcana-boot {
         position: fixed; inset: 0; height: 100vh; z-index: 10000; display: grid; place-items: center;
         background: #19191c; color: #fff;
