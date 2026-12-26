@@ -148,3 +148,10 @@
 .bounty-loot strong {margin-right:auto}
 .tavern-blurred {filter:blur(9px)}
 .companion-sheet.bounty-board {border:1px solid #ffffff21;border-bottom:0;border-radius:24px 24px 0 0}
+
+.v-switch-veil {
+  position:fixed;inset:0;z-index:29;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse 230px 160px at 50% calc(100% - 52px - env(safe-area-inset-bottom)),
+    color-mix(in srgb,var(--arcana-lavender) 34%,transparent),transparent),var(--bg-canvas);
+}
+.v-switch-veil[data-busy] {pointer-events:auto}

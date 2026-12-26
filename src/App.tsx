@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom';
 import { Village, VillageSwitch } from './components/Village';
 import { navigatePage } from './components/pageMotion';
 import { showOpening } from './opening';
@@ -145,6 +146,7 @@ export default function App() {
     };
   }, []);
   const gameShellRef = useRef<HTMLDivElement>(null);
+  const switchVeil = useRef<HTMLDivElement>(null);
   const gameScrollRef = useRef<HTMLDivElement>(null);
   const [screen, setScreen] = useState<AppScreen>(() => (save ? 'game' : 'onboarding'));
   const [tab, setTab] = useState<TabId>('camp');
@@ -633,7 +635,25 @@ export default function App() {
     else change();
   };
 
-  const toggleVillage = () => {
+  const toggleVillage = async () => {
+    const veil = switchVeil.current;
+    if (veil?.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (veil.dataset.busy) return;
+      veil.dataset.busy = 'true';
+      const arrows = gameShellRef.current?.querySelector('.v-switch button:last-child svg');
+      arrows?.animate([{transform:'rotate(0)'}, {transform:'rotate(180deg)'}],
+        {duration:440, easing:'cubic-bezier(.3,0,.2,1)'});
+      try {
+        await veil.animate([{opacity:0}, {opacity:1}], {duration:165, easing:'ease-in', fill:'forwards'}).finished;
+        if (switchVeil.current !== veil) return;
+        flushSync(() => setInVillage(!villageOpen));
+        await veil.animate([{opacity:1}, {opacity:0}], {duration:290, easing:'ease-out', fill:'forwards'}).finished;
+      } finally {
+        veil.getAnimations().forEach(animation => animation.cancel());
+        delete veil.dataset.busy;
+      }
+      return;
+    }
     if (tab !== 'camp') handleTabSwitch('camp');
     setInVillage(!villageOpen);
   };
@@ -1473,6 +1493,7 @@ export default function App() {
         flushSave();
         refreshStorage(n => n + 1);
       }}>{lang === 'de' ? 'Nicht gespeichert. Speicher prüfen und erneut versuchen.' : 'Not saved. Check storage and tap to retry.'}</button>}
+      {tab === 'camp' && <div ref={switchVeil} className="v-switch-veil" aria-hidden="true" />}
       {showDock && <nav className="pixel-dock z-30 px-3 lg:hidden">
         <div className="mx-auto grid max-w-md grid-cols-5 items-center gap-1">
           {navItems.map((item) => {
