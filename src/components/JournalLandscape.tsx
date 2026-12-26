@@ -1,12 +1,33 @@
 import { useId } from 'react';
 
-const branches = [[292,64,26],[332,61,31],[359,51,23],[274,53,17],[305,36,28],[345,31,26],[323,20,20]];
+// Position, scale and tilt of each leafy bough.
+const branches = [
+  [268,54,.78,-18],[291,43,1.02,7],[309,25,.93,-12],[343,24,1.04,12],
+  [369,43,.82,21],[351,60,.98,-8],[321,49,.84,-20],[286,63,.64,15],
+];
 
 export function JournalLandscape({mood=2}:{mood?:number}) {
   const id = useId().replace(/:/g,'');
   return <div className="journal-land" data-mood={mood} aria-hidden>
     <svg viewBox="0 0 400 200" preserveAspectRatio="none">
       <defs>
+        <linearGradient id={id+'leaves'} x2=".35" y2="1">
+          <stop stopColor="#918361"/><stop offset=".52" stopColor="#65604e"/><stop offset="1" stopColor="#45434a"/>
+        </linearGradient>
+        <linearGradient id={id+'bark'}>
+          <stop stopColor="#98735a"/><stop offset=".38" stopColor="#694d45"/><stop offset="1" stopColor="#443641"/>
+        </linearGradient>
+        <path id={id+'sprig'} d="M0 0Q-10 1-10-5Q-4-6 0-2Q-3-10 2-12Q6-8 3-2Q8-7 12-4Q10 1 3 1Q9 4 7 8Q2 7 0 3Q-6 9-9 6Q-7 2 0 0"/>
+        <g id={id+'bough'}>
+          <path fill={`url(#${id}leaves)`} d="M-27 2Q-31-8-19-11Q-19-19-9-17Q-1-25 8-16Q22-18 22-7Q34-2 26 6Q25 15 11 12Q7 22-6 15Q-19 19-19 10Q-30 11-27 2"/>
+          {[-24,-15,-6,5,16,24].map((x,i)=>
+            <use key={x} href={'#'+id+'sprig'} transform={`translate(${x} ${9-Math.abs(x)*.28+i%3*3}) rotate(${i*59}) scale(.86)`}
+              fill={i%2?'#504c46':'#595549'}/>)}
+          <use href={'#'+id+'sprig'} transform="translate(-18 -9) rotate(23)" fill="#8a795a"/>
+          <use href={'#'+id+'sprig'} transform="translate(-5 -16) scale(.82)" fill="#9e875f"/>
+          <use href={'#'+id+'sprig'} transform="translate(11 -11) rotate(52)" fill="#817455"/>
+          <use href={'#'+id+'sprig'} transform="translate(-21 1) scale(.62)" fill="#b39568" opacity=".7"/>
+        </g>
         <linearGradient id={id+'sky'} x2="0" y2="1">
           <stop stopColor="var(--sky)"/><stop offset=".56" stopColor="var(--light)"/>
         </linearGradient>
@@ -37,16 +58,23 @@ export function JournalLandscape({mood=2}:{mood?:number}) {
       </g>
       <path fill="var(--hill)" d="M0 151Q125 150 211 126Q314 103 400 91V200H0Z"/>
       <path fill="#343944" opacity=".48" d="M0 154Q123 149 217 135L194 144L400 108V200H0Z"/>
-      <g fill="#392e35">
-        <path d="M298 121Q327 110 307 83L279 57L313 78L305 43L323 78L351 48L330 82L363 67Q307 100 344 114L326 113L317 119L315 115Z"/>
-        {branches.map(([x,y,r],i)=><g key={x} transform={`translate(${x} ${y}) scale(${r/25})`}>
-          <path fill="#434348" d="M-26 1Q-32-10-19-16Q-16-27-5-25Q8-33 14-19Q27-19 26-6Q36 6 22 14Q20 25 8 22Q-3 32-13 20Q-30 23-26 1Z"/>
-          <path fill={i%2?'#55574c':'#606052'} d="M-26 1Q-32-10-19-16Q-16-27-5-25Q8-33 14-19Q27-19 26-6Q22 4 12 1Q4 10-5 5Q-20 17-26 1Z"/>
-          <path fill="#979064" opacity=".45" d="M-27-8Q-25-15-19-16Q-16-27-5-25Q8-33 14-19Q4-22 0-15Q-10-18-14-9Z"/>
-        </g>)}
-        <g transform="translate(250 111) rotate(-6)">
-          <path d="M0 0h47v5H0zm0 7h47v4H0zm-3 6h51v3H-3zM2-2h3v24H2zm39 0h3v24h-3z"/>
-          <path stroke="#d19d75" d="M0 0h47M-3 13h51"/>
+      <g fill="#493b40">
+        <path opacity=".36" d="M244 135Q271 124 306 117L389 105Q371 116 328 121L314 126Z"/>
+        {branches.slice(0,5).map(([x,y,r,angle])=>
+          <use key={x} href={'#'+id+'bough'} transform={`translate(${x} ${y}) rotate(${angle}) scale(${r})`}/>)}
+        <path fill={`url(#${id}bark)`} d="M295 121Q325 108 307 86Q298 73 269 70L294 71L278 49Q295 68 314 76Q318 61 299 37L321 58L337 28Q325 60 327 79Q346 72 364 41L352 66L373 57Q306 96 343 111L361 115L331 114L337 118L319 115L310 120L312 116Z"/>
+        <path fill="#b58362" opacity=".57" d="M308 114Q325 104 306 82Q331 102 308 114M295 69L315 78L316 82Z"/>
+        {branches.slice(5).map(([x,y,r,angle])=>
+          <use key={x} href={'#'+id+'bough'} transform={`translate(${x} ${y}) rotate(${angle}) scale(${r})`}/>)}
+        <g transform="translate(248 109) rotate(-6)">
+          <ellipse cx="29" cy="23" rx="32" ry="2.4" opacity=".4"/>
+          <path d="M3-2h3l2 24H4ZM42-2h3l2 24h-4ZM1 14h4l-3 10h-3ZM39 14h4l-2 10h-4Z"/>
+          <rect width="49" height="6" rx="1" fill="#845e4c"/>
+          <rect y="7" width="49" height="5" rx="1" fill="#735044"/>
+          <path fill="#ae805c" d="M0 12H49L45 15H-5Z"/>
+          <path fill="#64463e" d="M-5 15H45V18H-5Z"/>
+          <path fill="#d8a574" opacity=".7" d="M0 0H48L2 1.5ZM0 7H39L0 8ZM-5 15H44L-4 16Z"/>
+          <path fill="#593f39" d="M1 3Q9 2 24 4L12 4ZM34 9L48 8V10Z"/>
         </g>
         <path stroke="#302934" d="M281 70v17"/>
         <path d="M275 88l6-5 6 5-2 12h-8Z"/>
