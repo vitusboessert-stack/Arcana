@@ -1,3 +1,4 @@
+import { VillageEffects } from './VillageEffects';
 import { HouseView } from './HouseView';
 import { navigatePage } from './pageMotion';
 import { useEffect, useState } from 'react';
@@ -33,11 +34,12 @@ const places = [
   ['Shop','Laden', 'purse', 17, 84],
   ['Trial Building','Prüfungshalle', 'shield', 45, 75],
   ['Tavern','Taverne', 'tankard', 83, 84],
+  ['The Grove','Hain', 'grove', 41, 19],
 ] as const;
 
 type Props = { save: HeroSave; update: (fn: (s: HeroSave) => void) => void };
 type Place = typeof places[number][0];
-const links: Partial<Record<Place, RealmSection>> = { Forge: 'The Forge', Shop: 'Market', 'Hall of Honour': 'Hall of Honour', 'Trial Building': 'Challenges' };
+const links: Partial<Record<Place, RealmSection>> = { 'The Grove': 'The Grove', Forge: 'The Forge', Shop: 'Market', 'Hall of Honour': 'Hall of Honour', 'Trial Building': 'Challenges' };
 
 export function Village({save, update, open}: Props & {open: (section: RealmSection, origin?: DOMRect) => void}) {
   const [place, choose] = useState<Place>();
@@ -50,6 +52,7 @@ export function Village({save, update, open}: Props & {open: (section: RealmSect
   const full = save.hp >= maxHp(save.level);
   return <section className="camp-view-fit v-town" aria-label="Village">
     <img className="v-town-art" src={town} alt="" />
+    <VillageEffects />
     {places.map(([name, german, icon, x, y]) => (
       <button className="v-pin" key={name} style={{ left: x+'%', top: y+'%' }}
         onClick={event => {

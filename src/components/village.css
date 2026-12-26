@@ -70,3 +70,32 @@
     to {clip-path:circle(0 at var(--place-center))}
   }
 }
+
+.v-effects {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.v-smoke, .v-shimmer, .v-star, .v-flame {opacity:0}
+@media (prefers-reduced-motion:no-preference) {
+  .v-smoke {animation:v-chimney 5.6s linear infinite}
+  .v-shimmer {animation:v-window 5s ease-in-out infinite alternate}
+  .v-star {animation:v-sparkle 2.9s ease-in-out infinite}
+  .v-flame {animation:v-flicker 1.1s ease-in-out infinite alternate}
+}
+@keyframes v-chimney {
+  from {transform:translateY(-2px) scale(.65)}
+  22% {opacity:.38;transform:translate(2px,-17px) scale(1.1)}
+  55% {opacity:.21;transform:translate(14px,-35px) scale(1.75)}
+  to {opacity:0;transform:translate(22px,-64px) scale(2.5)}
+}
+@keyframes v-window {
+  0%, 65% {opacity:.06}
+  40%, 100% {opacity:.42}
+}
+@keyframes v-sparkle {
+  0%, 100% {opacity:.2;transform:scale(.7)}
+  28%, 52% {opacity:.96;transform:scale(1.15)}
+  41%, 80% {opacity:.48;transform:scale(.9)}
+}
+@keyframes v-flicker {
+  0%, 58% {opacity:.42;transform:scaleY(.7) skewX(-6deg)}
+  18%, 72% {opacity:.87;transform:scaleY(1.15) skewX(5deg)}
+  37%, 100% {opacity:.64;transform:scaleY(.94)}
+}

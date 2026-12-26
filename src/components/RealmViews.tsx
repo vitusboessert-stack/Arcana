@@ -191,7 +191,6 @@ export function RealmViews(props: RealmViewsProps) {
   }
 
   if (!section || section === 'Pets') {
-    const activeSeason = getActiveSeason();
 
     const growthGroup: { name: RealmSection; icon: FilledIconName; badge?: string }[] = [
       { name: 'Stats', icon: 'stats' },
@@ -199,31 +198,15 @@ export function RealmViews(props: RealmViewsProps) {
       { name: 'Achievements', icon: 'trophy' },
     ];
 
-    const worldGroup: { name: RealmSection; icon: FilledIconName; badge?: string }[] = [
-      {name:'The Forge',icon:'anvil'}, {name:'The Grove',icon:'grove'}, {name:'Hall of Honour',icon:'hall'},
-    ];
-
     const insightsGroup: { name: RealmSection; icon: FilledIconName; badge?: string }[] = [
       { name: 'Analytics', icon: 'analytics' },
       { name: 'Adventurer Journal', icon: 'journal' },
     ];
 
-    const gearShopGroup: { name: RealmSection | 'Avatar Customization'; icon: FilledIconName; badge?: string }[] = [
+    const gearGroup: { name: RealmSection | 'Avatar Customization'; icon: FilledIconName; badge?: string }[] = [
       { name: 'Equipment', icon: 'chest' },
       { name: 'Avatar Customization', icon: 'brush' },
       { name: 'Pets', icon: 'paw' },
-      {
-        name: 'Market',
-        icon: 'store',
-        badge:
-          activeSeason === 'christmas'
-            ? lang === 'de'
-              ? 'Winter-Event'
-              : 'Winter Event'
-            : lang === 'de'
-              ? 'Herbst-Event'
-              : 'Fall Event',
-      },
     ];
 
     const handleRowClick = (name: RealmSection | 'Avatar Customization') => {
@@ -326,7 +309,6 @@ export function RealmViews(props: RealmViewsProps) {
         </section>
 
         {renderGroup(lang === 'de' ? 'Deine Reise' : 'Your Journey', growthGroup)}
-        {renderGroup(lang === 'de' ? 'Deine Welt' : 'Your World', worldGroup)}
         {renderGroup(lang === 'de' ? 'Reflexion' : 'Reflection', insightsGroup)}
         {!!save.archivedTasks?.length && <details className="task-archive">
           <summary>{lang === 'de' ? 'Archiv' : 'Archive'} ({save.archivedTasks.length})</summary>
@@ -339,7 +321,7 @@ export function RealmViews(props: RealmViewsProps) {
             syncDailyQuestBoard(d);
           })}>{task.title}<span>{lang === 'de' ? 'Wiederherstellen' : 'Restore'}</span></button>)}
         </details>}
-        {renderGroup(lang === 'de' ? 'Ausrüstung & Shop' : 'Gear & Shop', gearShopGroup)}
+        {renderGroup(lang === 'de' ? 'Ausrüstung' : 'Gear', gearGroup)}
         {section === 'Pets' && <CompanionSheet save={save} onClose={onBack} onSetActivePet={props.onSetActivePet} />}
       </div>
     );
