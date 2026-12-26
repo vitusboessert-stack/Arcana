@@ -51,14 +51,7 @@ export function PaintedCamp({ phase, weather }: { phase: TimePhase; weather: Wea
           {[0,1,2,3].map(i => <ellipse key={i} cx={228+i%2*4} cy="282" rx="5" ry="8"
             style={{animationDelay: `-${i*1.7}s`}}/>)}
         </g>
-        <g className="camp-burn">
-          <path fill="#ffbe60" opacity=".72" d="M216 322Q207 314 216 291Q216 302 221 302C217 284 232 276 230 262C245 280 226 292 239 305L244 295Q254 315 240 323Z"/>
-          <path fill="#ffe699" d="M221 324Q213 317 218 304L223 310Q221 299 232 289Q229 300 236 307L239 303Q243 317 235 325Z"/>
-          <path fill="#fff2b6" d="M226 324Q220 319 226 310L229 314L232 305Q238 319 233 324Z"/>
-          {[218,234,226,242,222,237].map((x,i) =>
-            <circle key={x} cx={x} cy={301 + i % 3 * 6} r={i % 2 ? .8 : 1.15} fill="#ffe8ab"
-              style={{ animationDelay: (-i * .41) + 's' }}/>)}
-        </g>
+        <CampFlames />
         <g className="tent-light">
           <circle cx="51" cy="218" r="28" fill={`url(#${id}lanternGlow)`} />
           <rect x="46" y="211" width="10" height="13" rx="2" fill="#ffdd91" opacity=".47"/>
@@ -147,4 +140,17 @@ export function PaintedMarketWall() {
       <path d="M10 10h6v2h-6zM30 6h5v2h-5z" fill="#bf9d73" />
     </g>)}
   </svg>;
+}
+
+export function CampFlames() {
+  return (
+    <g className="camp-burn">
+      <path fill="#ffbe60" opacity=".72" d="M216 322Q207 314 216 291Q216 302 221 302C217 284 232 276 230 262C245 280 226 292 239 305L244 295Q254 315 240 323Z"/>
+      <path fill="#ffe699" d="M221 324Q213 317 218 304L223 310Q221 299 232 289Q229 300 236 307L239 303Q243 317 235 325Z"/>
+      <path fill="#fff2b6" d="M226 324Q220 319 226 310L229 314L232 305Q238 319 233 324Z"/>
+      {[218,234,226,242,222,237].map((x,i) =>
+        <circle key={x} cx={x} cy={301 + i % 3 * 6} r={i % 2 ? .8 : 1.15} fill="#ffe8ab"
+          style={{ animationDelay: (-i * .41) + 's' }}/>)}
+    </g>
+  );
 }

@@ -3,7 +3,8 @@ import { avatarLandscape, paintRegionalBackdrop } from '../sprites/paintedBackdr
 import { getBossPortrait } from '../sprites/bossPortraits';
 import { buildPaintedBoss } from '../sprites/paintedBosses';
 import { paintAppearanceEyewear, paintGear, paintHero, paintLandscape, paintMerlin, paintSupply } from '../sprites/paintedArt';
-import { buildChallengeMedallion } from '../sprites/challengeBadges';
+import { AchievementArt } from './AchievementArt';
+import { challengeBadges } from '../sprites/challengeBadges';
 import { useId, useMemo } from 'react';
 import {
   type AvatarConfig,
@@ -325,10 +326,19 @@ export function ChallengeBadgeIcon({ id, name, weekly = false, completed, classN
   completed: boolean;
   className?: string;
 }) {
-  const rects = useMemo(() => buildChallengeMedallion(id, weekly, completed), [id, weekly, completed]);
+  const [art, color] = challengeBadges[id] ?? challengeBadges['dc-explore-1'];
+  const rim = completed ? '#ffda8b' : weekly ? '#c99559' : color;
+  const frame = weekly
+    ? 'M7 3H25L29 7V23L25 27H20L16 30L12 27H7L3 23V7Z'
+    : 'M11 3H21Q29 5 29 12V20Q28 27 21 29H11Q3 27 3 20V12Q3 5 11 3Z';
   return (
-    <svg className={`pixel-svg ${className}`} viewBox="0 0 32 32" shapeRendering="crispEdges" role="img" aria-label={name}>
-      <g dangerouslySetInnerHTML={{ __html: rects }} />
+    <svg className={className} viewBox="0 0 32 32" role="img" aria-label={name}>
+      <path d={frame} fill={rim} stroke="#36243a" strokeWidth="1.4" strokeLinejoin="round"/>
+      <path d={frame} transform="translate(3.2 3.2) scale(.8)" fill="#191422" />
+      <circle cx="16" cy="15.5" r="9" fill={color} opacity=".17" />
+      <path d="M10 4.5H22" stroke="#fff3cf" strokeWidth=".8" opacity=".7"/>
+      <g transform="translate(7 6.5) scale(.5625)"><AchievementArt id={art}/></g>
+      {(weekly || completed) && <path d="M16 24L18 26L16 28L14 26Z" fill={completed ? '#fff4b9' : rim}/>}
     </svg>
   );
 }

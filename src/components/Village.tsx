@@ -26,16 +26,16 @@ const places = [
   ['House','Haus', 'camp', 20, 28],
   ['Expeditions','Expeditionen', 'trailMap', 80, 21],
   ['Advent','Advent', 'present', 56, 44],
-  ['Guild','Gilde', 'shield', 19, 56],
+  ['Hall of Honour','Ruhmeshalle', 'hall', 21, 56],
   ['Forge','Schmiede', 'anvil', 80, 56],
   ['Shop','Laden', 'purse', 17, 84],
-  ['Carpenter','Tischler', 'mallet', 45, 75],
+  ['Trial Building','Prüfungshalle', 'shield', 45, 75],
   ['Tavern','Taverne', 'tankard', 83, 84],
 ] as const;
 
 type Props = { save: HeroSave; update: (fn: (s: HeroSave) => void) => void };
 type Place = typeof places[number][0];
-const links: Partial<Record<Place, RealmSection>> = { Forge: 'The Forge', Shop: 'Market', Guild: 'Challenges' };
+const links: Partial<Record<Place, RealmSection>> = { Forge: 'The Forge', Shop: 'Market', 'Hall of Honour': 'Hall of Honour', 'Trial Building': 'Challenges' };
 
 export function Village({save, update, open}: Props & {open: (section: RealmSection, origin?: DOMRect) => void}) {
   const [place, choose] = useState<Place>();
@@ -70,7 +70,7 @@ export function Village({save, update, open}: Props & {open: (section: RealmSect
           <button aria-label={de ? 'Schließen' : 'Close'} onClick={() => dismiss()}><X size={18}/></button>
         </header>
         {place === 'Expeditions' ? <Expeditions save={save} update={update}/> :
-          place === 'Carpenter' ? <Rooms save={save} update={update} /> : <>
+          <>
             <h3>{gift ? (de ? 'Geschenk unter dem Baum' : 'A gift beneath the tree') : (de ? 'Eine warme Mahlzeit' : 'A warm meal')}</h3>
             <p>{de ? 'Einmal täglich' : 'Once a day'} · {gift ? '+10 XP · +10 Gold' : '+10 HP'}</p>
             <button className="v-action" disabled={used || (!gift && full)} onClick={() => update(s => {

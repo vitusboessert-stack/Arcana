@@ -469,7 +469,7 @@ export interface EstateState {
 
 export interface HomeState {
   houseName: string;
-  finishes?: Partial<Record<"furniture" | "decor" | "wall" | "floor" | "light", number>>;
+  finishes?: Partial<Record<"furniture" | "decor" | "wall" | "floor" | "light" | "vase" | "shelf", number>>;
   rooms: Record<HomeRoomId, number>;
   furniture: string[];
   trophies: string[];

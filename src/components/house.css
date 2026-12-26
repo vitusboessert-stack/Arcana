@@ -5,14 +5,18 @@
 .house-view::backdrop {background:#141318}
 .house-interior {max-width:560px;margin:auto}
 .house-scene {position:relative;height:min(100vw,48dvh,550px)}
-.house-art,.house-art img,.house-art i {position:absolute;inset:0;width:100%;height:100%}
+.house-art,.house-art img,.house-layer {position:absolute;inset:0;width:100%;height:100%}
 .house-art {isolation:isolate}
 .house-art img {object-fit:fill}
-.house-art i {mix-blend-mode:color;opacity:.8}
-.finish-wall {clip-path:polygon(33% 23%,74% 22%,74% 37%,60% 37%,60% 56%,74% 56%,74% 67%,67% 67%,67% 61%,44% 61%,37% 45%,37% 30%,33% 30%)}
-.finish-decor {clip-path:polygon(36% 29%,55% 29%,55% 48%,45% 53%,36% 48%)}
-.finish-floor {clip-path:polygon(0 86%,63% 82%,68% 91%,87% 91%,88% 82%,100% 96%,0 98%)}
-.finish-furniture {clip-path:polygon(39% 62%,69% 62%,68% 67%,62% 67%,62% 82%,57% 82%,57% 68%,45% 68%)}
+.house-layer {pointer-events:none}
+.house-tint {mix-blend-mode:color}
+.house-point[aria-pressed=true] svg {opacity:0}
+@media (prefers-reduced-motion:no-preference) {
+  .house-window {animation:window-shimmer 4.8s ease-in-out infinite alternate}
+  .house-moon {animation:moon-glow 6s ease-in-out infinite alternate}
+  @keyframes window-shimmer {from {opacity:.32} to {opacity:1}}
+  @keyframes moon-glow {from {opacity:.62} to {opacity:1}}
+}
 .house-scene header {position:absolute;inset:0 0 auto;padding:calc(env(safe-area-inset-top) + 15px) 16px 24px;display:flex;gap:9px;align-items:center;background:linear-gradient(#100c17bb,transparent)}
 .house-scene header button {display:grid;place-items:center;width:32px;height:32px;background:#1a1724e6;color:var(--arcana-lavender);border-radius:10px}
 .house-scene h1 {font-size:25px;margin-right:auto}

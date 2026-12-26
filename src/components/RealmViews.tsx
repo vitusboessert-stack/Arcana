@@ -1403,7 +1403,7 @@ function ChallengesSection({
             <p className="text-xs text-[#8e8e93]">
               {de
                 ? 'Wechseln jeden Montag · Schließe alle Aufgaben ab & verdiene das Wochen-Siegel'
-                : 'Rotates every Monday · Join, complete & earn each weekly pixel badge'}
+                : 'Rotates every Monday · Join, complete & earn each weekly badge'}
             </p>
           </div>
           <span className="font-mono-num text-xs font-semibold text-[#8e8e93]">

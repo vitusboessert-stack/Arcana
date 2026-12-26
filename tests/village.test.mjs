@@ -43,7 +43,7 @@ test('house finishes persist without changing room levels or older homes', () =>
   const save = defaultSave();
   const rooms = { ...save.home.rooms };
   assert.equal(hydrate(JSON.parse(JSON.stringify(save))).home.finishes, undefined);
-  save.home.finishes = { decor: 1, wall: 2, light: 1 };
+  save.home.finishes = { decor: 1, wall: 2, light: 1, vase: 2, shelf: 1, furniture: 2, floor: 1 };
   const loaded = hydrate(JSON.parse(JSON.stringify(save)));
   assert.deepEqual(loaded.home.finishes, save.home.finishes);
   assert.deepEqual(loaded.home.rooms, rooms);

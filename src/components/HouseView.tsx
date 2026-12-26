@@ -1,3 +1,4 @@
+import { FinishLayers, HouseEffects } from './HouseArt';
 import { getActivePet } from '../engine/game';
 import { SeatedTraveller, SleepingPet } from './FocusScene';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
@@ -20,9 +21,11 @@ const palettes = {
   decor: [['Royal','Königlich',''],['Forest','Wald','#21765d'],['Ruby','Rubin','#b12446']],
   wall: [['Clay','Ton',''],['Sage','Salbei','#579b87'],['Dusk','Dämmerung','#6664bc']],
   floor: [['Violet','Violett',''],['Ocean','Ozean','#1d6f99'],['Wine','Weinrot','#b42b39']],
-  light: [['Firelight','Feuerlicht','none'],['Moonlight','Mondlicht','hue-rotate(-32deg) brightness(.82)'],['Honey','Honig','sepia(.48) brightness(1.12)']],
+  vase: [['Amethyst','Amethyst',''],['Jade','Jade','#269370'],['Terracotta','Terrakotta','#be5936']],
+  shelf: [['Books','Bücher'],['Potions','Tränke'],['Treasures','Schätze']],
+  light: [['Firelight','Feuerlicht'],['Moonlight','Mondlicht'],['Honey','Honig']],
 } as const;
-const points = [['decor',7,69],['wall',67,38],['decor',45,41],['furniture',55,64],['light',88,61],['floor',50,90]] as const;
+const points = [['vase',7,73],['shelf',66,40],['decor',45,39],['furniture',58,64],['light',88,58],['floor',50,89]] as const;
 const categories = Object.keys(styles) as (keyof typeof styles)[];
 
 export function HouseView({save, update, close, open, children}: {
@@ -38,6 +41,11 @@ export function HouseView({save, update, close, open, children}: {
   const title = de ? 'Haus' : 'House';
   const upgrade = de ? 'Haus ausbauen' : 'Upgrade House';
   const light = de ? 'Stil & Atmosphäre' : 'Style & Ambience';
+  const titles = {
+    upgrade, light, decor: de ? 'Wandbanner' : 'Banner', furniture: de ? 'Tisch' : 'Table',
+    floor: de ? 'Teppich' : 'Rug', wall: styles.wall[locale], vase: 'Vase', shelf: de ? 'Regal' : 'Shelf',
+  };
+  const color = (key: keyof typeof styles | 'vase') => palettes[key][finishes[key] ?? 0]?.[2] ?? '';
   const back = () => panel ? show(undefined) : close();
   useLayoutEffect(() => {
     const el = dialog.current!;
@@ -48,11 +56,11 @@ export function HouseView({save, update, close, open, children}: {
     onCancel={event => {event.preventDefault(); back();}}>
     <div className="house-interior">
       <div className="house-scene">
-        <div className="house-art" style={{filter:palettes.light[finishes.light ?? 0]?.[2]}}>
+        <div className="house-art">
           <img src={hearth} alt="" />
-          {categories.map(key => <i key={key} className={'finish-'+key}
-            style={{background:palettes[key][finishes[key] ?? 0]?.[2]}} />)}
-          <svg className="house-occupants" viewBox="0 0 380 380" aria-hidden="true">
+          <FinishLayers colors={{furniture:color('furniture'), decor:color('decor'), wall:color('wall'), floor:color('floor'), vase:color('vase')}} />
+          <HouseEffects finishes={finishes}/>
+          <svg className="house-occupants" viewBox="0 0 380 380" preserveAspectRatio="none" aria-hidden="true">
             <g transform="translate(29 -45) scale(1.11)"><SeatedTraveller save={save} studying /></g>
             {pet && <g transform="translate(95 -24)"><SleepingPet pet={pet} /></g>}
           </svg>
@@ -64,7 +72,7 @@ export function HouseView({save, update, close, open, children}: {
           <button aria-label={de ? 'Einstellungen' : 'Settings'} onClick={() => open('Settings')}><FilledIcon name="realm" size={16}/></button>
         </header>
         {points.map(([key,x,y]) => <button key={x} className="house-point" style={{left:x+'%',top:y+'%'}}
-          aria-label={key==='light' ? light : styles[key][locale]} onClick={() => show(key)}>
+          aria-label={titles[key]} aria-pressed={panel===key} onClick={() => show(key)}>
           <Plus size={19} strokeWidth={3}/>
         </button>)}
       </div>
@@ -86,7 +94,7 @@ export function HouseView({save, update, close, open, children}: {
             <FilledIcon name="brush"/><span><strong>{light}</strong>{de ? 'Ändere die Lichtstimmung' : 'Adjust the lighting and mood'}</span><ChevronRight/>
           </button>
         </> : <div className="v-body" key={panel}>
-          <header><h2>{panel === 'upgrade' ? upgrade : panel === 'light' ? light : styles[panel][locale]}</h2>
+          <header><h2>{titles[panel]}</h2>
             {panel === 'upgrade' && <span>{save.gold} Gold</span>}
           </header>
           {panel === 'upgrade' ? children : palettes[panel].map((option,index) =>
