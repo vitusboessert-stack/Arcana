@@ -1,0 +1,14 @@
+{
+  "name": "arcana-ios",
+  "private": true,
+  "dependencies": {
+    "@capacitor/cli": "8.7.2",
+    "@capacitor/core": "8.7.2",
+    "@capacitor/ios": "8.7.2",
+    "@capacitor/splash-screen": "8.0.3"
+  },
+  "scripts": {
+    "sync": "cd .. && npm run build:ios && cd native && cap sync ios",
+    "open": "cap open ios"
+  }
+}

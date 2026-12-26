@@ -6,14 +6,15 @@ import path from 'path';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
-export default defineConfig(() => {
+export default defineConfig(({mode}) => {
+  const ios = mode === 'ios';
   const repository = process.env.GITHUB_REPOSITORY?.split('/')[1];
   const projectPath =
     process.env.GITHUB_ACTIONS === 'true' && repository && !repository.endsWith('.github.io')
       ? repository
       : '';
   const pagesPath = (process.env.PAGES_BASE_PATH ?? projectPath).replace(/^\/+|\/+$/g, '');
-  const base = pagesPath ? `/${pagesPath}/` : '/';
+  const base = !ios && pagesPath ? `/${pagesPath}/` : '/';
 
   return {
     base,
@@ -38,6 +39,7 @@ export default defineConfig(() => {
       tailwindcss(),
 
       VitePWA({
+        disable: ios,
         registerType: 'prompt',
         strategies: 'injectManifest',
         srcDir: 'src',
@@ -105,7 +107,7 @@ export default defineConfig(() => {
         apply: 'build',
 
         closeBundle(error?: Error): void {
-          if (error) return;
+          if (error || ios) return;
 
           const distDir = path.resolve(__dirname, 'dist');
           const srcAssets = path.resolve(__dirname, 'src/assets');

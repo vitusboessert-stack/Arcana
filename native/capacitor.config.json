@@ -1,0 +1,14 @@
+{
+  "appId": "io.github.vitusboessert.arcana",
+  "appName": "Arcana",
+  "webDir": "www",
+  "backgroundColor": "#19191c",
+  "ios": { "backgroundColor": "#19191c", "contentInset": "never" },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": false,
+      "launchFadeOutDuration": 0,
+      "showSpinner": false
+    }
+  }
+}

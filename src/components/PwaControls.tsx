@@ -13,7 +13,7 @@ export function usePWAInstall() {
   const [isInstalled, setIsInstalled] = useState(() => {
     if (typeof window === 'undefined') return false;
     return (
-      window.matchMedia('(display-mode: standalone)').matches ||
+      import.meta.env.MODE === 'ios' || window.matchMedia('(display-mode: standalone)').matches ||
       Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone)
     );
   });

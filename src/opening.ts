@@ -60,7 +60,10 @@ export function showOpening() {
   cancelOpening = cancel;
 
   const reveal = async () => {
+    const native = initial && import.meta.env.MODE === 'ios' ? import('../native/handoff.js') : null;
     await prepareScreen(root);
+    if (cancelOpening !== cancel) return;
+    if (native) await (await native).handoff();
     if (cancelOpening !== cancel) return;
     const shownAt = initial ? (performance.getEntriesByName('arcana-splash')[0]?.startTime ?? started) : started;
     const logo = screen.querySelector('svg');

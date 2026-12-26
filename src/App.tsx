@@ -398,7 +398,7 @@ export default function App() {
 
   useLayoutEffect(() => {
     const shell = gameShellRef.current;
-    const standalone = (navigator as Navigator & { standalone?: boolean }).standalone
+    const standalone = import.meta.env.MODE === 'ios' || (navigator as Navigator & { standalone?: boolean }).standalone
       || window.matchMedia('(display-mode: standalone)').matches;
     if (!shell || !standalone || !/iPhone/.test(navigator.userAgent)) return;
 
