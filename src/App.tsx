@@ -642,6 +642,7 @@ export default function App() {
   const openCampDestination = (section: RealmSection, origin?: DOMRect) => {
     if (section === "Equipment") { setInventoryOpen(true); return; }
     if (section === 'Boss' && tab === 'camp') {
+      setInVillage(false);
       setCampBossOpen(true);
       return;
     }

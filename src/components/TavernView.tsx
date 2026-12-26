@@ -2,8 +2,8 @@ import { TavernTalk, type Guest } from './TavernTalk';
 import { TavernLights } from './TavernLights';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
-import { earnRewards, getCurrentBossDef } from '../engine/game';
-import { village } from '../engine/village';
+import { getCurrentBossDef } from '../engine/game';
+import { BountyBoard } from './BountyBoard';
 import type { HeroSave, RealmSection } from '../types/arcana';
 import { DialogueCopy, MerlinBubble } from './MerlinDialogue';
 import { FilledIcon } from './FilledIcon';
@@ -23,8 +23,6 @@ export function TavernView({save, update, close, open, children}: {
     return () => el.close();
   }, []);
   const boss = getCurrentBossDef(save);
-  const contract = village(save).bounty;
-  const won = contract && save.bossWins > contract.wins;
   const title = de ? 'Taverne' : 'Tavern';
   const quests = () => open('Quests');
   const rows = [
@@ -45,6 +43,7 @@ export function TavernView({save, update, close, open, children}: {
     {panel && panel!=='bounty' ? <TavernTalk guest={panel} de={de} boss={boss.name}
       hint={(de ? boss.subtitleDe : boss.subtitle) ?? ""} leave={back} quests={quests}
       bounty={rows[3][3]}>{children}</TavernTalk> : <div className="house-interior">
+      <div className={panel === "bounty" ? "tavern-blurred" : undefined}>
       <div className="house-scene">
         <div className="house-art"><img src={art} alt="" /><TavernLights/></div>
         <header>
@@ -59,7 +58,6 @@ export function TavernView({save, update, close, open, children}: {
         </button>)}
       </div>
       <section className="house-panel tavern-menu">
-        {!panel ? <>
           <MerlinBubble>
             <small>{de ? 'Die Taverne' : 'The Tavern'}</small>
             <h2>{de ? 'Neues, Aufträge & Begegnungen' : 'News, Quests & Encounters'}</h2>
@@ -68,20 +66,9 @@ export function TavernView({save, update, close, open, children}: {
           {rows.map(([Icon,label,desc,action]) => <button className="house-row" key={label} onClick={action}>
             <FilledIcon name={Icon} size={22}/><span><strong>{label}</strong>{desc}</span><ChevronRight/>
           </button>)}
-        </> : <div className="v-body" key={panel}>
-          <header><button onClick={back} aria-label={de?'Zurück':'Back'}><ArrowLeft/></button><h2>{rows[3][1]}</h2></header>
-          <h3>{contract?.name ?? boss.name}</h3>
-            <p>{won ? (de?'Besiegt':'Defeated') : (de?'Besiege den nächsten Boss im Camp':'Defeat the next boss in Camp')} · 50 Gold · 50 XP</p>
-            <button className="v-action" disabled={!!contract && !won} onClick={() => update(s => {
-              const state = s.village = village(s);
-              if (!contract && !state.bounty) state.bounty = {name:getCurrentBossDef(s).name, wins:s.bossWins};
-              else if (won && state.bounty && s.bossWins > state.bounty.wins) {
-                delete state.bounty;
-                earnRewards(s,50,50,'Bounty');
-              }
-            })}>{won ? (de?'Belohnung abholen':'Claim reward') : contract ? (de?'Angenommen':'Accepted') : (de?'Auftrag annehmen':'Accept bounty')}</button>
-        </div>}
       </section>
+      </div>
+      {panel==='bounty' && <BountyBoard save={save} update={update} close={back} encounter={() => open('Boss')}/>}
     </div>}
   </dialog>;
 }
