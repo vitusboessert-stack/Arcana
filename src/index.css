@@ -594,7 +594,7 @@
   .section-trigger {
     transition: background-color 180ms ease-out, color 180ms ease-out, scale 180ms cubic-bezier(.22, 1, .36, 1);
   }
-  .section-trigger:active { scale: .99; }
+  .section-trigger:active { scale: .95; }
   .section-enter {
     animation: section-enter 220ms cubic-bezier(.22, 1, .36, 1) backwards;
   }
@@ -916,7 +916,7 @@
 }
 img.camp-boss-icon { object-fit: contain; object-position: center top; padding: 4px 1px; }
 .camp-boss-row[data-concealed="true"] .camp-boss-icon {
-  filter: brightness(0) drop-shadow(0 0 1px var(--arcana-lavender)) drop-shadow(0 0 2px var(--arcana-lavender));
+  filter: brightness(var(--discover,0)) drop-shadow(0 0 1px var(--arcana-lavender)) drop-shadow(0 0 2px var(--arcana-lavender));
 }
 .camp-start {width:100%;min-height:45px;justify-content:center;font-weight:650;font-size:16px;border-radius:30px;background:var(--arcana-lavender);color:#1c1425}
 .camp-encounter button:active { filter: brightness(.92); }
@@ -2796,7 +2796,7 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
     transition: scale 190ms cubic-bezier(.2,.8,.25,1), background-color 160ms ease-out, color 160ms ease-out;
   }
   :is(.pixel-dock, .task-header-actions, .editor-actions, .ritual-content, .journey) button:not(:disabled):active {
-    scale: .975;
+    scale: .95;
     transition-duration: 55ms;
   }
 }
@@ -2840,7 +2840,7 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
 }
 
 .raid-hero[data-phase="0"] .raid-hero-art > svg {
-  filter: brightness(0)
+  filter: brightness(var(--discover,0))
     drop-shadow(1px 0 0 var(--arcana-lavender)) drop-shadow(-1px 0 0 var(--arcana-lavender))
     drop-shadow(0 1px 0 var(--arcana-lavender)) drop-shadow(0 -1px 0 var(--arcana-lavender))
     drop-shadow(0 0 5px color-mix(in srgb, var(--arcana-lavender) 45%, transparent));
@@ -2867,3 +2867,23 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
 .raid-guard p:last-child {color:#bbb3c3;font-size:12px}
 .raid-legacy {display:grid;grid-template-columns:1fr auto;gap:9px;padding:15px;background:#ffffff0a;border-radius:16px;margin-block:14px;font-size:14px}
 .raid-legacy dd {text-align:right;color:var(--arcana-lavender);font-weight:700}
+
+/* Keep each back control centered in the leading slot of its own header. */
+body button:is([aria-label="Back"],[aria-label="Zurück"],[aria-label="Go back"],
+  [aria-label="Back to Realm"],[aria-label="Zurück zu Realm"],.focus-session-back button):not(.journey-close) {
+  width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
+  padding:0!important;display:grid;place-items:center;flex:none;font-size:0!important;
+  & > svg {display:none!important}
+  &::after {
+    content:"";grid-area:1 / 1;width:20px;height:20px;background:currentColor;
+    clip-path:polygon(60% 12%,69% 21%,40% 50%,69% 79%,60% 88%,22% 50%);
+  }
+}
+body .house-scene header, body .winter header {padding:calc(env(safe-area-inset-top) + 14px) 16px 24px}
+body .legacy>header,body .journal-book .journal-back {top:calc(env(safe-area-inset-top) + 14px);left:16px}
+body .bounty-body {padding-inline:16px}
+.v-back>svg {width:20px;height:20px}
+@media(prefers-reduced-motion:no-preference){
+  :where(button) {transition:scale 155ms ease-out}
+  body button:enabled:active {scale:.95!important;transition-duration:65ms}
+}

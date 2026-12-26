@@ -578,6 +578,7 @@ export interface EncounterWork {
 export interface Encounter extends EncounterWork {
   discovered: string;
   started?: string;
+  revealPending?: boolean;
   partial?: boolean;
   progress: number;
   lastDay?: string;

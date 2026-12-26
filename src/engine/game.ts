@@ -1038,7 +1038,7 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
       work.minutes = Math.max(work.minutes, sessions.reduce((sum, item) => sum + item.minutes, 0));
       work.habits = Math.max(work.habits, habits);
       work.tasks = Math.max(work.tasks, tasks);
-      if (preparationProgress(work).ready) work.started = date;
+      if (preparationProgress(work).ready) { work.started = date; work.revealPending = true; }
     }
   }
   merged.preparationTracking = true;

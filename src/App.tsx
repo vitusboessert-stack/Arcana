@@ -859,7 +859,7 @@ export default function App() {
 
         {/* Active Tab Workspace */}
         <main key={tab} className={`min-w-0${tab === 'camp' || tab === 'focus' ? ' relative z-[1]' : ''}`}>
-          {villageOpen && <Village save={save} update={fn => mutate(fn)} open={openCampDestination} />}
+          {villageOpen && <Village phase={atmos.timePhase} save={save} update={fn => mutate(fn)} open={openCampDestination} />}
           {tab === 'camp' && !inVillage && (
             <CampView save={save}
               eveningRequested={eveningRequested} onCloseEvening={() => setEveningRequested(false)}

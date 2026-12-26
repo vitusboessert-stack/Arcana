@@ -2,7 +2,8 @@ import { TavernTalk, type Guest } from './TavernTalk';
 import { TavernLights } from './TavernLights';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
-import { getCurrentBossDef } from '../engine/game';
+import { meetTraveler, travelerQuest, village } from '../engine/village';
+import { today, getCurrentBossDef } from '../engine/game';
 import { BountyBoard } from './BountyBoard';
 import type { HeroSave, RealmSection } from '../types/arcana';
 import { DialogueCopy, MerlinBubble } from './MerlinDialogue';
@@ -16,7 +17,20 @@ export function TavernView({save, update, close, open, children}: {
   const de = save.language === 'de';
   const dialog = useRef<HTMLDialogElement>(null);
   const [panel, show] = useState<Guest|'bounty'>();
-  const back = () => panel ? show(undefined) : close();
+  const [day,setDay] = useState(today());
+  useLayoutEffect(() => {
+    const timer = window.setInterval(()=>setDay(today()),15000);
+    return () => clearInterval(timer);
+  },[]);
+  const quest = travelerQuest(save,day);
+  const taken = save.village?.bounty;
+  const finishTalk = (after:()=>void) => {
+    const talk = dialog.current?.querySelector('.inn-talk');
+    if (!talk?.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return after();
+    if (talk.getAnimations().length) return;
+    talk.animate([{opacity:1},{opacity:0}],{duration:320,easing:'ease-out',fill:'forwards'}).onfinish=after;
+  };
+  const back = () => panel ? finishTalk(()=>show(undefined)) : close();
   useLayoutEffect(() => {
     const el = dialog.current!;
     el.showModal();
@@ -40,9 +54,7 @@ export function TavernView({save, update, close, open, children}: {
   ] as const;
   return <dialog ref={dialog} className="house-view" aria-label={title}
     onCancel={event => {event.preventDefault(); back();}}>
-    {panel && panel!=='bounty' ? <TavernTalk guest={panel} de={de} boss={boss.name}
-      hint={(de ? boss.subtitleDe : boss.subtitle) ?? ""} leave={back} quests={quests}
-      bounty={rows[3][3]}>{children}</TavernTalk> : <div className="house-interior">
+    <div className="house-interior" inert={!!panel && panel!=='bounty'}>
       <div className={panel === "bounty" ? "tavern-blurred" : undefined}>
       <div className="house-scene">
         <div className="house-art"><img src={art} alt="" /><TavernLights/></div>
@@ -52,7 +64,9 @@ export function TavernView({save, update, close, open, children}: {
           <button aria-label={de ? 'Ausrüstung' : 'Equipment'} onClick={() => open('Equipment')}><FilledIcon name="chest" size={16}/></button>
           <button aria-label={de ? 'Einstellungen' : 'Settings'} onClick={() => open('Settings')}><FilledIcon name="realm" size={16}/></button>
         </header>
-        {markers.map(([x,y,Icon,label,action]) => <button key={x} aria-label={label} onClick={action}
+        {quest.visiting && <button className="tavern-marker visitor-seat" onClick={()=>show('stranger')}
+          aria-label={de?'Unbekannter Reisender':'Unknown traveler'}><span><FilledIcon name="scroll" size={15}/></span></button>}
+        {markers.map(([x,y,Icon,label,action]) => x===25 && taken && save.bossWins<=taken.wins ? null : <button key={x} aria-label={label} onClick={action}
           className={'tavern-marker'+(action===rows[3][3]?' wanted':'')} style={{left:x+'%',top:y+'%'}}>
           <span>{Icon ? <FilledIcon name={Icon} size={15}/> : '!'}</span>
         </button>)}
@@ -63,12 +77,24 @@ export function TavernView({save, update, close, open, children}: {
             <h2>{de ? 'Neues, Aufträge & Begegnungen' : 'News, Quests & Encounters'}</h2>
             <DialogueCopy text={de ? 'Triff Reisende, höre die neuesten Gerüchte und nimm besondere Aufträge an.' : 'Meet travelers, hear the latest rumors and take on special quests.'}/>
           </MerlinBubble>
+          {quest.visiting && <button className="house-row stranger-row" onClick={()=>show('stranger')}>
+            <FilledIcon name="scroll" size={22}/><span><strong>{de?'Unbekannter Reisender':'Unknown traveler'}</strong>
+            {quest.claimed ? (de?'Abgeschlossen':'Completed') : (de?'Mondpass · Bis Mitternacht':'Moonlit Pass · Until midnight')}</span><ChevronRight/>
+          </button>}
           {rows.map(([Icon,label,desc,action]) => <button className="house-row" key={label} onClick={action}>
             <FilledIcon name={Icon} size={22}/><span><strong>{label}</strong>{desc}</span><ChevronRight/>
           </button>)}
       </section>
       </div>
       {panel==='bounty' && <BountyBoard save={save} update={update} close={back} encounter={() => open('Boss')}/>}
-    </div>}
+    </div>
+    {panel && panel!=='bounty' && <TavernTalk guest={panel} save={save} quest={quest}
+      remember={answer=>update(s=>{
+        const v = s.village = village(s);
+        (v.conversations ??= {})[panel] = answer;
+      })}
+      takeQuest={()=>update(s=>meetTraveler(s,today()))} de={de} boss={boss.name}
+      hint={(de ? boss.subtitleDe : boss.subtitle) ?? ""} leave={back} quests={()=>finishTalk(quests)}
+      bounty={()=>finishTalk(rows[3][3])}>{children}</TavernTalk>}
   </dialog>;
 }

@@ -71,7 +71,7 @@ export function RaidBossCard({
         </button>
       </header>
 
-      <div className="raid-hero" data-phase={work?.started ? stage : 0}>
+      <div className="raid-hero" style={{"--discover":fraction*.8} as CSSProperties} data-phase={work?.started ? stage : 0}>
         <div className="raid-hero-art" aria-hidden="true">
           <BossSprite portrait={!fullFigure} wins={save.bossRotationIndex ?? save.bossWins} art={boss.art} name={boss.name} className="block h-auto w-full" />
         </div>

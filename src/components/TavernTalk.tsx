@@ -1,18 +1,31 @@
 import { useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import stranger from '../assets/stranger.webp?inline';
+import type { HeroSave } from '../types/arcana';
+import type { travelerQuest } from '../engine/village';
 import guests from '../assets/guests.webp?inline';
 import { DialogueCopy } from './MerlinDialogue';
 
-export type Guest = 'inn' | 'rumors' | 'jobs' | 'travelers';
+export type Guest = 'stranger' | 'inn' | 'rumors' | 'jobs' | 'travelers';
 
-export function TavernTalk({guest,de,boss,hint,leave,quests,bounty,children}: {
+export function TavernTalk({guest,de,boss,hint,leave,quests,bounty,children,save,quest,takeQuest,remember}: {
+  save:HeroSave; quest:ReturnType<typeof travelerQuest>; takeQuest:()=>void; remember:(step:number)=>void;
   guest: Guest; de: boolean; boss: string; hint: string;
   leave: () => void; quests: () => void; bounty: () => void; children: ReactNode;
 }) {
   const [step, choose] = useState(0);
   const [ready, reveal] = useState(false);
   const t = (en:string, german:string) => de ? german : en;
+  const [previous] = useState(save.village?.conversations?.[guest]);
   const people = {
+    stranger: {
+      name:t('Stranger','Fremder'),role:t('Traveler','Reisender'),position:'center',
+      lines:[
+        t('Three lamps mark the pass. Finish three habits or tasks after accepting, then return before midnight for 25 gold and 30 XP.', 'Drei Lampen markieren den Pass. Erledige nach Annahme drei Habits oder Aufgaben und kehre vor Mitternacht für 25 Gold und 30 EP zurück.'),
+        t('The lamps burn with every promise kept. I leave at midnight.', 'Jede eingehaltene Zusage nährt ihr Feuer. Um Mitternacht reise ich ab.')
+      ],
+      questions:[t('Why three lamps?', 'Warum drei Lampen?')]
+    },
     inn: {
       name:'Bram', role:t('Innkeeper','Wirt'), position:'0% 0%',
       lines:[
@@ -51,10 +64,40 @@ export function TavernTalk({guest,de,boss,hint,leave,quests,bounty,children}: {
     }
   };
   const person = people[guest];
-  const portrait = {backgroundImage:'url('+guests+')', backgroundPosition:person.position};
-  const next = (n:number) => {reveal(false); choose(n);};
+  const portrait = guest==='stranger' ? {backgroundImage:'url('+stranger+')',backgroundSize:'cover'} :
+    {backgroundImage:'url('+guests+')', backgroundPosition:person.position};
+  const next = (n:number) => {reveal(false); choose(n); remember(n);};
+  const hour = new Date().getHours();
+  const greeting = hour<5 ? t('Still awake?', 'Noch wach?') : hour<12 ? t('Good morning.', 'Guten Morgen.') :
+    hour<18 ? t('Good afternoon.', 'Guten Tag.') : t('Good evening.', 'Guten Abend.');
+  const memory = {
+    inn:[t('Back for my stew?', 'Wieder Lust auf Eintopf?'),t('Kept my secret?', 'Mein Geheimnis bewahrt?')],
+    rumors:[t('I found another name.', 'Ich habe noch einen Namen gefunden.'),t('Bring any lemon juice?', 'Hast du Zitronensaft dabei?')],
+    jobs:[t('Ready for the next job?', 'Bereit für den nächsten Auftrag?'),t('My sister sends her regards.', 'Grüße von meiner Schwester.')],
+    travelers:[t('I have news about the letter.', 'Es gibt Neues zu dem Brief.'),t('The mare misses you.', 'Die Stute vermisst dich.')],
+    stranger:[t('Remember the three lamps?', 'Erinnerst du dich an die drei Lampen?')]
+  };
+  const progress = save.encounter?.started ? t('The road to '+boss+' is open.', 'Der Weg zu '+boss+' ist frei.') :
+    save.bossWins ? t('Word of your victories travels fast.', 'Man erzählt sich von deinen Siegen.') :
+    t('Still preparing for your first fight?', 'Noch in der Vorbereitung auf den ersten Kampf?');
+  const intro = previous ? memory[guest][previous-1] : greeting;
+  const line = guest==='stranger' && !step && (quest.claimed || !quest.visiting)
+    ? t('Our business is done. Safe travels.', 'Unser Handel ist abgeschlossen. Gute Reise.')
+    : step ? person.lines[step] : [intro, guest==='jobs' && save.level>=10 ? t('A veteran like you can choose first.', 'Ein Veteran wie du darf zuerst wählen.') :
+      guest==='rumors' ? progress : '',person.lines[0]].filter(Boolean).join(' ');
+  const eyes = {
+    inn:[[227,270],[301,270]],rumors:[[217,343],[297,339]],jobs:[[216,288],[295,276]],
+    travelers:[[240,323],[317,320]],stranger:[[217,206],[297,206]]
+  };
   return <section className="inn-talk" aria-label={person.name}>
-    <div className="inn-frame"><div className="inn-face" style={portrait}/></div>
+    <div className="inn-frame"><div className="inn-face" style={portrait}>
+      <svg className="inn-eyes" viewBox="0 0 512 768" aria-hidden="true">
+        {eyes[guest].map(([x,y])=><g key={x} transform={`translate(${x} ${y})`}>
+          <ellipse rx="24" ry="12" fill={({inn:'#a75130',rumors:'#e59b65',jobs:'#d98556',travelers:'#c66c44',stranger:'#140c0c'})[guest]}/>
+          <path d="M-19 0Q0 9 19 0" stroke="#371b18" strokeWidth="3" fill="none"/>
+        </g>)}
+      </svg>
+    </div></div>
     <button className="inn-exit" aria-label={t('Close','Schließen')} onClick={leave}><X size={18}/></button>
     <div className="inn-lines">
       <div className="merlin-dialogue">
@@ -62,12 +105,16 @@ export function TavernTalk({guest,de,boss,hint,leave,quests,bounty,children}: {
           <span className="merlin-portrait"><span className="inn-face" style={portrait}/></span>
           <span><strong>{person.name}</strong> {person.role}</span>
         </div>
-        <DialogueCopy key={step} text={person.lines[step]} onReveal={() => reveal(true)}/>
+        <DialogueCopy key={step} text={line} onReveal={() => reveal(true)}/>
       </div>
       {ready && <div className="inn-answers">
+        {guest==='stranger' && quest.visiting && !quest.claimed &&
+          <button disabled={quest.accepted && quest.progress<3} onClick={takeQuest}>
+            {!quest.accepted?t('Accept quest','Auftrag annehmen'):quest.progress===3?t('Claim reward','Belohnung abholen'):t('Lamps lit','Lampen entzündet')+' · '+quest.progress+'/3'}
+          </button>}
         {step===1 && guest==='inn' && <div className="v-body">{children}</div>}
         {step===1 && guest==='jobs' && <button onClick={quests}>{t('Show me the quests.', 'Zeig mir die Aufträge.')}</button>}
-        {((step===1 && guest!=='jobs' && guest!=='inn') || (step===2 && guest==='inn')) &&
+        {((step===1 && (guest==='travelers'||guest==='rumors')) || (step===2 && guest==='inn')) &&
           <button onClick={bounty}>{t('Let me see the bounty.', 'Zeig mir den Steckbrief.')}</button>}
         {person.questions.map((q,i) => step!==i+1 && <button key={q} onClick={() => next(i+1)}>{q}</button>)}
         <button onClick={leave}>{t('Until next time.', 'Bis zum nächsten Mal.')}</button>

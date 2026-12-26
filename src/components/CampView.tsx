@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { phase as battlePhase, preparationProgress } from '../engine/encounters';
 import { HabitArt } from './HabitArt';
 import type { AtmosphereOverride } from '../types/arcana';
@@ -128,6 +129,13 @@ function CampDay({
   const preparing = save.encounter && !save.encounter.started;
   const prep = preparationProgress(save.encounter);
   const bossHpPercent = Math.min(100, Math.max(0, save.bossHp / Math.max(1, maxHp) * 100));
+  const reveal = save.encounter?.revealPending && !blocked && !sceneSheet;
+  const [revealing,setRevealing] = useState(false);
+  useEffect(() => {
+    if (!reveal || document.hidden || document.documentElement.classList.contains('opening')) return;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setRevealing(true);
+    updatePlan(s => { if (s.encounter) delete s.encounter.revealPending; });
+  }, [reveal, now]);
   const petSleeping = hour < 5 || hour >= 18;
   const phase = evening ? 'evening' : hour >= 12 || plan || camp?.briefingDate === date ? 'adventure' : 'morning';
   return (
@@ -135,7 +143,7 @@ function CampDay({
       <div className="camp-hero">
         <div className="camp-stage painted-camp-stage">
           <div className="camp-scene-frame painted-camp-frame">
-            <PaintedCamp phase={sceneSheet && (!save.atmosphereMode || save.atmosphereMode === 'auto') ? sceneSheet === 'morning' ? 'dawn' : 'dusk' : atmos.timePhase} weather={atmos.weather} />
+            <PaintedCamp phase={atmos.timePhase} weather={atmos.weather} />
             <div className="painted-camp-actions">
               <button type="button" className="camp-lantern-seat"
                 aria-haspopup="dialog" aria-label={de ? 'Musik und Atmosphäre öffnen' : 'Open music and atmosphere'}
@@ -159,7 +167,17 @@ function CampDay({
               className="camp-pet-seat absolute"
               data-awake={!petSleeping}
               aria-label={de ? `${pet.name} – Companion verwalten` : `${pet.name} – Manage companion`}
-              onClick={() => onOpenRealm('Pets')}
+              onClick={event => {
+                const el = event.currentTarget;
+                if (!el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return onOpenRealm('Pets');
+                if (el.dataset.petBusy) return;
+                el.dataset.petBusy = 'true';
+                el.animate([{translate:'0 0'}, {translate:'0 -10px',rotate:'-6deg'}, {translate:'0 0'}, {translate:'0 -3px'}, {translate:'0 0'}],
+                  {duration:420,easing:'ease-out'}).onfinish = () => {
+                    delete el.dataset.petBusy;
+                    if (el.isConnected) onOpenRealm('Pets');
+                  };
+              }}
             >
               <PetSprite pet={pet} sleeping={petSleeping} className="h-full w-full" />
             </button>
@@ -184,9 +202,15 @@ function CampDay({
 
       {openSheet && !blocked && <CampRitual save={save} date={date} evening={openSheet==='evening'} invite={canInviteMerlin} update={updatePlan} close={() => { setSheet(null); if (eveningRequested) onCloseEvening(); }} strike={onStrike} />}
 
+      {revealing && createPortal(<button className="boss-awakens" onClick={()=>setRevealing(false)}
+        onAnimationEnd={event=>{if(event.target===event.currentTarget)setRevealing(false);}}>
+        <small>{de?'Boss enthüllt':'Boss revealed'}</small>
+        <BossSprite name={boss.name} art={boss.art} wins={save.bossRotationIndex ?? save.bossWins} glow={false}/>
+        <strong>{boss.name}</strong>
+      </button>, document.body)}
       <section className="camp-encounter">
         <button type="button" onClick={event => { event.currentTarget.focus({ preventScroll: true }); onOpenRealm('Boss'); }} className="camp-boss-card" aria-haspopup="dialog">
-          <span className="camp-boss-row" data-concealed={!save.encounter?.started}>
+          <span style={{'--discover': prep.fraction*.8} as React.CSSProperties} className="camp-boss-row" data-concealed={!save.encounter?.started}>
             {/* Let prepareScreen decode the displayed portrait directly before Camp appears. */}
             {bossPortrait ? (
               <img className="camp-boss-icon" src={bossPortrait} alt="" loading="eager" fetchPriority="high" />

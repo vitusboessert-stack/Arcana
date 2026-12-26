@@ -26,6 +26,7 @@ export function PaintedCamp({ phase, weather }: { phase: TimePhase; weather: Wea
         className="absolute inset-0 bg-cover bg-center transition-[filter] duration-500"
         style={{ filter, backgroundImage: `url("${campDuskBg}"), url("${campPlaceholder}")` }}
       />
+      <div className="camp-sky" data-time={phase} />
       <svg viewBox="0 0 360 480" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">
         <defs>
           <radialGradient id={`${id}fireGlow`} cx="50%" cy="50%" r="50%">

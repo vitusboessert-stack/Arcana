@@ -72,7 +72,7 @@ export function recordWork(e: Encounter, name: string, day: string, yesterday: s
   } else if (action.source === 'habit') e.habits++;
   else e.tasks++;
   if (!e.started) {
-    if (preparationProgress(e).ready) e.started = day;
+    if (preparationProgress(e).ready) { e.started = day; e.revealPending = true; }
     return;
   }
   const rule = discipline(name);

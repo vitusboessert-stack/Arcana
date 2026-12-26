@@ -10,6 +10,8 @@ export interface VillageState {
   branches?: Record<number, number>;
   lights?: boolean;
   innDay?: string;
+  conversations?: Record<string, number>;
+  errand?: { day: string; baseline: number; claimed?: boolean };
   bounty?: { name: string; wins: number };
 }
 
@@ -81,4 +83,23 @@ export function hangOrnament(save: HeroSave, slot: number, id: number | undefine
     else branches[source] = branches[slot];
   }
   branches[slot] = id;
+}
+
+export function travelerQuest(s: HeroSave, day: string) {
+  const quest = village(s).errand;
+  const active = quest?.day === day ? quest : undefined;
+  const visiting = Date.parse(day) / 86400000 % 3 === 0;
+  const progress = active ? Math.min(3, Math.max(0, s.habitChecks + s.todoChecks - active.baseline)) : 0;
+  return { visiting, progress, accepted: !!active, claimed: !!active?.claimed };
+}
+
+export function meetTraveler(s: HeroSave, day: string) {
+  const q = travelerQuest(s,day);
+  if (!q.visiting || q.claimed) return;
+  const v = s.village = village(s);
+  if (!q.accepted) v.errand = { day, baseline:s.habitChecks+s.todoChecks };
+  else if (q.progress===3 && v.errand) {
+    v.errand.claimed=true;
+    earnRewards(s,30,25,'Moonlit Pass');
+  }
 }

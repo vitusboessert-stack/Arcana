@@ -35,7 +35,7 @@ export function BountyBoard({save, update, close, encounter}: {
   return <CompanionMotionSheet className="companion-sheet v-sheet bounty-board" label={title} dragToClose onClose={close}>
     {dismiss => <div className="bounty-body">
       <header><button aria-label={de?'Zurück':'Back'} onClick={() => dismiss()}><ArrowLeft size={19}/></button><h2>{title}</h2></header>
-      <div className="bounty-art" data-hidden={!won && preparing}>
+      <div className="bounty-art" style={{"--discover":percent*.008} as React.CSSProperties} data-hidden={!won && preparing}>
         {won ? <Trophy size={72}/> : <BossSprite name={boss.name} art={boss.art} wins={save.bossRotationIndex ?? save.bossWins} glow={false}/>}
       </div>
       <small>{status}</small>
