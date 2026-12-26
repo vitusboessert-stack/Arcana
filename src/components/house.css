@@ -41,3 +41,9 @@
 .house-option {justify-content:space-between;font-size:15px;min-height:46px}
 .house-option[aria-pressed=true] {border-color:var(--arcana-lavender);color:white}
 .house-occupants {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.house-view .house-scene header button:first-child:focus {
+  outline:none!important;box-shadow:none!important;
+}
+.house-view .house-scene header button:first-child:focus-visible {
+  box-shadow:inset 0 0 0 1px #ffffff66!important;
+}

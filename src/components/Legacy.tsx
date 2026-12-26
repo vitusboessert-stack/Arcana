@@ -1,7 +1,6 @@
 import { displayBossName } from './RaidBossCard';
 import { playSfx } from '../engine/sound';
 import { classStyles } from "./Progression";
-import { GrovePlot } from "./GrovePlot";
 import { HallFloor } from "./HallFloor";
 import { useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronDown, X, Plus } from "lucide-react";
@@ -12,13 +11,8 @@ import {
   legacy,
   original,
   awards,
-  trees,
-  plants,
-  prices,
-  requirements,
   decor,
   decorPrices,
-  growth,
   upgrade,
   place,
   purchase,
@@ -83,8 +77,6 @@ export function LegacyPage({
       </header>
       {section === "The Forge" ? (
         <Forge {...props} />
-      ) : section === "The Grove" ? (
-        <Grove {...props} />
       ) : (
         <Hall {...props} />
       )}
@@ -364,121 +356,6 @@ function Forge({ save, update }: Props) {
 function position([x, y, w]: number[]) {
   return { left: x + "%", top: y + "%", width: w + "%" };
 }
-function Grove({ save, update }: Props) {
-  const l = legacy(save),
-    stage = growth.filter((v) => l.peak >= v).length - 1;
-  const season = ["Winter", "Spring", "Summer", "Autumn"][
-    Math.floor(((new Date().getMonth() + 1) % 12) / 3)
-  ];
-  const [edit, setEdit] = useState(false),
-    [slot, setSlot] = useState(-1);
-  return (
-    <>
-      <div className={"ls-scene grove " + season}>
-        <button
-          className="ls-object elder"
-          aria-label={trees[stage]}
-          style={position([50, 56.1, [13, 22, 44, 63, 73, 80][stage]])}
-          onClick={() => setSlot(-2)}
-        >
-          <img src={image("b" + stage)} alt="" />
-        </button>
-        {Array.from({ length: 8 }, (_, i) => {
-          const n = l.garden[i];
-          return (
-            (edit || n !== undefined) && (
-              <GrovePlot
-                flowers={image("g0")}
-                key={i}
-                slot={i}
-                item={n}
-                src={image("g" + n)}
-                open={() => setSlot(i)}
-              />
-            )
-          );
-        })}
-      </div>
-      <div className="ls-controls">
-        <button onClick={() => setSlot(-2)}>
-          {trees[stage]} · {season}
-        </button>
-        <button className="ls-action" onClick={() => setEdit(!edit)}>
-          {edit ? "Done" : "Edit garden"}
-        </button>
-      </div>
-      {slot !== -1 && (
-        <Sheet
-          close={() => setSlot(-1)}
-          title={slot === -2 ? trees[stage] : "Garden · " + save.gold + " gold"}
-        >
-          {slot === -2 ? (
-            <>
-              <p>
-                Each task or 10 focus minutes adds one growth point. A clean day
-                adds two and a boss victory adds five. Your tree stays with you
-                through every season.
-              </p>
-              {trees.map((t, i) => (
-                <div className="ls-line" key={t}>
-                  <img src={image("b" + i)} />
-                  {t}
-                  <small>{i <= stage ? "✓" : l.peak + " / " + growth[i]}</small>
-                </div>
-              ))}
-            </>
-          ) : (
-            <>
-              {l.garden[slot] !== undefined && (
-                <button
-                  className="ls-line"
-                  onClick={() => {
-                    update((s) => {
-                      delete legacy(s).garden[slot];
-                    });
-                    setSlot(-1);
-                  }}
-                >
-                  Remove {plants[l.garden[slot]]} · Keep in collection
-                </button>
-              )}
-              {plants.map((name, i) => {
-                const owned = l.plants.includes(i);
-                return (
-                  <button
-                    className="ls-line"
-                    key={name}
-                    disabled={!owned && (!prices[i] || save.gold < prices[i])}
-                    onClick={() => {
-                      update((s) => {
-                        if (!owned) purchase(s, true, i);
-                        if (legacy(s).plants.includes(i))
-                          place(legacy(s).garden, slot, i);
-                      });
-                      setSlot(-1);
-                    }}
-                  >
-                    <img src={image("g" + i)} />
-                    {name}
-                    <small>
-                      {owned
-                        ? Object.values(l.garden).includes(i)
-                          ? "Move here"
-                          : "Place"
-                        : prices[i]
-                          ? "Buy & place · " + prices[i]
-                          : requirements[i - 10]}
-                    </small>
-                  </button>
-                );
-              })}
-            </>
-          )}
-        </Sheet>
-      )}
-    </>
-  );
-}
 const originalSlots = [
   [25.4, 51.3, 9],
   [49.25, 47.4, 14],
@@ -613,7 +490,7 @@ function Hall({ save, update }: Props) {
                   onClick={() =>
                     update((s) => {
                       const a = legacy(s);
-                      if (!a.purchases.includes(i)) purchase(s, false, i);
+                      if (!a.purchases.includes(i)) purchase(s, i);
                       else
                         a.visible = visible(i)
                           ? a.visible.filter((v) => v !== i)

@@ -1066,7 +1066,7 @@ export function syncAmbientAudio(
 }
 
 // Short, irregular layers keep the woods independent of the selected music.
-export function sceneSounds(scene: 'camp' | 'grove', volume: number, phase: TimePhase) {
+export function sceneSounds(volume: number, phase: TimePhase) {
   if (volume <= 0) return;
   let ctx: AudioContext | null;
   try { ctx = getCtx(); } catch { return; }
@@ -1075,9 +1075,8 @@ export function sceneSounds(scene: 'camp' | 'grove', volume: number, phase: Time
   const bus = audio.createGain();
   bus.gain.value = volume;
   bus.connect(getEffectsBus(audio));
-  const camp = scene === 'camp';
   const evening = phase === 'night' || phase === 'dusk';
-  const wind = camp ? audio.createBufferSource() : null;
+  const wind = audio.createBufferSource();
   const breeze = audio.createBiquadFilter();
   if (wind) {
     wind.buffer = getPinkNoiseBuffer(audio);
@@ -1096,7 +1095,7 @@ export function sceneSounds(scene: 'camp' | 'grove', volume: number, phase: Time
   function layer() {
     if (document.hidden || audio.state !== 'running') return;
     const t = audio.currentTime;
-    if (camp) {
+    {
       breeze.frequency.setTargetAtTime(350+Math.random()*290,t,1.8);
       if (evening && t >= nextChirp) {
         nextChirp = t + 2.3 + Math.random()*4;
@@ -1110,12 +1109,9 @@ export function sceneSounds(scene: 'camp' | 'grove', volume: number, phase: Time
       } else if (!evening && Math.random() < .32) {
         scheduleNoiseBurst(audio,bus,t+.6,1.8,1600,.7,.015);
       }
-    } else {
-      scheduleNoiseBurst(audio,bus,t,5,380+Math.random()*260,.6,.085);
-      scheduleNoiseBurst(audio,bus,t+.4,3,1900+900*Math.random(),.8,.042);
     }
-    if ((camp ? !evening : phase !== 'night') && t >= nextBird) {
-      nextBird = t + (camp ? 18 : 8) + Math.random()*9;
+    if (!evening && t >= nextBird) {
+      nextBird = t + 18 + Math.random()*9;
       const pitch = 1450 + Math.random()*420;
       for (const delay of [0,.22]) {
         const start = t+.5+delay;
@@ -1124,7 +1120,7 @@ export function sceneSounds(scene: 'camp' | 'grove', volume: number, phase: Time
         bird.frequency.linearRampToValueAtTime(pitch*1.38,start+.065);
         bird.frequency.linearRampToValueAtTime(pitch*(delay ? .9 : 1.1),start+.16);
         env.gain.setValueAtTime(0,start);
-        env.gain.linearRampToValueAtTime(camp ? .006 : .014,start+.04);
+        env.gain.linearRampToValueAtTime(.006,start+.04);
         env.gain.linearRampToValueAtTime(0,start+.16);
         bird.connect(env).connect(bus);
         bird.start(start);

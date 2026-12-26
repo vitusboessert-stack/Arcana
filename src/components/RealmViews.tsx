@@ -176,7 +176,7 @@ export function RealmViews(props: RealmViewsProps) {
   const { save, section, onBack } = props;
   const lang = save.language || 'en';
   const t = getT(lang);
-  if(section==='The Forge'||section==='The Grove'||section==='Hall of Honour') return <LegacyPage section={section} save={save} back={onBack} update={props.updateHero}/>;
+  if(section==='The Forge'||section==='Hall of Honour') return <LegacyPage section={section} save={save} back={onBack} update={props.updateHero}/>;
   if (section === 'Stats') return <Progression save={save} back={onBack} update={props.updateHero}><StatsSection save={save}/></Progression>;
   if (section === 'Quests') return <Journeys save={save} update={props.updateHero} back={onBack} />;
   if (section === 'Adventurer Journal') {
@@ -1725,7 +1725,6 @@ function AchievementsSection({ save }: { save: HeroSave }) {
   const equippedCount = Object.keys(save.equipped).length;
   const finishes = Object.values(save.legacy?.finishes ?? {});
   const refined = roomLevelsSum > 1 || save.home.furniture.length > 0 || finishes.some(f => f.max >= 1);
-  const gardenCount = roomLevelsSum >= 15 ? 8 : Math.max(save.legacy?.gardenPeak ?? 0,Object.keys(save.legacy?.garden ?? {}).length);
   const eternal = !!save.home.masterworks?.length || (save.home.ascensionLevel ?? 0) > 0 || finishes.some(f => f.max >= 4);
   const companionCount = companionCards(save).filter(({ unlocked }) => unlocked).length;
   const totalQuestsDone = save.habitChecks + save.todoChecks;
@@ -1917,11 +1916,11 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'epic-home-15',
       tier: 'Epic',
-      title: de ? 'Gartenkunst' : 'Garden Artist',
-      desc: de ? 'Platziere acht Objekte im Garten.' : 'Place eight objects in The Grove.',
-      unlocked: gardenCount >= 8,
-      current: gardenCount,
-      target: 8,
+      title: de ? 'Baumeister' : 'Master Builder',
+      desc: de ? 'Erreiche insgesamt 15 Raumstufen.' : 'Reach 15 combined room levels.',
+      unlocked: roomLevelsSum >= 15,
+      current: roomLevelsSum,
+      target: 15,
 
       vaultSlot: 'milestones',
     },

@@ -209,9 +209,6 @@
   object-fit: contain;
   object-position: bottom;
 }
-.elder img {
-  max-height: 61cqw;
-}
 .exhibit svg {
   opacity: 0.62;
   transform: scale(0.77);
@@ -223,19 +220,6 @@
   border-radius: 50%;
   border: 1px solid #ead5ca66;
   background: #281e3299;
-}
-.Spring:before {
-  filter: hue-rotate(-14deg) brightness(1.13);
-}
-.Summer:before {
-  filter: hue-rotate(32deg) saturate(1.2);
-}
-.Autumn:before,
-.Autumn .elder {
-  filter: sepia(0.47) saturate(1.45);
-}
-.Winter:before {
-  filter: saturate(0.88);
 }
 .hall-banners { position:absolute; inset:0; pointer-events:none; z-index:-2 }
 .hall-banners span { position:absolute; width:5.6%; transform:translate(-50%,-50%) skewY(14deg) }
@@ -393,27 +377,6 @@
   flex: none;
   opacity: 0.45;
   text-align: center;
-}
-.elder {
-  align-items: end;
-  filter: none;
-}
-.elder:before {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 26%;
-  width: 48%;
-  height: 1.6cqw;
-  background: #492d40aa;
-  filter: blur(2px);
-  border-radius: 50%;
-  z-index: -1;
-}
-.elder img {
-  clip-path: inset(0 0 9%);
-  transform: translateY(9%);
-  max-height: 65cqw;
 }
 .hall .exhibit {
   align-items: end;

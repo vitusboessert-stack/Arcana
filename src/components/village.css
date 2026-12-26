@@ -109,11 +109,22 @@
   display:grid;place-items:center;border:1.5px solid #d9ab90;border-radius:50%;
   background:#241922ed;width:26px;height:26px;font:900 20px/1 var(--font-sans);
 }
-.tavern-marker span:after {
-  content:'';position:absolute;bottom:7px;width:5px;height:5px;
-  background:inherit;border:inherit;border-top:none;border-left:none;transform:rotate(45deg);
-}
 .tavern-marker.wanted span {background:#ffd454;color:#402505;border-color:#fff0a2}
 .tavern-menu {gap:8px}
 .tavern-menu .house-row {padding-block:6px}
 .tavern-menu .house-row>svg:first-child {background:#b595dd1c}
+.inn-light circle {opacity:.2}
+@media(prefers-reduced-motion:no-preference){
+  .inn-light circle {animation:inn-glow 4s ease-in-out infinite alternate}
+  @keyframes inn-glow {from{opacity:.12} to{opacity:.31}}
+}
+.inn-talk {position:absolute;inset:0;z-index:3;overflow:auto;background:#141318;max-width:560px;margin:auto}
+.inn-face,.inn-talk .merlin-portrait {background-size:201% 201%;background-repeat:no-repeat}
+.inn-face {width:min(100%,60dvh);aspect-ratio:1;margin:env(safe-area-inset-top) auto 0;mask-image:linear-gradient(transparent,black 6%,black 70%,transparent)}
+.inn-exit {position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 14px);background:#16131be6;border-radius:12px;padding:11px}
+.inn-lines {position:relative;margin:-4vh 5% 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.inn-lines .merlin-dialogue {background:#24222b;border-color:#ffffff21;margin:0}
+.inn-answers {display:grid;gap:8px;margin-top:14px}
+.inn-answers>button {display:flex;gap:12px;align-items:center;text-align:left;padding:12px 16px;min-height:46px;background:#232129;border-radius:14px;font:500 14px/1.4 var(--font-sans)}
+.inn-answers>button:before {content:'›';color:var(--arcana-lavender);font-size:19px}
+.inn-answers>button:active {background:#423749}

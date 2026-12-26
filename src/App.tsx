@@ -180,10 +180,10 @@ export default function App() {
   useLayoutEffect(() => {
     setAudioMix(save?.masterVolume ?? 1, save?.soundEnabled ? save.effectsVolume ?? .75 : 0);
   }, [save?.masterVolume, save?.effectsVolume, save?.soundEnabled]);
-  const nature = tab === 'camp' ? 'camp' : tab === 'realm' && realmSection === 'The Grove' ? 'grove' : null;
+  const nature = tab === 'camp';
   useEffect(() => {
     if (screen === 'game' && nature && save?.soundEnabled)
-      return sceneSounds(nature, .45, atmos.timePhase);
+      return sceneSounds(.45, atmos.timePhase);
   }, [screen, nature, save?.soundEnabled, atmos.timePhase]);
 
   const notify = (msg: string, undo = false) => {

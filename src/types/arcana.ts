@@ -56,7 +56,7 @@ export type RealmSection =
   | ''
   | 'Profile'
   | 'Stats'
-  | 'The Forge' | 'The Grove' | 'Hall of Honour'
+  | 'The Forge' | 'Hall of Honour'
   | 'Skills'
   | 'Skill Tree'
   | 'World Map'

@@ -16,42 +16,6 @@ export const original: Finish = {
 export const stages = ["Original", "Refined", "Ascended", "Exalted", "Eternal"];
 export const costs = [0, 500, 1500, 4000, 10000],
   levels = [1, 1, 25, 40, 60];
-export const growth = [0, 30, 150, 500, 1500, 4000];
-export const trees = [
-  "Seedling",
-  "Sapling",
-  "Young Tree",
-  "Ancient Tree",
-  "Elder Tree",
-  "Eternal Tree",
-];
-export const plants = [
-  "Wildflowers",
-  "Amber Maple",
-  "Stone Path",
-  "Lantern",
-  "Bench",
-  "Bridge",
-  "Pond",
-  "Guardian",
-  "Pavilion",
-  "Harvest",
-  "Scholar’s Willow",
-  "Silver Oak",
-  "Eternal Blossom",
-  "Golden Rose",
-  "Winter Pine",
-  "Tree of Wisdom",
-];
-export const prices = [80, 350, 140, 180, 250, 420, 500, 650, 1100, 150];
-export const requirements = [
-  "Complete your studies",
-  "100 Strength habits",
-  "365 clean days",
-  "Reach an annual goal",
-  "10 tasks in one winter",
-  "100 focus hours",
-];
 export const decor = [
   "Gallery wing · 8 spaces",
   "Gilded stone",
@@ -95,35 +59,26 @@ export const awards: Milestone[] = [
 }));
 type History = { minutes: number; tasks: number; bosses: number };
 export interface Legacy {
-  gardenPeak?: number;
   training?: number;
   finishes: Record<string, Finish>;
   history: Record<string, History>;
-  peak: number;
-  plants: number[];
-  garden: Record<number, number>;
   hall: Record<number, string>;
   purchases: number[];
   visible: number[];
   goals: Milestone[];
   dates: Record<string, string>;
   notes: Record<string, string>;
-  winter: Record<string, number>;
 }
 export function legacy(s: HeroSave): Legacy {
   return (s.legacy ??= {
     finishes: {},
     history: {},
-    peak: 0,
-    plants: [],
-    garden: {},
     hall: {},
     purchases: [],
     visible: [],
     goals: [],
     dates: {},
     notes: {},
-    winter: {},
   });
 }
 export function recordUse(
@@ -138,25 +93,11 @@ export function recordUse(
     const h = (l.history[id] ??= { minutes: 0, tasks: 0, bosses: 0 });
     h[key] += n;
   }
-  const month = Number(date.slice(5, 7));
-  if (key === "tasks" && (month === 12 || month <= 2)) {
-    const year = Number(date.slice(0, 4)) + (month === 12 ? 1 : 0);
-    l.winter[year] = (l.winter[year] || 0) + 1;
-  }
 }
 export function syncLegacy(s: HeroSave, day: string) {
   const l = legacy(s),
     trained = trainingCount(s) >= 100,
     wise = s.focus.totalMinutes >= 6000;
-  l.gardenPeak = Math.max(l.gardenPeak ?? 0, Object.keys(l.garden).length);
-  l.peak = Math.max(
-    l.peak,
-    s.habitChecks +
-      s.todoChecks +
-      Math.floor(s.focus.totalMinutes / 10) +
-      s.cleanDays * 2 +
-      5 * s.bossWins,
-  );
   const completed = (kind: string) =>
     l.goals.some((g) => g.kind === kind && g.date);
   const annual = completed("Annual goal");
@@ -170,16 +111,6 @@ export function syncLegacy(s: HeroSave, day: string) {
     s.level >= 60,
   ].forEach((ok, i) => {
     if (ok) l.dates[awards[i].id] ??= day;
-  });
-  [
-    completed("Studies"),
-    trained,
-    s.cleanDays >= 365,
-    annual,
-    Object.values(l.winter).some((n) => n >= 10),
-    wise,
-  ].forEach((ok, i) => {
-    if (ok && !l.plants.includes(i + 10)) l.plants.push(i + 10);
   });
 }
 export function upgrade(s: HeroSave, id: string, next: number) {
@@ -197,14 +128,14 @@ export function upgrade(s: HeroSave, id: string, next: number) {
   s.gold -= costs[next];
   l.finishes[id] = { ...f, max: next, stage: next };
 }
-export function purchase(s: HeroSave, garden: boolean, i: number) {
+export function purchase(s: HeroSave, i: number) {
   const l = legacy(s),
-    owned = garden ? l.plants : l.purchases,
-    cost = (garden ? prices : decorPrices)[i];
+    owned = l.purchases,
+    cost = decorPrices[i];
   if (cost === undefined || owned.includes(i) || s.gold < cost) return;
   s.gold -= cost;
   owned.push(i);
-  if (!garden) l.visible.push(i);
+  l.visible.push(i);
 }
 export function place<T extends number | string>(
   map: Record<number, T>,
