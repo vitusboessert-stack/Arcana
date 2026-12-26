@@ -3,6 +3,8 @@ import { TavernView } from './TavernView';
 import { VillageEffects } from './VillageEffects';
 import { HouseView } from './HouseView';
 import { navigatePage } from './pageMotion';
+import { sceneSounds } from '../engine/sound';
+import type { TimePhase } from '../engine/atmosphere';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Check, Compass, Lock, Repeat2, X } from 'lucide-react';
 import type { HeroSave, RealmSection } from '../types/arcana';
@@ -48,8 +50,12 @@ type Props = { save: HeroSave; update: (fn: (s: HeroSave) => void) => void };
 type Place = typeof places[number][0];
 const links: Partial<Record<Place, RealmSection>> = { Forge: 'The Forge', Shop: 'Market', 'Hall of Honour': 'Hall of Honour', 'Trial Building': 'Challenges' };
 
-export function Village({save, update, open, phase}: Props & {phase:string; open: (section: RealmSection, origin?: DOMRect) => void}) {
+export function Village({save, update, open, phase}: Props & {phase:TimePhase; open: (section: RealmSection, origin?: DOMRect) => void}) {
   const [place, choose] = useState<Place>();
+  useEffect(() => {
+    if (!save.soundEnabled || place === 'House') return;
+    return sceneSounds(.4, phase, place === 'Tavern' ? 'tavern' : 'village');
+  }, [save.soundEnabled, phase, place]);
   const de = save.language === 'de';
   const label = places.find(p => p[0] === place)?.[de ? 1 : 0];
   const state = village(save);
@@ -69,7 +75,7 @@ export function Village({save, update, open, phase}: Props & {phase:string; open
       full ? (de ? 'Volle Gesundheit' : 'Full health') : (de ? 'Essen' : 'Eat')}</button>
   </>;
   return <section className="camp-view-fit v-town" data-time={phase} aria-label="Village">
-    <img className="v-town-art" src={town} alt="" />
+    <img width={887} height={1774} className="v-town-art" src={town} alt="" />
     <VillageEffects />
     {places.map(([name, german, icon, x, y]) => (
       <button className="v-pin" key={name} style={{ left: x+'%', top: y+'%' }}

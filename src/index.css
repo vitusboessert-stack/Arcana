@@ -2887,3 +2887,16 @@ body .bounty-body {padding-inline:16px}
   :where(button) {transition:scale 155ms ease-out}
   body button:enabled:active {scale:.95!important;transition-duration:65ms}
 }
+
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+html[data-touch] :focus { outline: none !important; }
+[role="timer"], .focus-session-card, .focus-room-clock, .font-mono-num {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.task-details h2, .completion-sheet .completion-task-name {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}

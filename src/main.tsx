@@ -29,3 +29,8 @@ async function mount() {
 }
 
 void mount();
+
+document.addEventListener('pointerdown', event => {
+  document.documentElement.toggleAttribute('data-touch', event.pointerType !== 'mouse');
+}, true);
+document.addEventListener('keydown', () => document.documentElement.removeAttribute('data-touch'), true);

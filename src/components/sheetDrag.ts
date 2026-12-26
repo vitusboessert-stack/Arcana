@@ -1,12 +1,18 @@
+import { useCallback } from 'react';
+
 // Decide at the beginning of the gesture whether the scroll view or the sheet owns it.
-export function enableSheetDrag(sheet: HTMLDialogElement, dismiss: () => void) {
+export function enableSheetDrag(sheet: HTMLElement, dismiss: () => void) {
   let startX = 0, startY = 0, distance = 0, lastTime = 0, speed = 0;
   let state: 'idle' | 'pending' | 'drag' | 'outside' = 'idle';
   const outside = (x: number, y: number) => {
     const rect = sheet.getBoundingClientRect();
     return x < rect.left || x > rect.right || y < rect.top || y > rect.bottom;
   };
-  function begin(x: number, y: number) {
+  function begin(x: number, y: number, target: EventTarget | null) {
+    state = 'idle';
+    for (let el = target as HTMLElement | null; el && el !== sheet; el = el.parentElement) {
+      if (el.scrollTop > 0 || el.matches('textarea,select,input[type="range"]')) return;
+    }
     if (sheet.dataset.closing) return;
     state = outside(x, y) ? 'outside' : sheet.scrollTop <= 0 ? 'pending' : 'idle';
     startX = x;
@@ -48,7 +54,7 @@ export function enableSheetDrag(sheet: HTMLDialogElement, dismiss: () => void) {
   }
   function touchStart(e: TouchEvent) {
     if (e.touches.length !== 1) return finish(true);
-    begin(e.touches[0].clientX, e.touches[0].clientY);
+    begin(e.touches[0].clientX, e.touches[0].clientY, e.target);
   }
   function touchMove(e: TouchEvent) {
     if (!e.cancelable || e.touches.length !== 1) return finish(true);
@@ -64,7 +70,7 @@ export function enableSheetDrag(sheet: HTMLDialogElement, dismiss: () => void) {
     if (tap) dismiss();
   }
   function pointerDown(e: PointerEvent) {
-    if (e.pointerType !== 'touch' && e.button === 0) begin(e.clientX, e.clientY);
+    if (e.pointerType !== 'touch' && e.button === 0) begin(e.clientX, e.clientY, e.target);
   }
   function pointerMove(e: PointerEvent) {
     if (e.pointerType === 'touch' || !(e.buttons & 1)) return;
@@ -84,5 +90,23 @@ export function enableSheetDrag(sheet: HTMLDialogElement, dismiss: () => void) {
   sheet.addEventListener('pointermove', pointerMove, options);
   sheet.addEventListener('pointerup', pointerUp, options);
   sheet.addEventListener('pointercancel', pointerUp, options);
+  sheet.addEventListener('close', () => {
+    sheet.style.transform = sheet.style.animation = sheet.style.transition = '';
+  }, options);
   return () => events.abort();
+}
+
+// React 19 callback refs release listeners when a conditional sheet unmounts.
+export function useDraggableDialog(ref: {current: HTMLDialogElement | null}) {
+  return useCallback((node: HTMLDialogElement | null) => {
+    ref.current = node;
+    if (!node) return;
+    const detach = enableSheetDrag(node, () => {
+      if (node.dispatchEvent(new Event('cancel', {cancelable: true}))) node.close();
+    });
+    return () => {
+      detach();
+      ref.current = null;
+    };
+  }, [ref]);
 }

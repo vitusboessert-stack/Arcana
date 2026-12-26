@@ -1,13 +1,15 @@
 import { enableSheetDrag } from './sheetDrag';
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
-export function CompanionMotionSheet({ label, labelledBy, className = '', dragToClose, onClose, children }: {
+export function CompanionMotionSheet({ label, labelledBy, className = '', dragToClose = true, onClose, children }: {
   dragToClose?: boolean; label?: string;
   labelledBy?: string;
   className?: string;
   onClose: () => void;
   children: (dismiss: (afterClose?: () => void) => void) => ReactNode;
 }) {
+  const latestClose = useRef(onClose);
+  useLayoutEffect(() => { latestClose.current = onClose; }, [onClose]);
   const panel = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const dialog = panel.current;
@@ -26,7 +28,7 @@ export function CompanionMotionSheet({ label, labelledBy, className = '', dragTo
     if (!dialog) return;
     dismissMotionSheet(dialog, () => {
       if (panel.current !== dialog) return;
-      onClose();
+      latestClose.current();
       afterClose?.();
     });
   }

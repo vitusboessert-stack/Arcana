@@ -1,3 +1,4 @@
+import { useDraggableDialog } from '../components/sheetDrag';
 import { expeditionPoint, expeditionProgress } from './expedition';
 import { refinedLandmark, refinementRows } from './artRefinement';
 import refinedAtlas from '../assets/world/rebuild/refined.webp';
@@ -89,6 +90,7 @@ export default function WorldAtlas(props: Props) {
   const [encounter, setEncounter] = useState<RegionEncounterResult>();
   const [level, setLevel] = useState<'world' | 'region' | 'explore'>('region');
   const sheet = useRef<HTMLDialogElement>(null);
+  const attachSheet = useDraggableDialog(sheet);
   const canvas = useRef<HTMLCanvasElement>(null);
   const hero = useMemo(() => mapHeroImage(save), [save.avatar, save.className, save.equipped, save.costume, save.costumeMode]);
   const locked = useMemo(() => new Set<string>(WORLD_MAPS.filter(({ id }) => !isMapUnlocked(save,id)).map(({ id }) => id)), [save]);
@@ -179,7 +181,7 @@ export default function WorldAtlas(props: Props) {
         ? de ? 'Welt' : 'World'
         : level === 'region' ? de ? 'Region' : 'Region' : de ? 'Erkundung' : 'Exploration'}</p>
 
-      <dialog ref={sheet} className={talking ? 'atlas-sheet atlas-cutscene' : 'atlas-sheet'}
+      <dialog ref={attachSheet} className={talking ? 'atlas-sheet atlas-cutscene' : 'atlas-sheet'}
         aria-labelledby={talking ? undefined : 'atlas-place-title'}
         aria-label={talking && place ? local(place.name,de) : undefined}
         onCancel={(event) => {

@@ -1,3 +1,4 @@
+import { useDraggableDialog } from './sheetDrag';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Minus, Plus, X, Info, ChevronRight } from 'lucide-react';
 import { RewardValue } from './RewardIcons';
@@ -14,7 +15,7 @@ export function MarketSheet({ item, gold, price, selling, supply, de, close, sel
   de: boolean; close: () => void; sell: (id: string) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const start = useRef(0);
+  const attachSheet = useDraggableDialog(dialog);
   const [quantity, setQuantity] = useState(1);
   const trade = selling || !item.owned;
   const limit = supply ? Math.max(1, Math.min(100, 1 + Math.floor((gold - price) / item.cost))) : 1;
@@ -30,20 +31,10 @@ export function MarketSheet({ item, gold, price, selling, supply, de, close, sel
     return () => { el.close(); document.body.style.overflow = previous; };
   }, []);
 
-  return <dialog ref={dialog} className="market-sheet" aria-labelledby="trade-name"
+  return <dialog ref={attachSheet} className="market-sheet" aria-labelledby="trade-name"
     onCancel={close} onClick={e => { if (e.target === e.currentTarget) close(); }}>
     <div className="trade-panel">
-      <div className="trade-grip"
-        onPointerDown={e => { start.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); }}
-        onPointerMove={e => {
-          if (e.currentTarget.hasPointerCapture(e.pointerId))
-            dialog.current!.style.translate = '0 ' + Math.max(0, e.clientY - start.current) + 'px';
-        }}
-        onPointerCancel={() => { if (dialog.current) dialog.current.style.translate = ''; }}
-        onPointerUp={e => {
-          if (e.currentTarget.hasPointerCapture(e.pointerId) && e.clientY - start.current > 64 && e.clientY > 0) close();
-          else if (dialog.current) dialog.current.style.translate = '';
-        }} />
+      <div className="trade-grip" />
       <header className="flex items-center gap-3">
         <span className="market-art">{item.art}</span>
         <div className="min-w-0 flex-1">

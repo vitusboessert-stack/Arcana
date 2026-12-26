@@ -1,3 +1,4 @@
+import { useDraggableDialog } from './sheetDrag';
 import { FilledIcon } from './FilledIcon';
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { BowArrow, Check, ChevronLeft, Ellipsis, HeartPulse, LockKeyhole, Shield, Swords, X } from 'lucide-react';
@@ -37,6 +38,7 @@ export function Progression({save, back, update, children}: Props) {
   const [Seal, accent, hue] = classStyles[save.className];
   const [selected, select] = useState<number | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const attachSheet = useDraggableDialog(dialog);
   const track = levelTrack(save);
   const ready = track.filter(r => !r.claimed && r.level <= save.level);
   const start = Math.min(8,Math.floor(save.level / 5));
@@ -88,7 +90,7 @@ export function Progression({save, back, update, children}: Props) {
     {!!ready.length && <button className="pg-claim" onClick={() => show(ready[0].level)}>
       {de?'Belohnungen abholen':'Claim rewards'} · {ready.length}
     </button>}
-    <dialog ref={dialog} onClose={() => select(null)} onClick={e => {if(e.target === e.currentTarget) dialog.current?.close();}}>
+    <dialog ref={attachSheet} onClose={() => select(null)} onClick={e => {if(e.target === e.currentTarget) dialog.current?.close();}}>
       <div>
         <button aria-label={de?'Schließen':'Close'} className="pg-close" onClick={() => dialog.current?.close()}><X size={18}/></button>
         {reward ? <>

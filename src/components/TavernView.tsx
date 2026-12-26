@@ -57,7 +57,7 @@ export function TavernView({save, update, close, open, children}: {
     <div className="house-interior" inert={!!panel && panel!=='bounty'}>
       <div className={panel === "bounty" ? "tavern-blurred" : undefined}>
       <div className="house-scene">
-        <div className="house-art"><img src={art} alt="" /><TavernLights/></div>
+        <div className="house-art"><img width={1254} height={1254} src={art} alt="" /><TavernLights/></div>
         <header>
           <button aria-label={de ? 'Zurück' : 'Back'} onClick={back}><ArrowLeft size={17}/></button>
           <h1>{title}</h1>

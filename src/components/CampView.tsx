@@ -1,3 +1,4 @@
+import { useDraggableDialog } from './sheetDrag';
 import { createPortal } from 'react-dom';
 import { phase as battlePhase, preparationProgress } from '../engine/encounters';
 import { HabitArt } from './HabitArt';
@@ -76,7 +77,7 @@ function CampDay({
   const openSheet = eveningRequested ? 'evening' : automaticSheet;
   // Paint the final scene lighting under the splash. Native modal dialogs
   // enter the browser top layer, so only open them when the splash is gone.
-  const dueSheet = hour >= 6 && hour < 12 && !record?.resolved && camp?.briefingDate !== date
+  const dueSheet = hour >= 6 && hour < 18 && !record?.resolved && camp?.briefingDate !== date
     ? 'morning'
     : hour >= 18 && !recap?.dismissed && camp?.reflectionShownDate !== date ? 'evening' : null;
   const sceneSheet = openSheet ?? (blocked ? null : dueSheet);
@@ -92,6 +93,7 @@ function CampDay({
   const merlinAtFire = sunday && save.campPlanning?.merlinVisitDate === date;
   const canInviteMerlin = sunday && hour >= 6 && hour < 12 && !merlinAtFire;
   const atmosphereDialog = useRef<HTMLDialogElement>(null);
+  const attachSheet = useDraggableDialog(atmosphereDialog);
   const pet = save.pets.find((item) => item.id === save.activePetId) ?? null;
 
   const atmos = useAtmosphere(save.atmosphereMode || 'auto');
@@ -213,7 +215,7 @@ function CampDay({
           <span style={{'--discover': prep.fraction*.8} as React.CSSProperties} className="camp-boss-row" data-concealed={!save.encounter?.started}>
             {/* Let prepareScreen decode the displayed portrait directly before Camp appears. */}
             {bossPortrait ? (
-              <img className="camp-boss-icon" src={bossPortrait} alt="" loading="eager" fetchPriority="high" />
+              <img width={40} height={40} className="camp-boss-icon" src={bossPortrait} alt="" loading="eager" fetchPriority="high" />
             ) : (
               <BossSprite className="camp-boss-icon" glow={false} name={boss.name} art={boss.art}
                 wins={save.bossRotationIndex ?? save.bossWins} />
@@ -245,7 +247,7 @@ function CampDay({
 
       {/* Laterne -> Musik & Atmosphäre */}
       <dialog
-        ref={atmosphereDialog}
+        ref={attachSheet}
         aria-labelledby="camp-atmosphere-heading"
         className="camp-dialog"
         onClick={(event) => {

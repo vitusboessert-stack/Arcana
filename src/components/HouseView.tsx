@@ -57,7 +57,7 @@ export function HouseView({save, update, close, open, children}: {
     <div className="house-interior">
       <div className="house-scene">
         <div className="house-art">
-          <img src={hearth} alt="" />
+          <img width={1254} height={1254} src={hearth} alt="" />
           <FinishLayers colors={{furniture:color('furniture'), decor:color('decor'), wall:color('wall'), floor:color('floor'), vase:color('vase')}} />
           <HouseEffects finishes={finishes}/>
           <svg className="house-occupants" viewBox="0 0 380 380" preserveAspectRatio="none" aria-hidden="true">

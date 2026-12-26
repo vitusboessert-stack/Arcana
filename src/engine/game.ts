@@ -943,6 +943,8 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
     },
     focus: {
       active: raw.focus?.active || null,
+      breakUntil: !raw.focus?.active && typeof raw.focus?.breakUntil === "number" && Number.isFinite(raw.focus.breakUntil) && raw.focus.breakUntil > Date.now()
+        ? raw.focus.breakUntil : undefined,
       totalMinutes: typeof raw.focus?.totalMinutes === 'number' ? raw.focus.totalMinutes : 0,
       sessionsCompleted: typeof raw.focus?.sessionsCompleted === 'number' ? raw.focus.sessionsCompleted : 0,
       history: Array.isArray(raw.focus?.history) ? raw.focus.history : [],
@@ -2581,6 +2583,7 @@ export function startFocusSession(
   const safeDuration = pomodoroMode
     ? Math.max(30, Math.min(120, Math.round(durationMin / 30) * 30))
     : Math.max(5, Math.min(120, Math.round(durationMin / 5) * 5));
+  delete s.focus.breakUntil;
   s.focus.active = {
     durationMin: safeDuration,
     startedAt: Date.now(),

@@ -32,7 +32,7 @@ export function MerlinBubble({ translucent, children }: { translucent?: boolean;
   return (
     <div className={translucent ? "merlin-dialogue merlin-glass" : "merlin-dialogue"}>
       <div className="merlin-nameplate">
-        <img src={merlin} alt="" className="merlin-portrait" />
+        <img width={32} height={32} src={merlin} alt="" className="merlin-portrait" />
         <span><strong>Merlin</strong> <span>The Wise</span></span>
       </div>
       {children}

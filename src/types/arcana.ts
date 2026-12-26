@@ -501,6 +501,7 @@ export interface FocusHistoryEntry {
 }
 
 export interface FocusSessionState {
+  breakUntil?: number;
   active: ActiveFocusSession | null;
   totalMinutes: number;
   sessionsCompleted: number;

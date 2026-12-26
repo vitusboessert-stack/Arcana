@@ -140,10 +140,16 @@ export function Modals(props: ModalsProps) {
   );
 }
 
+import { enableSheetDrag } from './sheetDrag';
 function ModalContent(props: ModalsProps) {
   const { modal, save, onClose } = props;
   const isPresent = useIsPresent();
   const reduceMotion = useReducedMotion();
+  const panel = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (panel.current?.matches('.avatar-edit-sheet, .task-create-sheet'))
+      return enableSheetDrag(panel.current, onClose);
+  }, [onClose]);
   if (!modal) return null;
   const animateSheet = !reduceMotion && (modal.type.endsWith('-edit') || modal.type === 'habit-add' || modal.type === 'todo-add');
   const lang = save.language || 'en';
@@ -169,6 +175,7 @@ function ModalContent(props: ModalsProps) {
         animate={reduceMotion ? undefined : { y: 0, scale: 1 }}
         exit={reduceMotion ? undefined : animateSheet ? { y: '100%', transition: { duration: .2, ease: [.4, 0, 1, 1] } } : {scale:.97,y:10,transition:{duration:.17}}}
         transition={animateSheet ? { duration: .3, ease: [.22, .82, .32, 1] } : undefined}
+        ref={panel}
         role="dialog"
         aria-modal="true"
 

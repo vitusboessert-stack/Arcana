@@ -385,3 +385,6 @@ body:has(.focus-workspace),
 .focus-room[data-active=true] {
   background: linear-gradient(#2c2231 58%, var(--room-ink) 89%);
 }
+.focus-room .focus-rest { display:flex; flex-direction:column; justify-content:space-evenly; text-align:center; }
+.focus-rest strong { font-size:2rem; }
+.focus-rest button { border-radius:99px; padding:.7rem; background:var(--accent,#b29bce); color:#18171c; font-weight:700; }

@@ -1,4 +1,5 @@
-import { syncDailyQuestBoard } from '../engine/game';
+import { useDraggableDialog } from './sheetDrag';
+import { hasPendingSave, syncDailyQuestBoard } from '../engine/game';
 import { LegacyPage } from './Legacy';
 import { Progression } from './Progression';
 import { MarketSheet, type MarketRow } from './MarketSheet';
@@ -781,6 +782,7 @@ export function BossSection({
   fullFigure?: boolean;
 }) {
   const briefing = useRef<HTMLDialogElement>(null);
+  const attachSheet = useDraggableDialog(briefing);
   const [briefingOpen, setBriefingOpen] = useState(false);
   const briefingTitle = useId();
   const lang = save.language || 'en';
@@ -803,7 +805,7 @@ export function BossSection({
         onStrike={onOpenResolve}
         onBriefing={() => { briefing.current?.showModal(); setBriefingOpen(true); }}
       />
-      <dialog ref={briefing} aria-labelledby={briefingTitle} className="raid-briefing" onClose={() => setBriefingOpen(false)}
+      <dialog ref={attachSheet} aria-labelledby={briefingTitle} className="raid-briefing" onClose={() => setBriefingOpen(false)}
         onClick={(event) => {
           if (event.target === event.currentTarget) briefing.current?.close();
         }}>
@@ -2220,6 +2222,7 @@ function SettingsSection({
         <div>
           <p className="text-sm font-semibold text-[#f5f5f7]">{t.saveBackup}</p>
           <p className="text-xs text-[#8e8e93]">{t.saveBackupDesc}</p>
+          <p role="status" className="text-xs text-[#aaaab0]">{hasPendingSave() ? (save.language === "de" ? "Speicherung ausstehend" : "Save pending") : (save.language === "de" ? "Auf diesem Gerät gespeichert" : "Saved on this device")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button

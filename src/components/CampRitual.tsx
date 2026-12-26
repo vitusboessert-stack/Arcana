@@ -27,6 +27,10 @@ type Props = {
 };
 export function CampRitual({ save, date, evening, invite, update, close, strike }: Props) {
   const de = save.language === 'de';
+  const [hour] = useState(() => new Date().getHours());
+  const greeting = hour < 5 ? ['Noch wach?', 'Still awake?']
+    : hour < 12 ? ['Guten Morgen!', 'Good morning!']
+    : hour < 18 ? ['Guten Tag!', 'Good afternoon!'] : ['Guten Abend!', 'Good evening!'];
   const camp = save.campPlanning;
   const plan = camp?.plan?.date === date ? camp.plan : null;
   const rec = save.dailyHistory[date];
@@ -156,13 +160,13 @@ export function CampRitual({ save, date, evening, invite, update, close, strike 
           />
           <header>
             <MerlinBubble translucent>
-              <DialogueCopy text={evening
+              <DialogueCopy text={greeting[de ? 0 : 1] + ' ' + (evening
                 ? de
                   ? 'Der Tag klingt aus. Was ist dir heute gut gelungen? Halte einen kleinen Erfolg fest und überlege, was du morgen anders machen möchtest.'
                   : 'The day is drawing to a close. What went well today? Take a moment to remember one small win and decide what you’d like to try tomorrow.'
                 : de
-                  ? 'Guten Morgen! Was möchtest du heute schaffen? Wähle zuerst eine wichtige Aufgabe und plane etwas Zeit ein, in der du dich ganz darauf konzentrierst.'
-                  : 'Good morning, Adventurer. What would you like to accomplish today? Pick one important quest and set aside a little time to give it your full attention.'} />
+                  ? 'Was möchtest du heute schaffen? Wähle zuerst eine wichtige Aufgabe und plane etwas Zeit ein, in der du dich ganz darauf konzentrierst.'
+                  : 'What would you like to accomplish today? Pick one important quest and set aside a little time to give it your full attention.')} />
             </MerlinBubble>
           </header>
           <div className="ritual-stats">

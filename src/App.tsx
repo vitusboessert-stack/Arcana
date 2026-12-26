@@ -138,9 +138,14 @@ export default function App() {
       flushSave();
       if (!hasPendingSave()) refreshStorage(n => n + 1);
     }
+    const preserve = () => { void navigator.storage?.persist?.().catch(() => false); };
+    window.addEventListener('pointerdown', preserve, {once: true});
+    window.addEventListener('focus', retry);
     window.addEventListener('pagehide', retry);
     document.addEventListener('visibilitychange', retry);
     return () => {
+      window.removeEventListener('pointerdown', preserve);
+      window.removeEventListener('focus', retry);
       window.removeEventListener('pagehide', retry);
       document.removeEventListener('visibilitychange', retry);
     };
@@ -149,7 +154,7 @@ export default function App() {
   const switchVeil = useRef<HTMLDivElement>(null);
   const gameScrollRef = useRef<HTMLDivElement>(null);
   const [screen, setScreen] = useState<AppScreen>(() => (save ? 'game' : 'onboarding'));
-  const [tab, setTab] = useState<TabId>('camp');
+  const [tab, setTab] = useState<TabId>(() => save?.focus.active || save?.focus.breakUntil ? 'focus' : 'camp');
   const [inVillage, setInVillage] = useState(false);
   const villageOpen = tab === 'camp' && inVillage;
   const villageDestination = useRef<RealmSection>('');
@@ -182,7 +187,7 @@ export default function App() {
   useLayoutEffect(() => {
     setAudioMix(save?.masterVolume ?? 1, save?.soundEnabled ? save.effectsVolume ?? .75 : 0);
   }, [save?.masterVolume, save?.effectsVolume, save?.soundEnabled]);
-  const nature = tab === 'camp';
+  const nature = tab === 'camp' && !inVillage;
   useEffect(() => {
     if (screen === 'game' && nature && save?.soundEnabled)
       return sceneSounds(.45, atmos.timePhase);
@@ -1207,6 +1212,7 @@ export default function App() {
                 });
               }}
               onDismissResult={() => setLastFocusResult(null)}
+              onBreak={until => mutate(d => { d.focus.breakUntil = until; })}
             />
           )}
 

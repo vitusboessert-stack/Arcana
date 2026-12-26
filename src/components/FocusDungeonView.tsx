@@ -1,3 +1,4 @@
+import { useDraggableDialog } from './sheetDrag';
 import { FilledIcon } from './FilledIcon';
 import { AchievementArt, FocusChest } from './AchievementArt';
 import { playSfx } from '../engine/sound';
@@ -36,10 +37,11 @@ interface FocusDungeonViewProps {
   onCompleteFocus: () => void;
   onCancelFocus: () => void;
   onTimerAction: (action: 'toggle' | 'restart') => void;
+  onBreak: (until?: number) => void;
   onDismissResult: () => void;
 }
 
-const DURATIONS = { classic: [15, 25, 35, 50, 90, 120], pomodoro: [30, 60, 90, 120] };
+const DURATIONS = { classic: [15, 25, 45, 60, 90], pomodoro: [30, 60, 90, 120] };
 
 // Recalculate from the persisted deadline. Browser timers can be suspended for hours.
 function useFocusClock(active: HeroSave['focus']['active']) {
@@ -73,8 +75,31 @@ function useFocusClock(active: HeroSave['focus']['active']) {
   return pausedAt ?? now;
 }
 
+const clock = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+
+function RestCard({until, de, end}: {until:number; de:boolean; end:()=>void}) {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const refresh = () => setNow(Date.now());
+    const timer = window.setInterval(refresh, 1000);
+    window.addEventListener('pageshow', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('pageshow', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
+  useEffect(() => { if (now >= until) end(); }, [now, until, end]);
+  return <div className="camp-encounter focus-session-card focus-rest">
+    <span>{de ? 'Erholungspause' : 'Focus break'}</span>
+    <strong role="timer">{clock(Math.max(0, Math.ceil((until-now)/1000)))}</strong>
+    <button className="focus-setup-start" onClick={end}>{de ? 'Pause beenden' : 'End break'}</button>
+  </div>;
+}
+
 export function FocusDungeonView({
-  save, lastResult, onStartFocus, onCompleteFocus, onCancelFocus, onDismissResult,
+  save, lastResult, onStartFocus, onCompleteFocus, onCancelFocus, onDismissResult, onBreak,
   onTimerAction, initialQuestKey,
 }: FocusDungeonViewProps) {
   const lang = save.language || 'en';
@@ -102,7 +127,7 @@ export function FocusDungeonView({
   const complete = Boolean(active && remaining === 0);
   const rest = Boolean(active && isPomodoro && !complete && elapsedSec % 1800 >= 1500);
   const elapsed = activeDuration * 60 - remaining;
-  const clock = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+
   const focusTitle = active?.questRefType === 'free' ? (de ? 'Freier Fokus' : 'Free focus') : active?.questTitle;
   const sessionState = complete ? (de ? 'Abgeschlossen' : 'Session complete')
     : paused ? (de ? 'Pausiert' : 'Paused')
@@ -153,24 +178,16 @@ export function FocusDungeonView({
     playSfx('portal', save.soundEnabled);
     const quest = linkedQuest;
     const type = !quest ? 'free' : selectedQuestKey.startsWith('habit:') ? 'habit' : 'todo';
-    const begin = () => {
-      onStartFocus(selectedDuration, type, quest?.id ?? '',
+    onStartFocus(selectedDuration, type, quest?.id ?? '',
         quest?.title ?? (pomodoroSetup ? 'Pomodoro' : de ? 'Fokus-Sitzung' : 'Focus Session'),
         quest?.domain ?? (!quest && save.campPlanning?.plan?.date === today()
           ? save.campPlanning.plan.domain : 'Discipline'), pomodoroSetup);
-    };
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      begin();
-      return;
-    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     setEntering(true);
     entranceTimer.current = window.setTimeout(() => {
-      begin();
-      entranceTimer.current = window.setTimeout(() => {
-        entranceTimer.current = null;
-        setEntering(false);
-      }, 520);
-    }, 560);
+      entranceTimer.current = null;
+      setEntering(false);
+    }, 1080);
   }
 
   const rewardPreview = (
@@ -187,9 +204,9 @@ export function FocusDungeonView({
   );
 
   return (
-    <section className="focus-room" data-active={Boolean(active || lastResult)} data-entering={entering}>
+    <section className="focus-room" data-active={Boolean(active || lastResult || save.focus.breakUntil)} data-entering={entering}>
       <div className="focus-room-hero">
-        <FocusScene active={Boolean(active || lastResult)} studying={Boolean(active && !paused && !rest && !complete && !entering)} save={save} pet={pet} />
+        <FocusScene active={Boolean(active || lastResult || save.focus.breakUntil)} studying={Boolean(active && !paused && !rest && !complete && !entering)} save={save} pet={pet} />
       </div>
       {active ? <div className="camp-encounter focus-session-card">
         <div className="camp-boss-card">
@@ -228,7 +245,7 @@ export function FocusDungeonView({
             <Square size={15} fill="currentColor" />{de ? 'Sitzung beenden' : 'End Session'}
           </button>}
         {!complete && <FocusAbandonSheet key={active.startedAt} dialog={abandonSheet} de={de} onConfirm={onCancelFocus} />}
-      </div> : !lastResult && <>
+      </div> : save.focus.breakUntil ? <RestCard until={save.focus.breakUntil} de={de} end={() => onBreak()} /> : !lastResult && <>
         <button type="button" className="camp-encounter focus-session-card portal-card"
           aria-haspopup="dialog" aria-expanded={setupOpen} disabled={entering} onClick={() => setSetupOpen(true)}>
           <span className="camp-boss-row">
@@ -339,13 +356,13 @@ export function FocusDungeonView({
           </div>}
         </CompanionMotionSheet>}
       </>}
-      {lastResult && !active && <FocusRewardSheet result={lastResult} de={de} onClose={onDismissResult} />}
+      {lastResult && !active && <FocusRewardSheet onRest={() => onBreak(Date.now() + 300000)} result={lastResult} de={de} onClose={onDismissResult} />}
       {entering && <div className="focus-portal-transition" aria-hidden="true"><div /></div>}
     </section>
   );
 }
 
-function FocusRewardSheet({ result, de, onClose }: { result: FocusClaimResult; de: boolean; onClose: () => void }) {
+function FocusRewardSheet({ result, de, onClose, onRest }: { onRest: () => void; result: FocusClaimResult; de: boolean; onClose: () => void }) {
   const rewards = [
     { kind: 'xp', label: de ? 'Erfahrung' : 'Experience', value: `+${result.xp} XP` },
     { kind: 'gold', label: 'Gold', value: `+${result.gold}` },
@@ -370,6 +387,7 @@ function FocusRewardSheet({ result, de, onClose }: { result: FocusClaimResult; d
           <dd>{reward.value}</dd>
         </div>)}
       </dl>
+      <button type="button" className="completion-continue" onClick={() => dismiss(onRest)}>{de ? '5 Minuten Pause' : 'Take a 5-minute break'}</button>
       <button type="button" className="completion-continue" onClick={() => dismiss()}>{de ? 'Weiter' : 'Continue'} <ArrowLeft className="rotate-180" size={17} /></button>
     </div>
   )}</CompanionMotionSheet>;
@@ -383,6 +401,7 @@ function FocusAbandonSheet({ dialog, de, onConfirm }: {
   de: boolean;
   onConfirm: () => void;
 }) {
+  const attachSheet = useDraggableDialog(dialog);
   const [holding, setHolding] = useState(false);
   const timeout = useRef<number | null>(null);
   const latestConfirm = useRef(onConfirm);
@@ -418,7 +437,7 @@ function FocusAbandonSheet({ dialog, de, onConfirm }: {
   };
   const isHoldKey = (key: string) => key === ' ' || key === 'Enter';
 
-  return <dialog ref={dialog} className="motion-sheet focus-abandon-sheet" aria-labelledby="focus-abandon-title"
+  return <dialog ref={attachSheet} className="motion-sheet focus-abandon-sheet" aria-labelledby="focus-abandon-title"
     aria-describedby="focus-abandon-description" onClose={stop} onCancel={event => { event.preventDefault(); close(); }} onClick={event => {
       if (event.target !== event.currentTarget) return;
       const bounds = event.currentTarget.getBoundingClientRect();
