@@ -85,19 +85,8 @@ export function TavernTalk({guest,de,boss,hint,leave,quests,bounty,children,save
     ? t('Our business is done. Safe travels.', 'Unser Handel ist abgeschlossen. Gute Reise.')
     : step ? person.lines[step] : [intro, guest==='jobs' && save.level>=10 ? t('A veteran like you can choose first.', 'Ein Veteran wie du darf zuerst wählen.') :
       guest==='rumors' ? progress : '',person.lines[0]].filter(Boolean).join(' ');
-  const eyes = {
-    inn:[[227,270],[301,270]],rumors:[[217,343],[297,339]],jobs:[[216,288],[295,276]],
-    travelers:[[240,323],[317,320]],stranger:[[217,206],[297,206]]
-  };
   return <section className="inn-talk" aria-label={person.name}>
-    <div className="inn-frame"><div className="inn-face" style={portrait}>
-      <svg className="inn-eyes" viewBox="0 0 512 768" aria-hidden="true">
-        {eyes[guest].map(([x,y])=><g key={x} transform={`translate(${x} ${y})`}>
-          <ellipse rx="24" ry="12" fill={({inn:'#a75130',rumors:'#e59b65',jobs:'#d98556',travelers:'#c66c44',stranger:'#140c0c'})[guest]}/>
-          <path d="M-19 0Q0 9 19 0" stroke="#371b18" strokeWidth="3" fill="none"/>
-        </g>)}
-      </svg>
-    </div></div>
+    <div className="inn-frame"><div className="inn-face" style={portrait}/></div>
     <button className="inn-exit" aria-label={t('Close','Schließen')} onClick={leave}><X size={18}/></button>
     <div className="inn-lines">
       <div className="merlin-dialogue">

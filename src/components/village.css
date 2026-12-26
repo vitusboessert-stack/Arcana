@@ -175,18 +175,13 @@
 @keyframes emerge {from{filter:brightness(0) drop-shadow(0 0 6px var(--arcana-lavender));transform:scale(.86)}to{filter:brightness(1) drop-shadow(0 0 24px #cb9af861)}}
 
 .inn-talk {background:#141318}
-.inn-eyes {width:100%;height:100%;opacity:0}
 .stranger-row {border-color:#ffd48566}
 @media(prefers-reduced-motion:no-preference) {
-  .inn-frame .inn-face {animation:guest-breathe 4.7s ease-in-out infinite;transform-origin:50% 85%}
-  .inn-eyes {animation:guest-blink 11s infinite}
   .inn-answers>* {animation:reply-in .28s ease-out backwards}
   .inn-answers>:nth-child(2){animation-delay:80ms}
   .inn-answers>:nth-child(3){animation-delay:160ms}
   .inn-answers>:nth-child(4){animation-delay:240ms}
 }
-@keyframes guest-breathe {50%{scale:1.003 1.009}}
-@keyframes guest-blink {0%,25%,27%,73%,75%,100%{opacity:0}25.6%,26.4%,73.6%,74.4%{opacity:1}}
 @keyframes reply-in {from{opacity:0;translate:0 5px}}
 .visitor-seat {left:19%;top:62%}
 .visitor-seat span {color:#ffe2a2;border-color:#ffe2a2}
