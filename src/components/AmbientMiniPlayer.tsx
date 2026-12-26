@@ -64,7 +64,7 @@ export function AmbientMiniPlayer({ lang, enabled, trackId, onToggle, onSelectTr
                 ? 'Musik abspielen'
                 : 'Play music'
           }
-          className="ambient-mini-control ui-touch grid place-items-center rounded-full ambient-mini-play text-[#111113] transition-transform active:scale-95"
+          className="ambient-mini-control ui-touch grid place-items-center rounded-full ambient-mini-play text-[#111113] transition-transform"
         >
           {enabled ? (
             <Pause className="h-4 w-4 fill-current" />

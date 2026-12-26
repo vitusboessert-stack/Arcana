@@ -592,9 +592,8 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .section-trigger {
-    transition: background-color 180ms ease-out, color 180ms ease-out, scale 180ms cubic-bezier(.22, 1, .36, 1);
+    transition: background-color 180ms ease-out, color 180ms ease-out;
   }
-  .section-trigger:active { scale: .95; }
   .section-enter {
     animation: section-enter 220ms cubic-bezier(.22, 1, .36, 1) backwards;
   }
@@ -2793,11 +2792,7 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
 }
 @media (prefers-reduced-motion: no-preference) {
   :is(.pixel-dock, .task-header-actions, .editor-actions, .ritual-content, .journey) button:not(:disabled) {
-    transition: scale 190ms cubic-bezier(.2,.8,.25,1), background-color 160ms ease-out, color 160ms ease-out;
-  }
-  :is(.pixel-dock, .task-header-actions, .editor-actions, .ritual-content, .journey) button:not(:disabled):active {
-    scale: .95;
-    transition-duration: 55ms;
+    transition: background-color 160ms ease-out, color 160ms ease-out;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2885,8 +2880,12 @@ body .legacy>header,body .journal-book .journal-back {top:calc(env(safe-area-ins
 body .bounty-body {padding-inline:16px}
 .v-back>svg {width:20px;height:20px}
 @media(prefers-reduced-motion:no-preference){
-  :where(button) {transition:scale 155ms ease-out}
-  body button:enabled:active {scale:.95!important;transition-duration:65ms}
+  /* Only prominent actions compress. Menu rows keep their full touch area. */
+  button:is(.camp-start,.focus-setup-start,.ritual-primary,.td-complete,.completion-continue,
+    .v-action,.trade-action,.pe-primary,.j-primary,.ls-action,.raid-actions > button:last-child):enabled {
+    transition:scale 155ms ease-out, background-color 160ms ease-out;
+    &:is(:active,[data-touch-pressed]) {scale:.97;transition-duration:65ms}
+  }
 }
 
 * { scrollbar-width: none; }
@@ -2908,12 +2907,13 @@ html[data-touch] :focus { outline: none !important; }
   overscroll-behavior-y: none;
   scroll-behavior: auto;
 }
-@media (pointer: coarse) {
-
-  /* A swipe starting on a control should not shrink the row under the finger. */
-  .game-scroll button:enabled:active, .arcana-modal button:enabled:active {
-    transition-delay: 75ms;
-  }
+@media (hover:hover) and (pointer:fine) {
+  .realm-group .section-trigger:hover, .house-row:hover {background-color:#ffffff10}
+}
+.realm-group .section-trigger[data-touch-hover], .house-row:active {background-color:#ffffff10}
+@media (prefers-reduced-motion:no-preference) {
+  .realm-group .section-trigger {transition:background-color 150ms ease-out}
+  .realm-group .section-trigger[data-touch-hover] {transition-duration:45ms}
 }
 
 .header-slot { display: contents; }

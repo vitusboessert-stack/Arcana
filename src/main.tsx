@@ -30,7 +30,21 @@ async function mount() {
 
 void mount();
 
+// Mobile browsers may defer :active until release. Reset as soon as scrolling takes over.
+let pressedButton: HTMLButtonElement | null = null;
+function releaseButton() {
+  pressedButton?.removeAttribute('data-touch-pressed');
+  pressedButton = null;
+}
+document.addEventListener('pointerup', releaseButton, true);
+document.addEventListener('pointercancel', releaseButton, true);
+window.addEventListener('blur', releaseButton);
 document.addEventListener('pointerdown', event => {
+  releaseButton();
+  if (event.isPrimary && event.pointerType === 'touch' && event.target instanceof Element) {
+    pressedButton = event.target.closest<HTMLButtonElement>('button:enabled');
+    pressedButton?.setAttribute('data-touch-pressed', '');
+  }
   document.documentElement.toggleAttribute('data-touch', event.pointerType !== 'mouse');
 }, true);
 document.addEventListener('keydown', () => document.documentElement.removeAttribute('data-touch'), true);

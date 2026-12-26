@@ -173,6 +173,21 @@ interface RealmViewsProps {
 }
 
 export function RealmViews(props: RealmViewsProps) {
+  const highlighted = useRef<Element | null>(null);
+  function highlightRow(row: Element | null) {
+    if (highlighted.current === row) return;
+    highlighted.current?.removeAttribute('data-touch-hover');
+    row?.setAttribute('data-touch-hover', '');
+    highlighted.current = row;
+  }
+  function trackRow(event: TouchEvent<HTMLDivElement>) {
+    // Touch events keep their initial target even when the finger crosses rows.
+    const finger = event.touches.length === 1 && event.touches[0];
+    const row = finger && document.elementFromPoint(finger.clientX, finger.clientY)
+      ?.closest('.realm-group .section-trigger:enabled');
+    highlightRow(row && event.currentTarget.contains(row) ? row : null);
+  }
+
   const [analyticsPeriod, setAnalyticsPeriod] = useState<'week' | 'month'>('week');
   const { save, section, onBack } = props;
   const lang = save.language || 'en';
@@ -240,7 +255,7 @@ export function RealmViews(props: RealmViewsProps) {
                 if (row.name === 'Pets') event.currentTarget.focus({ preventScroll: true });
                 handleRowClick(row.name);
               }}
-              className="section-trigger flex min-h-[var(--ui-habit-height)] w-full items-center gap-3 px-[var(--ui-card-padding)] py-2 text-left transition-colors first:rounded-t-2xl last:rounded-b-2xl hover:bg-[#202024]"
+              className="section-trigger flex min-h-[var(--ui-habit-height)] w-full items-center gap-3 px-[var(--ui-card-padding)] py-2 text-left transition-colors first:rounded-t-2xl last:rounded-b-2xl"
             >
               <span className="settings-section-icon">
                 <FilledIcon name={row.icon} size={18} />
@@ -266,7 +281,9 @@ export function RealmViews(props: RealmViewsProps) {
     );
 
     return (
-      <div key="realm-home" className="space-y-[var(--ui-section-gap)]">
+      <div key="realm-home" className="space-y-[var(--ui-section-gap)]"
+        onTouchStart={trackRow} onTouchMove={trackRow}
+        onTouchEnd={()=>highlightRow(null)} onTouchCancel={()=>highlightRow(null)}>
         <header className="task-workspace-header realm-profile-header">
           <button type="button" className="realm-back ui-touch" onClick={onBack}
             aria-label={lang === 'de' ? 'Zurück' : 'Go back'}>
@@ -1251,7 +1268,7 @@ export function AmbientPlayerCard({
                 ? 'Abspielen'
                 : 'Play'
           }
-          className="grid h-11 w-11 place-items-center rounded-full bg-[#f5f5f7] text-[#111113] transition-transform hover:scale-105 hover:bg-white active:scale-95"
+          className="grid h-11 w-11 place-items-center rounded-full bg-[#f5f5f7] text-[#111113] transition-transform hover:bg-white"
         >
           {enabled ? (
             <Pause className="h-5 w-5 fill-current" />
