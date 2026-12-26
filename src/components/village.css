@@ -1,12 +1,9 @@
-.v-switch { position:relative; height:54px; display:flex; justify-content:center; align-items:end; }
+.v-switch { height:54px; padding-top:4px; display:flex; flex-direction:column; align-items:center; }
 .pixel-dock .v-switch button:first-child {
-  position:absolute; bottom:13px; width:56px; height:56px; overflow:hidden; border-radius:50%;
-  display:grid; place-items:center; color:var(--arcana-lavender);
-  border:1px solid #ffffff26; padding:0!important; background:#29292e;
-  box-shadow:0 0 0 3px var(--dock-surface),0 3px 12px #0007;
+  display:grid; place-items:center; width:100%; height:27px; min-height:0; padding:0!important; color:#aaaab1;
 }
 .pixel-dock .v-switch button:last-child {
-  display:flex;align-items:center;gap:3px;padding:2px 7px!important;z-index:1;
+  display:flex;align-items:center;flex:none;gap:3px;padding:2px 7px!important;z-index:1;
   color:var(--arcana-lavender);background:#29292e;border:1px solid #ffffff26;border-radius:15px;
   font:600 11px/1.3 var(--font-sans);min-height:0;
 }
