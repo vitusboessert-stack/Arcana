@@ -6,15 +6,20 @@ const branches = [
   [369,43,.82,21],[351,60,.98,-8],[321,49,.84,-20],[286,63,.64,15],
 ];
 
-export function JournalLandscape({mood=2}:{mood?:number}) {
+export function JournalLandscape({mood=2, miniature=false}:{mood?:number; miniature?:boolean}) {
   const id = useId().replace(/:/g,'');
   return <div className="journal-land" data-mood={mood} aria-hidden>
-    <svg viewBox="0 0 400 200" preserveAspectRatio="none">
+    <svg viewBox={miniature ? '177 0 166 200' : '0 0 400 200'} preserveAspectRatio="xMaxYMin slice">
       <defs>
         <linearGradient id={id+'leaves'} x2=".35" y2="1">
           <stop stopColor="#918361"/><stop offset=".52" stopColor="#65604e"/><stop offset="1" stopColor="#45434a"/>
         </linearGradient>
-        <linearGradient id={id+'bark'}>
+        <radialGradient id={id+'meadow'} cx=".42" cy=".15" r=".78">
+          <stop stopColor="#efc684" stopOpacity=".6"/>
+          <stop offset=".53" stopColor="#857456" stopOpacity=".36"/>
+          <stop offset="1" stopColor="#35363a" stopOpacity=".88"/>
+        </radialGradient>
+        <linearGradient id={id+'bark'} x1=".36" x2=".6" y1=".65" y2=".54">
           <stop stopColor="#98735a"/><stop offset=".38" stopColor="#694d45"/><stop offset="1" stopColor="#443641"/>
         </linearGradient>
         <path id={id+'sprig'} d="M0 0Q-10 1-10-5Q-4-6 0-2Q-3-10 2-12Q6-8 3-2Q8-7 12-4Q10 1 3 1Q9 4 7 8Q2 7 0 3Q-6 9-9 6Q-7 2 0 0"/>
@@ -57,19 +62,22 @@ export function JournalLandscape({mood=2}:{mood?:number}) {
           <use key={x} href={'#'+id+'pine'} transform={`translate(${x} ${x<60?112:111}) scale(${.45+(i*7%9)/12}) translate(0 -27)`}/>)}
       </g>
       <path fill="var(--hill)" d="M0 151Q125 150 211 126Q314 103 400 91V200H0Z"/>
-      <path fill="#343944" opacity=".48" d="M0 154Q123 149 217 135L194 144L400 108V200H0Z"/>
+      <path fill={`url(#${id}meadow)`} d="M0 151Q125 150 211 126Q314 103 400 91V200H0Z"/>
+      <path fill="#e8bc81" opacity=".26" d="M62 158Q140 138 242 131Q179 136 168 144L202 143Q144 145 62 158"/>
+      <path fill="#494638" opacity=".35" d="M0 173Q77 150 180 155Q240 132 400 116V200H0Z"/>
+      <path fill="#38383e" opacity=".36" d="M0 163Q62 154 114 173Q224 156 400 141V200H0Z"/>
+      <g fill="#56513d" opacity=".55">
+        {[[72,153],[85,152],[208,131],[221,145],[296,132],[366,112],[371,111],[338,126],[113,158]].map(([x,y])=>
+          <path key={x} transform={`translate(${x} ${y})`} d="M0 1L-4-2L0-1L1-5L3-1L7-4L5 0Z"/>)}
+      </g>
       <g fill="#493b40">
         <path opacity=".36" d="M244 135Q271 124 306 117L389 105Q371 116 328 121L314 126Z"/>
         {branches.slice(0,5).map(([x,y,r,angle])=>
           <use key={x} href={'#'+id+'bough'} transform={`translate(${x} ${y}) rotate(${angle}) scale(${r})`}/>)}
-        <path fill={`url(#${id}bark)`} d="M295 121Q325 108 307 86Q298 73 269 70L294 71L278 49Q295 68 314 76Q318 61 299 37L321 58L337 28Q325 60 327 79Q346 72 364 41L352 66L373 57Q306 96 343 111L361 115L331 114L337 118L319 115L310 120L312 116Z"/>
-        <path fill="#513d3d" d="M307 119Q324 106 314 86L299 74Q314 80 318 88Q332 77 347 76Q319 91 329 105Q332 112 354 114L328 113L317 118L321 110Z"/>
-        <path fill="#9b7154" d="M296 120Q318 108 311 92Q322 104 309 113ZM312 117Q324 106 319 95L324 105Z"/>
-        <g fill="none" strokeLinecap="round" strokeWidth="1.15">
-          <path stroke="#b18a64" d="M278 71Q303 73 312 89M315 77Q319 69 312 57M305 115Q315 109 314 99"/>
-          <path stroke="#423439" d="M316 92Q324 103 315 112M329 111Q319 102 331 87M322 81Q321 70 326 58M304 78L292 65M326 93Q324 88 321 94T326 93Z"/>
-          <path stroke="#765641" d="M325 109L335 113M321 85Q335 74 344 73M316 83L309 76"/>
-        </g>
+        <path fill={`url(#${id}bark)`} d="M294 121Q317 113 310 92Q305 78 295 76Q275 73 270 63Q275 68 291 69L281 48Q292 68 311 74Q314 60 302 41Q315 53 319 61Q332 48 334 30Q336 46 325 65Q322 73 327 80Q346 71 363 40L353 64L374 55Q361 68 347 72Q324 83 329 101Q331 111 353 114Q338 113 325 116L317 119L318 116Q310 119 294 121Z"/>
+        <path fill="#b47e5b" opacity=".57" d="M278 69Q301 73 309 82Q314 88 315 101Q309 81 295 77ZM299 119Q317 111 313 97Q321 112 299 119"/>
+        <path fill="#48373c" opacity=".64" d="M319 116Q327 103 321 91Q324 81 351 69Q320 88 333 108L342 113Q326 110 319 116"/>
+        <path fill="#63473d" d="M311 118Q319 111 318 104Q322 112 311 118M320 84Q311 73 318 61Q316 73 320 84"/>
         {branches.slice(5).map(([x,y,r,angle])=>
           <use key={x} href={'#'+id+'bough'} transform={`translate(${x} ${y}) rotate(${angle}) scale(${r})`}/>)}
         {/* Seen from behind the right-hand end. The seat projects toward the lake. */}
@@ -98,7 +106,7 @@ export function JournalLandscape({mood=2}:{mood?:number}) {
         <circle cx="281" cy="94" r="16" opacity=".65" fill={`url(#${id}glow)`}/>
       </g>
     </svg>
-    {mood<2 && <i className="journal-rain"/>}
-    {mood>2 && <i className="journal-pollen"/>}
+    {!miniature && mood<2 && <i className="journal-rain"/>}
+    {!miniature && mood>2 && <i className="journal-pollen"/>}
   </div>;
 }

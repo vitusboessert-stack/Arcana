@@ -1,6 +1,6 @@
 import { JournalLandscape } from './JournalLandscape';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Hourglass, SquareCheck } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, Hourglass, SquareCheck } from 'lucide-react';
 import { FilledIcon } from "./FilledIcon";
 import { CompanionMotionSheet } from "./CompanionMotionSheet";
 import { ensureDailyRecord, journalEntries, shiftDate, today } from '../engine/game';
@@ -29,20 +29,27 @@ const faces = [
   ['#f7cf78','Very good','Sehr gut','M13 27H35C33 41 15 41 13 27Z'],
 ] as const;
 
+function MoodFace({i}:{i:number}) {
+  const [color,,,mouth] = faces[i];
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden fill="#302633">
+      <circle cx="24" cy="24" r="23" fill={color}/>
+      <path opacity=".14" d="M38 6A23 23 0 0 1 6 38A23 23 0 0 0 38 6"/>
+      {i===4 ? <path d="M12 20q4-8 8 0m8 0q4-8 8 0" fill="none" stroke="#302633" strokeWidth="3.6" strokeLinecap="round"/> :
+        <><ellipse cx="16" cy="20" rx="2.6" ry="3.4"/><ellipse cx="32" cy="20" rx="2.6" ry="3.4"/></>}
+      {i===0 && <path d="M11 13l8-3m10 0 8 3" stroke="#302633" strokeWidth="3" strokeLinecap="round"/>}
+      <path d={mouth} fill={i===4?'#302633':'none'} stroke="#302633" strokeWidth="3.3" strokeLinecap="round" strokeLinejoin="round"/>
+      {i===4 && <path d="M18 34Q24 29 30 34Q24 39 18 34" fill="#ed9276"/>}
+    </svg>
+  );
+}
+
 function MoodScale({de, value, select, change, write, compact}: {compact:boolean; change:()=>void; write:()=>void; de:boolean; value?:number; select:(n:number)=>void}) {
   const label = de ? 2 : 1;
   return <div className="journal-moods" role="group" aria-label={de?'Stimmung':'Mood'} data-compact={compact}>
-    <div>{faces.map(([color,en,german,mouth],i) =>
+    <div>{faces.map(([,en,german],i) =>
       <button key={en} aria-label={de ? german : en} aria-pressed={value === i} disabled={compact && value !== i} onClick={()=>compact ? write() : select(i)}>
-        <svg viewBox="0 0 48 48" aria-hidden fill="#302633">
-          <circle cx="24" cy="24" r="23" fill={color}/>
-          <path opacity=".14" d="M38 6A23 23 0 0 1 6 38A23 23 0 0 0 38 6"/>
-          {i===4 ? <path d="M12 20q4-8 8 0m8 0q4-8 8 0" fill="none" stroke="#302633" strokeWidth="3.6" strokeLinecap="round"/> :
-            <><ellipse cx="16" cy="20" rx="2.6" ry="3.4"/><ellipse cx="32" cy="20" rx="2.6" ry="3.4"/></>}
-          {i===0 && <path d="M11 13l8-3m10 0 8 3" stroke="#302633" strokeWidth="3" strokeLinecap="round"/>}
-          <path d={mouth} fill={i===4?'#302633':'none'} stroke="#302633" strokeWidth="3.3" strokeLinecap="round" strokeLinejoin="round"/>
-          {i===4 && <path d="M18 34Q24 29 30 34Q24 39 18 34" fill="#ed9276"/>}
-        </svg>
+        <MoodFace i={i}/>
       </button>)}</div>
     {compact && value !== undefined && <section>
       <button onClick={write}><strong>{faces[value][label]}</strong>{de?'Gefühle notieren':'Add what you felt'}</button>
@@ -91,6 +98,8 @@ export function AdventurerJournal({ save, back, update }: Props) {
   const record = save.dailyHistory[date];
   const compact = record?.journalMood !== undefined && !changing;
   const prompt = record?.journalPrompt ?? Math.abs(Date.parse(date) / 86400000) % prompts.length;
+  const monday = (key:string) => shiftDate(key, -((new Date(key+'T12:00:00').getDay()+6)%7));
+  const week = monday(date);
   const next = from < date;
   // Unblock navigation if the OS interrupts a page turn or disables animations.
   useEffect(() => {
@@ -122,7 +131,7 @@ export function AdventurerJournal({ save, back, update }: Props) {
       <div className="journal-star" aria-hidden><FilledIcon name="crystal" size={14} /></div>
       <div className="journal-date">
         <button aria-label={de ? 'Vortag' : 'Previous day'} onClick={() => turn(shiftDate(day,-1))}><ChevronLeft /></button>
-        <label><CalendarDays />{stamp.toLocaleDateString(locale, { weekday:'short', day:'numeric', month:'short', year: day.slice(0,4) === now.slice(0,4) ? undefined : 'numeric' })}<ChevronDown />
+        <label>{stamp.toLocaleDateString(locale, { weekday:'short', day:'numeric', month:'short', year: day.slice(0,4) === now.slice(0,4) ? undefined : 'numeric' })}<ChevronDown />
           <input type="date" aria-label={de ? 'Datum' : 'Date'} value={day} max={now}
             onClick={e => { if (e.nativeEvent.isTrusted && e.currentTarget.showPicker) { try { e.currentTarget.showPicker(); } catch { /* Use the native date control in embedded browsers. */ } } }}
             onChange={e => turn(e.target.value)} />
@@ -174,6 +183,26 @@ export function AdventurerJournal({ save, back, update }: Props) {
         </div>}
       </div>
       </div>
+      <section className="journal-week">
+        <h2>{week === monday(now) ? (de?'Diese Woche':'This week') :
+          new Date(week+'T12:00:00').toLocaleDateString(locale,{day:'numeric',month:'long'})}</h2>
+        <div>{Array.from({length:7},(_,i)=>{
+          const key = shiftDate(week,i);
+          const stamp = new Date(key+'T12:00:00');
+          const mood = save.dailyHistory[key]?.journalMood;
+          const logged = mood !== undefined && faces[mood] !== undefined;
+          return <button key={key} disabled={key>now} onClick={()=>turn(key)}
+            aria-label={stamp.toLocaleDateString(locale,{dateStyle:'full'}) + (logged ? ', '+faces[mood][de?2:1] : '')}
+            aria-pressed={date===key} aria-current={key===now?'date':undefined}>
+            <span>
+              {logged && <JournalLandscape mood={mood} miniature/>}
+              <b>{stamp.getDate()}</b>
+              {logged && <MoodFace i={mood}/>}
+            </span>
+            {stamp.toLocaleDateString(locale,{weekday:'narrow'})}
+          </button>;
+        })}</div>
+      </section>
     </div>
     {editing && <CompanionMotionSheet className="journal-editor" label={de?'Notizen':'Notes'} onClose={()=>setEditing(false)}>
       {dismiss=><>

@@ -70,7 +70,7 @@
   .journal-view :is(.journal-land *,.journal-moods *,.journal-hero h2) {animation:none!important;transition:none!important}
 }
 .journal-cover {
-  position:relative;height:clamp(380px,116cqw,650px);color:#402c39;
+  position:relative;height:clamp(380px,calc(100cqh - 58cqw - 214px),min(116cqw,650px));color:#402c39;
   background:url('../assets/images/adventurer-journal.webp') center 61.5%/100% 160% no-repeat;
   clip-path:polygon(0 7%,5% 4.5%,17% 4.5%,26% 2%,37% 1.6%,45% 3%,50% 5%,56% 2.6%,65% 1.8%,73% 2.6%,79% 3.8%,81% 2.2%,87% 2.2%,90% 4.4%,95% 4.4%,100% 7%,100% 100%,0 100%);
   mask-image:linear-gradient(black 95%,transparent);
@@ -99,7 +99,7 @@
   box-shadow:none;
 }
 .game-shell:has(.journal-view) .pixel-dock button[aria-current=page] { background:rgb(255 255 255 / .08) }
-.journal-sheet ol { flex:1; min-height:0; overflow:auto; scrollbar-width:thin; margin:0; padding:0 0 0 8cqw; overscroll-behavior:contain; background:linear-gradient(#76504880,#76504880) 2.4cqw center/1px 94% no-repeat }
+.journal-sheet ol { flex:1; min-height:0; overflow:auto; scrollbar-width:none; margin:0; padding:0 0 0 8cqw; overscroll-behavior:contain; background:linear-gradient(#76504880,#76504880) 2.4cqw center/1px 94% no-repeat }
 .journal-sheet li { min-height:20%; padding:1.1cqw 0; border-bottom:1px solid #68423d32; position:relative }
 .journal-sheet li::before { content:''; position:absolute; left:-6.5cqw; width:2cqw; height:2cqw; border:1.5px solid #604052; background:var(--journal-paper); transform:rotate(45deg) }
 .journal-sheet li span { overflow-wrap:anywhere }
@@ -120,7 +120,7 @@
 .journal-editor::backdrop {background:#07070a80;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
 .journal-editor header {padding:29px 16px 5px;flex:none}
 .journal-editor header::after {content:'';position:absolute;top:10px;left:calc(50% - 17px);width:34px;height:4px;background:#fff7;border-radius:5px}
-.journal-editor .journal-land {height:clamp(120px,min(39vw,17lvh),180px);mask-image:linear-gradient(black 50%,transparent 96%)}
+.journal-editor .journal-land {height:min(46vw,226px);mask-image:linear-gradient(black 46%,transparent 72%)}
 .journal-editor[data-keyboard=true] footer {padding-block:3px 6px}
 .journal-editor[data-keyboard=true] textarea {min-height:54px}
 .journal-editor time {display:inline-block;border-radius:18px;background:#19191cc9;padding:5px 12px;font-size:13px;line-height:17px}
@@ -158,3 +158,20 @@
   10%,88% { transform:scaleX(.45);opacity:1 }
   45% { transform:scaleX(1);opacity:1 }
 }
+
+.journal-week {padding:4px 4% max(12px,env(safe-area-inset-bottom));background:linear-gradient(#19191c,#0d0d0f 28%)}
+.journal-week h2 {margin:0 0 6px;font:700 16px/1.25 var(--font-display)}
+.journal-week>div {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1cqw}
+.journal-week button {color:#aaaab1;font:500 12px/1.4 var(--font-sans)}
+.journal-week button:disabled {opacity:.48}
+.journal-week button[aria-pressed=true] {color:white;font-weight:700}
+.journal-week button>span {
+  display:flex;align-items:center;flex-direction:column;justify-content:space-between;
+  isolation:isolate;overflow:hidden;position:relative;background:#171719;border-radius:12px;
+  aspect-ratio:5/6;padding:3px 0;margin-bottom:4px;color:#eeeef1;
+}
+.journal-week button[aria-pressed=true]>span {background:#2b2b30;outline:1px solid #fff7;outline-offset:-1px}
+.journal-week b {font-size:14px;font-weight:600;line-height:21px}
+.journal-week .journal-land {mask-image:none}
+.journal-week .journal-land+b {background:#19191c99;border-radius:14px;min-width:24px;color:white}
+.journal-week span>svg {width:47%;max-height:47%;filter:drop-shadow(0 1px 2px #15151888)}
