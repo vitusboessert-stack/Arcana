@@ -385,9 +385,10 @@ export default function App() {
     if (!themeColor) return;
     const root = document.documentElement;
     const updateColor = () => {
-      themeColor.content = root.classList.contains('opening')
+      const color = root.classList.contains('opening')
         ? '#19191c'
         : getComputedStyle(root).getPropertyValue('--app-bottom-surface').trim();
+      if (color && themeColor.content !== color) themeColor.content = color;
     };
     updateColor();
     const observer = new MutationObserver(updateColor);
