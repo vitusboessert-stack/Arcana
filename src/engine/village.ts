@@ -6,6 +6,9 @@ export interface VillageState {
   cleared: number[];
   trip?: { route: number; start: number; end: number };
   giftDay?: string;
+  ornaments?: number[];
+  branches?: Record<number, number>;
+  lights?: boolean;
   innDay?: string;
   bounty?: { name: string; wins: number };
 }
@@ -47,4 +50,35 @@ export function collect(save: HeroSave, now = Date.now()) {
   if (!state.cleared.includes(route)) state.cleared.push(route);
   const { xp, gold } = reward(route);
   earnRewards(save, xp, gold, save.language === 'de' ? 'Expedition abgeschlossen' : 'Expedition complete');
+}
+
+export const ornamentCount = 24;
+
+export function unwrapGift(save: HeroSave, day: string, roll: number) {
+  const state = save.village = village(save);
+  if (state.giftDay === day) return;
+  const owned = state.ornaments ??= [];
+  const pool = Array.from({length: ornamentCount}, (_,i) => i).filter(i => !owned.includes(i));
+  const id = pool[Math.floor(roll * pool.length)];
+  if (id !== undefined) owned.push(id);
+  state.giftDay = day;
+  earnRewards(save, 10, 10, 'Advent');
+}
+
+export function hangOrnament(save: HeroSave, slot: number, id: number | undefined) {
+  const state = village(save);
+  if (slot < 0 || slot >= ornamentCount || !Number.isInteger(slot)) return;
+  const branches = state.branches ??= {};
+  if (id === undefined) {
+    delete branches[slot];
+    return;
+  }
+  if (!state.ornaments?.includes(id)) return;
+  const from = Object.values(branches).indexOf(id);
+  if (from >= 0) {
+    const source = Number(Object.keys(branches)[from]);
+    if (branches[slot] === undefined) delete branches[source];
+    else branches[source] = branches[slot];
+  }
+  branches[slot] = id;
 }

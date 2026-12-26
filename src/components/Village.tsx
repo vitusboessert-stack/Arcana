@@ -1,3 +1,4 @@
+import { Advent } from './Advent';
 import { TavernView } from './TavernView';
 import { VillageEffects } from './VillageEffects';
 import { HouseView } from './HouseView';
@@ -5,7 +6,7 @@ import { navigatePage } from './pageMotion';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Check, Compass, Lock, Repeat2, X } from 'lucide-react';
 import type { HeroSave, RealmSection } from '../types/arcana';
-import { earnRewards, maxHp, today } from '../engine/game';
+import { maxHp, today } from '../engine/game';
 import { collect, depart, minutes, prices, regionOf, reward, unlock, village } from '../engine/village';
 import { CompanionMotionSheet } from './CompanionMotionSheet';
 import town from '../assets/village.webp';
@@ -53,24 +54,20 @@ export function Village({save, update, open}: Props & {open: (section: RealmSect
   const label = places.find(p => p[0] === place)?.[de ? 1 : 0];
   const state = village(save);
   const day = today();
-  const gift = place === 'Advent';
-  const used = (gift ? state.giftDay : state.innDay) === day;
+  const used = state.innDay === day;
   const full = save.hp >= maxHp(save.level);
   const meal = <>
-            <h3>{gift ? (de ? 'Geschenk unter dem Baum' : 'A gift beneath the tree') : (de ? 'Eine warme Mahlzeit' : 'A warm meal')}</h3>
-            <p>{de ? 'Einmal täglich' : 'Once a day'} · {gift ? '+10 XP · +10 Gold' : '+10 HP'}</p>
-            <button className="v-action" disabled={used || (!gift && full)} onClick={() => update(s => {
-              const v = s.village = village(s);
-              if (gift && v.giftDay !== day) {
-                v.giftDay = day;
-                earnRewards(s, 10, 10, 'Advent');
-              } else if (!gift && v.innDay !== day && s.hp < maxHp(s.level)) {
-                v.innDay = day;
-                s.hp = Math.min(maxHp(s.level), s.hp+10);
-              }
-            })}>{used ? (de ? 'Morgen wieder' : 'Come back tomorrow') : gift ? (de ? 'Auspacken' : 'Open gift') :
-              full ? (de ? 'Volle Gesundheit' : 'Full health') : (de ? 'Essen' : 'Eat')}</button>
-          </>;
+    <h3>{de ? 'Eine warme Mahlzeit' : 'A warm meal'}</h3>
+    <p>{de ? 'Einmal täglich' : 'Once a day'} · +10 HP</p>
+    <button className="v-action" disabled={used || full} onClick={() => update(s => {
+      const v = s.village = village(s);
+      if (v.innDay !== day && s.hp < maxHp(s.level)) {
+        v.innDay = day;
+        s.hp = Math.min(maxHp(s.level), s.hp+10);
+      }
+    })}>{used ? (de ? 'Morgen wieder' : 'Come back tomorrow') :
+      full ? (de ? 'Volle Gesundheit' : 'Full health') : (de ? 'Essen' : 'Eat')}</button>
+  </>;
   return <section className="camp-view-fit v-town" aria-label="Village">
     <img className="v-town-art" src={town} alt="" />
     <VillageEffects />
@@ -87,17 +84,17 @@ export function Village({save, update, open}: Props & {open: (section: RealmSect
         {((name === 'Expeditions' && state.trip) || (name === 'Advent' && state.giftDay !== day)) && <i />}
       </button>
     ))}
-    {place === 'Tavern' ? <TavernView save={save} update={update} close={() => choose(undefined)}
+    {place === 'Advent' ? <Advent save={save} update={update} close={() => choose(undefined)} /> :
+    place === 'Tavern' ? <TavernView save={save} update={update} close={() => choose(undefined)}
       open={section => { choose(undefined); open(section); }}>{meal}</TavernView> : place === 'House' ? <HouseView save={save} update={update} close={() => choose(undefined)}
       open={section => { choose(undefined); open(section); }}>
       <Rooms save={save} update={update} />
-    </HouseView> : place && <CompanionMotionSheet className="companion-sheet v-sheet" label={label} onClose={() => choose(undefined)}>
+    </HouseView> : place === 'Expeditions' && <CompanionMotionSheet className="companion-sheet v-sheet" label={label} onClose={() => choose(undefined)}>
       {dismiss => <div className="v-body">
         <header><h2>{label}</h2><span>{save.gold} Gold</span>
           <button aria-label={de ? 'Schließen' : 'Close'} onClick={() => dismiss()}><X size={18}/></button>
         </header>
-        {place === 'Expeditions' ? <Expeditions save={save} update={update}/> :
-          meal}
+        <Expeditions save={save} update={update}/>
       </div>}
     </CompanionMotionSheet>}
   </section>;
