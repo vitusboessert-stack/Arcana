@@ -2980,7 +2980,15 @@ html[data-touch] :focus { outline: none !important; }
 .habit-workspace-header button[aria-pressed=true]::before {background:#ac91cc38}
 @media (prefers-reduced-motion:no-preference) {
   .camp-cloak {transform-box:fill-box; transform-origin:50% 0; animation:cloak-wind 5.8s ease-in-out infinite}
-  .camp-pet-seat .rear-tail {transform-box:view-box; transform-origin:14px 18.5px;animation:companion-wag 4.7s ease-in-out infinite}
+  [data-painted-pet-rear] .rear-tail {
+    transform-box: fill-box;
+    transform-origin: 2px 1px;
+    animation: seated-tail-sweep 4.7s ease-in-out infinite;
+  }
+  @keyframes seated-tail-sweep {
+    0%, 100% { transform: skewX(-12deg) scaleX(.92); }
+    50% { transform: skewX(12deg) scaleX(1.04); }
+  }
   .camp-pet-seat .rear-ears {transform-box:fill-box; transform-origin:center bottom;animation:ear-turn 6s ease-in-out infinite}
 }
 @keyframes cloak-wind {0%,100%{transform:skewX(-.4deg)}38%{transform:skewX(1.6deg)}70%{transform:skewX(.3deg)}}
