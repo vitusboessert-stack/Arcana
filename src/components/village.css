@@ -184,3 +184,15 @@
 .visitor-seat span {color:#ffe2a2;border-color:#ffe2a2}
 .house-view:has(.inn-talk) {overflow:hidden}
 .inn-answers>button:disabled {opacity:.75}
+
+@keyframes village-snowfall {
+  0% {transform:translate(0,0)}
+  25% {transform:translate(-15px,125px)}
+  50% {transform:translate(-6px,250px)}
+  75% {transform:translate(8px,375px)}
+  100% {transform:translate(0,500px)}
+}
+.v-snow {animation:village-snowfall linear infinite}
+@media (prefers-reduced-motion:reduce) {
+  .v-snow {display:none}
+}
