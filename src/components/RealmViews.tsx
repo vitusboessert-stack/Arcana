@@ -112,7 +112,7 @@ import { RankEmblem } from './RankBadgeArt';
 import { AnalyticsPeriodSwitch, AnalyticsSection, SkillTreeSection } from './GrowthAnalyticsViews';
 import type { WorldCameraState } from '../types/arcana';
 import { PWAInstallButton } from './PwaControls';
-import { RewardList, RewardValue, type RewardChipItem } from './RewardIcons';
+import { RewardList, RewardValue } from './RewardIcons';
 
 const WorldAtlas = lazy(loadWorldAtlas);
 
@@ -358,7 +358,7 @@ export function RealmViews(props: RealmViewsProps) {
           <ChevronLeft size={20} strokeWidth={2.75} aria-hidden="true" />
         </button>
         {section !== 'Market' && <div>
-          {!['Equipment', 'Analytics', 'Achievements'].includes(section) && <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8e8e93]">{t.realmTitle}</p>}
+          {!['Equipment', 'Analytics', 'Achievements', 'Challenges'].includes(section) && <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8e8e93]">{t.realmTitle}</p>}
           <h1 className="text-xl font-semibold tracking-[-0.02em] text-[#f5f5f7]">
             {section === 'Equipment' ? (lang === 'de' ? 'Ausrüstung' : 'Equipment') : section === "Settings" ? (lang === 'de' ? 'App-Einstellungen' : 'App settings') : getRealmSectionTitle(section, lang)}
           </h1>
@@ -1306,6 +1306,77 @@ function ChallengesSection({
   const de = save.language === 'de';
   const dailyState = syncDailyChallenges(save);
   const weeklyState = syncWeeklyChallenges(save);
+  const [selected, setSelected] = useState<string>();
+  function cards(state: typeof dailyState | typeof weeklyState) {
+    const weekly = 'weekKey' in state;
+    const pool = weekly ? WEEKLY_CHALLENGE_POOL : DAILY_CHALLENGE_POOL;
+    const join = weekly ? onJoinWeekly : onJoinDaily;
+    const claim = weekly ? onClaimWeekly : onClaimDaily;
+    return state.entries.map(entry => {
+      const def = pool.find(item => item.id === entry.id);
+      if (!def) return null;
+      const title = de ? def.nameDe : def.name;
+      const description = de ? def.descDe : def.desc;
+      const badge = {
+        weekly, completed: entry.done || entry.claimed,
+        id: 'badgeId' in def ? def.badgeId : def.id,
+        name: de && 'badgeNameDe' in def ? def.badgeNameDe : def.badgeName,
+      };
+      const rewards = <RewardList iconClassName="h-3.5 w-3.5" items={[
+        { kind: 'xp', value: `+${def.completionXP}` },
+        { kind: 'gold', value: `+${def.completionGold}` },
+      ]}/>;
+      return <div key={def.id} className={`relative ui-card-radius border bg-[#18181b] ${weekly ? 'border-white/[0.07] p-5' : 'border-white/[0.08] p-4 sm:p-5'}`}>
+        <div className="flex items-start gap-4">
+          <ChallengeBadgeIcon {...badge} className="-mt-1 h-16 w-16 shrink-0 sm:h-[72px] sm:w-[72px]" />
+          <div className="min-w-0 flex-1">
+            <h3 className="text-base font-semibold text-[#f5f5f7]">{title}</h3>
+            <p className="text-[11px] font-semibold uppercase tracking-wider" style={{color:def.color}}>
+              {de ? 'Siegel' : 'Badge'} · {badge.name}
+            </p>
+            <div className="font-mono-num mt-1.5 text-xs font-semibold text-[#e8b84b]">{rewards}</div>
+            <p className="mt-1.5 text-xs text-[#8e8e93]">{description}</p>
+            <div className="mt-3" role="progressbar" aria-label={title} aria-valuenow={entry.progress} aria-valuemin={0} aria-valuemax={def.target}>
+              <MeterBar value={entry.progress} max={def.target} color="bg-gradient-to-r from-[#d49b2a] to-[#f5c249]" />
+            </div>
+            {entry.joined && <div className="mt-3 text-xs text-[#8e8e93]">
+              {entry.claimed ? <span className="inline-flex items-center gap-1.5 font-semibold text-[#30d158]">
+                <Check className="h-3.5 w-3.5" />
+                {weekly ? (de ? 'Siegel erhalten · Eingelöst' : 'Badge Earned · Claimed') : (de ? 'Eingelöst' : 'Claimed')}
+              </span> : entry.done ? (
+                <button type="button" onClick={() => claim(def.id)}
+                  className="min-h-[38px] rounded-full bg-[#30d158] px-4 py-1.5 font-semibold text-[#092110] hover:bg-[#4cd96e]">
+                  {weekly ? (de ? 'Siegel & Belohnung abholen' : 'Claim Badge & Reward') : (de ? 'Belohnung abholen' : 'Claim Reward')}
+                </button>
+              ) : (de ? 'Läuft…' : 'In Progress')}
+            </div>}
+          </div>
+        </div>
+        {!entry.joined && <button type="button" className="absolute inset-0 w-full rounded-[inherit]" aria-haspopup="dialog"
+          aria-label={title} onClick={() => setSelected(def.id)} />}
+        {!entry.joined && selected === def.id && <CompanionMotionSheet className="completion-sheet" label={title}
+          onClose={() => setSelected(undefined)}>{dismiss => (
+          <div className="completion-sheet-content">
+            <div className="completion-toolbar">
+              <span/>
+              <ChallengeBadgeIcon {...badge} className="mt-1 h-24 w-24"/>
+              <button type="button" aria-label={de ? 'Schließen' : 'Close'} onClick={() => dismiss()}><FilledIcon name="close" size={19}/></button>
+            </div>
+            <p className="completion-divider">{badge.name}</p>
+            <h2 tabIndex={-1} data-sheet-autofocus className="completion-task-name">{title}</h2>
+            <p className="text-sm text-[#bdb8c5]">{description}</p>
+            <p className="completion-divider">{de ? 'Bei Abschluss' : 'On completion'}</p>
+            <div className="font-mono-num text-sm font-semibold text-[#e8b84b]">{rewards}</div>
+            <button type="button" className="completion-continue" onClick={() => dismiss(() => join(def.id))}>
+              {de ? 'Annehmen & beitreten für' : 'Accept & join for'}
+              <RewardValue kind="gold" value={`+${def.joinGold}`} iconClassName="h-5 w-5"/>
+            </button>
+          </div>
+        )}</CompanionMotionSheet>}
+      </div>;
+    });
+  }
+
 
   return (
     <div className="space-y-6">
@@ -1323,74 +1394,7 @@ function ChallengesSection({
         </div>
 
         <div className="space-y-2.5">
-          {dailyState.entries.map((entry) => {
-            const def = DAILY_CHALLENGE_POOL.find((d) => d.id === entry.id);
-            if (!def) return null;
-            return (
-              <div key={def.id} className="ui-card-radius border border-white/[0.08] bg-[#18181b] p-4 sm:p-5">
-                <div className="flex items-start gap-4">
-                  <ChallengeBadgeIcon id={def.id} name={def.badgeName} completed={entry.done || entry.claimed}
-                    className="daily-challenge-medallion h-16 w-16 shrink-0 self-center sm:h-[72px] sm:w-[72px]" />
-                  <div className="min-w-0 flex-1">
-                    <h3 className="text-base font-semibold text-[#f5f5f7]">
-                      {de ? def.nameDe : def.name}
-                    </h3>
-                    <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: def.color }}>
-                      {de ? 'Siegel' : 'Badge'} · {def.badgeName}
-                    </p>
-                    <div className="font-mono-num mt-1.5 text-xs font-semibold text-[#e8b84b]">
-                      <RewardList iconClassName="h-3.5 w-3.5" items={[
-                        { kind: 'xp', value: `+${def.completionXP}` },
-                        { kind: 'gold', value: `+${def.completionGold}` },
-                      ]} />
-                    </div>
-                    <p className="mt-1.5 text-xs text-[#8e8e93]">{de ? def.descDe : def.desc}</p>
-                  </div>
-                </div>
-
-                <div className="my-3">
-                  <MeterBar
-                    value={entry.progress}
-                    max={def.target}
-                    color="bg-gradient-to-r from-[#d49b2a] to-[#f5c249]"
-                  />
-                </div>
-
-                <div className="flex items-center justify-between gap-3">
-                  <span className="font-mono-num text-xs text-[#8e8e93]">
-                    {entry.progress} / {def.target}
-                  </span>
-                  {!entry.joined ? (
-                    <button
-                      type="button"
-                      onClick={() => onJoinDaily(def.id)}
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#f5f5f7] px-4 py-1.5 text-xs font-semibold text-[#111113] hover:bg-white"
-                    >
-                      <span>{de ? 'Annehmen' : 'Join'}</span>
-                      <RewardValue kind="gold" value={`+${def.joinGold}`} iconClassName="h-3.5 w-3.5" />
-                    </button>
-                  ) : entry.claimed ? (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#30d158]">
-                      <Check className="h-3.5 w-3.5" />
-                      {de ? 'Eingelöst' : 'Claimed'}
-                    </span>
-                  ) : entry.done ? (
-                    <button
-                      type="button"
-                      onClick={() => onClaimDaily(def.id)}
-                      className="min-h-[38px] rounded-full bg-[#30d158] px-4 py-1.5 text-xs font-semibold text-[#092110] hover:bg-[#4cd96e]"
-                    >
-                      {de ? 'Belohnung abholen' : 'Claim Reward'}
-                    </button>
-                  ) : (
-                    <span className="text-xs font-semibold text-[#8e8e93]">
-                      {de ? 'Läuft…' : 'In Progress'}
-                    </span>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+          {cards(dailyState)}
         </div>
       </div>
 
@@ -1413,85 +1417,7 @@ function ChallengesSection({
         </div>
 
         <div className="space-y-2.5">
-          {weeklyState.entries.map((entry) => {
-            const def = WEEKLY_CHALLENGE_POOL.find((w) => w.id === entry.id);
-            if (!def) return null;
-            const badgeCompleted = Boolean(entry.done || entry.claimed);
-            return (
-              <div key={def.id} className="ui-card-radius border border-white/[0.07] bg-[#18181b] p-5">
-                <div className="flex items-start gap-4">
-                  <ChallengeBadgeIcon weekly id={def.badgeId} name={de ? def.badgeNameDe : def.badgeName}
-                    completed={badgeCompleted} className="weekly-challenge-medallion h-16 w-16 shrink-0 self-center sm:h-[72px] sm:w-[72px]" />
-
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div>
-                        <h3 className="text-base font-semibold text-[#f5f5f7]">
-                          {de ? def.nameDe : def.name}
-                        </h3>
-                        <p
-                          className="text-[11px] font-semibold uppercase tracking-wider"
-                          style={{ color: def.color }}
-                        >
-                          {de ? 'Siegel' : 'Badge'} · {de ? def.badgeNameDe : def.badgeName}
-                        </p>
-                      </div>
-                      <span className="font-mono-num text-xs font-semibold text-[#e8b84b]">
-                        <RewardList
-                          iconClassName="h-3.5 w-3.5"
-                          items={
-                            [
-                              { kind: 'xp', value: `+${def.completionXP}` },
-                              { kind: 'gold', value: `+${def.completionGold}` },
-                            ] as RewardChipItem[]
-                          }
-                        />
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-xs text-[#8e8e93]">
-                      {de ? def.descDe : def.desc}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="my-3.5">
-                  <MeterBar value={entry.progress} max={def.target} color="bg-gradient-to-r from-[#d49b2a] to-[#f5c249]" />
-                </div>
-                <div className="flex items-center justify-between gap-3">
-                  <span className="font-mono-num text-xs text-[#8e8e93]">
-                    {entry.progress} / {def.target}
-                  </span>
-                  {!entry.joined ? (
-                    <button
-                      type="button"
-                      onClick={() => onJoinWeekly(def.id)}
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#f5f5f7] px-4 py-1.5 text-xs font-semibold text-[#111113] hover:bg-white"
-                    >
-                      <span>{de ? 'Annehmen' : 'Join'}</span>
-                      <RewardValue kind="gold" value={`+${def.joinGold}`} iconClassName="h-3.5 w-3.5" />
-                    </button>
-                  ) : entry.claimed ? (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#30d158]">
-                      <Check className="h-3.5 w-3.5" />
-                      {de ? 'Siegel erhalten · Eingelöst' : 'Badge Earned · Claimed'}
-                    </span>
-                  ) : entry.done ? (
-                    <button
-                      type="button"
-                      onClick={() => onClaimWeekly(def.id)}
-                      className="min-h-[38px] rounded-full bg-[#30d158] px-4 py-1.5 text-xs font-semibold text-[#092110] hover:bg-[#4cd96e]"
-                    >
-                      {de ? 'Siegel & Belohnung abholen' : 'Claim Badge & Reward'}
-                    </button>
-                  ) : (
-                    <span className="text-xs font-semibold text-[#8e8e93]">
-                      {de ? 'Läuft…' : 'In Progress'}
-                    </span>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+          {cards(weeklyState)}
         </div>
       </div>
     </div>

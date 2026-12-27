@@ -20,7 +20,7 @@ import { TaskDetails, type Task, type TaskAction } from './components/TaskDetail
 import { addTodo, campRecap } from './engine/camp';
 import { TaskChecklist } from './components/TaskFormFields';
 import { reserveTaskStake, settleTaskStake } from './engine/taskExtras';
-import type { TaskExtras } from './types/arcana';
+import { DAILY_CHALLENGE_POOL, WEEKLY_CHALLENGE_POOL, type TaskExtras } from './types/arcana';
 import { CAMP_QUESTS, campProgress, completedChapters, writeAdventure } from './engine/adventure';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
@@ -1269,7 +1269,8 @@ export default function App() {
               onJoinWeeklyChallenge={(id) => {
                 if (mutate((d) => joinWeeklyChallenge(d, id))) {
                   playSfx('quest', save.soundEnabled);
-                  notify(lang === 'de' ? 'Wochen-Challenge angenommen · +25 Gold' : 'Weekly challenge joined · +25 Gold');
+                  const bonus = WEEKLY_CHALLENGE_POOL.find(item => item.id === id)!.joinGold;
+                  notify(lang === 'de' ? `Wochen-Challenge angenommen · +${bonus} Gold` : `Weekly challenge joined · +${bonus} Gold`);
                 }
               }}
               onClaimWeeklyChallenge={(id) => {
@@ -1286,7 +1287,8 @@ export default function App() {
               onJoinDailyChallenge={(id) => {
                 if (mutate((d) => joinDailyChallenge(d, id))) {
                   playSfx('quest', save.soundEnabled);
-                  notify(lang === 'de' ? 'Tages-Challenge angenommen · +15 Gold' : 'Daily challenge joined · +15 Gold');
+                  const bonus = DAILY_CHALLENGE_POOL.find(item => item.id === id)!.joinGold;
+                  notify(lang === 'de' ? `Tages-Challenge angenommen · +${bonus} Gold` : `Daily challenge joined · +${bonus} Gold`);
                 }
               }}
               onClaimDailyChallenge={(id) => {
