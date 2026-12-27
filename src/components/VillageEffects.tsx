@@ -41,21 +41,16 @@ export function VillageEffects() {
       <linearGradient id={id+'-ice'}>
         <stop stopColor="#faf4ff"/><stop offset="1" stopColor="#9699cc"/>
       </linearGradient>
-      <linearGradient id={id+'-cloth'}>
-        <stop stopColor="#40284e"/><stop offset=".48" stopColor="#915b81"/>
-        <stop offset=".8" stopColor="#583861"/><stop offset="1" stopColor="#805678"/>
-      </linearGradient>
     </defs>
     {eaves.map(([x,y,scale]) => <g key={x} transform={`translate(${x} ${y}) scale(${scale})`}>
       <path fill="#ccc1eb" d="M0 0Q5-3 12 0Q22-2 27 1L23 3L5 2Z"/>
       {[0,6,11,19,23].map((dx,i) => <path key={dx} fill={'url(#'+id+'-ice)'}
         d={`M${dx} 0h4l-2 ${[9,16,7,12,5][i]}Z`}/>)}
     </g>)}
-    <g transform="translate(168 63)">
-      <path stroke="#4d3449" strokeWidth="2.6" d="M0 -3V29"/>
-      <circle cy="-3" r="3" fill="#edbe80"/>
+    <g transform="translate(74 751)">
+      <path stroke="#67454a" strokeWidth="3" strokeLinecap="round" d="M0 -2V40"/>
       <g className="v-pennant">
-        <path fill={'url(#'+id+'-cloth)'} stroke="#cf936f" strokeWidth="1.2"
+        <path fill="#c34b47"
           d="M0 0Q-12 -5 -24 0T-52 0L-42 11 -52 22Q-37 27 -24 22T0 22Z">
           {!reduceMotion && <animate attributeName="d" dur="4.8s" repeatCount="indefinite" calcMode="spline"
             keySplines=".42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1"
@@ -65,7 +60,6 @@ export function VillageEffects() {
                     M0 0Q-12 -1 -24 2T-51 -3L-40 8 -51 19Q-37 27 -24 24T0 22Z;
                     M0 0Q-12 -5 -24 0T-52 0L-42 11 -52 22Q-37 27 -24 22T0 22Z"/>}
         </path>
-        <path fill="#f9cf90" d="M-14 4l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/>
       </g>
     </g>
     {chimneys.map(([x,y], i) => <g key={x} transform={`translate(${x} ${y})`}>
