@@ -1,4 +1,4 @@
-import { SlothDay } from './components/SlothDay';
+import { SlowDay } from './components/SlowDay';
 import { startSlothDay } from './engine/sloth';
 import { TimeOfDayIcon } from './components/TimeOfDayIcon';
 import { flushSync } from 'react-dom';
@@ -928,12 +928,12 @@ export default function App() {
                 </MerlinDialogue>
               )}
 
-              {slothSheet && <SlothDay save={save} close={()=>setSlothSheet(false)}
+              {slothSheet && <SlowDay save={save} close={()=>setSlothSheet(false)}
                 start={steps=>mutate(s=>startSlothDay(s,steps))}/>}
               {sloth && habitDate===today() && <div className="flex items-center justify-between gap-3 text-sm">
-                <strong>Sloth Day</strong>
+                <strong>Slow Day</strong>
                 <button className="text-[#c5a9e5] py-3" onClick={toggleSloth}>
-                  {minimal ? (lang==='de'?'Normale Ansicht':'Regular view') : (lang==='de'?'Zur Sloth-Ansicht':'Sloth view')}
+                  {minimal ? (lang==='de'?'Normale Ansicht':'Regular view') : (lang==='de'?'Zur Slow-Day-Ansicht':'Slow Day view')}
                 </button>
               </div>}
               {dueHabits.length > 0 ? (

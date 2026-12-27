@@ -1,4 +1,4 @@
-import { SlothIcon } from './SlothIcon';
+import { TurtleIcon } from './TurtleIcon';
 import { HeaderSlot } from './HeaderSlot';
 import { FilledIcon } from './FilledIcon';
 import { useLayoutEffect, useRef, useState } from 'react';
@@ -63,8 +63,8 @@ export function HabitCalendar({date,today,lang,onDate,minimal,onMinimal,onAdd}: 
         ? <span className="habit-header-day" key={i}>{value}</span>
         : value)}</h1>
       <div className="task-header-actions">
-        <button type="button" aria-label="Sloth Day" aria-pressed={minimal} onClick={onMinimal}>
-          <SlothIcon/>
+        <button type="button" aria-label="Slow Day" aria-pressed={minimal} onClick={onMinimal}>
+          <TurtleIcon/>
         </button>
         <button type="button" aria-label={de?'Monatskalender':'Month calendar'} aria-expanded={expanded} aria-controls="habit-month-calendar"
           onClick={()=>{if(!expanded)setMonth(startOfMonth(date));setExpanded(!expanded);}}><FilledIcon name="calendar" size={19} /></button>

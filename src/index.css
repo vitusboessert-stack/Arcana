@@ -1659,7 +1659,7 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
   text-align: center;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .completion-sheet[open]:not(.sloth-sheet) :is(.completion-divider, .completion-task-name, .completion-streak,
+  .completion-sheet[open]:not(.slow-sheet) :is(.completion-divider, .completion-task-name, .completion-streak,
     .completion-rewards > div, .completion-meter, .completion-details, .completion-event, .completion-continue) {
     animation: completion-content-enter 240ms cubic-bezier(.2,.8,.2,1) var(--completion-delay, 100ms) both;
   }
@@ -2985,27 +2985,33 @@ html[data-touch] :focus { outline: none !important; }
 @keyframes cloak-wind {0%,100%{transform:skewX(-.4deg)}38%{transform:skewX(1.6deg)}70%{transform:skewX(.3deg)}}
 @keyframes ear-turn {0%,52%,65%,78%,100%{transform:none}58%,71%{transform:rotate(7deg)}}
 
-dialog.sloth-sheet {max-height:calc(var(--visible-height,100dvh) - env(safe-area-inset-top) - 8px);overflow:hidden}
-.sloth-sheet[open] {display:flex;flex-direction:column}
-.sloth-sheet form {display:flex;flex-direction:column;min-height:0;min-width:0;overflow-wrap:anywhere}
-.sloth-sheet .completion-emblem {grid-column:2;color:white;background:#332b40;--sloth-cutout:#332b40;border-color:var(--arcana-lavender)}
-.sloth-copy {text-align:center}
-.sloth-sheet p {font-size:14px;line-height:1.4;color:#c6c3ce;text-align:center;margin-top:7px}
-.sloth-copy p+p {color:#d6c2ef}
-.sloth-fields {display:grid;gap:8px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px}
-.sloth-sheet form>:not(.sloth-fields) {flex-shrink:0}
-.sloth-sheet label {text-align:left;display:grid;gap:4px;font-size:14px;font-weight:600;border:1px solid #35333a;border-radius:12px;background:#202024;padding:9px 12px;min-width:0}
-.sloth-sheet input {min-width:0;width:100%;background:transparent;padding:3px 0;font:400 16px/1.3 var(--font-sans);color:white}
-.sloth-sheet .completion-continue:disabled {opacity:.5}
-dialog.sloth-sheet[data-keyboard] {width:min(96%,29rem);padding-bottom:6px}
-.sloth-sheet[data-keyboard] form {gap:6px;padding:0 10px 9px}
-.sloth-sheet[data-keyboard] .completion-toolbar {height:30px}
-.sloth-sheet[data-keyboard] .completion-toolbar button {margin-top:3px}
-.sloth-sheet[data-keyboard] .completion-emblem {width:42px}
-.sloth-sheet[data-keyboard] .completion-emblem svg {width:28px}
-.sloth-sheet[data-keyboard] h2 {font-size:20px;margin:0}
-.sloth-sheet[data-keyboard] :is(.sloth-copy p:first-of-type,.completion-divider) {display:none}
-.sloth-sheet[data-keyboard] .sloth-copy p+p {font-size:12px;line-height:1.25;margin:4px 0 0}
-.sloth-sheet[data-keyboard] .sloth-fields {gap:5px}
-.sloth-sheet[data-keyboard] label {grid-template-columns:40% minmax(0,1fr);align-items:center;font-size:13px;line-height:1.2;padding:4px 9px}
-.sloth-sheet[data-keyboard] input {padding-left:8px;border-left:1px solid #45434b}
+dialog.slow-sheet {max-height:calc(var(--visible-height,100dvh) - env(safe-area-inset-top) - 8px);overflow:hidden}
+.slow-sheet[open] {display:flex;flex-direction:column}
+.slow-sheet form {display:flex;flex-direction:column;min-height:0;min-width:0;overflow-wrap:anywhere}
+.slow-sheet .completion-emblem {grid-column:2;--shell-line:#2e3429}
+.slow-copy {text-align:center}
+.slow-sheet p {font-size:14px;line-height:1.4;color:#c6c3ce;text-align:center;margin-top:7px}
+.slow-copy p+p {color:#d6c2ef}
+.slow-fields {gap:8px;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.slow-sheet form>:not(.slow-fields) {flex-shrink:0}
+.slow-sheet label {text-align:left;gap:4px;font-size:14px;font-weight:600;border:1px solid #35333a;border-radius:12px;background:#202024;padding:9px 12px;min-width:0}
+.slow-sheet input {min-width:0;width:100%;background:transparent;padding:3px 0;font:400 16px/1.3 var(--font-sans);color:white}
+.slow-sheet .completion-continue:disabled {opacity:.5}
+dialog.slow-sheet[data-keyboard] {padding-bottom:6px}
+.slow-sheet[data-keyboard] form {gap:6px;padding-bottom:9px}
+.slow-sheet[data-keyboard] .completion-toolbar {height:30px}
+.slow-sheet[data-keyboard] .completion-toolbar button {margin-top:3px}
+.slow-sheet[data-keyboard] .completion-emblem {width:42px}
+.slow-sheet[data-keyboard] .completion-emblem svg {width:28px}
+.slow-sheet[data-keyboard] h2 {font-size:20px;margin:0}
+.slow-sheet[data-keyboard] :is(.slow-copy p,.completion-divider) {display:none}
+.slow-sheet .slow-fields {display:flex;flex-direction:column;padding:5px;scroll-padding:5px}
+.slow-fields label {flex:none;display:flex;flex-direction:column;transform-origin:center}
+.slow-fields label:focus-within {transform:scale(1.025);background:#29292f;border-color:#706482}
+@media (prefers-reduced-motion:no-preference) {
+  .slow-fields label {transition:transform .18s ease-out,background-color .18s ease-out}
+}
+@media (prefers-reduced-motion:reduce) {
+  .slow-fields label:focus-within {transform:none}
+}
+.slow-fields label input:focus-visible {outline:none;box-shadow:none}
