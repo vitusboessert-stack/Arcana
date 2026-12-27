@@ -23,6 +23,21 @@ const snowfall = [18, 12, 8].map((seconds, layer) => (
   </g>
 ));
 
+// Sample a travelling wave once. The pole stays fixed and both hems move together.
+const pennantFrames = Array.from({length: 49}, (_, frame) => {
+  const phase = (frame % 48) * Math.PI / 24;
+  const y = (x: number) => (x / 52) * (4.5 * Math.sin(phase - x * .12)
+    + .85 * Math.sin(2 * phase - x * .19));
+  const point = (x: number, offset: number) => `${-x} ${(offset + y(x)).toFixed(2)}`;
+  const hem = (start: number, step: number, offset: number) =>
+    Array.from({length: 8}, (_, i) => {
+      const x = start + i * step;
+      const control = 2 * y(x + step / 2) - (y(x) + y(x + step)) / 2;
+      return `Q${-x - step / 2} ${(offset + control).toFixed(2)} ${point(x + step, offset)}`;
+    }).join('');
+  return `M0 0${hem(0, 6.5, 0)}L${point(42, 11)}L${point(52, 22)}${hem(52, -6.5, 22)}Z`;
+});
+
 export function VillageEffects() {
   const id = useId();
   const reduceMotion = useReducedMotion();
@@ -50,15 +65,9 @@ export function VillageEffects() {
     <g transform="translate(70 749)">
       <path stroke="#67454a" strokeWidth="3" strokeLinecap="round" d="M0 -2V40"/>
       <g className="v-pennant">
-        <path fill="#955c92"
-          d="M0 0Q-12 -5 -24 0T-52 0L-42 11 -52 22Q-37 27 -24 22T0 22Z">
-          {!reduceMotion && <animate attributeName="d" dur="4.8s" repeatCount="indefinite" calcMode="spline"
-            keySplines=".42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1"
-            values="M0 0Q-12 -5 -24 0T-52 0L-42 11 -52 22Q-37 27 -24 22T0 22Z;
-                    M0 0Q-12 1 -24 -2T-50 3L-41 14 -50 25Q-37 17 -24 20T0 22Z;
-                    M0 0Q-12 5 -24 0T-52 0L-42 11 -52 22Q-37 17 -24 22T0 22Z;
-                    M0 0Q-12 -1 -24 2T-51 -3L-40 8 -51 19Q-37 27 -24 24T0 22Z;
-                    M0 0Q-12 -5 -24 0T-52 0L-42 11 -52 22Q-37 27 -24 22T0 22Z"/>}
+        <path fill="#955c92" d={pennantFrames[0]}>
+          {!reduceMotion && <animate attributeName="d" dur="2.8s" repeatCount="indefinite"
+            calcMode="linear" values={pennantFrames.join(';')}/>}
         </path>
       </g>
     </g>
