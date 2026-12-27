@@ -1,7 +1,7 @@
 {
-  "appId": "io.github.vitusboessert.arcana",
+  "appId": "com.vitus.arcana",
   "appName": "Arcana",
-  "webDir": "www",
+  "webDir": "dist",
   "backgroundColor": "#19191c",
   "ios": { "backgroundColor": "#19191c", "contentInset": "never" },
   "plugins": {

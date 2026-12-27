@@ -1,0 +1,57 @@
+name: Arcana unsigned iOS IPA
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install web and Capacitor dependencies
+        run: |
+          xcodebuild -version
+          npm install --no-audit --no-fund
+          npm ci --prefix native
+      - name: Build and sync bundled web assets
+        run: |
+          npm --prefix native run sync
+          test -s native/ios/App/App/public/index.html
+          test ! -e native/ios/App/App/public/sw.js
+      - name: Compile unsigned device release
+        run: |
+          xcodebuild -project native/ios/App/App.xcodeproj -scheme App \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/Arcana" CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Package and verify Arcana.ipa
+        run: |
+          mkdir Payload
+          ditto "$RUNNER_TEMP/Arcana/Build/Products/Release-iphoneos/App.app" Payload/App.app
+          ditto -c -k --keepParent --norsrc Payload Arcana.ipa
+          unzip -tq Arcana.ipa
+          unzip -q Arcana.ipa -d "$RUNNER_TEMP/verify"
+          cd "$RUNNER_TEMP/verify/Payload/App.app"
+          test "$(plutil -extract CFBundleIdentifier raw Info.plist)" = com.vitus.arcana
+          test "$(plutil -extract CFBundleDisplayName raw Info.plist)" = Arcana
+          test "$(plutil -extract DTPlatformName raw Info.plist)" = iphoneos
+          exe="$(plutil -extract CFBundleExecutable raw Info.plist)"
+          test -x "$exe"
+          lipo -verify_arch arm64 "$exe"
+          test -s public/index.html
+          test -s capacitor.config.json
+          test ! -e public/sw.js
+          test ! -e embedded.mobileprovision
+          test ! -e _CodeSignature
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Arcana-IPA
+          path: Arcana.ipa
+          if-no-files-found: error
+          compression-level: 0
