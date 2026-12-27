@@ -2985,8 +2985,9 @@ html[data-touch] :focus { outline: none !important; }
 @keyframes cloak-wind {0%,100%{transform:skewX(-.4deg)}38%{transform:skewX(1.6deg)}70%{transform:skewX(.3deg)}}
 @keyframes ear-turn {0%,52%,65%,78%,100%{transform:none}58%,71%{transform:rotate(7deg)}}
 
-dialog.sloth-sheet {max-height:88dvh; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none}
-.sloth-sheet form {display:grid; gap:16px; min-width:0; overflow-wrap:anywhere}
+dialog.sloth-sheet {max-height:min(88dvh,calc(var(--visible-height,100dvh) - env(safe-area-inset-top) - 8px)); overflow:hidden; overscroll-behavior:contain; scrollbar-width:none}
+.sloth-sheet[open] {display:flex; flex-direction:column}
+.sloth-sheet form {display:flex; flex-direction:column; min-height:0; gap:16px; min-width:0; overflow-wrap:anywhere}
 .sloth-sheet form::before {content:''; width:32px; height:4px; border-radius:4px; background:#ffffff40; margin:auto}
 .sloth-copy {text-align:center}
 .sloth-copy svg {margin:auto}
@@ -2996,3 +2997,16 @@ dialog.sloth-sheet {max-height:88dvh; overflow-y:auto; overscroll-behavior:conta
 .sloth-sheet input {min-width:0; width:100%; padding:13px; background:#27272d; border-radius:13px; font:400 16px var(--font-sans); color:white}
 .sloth-sheet form>button {background:var(--arcana-lavender); color:#17131d; font-weight:700; border-radius:24px; padding:14px}
 .sloth-sheet form>button:disabled {opacity:.45}
+
+.sloth-fields {display:grid;gap:16px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:3px}
+.sloth-sheet form>:not(.sloth-fields) {flex-shrink:0}
+dialog.sloth-sheet[data-keyboard] {padding:10px 14px}
+.sloth-sheet[data-keyboard] :is(form,.sloth-fields) {gap:8px}
+.sloth-sheet[data-keyboard] .sloth-copy {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:10px}
+.sloth-sheet[data-keyboard] .sloth-copy svg {width:44px;margin:0}
+.sloth-sheet[data-keyboard] h2 {font-size:20px;margin:0}
+.sloth-sheet[data-keyboard] .sloth-copy p:first-of-type {display:none}
+.sloth-sheet[data-keyboard] .sloth-copy p+p {flex-basis:100%;font-size:12px;line-height:1.25;margin:4px 0 0}
+.sloth-sheet[data-keyboard] label {grid-template-columns:36% minmax(0,1fr);align-items:center;font-size:13px}
+.sloth-sheet[data-keyboard] input {padding:10px;line-height:20px}
+.sloth-sheet[data-keyboard] form>button {padding:10px}

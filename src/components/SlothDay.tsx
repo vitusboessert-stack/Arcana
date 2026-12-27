@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { HeroSave } from '../types/arcana';
 import { slothPlan } from '../engine/sloth';
 import { CompanionMotionSheet } from './CompanionMotionSheet';
@@ -21,13 +21,41 @@ function HangingSloth() {
 }
 
 export function SlothDay({save,close,start}:{save:HeroSave;close:()=>void;start:(steps:Record<string,string>)=>void}) {
+  const form = useRef<HTMLFormElement>(null);
+  useLayoutEffect(()=>{
+    const sheet = form.current?.closest('dialog');
+    const viewport = window.visualViewport;
+    if (!sheet || !viewport) return;
+    const fit = () => {
+      if (viewport.scale !== 1) return;
+      const keyboard = viewport.height < window.innerHeight * .84;
+      sheet.toggleAttribute('data-keyboard',keyboard);
+      sheet.style.setProperty('--visible-height',viewport.height+'px');
+      sheet.style.bottom = Math.max(0,innerHeight-viewport.height-viewport.offsetTop)+'px';
+      const input = document.activeElement;
+      if (keyboard && input instanceof HTMLInputElement && sheet.contains(input)) {
+        const list = input.closest('.sloth-fields');
+        if (!list) return;
+        const bounds = list.getBoundingClientRect();
+        const field = input.getBoundingClientRect();
+        list.scrollTop += Math.max(0,field.bottom-bounds.bottom)+Math.min(0,field.top-bounds.top);
+      }
+    };
+    fit();
+    viewport.addEventListener('resize',fit);
+    viewport.addEventListener('scroll',fit);
+    return ()=>{
+      viewport.removeEventListener('resize',fit);
+      viewport.removeEventListener('scroll',fit);
+    };
+  },[]);
   const de = save.language==='de';
   const {habits,next,available} = slothPlan(save);
   const [steps,setSteps] = useState<Record<string,string>>({});
   const ready = habits.length>0 && habits.every(h=>steps[h.id]?.trim() && steps[h.id].trim().toLowerCase()!==h.title.trim().toLowerCase());
   const unlock = next && new Date(next+'T12:00:00').toLocaleDateString(de?'de-DE':'en-GB',{weekday:'long',day:'numeric',month:'long'});
   return <CompanionMotionSheet label="Sloth Day" className="journey-sheet sloth-sheet" onClose={close}>
-    {dismiss=><form onSubmit={event=>{event.preventDefault(); if(available && ready) dismiss(()=>start(steps));}}>
+    {dismiss=><form ref={form} onSubmit={event=>{event.preventDefault(); if(available && ready) dismiss(()=>start(steps));}}>
       <div className="sloth-copy">
         <HangingSloth/>
         <h2>Sloth Day</h2>
@@ -36,10 +64,10 @@ export function SlothDay({save,close,start}:{save:HeroSave;close:()=>void;start:
       </div>
       {!available ? <p>{de?'Wieder verfügbar am ':'Available again on '}{unlock}</p> :
         !habits.length ? <p>{de?'Heute sind keine positiven Habits mehr offen.':'No positive habits left today.'}</p> :
-        habits.map(h=><label key={h.id}>{h.title}
+        <div className="sloth-fields">{habits.map(h=><label key={h.id}>{h.title}
           <input required maxLength={100} value={steps[h.id]??''} placeholder={de?'Mein kleinster Schritt':'My smallest step'}
             onChange={e=>setSteps({...steps,[h.id]:e.target.value})}/>
-        </label>)}
+        </label>)}</div>}
       {available && habits.length ? <button disabled={!ready}>{de?'Sloth Day starten':'Start Sloth Day'}</button>
         : <button type="button" onClick={()=>dismiss()}>{de?'Schließen':'Close'}</button>}
     </form>}
