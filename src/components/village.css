@@ -55,18 +55,17 @@
 .v-trip p {font-variant-numeric:tabular-nums;color:#c9bdde}
 
 @media (prefers-reduced-motion: no-preference) {
-  html:root[data-page-motion=village] {
-    --iris-close:900ms;
-    --iris-ease:cubic-bezier(.42,0,.58,1);
-  }
+  html:root[data-page-motion=village] #root {pointer-events:none;min-height:100dvh}
+  html:root[data-page-motion=village],
+  html:root[data-page-motion=village] body,
   html:root[data-page-motion=village]::view-transition-image-pair(root) {
     background:var(--surface-elevated);
   }
   html:root[data-page-motion=village]::view-transition-old(root) {
-    animation: place-iris var(--iris-close) var(--iris-ease) both;
+    animation:none; opacity:0;
   }
   html:root[data-page-motion=village]::view-transition-new(root) {
-    animation: place-iris 820ms var(--iris-close) var(--iris-ease) reverse both;
+    animation: place-iris 820ms cubic-bezier(.42,0,.58,1) reverse both;
   }
   html:root[data-page-motion=village] .v-sheet[open] {animation:none}
   @keyframes place-iris {
