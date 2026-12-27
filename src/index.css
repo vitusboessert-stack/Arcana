@@ -2370,7 +2370,8 @@ html:has(.motion-sheet[open]) .game-scroll { overflow: hidden; }
     animation: pet-blink 6.3s ease-in-out infinite;
   }
   .camp-pet-seat[data-awake="true"] .pet-tail {
-    transform-origin: 20px 20px;
+    transform-box: view-box;
+    transform-origin: 21px 17px;
     animation: companion-wag 4.5s ease-in-out infinite;
   }
   @keyframes pet-breath {50% {transform:scaleY(1.035)}}
@@ -2979,7 +2980,7 @@ html[data-touch] :focus { outline: none !important; }
 .habit-workspace-header button[aria-pressed=true]::before {background:#ac91cc38}
 @media (prefers-reduced-motion:no-preference) {
   .camp-cloak {transform-box:fill-box; transform-origin:50% 0; animation:cloak-wind 5.8s ease-in-out infinite}
-  .camp-pet-seat .rear-tail {transform-box:fill-box; transform-origin:left bottom;animation:companion-wag 4.7s ease-in-out infinite}
+  .camp-pet-seat .rear-tail {transform-box:view-box; transform-origin:14px 18.5px;animation:companion-wag 4.7s ease-in-out infinite}
   .camp-pet-seat .rear-ears {transform-box:fill-box; transform-origin:center bottom;animation:ear-turn 6s ease-in-out infinite}
 }
 @keyframes cloak-wind {0%,100%{transform:skewX(-.4deg)}38%{transform:skewX(1.6deg)}70%{transform:skewX(.3deg)}}

@@ -41,8 +41,8 @@ export function paintPet({ sprite, color }: Pet, resting: boolean) {
             path('M12 21Q16 22 19 21L18 24 13 23Z', pale)
           : path('M20 17Q26 15 27 9Q30 17 26 21Q22 25 15 22Z', shade) +
             path('M26 13 27 9Q30 15 27 18L25 17Z', pale)
-        : sprite === 'cat' || sprite === 'squirrel' || sprite === 'wolf'
-          ? path('M20 19Q28 17 24 11Q24 9 26 10Q30 13 27 18Q25 23 19 22Z', shade) : '';
+        : sprite === 'cat' || sprite === 'squirrel' || sprite === 'wolf' || sprite === 'pup'
+          ? path('M19 16Q25 18 25 14Q25 12 24 11Q24 9 26 10Q30 13 27 18Q25 21 19 19Z', shade) : '';
       const antlers = sprite === 'deer'
         ? '<path d="M7 10 5 5 5 2M5 6 2 4M12 10 15 5 16 2M15 6 18 4" fill="none" stroke="#99765e" stroke-width="1.15" stroke-linecap="round"/>' : '';
       const muzzle = sprite === 'fox' || sprite === 'wolf'
@@ -183,8 +183,8 @@ export function paintPetFromBehind({ sprite, color }: Pet, camp = false) {
         : '';
       const tail = (camp && (sprite === 'fox' || sprite === 'pup')) || sprite === 'squirrel' || sprite === 'cat' || sprite === 'wolf'
         ? path(sprite === 'squirrel'
-          ? 'M17 22Q27 21 25 12Q24 7 20 10Q17 12 21 15Q22 18 17 19Z'
-          : 'M15 22Q22 25 25 19Q27 14 24 13Q22 13 23 16Q24 21 18 20Z', shade)
+          ? 'M13 20Q15 24 21 21Q27 18 25 12Q24 7 20 10Q17 12 21 15Q22 20 15 17Q12 16 13 20Z'
+          : 'M13 19.5C16 23 23 24 25 19Q27 14 24 13Q22 13 23 16C24 20 19 21 15 17.5Q12 16.5 13 19.5Z', shade)
         : sprite === 'bunny' ? dot(14, 20, 2.4, light) : '';
       body = antlers + `<g class="rear-ears">${path(ears, shade)}</g>` +
         path('M7 21Q6 17 10 14Q7 11 11 8Q15 6 19 9Q22 12 18 15Q23 19 20 22Q14 24 7 21Z', base) +
@@ -214,7 +214,7 @@ export function paintPetFromBehind({ sprite, color }: Pet, camp = false) {
     case 'dragon':
       body = path('M8 12 4 8 8 8 8 5 12 8Q15 6 18 8L21 5 21 8 25 8 20 13Z', light) +
         path('M8 12Q14 7 20 11L21 17Q24 20 20 23H9Q4 21 8 12Z', base) +
-        `<g class="rear-tail">${path('M13 16Q19 23 23 19L25 16Q28 22 22 24Q17 26 12 21Z', shade)}</g>` +
+        `<g class="rear-tail">${path('M15 16.5Q19 23 23 19L25 16Q28 22 22 24Q17 26 12 20Q11 16 15 16.5Z', shade)}</g>` +
         (sprite === 'wyrm' ? path('M10 18 6 10 12 14ZM17 15 23 10 21 18Z', light) : '');
       break;
     case 'snowman':
