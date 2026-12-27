@@ -78,6 +78,22 @@ export function Village({save, update, open, phase}: Props & {phase:TimePhase; o
   </>;
   return <section className="camp-view-fit v-town" data-time={phase} aria-label="Village">
     <img width={887} height={1774} className="v-town-art" src={town} alt="" />
+    <svg className="v-town-art" viewBox="0 0 887 1774" preserveAspectRatio="none" aria-hidden="true">
+      {/* Unbroken curtain wall between the two western towers. */}
+      <defs>
+        <linearGradient id="v-masonry" x2="0" y2="1">
+          <stop stopColor="#624c67"/><stop offset=".48" stopColor="#614a68"/><stop offset="1" stopColor="#574563"/>
+        </linearGradient>
+      </defs>
+      <g transform="translate(320 210)">
+        <path fill="url(#v-masonry)" d="M125 57h80v65l-34 36h-23l-23-30Z"/>
+        <path fill="#69536f" d="M126 65l79-3v19l-79 2Z"/>
+        <path fill="#604967" d="M126 84l40-1v16h-40Z"/>
+        <path fill="#795d79" d="M127 40l72-3v9l-72 3Z"/>
+        <path fill="#44344f" d="M125 47l78-3v17l-78 4Z"/>
+        <path fill="#54405b" d="M151 46l15-.5v14l-15 1Z"/>
+      </g>
+    </svg>
     <img className="v-fountain" src={fountain} width={160} height={116} alt="" />
     <VillageEffects />
     {places.map(([name, german, icon, x, y]) => (

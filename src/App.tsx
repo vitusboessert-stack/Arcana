@@ -843,7 +843,7 @@ export default function App() {
                 </button>
               </div>
             ) : <h1>{pageTitle}</h1>}
-            <div className="task-header-actions">
+            {!villageOpen && <div className="task-header-actions">
               {tab === 'focus' && save.focus.active ? (
                 <button type="button" onClick={() => openCampDestination('Analytics')} aria-label={lang === 'de' ? 'Statistik' : 'Statistics'}>
                   <FilledIcon name="analytics" />
@@ -856,7 +856,7 @@ export default function App() {
               <button type="button" aria-label={lang === 'de' ? 'Einstellungen' : 'Settings'} onClick={handleQuickAdd}>
                 <FilledIcon name="realm" size={17} />
               </button>
-            </div>
+            </div>}
           </header>
         )}
 
