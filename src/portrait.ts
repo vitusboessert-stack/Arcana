@@ -16,18 +16,17 @@ export function keepPortrait() {
 
   if (!/iPhone|iPod|Android.*Mobile/.test(navigator.userAgent)) return;
   const root = document.documentElement;
-  const update = () => {
-    // A keyboard can make the viewport wide without rotating the phone.
+  // Let CSS apply the portrait layout in the same style pass as the
+  // viewport change. iOS may deliver the angle and resize in either order.
+  const rememberSide = () => {
     const angle = window.orientation ?? orientation?.angle ?? 0;
-    if (Math.abs(angle) % 180 === 90 && innerWidth > innerHeight) {
-      root.dataset.portrait = angle === 90 ? 'left' : 'right';
-    } else {
-      delete root.dataset.portrait;
-    }
+    if (angle === 90) root.dataset.portrait = 'left';
+    else if (angle === -90 || angle === 270) root.dataset.portrait = 'right';
+    else root.dataset.portrait ??= 'left';
   };
-  update();
-  window.addEventListener('orientationchange', update);
-  orientation?.addEventListener('change', update);
-  window.addEventListener('resize', update);
-  window.addEventListener('pageshow', update);
+  rememberSide();
+  window.addEventListener('orientationchange', rememberSide);
+  window.addEventListener('resize', rememberSide);
+  orientation?.addEventListener('change', rememberSide);
+  window.addEventListener('pageshow', rememberSide);
 }

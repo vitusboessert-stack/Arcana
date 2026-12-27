@@ -1256,7 +1256,7 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
 .character-dock {
   padding-bottom: max(.375rem, env(safe-area-inset-bottom));
 }
-@media (max-width: 1023px) and (orientation: portrait) {
+@media (max-width: 1023px) and (orientation: portrait), (max-width: 1023px) and (display-mode: standalone) {
   .game-shell > .pixel-dock {
     display: grid;
     align-items: center;
@@ -2947,40 +2947,42 @@ html[data-touch] :focus { outline: none !important; }
 
 /* Counter-rotate the installed phone UI when the OS turns its viewport.
    Modal dialogs live in the browser top layer, outside the body transform. */
-html[data-portrait] {
-  --turn: 90deg;
-  --side: -50dvw;
-  overflow: hidden;
+@media (orientation: landscape) {
+  html[data-portrait] {
+    --turn: 90deg;
+    --side: -50dvw;
+    overflow: hidden;
+  }
+  html[data-portrait=left] { --turn: -90deg; --side: 50dvw; }
+  html[data-portrait] body {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 100dvh;
+    height: 100dvw;
+    min-height: 0;
+    transform: translate(-50%, -50%) rotate(var(--turn));
+    overflow: hidden;
+  }
+  html[data-portrait] .game-shell { height: 100dvw !important; }
+  html[data-portrait] .game-shell .arcana-ui { --top-bar-offset: 3rem; }
+  html[data-portrait] .pixel-dock { padding-bottom: 2rem !important; }
+  html[data-portrait] dialog:modal {
+    position: fixed;
+    inset: auto 0 0;
+    margin: 0 auto;
+    max-width: 100dvh;
+    max-height: 90dvw;
+    transform-origin: 50% 100%;
+    translate: var(--side) -50dvh;
+    rotate: var(--turn);
+  }
+  html[data-portrait] dialog.house-view {
+    height: 100dvw;
+    max-height: none;
+    width: 100dvh;
+  }
+  html[data-portrait] .house-scene { height: min(100dvh, 48dvw); }
+  html[data-portrait] .winter { min-height: 100dvw; }
+  html[data-portrait] .winter .fir { height: calc(100dvw - 185px); }
 }
-html[data-portrait=left] { --turn: -90deg; --side: 50dvw; }
-html[data-portrait] body {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  width: 100dvh;
-  height: 100dvw;
-  min-height: 0;
-  transform: translate(-50%, -50%) rotate(var(--turn));
-  overflow: hidden;
-}
-html[data-portrait] .game-shell { height: 100dvw !important; }
-html[data-portrait] .game-shell .arcana-ui { --top-bar-offset: 3rem; }
-html[data-portrait] .pixel-dock { padding-bottom: 2rem !important; }
-html[data-portrait] dialog:modal {
-  position: fixed;
-  inset: auto 0 0;
-  margin: 0 auto;
-  max-width: 100dvh;
-  max-height: 90dvw;
-  transform-origin: 50% 100%;
-  translate: var(--side) -50dvh;
-  rotate: var(--turn);
-}
-html[data-portrait] dialog.house-view {
-  height: 100dvw;
-  max-height: none;
-  width: 100dvh;
-}
-html[data-portrait] .house-scene { height: min(100dvh, 48dvw); }
-html[data-portrait] .winter { min-height: 100dvw; }
-html[data-portrait] .winter .fir { height: calc(100dvw - 185px); }
