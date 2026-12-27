@@ -631,7 +631,9 @@ export default function App() {
       setRealmSection(section);
       window.scrollTo({ top: 0, behavior: 'instant' });
     };
-    if (nextTab === 'realm' || tab === 'realm') navigatePage(change, tab === 'realm', origin);
+    if (nextTab === 'realm' || tab === 'realm') {
+      navigatePage(change, tab === 'realm', origin, nextTab === 'realm' && !section ? 'realm' : 'open');
+    }
     else change();
   };
 

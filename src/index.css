@@ -2829,6 +2829,13 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
     mix-blend-mode:normal;animation:page-in var(--page-duration) cubic-bezier(.28,.68,.26,1) both;
   }
   html[data-page-motion=open]::view-transition-old(root) {animation-name:page-recede}
+  html[data-page-motion=realm] {--page-duration:600ms}
+  html[data-page-motion=realm]::view-transition-old(root),
+  html[data-page-motion=realm]::view-transition-new(root) {
+    animation-timing-function:cubic-bezier(.32,.1,.2,1);
+  }
+  html[data-page-motion=realm]::view-transition-old(root) {animation-name:realm-recede}
+  @keyframes realm-recede {to {transform:translateX(-12%);opacity:.9}}
   html[data-page-motion=back]::view-transition-old(root) {animation-name:page-out;z-index:1}
   html[data-page-motion=back]::view-transition-new(root) {animation-name:page-return}
   @keyframes page-in {from {transform:translateX(100%)}}
