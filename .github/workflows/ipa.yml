@@ -30,25 +30,41 @@ jobs:
             -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
             -derivedDataPath "$RUNNER_TEMP/Arcana" CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
-      - name: Package and verify Arcana.ipa
+      - name: Stage unsigned app
         run: |
           mkdir Payload
           ditto "$RUNNER_TEMP/Arcana/Build/Products/Release-iphoneos/App.app" Payload/App.app
-          ditto -c -k --keepParent --norsrc Payload Arcana.ipa
-          unzip -tq Arcana.ipa
+      - name: Package IPA with Unix permissions
+        run: zip -qry Arcana.ipa Payload
+      - name: Verify archive contents and metadata
+        run: |
+          python3 - <<'PYTHON'
+          import json, plistlib, zipfile
+          with zipfile.ZipFile('Arcana.ipa') as ipa:
+              root = 'Payload/App.app/'
+              def check(ok, message):
+                  if not ok:
+                      print('::error::' + message)
+                      raise SystemExit(1)
+              check(ipa.testzip() is None, 'Archive CRC check failed')
+              for name in ['Info.plist', 'public/index.html', 'capacitor.config.json']:
+                  check(root + name in ipa.namelist() and ipa.getinfo(root + name).file_size, 'Missing ' + name)
+              info = plistlib.loads(ipa.read(root + 'Info.plist'))
+              check(info['CFBundleIdentifier'] == 'com.vitus.arcana', 'Wrong bundle ID')
+              check(info['CFBundleDisplayName'] == 'Arcana', 'Wrong app name')
+              check('iPhoneOS' in info.get('CFBundleSupportedPlatforms', []), 'Not a device app')
+              check(ipa.getinfo(root + info['CFBundleExecutable']).external_attr >> 16 & 0o111, 'Executable bit missing')
+              config = json.loads(ipa.read(root + 'capacitor.config.json'))
+              check(config['appId'] == info['CFBundleIdentifier'], 'Capacitor ID mismatch')
+              for name in ['public/sw.js', 'embedded.mobileprovision', '_CodeSignature/CodeResources']:
+                  check(root + name not in ipa.namelist(), 'Unexpected ' + name)
+          PYTHON
+      - name: Verify arm64 device binary
+        run: |
           unzip -q Arcana.ipa -d "$RUNNER_TEMP/verify"
           cd "$RUNNER_TEMP/verify/Payload/App.app"
-          test "$(plutil -extract CFBundleIdentifier raw Info.plist)" = com.vitus.arcana
-          test "$(plutil -extract CFBundleDisplayName raw Info.plist)" = Arcana
-          test "$(plutil -extract DTPlatformName raw Info.plist)" = iphoneos
-          exe="$(plutil -extract CFBundleExecutable raw Info.plist)"
-          test -x "$exe"
-          lipo -verify_arch arm64 "$exe"
-          test -s public/index.html
-          test -s capacitor.config.json
-          test ! -e public/sw.js
-          test ! -e embedded.mobileprovision
-          test ! -e _CodeSignature
+          test -x App
+          lipo -archs App | grep -w arm64
       - uses: actions/upload-artifact@v4
         with:
           name: Arcana-IPA
