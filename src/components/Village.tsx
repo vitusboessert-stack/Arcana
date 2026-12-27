@@ -1,3 +1,4 @@
+import { VillageMarker } from './VillageMarker';
 import { Advent } from './Advent';
 import { TavernView } from './TavernView';
 import { VillageEffects } from './VillageEffects';
@@ -78,16 +79,15 @@ export function Village({save, update, open, phase}: Props & {phase:TimePhase; o
     <img width={887} height={1774} className="v-town-art" src={town} alt="" />
     <VillageEffects />
     {places.map(([name, german, icon, x, y]) => (
-      <button className="v-pin" key={name} style={{ left: x+'%', top: y+'%' }}
+      <button className="v-pin" data-place={name} key={name} style={{ left: x+'%', top: name === 'Expeditions' ? `max(${y}%, 150px)` : y+'%' }}
         onClick={event => {
           const origin = event.currentTarget.getBoundingClientRect();
           const target = links[name];
           if (target) open(target, origin);
           else navigatePage(() => choose(name), false, origin);
         }}>
-        <span><FilledIcon name={icon} size={20} /></span>
-        <b>{de ? german : name}</b>
-        {((name === 'Expeditions' && state.trip) || (name === 'Advent' && state.giftDay !== day)) && <i />}
+        <VillageMarker icon={icon} label={de ? german : name}
+          alert={Boolean((name === 'Expeditions' && state.trip) || (name === 'Advent' && state.giftDay !== day))}/>
       </button>
     ))}
     {place === 'Advent' ? <Advent save={save} update={update} close={() => choose(undefined)} /> :
