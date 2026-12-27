@@ -18,7 +18,7 @@
   background:radial-gradient(circle at 45% 35%,#fff6dc,#f5dbb8);
   border:2px solid #482e27;box-shadow:inset 0 0 0 2px #efd1aa,inset 0 0 0 3px #80533e;
 }
-.v-pin span svg {width:72%;height:auto}
+.v-pin span svg {width:76%;height:auto}
 .v-pin b {
   position:relative;isolation:isolate;margin-top:-3px;padding:0 13px;white-space:nowrap;
   min-width:clamp(65px,20vw,92px);font:700 clamp(11px,3.2vw,14px)/26px var(--font-display);color:#36241f;

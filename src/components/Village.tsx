@@ -38,7 +38,7 @@ export function VillageSwitch({ active, villageOpen, toggle, camp }: {
 
 const places = [
   ['House','Haus', 'camp', 20, 28],
-  ['Expeditions','Expeditionen', 'trailMap', 80, 21],
+  ['Expeditions','Expeditionen', 'trailMap', 82.6, 21.5],
   ['Advent','Advent', 'present', 56, 44],
   ['Hall of Honour','Ruhmeshalle', 'hall', 21, 56],
   ['Forge','Schmiede', 'anvil', 80, 56],
@@ -79,7 +79,7 @@ export function Village({save, update, open, phase}: Props & {phase:TimePhase; o
     <img width={887} height={1774} className="v-town-art" src={town} alt="" />
     <VillageEffects />
     {places.map(([name, german, icon, x, y]) => (
-      <button className="v-pin" data-place={name} key={name} style={{ left: x+'%', top: name === 'Expeditions' ? `max(${y}%, 150px)` : y+'%' }}
+      <button className="v-pin" data-place={name} key={name} style={{ left: name === 'Expeditions' ? `min(${x}%, 100% - 56px)` : x+'%', top: name === 'Expeditions' ? `max(${y}%, 150px)` : y+'%' }}
         onClick={event => {
           const origin = event.currentTarget.getBoundingClientRect();
           const target = links[name];
