@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {defaultSave,hydrate,ensureDailyRecord} from '../src/engine/game.ts';
+import {weekAtFire,sundayEvening,saveReflection,openWeeklyChest} from '../src/engine/sunday.ts';
+import {selectFinish,finishOffer} from '../src/engine/house.ts';
+
+const day='2027-01-03', evening=new Date(2027,0,3,18);
+test('Sunday review spans New Year and counts each session and victory once',()=>{
+  assert.equal(sundayEvening(new Date(2027,0,3,17,59)),false);
+  assert.equal(sundayEvening(evening),true);
+  assert.equal(sundayEvening(new Date(2027,0,4,18)),false);
+  const s=defaultSave();
+  ensureDailyRecord(s,'2026-12-27').focusMinutes=90;
+  Object.assign(ensureDailyRecord(s,'2026-12-28'),{journalMood:0,entries:[{minutes:45}],completedTasks:3,todosCompleted:1});
+  Object.assign(ensureDailyRecord(s,day),{journalMood:4,focusMinutes:25,campaignWins:1});
+  s.focus.history=[{date:day,minutes:25}];
+  s.bossHistory=[{date:day}];
+  const w=weekAtFire(s,day);
+  assert.deepEqual([w.minutes,w.bosses,w.mood,w.habits,w.todos],[70,1,3,2,1]);
+});
+test('Chest requires both answers and stays claimed after reload',()=>{
+  const s=defaultSave();
+  saveReflection(s,day,'Walk','',evening);
+  openWeeklyChest(s,day,evening);
+  assert.ok(!s.fireside[day].chest);
+  saveReflection(s,day,'Walk','Swim',evening);
+  const gold=s.gold;
+  openWeeklyChest(s,day,evening);
+  assert.equal(s.gold,gold+12);
+  const next=hydrate(JSON.parse(JSON.stringify(s)));
+  saveReflection(next,day,'Repeat','Run',evening);
+  openWeeklyChest(next,day,evening);
+  assert.equal(next.gold,s.gold);
+  assert.equal(next.fireside[day].intention,'Swim');
+});
+test('Home keeps legacy finishes, charges once and gates rare items',()=>{
+  const s=defaultSave();
+  s.home.finishes={wall:1};
+  s.gold=49;
+  assert.equal(selectFinish(s,'floor',1),false);
+  selectFinish(s,'wall',0);
+  assert.equal(finishOffer(s,'wall',1).cost,0);
+  s.gold=50;
+  assert.ok(selectFinish(s,'floor',1));
+  const next=hydrate(JSON.parse(JSON.stringify(s)));
+  selectFinish(next,'floor',0);
+  assert.ok(selectFinish(next,'floor',1));
+  assert.equal(next.gold,0);
+  assert.equal(selectFinish(next,'shelf',3),false);
+  assert.equal(selectFinish(next,'furniture',3),false);
+  next.focus.totalMinutes=600;
+  next.bossWins=3;
+  assert.ok(selectFinish(next,'shelf',3));
+  assert.ok(selectFinish(next,'furniture',3));
+});

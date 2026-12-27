@@ -4,7 +4,7 @@ import { TavernView } from './TavernView';
 import { VillageEffects } from './VillageEffects';
 import { HouseView } from './HouseView';
 import { navigatePage } from './pageMotion';
-import { sceneSounds } from '../engine/sound';
+import { playDoor, sceneSounds } from '../engine/sound';
 import type { TimePhase } from '../engine/atmosphere';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Check, Compass, Lock, Repeat2, X } from 'lucide-react';
@@ -107,6 +107,7 @@ export function Village({save, update, open, phase}: Props & {phase:TimePhase; o
           // Keep the labels and medallions in the same snapshot as the scenery.
           const origin = event.currentTarget.getBoundingClientRect();
           const target = links[name];
+          if (save.soundEnabled) playDoor(name);
           if (target) open(target, origin);
           else navigatePage(() => choose(name), false, origin);
         }}>
@@ -116,7 +117,7 @@ export function Village({save, update, open, phase}: Props & {phase:TimePhase; o
     ))}
     {place === 'Advent' ? <Advent save={save} update={update} close={() => choose(undefined)} /> :
     place === 'Tavern' ? <TavernView save={save} update={update} close={() => choose(undefined)}
-      open={section => { choose(undefined); open(section); }}>{meal}</TavernView> : place === 'House' ? <HouseView save={save} update={update} close={() => choose(undefined)}
+      open={section => { choose(undefined); open(section); }}>{meal}</TavernView> : place === 'House' ? <HouseView weather={weather} save={save} update={update} close={() => choose(undefined)}
       open={section => { choose(undefined); open(section); }}>
       <Rooms save={save} update={update} />
     </HouseView> : place === 'Expeditions' && <CompanionMotionSheet className="companion-sheet v-sheet" label={label} onClose={() => choose(undefined)}>

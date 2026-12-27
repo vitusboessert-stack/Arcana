@@ -1,3 +1,6 @@
+import { WeeklyCamp } from './WeeklyCamp';
+import { sundayEvening } from '../engine/sunday';
+import { FilledIcon } from './FilledIcon';
 import { paintPetFromBehind } from '../sprites/paintedPets';
 import { useDraggableDialog } from './sheetDrag';
 import { createPortal } from 'react-dom';
@@ -91,7 +94,9 @@ function CampDay({
       else planning.reflectionShownDate = date;
     });
   }, [blocked, openSheet, dueSheet, now, date, updatePlan]);
-  const merlinAtFire = sunday && save.campPlanning?.merlinVisitDate === date;
+  const weekly = sundayEvening(now);
+  const [review,showReview]=useState(false);
+  const merlinAtFire = weekly || (sunday && save.campPlanning?.merlinVisitDate === date);
   const canInviteMerlin = sunday && hour >= 6 && hour < 12 && !merlinAtFire;
   const atmosphereDialog = useRef<HTMLDialogElement>(null);
   const attachSheet = useDraggableDialog(atmosphereDialog);
@@ -142,7 +147,7 @@ function CampDay({
   const petSleeping = hour < 6 || hour >= 20;
   const phase = evening ? 'evening' : hour >= 12 || plan || camp?.briefingDate === date ? 'adventure' : 'morning';
   return (
-    <section data-phase={phase} className="camp-view-fit" aria-label="Camp">
+    <section data-phase={phase} data-sunday={weekly} className="camp-view-fit" aria-label="Camp">
       <div className="camp-hero">
         <div className="camp-stage painted-camp-stage">
           <div className="camp-scene-frame painted-camp-frame">
@@ -197,7 +202,7 @@ function CampDay({
           />
 
           {merlinAtFire && <button type="button" className="camp-merlin-seat absolute"
-            aria-label={de ? "Merlins Tipp öffnen" : "Open Merlin’s tip"} onClick={() => onOpenRealm("Analytics")}>
+            aria-label={weekly ? (de?'Wochenabschluss':'Weekly review') : de ? "Merlins Tipp öffnen" : "Open Merlin’s tip"} onClick={() => weekly ? showReview(true) : onOpenRealm("Analytics")}>
             <MerlinAvatar seated includeBackground={false} classNameWrapper="h-full w-full" />
           </button>}
             </div>
@@ -213,7 +218,11 @@ function CampDay({
         <BossSprite name={boss.name} art={boss.art} wins={save.bossRotationIndex ?? save.bossWins} glow={false}/>
         <strong>{boss.name}</strong>
       </button>, document.body)}
+      {weekly && review && !blocked && !openSheet && <WeeklyCamp save={save} date={date} update={updatePlan} close={()=>showReview(false)}/>}
       <section className="camp-encounter">
+        {weekly && <button className="week-invite" onClick={()=>showReview(true)}>
+          <FilledIcon name="chest"/>{de?'Wochenabschluss mit Merlin':'Week by the fire with Merlin'}<ChevronRight size={16}/>
+        </button>}
         <button type="button" onClick={event => { event.currentTarget.focus({ preventScroll: true }); onOpenRealm('Boss'); }} className="camp-boss-card" aria-haspopup="dialog">
           <span style={{'--discover': prep.fraction*.8} as React.CSSProperties} className="camp-boss-row" data-concealed={!save.encounter?.started}>
             {/* Let prepareScreen decode the displayed portrait directly before Camp appears. */}

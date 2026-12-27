@@ -3,7 +3,7 @@ import { getBossForWins } from './game';
 
 export interface MerlinSpeech {
   quoteId: string;
-  kind: 'good-habit' | 'bad-habit-slip';
+  kind: 'good-habit' | 'bad-habit-slip' | 'slow-day';
   title: string;
   text: string;
   tip: string;

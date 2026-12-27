@@ -468,6 +468,7 @@ export interface EstateState {
 }
 
 export interface HomeState {
+  ownedFinishes?: string[];
   houseName: string;
   finishes?: Partial<Record<"furniture" | "decor" | "wall" | "floor" | "light" | "vase" | "shelf", number>>;
   rooms: Record<HomeRoomId, number>;
@@ -515,6 +516,7 @@ export interface JournalEntry {
 }
 
 export interface DailyStatsRecord {
+  campaignWins?: number;
   journalMood?: number;
   journalPrompt?: number;
   entries?: JournalEntry[];
@@ -588,6 +590,7 @@ export interface Encounter extends EncounterWork {
   sources: string[];
 }
 export interface HeroSave {
+  fireside?: Record<string, import("../engine/sunday").FiresideNote>;
   slothDay?: { date: string; steps: Record<string,string>; active: boolean };
   encounter?: Encounter;
   preparationTracking?: boolean;

@@ -38,7 +38,7 @@ const collections = [
 ];
 
 const windows = [[53,293],[51,324],[58,324],[107,306],[117,306],[86,320],[86,345],[108,343],[123,343],[99,375],[109,375],[125,373]];
-export function HouseEffects({finishes}: {finishes: HomeState['finishes']}) {
+export function HouseEffects({finishes,weather}: {weather:string;finishes: HomeState['finishes']}) {
   const id = useId();
   const shelf = collections[(finishes?.shelf ?? 0)-1];
   const light = finishes?.light;
@@ -48,7 +48,37 @@ export function HouseEffects({finishes}: {finishes: HomeState['finishes']}) {
         <radialGradient key={i} id={id+i}>
           <stop stopColor={color}/><stop offset="1" stopColor={color} stopOpacity="0"/>
         </radialGradient>)}
+      <clipPath id={id+'-panes'}>
+        <path d="M30 231V220Q30 181 65 167V240ZM78 168Q138 172 136 253L78 242ZM29 244L65 253V394H29ZM78 256L136 268V394H78Z"/>
+      </clipPath>
     </defs>
+    <g clipPath={'url(#'+id+'-panes)'}>
+      {weather==='mist' && <rect x="20" y="180" width="130" height="220" fill="#d1dafa" opacity=".32"/>}
+      {['rain','snow','breeze'].includes(weather) && Array.from({length:32},(_,i)=>
+        <g className="pane-weather" key={i} style={{animationDelay:-i*.37+'s',animationDuration:weather==='rain'?'1.3s':'5.9s'}}>
+          {weather==='rain'?<path d={`M${32+i*47%142} 150l-3 12`} stroke="#c4d2f1" opacity=".65"/>:
+            <ellipse cx={34+i*47%132} cy="150" rx={weather==='snow'?2:4} ry="2" fill={weather==='snow'?'#fffbff':'#ecb96f'} opacity=".87"/>}
+        </g>)}
+    </g>
+    {!!finishes?.vase && <g>
+      {[-34,-19,0,18,34].map((dx,i)=><g key={dx}>
+        <path d={`M50 518Q50 471 ${51+dx} ${429+i%2*27}`} stroke="#637746" strokeWidth="4" fill="none"/>
+        <g transform={`translate(${51+dx} ${429+i%2*27}) rotate(${dx})`}>
+          {finishes.vase===1 ? [0,7,14,21].map(y=><ellipse key={y} cy={-y} rx={8-y/6} ry="7" fill={y%2?'#d3abef':'#9473bc'}/>) :
+            <path d="M0 7Q-13 1-13-17L-4-11L0-24L5-11L14-18Q12 2 0 7" fill="#f5b458"/>}
+        </g>
+      </g>)}
+    </g>}
+    {finishes?.furniture===3 && <g fill="#f2c580">
+      <path d="M189 475H522V482H189ZM201 492H211V564H201ZM476 492H486V564H476Z"/>
+      {[218,330,493].map(x=><path key={x} transform={`translate(${x} 480)`} d="M0-13L5-4 14 0 5 4 0 17-5 4-14 0-5-4Z"/>)}
+    </g>}
+    {finishes?.shelf===3 && <g>
+      <rect x="451" y="253" width="99" height="121" rx="9" fill="#292039" stroke="#c1945f" strokeWidth="5"/>
+      <circle cx="501" cy="302" r="30" fill="#584474" stroke="#dfb575" strokeWidth="3"/>
+      <path d="M501 274L507 295 526 302 507 309 501 330 495 309 476 302 495 295Z" fill="#ffdda4"/>
+      <rect x="458" y="344" width="85" height="21" rx="4" fill="#795350"/><circle cx="501" cy="354" r="4" fill="#ffd594"/>
+    </g>}
     {shelf && <g>
       <path fill="#251724" d="M456 259L548 254V371H456Z"/>
       {shelf.map((item,i) => <g key={item} transform={`translate(${460+i%2*40} ${269+Math.floor(i/2)*58}) scale(1.28)`}>

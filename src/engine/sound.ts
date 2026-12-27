@@ -1261,3 +1261,24 @@ export function sceneSounds(volume: number, phase: TimePhase, scene: 'camp'|'vil
     window.setTimeout(() => bus.disconnect(),240);
   };
 }
+
+// Filtered wood, hinge and latch transients share the ambient audio session.
+const doors = {
+  House:[330,.39,980], Tavern:[205,.57,700], Forge:[145,.6,2400],
+  'Hall of Honour':[128,.74,520], 'Trial Building':[250,.47,1460],
+  Shop:[440,.26,1650], Expeditions:[110,.78,1850], Advent:[385,.32,1170]
+} as const;
+export function playDoor(place:keyof typeof doors) {
+  const ctx=getCtx();
+  if(!ctx) return;
+  const [wood,length,latch]=doors[place];
+  const bus=getEffectsBus(ctx);
+  const t=ctx.currentTime+.06;
+  scheduleNoiseBurst(ctx,bus,t,.08,latch,1.3,.085);
+  scheduleNoiseBurst(ctx,bus,t+.05,.16,wood,.9,.16);
+  for(let i=1;i<12;i++){
+    const f=i/12;
+    scheduleNoiseBurst(ctx,bus,t+.09+length*f,.094,wood*(2.4-.8*f),6,.024*Math.sin(Math.PI*f));
+  }
+  scheduleNoiseBurst(ctx,bus,t+length+.09,.16,wood,.75,.13);
+}

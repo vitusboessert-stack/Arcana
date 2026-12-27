@@ -929,7 +929,12 @@ export default function App() {
               )}
 
               {slothSheet && <SlowDay save={save} close={()=>setSlothSheet(false)}
-                start={steps=>mutate(s=>startSlothDay(s,steps))}/>}
+                start={steps=>{
+                  if (mutate(s=>startSlothDay(s,steps))) setMerlinSpeech({
+                    quoteId:'slow-day',kind:'slow-day',title:'Slow Day',tip:'',emphasis:'',
+                    text:lang==='de'?'Auch die kleinsten Schritte bringen dich voran. Heute gehen wir den sanften Weg.':'Even the smallest steps carry you forward. Today, we take the gentle path.'
+                  });
+                }}/>}
               {sloth && habitDate===today() && <div className="flex items-center justify-between gap-3 text-sm">
                 <strong>Slow Day</strong>
                 <button className="text-[#c5a9e5] py-3" onClick={toggleSloth}>

@@ -48,3 +48,8 @@
 .house-view .house-scene header button:first-child:focus-visible {
   box-shadow:inset 0 0 0 1px #ffffff66!important;
 }
+@media(prefers-reduced-motion:no-preference){
+  .pane-weather {animation:pane-fall linear infinite}
+}
+@keyframes pane-fall {to{transform:translate(-34px,260px)}}
+.house-option small {color:#d8b689;font-size:12px}

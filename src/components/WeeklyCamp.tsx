@@ -1,0 +1,54 @@
+import { useState } from 'react';
+import { X } from 'lucide-react';
+import type { HeroSave } from '../types/arcana';
+import { openWeeklyChest, saveReflection, weekAtFire } from '../engine/sunday';
+import { shiftDate } from '../engine/game';
+import { CompanionMotionSheet } from './CompanionMotionSheet';
+import { MerlinBubble } from './MerlinDialogue';
+import { FilledIcon } from './FilledIcon';
+
+export function WeeklyCamp({save,date,update,close}:{
+  save:HeroSave;date:string;update:(fn:(s:HeroSave)=>void)=>void;close:()=>void;
+}){
+  const de=save.language==='de';
+  const t=(en:string,ger:string)=>de?ger:en;
+  const note=save.fireside?.[date];
+  const last=save.fireside?.[shiftDate(date,-7)]?.intention;
+  const [chest,setChest]=useState(false);
+  const w=weekAtFire(save,date);
+  const title=t('Week by the fire','Woche am Feuer');
+  const stamp=(key:string)=>new Date(key+'T12:00:00').toLocaleDateString(de?'de-DE':'en-GB',{day:'numeric',month:'short'});
+  const stats=[
+    ['Habits',w.habits],['To-dos',w.todos],[t('Focus','Fokus'),w.minutes+' min'],
+    ['Gold',w.gold],[t('XP','EP'),w.xp],[t('Bosses defeated','Besiegte Bosse'),w.bosses],
+  ];
+  const fields=[['highlight',t('My highlight','Mein Wochenhighlight')],['intention',t('One intention for next week','Ein Vorsatz für nächste Woche')]] as const;
+  return <CompanionMotionSheet label={title} className="journey-sheet weekly-fire" onClose={close}>
+    {dismiss=><section>
+      <header><small>{stamp(shiftDate(date,-6))} – {stamp(date)}</small><button aria-label={t('Close','Schließen')} onClick={()=>dismiss()}><X size={19}/></button></header>
+      {chest ? <div className="week-prize">
+        <FilledIcon name="chest" size={64}/>
+        <h2>{t('Weekly Chest','Wochentruhe')}</h2>
+        {note?.chest ? <strong>+{note.chest.gold} Gold · +{note.chest.xp} {t('XP','EP')}</strong> :
+          <p>{t('Your habits and tasks bring gold. Focus time and boss victories add XP.','Habits und Aufgaben bringen Gold. Fokuszeit und Boss-Siege bringen zusätzliche EP.')}</p>}
+        <button className="completion-continue" onClick={()=>note?.chest?dismiss():update(s=>openWeeklyChest(s,date))}>
+          {note?.chest?t('Back to camp','Zurück ins Camp'):t('Open chest','Truhe öffnen')}
+        </button>
+      </div> : <>
+        <h2>{title}</h2>
+        <MerlinBubble><p>{last ? t('Last Sunday you wrote “','Letzten Sonntag hast du geschrieben „')+last+t('”. How did it go?','“. Wie lief es?') :
+          t('Sit with me a moment. Which part of this week would you like to remember?','Setz dich kurz zu mir. An welchen Moment dieser Woche möchtest du dich erinnern?')}</p></MerlinBubble>
+        <dl>{stats.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+        {w.victories.length>0 && <small>{w.victories.map(v=>v.name).join(' · ')}</small>}
+        <p>{t('Average mood','Ø Stimmung')} · {w.mood===null?t('No entries','Keine Einträge'):w.mood.toLocaleString(de?'de':'en')+' / 5 · '+w.moods+' '+t('entries','Einträge')}</p>
+        {fields.map(([key,label])=><label key={key}>{label}
+          <textarea rows={2} maxLength={180} readOnly={!!note?.chest} value={note?.[key]??''}
+            onChange={e=>{const value=e.target.value;update(s=>saveReflection(s,date,key==='highlight'?value:note?.highlight??'',key==='intention'?value:note?.intention??''));}}/>
+        </label>)}
+        <button className="completion-continue" disabled={!note?.highlight.trim()||!note.intention.trim()} onClick={()=>setChest(true)}>
+          <FilledIcon name="chest" size={20}/>{note?.chest?t('View reward','Belohnung ansehen'):t('Continue to Weekly Chest','Weiter zur Wochentruhe')}
+        </button>
+      </>}
+    </section>}
+  </CompanionMotionSheet>;
+}

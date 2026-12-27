@@ -1,3 +1,4 @@
+import { finishOffer, selectFinish } from '../engine/house';
 import { FinishLayers, HouseEffects } from './HouseArt';
 import { getActivePet } from '../engine/game';
 import { SeatedTraveller, SleepingPet } from './FocusScene';
@@ -14,23 +15,23 @@ const styles = {
   furniture: ['Furniture','Möbel','M2 10Q2 7 6 9V14H18V9Q22 7 22 10V19H20V22H17V19H7V22H4V19H2ZM5 7V5Q5 2 8 2H16Q19 2 19 5V7H16V12H8V7Z'],
   decor: ['Decorations','Deko','M2 3H22V21H2ZM5 6V17L10 11L13 14L16 10L19 15V6ZM11 9A2 2 0 1 1 7 9A2 2 0 1 1 11 9'],
   wall: ['Walls','Wände','M2 3H9V8H2ZM11 3H22V8H11ZM2 10H14V15H2ZM16 10H22V15H16ZM2 17H9V22H2ZM11 17H22V22H11Z'],
-  floor: ['Floor','Boden','M2 10L10 2H17L2 17ZM2 20L20 2H22V7L7 22H2ZM10 22L22 10V17L17 22Z'],
+  floor: ['Rugs','Teppiche','M2 10L10 2H17L2 17ZM2 20L20 2H22V7L7 22H2ZM10 22L22 10V17L17 22Z'],
 } as const;
 const palettes = {
-  furniture: [['Oak','Eiche',''],['Walnut','Nussbaum','#411c21'],['Ash','Esche','#b6a1a8']],
+  furniture: [['Oak','Eiche',''],['Walnut','Nussbaum','#411c21'],['Ash','Esche','#b6a1a8'],['Guardian table','Wächtertisch','#615589']],
   decor: [['Royal','Königlich',''],['Forest','Wald','#21765d'],['Ruby','Rubin','#b12446']],
   wall: [['Clay','Ton',''],['Sage','Salbei','#579b87'],['Dusk','Dämmerung','#6664bc']],
   floor: [['Violet','Violett',''],['Ocean','Ozean','#1d6f99'],['Wine','Weinrot','#b42b39']],
-  vase: [['Amethyst','Amethyst',''],['Jade','Jade','#269370'],['Terracotta','Terrakotta','#be5936']],
-  shelf: [['Books','Bücher'],['Potions','Tränke'],['Treasures','Schätze']],
+  vase: [['Ivy','Efeu',''],['Lavender','Lavendel','#765898'],['Sun lilies','Sonnenlilien','#be5936']],
+  shelf: [['Books','Bücher'],['Potions','Tränke'],['Treasures','Schätze'],['Astral cabinet','Sternenschrank']],
   light: [['Firelight','Feuerlicht'],['Moonlight','Mondlicht'],['Honey','Honig']],
 } as const;
 const points = [['vase',7,73],['shelf',66,40],['decor',45,39],['furniture',58,64],['light',88,58],['floor',50,89]] as const;
 const categories = Object.keys(styles) as (keyof typeof styles)[];
 
-export function HouseView({save, update, close, open, children}: {
+export function HouseView({save, update, close, open, children, weather}: {
   save: HeroSave; update: (fn: (s: HeroSave) => void) => void;
-  close: () => void; open: (section: RealmSection) => void; children: ReactNode;
+  weather:string; close: () => void; open: (section: RealmSection) => void; children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [panel, show] = useState<keyof typeof palettes | 'upgrade'>();
@@ -43,7 +44,7 @@ export function HouseView({save, update, close, open, children}: {
   const light = de ? 'Stil & Atmosphäre' : 'Style & Ambience';
   const titles = {
     upgrade, light, decor: de ? 'Wandbanner' : 'Banner', furniture: de ? 'Tisch' : 'Table',
-    floor: de ? 'Teppich' : 'Rug', wall: styles.wall[locale], vase: 'Vase', shelf: de ? 'Regal' : 'Shelf',
+    floor: de ? 'Teppich' : 'Rug', wall: styles.wall[locale], vase: de?'Pflanzen':'Plants', shelf: de ? 'Regal' : 'Shelf',
   };
   const color = (key: keyof typeof styles | 'vase') => palettes[key][finishes[key] ?? 0]?.[2] ?? '';
   const back = () => panel ? show(undefined) : close();
@@ -59,10 +60,17 @@ export function HouseView({save, update, close, open, children}: {
         <div className="house-art">
           <img width={1254} height={1254} src={hearth} alt="" />
           <FinishLayers colors={{furniture:color('furniture'), decor:color('decor'), wall:color('wall'), floor:color('floor'), vase:color('vase')}} />
-          <HouseEffects finishes={finishes}/>
+          <HouseEffects finishes={finishes} weather={weather}/>
           <svg className="house-occupants" viewBox="0 0 380 380" preserveAspectRatio="none" aria-hidden="true">
             <g transform="translate(29 -45) scale(1.11)"><SeatedTraveller save={save} studying /></g>
-            {pet && <g transform="translate(95 -24)"><SleepingPet pet={pet} /></g>}
+            <g transform="translate(272 327)">
+              <ellipse cy="4" rx="49" ry="11" fill="#221522" opacity=".58"/>
+              <path d="M-46-5Q-47-22 0-22T46-5L43 3Q32 14 0 12T-43 3Z" fill="#754839" stroke="#af7852" strokeWidth="2"/>
+              <ellipse cy="-6" rx="43" ry="12" fill="#ab879b" stroke="#e6ba94" strokeWidth="2"/>
+              <ellipse cy="-5" rx="36" ry="9" fill="#825e7c"/>
+              <path d="M-42 0Q0 14 42 0" fill="none" stroke="#c38c65" strokeDasharray="4 2"/>
+            </g>
+            {pet && <g transform="translate(95 -30)"><SleepingPet pet={pet} /></g>}
           </svg>
         </div>
         <header>
@@ -90,18 +98,25 @@ export function HouseView({save, update, close, open, children}: {
           <button className="house-row" onClick={() => show('upgrade')}>
             <FilledIcon name="camp"/><span><strong>{upgrade}</strong>{de ? 'Verbessere deine Räume' : 'Expand and improve your rooms'}</span><ChevronRight/>
           </button>
+          <button className="house-row" onClick={() => show('vase')}>
+            <FilledIcon name="brush"/><span><strong>{titles.vase}</strong>{de?'Pflanzen und Töpfe':'Plants and pots'}</span><ChevronRight/>
+          </button>
           <button className="house-row" onClick={() => show('light')}>
             <FilledIcon name="brush"/><span><strong>{light}</strong>{de ? 'Ändere die Lichtstimmung' : 'Adjust the lighting and mood'}</span><ChevronRight/>
           </button>
         </> : <div className="v-body" key={panel}>
           <header><h2>{titles[panel]}</h2>
-            {panel === 'upgrade' && <span>{save.gold} Gold</span>}
+            <span>{save.gold} Gold</span>
           </header>
-          {panel === 'upgrade' ? children : palettes[panel].map((option,index) =>
-            <button key={index} className="house-option" aria-pressed={(finishes[panel] ?? 0) === index}
-              onClick={() => update(s => {s.home.finishes = {...s.home.finishes, [panel]:index};})}>
-              {option[locale]}{(finishes[panel] ?? 0) === index && <Check size={18}/>}
-            </button>)}
+          {panel === 'upgrade' ? children : palettes[panel].map((option,index) => {
+            const {selected,locked,cost}=finishOffer(save,panel,index);
+            const condition=panel==='furniture'?(de?'3 Boss-Siege':'3 boss wins'):(de?'600 Fokusminuten':'600 focus minutes');
+            return <button key={index} className="house-option" aria-pressed={selected} disabled={locked||cost>save.gold}
+              onClick={() => update(s => {selectFinish(s,panel,index);})}>
+              {option[locale]}
+              {selected ? <Check size={18}/> : <small>{locked?condition:cost?((de?'Kaufen · ':'Buy · ')+cost+' Gold'):index===3?(de?'Selten':'Rare'):(de?'Auswählen':'Select')}</small>}
+            </button>;
+          })}
           <button className="v-action" onClick={back}>{de ? 'Fertig' : 'Done'}</button>
         </div>}
       </section>

@@ -935,6 +935,7 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
       houseName: (raw.home?.houseName === 'Oakage Estate' ? 'Oakhearth Cottage' : raw.home?.houseName) || (raw.guild?.name ? `${raw.guild.name} Manor` : base.home.houseName),
       rooms: migratedHomeRooms,
       finishes: raw.home?.finishes,
+      ownedFinishes: raw.home?.ownedFinishes ?? Object.entries(raw.home?.finishes ?? {}).map(([key,n])=>key+":"+n),
       estate: raw.home?.estate,
       furniture: Array.isArray(raw.home?.furniture) ? raw.home.furniture : [],
       trophies: Array.isArray(raw.home?.trophies) ? raw.home.trophies : [],
@@ -2217,7 +2218,7 @@ export function completeTodo(
   advanceJourneys(s, 'todo:' + id);
   recordEntry(s, date, t.title);
   dailyRecord.todosCompleted = dailyRecord.todosCompleted === undefined
-    ? s.todos.filter((task) => task.done).length
+    ? s.todos.filter((task) => task.done && task.completedOn === date).length
     : dailyRecord.todosCompleted + 1;
   recordCampActivity(s, date);
   for (const contract of Object.values(s.world.atlas?.contracts ?? {})) {
@@ -3462,6 +3463,8 @@ function strikeCampBoss(s: HeroSave, dmg: number, day: string, source: string, c
       });
     }
     s.bossWins++;
+    const daily = ensureDailyRecord(s,day);
+    daily.campaignWins = (daily.campaignWins ?? 0) + 1;
     recordUse(s,'bosses',day);
     s.bossBonusMaxHp = 0;
     s.bossEnrageCount = 0;
