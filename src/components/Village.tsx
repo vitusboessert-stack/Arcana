@@ -26,14 +26,17 @@ export function VillageSwitch({ active, villageOpen, toggle, camp }: {
     image.src = town;
     void image.decode().catch(() => {});
   }, [active, villageOpen]);
-  const label = villageOpen ? 'Tasks' : 'Village';
+  const label = villageOpen ? 'Camp' : 'Village';
   return <div className="v-switch">
     <button className="section-trigger ui-touch flex w-full flex-col items-center justify-center gap-1 rounded-full py-1 text-[#aaaab1]"
       type="button" aria-current={active ? "page" : undefined} aria-label={active ? label : 'Camp'} onClick={active ? toggle : camp}>
-      <FilledIcon name="camp" className="ui-dock-icon" />
-      <span aria-hidden="true" className="ui-dock-label invisible">{label}</span>
+      <span className="relative flex">
+        <FilledIcon name="camp" className="ui-dock-icon" />
+        <Repeat2 className="v-switch-arrow" size={12} strokeWidth={2.7} aria-hidden />
+      </span>
+      <span aria-hidden="true" className="ui-dock-label whitespace-nowrap">{active ? label : 'Camp'}</span>
     </button>
-    <button type="button" onClick={toggle}><Repeat2 size={12} />{label}</button>
+    {!active && <button type="button" className="v-switch-hit" aria-label={label} onClick={toggle} />}
   </div>;
 }
 

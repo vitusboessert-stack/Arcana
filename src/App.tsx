@@ -643,7 +643,7 @@ export default function App() {
     playSfx(villageOpen ? 'to-camp' : 'to-village', save.soundEnabled);
     if (veil?.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       veil.dataset.busy = 'true';
-      const arrows = gameShellRef.current?.querySelector('.v-switch button:last-child svg');
+      const arrows = gameShellRef.current?.querySelector('.v-switch-arrow');
       arrows?.animate([{transform:'rotate(0)'}, {transform:'rotate(180deg)'}],
         {duration:440, easing:'cubic-bezier(.3,0,.2,1)'});
       try {
