@@ -3,7 +3,8 @@ import { useReducedMotion } from 'motion/react';
 
 // Coordinates follow village.webp as it stretches with the town.
 const fires = [[355,210,7], [471,210,7], [396,634,13], [52,627,9], [151,627,9]];
-const windows = [[153,299], [185,394], [437,429], [75,466], [199,596], [159,795], [409,876]];
+// Center and dimensions of the lit panes in the underlying illustration.
+const windows = [[153,299,14,18], [185,394,9,11], [437,429,13,16], [75,466,15,18], [199,596,11,14], [159,795,14,22], [409,876,18,25]];
 const chimneys = [[90,216], [173,344], [458,473], [215,656]];
 
 const eaves = [[142,279,1], [56,394,.72], [390,381,.63], [459,577,1.08], [245,731,1.16], [374,844,.92]];
@@ -38,7 +39,8 @@ const pennantFrames = Array.from({length: 49}, (_, frame) => {
   return `M0 0${hem(0, 6.5, 0)}L${point(42, 11)}L${point(52, 22)}${hem(52, -6.5, 22)}Z`;
 });
 
-export function VillageEffects() {
+export function VillageEffects({season,weather,town}:{season:string;weather:string;town:string}) {
+  const winter = season === 'winter';
   const id = useId();
   const reduceMotion = useReducedMotion();
   const glow = 'url(#' + id + '-light)';
@@ -57,7 +59,30 @@ export function VillageEffects() {
         <stop stopColor="#faf4ff"/><stop offset="1" stopColor="#9699cc"/>
       </linearGradient>
     </defs>
-    {eaves.map(([x,y,scale]) => <g key={x} transform={`translate(${x} ${y}) scale(${scale})`}>
+    {!reduceMotion && [[179,163],[321,173],[20,261],[18,348],[16,595]].map(([x,y],i)=>
+      <g key={y}>
+        <clipPath id={id+'-tip'+i}><path d={`M${x} ${y-3}l-23 45h46Z`}/></clipPath>
+        <image className="v-tip" href={town} width="500" height="1000" preserveAspectRatio="none"
+          clipPath={`url(#${id}-tip${i})`} style={{transformOrigin:x+'px '+(y+42)+'px', animationDelay:-i*1.7+'s'}}/>
+      </g>)}
+    {!winter && <g className="v-gardens">
+      {[[19,329],[198,331],[347,344],[468,490],[23,488],[230,639],[301,659],[95,757],[339,783],[264,888],[107,938],[391,949]].map(([x,y],i)=>
+        <g key={x} transform={`translate(${x} ${y}) scale(${i < 5 ? .72 : 1})`}>
+          <ellipse rx="29" ry="5" fill="#281d36" opacity=".32"/>
+          <path d="M-26 0Q-30-14-16-12Q-8-30 5-16Q20-23 21-10Q31-10 27 0Q3 5-26 0" fill="currentColor"/>
+          <path d="M-26-5Q-23-17-15-11Q-7-29 5-15Q17-22 21-10Q13-15 5-9Q0-15-10-9Z" fill="#ffeaa6" opacity=".19"/>
+          {season==='spring' && <path d="M-16-8h4m6-6h4m12 3h4m-11 4h3" stroke="#ffc7d5" strokeWidth="3" strokeLinecap="round"/>}
+        </g>)}
+    </g>}
+    {winter && <g fill="#382343" opacity=".36">
+      {Array.from({length:23},(_,i)=><ellipse key={i} cx={173+i*8} cy={882+Math.sin(i*.15)*18+(i%2)*6}
+        rx="3" ry="1.65"/>)}
+    </g>}
+    <g className="v-reflections" fill={glow}>
+      {[[52,658],[151,658],[396,660],[423,925],[154,916],[355,243],[471,243]].map(([x,y])=>
+        <ellipse key={x} cx={x} cy={y} rx="54" ry="13"/>)}
+    </g>
+    {winter && eaves.map(([x,y,scale]) => <g key={x} transform={`translate(${x} ${y}) scale(${scale})`}>
       <path fill="#ccc1eb" d="M0 0Q5-3 12 0Q22-2 27 1L23 3L5 2Z"/>
       {[0,6,11,19,23].map((dx,i) => <path key={dx} fill={'url(#'+id+'-ice)'}
         d={`M${dx} 0h4l-2 ${[9,16,7,12,5][i]}Z`}/>)}
@@ -75,8 +100,10 @@ export function VillageEffects() {
       {[0,1,2,3].map(n => <circle key={n} className="v-smoke" r="9" fill={'url(#'+id+'-smoke)'}
         style={{ animationDelay: -(n*1.4+i*.85)+'s' }} />)}
     </g>)}
-    {windows.map(([x,y], i) => <ellipse key={x} cx={x} cy={y} rx="15" ry="19"
-      className="v-shimmer" fill={glow} style={{ animationDelay: -i*1.3+'s' }} />)}
+    {windows.map(([x,y,w,h],i)=><g key={x} style={{animationDelay:i*1.25+'s'}}>
+      <rect x={x-w/2} y={y-h/2} width={w} height={h} rx="1" fill="#473349" className="v-pane" style={{animationDelay:'inherit'}}/>
+      <ellipse cx={x} cy={y} rx="15" ry="19" className="v-shimmer" fill={glow} style={{animationDelay:'inherit'}}/>
+    </g>)}
     {fires.map(([x,y,size], i) => <g key={x} transform={`translate(${x} ${y}) scale(${size/10})`}>
       <circle cy="-9" r="25" fill={glow} opacity=".32"/>
       <g className="v-flame" style={{ animationDelay: -i*1.71+'s' }}>
@@ -89,6 +116,14 @@ export function VillageEffects() {
         <path fill="#fffde5" d="M0 -18 L2 -2 L16 0 L2 2 L0 18 L-2 2 L-16 0 L-2 -2Z"/>
       </g>
     </g>
-    {snowfall}
+    {weather==='snow' && snowfall}
+    {weather==='mist' && <ellipse cx="246" cy="415" rx="580" ry="360" opacity=".24" fill={'url(#'+id+'-smoke)'}/>}
+    {weather==='rain' && <g stroke="#d2deef" opacity=".45">
+      {Array.from({length:80},(_,i)=><path key={i} className="v-rain" style={{animationDelay:-i*.129+'s'}} d={`M${i*73%540} -12l-2 10`}/>)}
+    </g>}
+    {!winter && weather!=='rain' && <g fill={season==='autumn'?'#ed9953':season==='spring'?'#ffd1e3':'#ffea9c'}>
+      {Array.from({length:18},(_,i)=><ellipse key={i} className="v-leaf" cx={i*137%500} cy="-4" rx={season==='summer'?1.6:3.6} ry="1.8"
+        style={{animationDelay:-i*2.32+'s',animationDuration:(weather==='breeze'?9:17)+i%5+'s'}}/>)}
+    </g>}
   </svg>;
 }

@@ -155,12 +155,9 @@
 }
 .v-switch-veil[data-busy] {pointer-events:auto}
 
-.v-town[data-time=day] .v-town-art {filter:brightness(1.14) saturate(.9)}
-.v-town[data-time=dawn] .v-town-art {filter:sepia(.12) brightness(1.08)}
-.v-town[data-time=night] .v-town-art {filter:brightness(.67) hue-rotate(-8deg)}
 .v-town[data-time=dawn]::after {content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(transparent 18%,#ffe8dc38 33%,transparent 52%,#d4d9ff29 70%,transparent)}
 .v-town:is([data-time=dusk],[data-time=night]) .v-shimmer {opacity:.7;animation-name:evening-glow}
-@keyframes evening-glow {from{opacity:.45}to{opacity:.86}}
+@keyframes evening-glow {from{opacity:0}25%{opacity:.45}to{opacity:.86}}
 .camp-sky {position:absolute;inset:0 0 42%;pointer-events:none;mask-image:linear-gradient(black 25%,transparent)}
 .camp-sky[data-time=dawn] {background:linear-gradient(#ffbb994d,#ffe8ae80)}
 .camp-sky[data-time=day] {background:linear-gradient(#70bfff99,#c5edff73);mix-blend-mode:screen}
@@ -197,4 +194,33 @@
 .v-snow {animation:village-snowfall linear infinite}
 @media (prefers-reduced-motion:reduce) {
   .v-snow {display:none}
+}
+
+.v-town[data-season=spring] { --palette: sepia(.19) saturate(1.15) hue-rotate(-12deg) }
+.v-town[data-season=summer] { --palette: sepia(.46) brightness(1.08) saturate(1.28) }
+.v-town[data-season=autumn] { --palette: sepia(.53) saturate(1.6) hue-rotate(-19deg) }
+.v-town[data-season=winter] { --palette: saturate(1) }
+.v-town[data-time=day] { --sun: brightness(1.14) saturate(.9) }
+.v-town[data-time=dawn] { --sun: sepia(.12) brightness(1.08) }
+.v-town[data-time=night] { --sun: brightness(.67) hue-rotate(-8deg) }
+.v-town[data-season] :is(.v-town-art,.v-tip,.v-fountain) {filter:var(--palette) var(--sun,brightness(1))}
+.v-reflections {opacity:.14}
+.v-town:is([data-time=dusk],[data-time=night]) .v-reflections {opacity:.52}
+.v-pane {opacity:.82}
+.v-town:is([data-time=dusk],[data-time=night]) .v-pane {opacity:0}
+@media (prefers-reduced-motion:no-preference) {
+  .v-town:is([data-time=dusk],[data-time=night]) .v-pane {animation:v-light-on 1.3s ease both}
+  .v-tip {animation:v-bough 4s ease-in-out infinite alternate}
+  .v-rain {animation:v-drizzle 1.9s linear infinite}
+  .v-leaf {animation:v-drift linear infinite}
+}
+@keyframes v-bough {from{transform:rotate(-2deg)}to{transform:rotate(3deg)}}
+@keyframes v-light-on {from{opacity:.82}to{opacity:0}}
+@keyframes v-drizzle {to{transform:translate(-60px,1030px)}}
+@keyframes v-drift {0%{transform:translate(0,0)}45%{transform:translate(32px,460px)}to{transform:translate(-18px,1010px)}}
+.v-gardens {color:#536048;filter:var(--sun,brightness(1))}
+[data-season=spring] .v-gardens {color:#66785d}
+[data-season=autumn] .v-gardens {color:#934d38}
+@media (prefers-reduced-motion:no-preference) {
+  .v-town:is([data-time=dusk],[data-time=night]) .v-shimmer {opacity:0}
 }

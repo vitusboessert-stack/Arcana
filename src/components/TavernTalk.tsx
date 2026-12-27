@@ -2,21 +2,26 @@ import { useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import stranger from '../assets/stranger.webp?inline';
 import type { HeroSave } from '../types/arcana';
-import type { travelerQuest } from '../engine/village';
+import { innQuest, weeklyGuest, type travelerQuest } from '../engine/village';
 import guests from '../assets/guests.webp?inline';
 import { DialogueCopy } from './MerlinDialogue';
 
 export type Guest = 'stranger' | 'inn' | 'rumors' | 'jobs' | 'travelers';
 
-export function TavernTalk({guest,de,boss,hint,leave,quests,bounty,children,save,quest,takeQuest,remember}: {
-  save:HeroSave; quest:ReturnType<typeof travelerQuest>; takeQuest:()=>void; remember:(step:number)=>void;
+export function TavernTalk({guest,de,boss,hint,leave,quests,bounty,children,save,quest,takeQuest,remember,day,errand}: {
+  day:string; errand:()=>void;
+  save:HeroSave; quest:ReturnType<typeof travelerQuest>; takeQuest:()=>void; remember:(key:string,step:number)=>void;
   guest: Guest; de: boolean; boss: string; hint: string;
   leave: () => void; quests: () => void; bounty: () => void; children: ReactNode;
 }) {
   const [step, choose] = useState(0);
   const [ready, reveal] = useState(false);
   const t = (en:string, german:string) => de ? german : en;
-  const [previous] = useState(save.village?.conversations?.[guest]);
+  const sister = guest==='travelers' && weeklyGuest(day)==='Nela';
+  const key = sister ? 'nela' : guest;
+  const [previous] = useState(save.village?.conversations?.[key]);
+  const visits = save.village?.trust?.[key]?.visits ?? 0;
+  const task = innQuest(save,day);
   const people = {
     stranger: {
       name:t('Stranger','Fremder'),role:t('Traveler','Reisender'),position:'center',
@@ -53,7 +58,15 @@ export function TavernTalk({guest,de,boss,hint,leave,quests,bounty,children,save
       ],
       questions:[t('What needs doing?', 'Was steht an?'),t('Why the north road?', 'Warum die Nordstraße?')]
     },
-    travelers: {
+    travelers: sister ? {
+      name:'Nela', role:t('Cartographer','Kartografin'), position:'100% 100%',
+      lines:[
+        t('Mira is on the mail run. I’m her twin. Have you seen a river that flows uphill?', 'Mira trägt die Post aus. Ich bin ihre Zwillingsschwester. Hast du je einen Fluss bergauf fließen sehen?'),
+        t('On my map, right behind the bounty hunter’s last camp. Look at the poster. Do you recognise the tracks?', 'Auf meiner Karte, direkt hinter dem Lager der Kopfgeldjäger. Schau auf den Steckbrief. Erkennst du die Spuren?'),
+        t('Mira draws a horse on every map I leave unattended. Look, there’s one in the lake.', 'Mira malt Pferde auf jede Karte, die ich liegen lasse. Sieh mal, da schwimmt eins im See.')
+      ],
+      questions:[t('Where?', 'Wo denn?'),t('Do you draw together?', 'Zeichnet ihr zusammen?')]
+    } : {
       name:'Mira', role:t('Courier','Botin'), position:'100% 100%',
       lines:[
         t('An empty saddle came through the pass this morning. I found this letter in the saddlebag. Still sealed.', 'Heute Morgen kam ein Pferd ohne Reiter über den Pass. In der Satteltasche lag dieser Brief. Noch versiegelt.'),
@@ -64,9 +77,38 @@ export function TavernTalk({guest,de,boss,hint,leave,quests,bounty,children,save
     }
   };
   const person = people[guest];
+  const add = (question:string, answer:string) => {
+    person.questions.push(question);
+    person.lines.push(answer);
+  };
+  if (guest==='rumors') {
+    const days = 3 - Date.parse(day)/86400000 % 3;
+    add(t('Who’s on the road?', 'Wer ist unterwegs?'),
+      t(`The stranger returns in ${days===1?'one day':days+' days'}. Look for three lamps. On Monday, ${weeklyGuest(day)==='Mira'?'Nela':'Mira'} takes the fireside seat.`,
+        `In ${days===1?'einem Tag':days+' Tagen'} kommt der Fremde zurück. Achte auf drei Lampen. Am Montag sitzt ${weeklyGuest(day)==='Mira'?'Nela':'Mira'} am Kamin.`));
+  }
+  if (save.bossWins && (guest==='inn'||guest==='jobs')) {
+    const foe = save.bossHistory?.[0]?.name;
+    add(t('Did word reach you?', 'Habt ihr es schon gehört?'),
+      (foe ? foe+'! ' : '') + (guest==='inn'
+        ? t('I rang the bell for your victory. Half the village came running in slippers.', 'Ich habe die Glocke zu deinem Sieg geläutet. Das halbe Dorf kam in Hausschuhen.')
+        : t('Thanks to you, my sister crossed the pass alone this morning.', 'Dank dir konnte meine Schwester heute früh allein über den Pass.')));
+  }
+  if (visits>=2) {
+    const secret = {
+      inn:t('The crooked stool was my father’s. He cut one leg short so he could hear me sneak down for pie.', 'Der schiefe Hocker gehörte Vater. Er kürzte ein Bein, damit er hörte, wenn ich nachts Kuchen stahl.'),
+      jobs:t('I light a third beacon on my way home. It means I brought honey cakes.', 'Auf dem Heimweg entzünde ich ein drittes Feuer. Das heißt, ich bringe Honigkuchen mit.'),
+      rumors:t('I know that handwriting. The keeper was my mother.', 'Ich kenne die Handschrift. Die Hüterin war meine Mutter.'),
+      travelers:sister?t('I leave one trail off every map. It leads to our childhood hideout.', 'Einen Pfad lasse ich auf jeder Karte aus. Er führt zu unserem alten Versteck.'):t('I keep every letter that finds no home. One day I’ll find them all.', 'Ich bewahre jeden unzustellbaren Brief auf. Eines Tages finde ich alle Empfänger.'),
+      stranger:t('I lit the first lamp for someone who never came home.', 'Die erste Lampe brannte für jemanden, der nie heimkehrte.')
+    };
+    add(t('Just between us?', 'Unter uns?'),secret[guest]);
+  }
+  if (visits>=4) add(t('Save me a seat?', 'Hältst du mir einen Platz frei?'),
+    t('The one by the window. Two cups, like old friends.', 'Den am Fenster. Zwei Tassen, wie unter alten Freunden.'));
   const portrait = guest==='stranger' ? {backgroundImage:'url('+stranger+')',backgroundSize:'cover'} :
-    {backgroundImage:'url('+guests+')', backgroundPosition:person.position};
-  const next = (n:number) => {reveal(false); choose(n); remember(n);};
+    {backgroundImage:'url('+guests+')', backgroundPosition:person.position,filter:sister?'hue-rotate(-18deg) saturate(.74)':undefined,scale:sister?'-1 1':undefined};
+  const next = (n:number) => {reveal(false); choose(n); remember(key,n);};
   const hour = new Date().getHours();
   const greeting = hour<5 ? t('Still awake?', 'Noch wach?') : hour<12 ? t('Good morning.', 'Guten Morgen.') :
     hour<18 ? t('Good afternoon.', 'Guten Tag.') : t('Good evening.', 'Guten Abend.');
@@ -80,7 +122,7 @@ export function TavernTalk({guest,de,boss,hint,leave,quests,bounty,children,save
   const progress = save.encounter?.started ? t('The road to '+boss+' is open.', 'Der Weg zu '+boss+' ist frei.') :
     save.bossWins ? t('Word of your victories travels fast.', 'Man erzählt sich von deinen Siegen.') :
     t('Still preparing for your first fight?', 'Noch in der Vorbereitung auf den ersten Kampf?');
-  const intro = previous ? memory[guest][previous-1] : greeting;
+  const intro = previous ? (!sister && memory[guest][previous-1]) || t('Good to see you again.', 'Schön, dich wiederzusehen.') : greeting;
   const line = guest==='stranger' && !step && (quest.claimed || !quest.visiting)
     ? t('Our business is done. Safe travels.', 'Unser Handel ist abgeschlossen. Gute Reise.')
     : step ? person.lines[step] : [intro, guest==='jobs' && save.level>=10 ? t('A veteran like you can choose first.', 'Ein Veteran wie du darf zuerst wählen.') :
@@ -97,6 +139,12 @@ export function TavernTalk({guest,de,boss,hint,leave,quests,bounty,children,save
         <DialogueCopy key={step} text={line} onReveal={() => reveal(true)}/>
       </div>
       {ready && <div className="inn-answers">
+        {guest==='inn' && <button disabled={task.claimed || (task.accepted && task.progress<task.goal)} onClick={errand}>
+          {task.claimed ? t('Daily errand complete', 'Tagesauftrag erledigt')
+            : !task.accepted ? t(`Accept · Finish ${task.goal===1?'one habit or task':'two habits or tasks'} by midnight · 10 gold + 15 XP`,`Annehmen · Bis Mitternacht ${task.goal===1?'ein Habit oder To-do':'zwei Habits oder To-dos'} erledigen · 10 Gold + 15 EP`)
+            : task.progress===task.goal ? t('Collect 10 gold + 15 XP','10 Gold + 15 EP abholen')
+            : t('Habits or tasks by midnight','Habits oder To-dos bis Mitternacht')+' · '+task.progress+'/'+task.goal}
+        </button>}
         {guest==='stranger' && quest.visiting && !quest.claimed &&
           <button disabled={quest.accepted && quest.progress<3} onClick={takeQuest}>
             {!quest.accepted?t('Accept quest','Auftrag annehmen'):quest.progress===3?t('Claim reward','Belohnung abholen'):t('Lamps lit','Lampen entzündet')+' · '+quest.progress+'/3'}

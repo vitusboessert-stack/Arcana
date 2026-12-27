@@ -11,6 +11,8 @@ export interface VillageState {
   lights?: boolean;
   innDay?: string;
   conversations?: Record<string, number>;
+  trust?: Record<string, {day:string; visits:number}>;
+  innQuest?: {day:string; baseline:number; claimed?:boolean};
   errand?: { day: string; baseline: number; claimed?: boolean };
   bounty?: { name: string; wins: number };
 }
@@ -103,5 +105,43 @@ export function meetTraveler(s: HeroSave, day: string) {
   else if (q.progress===3 && v.errand) {
     v.errand.claimed=true;
     earnRewards(s,30,25,'Moonlit Pass');
+  }
+}
+
+export function villageClimate(day: string) {
+  const season = ['winter','spring','summer','autumn'][Math.floor((Number(day.slice(5,7)) % 12)/3)];
+  const weather = ['clear',season === 'winter' ? 'snow' : 'rain','mist','clear',season === 'winter' ? 'snow' : 'breeze'][Date.parse(day)/86400000 % 5];
+  return {season, weather};
+}
+
+// Day keys represent local calendar dates. Epoch Thursday is three days after Monday.
+export function weeklyGuest(day:string) {
+  return Math.floor((Date.parse(day)/86400000+3)/7)%2 ? 'Mira' : 'Nela';
+}
+
+export function rememberAnswer(save:HeroSave, key:string, answer:number, day:string) {
+  const v = save.village = village(save);
+  (v.conversations ??= {})[key] = answer;
+  const trust = v.trust ??= {};
+  const last = trust[key];
+  if (last?.day !== day) trust[key] = {day, visits:(last?.visits ?? 0)+1};
+}
+
+export function innQuest(save:HeroSave, day:string) {
+  const task = village(save).innQuest;
+  const active = task?.day === day ? task : undefined;
+  const goal = 1 + Date.parse(day)/86400000 % 2;
+  const progress = active ? Math.min(goal,Math.max(0,save.habitChecks+save.todoChecks-active.baseline)) : 0;
+  return {goal, progress, accepted:!!active, claimed:!!active?.claimed};
+}
+
+export function helpBram(save:HeroSave, day:string) {
+  const task = innQuest(save,day);
+  if (task.claimed) return;
+  const v = save.village = village(save);
+  if (!task.accepted) v.innQuest = {day,baseline:save.habitChecks+save.todoChecks};
+  else if (v.innQuest && task.progress===task.goal) {
+    v.innQuest.claimed = true;
+    earnRewards(save,15,10,save.language==='de'?'Brams Tagesauftrag':'Bram’s daily errand');
   }
 }

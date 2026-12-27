@@ -50,7 +50,7 @@ export function CampSeatedAvatar({ save }: { save: HeroSave }) {
         />
         {glove && <path fill={glove} d="M220 118Q248 124 242 142Q239 149 216 140Z"/>}
         {tabard && <path fill={tabard} d="M112 85Q134 81 158 83Q135 145 129 201Q99 207 84 201Z"/>}
-        {mantle}
+        <g className="camp-cloak">{mantle}</g>
       </g>
     </svg>
   );

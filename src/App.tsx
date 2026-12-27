@@ -166,6 +166,8 @@ export default function App() {
   const [campBossOpen, setCampBossOpen] = useState(false);
   const [centerWorldOnHero, setCenterWorldOnHero] = useState(false);
   const [selectedHabitDate, setSelectedHabitDate] = useState<string>();
+  const [minimalDay,setMinimalDay] = useState<string>();
+  const minimal = minimalDay === today();
   const habitDate = selectedHabitDate ?? today();
   const [details, setDetails] = useState<Task | null>(null);
   const [modal, setModal] = useState<ActiveModal>(null);
@@ -592,7 +594,9 @@ export default function App() {
     }
   };
 
-  const dueHabits = save.habits.filter((h) => isHabitDue(h));
+  const scheduled = save.habits.filter((h) => isHabitDue(h));
+  const dueHabits = minimal ? scheduled.filter(h => h.kind==='good' && !h.doneDates.includes(today()))
+    .sort((a,b)=>Number(a.snoozedOn===today())-Number(b.snoozedOn===today()) || Number(!!b.minimalGoal)-Number(!!a.minimalGoal)).slice(0,1) : scheduled;
   const viewedHabits = save.habits.filter(habit => isHabitDue(habit,habitDate));
 
   const navItems: { id: TabId; label: string }[] = [
@@ -899,7 +903,7 @@ export default function App() {
           {tab === 'habits' && (
             <section className="space-y-5 habit-workspace">
               <HabitCalendar date={habitDate} today={today()} lang={lang} onDate={(date) => setSelectedHabitDate(date === today() ? undefined : date)}
-                onRank={() => openCampDestination('Achievements')} onAdd={handleQuickAdd} />
+                minimal={minimal} onMinimal={() => {setSelectedHabitDate(undefined); setMinimalDay(minimal ? undefined : today());}} onAdd={handleQuickAdd} />
               {habitDate !== today() ? (
                 <div className="habit-history-list">
                   {viewedHabits.length ? viewedHabits.map(habit => {
@@ -917,7 +921,12 @@ export default function App() {
                 </MerlinDialogue>
               )}
 
-              {/* Minimal Habit Cards Grouped by Time of Day */}
+              {minimal && <div className="flex items-center justify-between gap-3 text-sm">
+                <span>{lang==='de'?'Ein Schritt nach dem anderen':'One step at a time'}
+                  {dueHabits[0]?.minimalGoal && <small className="block">{dueHabits[0].minimalGoal}</small>}
+                </span>
+                <button className="text-[#c5a9e5] py-3" onClick={()=>setMinimalDay(undefined)}>{lang==='de'?'Alle anzeigen':'Show all'}</button>
+              </div>}
               {dueHabits.length > 0 ? (
                 <div className="space-y-[var(--ui-section-gap)]">
                   {TIME_SLOT_ORDER.filter(slot => dueHabits.some(h => (h.timeOfDay || 'any') === slot)).map((slot) => {
@@ -928,7 +937,7 @@ export default function App() {
                     const isSlotComplete = slotGood.length > 0 && slotDoneCount === slotGood.length;
                     const slotKey = `habit:${slot}`;
                     const isShimmering = Boolean(shimmerSlots[slotKey]);
-                    const isCollapsed = slotKey in slotOpenOverrides ? !slotOpenOverrides[slotKey] : false;
+                    const isCollapsed = !minimal && slotKey in slotOpenOverrides ? !slotOpenOverrides[slotKey] : false;
 
                     return (
                       <div
@@ -1082,7 +1091,7 @@ export default function App() {
                     </div>
                   )}
                 </div>
-              ) : (
+              ) : minimal ? <p>{lang==='de'?'Keine offenen positiven Habits für heute.':'No positive habits left today.'}</p> : (
                 <div className="rounded-2xl border border-dashed border-white/[0.1] bg-[#18181b] p-8 text-center">
                   <h3 className="text-lg font-semibold text-[#f5f5f7]">{t.noHabitsTitle}</h3>
                   <p className="mt-1 text-sm text-[#8e8e93]">{t.noHabitsDesc}</p>

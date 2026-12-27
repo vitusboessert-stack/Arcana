@@ -1,3 +1,5 @@
+import { CampLeaningWeapon } from './CampEffects';
+import { paintPetFromBehind } from '../sprites/paintedPets';
 import { useDraggableDialog } from './sheetDrag';
 import { createPortal } from 'react-dom';
 import { phase as battlePhase, preparationProgress } from '../engine/encounters';
@@ -138,7 +140,7 @@ function CampDay({
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setRevealing(true);
     updatePlan(s => { if (s.encounter) delete s.encounter.revealPending; });
   }, [reveal, now]);
-  const petSleeping = hour < 5 || hour >= 18;
+  const petSleeping = hour < 6 || hour >= 20;
   const phase = evening ? 'evening' : hour >= 12 || plan || camp?.briefingDate === date ? 'adventure' : 'morning';
   return (
     <section data-phase={phase} className="camp-view-fit" aria-label="Camp">
@@ -147,6 +149,9 @@ function CampDay({
           <div className="camp-scene-frame painted-camp-frame">
             <PaintedCamp phase={atmos.timePhase} weather={atmos.weather} />
             <div className="painted-camp-actions">
+              <div className="painted-camp-weapon">
+                <CampLeaningWeapon className={save.className} equippedWeapon={save.equipped.Weapon}/>
+              </div>
               <button type="button" className="camp-lantern-seat"
                 aria-haspopup="dialog" aria-label={de ? 'Musik und Atmosphäre öffnen' : 'Open music and atmosphere'}
                 onClick={() => atmosphereDialog.current?.showModal()} />
@@ -181,7 +186,9 @@ function CampDay({
                   };
               }}
             >
-              <PetSprite pet={pet} sleeping={petSleeping} className="h-full w-full" />
+              {hour >= 12 && hour < 18
+                ? <svg aria-hidden="true" className="h-full w-full" viewBox="0 0 28 28" dangerouslySetInnerHTML={{__html:paintPetFromBehind(pet,true)}}/>
+                : <PetSprite pet={pet} sleeping={petSleeping} className="h-full w-full" />}
             </button>
           )}
 

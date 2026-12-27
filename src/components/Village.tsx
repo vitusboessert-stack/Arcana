@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, Check, Compass, Lock, Repeat2, X } from 'lucide-react';
 import type { HeroSave, RealmSection } from '../types/arcana';
 import { maxHp, today } from '../engine/game';
-import { collect, depart, minutes, prices, regionOf, reward, unlock, village } from '../engine/village';
+import { collect, depart, minutes, prices, regionOf, reward, unlock, village, villageClimate } from '../engine/village';
 import { CompanionMotionSheet } from './CompanionMotionSheet';
 import town from '../assets/village.webp';
 import fountain from '../assets/village-fountain.svg';
@@ -65,6 +65,7 @@ export function Village({save, update, open, phase}: Props & {phase:TimePhase; o
   const label = places.find(p => p[0] === place)?.[de ? 1 : 0];
   const state = village(save);
   const day = today();
+  const {season,weather} = villageClimate(day);
   const used = state.innDay === day;
   const full = save.hp >= maxHp(save.level);
   const meal = <>
@@ -79,7 +80,7 @@ export function Village({save, update, open, phase}: Props & {phase:TimePhase; o
     })}>{used ? (de ? 'Morgen wieder' : 'Come back tomorrow') :
       full ? (de ? 'Volle Gesundheit' : 'Full health') : (de ? 'Essen' : 'Eat')}</button>
   </>;
-  return <section className="camp-view-fit v-town" data-time={phase} aria-label="Village">
+  return <section className="camp-view-fit v-town" data-time={phase} data-season={season} data-weather={weather} aria-label="Village">
     <img width={887} height={1774} className="v-town-art" src={town} alt="" />
     <svg className="v-town-art" viewBox="0 0 887 1774" preserveAspectRatio="none" aria-hidden="true">
       {/* Unbroken curtain wall between the two western towers. */}
@@ -98,11 +99,28 @@ export function Village({save, update, open, phase}: Props & {phase:TimePhase; o
       </g>
     </svg>
     <img className="v-fountain" src={fountain} width={160} height={116} alt="" />
-    <VillageEffects />
+    <VillageEffects season={season} weather={weather} town={town} />
     {places.map(([name, german, icon, x, y]) => (
       <button className="v-pin" data-place={name} key={name} style={{ left: name === 'Expeditions' ? `min(${x}%, 100% - 56px)` : x+'%', top: name === 'Expeditions' ? `max(${y}%, 150px)` : y+'%' }}
-        onClick={event => {
-          const origin = event.currentTarget.getBoundingClientRect();
+        onClick={async event => {
+          const pin = event.currentTarget;
+          const scene = pin.parentElement!;
+          if (scene.dataset.entering) return;
+          const origin = pin.getBoundingClientRect();
+          if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            scene.dataset.entering = name;
+            const effects = Array.from(scene.querySelectorAll('.v-pin'), item =>
+              item === pin ? item.querySelector('span')!.animate([{transform:'none'},{transform:'translateY(-4px) scale(1.11)'}],
+                {duration:240,easing:'ease-out',fill:'forwards'}) :
+                item.animate([{opacity:1},{opacity:0}],{duration:230,fill:'forwards'}));
+            await Promise.allSettled(effects.map(effect => effect.finished));
+            if (!pin.isConnected) return;
+            // Hold the poses through the outgoing snapshot.
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+              effects.forEach(effect => effect.cancel());
+              delete scene.dataset.entering;
+            }));
+          }
           const target = links[name];
           if (target) open(target, origin);
           else navigatePage(() => choose(name), false, origin);

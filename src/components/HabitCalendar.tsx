@@ -10,8 +10,8 @@ const keyFor = (d: Date) => `${d.getFullYear()}-${String(d.getMonth()+1).padStar
 const startOfMonth = (date: string) => `${date.slice(0,7)}-01`;
 const mondayOffset = (date: string) => (toDate(date).getDay()+6)%7;
 
-export function HabitCalendar({date,today,lang,onDate,onRank,onAdd}: {
-  date:string; today:string; lang:HeroSave['language']; onDate:(date:string)=>void; onRank:()=>void; onAdd:()=>void;
+export function HabitCalendar({date,today,lang,onDate,minimal,onMinimal,onAdd}: {
+  date:string; today:string; lang:HeroSave['language']; onDate:(date:string)=>void; minimal:boolean; onMinimal:()=>void; onAdd:()=>void;
 }) {
   const de=lang==='de';
   const locale=de?'de-DE':'en-US';
@@ -62,8 +62,11 @@ export function HabitCalendar({date,today,lang,onDate,onRank,onAdd}: {
         ? <span className="habit-header-day" key={i}>{value}</span>
         : value)}</h1>
       <div className="task-header-actions">
-        <button type="button" aria-label={de?'Erfolge':'Achievements'} onClick={onRank}>
-          <FilledIcon name="trophy" />
+        <button type="button" aria-label={de?'Minimalmodus':'Minimal mode'} aria-pressed={minimal} onClick={onMinimal}>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path fillRule="evenodd" d="M1 13C1 6 6 2 12 2s11 4 11 11c0 6-5 9-11 9S1 19 1 13Zm2 0c1 3 3 4 6 1l2-3C12 7 6 6 3 13Zm18 0c-1 3-3 4-6 1l-2-3c-1-4 5-5 8 2Zm-11 1q2 4 4 0q-2-1-4 0Zm-2 2q4 7 8 0q-4 4-8 0Z"/>
+            <circle cx="8" cy="11.5" r="1"/><circle cx="16" cy="11.5" r="1"/>
+          </svg>
         </button>
         <button type="button" aria-label={de?'Monatskalender':'Month calendar'} aria-expanded={expanded} aria-controls="habit-month-calendar"
           onClick={()=>{if(!expanded)setMonth(startOfMonth(date));setExpanded(!expanded);}}><FilledIcon name="calendar" size={19} /></button>

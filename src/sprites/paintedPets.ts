@@ -152,6 +152,10 @@ export function paintPet({ sprite, color }: Pet, resting: boolean) {
       path('M2 21Q6 22 8 20Q12 19 13 16L15 18Q14 22 7 23.5Q3 23 2 21',pale) +
       `<g transform="rotate(-9 7.4 18.5)">${eye(5.3,18.5)}${eye(9.5,18.5)}<ellipse cx="7.4" cy="22" rx=".85" ry=".55" fill="${ink}"/></g>`;
   }
+  if (resting && ['cat','wolf','pup','squirrel'].includes(sprite)) {
+    body += path('M25 15Q30 23 19 24Q10 25 8 22Q14 19 20 20Q24 20 25 15',shade)
+      + path('M8 22Q12 20 15 21L13 23Z',pale);
+  }
   const gid = `pt${sprite}${resting ? 'r' : 'w'}_`;
   const defs = `<defs>` +
     `<linearGradient id="${gid}fur" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${light}"/><stop offset=".55" stop-color="${mid}"/><stop offset="1" stop-color="${shade}"/></linearGradient>` +
@@ -161,7 +165,7 @@ export function paintPet({ sprite, color }: Pet, resting: boolean) {
 }
 
 // Portal poses show the back of the head and put tails and folded wings in the foreground.
-export function paintPetFromBehind({ sprite, color }: Pet) {
+export function paintPetFromBehind({ sprite, color }: Pet, camp = false) {
   const base = color || '#a98b78';
   const shade = shadeHex(base, .69);
   const light = mixHex(base, '#ead1b1', .32);
@@ -177,15 +181,15 @@ export function paintPetFromBehind({ sprite, color }: Pet) {
       const antlers = sprite === 'deer'
         ? '<path d="M11 9 8 5 7 1M8 5 5 3M17 9 20 5 21 1M20 5 23 3" fill="none" stroke="#99765e" stroke-width="1.15" stroke-linecap="round"/>'
         : '';
-      const tail = sprite === 'squirrel' || sprite === 'cat' || sprite === 'wolf'
+      const tail = (camp && (sprite === 'fox' || sprite === 'pup')) || sprite === 'squirrel' || sprite === 'cat' || sprite === 'wolf'
         ? path(sprite === 'squirrel'
           ? 'M17 22Q27 21 25 12Q24 7 20 10Q17 12 21 15Q22 18 17 19Z'
           : 'M15 22Q22 25 25 19Q27 14 24 13Q22 13 23 16Q24 21 18 20Z', shade)
         : sprite === 'bunny' ? dot(14, 20, 2.4, light) : '';
-      body = antlers + path(ears, shade) +
+      body = antlers + `<g class="rear-ears">${path(ears, shade)}</g>` +
         path('M7 21Q6 17 10 14Q7 11 11 8Q15 6 19 9Q22 12 18 15Q23 19 20 22Q14 24 7 21Z', base) +
         path('M10 17Q14 15 18 16L20 21Q14 23 9 21Z', light) +
-        (sprite === 'deer' ? dot(11, 18, .65, '#ead1b1') + dot(15, 17.5, .65, '#ead1b1') + dot(18, 19, .65, '#ead1b1') : '') + tail;
+        (sprite === 'deer' ? dot(11, 18, .65, '#ead1b1') + dot(15, 17.5, .65, '#ead1b1') + dot(18, 19, .65, '#ead1b1') : '') + (tail && sprite!=='bunny' ? `<g class="rear-tail">${tail}</g>` : tail);
       break;
     }
     case 'bird':
@@ -210,7 +214,7 @@ export function paintPetFromBehind({ sprite, color }: Pet) {
     case 'dragon':
       body = path('M8 12 4 8 8 8 8 5 12 8Q15 6 18 8L21 5 21 8 25 8 20 13Z', light) +
         path('M8 12Q14 7 20 11L21 17Q24 20 20 23H9Q4 21 8 12Z', base) +
-        path('M13 16Q19 23 23 19L25 16Q28 22 22 24Q17 26 12 21Z', shade) +
+        `<g class="rear-tail">${path('M13 16Q19 23 23 19L25 16Q28 22 22 24Q17 26 12 21Z', shade)}</g>` +
         (sprite === 'wyrm' ? path('M10 18 6 10 12 14ZM17 15 23 10 21 18Z', light) : '');
       break;
     case 'snowman':

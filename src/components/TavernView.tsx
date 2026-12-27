@@ -2,7 +2,7 @@ import { TavernTalk, type Guest } from './TavernTalk';
 import { TavernLights } from './TavernLights';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
-import { meetTraveler, travelerQuest, village } from '../engine/village';
+import { meetTraveler, travelerQuest, rememberAnswer, helpBram, weeklyGuest } from '../engine/village';
 import { today, getCurrentBossDef } from '../engine/game';
 import { BountyBoard } from './BountyBoard';
 import type { HeroSave, RealmSection } from '../types/arcana';
@@ -42,7 +42,7 @@ export function TavernView({save, update, close, open, children}: {
   const rows = [
     ['scroll', de ? 'Aufträge' : 'Quests', de ? 'Erfülle Aufträge für Belohnungen' : 'Take on voluntary quests for rewards', () => show('jobs')],
     ['horn', de ? 'Gerüchte' : 'Rumors', de ? 'Höre Geschichten über Bosse' : 'Hear stories about unknown bosses', () => show('rumors')],
-    ['visitors', de ? 'Reisende' : 'Travelers', de ? 'Triff Reisende am Kamin' : 'Meet unique characters and special encounters', () => show('travelers')],
+    ['visitors', de ? 'Reisende' : 'Travelers', weeklyGuest(day)+(de?' · Diese Woche am Kamin':' · By the fire this week'), () => show('travelers')],
     ['shield', de ? 'Kopfgelder' : 'Bounties', de ? 'Jage mächtige Gegner für Gold und EP' : 'Hunt powerful foes for gold and XP', () => show('bounty')],
   ] as const;
   const markers = [
@@ -88,11 +88,9 @@ export function TavernView({save, update, close, open, children}: {
       </div>
       {panel==='bounty' && <BountyBoard save={save} update={update} close={back} encounter={() => open('Boss')}/>}
     </div>
-    {panel && panel!=='bounty' && <TavernTalk guest={panel} save={save} quest={quest}
-      remember={answer=>update(s=>{
-        const v = s.village = village(s);
-        (v.conversations ??= {})[panel] = answer;
-      })}
+    {panel && panel!=='bounty' && <TavernTalk key={panel+day} guest={panel} save={save} quest={quest} day={day}
+      remember={(key,answer)=>update(s=>rememberAnswer(s,key,answer,day))}
+      errand={()=>update(s=>{if(day===today()) helpBram(s,day);})}
       takeQuest={()=>update(s=>meetTraveler(s,today()))} de={de} boss={boss.name}
       hint={(de ? boss.subtitleDe : boss.subtitle) ?? ""} leave={back} quests={()=>finishTalk(quests)}
       bounty={()=>finishTalk(rows[3][3])}>{children}</TavernTalk>}
