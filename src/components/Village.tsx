@@ -103,24 +103,12 @@ export function Village({save, update, open, phase}: Props & {phase:TimePhase; o
     {places.map(([name, german, icon, x, y]) => (
       <button className="v-pin" data-place={name} key={name} style={{ left: name === 'Expeditions' ? `min(${x}%, 100% - 56px)` : x+'%', top: name === 'Expeditions' ? `max(${y}%, 150px)` : y+'%' }}
         onClick={event => {
-          const pin = event.currentTarget;
-          const scene = pin.parentElement!;
-          if (scene.dataset.entering) return;
-          const origin = pin.getBoundingClientRect();
+          if (document.documentElement.dataset.pageMotion === 'village') return;
+          // Keep the labels and medallions in the same snapshot as the scenery.
+          const origin = event.currentTarget.getBoundingClientRect();
           const target = links[name];
-          // Capture pins separately from the village so every animation shares one timeline.
-          if (typeof document.startViewTransition === 'function' && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            scene.dataset.entering = name;
-            scene.querySelectorAll<HTMLElement>('.v-pin').forEach((item,i) => {
-              item.style.viewTransitionName = item===pin ? 'v-selected' : 'v-pin-'+i;
-            });
-          }
           if (target) open(target, origin);
-          else navigatePage(() => {
-            delete scene.dataset.entering;
-            scene.querySelectorAll<HTMLElement>('.v-pin').forEach(item => item.style.removeProperty('view-transition-name'));
-            choose(name);
-          }, false, origin);
+          else navigatePage(() => choose(name), false, origin);
         }}>
         <VillageMarker icon={icon} label={de ? german : name}
           alert={Boolean((name === 'Expeditions' && state.trip) || (name === 'Advent' && state.giftDay !== day))}/>
