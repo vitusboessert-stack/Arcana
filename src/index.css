@@ -1659,7 +1659,7 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
   text-align: center;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .completion-sheet[open] :is(.completion-divider, .completion-task-name, .completion-streak,
+  .completion-sheet[open]:not(.sloth-sheet) :is(.completion-divider, .completion-task-name, .completion-streak,
     .completion-rewards > div, .completion-meter, .completion-details, .completion-event, .completion-continue) {
     animation: completion-content-enter 240ms cubic-bezier(.2,.8,.2,1) var(--completion-delay, 100ms) both;
   }
@@ -2985,28 +2985,26 @@ html[data-touch] :focus { outline: none !important; }
 @keyframes cloak-wind {0%,100%{transform:skewX(-.4deg)}38%{transform:skewX(1.6deg)}70%{transform:skewX(.3deg)}}
 @keyframes ear-turn {0%,52%,65%,78%,100%{transform:none}58%,71%{transform:rotate(7deg)}}
 
-dialog.sloth-sheet {max-height:min(88dvh,calc(var(--visible-height,100dvh) - env(safe-area-inset-top) - 8px)); overflow:hidden; overscroll-behavior:contain; scrollbar-width:none}
-.sloth-sheet[open] {display:flex; flex-direction:column}
-.sloth-sheet form {display:flex; flex-direction:column; min-height:0; gap:16px; min-width:0; overflow-wrap:anywhere}
-.sloth-sheet form::before {content:''; width:32px; height:4px; border-radius:4px; background:#ffffff40; margin:auto}
+dialog.sloth-sheet {max-height:calc(var(--visible-height,100dvh) - env(safe-area-inset-top) - 8px);overflow:hidden}
+.sloth-sheet[open] {display:flex;flex-direction:column}
+.sloth-sheet form {display:flex;flex-direction:column;min-height:0;min-width:0;overflow-wrap:anywhere}
+.sloth-sheet .completion-emblem {grid-column:2;color:white;background:#332b40;--sloth-cutout:#332b40;border-color:var(--arcana-lavender)}
 .sloth-copy {text-align:center}
-.sloth-copy svg {margin:auto}
-.sloth-sheet p {font-size:14px; line-height:1.5; color:#c6c3ce; text-align:center}
-.sloth-copy p+p {margin:10px 0; color:#d6c2ef}
-.sloth-sheet label {display:grid; gap:7px; font-size:14px; font-weight:600}
-.sloth-sheet input {min-width:0; width:100%; padding:13px; background:#27272d; border-radius:13px; font:400 16px var(--font-sans); color:white}
-.sloth-sheet form>button {background:var(--arcana-lavender); color:#17131d; font-weight:700; border-radius:24px; padding:14px}
-.sloth-sheet form>button:disabled {opacity:.45}
-
-.sloth-fields {display:grid;gap:16px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:3px}
+.sloth-sheet p {font-size:14px;line-height:1.4;color:#c6c3ce;text-align:center;margin-top:7px}
+.sloth-copy p+p {color:#d6c2ef}
+.sloth-fields {display:grid;gap:8px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px}
 .sloth-sheet form>:not(.sloth-fields) {flex-shrink:0}
-dialog.sloth-sheet[data-keyboard] {padding:10px 14px}
-.sloth-sheet[data-keyboard] :is(form,.sloth-fields) {gap:8px}
-.sloth-sheet[data-keyboard] .sloth-copy {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:10px}
-.sloth-sheet[data-keyboard] .sloth-copy svg {width:44px;margin:0}
+.sloth-sheet label {text-align:left;display:grid;gap:4px;font-size:14px;font-weight:600;border:1px solid #35333a;border-radius:12px;background:#202024;padding:9px 12px;min-width:0}
+.sloth-sheet input {min-width:0;width:100%;background:transparent;padding:3px 0;font:400 16px/1.3 var(--font-sans);color:white}
+.sloth-sheet .completion-continue:disabled {opacity:.5}
+dialog.sloth-sheet[data-keyboard] {width:min(96%,29rem);padding-bottom:6px}
+.sloth-sheet[data-keyboard] form {gap:6px;padding:0 10px 9px}
+.sloth-sheet[data-keyboard] .completion-toolbar {height:30px}
+.sloth-sheet[data-keyboard] .completion-toolbar button {margin-top:3px}
+.sloth-sheet[data-keyboard] .completion-emblem {width:42px}
+.sloth-sheet[data-keyboard] .completion-emblem svg {width:28px}
 .sloth-sheet[data-keyboard] h2 {font-size:20px;margin:0}
-.sloth-sheet[data-keyboard] .sloth-copy p:first-of-type {display:none}
-.sloth-sheet[data-keyboard] .sloth-copy p+p {flex-basis:100%;font-size:12px;line-height:1.25;margin:4px 0 0}
-.sloth-sheet[data-keyboard] label {grid-template-columns:36% minmax(0,1fr);align-items:center;font-size:13px}
-.sloth-sheet[data-keyboard] input {padding:10px;line-height:20px}
-.sloth-sheet[data-keyboard] form>button {padding:10px}
+.sloth-sheet[data-keyboard] :is(.sloth-copy p:first-of-type,.completion-divider) {display:none}
+.sloth-sheet[data-keyboard] .sloth-copy p+p {font-size:12px;line-height:1.25;margin:4px 0 0}
+.sloth-sheet[data-keyboard] label {grid-template-columns:36% minmax(0,1fr);align-items:center;font-size:13px;padding:6px 9px}
+.sloth-sheet[data-keyboard] input {padding-left:8px;border-left:1px solid #45434b}
