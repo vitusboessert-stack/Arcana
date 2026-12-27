@@ -64,7 +64,7 @@ export default defineConfig(({mode}) => {
             'Offline pixel RPG habit tracker where daily habits fuel hero gear, boss battles, companions, and your personal sanctuary.',
 
           display: 'standalone',
-          orientation: 'portrait',
+          orientation: 'portrait-primary',
           theme_color: '#19191c',
           background_color: '#19191c',
 

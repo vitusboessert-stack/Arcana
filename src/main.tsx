@@ -1,3 +1,4 @@
+import { keepPortrait } from './portrait';
 import { useLayoutEffect } from "react";
 import { showOpening } from "./opening";
 import { createRoot } from 'react-dom/client';
@@ -28,6 +29,7 @@ async function mount() {
   createRoot(root).render(<Launch />);
 }
 
+keepPortrait();
 void mount();
 
 // Mobile browsers may defer :active until release. Reset as soon as scrolling takes over.

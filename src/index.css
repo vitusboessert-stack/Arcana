@@ -2777,7 +2777,7 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
   min-height: 44px;
 }
 @media (orientation: landscape) and (max-height: 600px) {
-  .game-shell, .journey, .companion-sheet {
+  html:not([data-portrait]) :is(.game-shell, .journey, .companion-sheet) {
     padding-left: max(1rem, env(safe-area-inset-left));
     padding-right: max(1rem, env(safe-area-inset-right));
   }
@@ -2944,3 +2944,43 @@ html[data-touch] :focus { outline: none !important; }
   .header-slot.mb-5 > .page-top-bar { margin-bottom: 1.25rem; }
   .habit-workspace .habit-workspace-header { margin-block-end: var(--ui-heading-gap); }
 }
+
+/* Counter-rotate the installed phone UI when the OS turns its viewport.
+   Modal dialogs live in the browser top layer, outside the body transform. */
+html[data-portrait] {
+  --turn: 90deg;
+  --side: -50dvw;
+  overflow: hidden;
+}
+html[data-portrait=left] { --turn: -90deg; --side: 50dvw; }
+html[data-portrait] body {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 100dvh;
+  height: 100dvw;
+  min-height: 0;
+  transform: translate(-50%, -50%) rotate(var(--turn));
+  overflow: hidden;
+}
+html[data-portrait] .game-shell { height: 100dvw !important; }
+html[data-portrait] .game-shell .arcana-ui { --top-bar-offset: 3rem; }
+html[data-portrait] .pixel-dock { padding-bottom: 2rem !important; }
+html[data-portrait] dialog:modal {
+  position: fixed;
+  inset: auto 0 0;
+  margin: 0 auto;
+  max-width: 100dvh;
+  max-height: 90dvw;
+  transform-origin: 50% 100%;
+  translate: var(--side) -50dvh;
+  rotate: var(--turn);
+}
+html[data-portrait] dialog.house-view {
+  height: 100dvw;
+  max-height: none;
+  width: 100dvh;
+}
+html[data-portrait] .house-scene { height: min(100dvh, 48dvw); }
+html[data-portrait] .winter { min-height: 100dvw; }
+html[data-portrait] .winter .fir { height: calc(100dvw - 185px); }

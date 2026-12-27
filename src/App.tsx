@@ -407,7 +407,7 @@ export default function App() {
     // Keep the last scrollable item above the fixed tabs, including when
     // the character menu hides them or the device rotates.
     const sizeContent = () => {
-      shell.style.setProperty('--dock-height', `${dock?.getBoundingClientRect().height ?? 0}px`);
+      shell.style.setProperty('--dock-height', `${dock?.offsetHeight ?? 0}px`);
     };
     const observer = new ResizeObserver(sizeContent);
     if (dock) observer.observe(dock, { box: 'border-box' });
