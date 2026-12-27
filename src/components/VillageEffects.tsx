@@ -47,10 +47,10 @@ export function VillageEffects() {
       {[0,6,11,19,23].map((dx,i) => <path key={dx} fill={'url(#'+id+'-ice)'}
         d={`M${dx} 0h4l-2 ${[9,16,7,12,5][i]}Z`}/>)}
     </g>)}
-    <g transform="translate(74 751)">
+    <g transform="translate(70 749)">
       <path stroke="#67454a" strokeWidth="3" strokeLinecap="round" d="M0 -2V40"/>
       <g className="v-pennant">
-        <path fill="#c34b47"
+        <path fill="#955c92"
           d="M0 0Q-12 -5 -24 0T-52 0L-42 11 -52 22Q-37 27 -24 22T0 22Z">
           {!reduceMotion && <animate attributeName="d" dur="4.8s" repeatCount="indefinite" calcMode="spline"
             keySplines=".42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1"
