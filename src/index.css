@@ -3006,5 +3006,6 @@ dialog.sloth-sheet[data-keyboard] {width:min(96%,29rem);padding-bottom:6px}
 .sloth-sheet[data-keyboard] h2 {font-size:20px;margin:0}
 .sloth-sheet[data-keyboard] :is(.sloth-copy p:first-of-type,.completion-divider) {display:none}
 .sloth-sheet[data-keyboard] .sloth-copy p+p {font-size:12px;line-height:1.25;margin:4px 0 0}
-.sloth-sheet[data-keyboard] label {grid-template-columns:36% minmax(0,1fr);align-items:center;font-size:13px;padding:6px 9px}
+.sloth-sheet[data-keyboard] .sloth-fields {gap:5px}
+.sloth-sheet[data-keyboard] label {grid-template-columns:40% minmax(0,1fr);align-items:center;font-size:13px;line-height:1.2;padding:4px 9px}
 .sloth-sheet[data-keyboard] input {padding-left:8px;border-left:1px solid #45434b}
