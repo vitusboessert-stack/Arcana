@@ -13,6 +13,7 @@ import { maxHp, today } from '../engine/game';
 import { collect, depart, minutes, prices, regionOf, reward, unlock, village } from '../engine/village';
 import { CompanionMotionSheet } from './CompanionMotionSheet';
 import town from '../assets/village.webp';
+import fountain from '../assets/village-fountain.svg';
 import { FilledIcon } from './FilledIcon';
 import './village.css';
 
@@ -77,6 +78,7 @@ export function Village({save, update, open, phase}: Props & {phase:TimePhase; o
   </>;
   return <section className="camp-view-fit v-town" data-time={phase} aria-label="Village">
     <img width={887} height={1774} className="v-town-art" src={town} alt="" />
+    <img className="v-fountain" src={fountain} width={160} height={116} alt="" />
     <VillageEffects />
     {places.map(([name, german, icon, x, y]) => (
       <button className="v-pin" data-place={name} key={name} style={{ left: name === 'Expeditions' ? `min(${x}%, 100% - 56px)` : x+'%', top: name === 'Expeditions' ? `max(${y}%, 150px)` : y+'%' }}

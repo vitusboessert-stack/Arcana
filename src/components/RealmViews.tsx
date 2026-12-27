@@ -1734,7 +1734,7 @@ function AchievementsSection({ save }: { save: HeroSave }) {
 
   const maxStreak = save.habits.reduce((m, h) => Math.max(m, h.streak || 0), 0);
   const roomLevelsSum = Object.values(save.home.rooms).reduce((a, b) => a + b, 0);
-  const exploredRegionsCount = save.world?.exploredRegions?.length || 1;
+  const routesCleared = Math.max(save.village?.cleared.length ?? 0, (save.world?.exploredRegions?.length ?? 0) >= 3 ? 3 : 0);
   const focusMin = save.focus?.totalMinutes || 0;
   const skillNodesCount = save.skillTree?.unlockedNodes?.length || 0;
   const dailyDone = save.dailyChallengesCompletedCount || 0;
@@ -1863,10 +1863,10 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     {
       id: 'rare-map-3',
       tier: 'Rare',
-      title: de ? '3 Regionen' : '3 Regions',
-      desc: de ? 'Erkunde 3 Regionen auf der Weltkarte.' : 'Explore 3 regions on the World Map.',
-      unlocked: exploredRegionsCount >= 3,
-      current: exploredRegionsCount,
+      title: de ? '3 Routen' : '3 Routes',
+      desc: de ? 'Schließe 3 verschiedene Expeditionsrouten ab.' : 'Complete 3 different expedition routes.',
+      unlocked: routesCleared >= 3,
+      current: routesCleared,
       target: 3,
       vaultSlot: 'core4x4',
     },

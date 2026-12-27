@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 116">
+  <defs>
+    <linearGradient id="stone">
+      <stop stop-color="#766283"/><stop offset=".26" stop-color="#b295aa"/>
+      <stop offset=".63" stop-color="#806989"/><stop offset="1" stop-color="#534667"/>
+    </linearGradient>
+    <linearGradient id="snow" x2=".25" y2="1">
+      <stop stop-color="#fff0f1"/><stop offset=".6" stop-color="#e2d5f6"/><stop offset="1" stop-color="#ad9dcc"/>
+    </linearGradient>
+    <linearGradient id="ice" x2=".2" y2="1">
+      <stop stop-color="#6b719e"/><stop offset="1" stop-color="#cbdcf4"/>
+    </linearGradient>
+    <radialGradient id="shadow">
+      <stop stop-color="#2c1a42"/><stop offset="1" stop-color="#392142" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="80" cy="96" rx="80" ry="20" fill="url(#shadow)"/>
+  <path fill="#574868" d="M14 87Q80 67 146 87v6c-7 23-125 23-132 0Z"/>
+  <ellipse cx="80" cy="87" rx="67" ry="18" fill="url(#snow)"/>
+  <path fill="url(#stone)" d="M20 75h120v12c-6 22-114 22-120 0Z"/>
+  <path stroke="#594960" stroke-width="1.6" opacity=".6" d="M30 81v13m21-8v7 8m29-12v14m29-16v14m21-20v13"/>
+  <ellipse cx="80" cy="76" rx="62" ry="17" fill="#8e80aa"/>
+  <ellipse cx="80" cy="73" rx="63" ry="17" fill="url(#snow)"/>
+  <ellipse cx="80" cy="73" rx="52" ry="12" fill="url(#ice)"/>
+  <path fill="#e8e5ff" d="m31 74 27-3-10 3 21 2-26 1Zm62 5 25-6-10 5 6 1Z"/>
+  <path fill="url(#stone)" d="M72 44h16l2 19 10 7v4q-20 6-40 0v-4l10-7Z"/>
+  <ellipse cx="80" cy="68" rx="16" ry="4" fill="#b8a8cd"/>
+  <path fill="url(#stone)" d="M46 36h68c-5 15-25 15-25 22v9q-9 3-18 0v-9c0-7-20-7-25-22"/>
+  <path fill="#9789b7" d="M44 35q36-13 72 0v5q-36 15-72 0Z"/>
+  <ellipse cx="80" cy="34" rx="36" ry="9" fill="url(#snow)"/>
+  <ellipse cx="80" cy="33" rx="26" ry="5" fill="url(#ice)"/>
+  <path fill="url(#stone)" d="M69 33q9-7 5-14l6-14 6 14q-3 8 5 14-10 4-22 0Z"/>
+  <path fill="url(#snow)" d="M71 20Q74 9 80 5q7 4 9 15l-5-1-2 5-4-5Z"/>
+  <path fill="url(#ice)" d="m46 35 4 27 3-22 4 13 2-12 4 3-1-6Zm53 5 3 18 4-15 2 28 5-34Z"/>
+  <path fill="url(#snow)" d="M45 35q7-4 17 2l2 6-10-2-4 10-1-10Zm53 6q7-8 15-6l-4 17-2-11-5 8ZM26 80q12-5 20 3l9 4-15-1-3 11-3-12Z"/>
+</svg>

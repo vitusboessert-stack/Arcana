@@ -1,5 +1,5 @@
 import type { HeroSave } from '../types/arcana';
-import { earnRewards } from './game';
+import { addChallengeProgress, earnRewards, unlockTrophy } from './game';
 
 export interface VillageState {
   unlocked: number[];
@@ -50,6 +50,8 @@ export function collect(save: HeroSave, now = Date.now()) {
   const { route } = state.trip;
   delete state.trip;
   if (!state.cleared.includes(route)) state.cleared.push(route);
+  addChallengeProgress(save, 'expedition');
+  if (state.cleared.length >= 3) unlockTrophy(save, 'world-explorer');
   const { xp, gold } = reward(route);
   earnRewards(save, xp, gold, save.language === 'de' ? 'Expedition abgeschlossen' : 'Expedition complete');
 }

@@ -7,6 +7,7 @@
 }
 .v-town {position:relative;isolation:isolate;width:min(100%,560px);margin:auto;overflow:hidden;}
 .v-town-art {position:absolute;inset:0;width:100%;height:100%;z-index:-2;}
+.v-fountain {position:absolute;left:50%;bottom:5%;transform:translateX(-50%);width:23%;height:auto;max-height:13%;object-fit:contain;pointer-events:none;z-index:-2}
 .v-town:before {content:'';position:absolute;inset:0;background:linear-gradient(#1e1533aa,transparent 22%,transparent 80%,var(--dock-surface));z-index:-1}
 @media(max-width:1023px){
   .arcana-ui.camp-workspace:has(.v-town) {padding-inline:0;}
@@ -18,7 +19,7 @@
   background:radial-gradient(circle at 45% 35%,#fff6dc,#f5dbb8);
   border:2px solid #482e27;box-shadow:inset 0 0 0 2px #efd1aa,inset 0 0 0 3px #80533e;
 }
-.v-pin span svg {width:76%;height:auto}
+.v-pin span svg {width:65%;height:auto;display:block;place-self:center}
 .v-pin b {
   position:relative;isolation:isolate;margin-top:-3px;padding:0 13px;white-space:nowrap;
   min-width:clamp(65px,20vw,92px);font:700 clamp(11px,3.2vw,14px)/26px var(--font-display);color:#36241f;

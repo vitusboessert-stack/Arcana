@@ -1418,7 +1418,7 @@ export function syncWeeklyChallenges(s: HeroSave, wk = getIsoWeekKey()): WeeklyC
   return s.weeklyChallenges;
 }
 
-function addChallengeProgress(s: HeroSave, kind: string, amount = 1) {
+export function addChallengeProgress(s: HeroSave, kind: (typeof WEEKLY_CHALLENGE_POOL)[number]['kind'], amount = 1) {
   const dc = syncDailyChallenges(s);
   for (const entry of dc.entries) {
     if (!entry.joined || entry.done || entry.claimed) continue;
@@ -1895,7 +1895,17 @@ function queueRaid(s: HeroSave, damage: number, action?: Action, day = today()) 
   if (!e) return 0;
   const active = !!e.started;
   const name = getCurrentBossDef(s).name;
-  if (action) recordWork(e, name, day, shiftDate(day, -1), action);
+  if (action) {
+    recordWork(e, name, day, shiftDate(day, -1), action);
+    addChallengeProgress(s, 'bossDmg', damage);
+    if (action.source === 'focus') {
+      addChallengeProgress(s, 'session');
+      addChallengeProgress(s, 'focus', action.minutes ?? 0);
+    } else {
+      addChallengeProgress(s, action.source);
+      if (action.priority === 'A') addChallengeProgress(s, 'priorityA');
+    }
+  }
   if (!active) return 0;
   const amount = raidDamageAmount(s, damage, day);
   s.damageQueued += amount;
@@ -2363,7 +2373,6 @@ export function exploreRegion(
       region.rewardGold,
       `Explored ${region.name}! +${region.rewardXp} XP +${region.rewardGold} Gold`
     );
-    addChallengeProgress(s, 'explore', 1);
     return {
       ok: true,
       msg: `Explored ${region.name}: +${region.rewardXp} XP · +${region.rewardGold} Gold`,
@@ -2415,7 +2424,6 @@ export function exploreRegion(
         goldReward,
         `Defeated ${region.guardianName} in ${region.name}: +${xpReward} XP +${goldReward}G +${bossDmg} Boss DMG`
       );
-      addChallengeProgress(s, 'explore', 1);
       addChallengeProgress(s, 'bossDmg', bossDmg);
       return {
         ok: true,
@@ -2444,7 +2452,6 @@ export function exploreRegion(
       0,
       `Challenged ${region.guardianName} in ${region.name}: −${dmgLost} HP (+${consolationXp} XP)`
     );
-    addChallengeProgress(s, 'explore', 1);
     return {
       ok: true,
       msg: `${region.guardianName} overpowered you (−${dmgLost} HP)`,
@@ -2558,7 +2565,6 @@ export function exploreRegion(
     };
   }
 
-  addChallengeProgress(s, 'explore', 1);
   return {
     ok: true,
     msg: `${encounter.titleEn}: ${encounter.rewardSummary}`,
@@ -2736,8 +2742,7 @@ export function completeFocusSession(s: HeroSave): {
     questCompleted = res.ok;
   }
 
-  addChallengeProgress(s, 'focus', active.durationMin);
-  addChallengeProgress(s, 'bossDmg', bossDmg);
+
 
   const leveledUp = earnRewards(
     s,
@@ -3716,7 +3721,6 @@ export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = f
         leveledUp = true;
       }
       s.cleanDays++;
-      addChallengeProgress(s, 'clean');
     }
 
     // Skill Tree Mindfulness, Rank Perks, Class Spec & active pet passive regen on clean days

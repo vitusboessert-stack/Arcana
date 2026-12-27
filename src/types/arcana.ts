@@ -282,10 +282,10 @@ export type DailyChallengeKind =
   | 'habit'
   | 'todo'
   | 'priorityA'
-  | 'clean'
+  | 'session'
   | 'bossDmg'
   | 'focus'
-  | 'explore';
+  | 'expedition';
 
 export interface DailyChallengeDef {
   id: string;
@@ -321,11 +321,11 @@ export type WeeklyChallengeKind =
   | 'habit'
   | 'todo'
   | 'priorityA'
-  | 'clean'
+  | 'session'
   | 'bossDmg'
   | 'boss'
   | 'focus'
-  | 'explore';
+  | 'expedition';
 
 export type WeeklyBadgeId =
   | 'focus'
@@ -1453,8 +1453,8 @@ export const DAILY_CHALLENGE_POOL: DailyChallengeDef[] = [
     name: 'Siege Breaker',
     nameDe: 'Belagerungsbrecher',
     badgeName: 'Siege Medallion',
-    desc: 'Queue 40 Boss DMG from quests today.',
-    descDe: 'Verursache heute 40 Boss-Schaden durch Quests.',
+    desc: 'Earn 40 attack points from habits, tasks or focus today.',
+    descDe: 'Sammle heute 40 Angriffspunkte durch Gewohnheiten, Aufgaben oder Fokus.',
     target: 40,
     kind: 'bossDmg',
     joinGold: 15,
@@ -1468,8 +1468,8 @@ export const DAILY_CHALLENGE_POOL: DailyChallengeDef[] = [
     name: 'Wyrmbreaker Assault',
     nameDe: 'Drachenbrecher-Sturm',
     badgeName: 'Wyrmslayer Medallion',
-    desc: 'Queue 75 Boss DMG from quests today.',
-    descDe: 'Verursache heute 75 Boss-Schaden durch Quests.',
+    desc: 'Earn 75 attack points from habits, tasks or focus today.',
+    descDe: 'Sammle heute 75 Angriffspunkte durch Gewohnheiten, Aufgaben oder Fokus.',
     target: 75,
     kind: 'bossDmg',
     joinGold: 15,
@@ -1484,10 +1484,10 @@ export const DAILY_CHALLENGE_POOL: DailyChallengeDef[] = [
     name: 'Iron Will Oath',
     nameDe: 'Eid des eisernen Willens',
     badgeName: 'Oath Flame Crest',
-    desc: 'Resolve a day without missing a habit.',
-    descDe: 'Schließe einen Tag ohne verpasste Gewohnheiten ab.',
+    desc: 'Finish a focus session today.',
+    descDe: 'Schließe heute eine Fokus-Session ab.',
     target: 1,
-    kind: 'clean',
+    kind: 'session',
     joinGold: 15,
     completionGold: 60,
     completionXP: 80,
@@ -1514,10 +1514,10 @@ export const DAILY_CHALLENGE_POOL: DailyChallengeDef[] = [
     name: 'Frontier Scout',
     nameDe: 'Grenzland-Späher',
     badgeName: 'Wayfinder Crest',
-    desc: 'Scout a region encounter on the World Map.',
-    descDe: 'Kundschafte eine Region auf der Weltkarte aus.',
+    desc: 'Collect a Village expedition reward today.',
+    descDe: 'Hole heute eine Expeditionsbelohnung im Dorf ab.',
     target: 1,
-    kind: 'explore',
+    kind: 'expedition',
     joinGold: 15,
     completionGold: 45,
     completionXP: 60,
@@ -1566,10 +1566,10 @@ export const WEEKLY_CHALLENGE_POOL: WeeklyChallengeDef[] = [
     nameDe: 'Woche des Eisernen Willens',
     badgeName: 'Oath Flame Crest',
     badgeNameDe: 'Eidflammen-Wappen',
-    desc: 'Finish 5 day rollovers resisting bad habits.',
-    descDe: 'Schließe 5 Tageswechsel ohne Rückfall ab.',
+    desc: 'Finish 5 focus sessions this week.',
+    descDe: 'Schließe diese Woche 5 Fokus-Sessions ab.',
     target: 5,
-    kind: 'clean',
+    kind: 'session',
     joinGold: 25,
     completionGold: 120,
     completionXP: 150,
@@ -1583,8 +1583,8 @@ export const WEEKLY_CHALLENGE_POOL: WeeklyChallengeDef[] = [
     nameDe: 'Wochen-Drachentöter',
     badgeName: 'Wyrmslayer Medallion',
     badgeNameDe: 'Drachentöter-Medaillon',
-    desc: 'Defeat the weekly Raid Boss.',
-    descDe: 'Besiege den wöchentlichen Raid-Boss.',
+    desc: 'Defeat a Camp boss this week.',
+    descDe: 'Besiege diese Woche einen Boss im Camp.',
     target: 1,
     kind: 'boss',
     joinGold: 30,
@@ -1616,8 +1616,8 @@ export const WEEKLY_CHALLENGE_POOL: WeeklyChallengeDef[] = [
     nameDe: 'Belagerungs-Feldzug',
     badgeName: 'Warhammer Emblem',
     badgeNameDe: 'Kriegshammer-Emblem',
-    desc: 'Deal 260 Boss DMG from quests this week.',
-    descDe: 'Verursache diese Woche 260 Boss-Schaden durch Quests.',
+    desc: 'Earn 260 attack points from habits, tasks or focus this week.',
+    descDe: 'Sammle diese Woche 260 Angriffspunkte durch Gewohnheiten, Aufgaben oder Fokus.',
     target: 260,
     kind: 'bossDmg',
     joinGold: 25,
@@ -1632,10 +1632,10 @@ export const WEEKLY_CHALLENGE_POOL: WeeklyChallengeDef[] = [
     nameDe: 'Kartenzeichner-Expedition',
     badgeName: 'Wayfinder Compass Crest',
     badgeNameDe: 'Kompass-Wappen',
-    desc: 'Scout or challenge 4 World Map regions this week.',
-    descDe: 'Erkunde oder fordere diese Woche 4 Weltkarten-Regionen heraus.',
+    desc: 'Collect 4 Village expedition rewards this week.',
+    descDe: 'Hole diese Woche 4 Expeditionsbelohnungen im Dorf ab.',
     target: 4,
-    kind: 'explore',
+    kind: 'expedition',
     joinGold: 25,
     completionGold: 105,
     completionXP: 130,
@@ -1690,9 +1690,9 @@ export const CHALLENGES = [
     id: 'streak',
     name: 'Seven-Day Oath',
     badgeName: 'Oath Flame Crest',
-    desc: 'Finish daily rollover with a clean day 5 times.',
+    desc: 'Finish 5 focus sessions.',
     target: 5,
-    kind: 'clean',
+    kind: 'session',
     joinGold: 20,
     completionGold: 70,
     completionXP: 90,
@@ -2498,8 +2498,8 @@ export const HOME_TROPHIES: Record<string, { name: string; nameDe?: string; desc
   'world-explorer': {
     name: 'Cartographer Compass',
     nameDe: 'Kartographen-Kompass',
-    desc: 'Explored 3 regions of the RPG World.',
-    descDe: '3 Regionen der Weltkarte erkundet.',
+    desc: 'Completed 3 different expedition routes.',
+    descDe: '3 verschiedene Expeditionsrouten abgeschlossen.',
     color: '#5ce09e',
   },
   'board-master': {
