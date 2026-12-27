@@ -55,19 +55,32 @@
 .v-trip p {font-variant-numeric:tabular-nums;color:#c9bdde}
 
 @media (prefers-reduced-motion: no-preference) {
-  html:root[data-page-motion=village] {--iris-close: 850ms}
-  html:root[data-page-motion=village]::view-transition-image-pair(root) {background:#26212f}
+  html:root[data-page-motion=village]::view-transition-old(*) {
+    animation: pin-away 230ms ease-out both;
+    mix-blend-mode:normal;
+  }
+  html:root[data-page-motion=village]::view-transition-old(v-selected) {
+    animation: pin-lift 460ms ease-out both;
+  }
   html:root[data-page-motion=village]::view-transition-old(root) {
-    animation: place-iris var(--iris-close) cubic-bezier(.4,.05,.55,1) both;
+    transform-origin:var(--place-center);
+    animation: place-zoom 680ms cubic-bezier(.35,0,.24,1) both;
   }
   html:root[data-page-motion=village]::view-transition-new(root) {
-    animation: place-iris 750ms var(--iris-close) cubic-bezier(.4,.05,.55,1) reverse both;
+    animation: place-reveal 500ms 470ms ease-out both;
   }
   html:root[data-page-motion=village] .v-sheet[open] {animation:none}
-  @keyframes place-iris {
-    from {clip-path:circle(var(--place-radius) at var(--place-center))}
-    to {clip-path:circle(0 at var(--place-center))}
+  @keyframes pin-away {to{opacity:0}}
+  @keyframes pin-lift {
+    40% {transform:translateY(-4px) scale(1.09);opacity:1}
+    to {transform:translateY(-5px) scale(1.17);opacity:0}
   }
+  @keyframes place-zoom {
+    0%,18% {transform:scale(1);opacity:1}
+    62% {opacity:1}
+    to {transform:scale(1.42);opacity:0}
+  }
+  @keyframes place-reveal {from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
 }
 
 .v-effects {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}

@@ -1759,7 +1759,7 @@ export function completeHabit(
 } {
   const h = s.habits.find((x) => x.id === id);
   const d = today();
-  if (!h || h.kind !== 'good' || (mode === 'minimal' && !h.minimalGoal) || h.doneDates.includes(d) || !isHabitDue(h, d)) {
+  if (!h || h.kind !== 'good' || (mode === 'minimal' && !h.minimalGoal && !(s.slothDay?.date === d && s.slothDay.steps[id])) || h.doneDates.includes(d) || !isHabitDue(h, d)) {
     return {
       ok: false,
       leveledUp: false,

@@ -26,10 +26,7 @@ export function navigatePage(change: () => void, back = false, origin?: DOMRect,
   if (origin) {
     const x = origin.x + origin.width / 2;
     const y = origin.y + origin.height / 2;
-    // Use the farthest corner so the iris starts moving immediately.
-    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
     root.style.setProperty('--place-center', x + 'px ' + y + 'px');
-    root.style.setProperty('--place-radius', Math.ceil(radius) + 'px');
   }
   const transition = document.startViewTransition(() => flushSync(change));
   pending = transition;
@@ -40,7 +37,6 @@ export function navigatePage(change: () => void, back = false, origin?: DOMRect,
     pending = undefined;
     delete root.dataset.pageMotion;
     root.style.removeProperty('--place-center');
-    root.style.removeProperty('--place-radius');
   };
   void transition.finished.then(clear, clear);
 }

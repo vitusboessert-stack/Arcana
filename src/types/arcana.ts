@@ -588,6 +588,7 @@ export interface Encounter extends EncounterWork {
   sources: string[];
 }
 export interface HeroSave {
+  slothDay?: { date: string; steps: Record<string,string>; active: boolean };
   encounter?: Encounter;
   preparationTracking?: boolean;
   pausedBattles?: Record<string, Pick<HeroSave, 'encounter'|'bossHp'|'bossBonusMaxHp'|'bossEnrageCount'|'bossHealedTotal'|'damageQueued'>>;

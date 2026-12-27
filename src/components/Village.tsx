@@ -102,28 +102,25 @@ export function Village({save, update, open, phase}: Props & {phase:TimePhase; o
     <VillageEffects season={season} weather={weather} town={town} />
     {places.map(([name, german, icon, x, y]) => (
       <button className="v-pin" data-place={name} key={name} style={{ left: name === 'Expeditions' ? `min(${x}%, 100% - 56px)` : x+'%', top: name === 'Expeditions' ? `max(${y}%, 150px)` : y+'%' }}
-        onClick={async event => {
+        onClick={event => {
           const pin = event.currentTarget;
           const scene = pin.parentElement!;
           if (scene.dataset.entering) return;
           const origin = pin.getBoundingClientRect();
-          if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            scene.dataset.entering = name;
-            const effects = Array.from(scene.querySelectorAll('.v-pin'), item =>
-              item === pin ? item.querySelector('span')!.animate([{transform:'none'},{transform:'translateY(-4px) scale(1.11)'}],
-                {duration:240,easing:'ease-out',fill:'forwards'}) :
-                item.animate([{opacity:1},{opacity:0}],{duration:230,fill:'forwards'}));
-            await Promise.allSettled(effects.map(effect => effect.finished));
-            if (!pin.isConnected) return;
-            // Hold the poses through the outgoing snapshot.
-            requestAnimationFrame(() => requestAnimationFrame(() => {
-              effects.forEach(effect => effect.cancel());
-              delete scene.dataset.entering;
-            }));
-          }
           const target = links[name];
+          // Capture pins separately from the village so every animation shares one timeline.
+          if (typeof document.startViewTransition === 'function' && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            scene.dataset.entering = name;
+            scene.querySelectorAll<HTMLElement>('.v-pin').forEach((item,i) => {
+              item.style.viewTransitionName = item===pin ? 'v-selected' : 'v-pin-'+i;
+            });
+          }
           if (target) open(target, origin);
-          else navigatePage(() => choose(name), false, origin);
+          else navigatePage(() => {
+            delete scene.dataset.entering;
+            scene.querySelectorAll<HTMLElement>('.v-pin').forEach(item => item.style.removeProperty('view-transition-name'));
+            choose(name);
+          }, false, origin);
         }}>
         <VillageMarker icon={icon} label={de ? german : name}
           alert={Boolean((name === 'Expeditions' && state.trip) || (name === 'Advent' && state.giftDay !== day))}/>

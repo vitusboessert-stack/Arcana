@@ -1,6 +1,4 @@
 import { useId, type CSSProperties } from 'react';
-import { ITEMS, type ClassName } from '../types/arcana';
-import { gearFamilies, paintGear } from '../sprites/paintedArt';
 import type { WeatherKind } from '../engine/atmosphere';
 import { CAMP_MOUNTAIN_PATHS, CAMP_TREE_PATHS } from './campPixelArt';
 
@@ -536,17 +534,6 @@ export function CampForeground({ src }: { src: string }) {
   );
 }
 
-export function CampLeaningWeapon({ equippedWeapon }: { className: ClassName; equippedWeapon?: string }) {
-  const sprite = ITEMS.find(item => item.id === equippedWeapon)?.sprite;
-  if (!sprite) return null;
-  const staff = (gearFamilies.staff as readonly string[]).includes(sprite);
-  const reverse = sprite === 'twinblades';
-  return <svg viewBox="3 67 44 51" className="camp-weapon-layer" aria-hidden="true">
-    <ellipse cx="25" cy="112" rx="5" ry="1.2" fill="#130f1a" opacity=".55" />
-    <g transform={staff ? 'translate(33 71) scale(-.58 1.35)' : reverse ? 'translate(3 77) scale(.92 1.18)' : 'translate(37 77) scale(-.92 1.18)'}
-      dangerouslySetInnerHTML={{ __html: paintGear(sprite) }} />
-  </svg>;
-}
 
 export function CampEffects({
   dayPhase = 'night',

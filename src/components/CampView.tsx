@@ -1,4 +1,3 @@
-import { CampLeaningWeapon } from './CampEffects';
 import { paintPetFromBehind } from '../sprites/paintedPets';
 import { useDraggableDialog } from './sheetDrag';
 import { createPortal } from 'react-dom';
@@ -149,9 +148,6 @@ function CampDay({
           <div className="camp-scene-frame painted-camp-frame">
             <PaintedCamp phase={atmos.timePhase} weather={atmos.weather} />
             <div className="painted-camp-actions">
-              <div className="painted-camp-weapon">
-                <CampLeaningWeapon className={save.className} equippedWeapon={save.equipped.Weapon}/>
-              </div>
               <button type="button" className="camp-lantern-seat"
                 aria-haspopup="dialog" aria-label={de ? 'Musik und Atmosphäre öffnen' : 'Open music and atmosphere'}
                 onClick={() => atmosphereDialog.current?.showModal()} />
