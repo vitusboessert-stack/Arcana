@@ -518,6 +518,7 @@ export interface JournalEntry {
 }
 
 export interface DailyStatsRecord {
+  habitPlan?: { id: string; kind: HabitKind }[];
   campaignWins?: number;
   journalMood?: number;
   journalPrompt?: number;

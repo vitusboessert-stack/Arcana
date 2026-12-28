@@ -11,9 +11,16 @@ const keyFor = (d: Date) => `${d.getFullYear()}-${String(d.getMonth()+1).padStar
 const startOfMonth = (date: string) => `${date.slice(0,7)}-01`;
 const mondayOffset = (date: string) => (toDate(date).getDay()+6)%7;
 
-export function HabitCalendar({date,today,lang,onDate,minimal,onMinimal,onAdd}: {
-  date:string; today:string; lang:HeroSave['language']; onDate:(date:string)=>void; minimal:boolean; onMinimal:()=>void; onAdd:()=>void;
+export function HabitCalendar({save,date,today,lang,onDate,minimal,onMinimal,onAdd}: {
+  save:HeroSave; date:string; today:string; lang:HeroSave['language']; onDate:(date:string)=>void; minimal:boolean; onMinimal:()=>void; onAdd:()=>void;
 }) {
+  const activity = new Set<string>();
+  for (const habit of [...save.habits,...(save.archivedTasks??[])]) {
+    if ('doneDates' in habit) {
+      for (const day of habit.doneDates) activity.add(day);
+      for (const day of habit.slips) activity.add(day);
+    }
+  }
   const de=lang==='de';
   const locale=de?'de-DE':'en-GB';
   const [expanded,setExpanded]=useState(false);
@@ -54,7 +61,7 @@ export function HabitCalendar({date,today,lang,onDate,minimal,onMinimal,onAdd}: 
     data-future={key>today} onClick={()=>{onDate(key); if(expanded)setExpanded(false);}}>
     {weekly && <span>{weekday(key).slice(0,1)}</span>}
     <strong>{toDate(key).getDate()}</strong>
-    {key === today && <span aria-hidden="true" className="habit-today-dot" />}
+    {(key === today || activity.has(key)) && <span aria-hidden="true" className="habit-today-dot" />}
   </button>;
 
   return <>
@@ -63,12 +70,14 @@ export function HabitCalendar({date,today,lang,onDate,minimal,onMinimal,onAdd}: 
         ? <span className="habit-header-day" key={i}>{value}</span>
         : value)}</h1>
       <div className="task-header-actions">
-        <button type="button" aria-label="Slow Day" aria-pressed={minimal} onClick={onMinimal}>
+        {date!==today ? <button type="button" className="habit-return" onClick={()=>{onDate(today);setExpanded(false)}}>
+          {de?'Heute':'Today'}
+        </button> : <button type="button" aria-label="Slow Day" aria-pressed={minimal} onClick={onMinimal}>
           <TurtleIcon/>
-        </button>
+        </button>}
         <button type="button" aria-label={de?'Monatskalender':'Month calendar'} aria-expanded={expanded} aria-controls="habit-month-calendar"
           onClick={()=>{if(!expanded)setMonth(startOfMonth(date));setExpanded(!expanded);}}><FilledIcon name="calendar" size={19} /></button>
-        <button type="button" aria-label={de?'Habit hinzufügen':'Add habit'} onClick={onAdd}><FilledIcon name="plus" /></button>
+        {date===today && <button type="button" aria-label={de?'Habit hinzufügen':'Add habit'} onClick={onAdd}><FilledIcon name="plus" /></button>}
       </div>
     </header></HeaderSlot>
     <section className="habit-calendar" data-expanded={expanded}>

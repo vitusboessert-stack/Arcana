@@ -1,3 +1,4 @@
+import { HabitHistory } from './components/HabitHistory';
 import { gearImpact } from './engine/haptics';
 import { SlowDay } from './components/SlowDay';
 import { startSlothDay } from './engine/sloth';
@@ -613,7 +614,7 @@ export default function App() {
     mutate(s=>{if(s.slothDay) s.slothDay.active=!minimal;});
   };
   const dueHabits = minimal ? scheduled.filter(h=>h.kind==='good' && sloth.steps[h.id]) : scheduled;
-  const viewedHabits = save.habits.filter(habit => isHabitDue(habit,habitDate));
+
 
   const navItems: { id: TabId; label: string }[] = [
     { id: 'habits', label: t.navHabits },
@@ -917,17 +918,10 @@ export default function App() {
 
           {tab === 'habits' && (
             <section className="space-y-6 habit-workspace">
-              <HabitCalendar date={habitDate} today={today()} lang={lang} onDate={(date) => setSelectedHabitDate(date === today() ? undefined : date)}
+              <HabitCalendar save={save} date={habitDate} today={today()} lang={lang} onDate={(date) => setSelectedHabitDate(date === today() ? undefined : date)}
                 minimal={minimal} onMinimal={toggleSloth} onAdd={handleQuickAdd} />
               {habitDate !== today() ? (
-                <div className="habit-history-list">
-                  {viewedHabits.length ? viewedHabits.map(habit => {
-                    const status = habit.doneDates.includes(habitDate) ? (lang==='de'?'Erledigt':'Completed')
-                      : habit.slips.includes(habitDate) ? (lang==='de'?'Rückfall erfasst':'Slip recorded')
-                      : habitDate>today() ? (lang==='de'?'Geplant':'Scheduled') : (lang==='de'?'Kein Eintrag':'No entry');
-                    return <div key={habit.id}><strong>{habit.title}</strong><span>{status}</span></div>;
-                  }) : <p>{lang==='de'?'Für diesen Tag sind keine Habits geplant.':'No habits scheduled for this date.'}</p>}
-                </div>
+                <HabitHistory save={save} date={habitDate} today={today()} />
               ) : <>
               {merlinSpeech && (
                 <MerlinDialogue title={merlinSpeech.title} text={[merlinSpeech.text, merlinSpeech.tip].filter(Boolean).join(' ')} emphasis={merlinSpeech.emphasis}>

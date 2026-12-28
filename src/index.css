@@ -1550,10 +1550,6 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
 .habit-weekdays { color:#b1afb4; font-size:.72rem; margin-bottom:0.5rem; }
 .habit-month-days .habit-day { background:#1a1a1d; }
 .habit-month-days .habit-day[aria-pressed=true] { background:#2b2b30; }
-.habit-history-list { display:grid; gap:0.25rem; }
-.habit-history-list > div { display:flex; justify-content:space-between; align-items:center; gap:.5rem; border-radius:.8rem; padding:.75rem; background:#18181b; }
-.habit-history-list strong { font-size:.85rem; }
-.habit-history-list span,.habit-history-list p { color:#b4b1b8; font-size:.76rem; }
 .todo-workspace { display:grid; gap:0.5rem; }
 .todo-filter-strip {
   display:flex; gap:0.5rem; overflow-x:auto;
@@ -3270,3 +3266,18 @@ html:lang(de) .pixel-dock > div {grid-template-columns:minmax(80px,1.36fr) 1fr r
 .ritual-content .sheet-tools {position:sticky;top:0;z-index:4;background:#202025}
 body .eq-sheet header button[data-sheet-close],body .v-body header button[data-sheet-close] {flex:none;min-width:44px}
 body .task-create-header .task-create-close {min-width:44px}
+
+.task-header-actions .habit-return {width:auto;padding-inline:12px;font-size:13px;font-weight:600}
+.task-header-actions .habit-return::before {width:100%;border-radius:12px}
+.habit-day:not([aria-current]) .habit-today-dot {background:#a5c898}
+.habit-history-list {display:grid;gap:var(--ui-card-gap)}
+.habit-history-list header {display:flex;align-items:center;justify-content:space-between;padding:0 4px 4px}
+.habit-history-list h2 {font-size:18px}
+.habit-history-list span,.habit-history-empty p {color:var(--ui-secondary);font-size:13px;font-variant-numeric:tabular-nums}
+.habit-history-list .habit-task-card {gap:12px;padding:12px 16px;background:#19191c;min-width:0}
+.habit-history-list i {display:grid;place-items:center;width:20px;height:20px;border-radius:6px;border:1.5px solid #76747f;flex:none}
+.habit-history-list i svg {width:14px;height:14px;stroke-width:3}
+.habit-history-list i[data-complete=true] {background:#a5c898;color:#20241f;border:none}
+.habit-history-list [data-status=slip] i {color:#ff9797;border-color:currentColor}
+.habit-history-empty {text-align:center;background:#19191c;padding:24px 16px;border-radius:var(--ui-card-radius)}
+.habit-history-empty p {margin-top:4px}

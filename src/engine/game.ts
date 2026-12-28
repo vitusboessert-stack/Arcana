@@ -3681,6 +3681,7 @@ export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = f
     const record = ensureDailyRecord(s, day);
     if (record.resolved) continue;
     record.resolved = true;
+    record.habitPlan = s.habits.filter(h => isHabitDue(h, day)).map(({id, kind}) => ({id, kind}));
     daysApplied += 1;
 
     const doneGood = s.habits.filter((h) => h.kind === 'good' && isHabitDue(h, day) && h.doneDates.includes(day));
