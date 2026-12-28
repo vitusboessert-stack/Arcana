@@ -58,6 +58,12 @@ export function PaintedCamp({ phase, weather, hour = presetHour[phase] }: { phas
           </g>)}
         </g>
         <ellipse cx="222" cy="304" rx="76" ry="52" fill={`url(#${id}fireGlow)`} className="painted-camp-flame" />
+        <defs><radialGradient id={id+'cast'}><stop stopColor="#170d20" stopOpacity=".58"/><stop offset="1" stopColor="#170d20" stopOpacity="0"/></radialGradient></defs>
+        <ellipse className="camp-cast" cx="51" cy="370" rx="66" ry="17" fill={`url(#${id}cast)`} transform="rotate(-19 76 375)"/>
+        <g className="fire-rim" fill="none" strokeLinecap="round">
+          <path d="M74 330Q120 351 171 369L173 376" stroke="#ffb655" strokeWidth="2" opacity=".48"/>
+          <path d="M63 276L85 274Q92 274 92 286M81 287L91 286M70 289V293" stroke="#ffd17b" strokeWidth="1.25" opacity=".64"/>
+        </g>
         <g className="camp-smoke" fill="#dbc9be">
           {[0,1,2,3].map(i => <ellipse key={i} cx={228+i%2*4} cy="282" rx="5" ry="8"
             style={{animationDelay: `-${i*1.7}s`}}/>)}

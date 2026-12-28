@@ -1,3 +1,4 @@
+import { FocusBooks, RoomDetails, TrophyWall } from './Keepsakes';
 import { finishOffer, selectFinish } from '../engine/house';
 import { FinishLayers, HouseEffects } from './HouseArt';
 import { getActivePet } from '../engine/game';
@@ -18,6 +19,10 @@ const styles = {
   floor: ['Rugs','Teppiche','M2 10L10 2H17L2 17ZM2 20L20 2H22V7L7 22H2ZM10 22L22 10V17L17 22Z'],
 } as const;
 const palettes = {
+  bed:[['Plum','Pflaume'],['Lagoon','Lagune'],['Cinnamon','Zimt']],
+  petBed:[['Rose','Rose'],['Moss','Moos'],['Midnight','Mitternacht']],
+  window:[['Starlight','Sternenlicht'],['Amber','Bernstein'],['Glacier','Gletscher']],
+  hearth:[['Sandstone','Sandstein'],['Brass','Messing'],['Amethyst','Amethyst']],
   furniture: [['Oak','Eiche',''],['Walnut','Nussbaum','#411c21'],['Ash','Esche','#b6a1a8'],['Guardian table','Wächtertisch','#615589']],
   decor: [['Royal','Königlich',''],['Forest','Wald','#21765d'],['Ruby','Rubin','#b12446']],
   wall: [['Clay','Ton',''],['Sage','Salbei','#579b87'],['Dusk','Dämmerung','#6664bc']],
@@ -26,7 +31,7 @@ const palettes = {
   shelf: [['Books','Bücher'],['Potions','Tränke'],['Treasures','Schätze'],['Astral cabinet','Sternenschrank']],
   light: [['Firelight','Feuerlicht'],['Moonlight','Mondlicht'],['Honey','Honig']],
 } as const;
-const points = [['vase',7,73],['shelf',66,40],['decor',45,39],['furniture',58,64],['light',88,58],['floor',50,89]] as const;
+const points = [['bed',17,80],['petBed',72,86],['hearth',88,42],['window',11,36],['awards',29,37],['vase',7,73],['shelf',66,40],['decor',45,39],['furniture',58,64],['light',49,23],['floor',50,89]] as const;
 const categories = Object.keys(styles) as (keyof typeof styles)[];
 
 export function HouseView({save, update, close, open, children, weather}: {
@@ -34,20 +39,35 @@ export function HouseView({save, update, close, open, children, weather}: {
   weather:string; close: () => void; open: (section: RealmSection) => void; children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [panel, show] = useState<keyof typeof palettes | 'upgrade'>();
+  const [panel, show] = useState<keyof typeof palettes | 'upgrade' | 'awards'>();
+  const list=useRef<HTMLElement>(null);
+  const scroll=useRef(0);
+  useLayoutEffect(()=>{
+    if(list.current) list.current.scrollTop=panel?0:scroll.current;
+  },[panel]);
+  const [trial,preview]=useState<number>();
+  const choose=(key:typeof panel)=>{
+    if(!panel) scroll.current=list.current?.scrollTop??0;
+    preview(undefined);
+    show(key);
+  };
   const de = save.language === 'de';
   const locale = de ? 1 : 0;
   const pet = getActivePet(save);
-  const finishes = save.home.finishes ?? {};
+  const finishes = {...save.home.finishes};
+  const category=panel && panel!=='upgrade' && panel!=='awards'?panel:undefined;
+  if(category && trial!==undefined) finishes[category]=trial;
+  const offer=category && trial!==undefined?finishOffer(save,category,trial):undefined;
   const title = de ? 'Haus' : 'House';
   const upgrade = de ? 'Haus ausbauen' : 'Upgrade House';
   const light = de ? 'Stil & Atmosphäre' : 'Style & Ambience';
   const titles = {
+    bed:de?'Bett':'Bed',petBed:de?'Tierbett':'Pet bed',hearth:de?'Kamin':'Fireplace',window:de?'Fenster':'Window',awards:de?'Trophäenwand':'Trophy wall',
     upgrade, light, decor: de ? 'Wandbanner' : 'Banner', furniture: de ? 'Tisch' : 'Table',
     floor: de ? 'Teppich' : 'Rug', wall: styles.wall[locale], vase: de?'Pflanzen':'Plants', shelf: de ? 'Regal' : 'Shelf',
   };
   const color = (key: keyof typeof styles | 'vase') => palettes[key][finishes[key] ?? 0]?.[2] ?? '';
-  const back = () => panel ? show(undefined) : close();
+  const back = () => panel ? choose(undefined) : close();
   useLayoutEffect(() => {
     const el = dialog.current!;
     if (!el.open) el.showModal();
@@ -62,12 +82,13 @@ export function HouseView({save, update, close, open, children, weather}: {
           <FinishLayers colors={{furniture:color('furniture'), decor:color('decor'), wall:color('wall'), floor:color('floor'), vase:color('vase')}} />
           <HouseEffects finishes={finishes} weather={weather}/>
           <svg className="house-occupants" viewBox="0 0 380 380" preserveAspectRatio="none" aria-hidden="true">
+            <RoomDetails save={save} finish={finishes}/>
             <g transform="translate(29 -45) scale(1.11)"><SeatedTraveller save={save} studying /></g>
             <g transform="translate(272 327)">
               <ellipse cy="4" rx="49" ry="11" fill="#221522" opacity=".58"/>
               <path d="M-46-5Q-47-22 0-22T46-5L43 3Q32 14 0 12T-43 3Z" fill="#754839" stroke="#af7852" strokeWidth="2"/>
-              <ellipse cy="-6" rx="43" ry="12" fill="#ab879b" stroke="#e6ba94" strokeWidth="2"/>
-              <ellipse cy="-5" rx="36" ry="9" fill="#825e7c"/>
+              <ellipse cy="-6" rx="43" ry="12" fill={['#ab879b','#82a684','#989ace'][finishes.petBed??0]} stroke="#e6ba94" strokeWidth="2"/>
+              <ellipse cy="-5" rx="36" ry="9" fill={['#825e7c','#425f4e','#434479'][finishes.petBed??0]}/>
               <path d="M-42 0Q0 14 42 0" fill="none" stroke="#c38c65" strokeDasharray="4 2"/>
             </g>
             {pet && <g transform="translate(95 -30)"><SleepingPet pet={pet} /></g>}
@@ -79,45 +100,50 @@ export function HouseView({save, update, close, open, children, weather}: {
           <button aria-label={de ? 'Ausrüstung' : 'Equipment'} onClick={() => open('Equipment')}><FilledIcon name="chest" size={16}/></button>
           <button aria-label={de ? 'Einstellungen' : 'Settings'} onClick={() => open('Settings')}><FilledIcon name="realm" size={16}/></button>
         </header>
-        {points.map(([key,x,y]) => <button key={x} className="house-point" style={{left:x+'%',top:y+'%'}}
-          aria-label={titles[key]} aria-pressed={panel===key} onClick={() => show(key)}>
+        {points.map(([key,x,y]) => <button key={key} className="house-point" style={{left:x+'%',top:y+'%'}}
+          aria-label={titles[key]} aria-pressed={panel===key} onClick={() => choose(key)}>
           <Plus size={19} strokeWidth={3}/>
         </button>)}
       </div>
-      <section className="house-panel">
+      <section ref={list} className="house-panel">
         {!panel ? <>
           <MerlinBubble>
             <small>{de ? 'Dein Haus' : 'Your house'}</small>
             <h2>{de ? 'Mach es dir gemütlich' : 'Make It Your Home'}</h2>
             <DialogueCopy text={de ? 'Tippe auf ein Plus, um dein Haus zu gestalten, oder baue deine Räume aus.' : 'Tap a plus to change the look of your home, or upgrade your rooms.'} />
           </MerlinBubble>
-          <div className="house-grid">{categories.map(key => <button key={key} onClick={() => show(key)}>
+          <div className="house-grid">{categories.map(key => <button key={key} onClick={() => choose(key)}>
             <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d={styles[key][2]}/></svg>
             {styles[key][locale]}
           </button>)}</div>
-          <button className="house-row" onClick={() => show('upgrade')}>
+          <div className="room-links">{(['bed','petBed','window','hearth','shelf','awards'] as const).map(key=><button className="house-option" key={key} onClick={()=>choose(key)}>{titles[key]}<ChevronRight size={16}/></button>)}</div>
+          <button className="house-row" onClick={() => choose('upgrade')}>
             <FilledIcon name="camp"/><span><strong>{upgrade}</strong>{de ? 'Verbessere deine Räume' : 'Expand and improve your rooms'}</span><ChevronRight/>
           </button>
-          <button className="house-row" onClick={() => show('vase')}>
+          <button className="house-row" onClick={() => choose('vase')}>
             <FilledIcon name="brush"/><span><strong>{titles.vase}</strong>{de?'Pflanzen und Töpfe':'Plants and pots'}</span><ChevronRight/>
           </button>
-          <button className="house-row" onClick={() => show('light')}>
+          <button className="house-row" onClick={() => choose('light')}>
             <FilledIcon name="brush"/><span><strong>{light}</strong>{de ? 'Ändere die Lichtstimmung' : 'Adjust the lighting and mood'}</span><ChevronRight/>
           </button>
-        </> : <div className="v-body" key={panel}>
+        </> : <div className="v-body room-options" key={panel}>
           <header><h2>{titles[panel]}</h2>
             <span>{save.gold} Gold</span>
           </header>
-          {panel === 'upgrade' ? children : palettes[panel].map((option,index) => {
+          {panel === 'awards'? <TrophyWall save={save}/> : panel === 'upgrade' ? children : palettes[panel].map((option,index) => {
             const {selected,locked,cost}=finishOffer(save,panel,index);
             const condition=panel==='furniture'?(de?'3 Boss-Siege':'3 boss wins'):(de?'600 Fokusminuten':'600 focus minutes');
-            return <button key={index} className="house-option" aria-pressed={selected} disabled={locked||cost>save.gold}
-              onClick={() => update(s => {selectFinish(s,panel,index);})}>
+            return <button key={index} className="house-option" aria-pressed={trial===undefined?selected:trial===index}
+              onClick={() => preview(index)}>
               {option[locale]}
               {selected ? <Check size={18}/> : <small>{locked?condition:cost?((de?'Kaufen · ':'Buy · ')+cost+' Gold'):index===3?(de?'Selten':'Rare'):(de?'Auswählen':'Select')}</small>}
             </button>;
           })}
-          <button className="v-action" onClick={back}>{de ? 'Fertig' : 'Done'}</button>
+          {category && trial!==undefined && offer && !offer.selected && <button className="v-action" disabled={offer.locked||offer.cost>save.gold} onClick={()=>{
+            update(s=>{selectFinish(s,category,trial)});preview(undefined);
+          }}>{offer.cost?(de?'Kaufen · ':'Buy · ')+offer.cost+' Gold':(de?'Übernehmen':'Apply')}</button>}
+          {panel==='shelf' && <FocusBooks save={save}/>}
+          <button className="v-action" onClick={back}>{offer&&!offer.selected?(de?'Abbrechen':'Cancel'):(de?'Fertig':'Done')}</button>
         </div>}
       </section>
     </div>

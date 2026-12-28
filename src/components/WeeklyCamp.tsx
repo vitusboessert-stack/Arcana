@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import type { HeroSave } from '../types/arcana';
-import { openWeeklyChest, saveReflection, weekAtFire } from '../engine/sunday';
+import { firesideGreeting, openWeeklyChest, saveReflection, weekAtFire } from '../engine/sunday';
 import { shiftDate } from '../engine/game';
 import { CompanionMotionSheet } from './CompanionMotionSheet';
 import { MerlinBubble } from './MerlinDialogue';
@@ -17,6 +17,7 @@ export function WeeklyCamp({save,date,update,close}:{
   const last=save.fireside?.[shiftDate(date,-7)]?.intention;
   const [chest,setChest]=useState(false);
   const w=weekAtFire(save,date);
+  const greeting=firesideGreeting(save,date,w);
   const title=t('Week by the fire','Woche am Feuer');
   const stamp = new Date(date+'T12:00:00').toLocaleDateString(de?'de-DE':'en-GB', {
     weekday:'long', day:'numeric', month:'long',
@@ -42,7 +43,7 @@ export function WeeklyCamp({save,date,update,close}:{
         </button>
       </div> : <>
         <h2>{title}</h2>
-        <MerlinBubble><p>{last ? t('Last Sunday you wrote “','Letzten Sonntag hast du geschrieben „')+last+t('”. How did it go?','“. Wie lief es?') :
+        <MerlinBubble>{greeting && <p>{greeting}</p>}<p>{last ? t('Last Sunday you wrote “','Letzten Sonntag hast du geschrieben „')+last+t('”. How did it go?','“. Wie lief es?') :
           t('Sit with me a moment. Which part of this week would you like to remember?','Setz dich kurz zu mir. An welchen Moment dieser Woche möchtest du dich erinnern?')}</p></MerlinBubble>
         <dl>{stats.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
         {w.victories.length>0 && <small>{w.victories.map(v=>v.name).join(' · ')}</small>}

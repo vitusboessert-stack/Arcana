@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { HeroSave } from '../types/arcana';
 import { slothPlan } from '../engine/sloth';
 import { CompanionMotionSheet } from './CompanionMotionSheet';
@@ -8,56 +8,6 @@ import { ArrowRight, X } from 'lucide-react';
 
 export function SlowDay({save,close,start}:{save:HeroSave;close:()=>void;start:(steps:Record<string,string>)=>void}) {
   const form = useRef<HTMLFormElement>(null);
-  useLayoutEffect(()=>{
-    const sheet = form.current?.closest('dialog');
-    const viewport = window.visualViewport;
-    if (!sheet || !viewport) return;
-    const list = sheet.querySelector<HTMLElement>('.slow-scroll');
-    if (!list) return;
-    // Anchor the card to its resting top edge while iOS pans the visual viewport.
-    let restingTop = innerHeight - sheet.offsetHeight;
-    const revealField = () => {
-      const input = document.activeElement;
-      if (!(input instanceof HTMLInputElement) || !list.contains(input)) return;
-      const bounds = list.getBoundingClientRect();
-      const card = input.closest('label')!.getBoundingClientRect();
-      const field = card.height <= bounds.height ? card : input.getBoundingClientRect();
-      // Leave context on both sides when a covered field needs scrolling.
-      const margin = Math.max(0, Math.min(80, (bounds.height - field.height) / 2));
-      if (field.bottom > bounds.bottom) list.scrollTop += field.bottom - bounds.bottom + margin;
-      else if (field.top < bounds.top) list.scrollTop -= bounds.top - field.top + margin;
-    };
-    let frame = 0;
-    const followFocus = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(revealField);
-    };
-    const fit = () => {
-      if (viewport.scale !== 1) return;
-      const keyboard = viewport.height < innerHeight * .84;
-      sheet.toggleAttribute('data-keyboard', keyboard);
-      if (keyboard) {
-        const top = Math.max(0,Math.min(restingTop,viewport.height - 260));
-        sheet.style.top = (viewport.offsetTop + top)+'px';
-        sheet.style.height = (viewport.height - top)+'px';
-      } else {
-        sheet.style.removeProperty('height');
-        sheet.style.removeProperty('top');
-        restingTop = innerHeight - sheet.offsetHeight;
-      }
-      followFocus();
-    };
-    sheet.addEventListener('focusin',followFocus);
-    fit();
-    viewport.addEventListener('resize',fit);
-    viewport.addEventListener('scroll',fit);
-    return ()=>{
-      cancelAnimationFrame(frame);
-      sheet.removeEventListener('focusin',followFocus);
-      viewport.removeEventListener('resize',fit);
-      viewport.removeEventListener('scroll',fit);
-    };
-  },[]);
   const de = save.language==='de';
   const {habits,next,available} = slothPlan(save);
   const [steps,setSteps] = useState<Record<string,string>>({});

@@ -1,3 +1,4 @@
+import { syncAwards, volumes } from './keepsakes';
 import { type Action, armorProgress, discover, preparationProgress, recordWork, phase, power } from './encounters';
 import {syncLegacy,recordUse,legacy,trainingCount} from './legacy';
 import { advanceJourneys } from './journeys';
@@ -935,6 +936,7 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
       houseName: (raw.home?.houseName === 'Oakage Estate' ? 'Oakhearth Cottage' : raw.home?.houseName) || (raw.guild?.name ? `${raw.guild.name} Manor` : base.home.houseName),
       rooms: migratedHomeRooms,
       finishes: raw.home?.finishes,
+      milestones:raw.home?.milestones, volumes:raw.home?.volumes,
       ownedFinishes: raw.home?.ownedFinishes ?? Object.entries(raw.home?.finishes ?? {}).map(([key,n])=>key+":"+n),
       estate: raw.home?.estate,
       furniture: Array.isArray(raw.home?.furniture) ? raw.home.furniture : [],
@@ -1063,6 +1065,7 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
   if (merged.world.atlas) delete merged.world.atlas.expedition;
   merged.companionQuestChecks = Object.fromEntries(LIFE_DOMAINS.map((domain) => [domain, companionQuestCount(merged)]));
   syncCompanions(merged);
+  syncAwards(merged,'');
   syncLegacy(merged, 'Previously earned');
   return merged;
 }
@@ -1145,6 +1148,8 @@ export function flushSave() {
 export function persistSave(s: HeroSave): void {
   syncLegacy(s,today());
   syncCompanions(s);
+  syncAwards(s,today());
+  s.home.volumes=volumes(s);
   pendingSave = JSON.stringify(s);
   flushSave();
 }

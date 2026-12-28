@@ -2,6 +2,7 @@ import type { HeroSave } from '../types/arcana';
 import { addChallengeProgress, earnRewards, unlockTrophy } from './game';
 
 export interface VillageState {
+  wishDay?: string;
   unlocked: number[];
   cleared: number[];
   trip?: { route: number; start: number; end: number };

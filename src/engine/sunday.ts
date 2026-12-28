@@ -52,3 +52,26 @@ export function openWeeklyChest(s:HeroSave,day:string,now=new Date()){
   s.weeklyReview.nextWeekGoals=[note.intention.trim(),...s.weeklyReview.nextWeekGoals.filter(g=>g!==note.intention.trim())].slice(0,3);
   earnRewards(s,xp,gold,s.language==='de'?'Wochentruhe':'Weekly Chest');
 }
+
+export function firesideGreeting(s:HeroSave,end:string,w=weekAtFire(s,end)){
+  const de=s.language==='de';
+  const start=shiftDate(end,-6);
+  const past=Object.entries(s.dailyHistory).filter(([date])=>date<start);
+  const active=past.filter(([,r])=>r.completedTasks||r.focusMinutes);
+  if ((w.minutes+w.habits+w.todos)>0 && active.length && active.every(([date])=>date<shiftDate(start,-7)))
+    return de?'Auch die längste Reise kennt Rastplätze. Schön, dich wiederzusehen.':'Even the longest journeys have resting places. It is good to see you again.';
+  const totals=new Map<string,number>();
+  for(const [date,r] of past){
+    const week=getIsoWeekKey(date);
+    totals.set(week,(totals.get(week)??0)+(r.focusMinutes||0));
+  }
+  const best=Math.max(0,...totals.values());
+  if(best>0 && w.minutes>best) return de?'Dein neuer Wochenrekord an Fokuszeit. Halte kurz inne und genieße diesen Moment.':'A new weekly focus record. You’ve gone further than ever before. Take a moment to remember that.';
+  if(w.minutes>=300){
+    const hours=(w.minutes/60).toLocaleString(de?'de-DE':'en-GB',{maximumFractionDigits:1});
+    return de?hours+' Stunden konzentrierte Arbeit. Wissen wird auf leise Weise zu Kraft.':hours+' hours of focus. Knowledge has a quiet way of becoming power.';
+  }
+  if((w.mood!==null && w.mood<=2.5)||(!w.minutes && w.todos+w.habits<3))
+    return de?'In manchen Wochen geht es darum, durchzuhalten. Auch das braucht Kraft.':'Some weeks are about holding your ground. That, too, takes strength.';
+  return '';
+}

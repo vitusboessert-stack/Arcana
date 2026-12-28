@@ -1,3 +1,4 @@
+import { FireRim } from './FireRim';
 import { WeeklyCamp } from './WeeklyCamp';
 import { sundayEvening } from '../engine/sunday';
 import { FilledIcon } from './FilledIcon';
@@ -187,9 +188,8 @@ function CampDay({
               }}
             >
               {seated
-                ? <svg aria-hidden="true" className="h-full w-full" viewBox="0 0 28 28"
-                    dangerouslySetInnerHTML={{__html:paintPetFromBehind(pet,true)}}/>
-                : <PetSprite pet={pet} sleeping={petSleeping} className="h-full w-full" />}
+                ? <svg aria-hidden="true" className="h-full w-full" viewBox="0 0 28 28"><FireRim pet><g dangerouslySetInnerHTML={{__html:paintPetFromBehind(pet,true)}}/></FireRim></svg>
+                : <PetSprite firelit pet={pet} sleeping={petSleeping} className="h-full w-full" />}
             </button>
           )}
 

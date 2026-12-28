@@ -39,6 +39,14 @@ export function enableSheetDrag(sheet: HTMLElement, dismiss: () => void | boolea
         state = 'idle';
         return;
       }
+      const active = document.activeElement;
+      if (dy>0 && active instanceof HTMLElement && sheet.contains(active) &&
+          active.matches('input,textarea,[contenteditable=true]')) {
+        if (dy<16) return;
+        state='idle';
+        active.blur();
+        return;
+      }
       state = 'drag';
       shade.dataset.dragging = 'true';
       sheet.style.animation = 'none';
@@ -69,7 +77,7 @@ export function enableSheetDrag(sheet: HTMLElement, dismiss: () => void | boolea
     }
     delete sheet.dataset.releaseMs;
     shade.style.removeProperty('--sheet-shade');
-    sheet.style.transition = reduced() ? 'none' : 'transform 300ms cubic-bezier(.2,1.25,.35,1)';
+    sheet.style.transition = reduced() ? 'none' : 'transform 260ms cubic-bezier(.2,1.25,.35,1)';
     sheet.style.transform = '';
   }
   function touchStart(e: TouchEvent) {

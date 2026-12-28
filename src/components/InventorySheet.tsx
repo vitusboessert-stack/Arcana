@@ -3,7 +3,7 @@ import { ITEMS, QUEST_SHOP, type EquipSlot, type HeroSave } from '../types/arcan
 import { calcStats, isGearAllowedForClass, maxHp, maxMp } from '../engine/game';
 import { AchievementArt } from './AchievementArt';
 import { FilledIcon, type FilledIconName } from './FilledIcon';
-import { GearIcon } from './PixelSprite';
+import { HeroAvatar, GearIcon } from './PixelSprite';
 import { CompanionMotionSheet } from './CompanionMotionSheet';
 import './inventory.css';
 
@@ -29,9 +29,11 @@ export function InventorySheet({save,close,equip,takeOff,use,chest,toggleCostume
   takeOff:(slot:EquipSlot)=>void; use:(id:string)=>string; chest:()=>void; toggleCostume:()=>void;
 }) {
   const [place,select] = useState<Place>();
+  const [preview,previewItem] = useState<string>();
   const [stats,setStats] = useState(false);
   const [message,setMessage] = useState('');
   const body = useRef<HTMLDivElement>(null);
+  const mainScroll = useRef(0);
   const de = save.language === 'de';
   const lang = de ? 1 : 0;
   const active = save.costumeMode ? save.costume : save.equipped;
@@ -41,14 +43,29 @@ export function InventorySheet({save,close,equip,takeOff,use,chest,toggleCostume
   const values = calcStats(save);
   const available = QUEST_SHOP.filter(i => save.supplies?.[i.id]);
   useLayoutEffect(()=>{
-    body.current?.scrollTo(0,0);
+    previewItem(undefined);
+    body.current?.scrollTo(0,place?0:mainScroll.current);
     body.current?.querySelector('h1')?.focus({preventScroll:true});
   },[place]);
 
   function detail(p:Place) {
     const worn = wearing(p);
     const choices = owned.filter(i => i.slot === p[3] && i !== worn);
+    const item = choices.find(i=>i.id===preview);
+    const equipment = item ? {...active,[item.slot]:item.id} : active;
+    const statsAfter = calcStats({...save,equipped:save.costumeMode?save.equipped:equipment});
     return <>
+      {item && <div className="eq-preview eq-row">
+        <HeroAvatar fullBody includeBackground={false} classNameWrapper="w-28 h-32 shrink-0" avatar={item.slot==='Eyewear'?{...save.avatar,glasses:0,hiddenEyewear:undefined}:save.avatar} className={save.className}
+          equipped={save.costumeMode?save.equipped:equipment} costume={save.costumeMode?equipment:save.costume} costumeMode={save.costumeMode} finishes={save.legacy?.finishes}/>
+        <div>{item.name}
+          {Object.entries(values).map(([name,value])=>{
+            const next=statsAfter[name as keyof typeof values];
+            return next!==value && <small key={name}>{name.toUpperCase()} {value} → {next}</small>;
+          })}
+          <button onClick={()=>{equip(item.id);previewItem(undefined)}}>{de?'Anlegen':'Equip'}</button>
+        </div>
+      </div>}
       <h2>{de?'Aktuell getragen':'Wearing now'}</h2>
       <div className="eq-row">
         <span className="eq-icon">{worn?<GearIcon sprite={worn.sprite}/>:<FilledIcon name={p[2]}/>}</span>
@@ -57,11 +74,11 @@ export function InventorySheet({save,close,equip,takeOff,use,chest,toggleCostume
       </div>
       {choices.length ? <>
         <h2>{de?'Verfügbar':'Available'}</h2>
-        {choices.map(i=><div className="eq-row" key={i.id}>
+        {choices.map(i=><button className="eq-row" key={i.id} aria-pressed={item===i} onClick={()=>{previewItem(item===i?undefined:i.id);body.current?.scrollTo(0,0)}}>
           <span className="eq-icon"><GearIcon sprite={i.sprite}/></span>
           <div>{i.name}<small>{Object.entries(i.stats).map(([k,v])=>'+'+v+' '+k.toUpperCase()).join(' · ')}</small></div>
-          <button onClick={()=>equip(i.id)}>{de?'Anlegen':'Equip'}</button>
-        </div>)}
+          <small className="ml-auto">{de?'Vorschau':'Preview'}</small>
+        </button>)}
       </> : <div className="eq-row eq-empty">
         <span className="eq-icon"><FilledIcon name="chest"/></span>
         <div>{de?'Keine weiteren Gegenstände':'Nothing to wear here yet'}
@@ -110,7 +127,7 @@ export function InventorySheet({save,close,equip,takeOff,use,chest,toggleCostume
           <h2>{group[lang]}</h2>
           <div className="eq-grid">{group[2].map(p=>{
             const item = wearing(p) ?? (p[3]==='Head'?wearing(eyewear):undefined);
-            return <button key={p[0]} className="eq-slot" data-empty={!item} onClick={()=>select(p)}>
+            return <button key={p[0]} className="eq-slot" data-empty={!item} onClick={()=>{mainScroll.current=body.current?.scrollTop??0;select(p)}}>
               <span className="eq-icon">{item?<GearIcon sprite={item.sprite}/>:<FilledIcon name={p[2]} size={17}/>}</span>
               <span><small>{p[lang]}</small>{item?.name ?? (de?'Leer':'Empty')}</span>
             </button>;

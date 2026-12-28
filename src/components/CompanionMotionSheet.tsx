@@ -81,7 +81,7 @@ export function dismissMotionSheet(dialog: HTMLDialogElement, onClose?: () => vo
   dialog.dataset.closing = 'true';
   const animation = dialog.animate(
     [{ transform: start }, { transform: 'translateY(100%)' }],
-    { duration: Number(dialog.dataset.releaseMs) || (dragged ? Math.max(120, Math.min(280, remaining * .55)) : 440), easing: dragged ? 'ease-out' : 'cubic-bezier(.4, 0, .6, 1)', fill: 'forwards' },
+    { duration: Number(dialog.dataset.releaseMs) || (dragged ? Math.max(120, Math.min(280, remaining * .55)) : 210), easing: dragged ? 'ease-out' : 'cubic-bezier(.4, 0, .6, 1)', fill: 'forwards' },
   );
   const finish = () => {
     close();

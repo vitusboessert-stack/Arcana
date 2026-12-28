@@ -1,3 +1,4 @@
+import { FireRim } from './FireRim';
 import { PetSleepMarks } from './PetSleepMarks';
 import { avatarLandscape, paintRegionalBackdrop } from '../sprites/paintedBackdrops';
 import { getBossPortrait } from '../sprites/bossPortraits';
@@ -243,11 +244,12 @@ export function BossSprite({
 }
 
 export function PetSprite({
-  pet,
+  pet, firelit=false,
   silhouette = false,
   sleeping = false,
   className = '',
 }: {
+  firelit?: boolean;
   pet: Pick<OwnedPet, 'sprite' | 'color'> & { rarity?: string; level?: number };
   rarity?: string;
   animate?: boolean;
@@ -274,7 +276,7 @@ export function PetSprite({
             : undefined
         }
       >
-        <g dangerouslySetInnerHTML={{ __html: sprite.rects }} />
+        {firelit ? <FireRim pet><g dangerouslySetInnerHTML={{ __html: sprite.rects }} /></FireRim> : <g dangerouslySetInnerHTML={{ __html: sprite.rects }} />}
       </g>
       {sleeping && <PetSleepMarks />}
     </svg>

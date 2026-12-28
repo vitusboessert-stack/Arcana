@@ -169,8 +169,8 @@ function ModalContent(props: ModalsProps) {
       inert={!isPresent}
       initial={reduceMotion ? false : { opacity: 0 }}
       animate={reduceMotion ? undefined : { opacity: 1 }}
-      exit={reduceMotion ? undefined : { opacity: 0, transition: { duration: .19 } }}
-      transition={animateSheet ? { duration: .24 } : undefined}
+      exit={reduceMotion ? undefined : { opacity: 0, transition: { duration: .18 } }}
+      transition={animateSheet ? { duration: .20 } : undefined}
       className={`fixed inset-0 z-50 grid bg-black/80 backdrop-blur-md ${isTaskCreate ? 'task-create-overlay' : isAvatarEdit ? 'avatar-edit-overlay' : 'place-items-center p-3 sm:p-4'}`}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -179,8 +179,8 @@ function ModalContent(props: ModalsProps) {
       <motion.div
         initial={reduceMotion ? false : animateSheet ? { y: '100%' } : {scale:.97,y:10}}
         animate={reduceMotion ? undefined : { y: 0, scale: 1 }}
-        exit={reduceMotion ? undefined : animateSheet ? { y: '100%', transition: { duration: Number(panel.current?.dataset.releaseMs || 200) / 1000, ease: [.4, 0, 1, 1] } } : {scale:.97,y:10,transition:{duration:.17}}}
-        transition={animateSheet ? { duration: .3, ease: [.22, .82, .32, 1] } : undefined}
+        exit={reduceMotion ? undefined : animateSheet ? { y: '100%', transition: { duration: Number(panel.current?.dataset.releaseMs || 210) / 1000, ease: [.4, 0, 1, 1] } } : {scale:.97,y:10,transition:{duration:.17}}}
+        transition={animateSheet ? { duration: .28, ease: [.22, .82, .32, 1] } : undefined}
         ref={panel}
         role="dialog"
         aria-modal="true"

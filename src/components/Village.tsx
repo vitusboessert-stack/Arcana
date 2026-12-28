@@ -1,3 +1,4 @@
+import {VillageLife} from './VillageLife';
 import { VillageMarker } from './VillageMarker';
 import { Advent } from './Advent';
 import { TavernView } from './TavernView';
@@ -56,6 +57,8 @@ type Place = typeof places[number][0];
 const links: Partial<Record<Place, RealmSection>> = { Forge: 'The Forge', Shop: 'Market', 'Hall of Honour': 'Hall of Honour', 'Trial Building': 'Challenges' };
 
 export function Village({save, update, open, phase}: Props & {phase:TimePhase; open: (section: RealmSection, origin?: DOMRect) => void}) {
+  const [toss,tossed]=useState<string>();
+  const [wish,ask]=useState(false);
   const [place, choose] = useState<Place>();
   useEffect(() => {
     if (!save.soundEnabled || place === 'House') return;
@@ -98,8 +101,30 @@ export function Village({save, update, open, phase}: Props & {phase:TimePhase; o
         <path fill="#54405b" d="M151 46l15-.5v14l-15 1Z"/>
       </g>
     </svg>
-    <img className="v-fountain" src={fountain} width={160} height={116} alt="" />
+    <button className="v-fountain" aria-label={de?'Wunschbrunnen':'Wishing fountain'} onClick={()=>ask(true)}>
+      <img src={fountain} width={160} height={116} alt="" />
+      <svg className="v-effects" viewBox="0 0 160 116" aria-hidden="true">
+        <path className="well-flow" d="M53 37Q62 48 54 72M108 38Q100 55 110 72" fill="none" stroke="#acdbff" strokeWidth="3" strokeDasharray="6 4"/>
+        {[42,65,105].map((x,i)=><g key={x} transform={'translate('+x+' '+(i===1?81:74)+')'}>
+          <ellipse className="water-glint" rx="6" ry="1.6" style={{animationDelay:-i*1.6+'s'}}/>
+          {weather==='rain' && <ellipse className="rain-ring" rx="11" ry="3" stroke="#d2ebff" fill="none" style={{animationDelay:-i*.32+'s'}}/>}
+        </g>)}
+        {season==='winter' && <path fill="#d9e5fc" d="M30 84l3 13 2-12 3 7 1-6M117 86l2 12 3-13 3 8 2-10"/>}
+        {toss===day && <circle className="wish-coin" cx="91" cy="76" r="4" fill="#ffc858" stroke="#fff1bd"/>}
+      </svg>
+    </button>
+    {wish && <CompanionMotionSheet className="companion-sheet" label={de?'Wunschbrunnen':'Wishing fountain'} onClose={()=>ask(false)}>
+      {dismiss=><div className="v-body">
+        <header><h2>{de?'Wunschbrunnen':'Wishing fountain'}</h2><button data-sheet-close aria-label={de?'Schließen':'Close'} onClick={()=>dismiss()}/></header>
+        <p>{state.wishDay===day?(de?'Dein Wunsch ruht im Wasser. Komm morgen wieder.':'Your wish rests in the water. Return tomorrow.'):(de?'Ein Wunsch pro Tag.':'One wish a day.')}</p>
+        <button className="v-action" disabled={save.gold<1||state.wishDay===day} onClick={()=>{
+          update(s=>{const v=s.village=village(s);if(s.gold>=1 && v.wishDay!==day){s.gold--;v.wishDay=day}});
+          dismiss(()=>tossed(day));
+        }}>{de?'Münze einwerfen · 1 Gold':'Make a wish · 1 Gold'}</button>
+      </div>}
+    </CompanionMotionSheet>}
     <VillageEffects season={season} weather={weather} town={town} />
+    <VillageLife phase={phase} sound={save.soundEnabled && !place && !wish}/>
     {places.map(([name, german, icon, x, y]) => (
       <button className="v-pin" data-place={name} key={name} style={{ left: name === 'Expeditions' ? `min(${x}%, 100% - 56px)` : x+'%', top: name === 'Expeditions' ? `max(${y}%, 150px)` : y+'%' }}
         onClick={event => {

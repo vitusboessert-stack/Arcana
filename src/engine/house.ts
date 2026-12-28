@@ -1,7 +1,7 @@
 import type {HeroSave,HomeState} from '../types/arcana';
 
 type Finish = keyof NonNullable<HomeState['finishes']>;
-const prices = {wall:70,floor:50,light:40,vase:30,decor:0,shelf:0,furniture:0};
+const prices = {wall:70,floor:50,light:40,vase:30,decor:0,shelf:0,furniture:0,bed:0,petBed:0,window:0,hearth:0};
 
 export function finishOffer(s:HeroSave,key:Finish,index:number){
   const id=key+':'+index;

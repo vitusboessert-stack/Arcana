@@ -76,26 +76,6 @@ export function AdventurerJournal({ save, back, update }: Props) {
   const now = today();
   const [changing, setChanging] = useState(false);
   const [editing, setEditing] = useState(false);
-  // On iOS the keyboard shrinks the visual viewport without resizing the dialog.
-  useEffect(() => {
-    const viewport = window.visualViewport;
-    const editor = document.querySelector<HTMLDialogElement>('dialog.journal-editor');
-    if (!editing || !viewport || !editor) return;
-    const fitEditor = () => {
-      // Preserve the header's position and dimensions as the keyboard slides in.
-      if (viewport.scale !== 1) return;
-      editor.style.setProperty('--visible-height', viewport.height + 'px');
-      editor.dataset.keyboard = String(viewport.height < window.innerHeight * .84);
-      editor.style.bottom = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop) + 'px';
-    };
-    fitEditor();
-    viewport.addEventListener('resize', fitEditor);
-    viewport.addEventListener('scroll', fitEditor);
-    return () => {
-      viewport.removeEventListener('resize', fitEditor);
-      viewport.removeEventListener('scroll', fitEditor);
-    };
-  }, [editing]);
   const record = save.dailyHistory[date];
   const compact = record?.journalMood !== undefined && !changing;
   const prompt = record?.journalPrompt ?? Math.abs(Date.parse(date) / 86400000) % prompts.length;

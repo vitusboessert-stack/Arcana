@@ -265,7 +265,7 @@ function navigationSound(ctx: AudioContext, bus: AudioNode, kind: NavigationSoun
   }
 }
 
-export function playSfx(kind: GameSound | NavigationSound | 'gold' | 'forge', enabled: boolean) {
+export function playSfx(kind: GameSound | NavigationSound | 'gold' | 'forge' | 'distant-anvil', enabled: boolean) {
   if (!enabled) return;
   const pulses: Partial<Record<typeof kind, number | number[]>> = { completion: 12, forge: 36, level: [18,55,28], portal: 24 };
   const pulse = pulses[kind];
@@ -276,10 +276,11 @@ export function playSfx(kind: GameSound | NavigationSound | 'gold' | 'forge', en
     // Balance existing cues so coins sit behind completion and quiet actions stay subtle.
     const bus = ctx.createGain();
     const trim: Partial<Record<typeof kind, number>> = {
-      gold: .48, equip: .58, forge: .46, level: .82, completion: .92, portal: .82, 'focus-completion': .86,
+      'distant-anvil': .045, gold: .48, equip: .58, forge: .46, level: .82, completion: .92, portal: .82, 'focus-completion': .86,
     };
     bus.gain.value = trim[kind] ?? .8;
     bus.connect(getEffectsBus(ctx));
+    if (kind === 'distant-anvil') return strikeAnvil(ctx,bus,ctx.currentTime);
     if (kind === 'page-turn' || kind === 'navigate' || kind === 'to-camp' || kind === 'to-village')
       return navigationSound(ctx, bus, kind);
     if (kind !== 'forge' && kind !== 'gold') return playOrchestralCue(ctx, bus, kind);

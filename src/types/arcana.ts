@@ -468,9 +468,11 @@ export interface EstateState {
 }
 
 export interface HomeState {
+  milestones?: Record<string,string>;
+  volumes?: number[];
   ownedFinishes?: string[];
   houseName: string;
-  finishes?: Partial<Record<"furniture" | "decor" | "wall" | "floor" | "light" | "vase" | "shelf", number>>;
+  finishes?: Partial<Record<"furniture" | "decor" | "wall" | "floor" | "light" | "vase" | "shelf" | "bed" | "petBed" | "window" | "hearth", number>>;
   rooms: Record<HomeRoomId, number>;
   furniture: string[];
   trophies: string[];

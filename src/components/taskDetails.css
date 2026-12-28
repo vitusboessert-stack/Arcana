@@ -58,4 +58,4 @@
 .task-archive summary {cursor:pointer;line-height:44px}
 .task-archive button {text-align:left;overflow-wrap:anywhere}
 .task-details .td-handle {cursor:grab}
-.task-details.companion-sheet[data-closing]::backdrop {background:transparent;backdrop-filter:blur(0);transition:background-color .25s,backdrop-filter .25s}
+.task-details.companion-sheet[data-closing]::backdrop {background:transparent;backdrop-filter:blur(0);transition:background-color .18s,backdrop-filter .18s}
