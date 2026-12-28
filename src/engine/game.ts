@@ -1067,6 +1067,13 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
   syncCompanions(merged);
   syncAwards(merged,'');
   syncLegacy(merged, 'Previously earned');
+  // Older contracts stored a global counter that also included weekly victories.
+  const bounty = merged.village?.bounty;
+  if (bounty && bounty.defeated === undefined) {
+    bounty.defeated = bounty.wins !== undefined && merged.bossWins > bounty.wins &&
+      merged.bossHistory?.[0]?.name === bounty.name && getCurrentBossDef(merged).name !== bounty.name;
+    delete bounty.wins;
+  }
   return merged;
 }
 
@@ -3459,6 +3466,8 @@ function strikeCampBoss(s: HeroSave, dmg: number, day: string, source: string, c
     const vanquished = getCurrentBossDef(s);
     const activeArc = getActiveStoryArc(s);
     bossDefeated = vanquished.name;
+    const bounty = s.village?.bounty;
+    if (bounty && bounty.name === vanquished.name) bounty.defeated = true;
     const work = s.encounter;
     if (work?.started) {
       (s.bossHistory ??= []).unshift({

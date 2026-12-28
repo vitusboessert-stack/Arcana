@@ -1,7 +1,7 @@
 import { ChevronRight, Trophy } from 'lucide-react';
 import { phase, preparationProgress } from '../engine/encounters';
-import { earnRewards, getCurrentBossDef, getCurrentBossMaxHp } from '../engine/game';
-import { village } from '../engine/village';
+import { getCurrentBossDef, getCurrentBossMaxHp } from '../engine/game';
+import { acceptBounty, claimBounty, village } from '../engine/village';
 import type { HeroSave } from '../types/arcana';
 import { CompanionMotionSheet } from './CompanionMotionSheet';
 import { BossSprite } from './PixelSprite';
@@ -16,20 +16,15 @@ export function BountyBoard({save, update, close, encounter}: {
   const title = de ? 'Kopfgeldtafel' : 'Bounty Board';
   const boss = getCurrentBossDef(save);
   const contract = village(save).bounty;
-  const won = contract && save.bossWins > contract.wins;
+  const won = contract?.defeated === true;
   const preparing = !save.encounter?.started;
   const max = getCurrentBossMaxHp(save);
   const hp = Math.min(max, Math.max(0, save.bossHp));
   const percent = Math.round(100 * (preparing ? preparationProgress(save.encounter).fraction : hp / max));
   const status = won ? (de ? 'Besiegt' : 'Defeated') : contract ? (de ? 'Angenommen' : 'Accepted') : (de ? 'Gesucht' : 'Wanted');
   const acceptOrClaim = () => update(s => {
-    const state = s.village = village(s);
-    if (!contract && !state.bounty) {
-      state.bounty = { name: getCurrentBossDef(s).name, wins: s.bossWins };
-    } else if (won && state.bounty && s.bossWins > state.bounty.wins) {
-      delete state.bounty;
-      earnRewards(s, 50, 50, 'Bounty');
-    }
+    if (!contract) acceptBounty(s);
+    else if (won) claimBounty(s);
   });
 
   return <CompanionMotionSheet className="companion-sheet v-sheet bounty-board" label={title} dragToClose onClose={close}>

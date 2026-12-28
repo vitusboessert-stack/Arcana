@@ -48,3 +48,28 @@ test('house finishes persist without changing room levels or older homes', () =>
   assert.deepEqual(loaded.home.finishes, save.home.finishes);
   assert.deepEqual(loaded.home.rooms, rooms);
 });
+
+test('weekly wins cannot pay a tavern bounty, camp victory pays exactly once', async () => {
+  const { discoverBoss, ensureWeeklyBoss, evaluateWeeklyBoss, today, useClassSkill } = await import('../src/engine/game.ts');
+  const { acceptBounty, claimBounty } = await import('../src/engine/village.ts');
+  let save = defaultSave();
+  acceptBounty(save);
+  const name = save.village.bounty.name;
+  ensureWeeklyBoss(save).hp = 0;
+  assert.equal(evaluateWeeklyBoss(save).victory, true);
+  assert.equal(claimBounty(save), false);
+  save.village.bounty = { name, wins: 0 };
+  save = hydrate(JSON.parse(JSON.stringify(save)));
+  assert.equal(claimBounty(save), false);
+  save.level = 10;
+  save.mp = 20;
+  discoverBoss(save);
+  save.encounter.started = today();
+  save.bossHp = 1;
+  assert(useClassSkill(save, 1).ok);
+  save = hydrate(JSON.parse(JSON.stringify(save)));
+  const gold = save.gold;
+  assert.equal(claimBounty(save), true);
+  assert.equal(claimBounty(save), false);
+  assert.equal(save.gold, gold + 50);
+});

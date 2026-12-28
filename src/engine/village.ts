@@ -1,5 +1,5 @@
 import type { HeroSave } from '../types/arcana';
-import { addChallengeProgress, earnRewards, unlockTrophy } from './game';
+import { addChallengeProgress, earnRewards, getCurrentBossDef, unlockTrophy } from './game';
 
 export interface VillageState {
   wishDay?: string;
@@ -15,7 +15,7 @@ export interface VillageState {
   trust?: Record<string, {day:string; visits:number}>;
   innQuest?: {day:string; baseline:number; claimed?:boolean};
   errand?: { day: string; baseline: number; claimed?: boolean };
-  bounty?: { name: string; wins: number };
+  bounty?: { name: string; defeated?: boolean; wins?: number };
 }
 
 export const prices = [0, 120, 250, 450, 700, 1000];
@@ -145,4 +145,16 @@ export function helpBram(save:HeroSave, day:string) {
     v.innQuest.claimed = true;
     earnRewards(save,15,10,save.language==='de'?'Brams Tagesauftrag':'Bram’s daily errand');
   }
+}
+
+export function acceptBounty(save: HeroSave) {
+  const state = save.village = village(save);
+  if (!state.bounty) state.bounty = { name: getCurrentBossDef(save).name, defeated: false };
+}
+
+export function claimBounty(save: HeroSave) {
+  if (save.village?.bounty?.defeated !== true) return false;
+  delete save.village.bounty;
+  earnRewards(save, 50, 50, 'Bounty');
+  return true;
 }

@@ -66,7 +66,7 @@ export function TavernView({save, update, close, open, children}: {
         </header>
         {quest.visiting && <button className="tavern-marker visitor-seat" onClick={()=>show('stranger')}
           aria-label={de?'Unbekannter Reisender':'Unknown traveler'}><span><FilledIcon name="scroll" size={15}/></span></button>}
-        {markers.map(([x,y,Icon,label,action]) => x===25 && taken && save.bossWins<=taken.wins ? null : <button key={x} aria-label={label} onClick={action}
+        {markers.map(([x,y,Icon,label,action]) => x===25 && taken && !taken.defeated ? null : <button key={x} aria-label={label} onClick={action}
           className={'tavern-marker'+(action===rows[3][3]?' wanted':'')} style={{left:x+'%',top:y+'%'}}>
           <span>{Icon ? <FilledIcon name={Icon} size={15}/> : '!'}</span>
         </button>)}
