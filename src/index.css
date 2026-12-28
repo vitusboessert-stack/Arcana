@@ -54,7 +54,7 @@
     max-width: 100%;
     overflow-x: clip;
     overscroll-behavior: none;
-    touch-action: auto;
+    touch-action: pan-x pan-y;
     font-family: var(--font-sans);
     color: var(--text-primary);
     background-color: var(--bg-canvas);
@@ -3264,7 +3264,7 @@ html:lang(de) .pixel-dock > div {grid-template-columns:minmax(80px,1.36fr) 1fr r
   html:lang(de) .pixel-dock .ui-dock-label {font-size:10px}
 }
 @media (pointer:coarse) {
-  .eq-sheet,.v-sheet {touch-action:pan-y pinch-zoom}
+  .eq-sheet,.v-sheet {touch-action:pan-y}
   .motion-sheet:has(input[type=range],.journey-wheels),.arcana-modal:has(input[type=range]) {touch-action:auto}
 }
 .ritual-content .sheet-tools {position:sticky;top:0;z-index:4;background:#202025}

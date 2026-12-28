@@ -1,5 +1,19 @@
 // A pan must cancel the pressed state even when WebKit keeps :active until touchend.
 export function installInteractions() {
+  // Safari can ignore viewport scale limits. Leave single-finger scrolling native.
+  const capture = {capture:true, passive:false};
+  const preventZoom = (event:Event) => {
+    if(event.cancelable) event.preventDefault();
+  };
+  document.addEventListener('gesturestart', preventZoom, capture);
+  document.addEventListener('gesturechange', preventZoom, capture);
+  document.addEventListener('touchstart', event => {
+    if(event.touches.length > 1) {
+      cancel();
+      preventZoom(event);
+    }
+  }, capture);
+
   let pressed:HTMLElement|null=null;
   let x=0,y=0;
   let last:{button:Element; at:number}|undefined;

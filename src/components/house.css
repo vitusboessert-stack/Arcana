@@ -55,7 +55,7 @@
 .house-option small {color:#d8b689;font-size:12px}
 .house-view .house-interior {height:100%;display:flex;flex-direction:column}
 .house-view .house-scene {flex:none}
-.house-view .house-panel {grid-template-columns:minmax(0,1fr);overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;touch-action:pan-y pinch-zoom;align-content:start;flex:1}
+.house-view .house-panel {grid-template-columns:minmax(0,1fr);overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;touch-action:pan-y;align-content:start;flex:1}
 .house-view .house-point svg {width:23px;height:23px;padding:3px}
 .house-view .house-point {width:42px;height:42px}
 .house-view .house-point[aria-pressed=true] {pointer-events:none}
