@@ -267,3 +267,13 @@
 @keyframes water-sheen {0%,100%{opacity:0;translate:-6px}44%{opacity:1}84%{opacity:.22;translate:10px}}
 @keyframes rain-ring {from{transform:scale(.1);opacity:1}to{transform:scale(1);opacity:0}}
 @keyframes wish-drop {from{opacity:1;translate:28px -54px}85%{opacity:1;translate:0 0}to{opacity:0;translate:0 4px}}
+
+/* WebKit can omit backdrop filters from the iris snapshot. Blur the scene
+   itself while the modal stays sharp in the browser's top layer. */
+#root:has(.v-town > .v-sheet[open][data-iris-entry]) {
+  filter:blur(var(--ui-sheet-blur));
+}
+body .v-town > dialog.v-sheet[open][data-iris-entry]::backdrop {
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
