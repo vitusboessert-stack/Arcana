@@ -155,9 +155,9 @@
 .portal-rewards .focus-reward-values > span + span { margin-left:8px; padding-left:8px; }
 .portal-rewards .focus-reward-values > span { font:700 14px/1 var(--font-sans); font-variant-numeric: lining-nums tabular-nums; }
 .focus-room .portal-sheet {
-  --portal-bottom:var(--dock-height, env(safe-area-inset-bottom, 0px));
-  bottom:var(--portal-bottom);
-  max-height:calc(100dvh - var(--portal-bottom) - env(safe-area-inset-top) - 1rem);
+  bottom:0;
+  padding-bottom:env(safe-area-inset-bottom, 0px);
+  max-height:calc(100dvh - env(safe-area-inset-top, 0px) - 1rem);
   border:1px solid #ffffff16; border-bottom:0;
   border-radius:1.6rem 1.6rem 0 0;
   background:var(--room-ink);

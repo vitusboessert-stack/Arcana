@@ -1887,6 +1887,7 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
 
 .task-create-overlay { place-items: end center; }
 .task-create-sheet {
+  --ui-field: transparent;
   width: min(100%, 34rem);
   max-height: 94dvh;
   border-color: #ffffff10;
