@@ -207,6 +207,8 @@
 .v-town[data-time=dawn] { --sun: sepia(.12) brightness(1.08) }
 .v-town[data-time=night] { --sun: brightness(.67) hue-rotate(-8deg) }
 .v-town[data-season] :is(.v-town-art,.v-tip,.v-fountain) {filter:var(--palette) var(--sun,brightness(1))}
+.v-firelight {opacity:0;mix-blend-mode:screen}
+.v-town:is([data-time=dusk],[data-time=night]) .v-firelight {opacity:.23}
 .v-reflections {opacity:.14}
 .v-town:is([data-time=dusk],[data-time=night]) .v-reflections {opacity:.52}
 .v-pane {opacity:.82}

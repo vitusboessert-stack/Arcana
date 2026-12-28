@@ -51,6 +51,11 @@ export function VillageEffects({season,weather,town}:{season:string;weather:stri
         <stop offset=".38" stopColor="#ffb645" stopOpacity=".65" />
         <stop offset="1" stopColor="#ff942e" stopOpacity="0" />
       </radialGradient>
+      <radialGradient id={id+'-bough'}>
+        <stop stopColor="white"/>
+        <stop offset=".45" stopColor="white" stopOpacity=".85"/>
+        <stop offset="1" stopColor="white" stopOpacity="0"/>
+      </radialGradient>
       <radialGradient id={id+'-smoke'}>
         <stop stopColor="#ede3fc" />
         <stop offset="1" stopColor="#ede3fc" stopOpacity="0" />
@@ -61,9 +66,11 @@ export function VillageEffects({season,weather,town}:{season:string;weather:stri
     </defs>
     {!reduceMotion && [[179,163],[321,173],[20,261],[18,348],[16,595]].map(([x,y],i)=>
       <g key={y}>
-        <clipPath id={id+'-tip'+i}><path d={`M${x} ${y-3}l-23 45h46Z`}/></clipPath>
+        <mask id={id+'-tip'+i} maskUnits="userSpaceOnUse" x={x-19} y={y-9} width="38" height="54">
+          <ellipse cx={x} cy={y+18} rx="19" ry="27" fill={'url(#'+id+'-bough)'}/>
+        </mask>
         <image className="v-tip" href={town} width="500" height="1000" preserveAspectRatio="none"
-          clipPath={`url(#${id}-tip${i})`} style={{transformOrigin:x+'px '+(y+42)+'px', animationDelay:-i*1.7+'s'}}/>
+          mask={`url(#${id}-tip${i})`} style={{transformOrigin:x+'px '+(y+42)+'px', animationDelay:-i*1.7+'s'}}/>
       </g>)}
     {!winter && <g className="v-gardens">
       {[[19,329],[198,331],[347,344],[468,490],[23,488],[230,639],[301,659],[95,757],[339,783],[264,888],[107,938],[391,949]].map(([x,y],i)=>
@@ -105,6 +112,7 @@ export function VillageEffects({season,weather,town}:{season:string;weather:stri
       <ellipse cx={x} cy={y} rx="15" ry="19" className="v-shimmer" fill={glow} style={{animationDelay:'inherit'}}/>
     </g>)}
     {fires.map(([x,y,size], i) => <g key={x} transform={`translate(${x} ${y}) scale(${size/10})`}>
+      <circle className="v-firelight" cy="-9" r="62" fill={glow}/>
       <circle cy="-9" r="25" fill={glow} opacity=".32"/>
       <g className="v-flame" style={{ animationDelay: -i*1.71+'s' }}>
         <path fill="#fff3a0" d="M-5 0 Q-9 -5 -4 -12 L-3 -7 Q2 -12 0 -19 Q11 -7 5 0Z"/>

@@ -35,11 +35,8 @@ export function paintPet({ sprite, color }: Pet, resting: boolean) {
           ? path('M5 13Q1 8 5 7Q8 6 9 10Q12 6 15 8Q18 10 14 13Z', shade)
           : path('M4 13Q2.7 8 3.2 5.5Q6 5.5 10 10Q12 6 14 5.5Q15 8 15 14Z', mid) +
             path('M5 11 5 7 8 10ZM11 10 14 7 13 11Z', '#c19791');
-      const tail = sprite === 'fox'
-        ? resting
-          ? path('M23 15Q30 16 26 21Q22 26 13 23L12 21Q20 21 23 15Z', shade) +
-            path('M12 21Q16 22 19 21L18 24 13 23Z', pale)
-          : path('M20 17Q26 15 27 9Q30 17 26 21Q22 25 15 22Z', shade) +
+      const tail = resting ? '' : sprite === 'fox'
+        ? path('M20 17Q26 15 27 9Q30 17 26 21Q22 25 15 22Z', shade) +
             path('M26 13 27 9Q30 15 27 18L25 17Z', pale)
         : sprite === 'cat' || sprite === 'squirrel' || sprite === 'wolf' || sprite === 'pup'
           ? path('M19 16Q25 18 25 14Q25 12 24 11Q24 9 26 10Q30 13 27 18Q25 21 19 19Z', shade) : '';
@@ -53,7 +50,7 @@ export function paintPet({ sprite, color }: Pet, resting: boolean) {
       </g><g class="pet-step-near">
         ${path('M12 17H15L14.5 22.9Q11 23.6 11 22.5L12 21.5ZM21 17H25L24 22.8Q20.4 23.3 20.8 22L22 21Z', mid)}
       </g>`;
-      body = `<g class="pet-tail">${tail}</g>` + paws +
+      body = (tail ? `<g class="pet-tail">${tail}</g>` : '') + paws +
         path(resting ? 'M6 17Q10 12 18 13Q27 14 26 20Q23 24 12 22L5 21Z'
           : 'M9 15Q15 11 22 13Q26 15 25 18Q24 20 22 19.5Q18 18.6 15 19.5Q10 20 9 15Z', mid) +
         path('M12 15Q19 11 24 16Q19 14 12 15', light) +
@@ -123,7 +120,7 @@ export function paintPet({ sprite, color }: Pet, resting: boolean) {
     wolf: path('M4 12L9 13 12 11 15 14 13 14 15 17 12 16 11 19 10 14Z',shade),
     deer: path('M4 12L8 11 6 13 6 16 4 15Z',pale)+dot(11,13,.48,pale),
     bear: path('M6 13Q9 10 12 13L10 15 7 15Z',shade)+dot(6,16,1.6,light),
-    squirrel: path('M20 18Q17 9 24 8Q30 9 26 15L24 13Q21 12 23 17Z',mid)+path('M20 14Q21 8 26 10L23 11Z',light),
+    squirrel: resting ? '' : path('M20 18Q17 9 24 8Q30 9 26 15L24 13Q21 12 23 17Z',mid)+path('M20 14Q21 8 26 10L23 11Z',light),
     pup: path('M11 11Q16 8 16 16L14 19 12 16Z',shade)+path('M4 13L6 11 5 15Z',pale),
     owl: path('M6 16L9 17 8 18ZM11 17L14 16 12 18ZM16 14L24 18 20 18 21 20 16 17Z',shade),
     raven: path('M10 15Q14 10 19 14L25 18 20 17 22 19 14 17 16 19Z',shade)+path('M12 14L17 13 21 16Z',light),
@@ -152,9 +149,15 @@ export function paintPet({ sprite, color }: Pet, resting: boolean) {
       path('M2 21Q6 22 8 20Q12 19 13 16L15 18Q14 22 7 23.5Q3 23 2 21',pale) +
       `<g transform="rotate(-9 7.4 18.5)">${eye(5.3,18.5)}${eye(9.5,18.5)}<ellipse cx="7.4" cy="22" rx=".85" ry=".55" fill="${ink}"/></g>`;
   }
+  // Draw a single continuous curl from the rump to the muzzle.
   if (resting && ['cat','wolf','pup','squirrel'].includes(sprite)) {
-    body += path('M25 15Q30 23 19 24Q10 25 8 22Q14 19 20 20Q24 20 25 15',shade)
-      + path('M8 22Q12 20 15 21L13 23Z',pale);
+    const slim = sprite === 'cat' || sprite === 'pup';
+    body += path(slim
+      ? 'M24 16C27 17 27 21 23 22.5C19 24.3 11 24 8 22.6Q7 21.5 9 21.3C14 21.7 24 22.4 24 16Z'
+      : 'M23 14.8C28 17 27 22 22 23.2Q14 25.4 6 21.8Q9 19.6 15 19.9C21 20.3 24 18.6 23 14.8Z', shade);
+    if (!slim) {
+      body += path('M6 21.8Q9 19.6 15 19.9L13 21.2L14.5 21.4L12.1 23.1Q9 23.1 6 21.8Z', pale);
+    }
   }
   const gid = `pt${sprite}${resting ? 'r' : 'w'}_`;
   const defs = `<defs>` +
