@@ -55,7 +55,7 @@
 .house-option small {color:#d8b689;font-size:12px}
 .house-view .house-interior {height:100%;display:flex;flex-direction:column}
 .house-view .house-scene {flex:none}
-.house-view .house-panel {overflow:auto;overscroll-behavior:contain;align-content:start;flex:1}
+.house-view .house-panel {grid-template-columns:minmax(0,1fr);overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;touch-action:pan-y pinch-zoom;align-content:start;flex:1}
 .house-view .house-point svg {width:23px;height:23px;padding:3px}
 .house-view .house-point {width:42px;height:42px}
 .house-view .house-point[aria-pressed=true] {pointer-events:none}
@@ -79,8 +79,8 @@
 .house-panel .house-option {gap:8px;overflow-wrap:anywhere;min-width:0}
 .house-grid button,.room-links button {min-width:0;hyphens:auto;overflow-wrap:anywhere}
 .house-panel .house-option svg {flex:none}
-.house-panel .room-options {gap:12px}
+.house-panel .room-options {min-width:0;gap:12px}
 .house-panel .room-options header {position:sticky;top:0;z-index:1;background:#1b1921;padding-block:40px 8px}
 .house-panel:has(.room-options),.house-panel .v-body.room-options {padding-top:0}
-.house-grip {position:absolute;inset:0 -5% auto;height:36px;touch-action:none;cursor:grab}
+.house-grip {position:absolute;inset:0 0 auto;height:36px;touch-action:none;cursor:grab}
 .house-panel[data-closing] {pointer-events:none}
