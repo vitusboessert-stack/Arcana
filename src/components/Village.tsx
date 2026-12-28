@@ -18,8 +18,8 @@ import fountain from '../assets/village-fountain.svg';
 import { FilledIcon } from './FilledIcon';
 import './village.css';
 
-export function VillageSwitch({ active, villageOpen, toggle, camp }: {
-  active: boolean; villageOpen: boolean; toggle: () => void; camp: () => void;
+export function VillageSwitch({ de, active, villageOpen, toggle, camp }: {
+  de:boolean; active: boolean; villageOpen: boolean; toggle: () => void; camp: () => void;
 }) {
   useEffect(() => {
     if (!active || villageOpen) return;
@@ -27,7 +27,7 @@ export function VillageSwitch({ active, villageOpen, toggle, camp }: {
     image.src = town;
     void image.decode().catch(() => {});
   }, [active, villageOpen]);
-  const label = villageOpen ? 'Camp' : 'Village';
+  const label = villageOpen ? 'Camp' : de ? 'Dorf' : 'Village';
   return <div className="v-switch">
     <button className="section-trigger ui-touch flex w-full flex-col items-center justify-center gap-1 rounded-full py-1 text-secondary"
       type="button" aria-current={active ? "page" : undefined} aria-label={active ? label : 'Camp'} onClick={active ? toggle : camp}>
@@ -60,10 +60,10 @@ export function Village({save, update, open, phase}: Props & {phase:TimePhase; o
   const [toss,tossed]=useState<string>();
   const [wish,ask]=useState(false);
   const [place, choose] = useState<Place>();
+  const scene=place==='House'?null:place==='Tavern'?'tavern':'village';
   useEffect(() => {
-    if (!save.soundEnabled || place === 'House') return;
-    return sceneSounds(.4, phase, place === 'Tavern' ? 'tavern' : 'village');
-  }, [save.soundEnabled, phase, place]);
+    if (save.soundEnabled && scene) return sceneSounds(.4, phase, scene);
+  }, [save.soundEnabled, phase, scene]);
   const de = save.language === 'de';
   const label = places.find(p => p[0] === place)?.[de ? 1 : 0];
   const state = village(save);
@@ -83,7 +83,7 @@ export function Village({save, update, open, phase}: Props & {phase:TimePhase; o
     })}>{used ? (de ? 'Morgen wieder' : 'Come back tomorrow') :
       full ? (de ? 'Volle Gesundheit' : 'Full health') : (de ? 'Essen' : 'Eat')}</button>
   </>;
-  return <section className="camp-view-fit v-town" data-time={phase} data-season={season} data-weather={weather} aria-label="Village">
+  return <section className="camp-view-fit v-town" data-time={phase} data-season={season} data-weather={weather} aria-label={de?'Dorf':'Village'}>
     <img width={887} height={1774} className="v-town-art" src={town} alt="" />
     <svg className="v-town-art" viewBox="0 0 887 1774" preserveAspectRatio="none" aria-hidden="true">
       {/* Unbroken curtain wall between the two western towers. */}
@@ -104,12 +104,12 @@ export function Village({save, update, open, phase}: Props & {phase:TimePhase; o
     <button className="v-fountain" aria-label={de?'Wunschbrunnen':'Wishing fountain'} onClick={()=>ask(true)}>
       <img src={fountain} width={160} height={116} alt="" />
       <svg className="v-effects" viewBox="0 0 160 116" aria-hidden="true">
-        <path className="well-flow" d="M53 37Q62 48 54 72M108 38Q100 55 110 72" fill="none" stroke="#acdbff" strokeWidth="3" strokeDasharray="6 4"/>
+        <path className="well-flow" d="M53 37Q62 48 54 72M108 38Q100 55 110 72" fill="none" stroke="#bdcee3" opacity=".46" strokeWidth="1.7" strokeDasharray="6 4"/>
         {[42,65,105].map((x,i)=><g key={x} transform={'translate('+x+' '+(i===1?81:74)+')'}>
           <ellipse className="water-glint" rx="6" ry="1.6" style={{animationDelay:-i*1.6+'s'}}/>
           {weather==='rain' && <ellipse className="rain-ring" rx="11" ry="3" stroke="#d2ebff" fill="none" style={{animationDelay:-i*.32+'s'}}/>}
         </g>)}
-        {season==='winter' && <path fill="#d9e5fc" d="M30 84l3 13 2-12 3 7 1-6M117 86l2 12 3-13 3 8 2-10"/>}
+        {season==='winter' && <path fill="#b6abc7" d="M30 84l3 13 2-12 3 7 1-6M117 86l2 12 3-13 3 8 2-10"/>}
         {toss===day && <circle className="wish-coin" cx="91" cy="76" r="4" fill="#ffc858" stroke="#fff1bd"/>}
       </svg>
     </button>
@@ -176,8 +176,9 @@ function Expeditions({save, update}: Props) {
     const timer = window.setInterval(() => tick(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, [trip?.end]);
-  const name = (route: number) => regions[regionOf(route)][1+route%3];
-  const loot = (route: number) => '+'+reward(route).xp+' XP · +'+reward(route).gold+' Gold';
+  const routesDe=['Windmühlental','Sonnenweg','Kronenhügel','Farnlichtung','Flüsterfälle','Smaragdbrücke','Kiefernwacht','Polarlichtpass','Weißer Gipfel','Schilfbuchten','Laterneninsel','Letzter Leuchtturm','Schlackenpfad','Obsidiangrat','Glutfeste','Sternenfall','Himmelsgärten','Himmelsspitze'];
+  const name = (route: number) => de?routesDe[route]:regions[regionOf(route)][1+route%3];
+  const loot = (route: number) => '+'+reward(route).xp+'\u00a0XP · +'+reward(route).gold+'\u00a0Gold';
   return <>
     {trip && <section className="v-trip">
       <strong><Compass size={18}/>{name(trip.route)}</strong>
@@ -212,7 +213,7 @@ function Expeditions({save, update}: Props) {
           }}>
             <i style={{...style, transform:'scale('+(1+j*.22)+')',transformOrigin: j===1 ? 'left center' : 'right center'}}/>
             <h3>{cleared.includes(id) && <Check size={17}/>}{name(id)}</h3>
-            <span>{minutes(id)} min · {loot(id)}</span>
+            <span>{minutes(id)} min · {loot(id)}</span>
             {locked ? <span><Lock size={13}/> {de ? 'Zuerst' : 'Complete'} {name(id-1)}</span> :
               !trip && <b>{de ? 'Starten' : 'Start'}</b>}
           </button>;

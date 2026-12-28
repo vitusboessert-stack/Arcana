@@ -223,7 +223,7 @@ const DE: TranslationStrings = {
   navHabits: 'Gewohnheiten',
   navTodos: 'Aufgaben',
   navFocus: 'Fokus',
-  navRealm: 'Realm',
+  navRealm: 'Reich',
   resolveDay: 'Tag abschließen',
   doneToday: 'heute erledigt',
   newHabit: 'Neue Gewohnheit',

@@ -15,7 +15,7 @@ export function HabitCalendar({date,today,lang,onDate,minimal,onMinimal,onAdd}: 
   date:string; today:string; lang:HeroSave['language']; onDate:(date:string)=>void; minimal:boolean; onMinimal:()=>void; onAdd:()=>void;
 }) {
   const de=lang==='de';
-  const locale=de?'de-DE':'en-US';
+  const locale=de?'de-DE':'en-GB';
   const [expanded,setExpanded]=useState(false);
   const [month,setMonth]=useState(()=>startOfMonth(date));
   const monthDate=toDate(month);

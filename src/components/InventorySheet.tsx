@@ -17,7 +17,7 @@ const groups: [string,string,Place[]][] = [
     ['Legs','Beine','pants','Legs'], ['Boots','Stiefel','boots','Boots'],
     ['Gloves','Handschuhe','gloves','Gloves'], ['Tabard','Wappenrock','tabard','Tabard'],
   ]],
-  ['Accessories','Accessoires',[
+  ['Accessories','Zubehör',[
     ['Cape','Umhang','cape','Back'], ['Necklace','Halskette','pendant','Necklace'],
     ['Trinket','Schmuck','charm','Accessory'], ['Ring','Ring','ring','Ring'],
   ]],
@@ -103,7 +103,7 @@ export function InventorySheet({save,close,equip,takeOff,use,chest,toggleCostume
       </header>
       {place ? <div key={place[0]} className="eq-detail">{detail(place)}</div> : <>
         <nav>
-          <button aria-pressed={!stats} onClick={()=>setStats(false)}><FilledIcon name="shirt" size={15}/>Gear</button>
+          <button aria-pressed={!stats} onClick={()=>setStats(false)}><FilledIcon name="shirt" size={15}/>{de?'Ausrüstung':'Gear'}</button>
           <button aria-pressed={stats} onClick={()=>setStats(true)}><FilledIcon name="analytics" size={16}/>{de?'Werte':'Stats'}</button>
         </nav>
         {stats ? <>

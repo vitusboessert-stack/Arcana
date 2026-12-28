@@ -45,12 +45,12 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
   }).sort((a,b)=>Number(a.snoozedOn===date)-Number(b.snoozedOn===date) || (sort==='title' ? a.title.localeCompare(b.title,save.language)
     : sort==='priority' ? (a.priority ?? 'B').localeCompare(b.priority ?? 'B')
       : (a.dueDate || '9999').localeCompare(b.dueDate || '9999')));
-  const dateLabel=(value:string)=>new Date(`${value}T12:00:00`).toLocaleDateString(de?'de-DE':'en-US',{day:'numeric',month:'short'});
+  const dateLabel=(value:string)=>new Date(`${value}T12:00:00`).toLocaleDateString(de?'de-DE':'en-GB',{day:'numeric',month:'short'});
   return <section className="todo-workspace">
     <HeaderSlot><header className="page-top-bar task-workspace-header todo-workspace-header">
-      <h1>Todos</h1>
+      <h1>{de?'Aufgaben':'To-Dos'}</h1>
       <div className="task-header-actions">
-        <button type="button" aria-label={de?'To-Do hinzufügen':'Add to-do'} onClick={onAdd}><FilledIcon name="plus" /></button>
+        <button type="button" aria-label={de?'Aufgabe hinzufügen':'Add to-do'} onClick={onAdd}><FilledIcon name="plus" /></button>
         <button type="button" aria-label={de?'Aufgabenoptionen':'Task options'} aria-expanded={stack} onClick={()=>setStack(!stack)}><FilledIcon name="layers" size={19} /></button>
         <button type="button" aria-label={de?'Aufgaben suchen':'Search tasks'} className="todo-search-toggle" aria-expanded={searchOpen}
           onClick={()=>{setSearchOpen(!searchOpen);if(searchOpen)setQuery('');}}><FilledIcon name="search" size={19} /></button>

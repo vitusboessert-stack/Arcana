@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import type { HomeState } from '../types/arcana';
 import { CampFlames } from './PaintedLocations';
-import { AchievementArt } from './AchievementArt';
+
 
 // Coordinates follow the square hearth artwork. Even-odd cutouts preserve the
 // brass trim, woven stars and objects sitting on top of the furniture.
@@ -32,15 +32,35 @@ export function FinishLayers({colors}: {colors: Record<keyof typeof outlines,str
     </svg>);
 }
 
-const collections = [
-  ['healing-elixir','mana-tonic','water','lotus'],
-  ['legendary-lvl20','rare-challenge-1','mystery-chest','moon-compass'],
+// Paths follow the original stone courses and book covers. Colour blending keeps
+// the painted shadows, mortar, gilt lettering and light from the fire intact.
+const chimney = `M632 60L692 55L702 104L716 126L720 174L717 178L724 223L722 229L730 256L736 301L751 304V314L760 316V340H733L737 367H710L704 341L601 346L605 370H582L572 346L563 345V326L588 323V312L605 309L613 264L619 230L617 227L623 188L621 184L629 134Z
+ M635 261L661 232L686 251L685 281L661 304L635 284Z
+ M550 575V536L544 534V515L567 512V493L576 491V461L578 433L575 431L581 405V371L605 370L601 346L704 341L710 367H737L760 372V586L748 588Z
+ M613 512L612 435L617 418Q636 381 668 386Q704 389 714 434V517Z`;
+const spines = [
+  'M468 270L480 269V309H468Z','M481 273L492 271L493 309H481Z',
+  'M493 280L503 277L513 308H502Z','M470 330L482 329V368H470Z',
+  'M483 332L493 331L495 368H483Z','M494 338L504 335L515 367H503Z'
 ];
+const bindings=[
+  ['#3b5948','#727347','#315452'],
+  ['#384568','#405e76','#584a71'],
+  ['#843f41','#713340','#a76f43']
+];
+export function MasonryAndBooks({finishes}:{finishes:HomeState['finishes']}) {
+  const palette=bindings[(finishes?.shelf??0)-1];
+  const stone=finishes?.hearth;
+  if(!palette&&!stone) return null;
+  return <svg className="house-layer house-tint" viewBox="0 0 760 760" preserveAspectRatio="none" aria-hidden="true">
+    {!!stone && <path d={chimney} fillRule="evenodd" opacity=".86" fill={stone===1?'#ad5034':'#546174'}/>}
+    {palette && spines.map((d,i)=><path key={d} d={d} fill={palette[i%3]} opacity=".94"/>)}
+  </svg>;
+}
 
 const windows = [[53,293],[51,324],[58,324],[107,306],[117,306],[86,320],[86,345],[108,343],[123,343],[99,375],[109,375],[125,373]];
 export function HouseEffects({finishes,weather}: {weather:string;finishes: HomeState['finishes']}) {
   const id = useId();
-  const shelf = collections[(finishes?.shelf ?? 0)-1];
   const light = finishes?.light;
   return <svg className="house-layer" viewBox="0 0 760 760" preserveAspectRatio="none" aria-hidden="true">
     <defs>
@@ -69,36 +89,19 @@ export function HouseEffects({finishes,weather}: {weather:string;finishes: HomeS
         </g>
       </g>)}
     </g>}
-    {finishes?.furniture===3 && <g fill="#f2c580">
-      <path d="M189 475H522V482H189ZM201 492H211V564H201ZM476 492H486V564H476Z"/>
-      {[218,330,493].map(x=><path key={x} transform={`translate(${x} 480)`} d="M0-13L5-4 14 0 5 4 0 17-5 4-14 0-5-4Z"/>)}
-    </g>}
-    {finishes?.shelf===3 && <g>
-      <rect x="451" y="253" width="99" height="121" rx="9" fill="#292039" stroke="#c1945f" strokeWidth="5"/>
-      <circle cx="501" cy="302" r="30" fill="#584474" stroke="#dfb575" strokeWidth="3"/>
-      <path d="M501 274L507 295 526 302 507 309 501 330 495 309 476 302 495 295Z" fill="#ffdda4"/>
-      <rect x="458" y="344" width="85" height="21" rx="4" fill="#795350"/><circle cx="501" cy="354" r="4" fill="#ffd594"/>
-    </g>}
-    {shelf && <g>
-      <path fill="#251724" d="M456 259L548 254V371H456Z"/>
-      {shelf.map((item,i) => <g key={item} transform={`translate(${460+i%2*40} ${269+Math.floor(i/2)*58}) scale(1.28)`}>
-        <AchievementArt id={item}/>
-      </g>)}
-      {[310,368].map(y => <rect key={y} x="451" y={y} width="101" height="9" rx="2" fill="#84442b" stroke="#512735"/>)}
-    </g>}
     {light === 1 && <path fill="#10295d" opacity=".22" d="M0 0H760V760H0Z"/>}
     {light === 2 && <path fill="#ffb749" opacity=".10" d="M0 0H760V760H0Z"/>}
     <ellipse cx="380" cy="111" rx="200" ry="215" fill={`url(#${id}0)`} opacity={light===2 ? .42 : .12}/>
     <g opacity={light===1 ? .95 : .52}>
       <ellipse cx="104" cy="207" rx="86" ry="82" fill={`url(#${id}1)`} className="house-moon"/>
       <circle cx="104" cy="207" r="13" fill="#fff6dc"/>
-      <path d="M28 237L139 265L591 755H183Z" fill="#c8dcff" opacity={light===1 ? .10 : .03}/>
+      <ellipse cx="170" cy="432" rx="172" ry="409" transform="rotate(-36 170 432)" fill={`url(#${id}1)`} opacity={light===1 ? .16 : .05}/>
     </g>
     {windows.map(([x,y],i) => <g key={x+'-'+y} className="house-window" style={{animationDelay:-i*.83+'s'}}>
       <circle cx={x} cy={y} r="11" fill={`url(#${id}2)`} opacity=".4"/>
       <rect x={x-1.3} y={y-2} width="2.6" height="4" fill="#ffdb8d"/>
     </g>)}
-    <ellipse className="painted-camp-flame" cx="663" cy="476" rx="170" ry="142" fill={`url(#${id}0)`} opacity=".34"/>
+    <ellipse cx="663" cy="476" rx="170" ry="142" fill={`url(#${id}0)`} opacity=".34"/>
     <g transform="translate(335 29) scale(1.43 1.4)"><CampFlames/></g>
   </svg>;
 }

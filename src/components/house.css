@@ -74,3 +74,10 @@
   .house-panel:has(.house-row) > * {animation:room-in 210ms ease-out}
   @keyframes room-in {from {opacity:0;translate:0 4px}}
 }
+.house-point[hidden] {display:none}
+.house-panel .house-done {min-height:44px;color:var(--ui-secondary);background:#ffffff0b;border-radius:var(--ui-card-radius);font-weight:600}
+.house-panel .house-option {gap:8px;overflow-wrap:anywhere;min-width:0}
+.house-grid button,.room-links button {min-width:0;hyphens:auto;overflow-wrap:anywhere}
+.house-panel .house-option svg {flex:none}
+.house-panel .room-options {gap:12px}
+.house-panel .room-options header {position:sticky;top:-24px;z-index:1;background:#1b1921;padding-block:8px}

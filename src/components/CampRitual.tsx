@@ -15,7 +15,7 @@ import { FilledIcon, type FilledIconName } from './FilledIcon';
 import './ritual.css';
 
 export const duration = (m: number) =>
-  [m >= 60 ? Math.floor(m / 60) + 'h' : '', m % 60 ? (m % 60) + 'm' : ''].filter(Boolean).join(' ') || '0m';
+  [m >= 60 ? Math.floor(m / 60) + ' h' : '', m % 60 ? (m % 60) + ' min' : ''].filter(Boolean).join(' ') || '0 min';
 type Props = {
   save: HeroSave;
   date: string;
@@ -305,7 +305,7 @@ export function CampRitual({ save, date, evening, invite, update, close, strike 
                     </option>
                   ))}
                 </select>
-                <select aria-label="Minutes" value={minutes} onChange={(e) => setMinutes(+e.target.value)}>
+                <select aria-label={de?'Minuten':'Minutes'} value={minutes} onChange={(e) => setMinutes(+e.target.value)}>
                   {[15, 25, 30, 45, 60, 90, 120, 150, 180, 240, 300, 360, 480].map((m) => (
                     <option key={m} value={m}>
                       {duration(m)}

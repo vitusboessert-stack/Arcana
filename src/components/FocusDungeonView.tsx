@@ -278,7 +278,7 @@ export function FocusDungeonView({
                   <summary className="focus-option-row">
                     <Timer size={16} aria-hidden="true" />
                     <span>{de ? 'Dauer' : 'Duration'}</span>
-                    <span className="focus-option-value">{selectedDuration} min</span>
+                    <span className="focus-option-value">{selectedDuration} min</span>
                     <ChevronRight className="focus-duration-chevron" size={15} aria-hidden="true" />
                   </summary>
                   {pomodoroSetup && <div className="focus-duration-detail">
@@ -297,14 +297,14 @@ export function FocusDungeonView({
                   <summary className="focus-option-row">
                     <FilledIcon name="layers" size={18} />
                     <span>{de ? 'Modus' : 'Mode'}</span>
-                    <span className="focus-option-value">{pomodoroSetup ? 'Pomodoro' : 'Focus'}</span>
+                    <span className="focus-option-value">{pomodoroSetup ? 'Pomodoro' : de ? 'Fokus' : 'Focus'}</span>
                     <ChevronRight className="focus-duration-chevron" size={15} aria-hidden="true" />
                   </summary>
                   <div className="focus-duration-options" role="group" aria-label={de ? 'Fokus-Rhythmus' : 'Focus rhythm'}>
                     {[false, true].map(mode => <button key={String(mode)} type="button" className="focus-duration-option" aria-pressed={pomodoroSetup === mode} onClick={() => {
                       setPomodoroSetup(mode);
                       if (!DURATIONS[mode ? 'pomodoro' : 'classic'].includes(selectedDuration)) setSelectedDuration(mode ? 30 : 25);
-                    }}>{mode ? 'Pomodoro' : 'Focus'}</button>)}
+                    }}>{mode ? 'Pomodoro' : de ? 'Fokus' : 'Focus'}</button>)}
                   </div>
                 </details>
                 <div className="focus-option-row focus-quest-row">
@@ -365,7 +365,7 @@ export function FocusDungeonView({
 function FocusRewardSheet({ result, de, onClose, onRest }: { onRest: () => void; result: FocusClaimResult; de: boolean; onClose: () => void }) {
   const rewards = [
     { kind: 'xp', label: de ? 'Erfahrung' : 'Experience', value: `+${result.xp} XP` },
-    { kind: 'gold', label: 'Gold', value: `+${result.gold}` },
+    { kind: 'gold', label: 'Gold', value: `+${result.gold} Gold` },
     { kind: 'dmg', label: de ? 'Boss-Schaden' : 'Boss Damage', value: `+${result.bossDmg}` },
   ] as const;
   return <CompanionMotionSheet className="completion-sheet focus-reward-sheet" labelledBy="focus-reward-title" onClose={onClose}>{dismiss => (
@@ -379,7 +379,7 @@ function FocusRewardSheet({ result, de, onClose, onRest }: { onRest: () => void;
       </div>
       <p className="completion-divider">{de ? 'Fokus abgeschlossen' : 'Focus completed'}</p>
       <h2 id="focus-reward-title" tabIndex={-1} data-sheet-autofocus className="completion-task-name">{de ? 'Schatztruhe geöffnet' : 'Treasure chest opened'}</h2>
-      <p className="completion-details">{result.roomsCleared} {de ? 'Kammern geräumt' : 'chambers cleared'}
+      <p className="completion-details">{result.roomsCleared} {result.roomsCleared===1?(de?'Kammer geräumt':'chamber cleared'):(de?'Kammern geräumt':'chambers cleared')}
         {result.questCompleted && (de ? ' · Verknüpfte Quest erledigt' : ' · Linked quest completed')}</p>
       <dl className="completion-rewards">
         {rewards.map(reward => <div key={reward.kind}>

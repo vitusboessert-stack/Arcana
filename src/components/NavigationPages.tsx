@@ -37,7 +37,7 @@ export function NavigationPages({ id, children }: { id: string; children: ReactE
             { transform: 'translate3d(18%, 0, 0)', opacity: 0.85 },
             { transform: 'translate3d(0, 0, 0)', opacity: 1 },
           ],
-      { duration: back ? 180 : 260, easing: 'cubic-bezier(.2, .8, .25, 1)' },
+      { duration: back ? 210 : 240, easing: 'cubic-bezier(.2, .8, .25, 1)' },
     );
     void animation.finished.then(
       () => setFrame(current => current === frame ? { id: frame.id } : current),

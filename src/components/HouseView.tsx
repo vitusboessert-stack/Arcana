@@ -1,6 +1,6 @@
 import { FocusBooks, RoomDetails, TrophyWall } from './Keepsakes';
 import { finishOffer, selectFinish } from '../engine/house';
-import { FinishLayers, HouseEffects } from './HouseArt';
+import { MasonryAndBooks, FinishLayers, HouseEffects } from './HouseArt';
 import { getActivePet } from '../engine/game';
 import { SeatedTraveller, SleepingPet } from './FocusScene';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
@@ -19,19 +19,18 @@ const styles = {
   floor: ['Rugs','Teppiche','M2 10L10 2H17L2 17ZM2 20L20 2H22V7L7 22H2ZM10 22L22 10V17L17 22Z'],
 } as const;
 const palettes = {
-  bed:[['Plum','Pflaume'],['Lagoon','Lagune'],['Cinnamon','Zimt']],
   petBed:[['Rose','Rose'],['Moss','Moos'],['Midnight','Mitternacht']],
   window:[['Starlight','Sternenlicht'],['Amber','Bernstein'],['Glacier','Gletscher']],
-  hearth:[['Sandstone','Sandstein'],['Brass','Messing'],['Amethyst','Amethyst']],
-  furniture: [['Oak','Eiche',''],['Walnut','Nussbaum','#411c21'],['Ash','Esche','#b6a1a8'],['Guardian table','Wächtertisch','#615589']],
+  hearth:[['Sandstone','Sandstein'],['Terracotta','Terrakotta'],['Slate','Schiefer']],
+  furniture: [['Oak','Eiche',''],['Walnut','Nussbaum','#411c21'],['Ash','Esche','#b09878'],['Cherry','Kirschholz','#9b4430']],
   decor: [['Royal','Königlich',''],['Forest','Wald','#21765d'],['Ruby','Rubin','#b12446']],
   wall: [['Clay','Ton',''],['Sage','Salbei','#579b87'],['Dusk','Dämmerung','#6664bc']],
   floor: [['Violet','Violett',''],['Ocean','Ozean','#1d6f99'],['Wine','Weinrot','#b42b39']],
   vase: [['Ivy','Efeu',''],['Lavender','Lavendel','#765898'],['Sun lilies','Sonnenlilien','#be5936']],
-  shelf: [['Books','Bücher'],['Potions','Tränke'],['Treasures','Schätze'],['Astral cabinet','Sternenschrank']],
+  shelf: [['Books','Bücher'],['Forest bindings','Waldgrüne Einbände'],['Midnight bindings','Nachtblaue Einbände'],['Burgundy bindings','Weinrote Einbände']],
   light: [['Firelight','Feuerlicht'],['Moonlight','Mondlicht'],['Honey','Honig']],
 } as const;
-const points = [['bed',17,80],['petBed',72,86],['hearth',88,42],['window',11,36],['awards',29,37],['vase',7,73],['shelf',66,40],['decor',45,39],['furniture',58,64],['light',49,23],['floor',50,89]] as const;
+const points = [['petBed',72,86],['hearth',88,42],['window',11,36],['awards',29,37],['vase',7,73],['shelf',66,40],['decor',45,39],['furniture',58,64],['light',49,23],['floor',50,89]] as const;
 const categories = Object.keys(styles) as (keyof typeof styles)[];
 
 export function HouseView({save, update, close, open, children, weather}: {
@@ -62,7 +61,7 @@ export function HouseView({save, update, close, open, children, weather}: {
   const upgrade = de ? 'Haus ausbauen' : 'Upgrade House';
   const light = de ? 'Stil & Atmosphäre' : 'Style & Ambience';
   const titles = {
-    bed:de?'Bett':'Bed',petBed:de?'Tierbett':'Pet bed',hearth:de?'Kamin':'Fireplace',window:de?'Fenster':'Window',awards:de?'Trophäenwand':'Trophy wall',
+    petBed:de?'Tierbett':'Pet bed',hearth:de?'Kamin':'Fireplace',window:de?'Fenster':'Window',awards:de?'Trophäenwand':'Trophy wall',
     upgrade, light, decor: de ? 'Wandbanner' : 'Banner', furniture: de ? 'Tisch' : 'Table',
     floor: de ? 'Teppich' : 'Rug', wall: styles.wall[locale], vase: de?'Pflanzen':'Plants', shelf: de ? 'Regal' : 'Shelf',
   };
@@ -80,6 +79,7 @@ export function HouseView({save, update, close, open, children, weather}: {
         <div className="house-art">
           <img width={1254} height={1254} src={hearth} alt="" />
           <FinishLayers colors={{furniture:color('furniture'), decor:color('decor'), wall:color('wall'), floor:color('floor'), vase:color('vase')}} />
+          <MasonryAndBooks finishes={finishes}/>
           <HouseEffects finishes={finishes} weather={weather}/>
           <svg className="house-occupants" viewBox="0 0 380 380" preserveAspectRatio="none" aria-hidden="true">
             <RoomDetails save={save} finish={finishes}/>
@@ -100,7 +100,7 @@ export function HouseView({save, update, close, open, children, weather}: {
           <button aria-label={de ? 'Ausrüstung' : 'Equipment'} onClick={() => open('Equipment')}><FilledIcon name="chest" size={16}/></button>
           <button aria-label={de ? 'Einstellungen' : 'Settings'} onClick={() => open('Settings')}><FilledIcon name="realm" size={16}/></button>
         </header>
-        {points.map(([key,x,y]) => <button key={key} className="house-point" style={{left:x+'%',top:y+'%'}}
+        {points.map(([key,x,y]) => <button key={key} className="house-point" hidden={!!panel} style={{left:x+'%',top:y+'%'}}
           aria-label={titles[key]} aria-pressed={panel===key} onClick={() => choose(key)}>
           <Plus size={19} strokeWidth={3}/>
         </button>)}
@@ -116,15 +116,12 @@ export function HouseView({save, update, close, open, children, weather}: {
             <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d={styles[key][2]}/></svg>
             {styles[key][locale]}
           </button>)}</div>
-          <div className="room-links">{(['bed','petBed','window','hearth','shelf','awards'] as const).map(key=><button className="house-option" key={key} onClick={()=>choose(key)}>{titles[key]}<ChevronRight size={16}/></button>)}</div>
+          <div className="room-links">{(['petBed','window','hearth','shelf','awards','vase'] as const).map(key=><button className="house-option" key={key} onClick={()=>choose(key)}>{titles[key]}<ChevronRight size={16}/></button>)}</div>
+          <button className="house-row" onClick={() => choose('light')}>
+            <FilledIcon name="brush"/><span><strong>{light}</strong>{de?'Lichtstimmung wählen':'Adjust lighting'}</span><ChevronRight/>
+          </button>
           <button className="house-row" onClick={() => choose('upgrade')}>
             <FilledIcon name="camp"/><span><strong>{upgrade}</strong>{de ? 'Verbessere deine Räume' : 'Expand and improve your rooms'}</span><ChevronRight/>
-          </button>
-          <button className="house-row" onClick={() => choose('vase')}>
-            <FilledIcon name="brush"/><span><strong>{titles.vase}</strong>{de?'Pflanzen und Töpfe':'Plants and pots'}</span><ChevronRight/>
-          </button>
-          <button className="house-row" onClick={() => choose('light')}>
-            <FilledIcon name="brush"/><span><strong>{light}</strong>{de ? 'Ändere die Lichtstimmung' : 'Adjust the lighting and mood'}</span><ChevronRight/>
           </button>
         </> : <div className="v-body room-options" key={panel}>
           <header><h2>{titles[panel]}</h2>
@@ -143,7 +140,7 @@ export function HouseView({save, update, close, open, children, weather}: {
             update(s=>{selectFinish(s,category,trial)});preview(undefined);
           }}>{offer.cost?(de?'Kaufen · ':'Buy · ')+offer.cost+' Gold':(de?'Übernehmen':'Apply')}</button>}
           {panel==='shelf' && <FocusBooks save={save}/>}
-          <button className="v-action" onClick={back}>{offer&&!offer.selected?(de?'Abbrechen':'Cancel'):(de?'Fertig':'Done')}</button>
+          <button className="house-done" onClick={back}>{offer&&!offer.selected?(de?'Abbrechen':'Cancel'):(de?'Fertig':'Done')}</button>
         </div>}
       </section>
     </div>

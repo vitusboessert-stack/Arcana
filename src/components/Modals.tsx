@@ -379,7 +379,7 @@ function ModalHeader({ title, onClose }: { title: string; onClose: () => void })
       <button
         type="button"
         onClick={onClose}
-        data-sheet-close aria-label="Close modal"
+        data-sheet-close aria-label={document.documentElement.lang==='de'?'Schließen':'Close'}
         className="ui-icon-control ui-touch grid place-items-center text-secondary hover:text-[#f5f5f7]"
       >
         <X/>
@@ -392,7 +392,7 @@ function TaskCreateHeader({ title, onClose }: { title: string; onClose: () => vo
   return (
     <header className="task-create-header">
       <span className="task-create-grabber" aria-hidden="true" />
-      <button type="button" className="task-create-close" data-sheet-close aria-label="Close modal" onClick={onClose}>
+      <button type="button" className="task-create-close" data-sheet-close aria-label={document.documentElement.lang==='de'?'Schließen':'Close'} onClick={onClose}>
         <X size={20} aria-hidden="true" />
       </button>
       <h2>{title}</h2>

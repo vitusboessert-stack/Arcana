@@ -109,7 +109,7 @@ export function VillageEffects({season,weather,town}:{season:string;weather:stri
     </g>)}
     {windows.map(([x,y,w,h],i)=><g key={x} style={{animationDelay:i*1.25+'s'}}>
       <rect x={x-w/2} y={y-h/2} width={w} height={h} rx="1" fill="#473349" className="v-pane" style={{animationDelay:'inherit'}}/>
-      <ellipse cx={x} cy={y} rx="15" ry="19" className="v-shimmer" fill={glow} style={{animationDelay:'inherit'}}/>
+      <ellipse cx={x} cy={y} rx="15" ry="19" className="v-shimmer" fill={glow} style={{animationDelay:'inherit',animationDuration:(4.3+i*.29)+'s'}}/>
     </g>)}
     {fires.map(([x,y,size], i) => <g key={x} transform={`translate(${x} ${y}) scale(${size/10})`}>
       <circle className="v-firelight" cy="-9" r="62" fill={glow}/>

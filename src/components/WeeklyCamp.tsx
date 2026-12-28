@@ -23,8 +23,8 @@ export function WeeklyCamp({save,date,update,close}:{
     weekday:'long', day:'numeric', month:'long',
   });
   const stats=[
-    ['Habits',w.habits],['To-dos',w.todos],[t('Focus','Fokus'),w.minutes+' min'],
-    ['Gold',w.gold],[t('XP','EP'),w.xp],[t('Bosses defeated','Besiegte Bosse'),w.bosses],
+    [t('Habits','Gewohnheiten'),w.habits],[t('To-Dos','Aufgaben'),w.todos],[t('Focus','Fokus'),w.minutes+' min'],
+    ['Gold',w.gold],['XP',w.xp],[t('Bosses defeated','Besiegte Bosse'),w.bosses],
   ];
   const fields=[['highlight',t('My highlight','Mein Wochenhighlight')],['intention',t('One intention for next week','Ein Vorsatz für nächste Woche')]] as const;
   return <CompanionMotionSheet label={title} className="journey-sheet weekly-fire" onClose={close}>
@@ -36,8 +36,8 @@ export function WeeklyCamp({save,date,update,close}:{
       {chest ? <div className="week-prize" data-open={!!note?.chest}>
         <div className="completion-emblem focus-reward-emblem" aria-hidden="true"><FocusChest /></div>
         <h2>{t('Weekly Chest','Wochentruhe')}</h2>
-        {note?.chest ? <strong>+{note.chest.gold} Gold · +{note.chest.xp} {t('XP','EP')}</strong> :
-          <p>{t('Your habits and tasks bring gold. Focus time and boss victories add XP.','Habits und Aufgaben bringen Gold. Fokuszeit und Boss-Siege bringen zusätzliche EP.')}</p>}
+        {note?.chest ? <strong>+{note.chest.gold} Gold · +{note.chest.xp} XP</strong> :
+          <p>{t('Your habits and tasks bring gold. Focus time and boss victories add XP.','Gewohnheiten und Aufgaben bringen Gold. Fokuszeit und Boss-Siege bringen zusätzliche XP.')}</p>}
         <button className="completion-continue" onClick={()=>note?.chest?dismiss():update(s=>openWeeklyChest(s,date))}>
           {note?.chest?t('Back to camp','Zurück ins Camp'):t('Open chest','Truhe öffnen')}
         </button>
@@ -47,7 +47,7 @@ export function WeeklyCamp({save,date,update,close}:{
           t('Sit with me a moment. Which part of this week would you like to remember?','Setz dich kurz zu mir. An welchen Moment dieser Woche möchtest du dich erinnern?')}</p></MerlinBubble>
         <dl>{stats.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
         {w.victories.length>0 && <small>{w.victories.map(v=>v.name).join(' · ')}</small>}
-        <p>{t('Average mood','Ø Stimmung')} · {w.mood===null?t('No entries','Keine Einträge'):w.mood.toLocaleString(de?'de':'en')+' / 5 · '+w.moods+' '+t('entries','Einträge')}</p>
+        <p>{t('Average mood','Ø Stimmung')} · {w.mood===null?t('No entries','Keine Einträge'):w.mood.toLocaleString(de?'de':'en')+' / 5 · '+w.moods+' '+(w.moods===1?t('entry','Eintrag'):t('entries','Einträge'))}</p>
         {fields.map(([key,label])=><label key={key}>{label}
           <textarea rows={2} maxLength={180} readOnly={!!note?.chest} value={note?.[key]??''}
             onChange={e=>{const value=e.target.value;update(s=>saveReflection(s,date,key==='highlight'?value:note?.highlight??'',key==='intention'?value:note?.intention??''));}}/>

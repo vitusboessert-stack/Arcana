@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 116">
   <defs>
     <linearGradient id="stone">
-      <stop stop-color="#766283"/><stop offset=".26" stop-color="#b295aa"/>
+      <stop stop-color="#6f556b"/><stop offset=".26" stop-color="#ad8792"/>
       <stop offset=".63" stop-color="#806989"/><stop offset="1" stop-color="#534667"/>
     </linearGradient>
     <linearGradient id="snow" x2=".25" y2="1">
-      <stop stop-color="#fff0f1"/><stop offset=".6" stop-color="#e2d5f6"/><stop offset="1" stop-color="#ad9dcc"/>
+      <stop stop-color="#d1b6c2"/><stop offset=".6" stop-color="#baa0b7"/><stop offset="1" stop-color="#776b89"/>
     </linearGradient>
     <linearGradient id="ice" x2=".2" y2="1">
-      <stop stop-color="#6b719e"/><stop offset="1" stop-color="#cbdcf4"/>
+      <stop stop-color="#6b719e"/><stop offset="1" stop-color="#9297b1"/>
     </linearGradient>
     <radialGradient id="shadow">
       <stop stop-color="#2c1a42"/><stop offset="1" stop-color="#392142" stop-opacity="0"/>
@@ -22,7 +22,7 @@
   <ellipse cx="80" cy="76" rx="62" ry="17" fill="#8e80aa"/>
   <ellipse cx="80" cy="73" rx="63" ry="17" fill="url(#snow)"/>
   <ellipse cx="80" cy="73" rx="52" ry="12" fill="url(#ice)"/>
-  <path fill="#e8e5ff" d="m31 74 27-3-10 3 21 2-26 1Zm62 5 25-6-10 5 6 1Z"/>
+  <path fill="#abaac5" d="m31 74 27-3-10 3 21 2-26 1Zm62 5 25-6-10 5 6 1Z"/>
   <path fill="url(#stone)" d="M72 44h16l2 19 10 7v4q-20 6-40 0v-4l10-7Z"/>
   <ellipse cx="80" cy="68" rx="16" ry="4" fill="#b8a8cd"/>
   <path fill="url(#stone)" d="M46 36h68c-5 15-25 15-25 22v9q-9 3-18 0v-9c0-7-20-7-25-22"/>

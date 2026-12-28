@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { FireRim } from './FireRim';
 import { posedTraveller } from './TravellerArt';
 import type { HeroSave } from '../types/arcana';
 import { mixHex, shadeHex } from '../sprites/PixelGrid';
 
 export function CampSeatedAvatar({ save }: { save: HeroSave }) {
+  const [cadence]=useState(()=>({nod:21+Math.random()*9,reach:30+Math.random()*12}));
   const { head, mantle, skin, coat, trousers, boot, glove, tabard } = posedTraveller(save, 'camp');
   return (
     <svg
@@ -36,12 +38,12 @@ export function CampSeatedAvatar({ save }: { save: HeroSave }) {
         d="M250 249Q279 257 313 247L313 254Q279 265 250 255Z"
       />
       <g className="camp-seated-sway">
-        <g className="camp-head-tilt"><FireRim>{head}</FireRim></g>
+        <g className="camp-head-tilt" style={{animationDuration:cadence.nod+'s'}}><FireRim>{head}</FireRim></g>
         <path
           fill={coat}
           d="M84 201C78 183 85 168 88 146C92 110 99 86 131 79Q145 86 159 81C185 83 201 99 210 124C188 143 167 156 160 190Q125 213 84 201Z"
         />
-        <g className="camp-warm-hands">
+        <g className="camp-warm-hands" style={{animationDuration:cadence.reach+'s'}}>
         <path
           fill={skin}
           d="M201 111C221 116 241 120 242 138Q240 148 230 143L193 135Z"

@@ -431,6 +431,7 @@ export default function App() {
   }, [screen, showDock]);
 
   const lang = save?.language || 'en';
+  useLayoutEffect(()=>{document.documentElement.lang=lang},[lang]);
   const t = getT(lang);
 
   const handleUndo = () => {
@@ -679,7 +680,7 @@ export default function App() {
     if (tab !== 'camp') handleTabSwitch('camp');
     setInVillage(!villageOpen);
   };
-  const pageTitle = villageOpen ? 'Village' : navItems.find((item) => item.id === tab)?.label;
+  const pageTitle = villageOpen ? (lang==='de'?'Dorf':'Village') : navItems.find((item) => item.id === tab)?.label;
 
   const openCampDestination = (section: RealmSection, origin?: DOMRect) => {
     if (section === "Equipment") { setInventoryOpen(true); return; }
@@ -822,7 +823,7 @@ export default function App() {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => handleTabSwitch(item.id)}
+                onClick={() => {if(tab!==item.id) handleTabSwitch(item.id)}}
                 className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 transition-colors ${
                   tab === item.id
                     ? 'bg-[#f5f5f7] font-semibold text-[#111113]'
@@ -1145,7 +1146,7 @@ export default function App() {
                   <RotateCcw className="h-3.5 w-3.5 shrink-0 text-[#d1d1d6]" />
                   <span>
                     {lang === 'de'
-                      ? 'To-Dos werden täglich beim Tageswechsel zurückgesetzt:'
+                      ? 'Aufgaben werden beim Tageswechsel zurückgesetzt.'
                       : 'To-Dos reset automatically after each day:'}
                   </span>
                 </div>
@@ -1388,7 +1389,7 @@ export default function App() {
               onDiscoverWorldSite={(id) => mutate((draft) => discoverAtlasPlace(draft, id))}
               onAcceptWorldContract={(id) => {
                 if (mutate((draft) => acceptAtlasContract(draft, id))) {
-                  notify(lang === 'de' ? 'Auftrag zu deinen To-Dos hinzugefügt' : 'Quest added to your to-dos');
+                  notify(lang === 'de' ? 'Auftrag zu deinen Aufgaben hinzugefügt' : 'Quest added to your to-dos');
                 }
               }}
               onReportWorldContract={(id) => {
@@ -1532,14 +1533,14 @@ export default function App() {
       {showDock && <nav className="pixel-dock z-30 px-3 lg:hidden">
         <div className="mx-auto grid max-w-md grid-cols-5 items-center gap-1">
           {navItems.map((item) => {
-            if (item.id === 'camp') return <VillageSwitch key="camp" villageOpen={villageOpen}
+            if (item.id === 'camp') return <VillageSwitch de={lang==='de'} key="camp" villageOpen={villageOpen}
               active={tab === 'camp'} toggle={toggleVillage} camp={() => handleTabSwitch('camp')} />;
             const active = tab === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => handleTabSwitch(item.id)}
+                onClick={() => {if(!active) handleTabSwitch(item.id)}}
                 aria-label={item.label}
                 aria-current={active ? 'page' : undefined}
                 className={`section-trigger ui-touch flex flex-col items-center justify-center gap-1 rounded-full py-1 ${
@@ -1565,9 +1566,9 @@ export default function App() {
 
       {details && <TaskDetails save={save} task={details} close={() => setDetails(null)}
         act={action => handleTask(details, action)} />}
-      {rating && <CompanionMotionSheet label="Habit effort" className="journey-sheet" onClose={()=>rate(undefined)}>
-        {dismiss=><><header><h2>How hard was it today?</h2><button data-sheet-close aria-label={lang==='de'?'Schließen':'Close'} onClick={()=>dismiss()}/></header>
-        <footer>{(['C','B','A'] as const).map((v,i)=><button key={v} onClick={()=>dismiss(()=>completeHabitWithUndo(rating.id,rating.mode,v))}>{['Small','Medium','Large'][i]}</button>)}</footer></>}
+      {rating && <CompanionMotionSheet label={lang==='de'?'Aufwand':'Habit effort'} className="journey-sheet" onClose={()=>rate(undefined)}>
+        {dismiss=><><header><h2>{lang==='de'?'Wie schwer war es heute?':'How hard was it today?'}</h2><button data-sheet-close aria-label={lang==='de'?'Schließen':'Close'} onClick={()=>dismiss()}/></header>
+        <footer>{(['C','B','A'] as const).map((v,i)=><button key={v} onClick={()=>dismiss(()=>completeHabitWithUndo(rating.id,rating.mode,v))}>{(lang==='de'?['Gering','Mittel','Hoch']:['Small','Medium','Large'])[i]}</button>)}</footer></>}
       </CompanionMotionSheet>}
       <Modals
         modal={modal}

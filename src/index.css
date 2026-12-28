@@ -2144,7 +2144,7 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
   backdrop-filter: blur(7px);
   touch-action: none;
 }
-.motion-sheet::backdrop { transition: opacity 240ms ease-out, background-color 240ms ease; }
+.motion-sheet::backdrop { transition: opacity 180ms ease-out, background-color 180ms ease; }
 .motion-sheet[data-closing]::backdrop { background-color: transparent; }
 .motion-sheet[data-closing] > * { pointer-events: none; }
 .navigation-page:has(.companion-sheet[open]),
@@ -3143,7 +3143,8 @@ dialog[data-dragging]::backdrop {transition:none}
   :where(button:enabled,[role=checkbox],input[type=checkbox]) {
     transition:scale 160ms ease-out,background-color 160ms ease-out,color 160ms ease-out;
   }
-  :is(button:enabled,[role=checkbox],input[type=checkbox]):is(:active,[data-touch-pressed]) {
+  html:not([data-touch]) :is(button:enabled,[role=checkbox],input[type=checkbox]):active,
+  html[data-touch] [data-touch-pressed] {
     scale:var(--press-scale,.97);
     transition-duration:80ms;
   }
@@ -3208,3 +3209,64 @@ body dialog[open]:not(.house-view):not([data-closing])::backdrop {
     @starting-style {opacity:0}
   }
 }
+
+/* Shared geometry for scrollable panels and long localized labels. */
+:lang(de) .merlin-en,html:not(:lang(de)) .merlin-de {display:none}
+body :is(input,textarea)::placeholder {color:#aaa6b1;opacity:1}
+:is(.task-create-sheet,.eq-body,.v-body,.house-panel,.weekly-fire,.companion-sheet-body) :is(h1,h2,h3,p,button) {
+  min-width:0;overflow-wrap:anywhere;hyphens:auto;
+}
+:is(.task-create-sheet,.eq-body,.v-body,.house-panel,.weekly-fire,.companion-sheet-body) p {line-height:1.45}
+body :is(.eq-row,.eq-slot,.v-trip,.house-option,.house-row,.room-links button,.todo-flat-row,.habit-task-card) {
+  border-radius:var(--ui-card-radius);
+}
+body :is(.eq-grid,.room-links,.house-grid,.todo-flat-list) {gap:var(--ui-card-gap)}
+:is(.eq-body,.house-panel,.v-body,.task-create-sheet,.companion-sheet-body) button > svg {flex-shrink:0}
+body .eq-body,body .v-sheet .v-body,body .house-panel,.task-create-sheet.arcana-modal {
+  padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right));
+}
+body .eq-body {padding-bottom:max(20px,env(safe-area-inset-bottom))}
+body .eq-body header,.motion-sheet > .v-body > header,.task-create-sheet .task-create-header,
+.portal-sheet .sheet-tools,.task-details .companion-sheet-body > header {
+  position:sticky;top:0;z-index:4;isolation:isolate;
+}
+body .eq-body header {background:#1c1c1f;padding-block:8px}
+.motion-sheet > .v-body > header,.task-details .companion-sheet-body > header {background:#151219;padding-block:8px}
+.task-create-sheet .task-create-header {background:inherit}
+.portal-sheet .sheet-tools {background:var(--room-ink)}
+body .eq-sheet header h1 {font-size:var(--ui-sheet-title)}
+body .eq-sheet header span,.v-body header span,.weekly-fire dd,.focus-option-value {white-space:nowrap;font-variant-numeric:tabular-nums}
+body .eq-sheet .eq-slot>span:last-child {min-width:0;overflow:hidden;text-overflow:ellipsis}
+body .eq-grid .eq-slot small {white-space:normal}
+body .v-body header h2 {font-size:var(--ui-sheet-title);line-height:1.16}
+body .v-body .v-action,body .house-panel .v-action {height:auto;min-height:48px;padding-block:12px}
+body .weekly-fire dt {overflow-wrap:anywhere;hyphens:auto}
+@media(max-width:360px) {
+  body .eq-sheet header h1,body .v-body header h2 {font-size:18px}
+  .house-panel .room-links button {font-size:14px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .v-town .v-town-art,.v-town .v-fountain,.v-town .v-tip {transition:filter 1.8s ease}
+  .camp-sky {transition:opacity 1.8s ease,background-color 1.8s ease}
+  .v-firelight,.v-reflections {transition:opacity 1.8s ease}
+}
+@media(prefers-reduced-motion:reduce) {
+  html:root .scene-ring circle {animation:none!important}
+  html:root *,html:root *::before,html:root *::after {
+    animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;
+    transition-duration:0s!important;transition-delay:0s!important;scroll-behavior:auto!important
+  }
+}
+dialog:not([open]) *,[hidden]:not([hidden=false]) * {animation-play-state:paused!important}
+html:lang(de) .pixel-dock > div {grid-template-columns:minmax(80px,1.36fr) 1fr repeat(3,minmax(44px,1fr))}
+@media(max-width:360px) {
+  html:lang(de) .pixel-dock {padding-inline:6px}
+  html:lang(de) .pixel-dock .ui-dock-label {font-size:10px}
+}
+@media (pointer:coarse) {
+  .eq-sheet,.v-sheet {touch-action:pan-y pinch-zoom}
+  .motion-sheet:has(input[type=range],.journey-wheels),.arcana-modal:has(input[type=range]) {touch-action:auto}
+}
+.ritual-content .sheet-tools {position:sticky;top:0;z-index:4;background:#202025}
+body .eq-sheet header button[data-sheet-close],body .v-body header button[data-sheet-close] {flex:none;min-width:44px}
+body .task-create-header .task-create-close {min-width:44px}
