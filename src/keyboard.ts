@@ -4,6 +4,7 @@ export function followKeyboard() {
   if (!viewport) return;
   let panel: HTMLElement | null = null;
   let frame = 0;
+  let taskTop = 0;
   function update() {
     const field = document.activeElement;
     const editing = field instanceof HTMLElement && field.matches(
@@ -16,18 +17,26 @@ export function followKeyboard() {
       panel?.style.removeProperty('--keyboard-bottom');
       panel?.style.removeProperty('--visible-height');
       panel = next;
+      // Keep the task header at its original screen position as the keyboard opens.
+      taskTop = panel?.classList.contains('task-create-sheet')
+        ? Math.max(16, innerHeight - panel.offsetHeight) : 16;
     }
     if (!editing || viewport!.scale !== 1 || field.closest('.slow-sheet,.journal-editor,.journal-book')) return;
     if (panel) {
       panel.dataset.fieldVisible = '';
       panel.style.setProperty('--keyboard-bottom', Math.max(0,innerHeight-viewport!.height-viewport!.offsetTop)+'px');
-      panel.style.setProperty('--visible-height', Math.max(0,viewport!.height-16)+'px');
+      const available = viewport!.height;
+      // Leave room for the header and an editable row on short screens.
+      const inset = Math.min(taskTop, Math.max(16, available - 196));
+      panel.style.setProperty('--visible-height', Math.max(0, available - inset)+'px');
     }
     const top = viewport!.offsetTop + 12;
     const bottom = top + viewport!.height - 24;
     const rect = field.getBoundingClientRect();
     if (rect.top < top || rect.bottom > bottom || panel) {
-      field.scrollIntoView({block:'nearest', inline:'nearest', behavior:'instant'});
+      if (!panel?.classList.contains('task-create-sheet')) {
+        field.scrollIntoView({block:'nearest', inline:'nearest', behavior:'instant'});
+      }
       for (let el = field.parentElement; el; el = el.parentElement) {
         if (el.scrollHeight <= el.clientHeight || !/auto|scroll/.test(getComputedStyle(el).overflowY)) continue;
         const r = field.getBoundingClientRect();
