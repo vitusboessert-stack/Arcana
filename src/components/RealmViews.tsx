@@ -358,9 +358,9 @@ export function RealmViews(props: RealmViewsProps) {
           <ChevronLeft size={20} strokeWidth={2.75} aria-hidden="true" />
         </button>
         {section !== 'Market' && <div>
-          {!['Equipment', 'Analytics', 'Achievements', 'Challenges'].includes(section) && <p className="text-[11px] font-semibold uppercase tracking-wider text-secondary">{t.realmTitle}</p>}
+          {!['Equipment', 'Analytics', 'Achievements', 'Challenges', 'Settings'].includes(section) && <p className="text-[11px] font-semibold uppercase tracking-wider text-secondary">{t.realmTitle}</p>}
           <h1 className="text-xl font-semibold tracking-[-0.02em] text-[#f5f5f7]">
-            {section === 'Equipment' ? (lang === 'de' ? 'Ausrüstung' : 'Equipment') : section === "Settings" ? (lang === 'de' ? 'App-Einstellungen' : 'App settings') : getRealmSectionTitle(section, lang)}
+            {section === 'Equipment' ? (lang === 'de' ? 'Ausrüstung' : 'Equipment') : getRealmSectionTitle(section, lang)}
           </h1>
         </div>}
         {section === 'Analytics' && <AnalyticsPeriodSwitch period={analyticsPeriod} onChange={setAnalyticsPeriod} language={lang} />}

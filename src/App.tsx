@@ -1547,7 +1547,7 @@ export default function App() {
                   active ? 'text-secondary' : 'text-secondary hover:text-[#f5f5f7]'
                 }`}
               >
-                <FilledIcon name={item.id} className="ui-dock-icon" />
+                <FilledIcon name={item.id === 'realm' ? 'banner' : item.id} className="ui-dock-icon" />
                 <span className="ui-dock-label whitespace-nowrap">
                   {item.label}
                 </span>
