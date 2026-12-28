@@ -2610,13 +2610,13 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
 .focus-chest-lid { transform-origin: 24px 21px; }
 .focus-chest-light { transform-origin: 24px 25px; }
 @media (prefers-reduced-motion: no-preference) {
-  .focus-reward-sheet[open] .focus-chest-lid {
+  :is(.focus-reward-sheet[open],.week-prize[data-open=true]) .focus-chest-lid {
     animation: focus-chest-open 580ms cubic-bezier(.25,.7,.3,1) 210ms both;
   }
-  .focus-reward-sheet[open] .focus-chest-light {
+  :is(.focus-reward-sheet[open],.week-prize[data-open=true]) .focus-chest-light {
     animation: focus-chest-glow 620ms ease-out 340ms both;
   }
-  .focus-reward-sheet[open] .focus-chest-stars {
+  :is(.focus-reward-sheet[open],.week-prize[data-open=true]) .focus-chest-stars {
     animation: focus-chest-stars 740ms ease-out 480ms both;
   }
 }
@@ -2689,17 +2689,9 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
   .market-greeting { transition: none; }
 }
 
-.camp-burn circle { opacity:0 }
+.camp-burn { display:none }
 @media (prefers-reduced-motion:no-preference) {
-  .hearth-light { animation: hearth-pulse 3.3s ease-in-out infinite alternate }
-  @keyframes hearth-pulse { from {opacity:.54} to {opacity:1} }
-  .painted-camp-actions :is(.camp-avatar,.camp-pet-seat,.camp-merlin-seat) {
-    animation: hearth-rim 3.3s ease-in-out infinite alternate;
-  }
-  @keyframes hearth-rim {
-    from { filter:drop-shadow(0 2px 5px #100b1466) drop-shadow(0 0 2px #ffac581f) }
-    to { filter:drop-shadow(0 2px 5px #100b1466) drop-shadow(0 0 5px #ffac5855) brightness(1.04) }
-  }
+  .camp-burn { display:inline }
   .camp-burn path {
     transform-box:fill-box;
     transform-origin:center bottom;
@@ -2708,13 +2700,7 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
   .camp-burn path:nth-child(2) { animation-duration:.81s; animation-delay:-.36s }
   .camp-burn path:nth-child(3) { animation-duration:.63s }
   .camp-burn circle { animation:camp-ember 2.4s linear infinite }
-  .camp-burn circle.large-ember { animation: large-ember 13s ease-out infinite }
-  @keyframes large-ember {
-    0%,74% {opacity:0;transform:translate(0,0)}
-    78% {opacity:1;transform:translate(-5px,-24px)}
-    88% {opacity:.7;transform:translate(7px,-59px)}
-    100% {opacity:0;transform:translate(19px,-98px) scale(.6);transform-origin:center;transform-box:fill-box}
-  }
+  .camp-burn circle:nth-child(even) { animation-duration:1.87s }
   @keyframes camp-flicker {
     0%,100% { transform:scale(1,.95) skewX(2deg) }
     25% { transform:scale(.93,1.08) skewX(-3deg) }
@@ -2723,9 +2709,9 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
   }
   @keyframes camp-ember {
     0% { transform:translate(0,0); opacity:0 }
-    28% { transform:translate(calc(var(--drift) * -.25),-19px); opacity:.95 }
-    61% { transform:translate(calc(var(--drift) * .55),-43px); opacity:.72 }
-    100% { transform:translate(var(--drift),var(--rise)); opacity:0 }
+    28% { transform:translate(3px,-19px); opacity:.95 }
+    61% { transform:translate(-3px,-43px); opacity:.72 }
+    100% { transform:translate(6px,-68px); opacity:0 }
   }
 }
 
@@ -3054,10 +3040,11 @@ dialog.slow-sheet {max-height:calc(100svh - env(safe-area-inset-top) - 8px);over
 [data-sunday=true] .camp-merlin-seat {left:73%;bottom:27%;width:25%;height:25%;filter:drop-shadow(0 3px 5px #29152955)}
 .week-invite {width:100%;background:#38303d;border-radius:15px;color:#efd6ab;display:flex;align-items:center;gap:12px;padding:12px;font-size:14px;font-weight:600;margin-bottom:12px}
 .week-invite svg:last-child {margin-left:auto}
-dialog.weekly-fire {max-height:88dvh;overflow:auto;background:radial-gradient(ellipse at top,#382b39,transparent 44%),#19191d}
+dialog.weekly-fire {max-height:88dvh;overflow:auto;padding-top:0;background:#19191d}
 .weekly-fire section {display:grid;gap:12px;overflow-wrap:anywhere}
-.weekly-fire header {display:flex;align-items:center;color:#efcf99}
-.weekly-fire header button {padding:12px;border-radius:50%;background:#ffffff12}
+.weekly-fire header {margin-inline:-16px;padding:32px 16px 24px;display:block}
+.weekly-fire header .journal-land {mask-image:linear-gradient(black 42%,transparent 100%)}
+.weekly-fire header time {color:#faf8f5}
 .weekly-fire h2 {margin:0}
 .weekly-fire dl {display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .weekly-fire dl div {padding:12px 4px;border-radius:13px;background:#ffffff0b;text-align:center}
@@ -3067,7 +3054,10 @@ dialog.weekly-fire {max-height:88dvh;overflow:auto;background:radial-gradient(el
 .weekly-fire textarea {display:block;width:100%;padding:12px;margin-top:8px;background:#ffffff09;border-radius:12px;resize:none;font-size:16px}
 .weekly-fire button:disabled {opacity:.45}
 .week-prize {display:grid;justify-items:center;gap:16px;text-align:center;padding:12px 0}
-.week-prize>svg,.week-prize strong {color:#f0cb85;filter:drop-shadow(0 0 18px #fab86466)}
+.week-prize>svg {width:72px;height:72px;filter:drop-shadow(0 2px 1px #160f1a80)}
+.week-prize strong {color:#f0cb85}
+.week-prize[data-open=false] .focus-chest-lid {transform:translateY(6px) scaleY(.58)}
+.week-prize[data-open=false] :is(.focus-chest-light,.focus-chest-stars) {opacity:0}
 
 /* Shared sheet chrome. Keep the visual cross independent of the icon library. */
 :is(dialog,.arcana-modal) button[data-sheet-close] {
@@ -3150,5 +3140,5 @@ dialog[data-dragging]::backdrop {transition:none}
 }
 
 .camp-boss-sheet .raid-encounter header [data-sheet-close] {order:1}
-.journal-editor header [data-sheet-close] {position:absolute;right:16px;top:16px}
-.journal-editor header time {max-width:calc(100% - 48px)}
+:is(.journal-editor,.weekly-fire) header [data-sheet-close] {position:absolute;right:16px;top:16px}
+:is(.journal-editor,.weekly-fire) header time {max-width:calc(100% - 56px)}

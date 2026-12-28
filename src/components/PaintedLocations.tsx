@@ -10,6 +10,8 @@ const presetHour = { dawn: 6, day: 12, dusk: 20, night: 23 };
 export function PaintedCamp({ phase, weather, hour = presetHour[phase] }: { phase: TimePhase; weather: WeatherKind; hour?: number }) {
   const id = useId();
   const light = campLight(hour);
+  const embers = phase === 'dawn';
+  const lowFire = phase === 'night' || embers;
   const storm = weather === 'storm';
   const snow = weather === 'snow';
   const filter = `brightness(${light.brightness * (storm ? .82 : 1)}) saturate(${storm || snow ? .74 : 1})`;
@@ -57,18 +59,28 @@ export function PaintedCamp({ phase, weather, hour = presetHour[phase] }: { phas
             </g>
           </g>)}
         </g>
-        <g className="hearth-light" fill={`url(#${id}fireGlow)`}>
-          <ellipse cx="226" cy="338" rx="112" ry="28"/>
-          <ellipse cx="96" cy="245" rx="86" ry="65" opacity=".32"/>
-          <ellipse cx="62" cy="289" rx="46" ry="29" opacity=".42"/>
-        </g>
-        <g>
+        {lowFire && <g>
+          <defs>
+            <radialGradient id={id+'-ground'}>
+              <stop stopColor={embers?'#be965e':'#755043'}/><stop offset=".61" stopColor={embers?'#b18f59':'#725141'}/>
+              <stop offset="1" stopColor="#967048" stopOpacity="0"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="230" cy="300" rx="62" ry="72" fill={'url(#'+id+'-ground)'}/>
+          <ellipse cx="230" cy="333" rx="39" ry="10" fill="#453337" opacity=".68"/>
+          <path d="M195 330l7-9 13-2 12 5 18-6 12 2 8 11-16 5-39 1Z" fill="#513841"/>
+          <path d="M207 326l31-6 8 4-30 6Zm18-6 25 6-4 4-25-6Z" fill="#eb7239"/>
+          <path d="M214 326l11-2m11 2 7 2" stroke="#ffd299" strokeWidth="2"/>
+          <path d="M193 330l6-7 11 1 3 10 8-5 14 1 4 8 4-9 14-2 8 6-11 6-40 1Z" fill="#695055"/>
+          <path d="M199 324l10 1 2 4-12-1Zm23 6h12l2 3-18 1Zm22 0 11-2 4 3-17 3Z" fill="#a47261"/>
+        </g>}
+        <g opacity={embers ? .45 : 1} transform={lowFire?'translate(230 324) scale(.72 .53) translate(-230 -324)':undefined}>
         <ellipse cx="222" cy="304" rx="76" ry="52" fill={`url(#${id}fireGlow)`} className="painted-camp-flame" />
         <g className="camp-smoke" fill="#dbc9be">
           {[0,1,2,3].map(i => <ellipse key={i} cx={228+i%2*4} cy="282" rx="5" ry="8"
             style={{animationDelay: `-${i*1.7}s`}}/>)}
         </g>
-        <CampFlames />
+        {!embers && <CampFlames />}
         </g>
         <rect x="46" y="211" width="10" height="13" rx="2" fill="#614331" opacity={(1-light.lantern)*.86}/>
         <g opacity={light.lantern}><g className="tent-light">
@@ -171,9 +183,7 @@ export function CampFlames() {
       <path fill="#fff2b6" d="M226 324Q220 319 226 310L229 314L232 305Q238 319 233 324Z"/>
       {[218,234,226,242,222,237].map((x,i) =>
         <circle key={x} cx={x} cy={301 + i % 3 * 6} r={i % 2 ? .8 : 1.15} fill="#ffe8ab"
-          style={{ animationDelay: (-i * .41) + 's', animationDuration: (1.9 + i*.24)+'s',
-            '--drift': (i%2 ? -1 : 1)*(6+i*3)+'px', '--rise': (-52-i*6)+'px' } as React.CSSProperties}/>)}
-      <circle className="large-ember" cx="229" cy="305" r="2" fill="#ffbb67"/>
+          style={{ animationDelay: (-i * .41) + 's' }}/>)}
     </g>
   );
 }

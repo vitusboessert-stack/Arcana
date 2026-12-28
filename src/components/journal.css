@@ -6,7 +6,7 @@
   font-family:var(--font-sans);font-variant-numeric:lining-nums tabular-nums;
 }
 .journal-book .journal-back {position:absolute;z-index:1;color:white;background:#19191cb8;border-radius:12px}
-.journal-hero,.journal-editor header {position:relative;isolation:isolate;overflow:hidden}
+.journal-hero,.journal-editor header,.weekly-fire header {position:relative;isolation:isolate;overflow:hidden}
 .journal-land {
   --sky:#797b9f;--light:#ffd0ae;--hill:#8b825e;
   position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
@@ -119,11 +119,11 @@
 .journal-editor[open] {display:flex;flex-direction:column}
 .journal-editor::backdrop {background:#07070a80;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
 .journal-editor header {padding:32px 16px 4px;flex:none}
-.journal-editor header::after {content:'';position:absolute;top:10px;left:calc(50% - 17px);width:34px;height:4px;background:#fff7;border-radius:5px}
+.journal-editor header::after,.weekly-fire header::after {content:'';position:absolute;top:10px;left:calc(50% - 17px);width:34px;height:4px;background:#fff7;border-radius:5px}
 .journal-editor .journal-land {height:min(46vw,226px);mask-image:linear-gradient(black 46%,transparent 72%)}
 .journal-editor[data-keyboard=true] footer {padding-block:4px 8px}
 .journal-editor[data-keyboard=true] textarea {min-height:54px}
-.journal-editor time {display:inline-block;border-radius:18px;background:#19191cc9;padding:4px 12px;font-size:13px;line-height:17px}
+.journal-editor time,.weekly-fire time {display:inline-block;border-radius:18px;background:#19191cc9;padding:4px 12px;font-size:13px;line-height:17px}
 .journal-editor small {display:block;line-height:14px;margin:clamp(29px,min(11vw,5lvh),58px) 0 4px;color:#e7c38d;text-transform:uppercase;letter-spacing:.1em;font-size:11px;font-weight:700}
 .journal-editor h2 {font-size:clamp(17px,4.6vw,21px);text-wrap:pretty;line-height:1.16}
 .journal-editor textarea {

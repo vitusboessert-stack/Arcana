@@ -5,7 +5,9 @@ import { openWeeklyChest, saveReflection, weekAtFire } from '../engine/sunday';
 import { shiftDate } from '../engine/game';
 import { CompanionMotionSheet } from './CompanionMotionSheet';
 import { MerlinBubble } from './MerlinDialogue';
-import { FilledIcon } from './FilledIcon';
+import { FocusChest } from './AchievementArt';
+import { JournalLandscape } from './JournalLandscape';
+import './journal.css';
 
 export function WeeklyCamp({save,date,update,close}:{
   save:HeroSave;date:string;update:(fn:(s:HeroSave)=>void)=>void;close:()=>void;
@@ -17,7 +19,9 @@ export function WeeklyCamp({save,date,update,close}:{
   const [chest,setChest]=useState(false);
   const w=weekAtFire(save,date);
   const title=t('Week by the fire','Woche am Feuer');
-  const stamp=(key:string)=>new Date(key+'T12:00:00').toLocaleDateString(de?'de-DE':'en-GB',{day:'numeric',month:'short'});
+  const stamp = new Date(date+'T12:00:00').toLocaleDateString(de?'de-DE':'en-GB', {
+    weekday:'long', day:'numeric', month:'long',
+  });
   const stats=[
     ['Habits',w.habits],['To-dos',w.todos],[t('Focus','Fokus'),w.minutes+' min'],
     ['Gold',w.gold],[t('XP','EP'),w.xp],[t('Bosses defeated','Besiegte Bosse'),w.bosses],
@@ -25,9 +29,13 @@ export function WeeklyCamp({save,date,update,close}:{
   const fields=[['highlight',t('My highlight','Mein Wochenhighlight')],['intention',t('One intention for next week','Ein Vorsatz für nächste Woche')]] as const;
   return <CompanionMotionSheet label={title} className="journey-sheet weekly-fire" onClose={close}>
     {dismiss=><section>
-      <header><small>{stamp(shiftDate(date,-6))} – {stamp(date)}</small><button data-sheet-close aria-label={t('Close','Schließen')} onClick={()=>dismiss()}><X size={19}/></button></header>
-      {chest ? <div className="week-prize">
-        <FilledIcon name="chest" size={64}/>
+      <header>
+        <JournalLandscape mood={save.dailyHistory[date]?.journalMood}/>
+        <time dateTime={date}>{stamp}</time>
+        <button data-sheet-close aria-label={t('Close','Schließen')} onClick={()=>dismiss()}><X size={19}/></button>
+      </header>
+      {chest ? <div className="week-prize" data-open={!!note?.chest}>
+        <FocusChest />
         <h2>{t('Weekly Chest','Wochentruhe')}</h2>
         {note?.chest ? <strong>+{note.chest.gold} Gold · +{note.chest.xp} {t('XP','EP')}</strong> :
           <p>{t('Your habits and tasks bring gold. Focus time and boss victories add XP.','Habits und Aufgaben bringen Gold. Fokuszeit und Boss-Siege bringen zusätzliche EP.')}</p>}
@@ -46,7 +54,7 @@ export function WeeklyCamp({save,date,update,close}:{
             onChange={e=>{const value=e.target.value;update(s=>saveReflection(s,date,key==='highlight'?value:note?.highlight??'',key==='intention'?value:note?.intention??''));}}/>
         </label>)}
         <button className="completion-continue" disabled={!note?.highlight.trim()||!note.intention.trim()} onClick={()=>setChest(true)}>
-          <FilledIcon name="chest" size={20}/>{note?.chest?t('View reward','Belohnung ansehen'):t('Continue to Weekly Chest','Weiter zur Wochentruhe')}
+          {note?.chest?t('View reward','Belohnung ansehen'):t('Continue to Weekly Chest','Weiter zur Wochentruhe')}
         </button>
       </>}
     </section>}
