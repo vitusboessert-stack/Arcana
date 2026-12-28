@@ -3065,7 +3065,7 @@ dialog.weekly-fire {max-height:88dvh;overflow:auto;padding-top:0;background:#191
 .weekly-fire textarea {display:block;width:100%;padding:12px;margin-top:8px;background:#ffffff09;border-radius:12px;resize:none;font-size:16px}
 .weekly-fire button:disabled {opacity:.45}
 .week-prize {display:grid;justify-items:center;gap:16px;text-align:center;padding:12px 0}
-.week-prize .completion-emblem {margin-top:0;border-color:#fff;background:#ffffff0b}
+.week-prize .completion-emblem {margin-top:0}
 .week-prize strong {color:#f0cb85}
 .week-prize[data-open=false] .focus-chest-lid {transform:translateY(6px) scaleY(.58)}
 .week-prize[data-open=false] :is(.focus-chest-light,.focus-chest-stars) {opacity:0}
