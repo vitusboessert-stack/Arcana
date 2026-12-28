@@ -53,6 +53,8 @@ const sheetTriggers = new WeakMap<HTMLDialogElement, HTMLElement>();
 export function openMotionSheet(dialog: HTMLDialogElement, trigger = document.activeElement) {
   if (dialog.open) return;
   if (trigger instanceof HTMLElement) sheetTriggers.set(dialog, trigger);
+  // Keep the sheet still after the village iris finishes and its page marker clears.
+  dialog.toggleAttribute('data-iris-entry', document.documentElement.dataset.pageMotion === 'village');
   dialog.showModal();
 }
 

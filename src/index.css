@@ -1645,6 +1645,7 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
   color: #f5f3f6;
 }
 .motion-sheet[open] { animation: completion-enter 280ms cubic-bezier(.2,.8,.2,1) both; }
+.motion-sheet[open][data-iris-entry] { animation: none; }
 .completion-sheet-content {
   display: grid;
   justify-items: center;

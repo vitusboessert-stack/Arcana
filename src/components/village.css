@@ -67,7 +67,6 @@
   html:root[data-page-motion=village]::view-transition-new(root) {
     animation: place-iris 820ms cubic-bezier(.42,0,.58,1) reverse both;
   }
-  html:root[data-page-motion=village] .v-sheet[open] {animation:none}
   @keyframes place-iris {
     from {clip-path:circle(var(--place-radius) at var(--place-center))}
     to {clip-path:circle(0px at var(--place-center))}
