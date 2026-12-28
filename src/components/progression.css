@@ -60,16 +60,16 @@
 .pg-end {margin:7cqw auto 4cqw;gap:0;color:var(--accent)}
 .pg-end svg {width:3cqw;height:auto;filter:drop-shadow(0 0 5px currentColor)}
 .pg-end:before,.pg-end:after {width:28cqw;background:linear-gradient(90deg,transparent,currentColor)}
-.pg-claim {border-radius:2rem;padding:.65rem 1.6rem;color:#130e19;background:var(--accent);font:650 .85rem var(--font-sans)}
+.pg-claim {border-radius:2rem;padding:0.75rem 1.5rem;color:#130e19;background:var(--accent);font:650 .85rem var(--font-sans)}
 .progression dialog {margin:auto;background:#19161f;color:inherit;border:1px solid #ffffff20;border-radius:1.3rem;width:min(94%,34rem);max-height:80dvh;text-align:center;overscroll-behavior:contain}
-.progression dialog>div {padding:1.3rem .6rem;position:relative}
+.progression dialog>div {padding:1.5rem 0.5rem;position:relative}
 .progression dialog::backdrop {background:#0009;backdrop-filter:blur(6px)}
-.progression dialog h3 {margin:.5rem 0 1.4rem}
+.progression dialog h3 {margin:.5rem 0 1.5rem}
 .progression dialog .pg-grid {margin:0 0 1rem}
 .pg-close {top:1rem;right:.8rem}
 .pg-prize {display:flex;justify-content:center}
 .pg-prize button {padding:1rem;font-size:1rem}
-.progression dialog p {margin:.8rem auto;font:500 .85rem var(--font-sans)}
+.progression dialog p {margin:0.75rem auto;font:500 .85rem var(--font-sans)}
 .progression>.pg-grid .pg-card {font-size:min(2.85cqw,var(--ui-caption))}
 .progression>h2 {font-size:var(--ui-card-title)}
 .pg-ranks {font-size:min(3cqw,var(--ui-caption))}

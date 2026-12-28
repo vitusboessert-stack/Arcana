@@ -403,7 +403,7 @@ export function AvatarAttributeIcon({
   if (empty) {
     return (
       <div
-        className={`flex h-full w-full items-center justify-center p-1.5 ${className}`}
+        className={`flex h-full w-full items-center justify-center p-2 ${className}`}
         aria-hidden="true"
       >
         <div className="h-full w-full rounded-xl border-2 border-dashed border-white/20" />

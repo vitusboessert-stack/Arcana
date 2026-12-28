@@ -54,14 +54,15 @@ export function RaidBossCard({
     <article className="raid-encounter raid-backdrop mx-auto w-full max-w-[32rem]" style={{ '--boss-color': boss.color } as CSSProperties}>
       <HeaderSlot pinned={Boolean(onBack && !fullFigure)}><header className={`flex min-h-11 items-center gap-3 ${onBack && !fullFigure ? "page-top-bar" : "relative z-10"}`}>
         {onBack && (
-          <button type="button" onClick={onBack} aria-label={getT(save.language ?? 'en').backToRealm}
+          <button type="button" onClick={onBack} data-sheet-close={fullFigure || undefined}
+            aria-label={fullFigure ? (de ? 'Schließen' : 'Close') : getT(save.language ?? 'en').backToRealm}
             className="raid-round-action shrink-0 text-[#f5f5f7]">
             <ArrowLeft className="h-[18px] w-[18px]" aria-hidden="true" />
           </button>
         )}
         {title && <div className="min-w-0">
           <Heading className="text-[17px] leading-tight font-semibold text-[#f5f5f7]">{title}</Heading>
-          {chapter && <p className="mt-0.5 text-[13px] leading-tight text-[#a6a6ad]">{chapter}</p>}
+          {chapter && <p className="mt-1 text-[13px] leading-tight text-[#a6a6ad]">{chapter}</p>}
         </div>}
         <button type="button" className="raid-round-action ml-auto shrink-0 text-[#f5f5f7]"
           aria-label={de ? 'Abendreflexion und Tagesabschluss' : 'Evening reflection and end day'}
@@ -121,7 +122,7 @@ export function RaidBossCard({
         })}
       </section>}
 
-      <div className="raid-actions mt-4 flex items-center gap-2.5">
+      <div className="raid-actions mt-4 flex items-center gap-3">
         {(onBriefing || onOpenRaid) && (
           <button type="button" onClick={onBriefing ?? onOpenRaid}
             aria-label={onBriefing ? (de ? 'Merlins Briefing' : "Merlin's Briefing") : (de ? 'Begegnungsdetails' : 'Encounter details')}

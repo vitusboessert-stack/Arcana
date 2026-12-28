@@ -1,7 +1,7 @@
 import { WeeklyCamp } from './WeeklyCamp';
 import { sundayEvening } from '../engine/sunday';
 import { FilledIcon } from './FilledIcon';
-import { paintPetFromBehind } from '../sprites/paintedPets';
+import { paintPet, paintPetFromBehind } from '../sprites/paintedPets';
 import { useDraggableDialog } from './sheetDrag';
 import { createPortal } from 'react-dom';
 import { phase as battlePhase, preparationProgress } from '../engine/encounters';
@@ -144,6 +144,7 @@ function CampDay({
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setRevealing(true);
     updatePlan(s => { if (s.encounter) delete s.encounter.revealPending; });
   }, [reveal, now]);
+  const seated = hour >= 12 && hour < 18;
   const petSleeping = hour < 6 || hour >= 20;
   const phase = evening ? 'evening' : hour >= 12 || plan || camp?.briefingDate === date ? 'adventure' : 'morning';
   return (
@@ -151,7 +152,7 @@ function CampDay({
       <div className="camp-hero">
         <div className="camp-stage painted-camp-stage">
           <div className="camp-scene-frame painted-camp-frame">
-            <PaintedCamp phase={atmos.timePhase} weather={atmos.weather} />
+            <PaintedCamp hour={!save.atmosphereMode || save.atmosphereMode === 'auto' ? hour + now.getMinutes()/60 : undefined} phase={atmos.timePhase} weather={atmos.weather} />
             <div className="painted-camp-actions">
               <button type="button" className="camp-lantern-seat"
                 aria-haspopup="dialog" aria-label={de ? 'Musik und Atmosphäre öffnen' : 'Open music and atmosphere'}
@@ -172,7 +173,7 @@ function CampDay({
           {pet && (
             <button
               type="button"
-              className="camp-pet-seat absolute"
+              className="camp-pet-seat absolute" data-pet={pet.id}
               data-awake={!petSleeping}
               aria-label={de ? `${pet.name} – Companion verwalten` : `${pet.name} – Manage companion`}
               onClick={event => {
@@ -187,9 +188,10 @@ function CampDay({
                   };
               }}
             >
-              {hour >= 12 && hour < 18
-                ? <svg aria-hidden="true" className="h-full w-full" viewBox="0 0 28 28" dangerouslySetInnerHTML={{__html:paintPetFromBehind(pet,true)}}/>
-                : <PetSprite pet={pet} sleeping={petSleeping} className="h-full w-full" />}
+              {petSleeping
+                ? <PetSprite pet={pet} sleeping className="h-full w-full" />
+                : <svg aria-hidden="true" className="h-full w-full" viewBox={seated ? '0 0 28 28' : '0 0 28 24'}
+                    dangerouslySetInnerHTML={{__html:seated ? paintPetFromBehind(pet,true) : paintPet(pet,false,true)}}/>}
             </button>
           )}
 
@@ -271,7 +273,7 @@ function CampDay({
             {de ? 'Musik & Atmosphäre' : 'Music & Atmosphere'}
           </h2>
           <form method="dialog">
-            <button type="submit" aria-label={de ? 'Schließen' : 'Close'} className={SECONDARY}>
+            <button type="submit" data-sheet-close aria-label={de ? 'Schließen' : 'Close'} className={SECONDARY}>
               <X size={16} aria-hidden="true" />
             </button>
           </form>

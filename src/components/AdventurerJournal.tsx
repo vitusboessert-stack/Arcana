@@ -210,6 +210,7 @@ export function AdventurerJournal({ save, back, update }: Props) {
       {dismiss=><>
         <header>
           <JournalLandscape mood={record?.journalMood}/>
+          <button data-sheet-close aria-label={de?'Schließen':'Close'} onClick={()=>dismiss()}/>
           <time>{new Date(date+'T12:00:00').toLocaleDateString(locale,{weekday:'long',day:'numeric',month:'long'})}</time>
           <small>{de?'Frage des Tages':'Prompt of the day'}</small>
           <h2>{prompts[prompt][de?1:0]}</h2>

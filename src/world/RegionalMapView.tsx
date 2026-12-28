@@ -560,14 +560,14 @@ export function RegionalMapView({ save, onBack, onTravel }: RegionalMapViewProps
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-[#f5f5f7]">{currentRegion.name}</p>
-            <p className="mt-0.5 text-xs leading-relaxed text-[#a1a1aa]">{currentRegion.desc}</p>
+            <p className="mt-1 text-xs leading-relaxed text-[#a1a1aa]">{currentRegion.desc}</p>
           </div>
           <span className="font-mono-num shrink-0 text-xs font-semibold text-[#e8b84b]">
             Lv. {save.level}
           </span>
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <div className="flex items-center justify-between text-xs text-[#8e8e93]">
             <span>
               {nextRegion
@@ -607,7 +607,7 @@ export function RegionalMapView({ save, onBack, onTravel }: RegionalMapViewProps
                     key={r.id}
                     type="button"
                     onClick={() => onTravel(r.id)}
-                    className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                    className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition-colors ${
                       isHere
                         ? 'border-white/30 bg-[#2d253d] text-[#f5f5f7]'
                         : 'border-white/[0.08] bg-[#141418] text-[#a1a1aa] hover:bg-[#202024] hover:text-[#f5f5f7]'

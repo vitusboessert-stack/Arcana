@@ -144,20 +144,26 @@ export function CampRitual({ save, date, evening, invite, update, close, strike 
         ['focus', duration(minutes), de ? 'Fokusziel' : 'Focus Goal'],
       ];
   const submitting = useRef(false);
+  const choices = JSON.stringify([minutes,domain,tasks.map(t=>[t.id,t.priority])]);
+  const original = useRef(choices);
   return (
     <CompanionMotionSheet
       className="companion-sheet camp-ritual"
+      canDismiss={() => submitting.current || evening || choices === original.current ||
+        confirm(de ? 'Änderungen am Tagesplan verwerfen?' : 'Discard changes to the daily plan?')}
       label={evening ? (de ? 'Abendreflexion' : 'Evening reflection') : (de ? 'Tagesplanung' : 'Daily briefing')}
       onClose={() => finish(submitting.current)}
     >
       {(dismiss) => (
         <div className={evening ? 'ritual-content' : 'ritual-content morning'}>
+          <div className="sheet-tools">
+          <div className="ritual-grip"/>
           <button
-            className="ritual-grip"
             data-sheet-autofocus
-            aria-label={de ? 'Schließen' : 'Close'}
+            data-sheet-close aria-label={de ? 'Schließen' : 'Close'}
             onClick={() => dismiss()}
           />
+          </div>
           <header>
             <MerlinBubble translucent>
               <DialogueCopy text={greeting[de ? 0 : 1] + ' ' + (evening

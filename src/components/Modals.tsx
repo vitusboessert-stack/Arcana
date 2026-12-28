@@ -142,14 +142,20 @@ export function Modals(props: ModalsProps) {
 
 import { enableSheetDrag } from './sheetDrag';
 function ModalContent(props: ModalsProps) {
-  const { modal, save, onClose } = props;
+  const { modal, save } = props;
+  function onClose() {
+    if (panel.current?.querySelector('[data-unsaved=true]') && !confirm(save.language === 'de' ? 'Ungespeicherte Änderungen verwerfen?' : 'Discard unsaved changes?')) return false;
+    props.onClose();
+  }
   const isPresent = useIsPresent();
   const reduceMotion = useReducedMotion();
   const panel = useRef<HTMLDivElement>(null);
+  const requestClose = useRef(onClose);
+  useLayoutEffect(() => { requestClose.current = onClose; });
   useLayoutEffect(() => {
     if (panel.current?.matches('.avatar-edit-sheet, .task-create-sheet'))
-      return enableSheetDrag(panel.current, onClose);
-  }, [onClose]);
+      return enableSheetDrag(panel.current, () => requestClose.current());
+  }, [modal?.type]);
   if (!modal) return null;
   const animateSheet = !reduceMotion && (modal.type.endsWith('-edit') || modal.type === 'habit-add' || modal.type === 'todo-add');
   const lang = save.language || 'en';
@@ -173,7 +179,7 @@ function ModalContent(props: ModalsProps) {
       <motion.div
         initial={reduceMotion ? false : animateSheet ? { y: '100%' } : {scale:.97,y:10}}
         animate={reduceMotion ? undefined : { y: 0, scale: 1 }}
-        exit={reduceMotion ? undefined : animateSheet ? { y: '100%', transition: { duration: .2, ease: [.4, 0, 1, 1] } } : {scale:.97,y:10,transition:{duration:.17}}}
+        exit={reduceMotion ? undefined : animateSheet ? { y: '100%', transition: { duration: Number(panel.current?.dataset.releaseMs || 200) / 1000, ease: [.4, 0, 1, 1] } } : {scale:.97,y:10,transition:{duration:.17}}}
         transition={animateSheet ? { duration: .3, ease: [.22, .82, .32, 1] } : undefined}
         ref={panel}
         role="dialog"
@@ -343,18 +349,18 @@ function ModalContent(props: ModalsProps) {
                 ? 'Dadurch werden Held, Gewohnheiten, Pets, Ausrüstung und Hausdaten dauerhaft aus diesem Browser gelöscht. Erstelle bei Bedarf vorher ein JSON-Backup.'
                 : 'This permanently deletes your current hero, habits, pets, gear, and sanctuary data from this browser. Consider exporting a JSON backup first.'}
             </p>
-            <div className="mt-5 flex justify-end gap-2.5">
+            <div className="mt-6 flex justify-end gap-3">
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[40px] rounded-full border border-white/[0.08] bg-[#202024] px-5 py-2 text-xs font-semibold text-[#f5f5f7] hover:bg-[#2a2a30]"
+                className="min-h-[40px] rounded-full border border-white/[0.08] bg-[#202024] px-6 py-2 text-xs font-semibold text-[#f5f5f7] hover:bg-[#2a2a30]"
               >
                 {t.cancel}
               </button>
               <button
                 type="button"
                 onClick={props.onConfirmResetGame}
-                className="min-h-[40px] rounded-full bg-[#ff453a] px-5 py-2 text-xs font-semibold text-white hover:bg-[#ff5b52]"
+                className="min-h-[40px] rounded-full bg-[#ff453a] px-6 py-2 text-xs font-semibold text-white hover:bg-[#ff5b52]"
               >
                 {lang === 'de' ? 'Spielstand löschen' : 'Delete Save'}
               </button>
@@ -368,15 +374,15 @@ function ModalContent(props: ModalsProps) {
 
 function ModalHeader({ title, onClose }: { title: string; onClose: () => void }) {
   return (
-    <div className="mb-5 flex items-center justify-between gap-4 border-b border-white/[0.07] pb-3">
+    <div className="mb-6 flex items-center justify-between gap-4 border-b border-white/[0.07] pb-3">
       <h2 className="ui-card-title tracking-[-0.01em] text-[#f5f5f7]">{title}</h2>
       <button
         type="button"
         onClick={onClose}
-        aria-label="Close modal"
+        data-sheet-close aria-label="Close modal"
         className="ui-icon-control ui-touch grid place-items-center text-[#8e8e93] hover:text-[#f5f5f7]"
       >
-        ×
+        <X/>
       </button>
     </div>
   );
@@ -386,7 +392,7 @@ function TaskCreateHeader({ title, onClose }: { title: string; onClose: () => vo
   return (
     <header className="task-create-header">
       <span className="task-create-grabber" aria-hidden="true" />
-      <button type="button" className="task-create-close" aria-label="Close modal" onClick={onClose}>
+      <button type="button" className="task-create-close" data-sheet-close aria-label="Close modal" onClick={onClose}>
         <X size={20} aria-hidden="true" />
       </button>
       <h2>{title}</h2>
@@ -475,9 +481,11 @@ function HabitFormModal({
 
   const de = lang === 'de';
   const fields = useTaskFormExtras(initialHabit);
+  const draft = JSON.stringify([title,priority,domain,timeOfDay,minimalGoal,kind,rhythm,everyDays,weekdays,fields]);
+  const original = useRef(draft);
 
   return (
-    <div className="task-form">
+    <div className="task-form" data-unsaved={draft !== original.current}>
       <TaskCreateHeader title={titleText} onClose={onClose} />
       <form className="space-y-4" onSubmit={event => {
         event.preventDefault();
@@ -584,9 +592,11 @@ function TodoFormModal({
 
   const de = lang === 'de';
   const fields = useTaskFormExtras(initialTodo);
+  const draft = JSON.stringify([title,priority,domain,timeOfDay,effort,dueDate,fields]);
+  const original = useRef(draft);
 
   return (
-    <div className="task-form">
+    <div className="task-form" data-unsaved={draft !== original.current}>
       <TaskCreateHeader title={titleText} onClose={onClose} />
       <form className="space-y-4" onSubmit={event => {
         event.preventDefault();
@@ -690,8 +700,9 @@ function AvatarEditModal({ save, onClose, onSave, onView }: {
   };
   const none = de ? 'Kein Titel' : 'No title';
   const owned = (idx: number) => isAvatarBackdropAvailable(idx, save.ownedBackdrops);
-  const start = useRef(0);
+  const dirty = JSON.stringify(draft) !== JSON.stringify({...AVATAR_DEFAULT, ...save.avatar});
   const back = () => {
+    if (dirty && !confirm(de ? 'Ungespeicherte Änderungen verwerfen?' : 'Discard unsaved changes?')) return;
     setDraft({ ...AVATAR_DEFAULT, ...save.avatar });
     setPage('menu');
   };
@@ -708,12 +719,11 @@ function AvatarEditModal({ save, onClose, onSave, onView }: {
     {page !== 'menu' && <button aria-label={de ? 'Zurück' : 'Back'} onClick={back}><ChevronLeft size={19}/></button>}
     <h2>{labels[page]}</h2>
     {page === 'appearance' && <button onClick={randomize} aria-label="Randomize"><Dices size={17}/></button>}
-    <button aria-label={de ? 'Schließen' : 'Close'} onClick={onClose}><X size={18}/></button>
+    <button data-sheet-close aria-label={de ? 'Schließen' : 'Close'} onClick={onClose}><X size={18}/></button>
   </header>;
-  return <div className={'profile-editor pe-' + page}>
+  return <div data-unsaved={dirty} className={'profile-editor pe-' + page}>
     {page === "appearance" && <img className="pe-landscape" src={avatarLandscape(draft.bg)} alt="" />}
-    <div className="pe-grip" onPointerDown={e => {start.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId);}}
-      onPointerUp={e => {if (e.currentTarget.hasPointerCapture(e.pointerId) && e.clientY - start.current > 55) onClose();}}/>
+    <div className="pe-grip"/>
     {heading}
     {page === 'menu' && <>
       <p className="pe-label">{de ? 'Anpassen' : 'Customize'}</p>
@@ -843,7 +853,7 @@ function EquipSelectModal({
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-[#f5f5f7]">{item.name}</p>
                   {item.id.startsWith('relic-') && <small className="text-[#e7c48f]">✦ Progression · Lv. {item.id.split('-')[2]}</small>}
-                  <p className="font-mono-num mt-0.5 text-xs text-[#8e8e93]">
+                  <p className="font-mono-num mt-1 text-xs text-[#8e8e93]">
                     {Object.entries(item.stats)
                       .map(([k, v]) => `+${v} ${k.toUpperCase()}`)
                       .join(' · ')}
@@ -856,13 +866,13 @@ function EquipSelectModal({
             );
           })
         ) : (
-          <p className="rounded-xl border border-dashed border-white/[0.1] p-5 text-center text-sm text-[#8e8e93]">
+          <p className="rounded-xl border border-dashed border-white/[0.1] p-6 text-center text-sm text-[#8e8e93]">
             You do not own any {slot === 'Weapon' ? `${save.className} ` : ''}{slot.toLowerCase()} gear yet. Visit the Market to buy equipment.
           </p>
         )}
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-3">
+      <div className="mt-6 flex flex-wrap gap-3">
         {activeId && (
           <button
             type="button"
@@ -911,7 +921,7 @@ function ClassSwitchModal({
               type="button"
               disabled={locked && !active}
               onClick={() => onSwitch(c)}
-              className={`flex w-full items-center gap-3 rounded-xl border p-3.5 text-left transition-colors ${
+              className={`flex w-full items-center gap-3 rounded-xl border p-4 text-left transition-colors ${
                 active
                   ? 'border-white/30 bg-[#27272c]'
                   : 'border-white/[0.07] bg-[#202024] hover:bg-[#27272c] disabled:opacity-45'
@@ -971,7 +981,7 @@ function ResolvePreviewModal({
             : 'Resolving the day strikes the Raid Boss. Never Miss Twice: your 1st missed day is forgiven (0 HP), while 2+ consecutive misses deal slip damage, drain Rank XP, and strengthen the Boss.'}
         </p>
       </>}
-      <div className="mt-4 space-y-2.5 rounded-xl border border-white/[0.07] bg-[#111114] p-4 text-sm">
+      <div className="mt-4 space-y-3 rounded-xl border border-white/[0.07] bg-[#111114] p-4 text-sm">
         {save.encounter?.started && <>
           <div className="flex justify-between">
             <span className="text-[#8e8e93]">{lang === 'de' ? 'Aktiver Boss' : 'Target Boss'}</span>
@@ -1021,7 +1031,7 @@ function ResolvePreviewModal({
           </span>
           <span className={`font-mono-num font-semibold ${incomingDmg > 0 || rankXpPenalty > 0 ? 'text-[#ff6961]' : 'text-[#30d158]'}`}>
             {doubleMisses.length > 0 ? (
-              <span className="inline-flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex flex-wrap items-center gap-2">
                 <RewardValue kind="hp" value={`-${incomingDmg}`} iconClassName="h-3.5 w-3.5" />
                 <span>·</span>
                 <RewardValue kind="rankxp" value={`-${rankXpPenalty}`} iconClassName="h-3.5 w-3.5" />
@@ -1034,11 +1044,11 @@ function ResolvePreviewModal({
         </div>
       </div>
 
-      <div className="mt-5 flex justify-end gap-2.5">
+      <div className="mt-6 flex justify-end gap-3">
         <button
           type="button"
           onClick={onClose}
-          className="min-h-[42px] rounded-full border border-white/[0.08] bg-[#202024] px-5 py-2 text-xs font-semibold text-[#f5f5f7] hover:bg-[#2a2a30]"
+          className="min-h-[42px] rounded-full border border-white/[0.08] bg-[#202024] px-6 py-2 text-xs font-semibold text-[#f5f5f7] hover:bg-[#2a2a30]"
         >
           {t.keepQuesting}
         </button>
@@ -1089,7 +1099,7 @@ function ResolutionSummaryModal({
                   className={`h-full w-full ${summary.damageDealt > 0 ? 'boss-hit-flash' : ''}`}
                 />
                 {summary.damageDealt > 0 && (
-                  <span aria-hidden="true" className="boss-hit-damage font-mono-num pointer-events-none absolute top-0 right-0 rounded-full bg-[#55282e] px-2 py-0.5 text-xs font-bold text-[#ffd4d6]">
+                  <span aria-hidden="true" className="boss-hit-damage font-mono-num pointer-events-none absolute top-0 right-0 rounded-full bg-[#55282e] px-2 py-1 text-xs font-bold text-[#ffd4d6]">
                     −{summary.damageDealt}
                   </span>
                 )}
@@ -1133,7 +1143,7 @@ function ResolutionSummaryModal({
             <p className="text-base font-semibold text-[#e8b84b]">
               {lang === 'de' ? `Sieg! ${summary.bossDefeated} besiegt` : `Victory! ${summary.bossDefeated} Vanquished`}
             </p>
-            <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
+            <p className="mt-1 flex flex-wrap items-center gap-2 text-xs">
               <span>{lang === 'de' ? 'Erhalten:' : 'Earned'}</span>
               <RewardList
                 iconClassName="h-3.5 w-3.5"
@@ -1154,7 +1164,7 @@ function ResolutionSummaryModal({
             <p className="mt-1 text-sm font-semibold text-white">
               {lang === 'de' ? trophyDef.nameDe || trophyDef.name : trophyDef.name}
             </p>
-            <p className="mt-0.5 text-xs text-[#d4c5eb]">
+            <p className="mt-1 text-xs text-[#d4c5eb]">
               {lang === 'de' ? trophyDef.descDe || trophyDef.desc : trophyDef.desc}
             </p>
           </div>
@@ -1314,7 +1324,7 @@ function ResolutionSummaryModal({
         </div>
 
         {summary.rankUpToIndex !== null && RANKS[summary.rankUpToIndex] && (
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-[#eab949]/40 bg-[#241c0d] p-3.5">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-[#eab949]/40 bg-[#241c0d] p-4">
             <div className="flex items-center gap-3 min-w-0">
               <RankEmblem rank={RANKS[summary.rankUpToIndex]} size="sm" />
               <div className="min-w-0">
@@ -1330,7 +1340,7 @@ function ResolutionSummaryModal({
               <button
                 type="button"
                 onClick={onOpenRankDetail}
-                className="min-h-[34px] shrink-0 whitespace-nowrap rounded-full bg-[#eab949] px-3.5 py-1 text-xs font-semibold text-[#111113] hover:brightness-110"
+                className="min-h-[34px] shrink-0 whitespace-nowrap rounded-full bg-[#eab949] px-4 py-1 text-xs font-semibold text-[#111113] hover:brightness-110"
               >
                 {lang === 'de' ? 'Rang ansehen' : 'View Rank'}
               </button>
@@ -1342,7 +1352,7 @@ function ResolutionSummaryModal({
       <button
         type="button"
         onClick={onClose}
-        className="mt-5 min-h-[44px] w-full rounded-full bg-[#f5f5f7] px-5 py-2.5 text-sm font-semibold text-[#111113] hover:bg-white"
+        className="mt-6 min-h-[44px] w-full rounded-full bg-[#f5f5f7] px-6 py-3 text-sm font-semibold text-[#111113] hover:bg-white"
       >
         {t.continueAdventure}
       </button>
@@ -1434,12 +1444,12 @@ function RankDetailModal({ save, onClose }: { save: HeroSave; onClose: () => voi
         <button
           type="button"
           onClick={onClose}
-          aria-label={lang === 'de' ? 'Schließen' : 'Close'}
-          className="grid h-10 w-10 place-items-center rounded-full border border-white/[0.1] bg-[#16161c] text-[#f5f5f7] transition-colors hover:bg-[#22222b]"
+          data-sheet-close aria-label={lang === 'de' ? 'Schließen' : 'Close'}
+          className="col-start-3 row-start-1 grid h-10 w-10 place-items-center rounded-full border border-white/[0.1] bg-[#16161c] text-[#f5f5f7] transition-colors hover:bg-[#22222b]"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
-        <h2 className="text-center text-sm font-bold tracking-[0.22em] text-[#f5f5f7] uppercase">
+        <h2 className="col-start-2 row-start-1 text-center text-sm font-bold tracking-[0.22em] text-[#f5f5f7] uppercase">
           RANK
         </h2>
         <div aria-hidden="true" />
@@ -1464,7 +1474,7 @@ function RankDetailModal({ save, onClose }: { save: HeroSave; onClose: () => voi
               : ` · ${previewRank.minXp.toLocaleString()}`}
         </p>
         <h3 className="mt-1 text-2xl font-bold tracking-[-0.02em] text-[#f5f5f7]">{previewName}</h3>
-        <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-[#9c9cb0]">{previewDesc}</p>
+        <p className="mt-2 max-w-sm text-xs leading-relaxed text-[#9c9cb0]">{previewDesc}</p>
       </div>
 
       {/* Current XP Block (clean, no Global Rank) */}
@@ -1474,7 +1484,7 @@ function RankDetailModal({ save, onClose }: { save: HeroSave; onClose: () => voi
             <p className="text-[11px] font-semibold tracking-[0.14em] text-[#8e8e93] uppercase">
               RANK SCORE
             </p>
-            <p className="font-mono-num mt-0.5 text-3xl font-bold tracking-tight text-[#f5f5f7]">
+            <p className="font-mono-num mt-1 text-3xl font-bold tracking-tight text-[#f5f5f7]">
               <RewardValue kind="rankxp" value={prog.currentXp.toLocaleString()} iconClassName="h-5 w-5" />
             </p>
           </div>
@@ -1513,7 +1523,7 @@ function RankDetailModal({ save, onClose }: { save: HeroSave; onClose: () => voi
           )}
         </p>
 
-        <p className="mt-2.5 flex flex-wrap items-center gap-1 border-t border-white/[0.06] pt-2 text-[11px] leading-relaxed text-[#6e6e7a]">
+        <p className="mt-3 flex flex-wrap items-center gap-1 border-t border-white/[0.06] pt-2 text-[11px] leading-relaxed text-[#6e6e7a]">
           {lang === 'de' ? (
             <>
               <span>Schlechte Gewohnheiten oder 2× verpasste Aufgaben ziehen deinen Rang um</span>
@@ -1568,7 +1578,7 @@ function RankDetailModal({ save, onClose }: { save: HeroSave; onClose: () => voi
         )}
 
         {promoParts.length > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3 text-xs">
             <span className="text-[#8e8e93]">
               {selectedIdx <= highestUnlockedIdx
                 ? lang === 'de'
@@ -1587,7 +1597,7 @@ function RankDetailModal({ save, onClose }: { save: HeroSave; onClose: () => voi
 
       {/* All 14 Ranks Progression Selector */}
       <div>
-        <div className="mb-2.5 flex items-center justify-between">
+        <div className="mb-3 flex items-center justify-between">
           <h4 className="text-xs font-bold tracking-[0.12em] text-[#8e8e93] uppercase">
             {lang === 'de' ? 'Alle 14 Ränge antippen' : 'Tap any Rank to Inspect'}
           </h4>
@@ -1606,7 +1616,7 @@ function RankDetailModal({ save, onClose }: { save: HeroSave; onClose: () => voi
                 key={r.id}
                 type="button"
                 onClick={() => setSelectedIdx(i)}
-                className={`flex min-h-[56px] items-center gap-2.5 ui-card-radius border p-2.5 text-left transition-colors ${
+                className={`flex min-h-[56px] items-center gap-3 ui-card-radius border p-3 text-left transition-colors ${
                   isSelected
                     ? 'border-white/30 bg-[#1a1a24]'
                     : isCurrent
@@ -1627,7 +1637,7 @@ function RankDetailModal({ save, onClose }: { save: HeroSave; onClose: () => voi
                       {r.tierNumeral}
                     </span>
                   </div>
-                  <p className="font-mono-num mt-0.5 flex items-center gap-1 text-[10px] text-[#8e8e93]">
+                  <p className="font-mono-num mt-1 flex items-center gap-1 text-[10px] text-[#8e8e93]">
                     <RewardValue kind="rankxp" value={r.minXp.toLocaleString()} iconClassName="h-3 w-3" />
                     {isCurrent ? <span>{lang === 'de' ? '· Aktiv' : '· Active'}</span> : null}
                   </p>
@@ -1660,7 +1670,7 @@ function RankUpModal({
   const perks = formatRankPerkList(rank, lang);
 
   return (
-    <div className="space-y-5 text-center">
+    <div className="space-y-6 text-center">
       <p className="text-[11px] font-bold tracking-[0.26em] text-[#eab949] uppercase">
         {lang === 'de' ? 'Rangaufstieg' : 'Rank Promotion'}
       </p>
@@ -1682,7 +1692,7 @@ function RankUpModal({
           <p className="text-[11px] font-bold tracking-wider text-[#eab949] uppercase">
             {lang === 'de' ? 'Aufstiegs-Belohnung erhalten' : 'Promotion Rewards Claimed'}
           </p>
-          <p className="font-mono-num mt-1.5 text-sm font-bold text-[#f5f5f7]">
+          <p className="font-mono-num mt-2 text-sm font-bold text-[#f5f5f7]">
             <FormattedRewardText text={promoParts.join(' · ')} iconClassName="h-4 w-4" />
           </p>
         </div>
@@ -1690,7 +1700,7 @@ function RankUpModal({
 
       {perks.length > 0 && (
         <div className="ui-card-radius border border-white/[0.08] bg-[#111116] p-4 text-left">
-          <p className="mb-2.5 text-center text-[11px] font-bold tracking-wider text-[#8e8e93] uppercase">
+          <p className="mb-3 text-center text-[11px] font-bold tracking-wider text-[#8e8e93] uppercase">
             {lang === 'de' ? 'Neue Rang-Vorteile aktiv' : 'Active Rank Benefits'}
           </p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -1707,12 +1717,12 @@ function RankUpModal({
         </div>
       )}
 
-      <div className="flex flex-col gap-2.5 sm:flex-row">
+      <div className="flex flex-col gap-3 sm:flex-row">
         {onViewRank && (
           <button
             type="button"
             onClick={onViewRank}
-            className="min-h-[44px] flex-1 rounded-full border border-white/[0.12] bg-[#17171e] px-5 py-2.5 text-sm font-semibold text-[#f5f5f7] hover:bg-[#22222b] whitespace-nowrap"
+            className="min-h-[44px] flex-1 rounded-full border border-white/[0.12] bg-[#17171e] px-6 py-3 text-sm font-semibold text-[#f5f5f7] hover:bg-[#22222b] whitespace-nowrap"
           >
             {lang === 'de' ? 'Rang & Vorteile ansehen' : 'Inspect Rank'}
           </button>
@@ -1720,7 +1730,7 @@ function RankUpModal({
         <button
           type="button"
           onClick={onClose}
-          className="min-h-[44px] flex-1 rounded-full bg-[#f5f5f7] px-5 py-2.5 text-sm font-semibold text-[#111113] hover:bg-white whitespace-nowrap"
+          className="min-h-[44px] flex-1 rounded-full bg-[#f5f5f7] px-6 py-3 text-sm font-semibold text-[#111113] hover:bg-white whitespace-nowrap"
         >
           {lang === 'de' ? 'Weiter' : 'Continue'}
         </button>
@@ -1755,7 +1765,7 @@ function MerlinCutsceneModal({
 
   if (mode === 'victory') {
     return (
-      <div className="space-y-5 text-center">
+      <div className="space-y-6 text-center">
         <p className="text-[11px] font-bold tracking-[0.26em] text-[#eab949] uppercase">
           {de ? `Kapitel ${arc.chapterNumeral} Abgeschlossen` : `Chapter ${arc.chapterNumeral} Complete`}
         </p>
@@ -1783,7 +1793,7 @@ function MerlinCutsceneModal({
             <p className="mt-1 text-sm font-bold text-white">
               {de ? trophy.nameDe || trophy.name : trophy.name}
             </p>
-            <p className="mt-0.5 text-xs text-[#d4c5eb]">
+            <p className="mt-1 text-xs text-[#d4c5eb]">
               {de ? trophy.descDe || trophy.desc : trophy.desc}
             </p>
             <p className="font-mono-num mt-2 text-xs font-semibold text-[#5ce09e]">
@@ -1801,7 +1811,7 @@ function MerlinCutsceneModal({
         <button
           type="button"
           onClick={onClose}
-          className="min-h-[44px] w-full rounded-full bg-[#f5f5f7] px-5 py-2.5 text-sm font-semibold text-[#111113] hover:bg-white"
+          className="min-h-[44px] w-full rounded-full bg-[#f5f5f7] px-6 py-3 text-sm font-semibold text-[#111113] hover:bg-white"
         >
           {de ? 'Abenteuer fortsetzen' : 'Continue Adventure'}
         </button>
@@ -1812,7 +1822,7 @@ function MerlinCutsceneModal({
   const mech = getBossMechanicInfo(stage.mechanic, stage.mechanicDomain, lang);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div className="text-center">
         <p className="text-[11px] font-bold tracking-[0.24em] uppercase" style={{ color: mapDef.accent }}>
           {de ? `Kapitel ${arc.chapterNumeral} · Etappe ${stageIdx + 1} / ${arc.stages.length}` : `Chapter ${arc.chapterNumeral} · Stage ${stageIdx + 1} / ${arc.stages.length}`}
@@ -1821,7 +1831,7 @@ function MerlinCutsceneModal({
           {de ? stage.cutsceneTitleDe : stage.cutsceneTitleEn}
         </h2>
         {region && (
-          <p className="mt-0.5 text-xs text-[#8e8e93]">
+          <p className="mt-1 text-xs text-[#8e8e93]">
             {de ? `Schauplatz: ${region.name}` : `Region: ${region.name}`}
           </p>
         )}
@@ -1849,7 +1859,7 @@ function MerlinCutsceneModal({
       <MerlinDialogue text={de ? stage.merlinTextDe : stage.merlinTextEn} />
 
       {/* Boss Special Mechanic Callout */}
-      <div className="ui-card-radius border border-white/[0.08] bg-[#121218] p-3.5">
+      <div className="ui-card-radius border border-white/[0.08] bg-[#121218] p-4">
         <div className="flex items-center justify-between gap-2 text-xs">
           <span className="font-bold uppercase tracking-wider text-[#8e8e93]">
             {de ? 'Spezial-Mechanik' : 'Special Mechanic'}
@@ -1864,7 +1874,7 @@ function MerlinCutsceneModal({
       <button
         type="button"
         onClick={onClose}
-        className="min-h-[44px] w-full rounded-full bg-[#f5f5f7] px-5 py-2.5 text-sm font-semibold text-[#111113] hover:bg-white"
+        className="min-h-[44px] w-full rounded-full bg-[#f5f5f7] px-6 py-3 text-sm font-semibold text-[#111113] hover:bg-white"
       >
         {de ? 'In die Schlacht ziehen' : 'Enter Campaign Battle'}
       </button>
@@ -1897,7 +1907,7 @@ function InventoryModal({
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <ModalHeader title={de ? 'Schatztruhe' : 'Treasure Chest'} onClose={onClose} />
 
       <div className="rounded-xl border border-white/[0.07] bg-[#131317] p-3">
@@ -1905,7 +1915,7 @@ function InventoryModal({
       </div>
 
       {/* Owned Equipment */}
-      <section className="space-y-2.5">
+      <section className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-xs font-bold uppercase tracking-wider text-[#a1a1aa]">
             {save.costumeMode
@@ -1928,7 +1938,7 @@ function InventoryModal({
               return (
                 <div
                   key={item.id}
-                  className={`flex items-center gap-3 rounded-xl border p-2.5 transition-colors ${
+                  className={`flex items-center gap-3 rounded-xl border p-3 transition-colors ${
                     isEquipped
                       ? 'border-[#b996ff]/45 bg-[#262033]'
                       : 'border-white/[0.07] bg-[#1f1f24]'
@@ -2002,7 +2012,7 @@ function InventoryModal({
                     <button
                       type="button"
                       onClick={() => onActivateCosmetic(cos.id)}
-                      className={`min-h-[30px] shrink-0 rounded-full px-2.5 text-[11px] font-semibold ${
+                      className={`min-h-[30px] shrink-0 rounded-full px-3 text-[11px] font-semibold ${
                         active
                           ? 'border border-white/15 bg-[#352d47] text-[#f5f5f7]'
                           : 'bg-[#2a2a31] text-[#e4e4ec] hover:bg-[#35353e]'
@@ -2019,7 +2029,7 @@ function InventoryModal({
       )}
 
       {/* Quick Actions */}
-      <div className="flex flex-wrap gap-2.5 border-t border-white/[0.07] pt-3">
+      <div className="flex flex-wrap gap-3 border-t border-white/[0.07] pt-3">
         {onOpenPets && (
           <button
             type="button"

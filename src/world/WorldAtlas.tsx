@@ -56,7 +56,7 @@ const controlIcons = {
 
 function Control({ icon, label, onClick }: { icon: keyof typeof controlIcons; label: string; onClick: () => void }) {
   const Icon = controlIcons[icon];
-  return <button type="button" className="atlas-control" title={label} aria-label={label} onClick={onClick}>
+  return <button type="button" className="atlas-control" data-sheet-close={icon === "close" || undefined} title={label} aria-label={label} onClick={onClick}>
     <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
   </button>;
 }

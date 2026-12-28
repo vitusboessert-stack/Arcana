@@ -815,7 +815,7 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => handleTabSwitch(item.id)}
-                className={`shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 transition-colors ${
+                className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 transition-colors ${
                   tab === item.id
                     ? 'bg-[#f5f5f7] font-semibold text-[#111113]'
                     : 'text-[#aaaab1] hover:text-[#f5f5f7]'
@@ -832,7 +832,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setModal({ type: 'resolve-preview' })}
-              className="min-h-[36px] shrink-0 whitespace-nowrap rounded-full border border-white/[0.08] bg-[#18181b] px-4 py-1.5 text-xs font-semibold text-[#f5f5f7] transition-colors hover:bg-[#242429]"
+              className="min-h-[36px] shrink-0 whitespace-nowrap rounded-full border border-white/[0.08] bg-[#18181b] px-4 py-2 text-xs font-semibold text-[#f5f5f7] transition-colors hover:bg-[#242429]"
             >
               {t.resolveDay}
             </button>
@@ -908,7 +908,7 @@ export default function App() {
           )}
 
           {tab === 'habits' && (
-            <section className="space-y-5 habit-workspace">
+            <section className="space-y-6 habit-workspace">
               <HabitCalendar date={habitDate} today={today()} lang={lang} onDate={(date) => setSelectedHabitDate(date === today() ? undefined : date)}
                 minimal={minimal} onMinimal={toggleSloth} onAdd={handleQuickAdd} />
               {habitDate !== today() ? (
@@ -964,7 +964,7 @@ export default function App() {
                             className="animate-section-gold-shimmer pointer-events-none absolute inset-0 z-10"
                           />
                         )}
-                        <div className={`flex items-center justify-between px-1 ${isCollapsed ? 'py-0.5' : 'mb-2'}`}>
+                        <div className={`flex items-center justify-between px-1 ${isCollapsed ? 'py-1' : 'mb-2'}`}>
                           {isSlotComplete ? (
                             <button
                               type="button"
@@ -982,12 +982,12 @@ export default function App() {
                                 <h3 className="ui-section-label text-[#f5f5f7]">
                                   {getTimeOfDayLabel(slot, lang)}
                                 </h3>
-                                <span className="inline-flex items-center gap-1 rounded-full border border-[#30d158]/35 bg-[#30d158]/15 px-2 py-0.5 text-[10px] font-semibold text-[#30d158]">
+                                <span className="inline-flex items-center gap-1 rounded-full border border-[#30d158]/35 bg-[#30d158]/15 px-2 py-1 text-[10px] font-semibold text-[#30d158]">
                                   <Check className="h-2.5 w-2.5 stroke-[2.8]" />
                                   {lang === 'de' ? 'Fertig für heute' : 'Done for today'}
                                 </span>
                               </div>
-                              <span className="flex shrink-0 items-center gap-1.5 font-mono-num text-[11px] font-semibold text-[#30d158]">
+                              <span className="flex shrink-0 items-center gap-2 font-mono-num text-[11px] font-semibold text-[#30d158]">
                                 <span>{`${slotDoneCount}/${slotGood.length}`}</span>
                                 <ChevronDown
                                   className={`h-3.5 w-3.5 transition-transform duration-300 ${
@@ -1113,7 +1113,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setModal({ type: 'habit-add' })}
-                    className="mt-4 min-h-[40px] rounded-full bg-[#f5f5f7] px-5 py-2 text-xs font-semibold text-[#111113] hover:bg-white"
+                    className="mt-4 min-h-[40px] rounded-full bg-[#f5f5f7] px-6 py-2 text-xs font-semibold text-[#111113] hover:bg-white"
                   >
                     {t.createHabitBtn}
                   </button>
@@ -1134,7 +1134,7 @@ export default function App() {
                 settings={<div className="space-y-3">
               {/* Daily To-Do Reset Info & Mode Switcher */}
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-[#18181b] px-4 py-3">
-                <div className="flex items-center gap-2.5 text-xs text-[#8e8e93]">
+                <div className="flex items-center gap-3 text-xs text-[#8e8e93]">
                   <RotateCcw className="h-3.5 w-3.5 shrink-0 text-[#d1d1d6]" />
                   <span>
                     {lang === 'de'
@@ -1558,7 +1558,7 @@ export default function App() {
       {details && <TaskDetails save={save} task={details} close={() => setDetails(null)}
         act={action => handleTask(details, action)} />}
       {rating && <CompanionMotionSheet label="Habit effort" className="journey-sheet" onClose={()=>rate(undefined)}>
-        {dismiss=><><h2>How hard was it today?</h2>
+        {dismiss=><><header><h2>How hard was it today?</h2><button data-sheet-close aria-label={lang==='de'?'Schließen':'Close'} onClick={()=>dismiss()}/></header>
         <footer>{(['C','B','A'] as const).map((v,i)=><button key={v} onClick={()=>dismiss(()=>completeHabitWithUndo(rating.id,rating.mode,v))}>{['Small','Medium','Large'][i]}</button>)}</footer></>}
       </CompanionMotionSheet>}
       <Modals

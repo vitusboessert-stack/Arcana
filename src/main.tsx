@@ -1,3 +1,4 @@
+import { followKeyboard } from './keyboard';
 import { keepPortrait } from './portrait';
 import { useLayoutEffect } from "react";
 import { showOpening } from "./opening";
@@ -30,6 +31,7 @@ async function mount() {
 }
 
 keepPortrait();
+followKeyboard();
 void mount();
 
 // Mobile browsers may defer :active until release. Reset as soon as scrolling takes over.

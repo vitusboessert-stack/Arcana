@@ -32,7 +32,6 @@ export function InventorySheet({save,close,equip,takeOff,use,chest,toggleCostume
   const [stats,setStats] = useState(false);
   const [message,setMessage] = useState('');
   const body = useRef<HTMLDivElement>(null);
-  const start = useRef(0);
   const de = save.language === 'de';
   const lang = de ? 1 : 0;
   const active = save.costumeMode ? save.costume : save.equipped;
@@ -78,13 +77,12 @@ export function InventorySheet({save,close,equip,takeOff,use,chest,toggleCostume
   return <CompanionMotionSheet className="eq-sheet" labelledBy="eq-title" onClose={close}>{dismiss=>{
     const back = () => place ? select(place===eyewear ? groups[1][2][0] : undefined) : dismiss();
     return <div ref={body} className="eq-body">
-      <div className="eq-handle" onPointerDown={e=>{start.current=e.clientY;e.currentTarget.setPointerCapture(e.pointerId)}}
-        onPointerUp={e=>{if(e.clientY-start.current>65) dismiss()}}/>
+      <div className="eq-handle"/>
       <header>
         <button aria-label={de?'Zurück':'Back'} onClick={back}><FilledIcon name="back" size={17}/></button>
         <h1 tabIndex={-1} data-sheet-autofocus id="eq-title">{place?place[lang]:de?'Ausrüstung':'Equipment'}</h1>
         {!place && <span>{count} {de?'von':'of'} {places.length}</span>}
-        <button aria-label={de?'Schließen':'Close'} onClick={()=>dismiss()}><FilledIcon name="close" size={17}/></button>
+        <button data-sheet-close aria-label={de?'Schließen':'Close'} onClick={()=>dismiss()}><FilledIcon name="close" size={17}/></button>
       </header>
       {place ? <div key={place[0]} className="eq-detail">{detail(place)}</div> : <>
         <nav>

@@ -227,7 +227,7 @@ export function AvatarWorkshop({
                     title={label}
                     aria-label={`${currentSub.label}: ${label}`}
                     onClick={() => apply({ ...avatar, [activeKey]: idx })}
-                    className={`relative h-12 w-12 shrink-0 rounded-full p-0.5 transition-transform ${
+                    className={`relative h-12 w-12 shrink-0 rounded-full p-1 transition-transform ${
                       active
                         ? 'scale-105 bg-white ring-2 ring-[#a58bc8]'
                         : 'bg-white/25 hover:scale-105 hover:bg-white/50'
@@ -247,7 +247,7 @@ export function AvatarWorkshop({
                   type="button"
                   title={label}
                   onClick={() => apply({ ...avatar, [activeKey]: idx })}
-                  className={`flex w-16 shrink-0 flex-col items-center gap-1 rounded-2xl p-1.5 transition-all ${
+                  className={`flex w-16 shrink-0 flex-col items-center gap-1 rounded-2xl p-2 transition-all ${
                     active ? 'bg-[#343438] ring-2 ring-[#a58bc8]' : 'bg-[#36363a]/90 hover:bg-[#48484c]'
                   }`}
                 >

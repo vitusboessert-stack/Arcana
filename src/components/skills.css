@@ -27,7 +27,7 @@
   left: 2.5%;
   display: flex;
   align-items: center;
-  gap: .4rem;
+  gap: 0.5rem;
 }
 .skill-navigation .ui-icon-control { color: var(--ink); }
 .skill-navigation .ui-icon-control::before { background: #2c2636cf; border: var(--line); color: var(--ink); }
@@ -43,13 +43,13 @@
 .skill-content header, .skill-spell h3, .skill-classes, .skill-stats dt, .skill-mana, .skill-cost {
   display: flex;
   align-items: center;
-  gap: .36rem;
+  gap: 0.25rem;
 }
 .skill-content header { gap: 2.5cqw; margin-bottom: 3cqw; }
 .skill-content h2 { flex: 1; font-size: var(--ui-section-title); line-height: 1.18; overflow-wrap: anywhere; }
 .skill-content h2 span { font-size: .91em; color: #e1d5ec; font-weight: 500; }
 .skill-mana, .skill-art, .skill-spell, .skill-stats { border: var(--line); background: var(--panel); }
-.skill-mana { padding: .26rem .6rem; border-radius: 2rem; }
+.skill-mana { padding: 0.25rem 0.5rem; border-radius: 2rem; }
 .skill-mana, .skill-cost { font: 500 .76rem/1.3 var(--font-sans); color: #d4c4dd; }
 .skill-mana svg, .skill-cost svg { width: .67rem; color: var(--ink); }
 .skill-spell {
@@ -64,10 +64,10 @@
 .skill-art { display: grid; place-items: center; aspect-ratio: 1; border-radius: .62rem; background: #bb8fe22b; color: var(--ink); }
 .skill-art svg { width: 80%; height: 80%; }
 .skill-spell h3 { overflow-wrap: anywhere; font-size: var(--ui-body); line-height: 1.25; }
-.skill-spell p { margin-top: .16rem; font-size: clamp(.7rem, 2.72cqw, .88rem); line-height: 1.28; color: #c4b8cb; }
+.skill-spell p { margin-top: 0.25rem; font-size: clamp(.7rem, 2.72cqw, .88rem); line-height: 1.28; color: #c4b8cb; }
 .skill-action {
   min-width: 14.6cqw;
-  padding: .48rem .62rem;
+  padding: 0.5rem 0.5rem;
   border-radius: .75rem;
   color: #1c1423;
   background: var(--arcana-lavender);
@@ -75,7 +75,7 @@
 }
 .skill-action:disabled { opacity: .5; }
 .skill-activate { margin-top: .75rem; width: 100%; }
-.skill-divider { display: flex; align-items: center; justify-content: center; gap: .4rem; margin: 3cqw auto 2cqw; color: var(--ink); }
+.skill-divider { display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin: 3cqw auto 2cqw; color: var(--ink); }
 .skill-divider svg { width: .9rem; height: .9rem; }
 .skill-divider::before,.skill-divider::after { content: ''; height: 1px; width: 25%; background: linear-gradient(90deg,transparent,currentColor); }
 .skill-divider::after { transform: rotate(180deg); }
@@ -86,10 +86,10 @@
   display: grid;
   place-items: center;
   align-content: center;
-  gap: .28rem;
+  gap: 0.25rem;
   position: relative;
   min-height: 19.6cqw;
-  padding: .4rem;
+  padding: 0.5rem;
   background: linear-gradient(#30204068,#20182fe8),url('../assets/journeys/area-0.webp') center 47% / cover;
   border: 1px solid #ffffff36;
   border-radius: .78rem;
@@ -100,8 +100,8 @@
 .skill-pair button + button { background-image: linear-gradient(#5c2d3d72,#211b2ed9),url('../assets/journeys/area-3.webp'); }
 .skill-pair button[aria-pressed=true] { border-color: var(--arcana-lavender); box-shadow: inset 0 0 0 1.5px var(--arcana-lavender),inset 0 0 0 10rem #9871bc30; }
 .skill-pair svg { width: 7cqw; height: 7cqw; color: #eed1b7; }
-.skill-pair .lucide-check { position: absolute; top: .46rem; right: .46rem; border-radius: 50%; width: .95rem; height: .95rem; padding: .13rem; color: #473555; background: #e4d3f3; stroke-width: 3; }
-.skill-content .skill-summary { margin: 2.6cqw .32rem .3rem; font-size: .83rem; color: #d4c0e4; font-weight: 500; }
+.skill-pair .lucide-check { position: absolute; top: .46rem; right: .46rem; border-radius: 50%; width: .95rem; height: .95rem; padding: 0.25rem; color: #473555; background: #e4d3f3; stroke-width: 3; }
+.skill-content .skill-summary { margin: 2.6cqw 0.25rem 0.25rem; font-size: .83rem; color: #d4c0e4; font-weight: 500; }
 .skill-stats { border-radius: .7rem; }
 .skill-stats > div { display: flex; align-items: center; justify-content: space-between; padding: 0 5cqw; min-height: 8.4cqw; font-size: clamp(.82rem,3.4cqw,1rem); }
 .skill-stats > div + div { border-top: var(--line); }

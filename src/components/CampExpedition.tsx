@@ -65,7 +65,7 @@ export function CampExpedition({save,onBegin,onMap}: {
         <div className="atlas-sheet-grabber" aria-hidden="true" />
         <div className="expedition-head">
           <h2 id="expedition-sheet-title">{active ? (de?'Laufende Expedition':'Active Expedition') : (de?'Neue Expedition':'New Expedition')}</h2>
-          <button type="button" className="atlas-control" aria-label={de?'Schließen':'Close'} onClick={()=>sheet.current?.close()}>×</button>
+          <button type="button" className="atlas-control" data-sheet-close aria-label={de?'Schließen':'Close'} onClick={()=>sheet.current?.close()}></button>
         </div>
         {active && progress && region ? <>
           <DestinationPreview regionId={region.id} />

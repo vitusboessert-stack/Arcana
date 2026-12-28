@@ -15,7 +15,7 @@
 .j-count {
   color: #bbb6c2;
   font-size: var(--ui-body);
-  margin: 0.45rem 0;
+  margin: 0.5rem 0;
 }
 .journeys header,
 .j-count,
@@ -61,7 +61,7 @@
   border-radius: 20px;
 }
 .j-tabs {
-  margin: 24px 0 18px;
+  margin: 24px 0 16px;
   padding: 4px;
   gap: 0;
   border-radius: 40px;
@@ -76,11 +76,11 @@
   display: grid;
   grid-template-columns: 41% 1fr;
   gap: 5%;
-  padding: 10px;
+  padding: 12px;
   width: 100%;
   text-align: left;
   align-items: center;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 .j-card img {
   width: 100%;
@@ -112,7 +112,7 @@
   background: var(--lilac);
 }
 .j-empty {
-  padding: 125px 16px 20px;
+  padding: 125px 16px 24px;
   text-align: center;
   background:
     linear-gradient(transparent, #111016ef 72%),
@@ -123,7 +123,7 @@
 .j-add,
 .j-delete {
   display: block;
-  margin-top: 18px;
+  margin-top: 16px;
   width: 100%;
 }
 .journeys input,
@@ -149,14 +149,14 @@
   color: white;
 }
 .j-editor h2 {
-  margin-top: 25px;
+  margin-top: 24px;
 }
 .j-step-edit {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 6px;
-  padding: 10px;
+  gap: 8px;
+  padding: 12px;
   margin: 12px 0;
 }
 .j-step-edit select {
@@ -193,14 +193,14 @@
   margin: 24px 0;
 }
 .j-steps {
-  padding: 0 14px;
+  padding: 0 16px;
 }
 .j-steps button {
   width: 100%;
   display: flex;
   gap: 12px;
   text-align: left;
-  padding: 14px 0;
+  padding: 16px 0;
   align-items: center;
 }
 .j-steps button + button {
@@ -258,7 +258,7 @@
 .j-path footer {
   border-radius: 25px;
   background: #100e1ada;
-  padding: 6px 13px;
+  padding: 8px 12px;
   font-size: var(--ui-caption);
   max-width: min(43vw, 230px);
   white-space: nowrap;

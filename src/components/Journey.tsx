@@ -245,14 +245,16 @@ function TimeSheet({
   const [h, H] = useState(hour(time) - 1),
     [m, M] = useState((time % 60) / 15),
     [a, A] = useState(+(time >= 720));
+  const selectedTime = (((h + 1) % 12) + a * 12) * 60 + m * 15;
   const title = slots[slot][0] + ' reminder';
   return (
-    <CompanionMotionSheet label={title} className="journey-sheet" onClose={close}>
+    <CompanionMotionSheet label={title} className="journey-sheet" onClose={close}
+      canDismiss={() => selectedTime === time || confirm('Discard the new reminder time?')}>
       {(dismiss) => (
         <>
           <header>
             <h2>{title}</h2>
-            <button aria-label="Close" onClick={() => dismiss()}>
+            <button data-sheet-close aria-label="Close" onClick={() => dismiss()}>
               <X />
             </button>
           </header>
@@ -271,8 +273,7 @@ function TimeSheet({
             <button
               className="journey-next"
               onClick={() => {
-                save((((h + 1) % 12) + a * 12) * 60 + m * 15);
-                dismiss();
+                dismiss(() => save(selectedTime));
               }}
             >
               Set time

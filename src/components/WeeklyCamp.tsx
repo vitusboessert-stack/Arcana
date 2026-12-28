@@ -25,7 +25,7 @@ export function WeeklyCamp({save,date,update,close}:{
   const fields=[['highlight',t('My highlight','Mein Wochenhighlight')],['intention',t('One intention for next week','Ein Vorsatz für nächste Woche')]] as const;
   return <CompanionMotionSheet label={title} className="journey-sheet weekly-fire" onClose={close}>
     {dismiss=><section>
-      <header><small>{stamp(shiftDate(date,-6))} – {stamp(date)}</small><button aria-label={t('Close','Schließen')} onClick={()=>dismiss()}><X size={19}/></button></header>
+      <header><small>{stamp(shiftDate(date,-6))} – {stamp(date)}</small><button data-sheet-close aria-label={t('Close','Schließen')} onClick={()=>dismiss()}><X size={19}/></button></header>
       {chest ? <div className="week-prize">
         <FilledIcon name="chest" size={64}/>
         <h2>{t('Weekly Chest','Wochentruhe')}</h2>

@@ -42,7 +42,7 @@ export function CompletionSheet({ task, lang, undoLabel, progress, onUndo, onClo
         <div className="completion-toolbar">
           <button type="button" onClick={() => dismiss(onUndo)}><FilledIcon name="undo" size={16} />{undoLabel}</button>
           <div className="completion-emblem" aria-hidden="true"><FilledIcon name={task.perfectDay ? "trophy" : "check"} size={33} /></div>
-          <button type="button" onClick={() => dismiss()} aria-label={de ? 'Schließen' : 'Close'}><FilledIcon name="close" size={19} /></button>
+          <button type="button" onClick={() => dismiss()} data-sheet-close aria-label={de ? 'Schließen' : 'Close'}><FilledIcon name="close" size={19} /></button>
         </div>
         <p className="completion-divider">{task.perfectDay ? (de ? 'Alle Gewohnheiten für heute erledigt' : 'All habits completed today') : task.key.startsWith('habit:')
           ? (de ? 'Gewohnheit erledigt' : 'Habit completed')

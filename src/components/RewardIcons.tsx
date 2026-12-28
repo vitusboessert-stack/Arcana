@@ -256,7 +256,7 @@ export function RewardList({
 }) {
   if (items.length === 0) return null;
   return (
-    <span className={`inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 align-middle ${className}`}>
+    <span className={`inline-flex flex-wrap items-center gap-x-2 gap-y-1 align-middle ${className}`}>
       {items.map((item, idx) => (
         <React.Fragment key={`${item.kind}-${idx}`}>
           {idx > 0 && separator ? <span className="opacity-65">{separator}</span> : null}

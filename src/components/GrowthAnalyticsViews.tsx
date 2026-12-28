@@ -460,7 +460,7 @@ export function SkillTreeSection({
         </svg>
 
         {/* Minimalist Selected Talent Inspector */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-[#202024] px-3.5 py-2.5">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-[#202024] px-4 py-3">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <div
               className="grid h-9 w-9 shrink-0 place-items-center rounded-xl"
@@ -480,12 +480,12 @@ export function SkillTreeSection({
           </div>
 
           {selectedUnlocked ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#192f22] px-3 py-1.5 text-xs font-semibold text-[#30d158]">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#192f22] px-3 py-2 text-xs font-semibold text-[#30d158]">
               <Check className="h-3.5 w-3.5" />
               Active
             </span>
           ) : !selectedReqMet ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#2a2a30] px-3 py-1.5 text-xs font-medium text-[#8e8e93]">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#2a2a30] px-3 py-2 text-xs font-medium text-[#8e8e93]">
               <Lock className="h-3.5 w-3.5" />
               Tier {selectedNode.tier - 1}
             </span>
@@ -494,7 +494,7 @@ export function SkillTreeSection({
               type="button"
               disabled={!selectedCanAfford}
               onClick={() => onUnlockNode(selectedNode.id)}
-              className="font-mono-num min-h-[36px] shrink-0 rounded-full bg-[#f5f5f7] px-4 py-1.5 text-xs font-semibold text-[#111114] transition hover:bg-white disabled:bg-[#2c2c32] disabled:text-[#6e6e76]"
+              className="font-mono-num min-h-[36px] shrink-0 rounded-full bg-[#f5f5f7] px-4 py-2 text-xs font-semibold text-[#111114] transition hover:bg-white disabled:bg-[#2c2c32] disabled:text-[#6e6e76]"
             >
               Unlock · <RewardValue kind="sp" value={selectedNode.cost} iconClassName="h-3.5 w-3.5" />
             </button>
@@ -517,7 +517,7 @@ export function SkillTreeSection({
           return (
             <div key={domain} className="ui-card-radius border border-white/[0.07] bg-[#18181b] ui-card-padding">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-3">
                   <div
                     className="grid h-8 w-8 shrink-0 place-items-center rounded-xl"
                     style={{ backgroundColor: `${meta.color}1c`, color: meta.color }}
@@ -538,7 +538,7 @@ export function SkillTreeSection({
                 />
               </div>
 
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 {nodes.map((node) => {
                   const NodeIcon = NODE_ICONS[node.id] || Sparkles;
                   const isUnlocked = unlockedSet.has(node.id);
@@ -548,7 +548,7 @@ export function SkillTreeSection({
                     <div
                       key={node.id}
                       onClick={() => setSelectedId(node.id)}
-                      className={`flex cursor-pointer items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 transition-colors ${
+                      className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 transition-colors ${
                         isUnlocked
                           ? 'bg-[#17261e]'
                           : selectedId === node.id
@@ -556,7 +556,7 @@ export function SkillTreeSection({
                             : 'bg-[#202024] hover:bg-[#25252a]'
                       }`}
                     >
-                      <div className="flex min-w-0 items-center gap-2.5">
+                      <div className="flex min-w-0 items-center gap-3">
                         <div
                           className="grid h-7 w-7 shrink-0 place-items-center rounded-lg"
                           style={{
@@ -584,7 +584,7 @@ export function SkillTreeSection({
                             e.stopPropagation();
                             onUnlockNode(node.id);
                           }}
-                          className="font-mono-num shrink-0 rounded-full bg-[#f5f5f7] px-2.5 py-1 text-[11px] font-semibold text-[#111114] hover:bg-white disabled:bg-[#2a2a30] disabled:text-[#636369]"
+                          className="font-mono-num shrink-0 rounded-full bg-[#f5f5f7] px-3 py-1 text-[11px] font-semibold text-[#111114] hover:bg-white disabled:bg-[#2a2a30] disabled:text-[#636369]"
                         >
                           <RewardValue kind="sp" value={node.cost} iconClassName="h-3 w-3" />
                         </button>
@@ -670,7 +670,7 @@ export function AnalyticsPeriodSwitch({ period, onChange, language }: {
 }) {
   const de = language === 'de';
   return (
-    <div className="ml-auto flex shrink-0 gap-0.5 whitespace-nowrap rounded-full border border-white/10 bg-[#18181b] p-1" role="group" aria-label={de ? 'Zeitraum' : 'Date range'}>
+    <div className="ml-auto flex shrink-0 gap-1 whitespace-nowrap rounded-full border border-white/10 bg-[#18181b] p-1" role="group" aria-label={de ? 'Zeitraum' : 'Date range'}>
       {(['week', 'month'] as const).map((option) => (
         <button key={option} type="button" onClick={() => onChange(option)} aria-pressed={period === option}
           className={`min-h-8 rounded-full px-2 py-1 text-[11px] font-semibold sm:px-3 sm:text-xs ${period === option ? 'bg-white text-[#151319]' : 'text-[#b9b2c2] hover:text-white'}`}>
@@ -739,10 +739,10 @@ export function AnalyticsSection({ save, period }: { save: HeroSave; period: Ana
               <div
                 key={habit.id}
                 style={{ backgroundColor: cardBg, contain: 'layout paint' }}
-                className="rounded-[24px] border border-white/[0.08] p-4 sm:p-5"
+                className="rounded-[24px] border border-white/[0.08] p-4 sm:p-6"
               >
                 {/* Card Header: Domain Icon + Habit Title */}
-                <div className="mb-3.5 flex items-center gap-3">
+                <div className="mb-4 flex items-center gap-3">
                   <div
                     className="grid h-9 w-9 shrink-0 place-items-center rounded-xl"
                     style={{ backgroundColor: `${accent}20`, color: accent }}
@@ -775,7 +775,7 @@ export function AnalyticsSection({ save, period }: { save: HeroSave; period: Ana
                 {/* Multi-Month Contribution Heatmap Matrix */}
                 <div className="flex gap-2">
                   {/* Weekday Labels Column (aligned with rows 0..6, showing Tue/Thu/Sat) */}
-                  <div className="flex shrink-0 flex-col pt-5">
+                  <div className="flex shrink-0 flex-col pt-6">
                     <div className="grid flex-1 grid-rows-7 gap-[3px] text-[10px] leading-none text-[#8e8e93]">
                       <span />
                       <span className="flex items-center">Tue</span>
@@ -790,7 +790,7 @@ export function AnalyticsSection({ save, period }: { save: HeroSave; period: Ana
                   {/* 20-Week Grid */}
                   <div className="min-w-0 flex-1">
                     {/* Month Labels Row */}
-                    <div className="mb-1.5 grid grid-cols-20 gap-[3px]">
+                    <div className="mb-2 grid grid-cols-20 gap-[3px]">
                       {columns.map((col, idx) => (
                         <div key={idx} className="relative h-3.5">
                           {col.monthLabel && (

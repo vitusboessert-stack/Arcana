@@ -6,7 +6,7 @@
 .promotion-value { font:700 2.6rem var(--font-display); color:#ffe6b7 }
 .promotion-value .pg-pennant { width:2.55rem; height:4.8rem }
 .promotion h2 { font:700 2rem/1.15 var(--font-display); outline:none }
-.promotion-delta { color:#d1b3e9; margin-bottom:.4rem }
+.promotion-delta { color:#d1b3e9; margin-bottom:0.5rem }
 .promotion-sparks { position:absolute; bottom:0; left:0; width:100%; height:calc(100lvh - 1rem - env(safe-area-inset-bottom)); pointer-events:none }
 .promotion-sparks i { position:absolute; top:0; width:5px; height:10px; background:#e8bb72; animation:promotion-fall 1.65s linear both }
 .promotion-sparks i:nth-child(3n) { background:#c8a2ec; animation-duration:1.9s; animation-timing-function:linear }

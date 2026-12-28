@@ -14,8 +14,8 @@ function FoxFromBehind({ color }: { color: string }) {
   return <g>
     <ellipse cx="14" cy="23" rx="13" ry="2" fill="#211622" opacity=".32" />
     <g className="focus-pet-tail">
-      <path d="M17 16Q13 24 6 24Q.3 24 1 19Q2 16 6 19Q10 20 13 14Z" fill={mixHex(color, '#7b4b3b', .32)} />
-      <path d="M7 23Q.8 25 1 19Q2 16 6 19L8 20Z" fill="#e1cfb1" />
+      <path d="M17 21Q13 25 6 24Q1 24 1 21Q2 19 6 21Q10 23 14 20Z" fill={mixHex(color, '#7b4b3b', .32)} />
+      <path d="M7 24Q1 24 1 21Q2 19 6 21L8 22Z" fill="#e1cfb1" />
     </g>
     <g className="focus-pet-idle">
       <path d="M11 20Q9 17 11 14C9 11 11 9 10 3Q13 4 15 7Q17 6 19 7Q21 4 23 3C23 9 25 11 21 15C25 24 15 25 11 20" fill={color}/>
@@ -120,8 +120,8 @@ export const FocusScene = memo(function FocusScene({ active, studying, save, pet
       </g>
       <g transform="translate(80.7 197.6) scale(1.932)"><Traveller save={save} seated={false} /></g>
       {pet && (pet.sprite === 'fox'
-        ? <g transform="translate(160 280) scale(1.52)"><FoxFromBehind color={pet.color} /></g>
-        : <g transform="translate(160 280) scale(1.52)"><g dangerouslySetInnerHTML={{ __html: paintPetFromBehind(pet) }} /></g>)}
+        ? <g data-pet={pet.id} transform="translate(160 280) scale(1.52)"><FoxFromBehind color={pet.color} /></g>
+        : <g data-pet={pet.id} transform="translate(160 280) scale(1.52)"><g dangerouslySetInnerHTML={{ __html: paintPetFromBehind(pet) }} /></g>)}
     </> : <>
       <g className="focus-lamp-light" fill={`url(#${id}-lamp)`}>
         <ellipse cx="248" cy="233" rx="64" ry="49" />

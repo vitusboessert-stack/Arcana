@@ -235,7 +235,7 @@ export function FocusDungeonView({
         </button>
         {showDetails && <CompanionMotionSheet dragToClose className="companion-sheet task-details" label={focusTitle} onClose={() => setShowDetails(false)}>
           {dismiss => <div className="companion-sheet-body">
-            <header className="flex items-center justify-between gap-3"><h2 className="break-words min-w-0">{focusTitle}</h2><button className="shrink-0" aria-label={de ? 'Schließen' : 'Close'} onClick={() => dismiss()}><X /></button></header>
+            <header className="flex items-center justify-between gap-3"><h2 className="break-words min-w-0">{focusTitle}</h2><button className="shrink-0" data-sheet-close aria-label={de ? 'Schließen' : 'Close'} onClick={() => dismiss()}><X /></button></header>
             <p>{de ? 'Verbleibend' : 'Remaining'} · {clock(remaining)}</p>
             {!complete && <button className="camp-start" onClick={() => dismiss(() => onTimerAction('restart'))}><RotateCcw size={17}/>{de ? 'Timer neu starten' : 'Restart timer'}</button>}
           </div>}
@@ -270,7 +270,7 @@ export function FocusDungeonView({
         {setupOpen && <CompanionMotionSheet dragToClose className="companion-sheet portal-sheet"
           label={de ? 'Fokus-Sitzung' : 'Focus Session'} onClose={() => setSetupOpen(false)}>
           {dismiss => <div className="focus-room-panel">
-            <button type="button" className="portal-grip" data-sheet-autofocus aria-label={de ? 'Schließen' : 'Close'} onClick={() => dismiss()} />
+            <div className="sheet-tools"><div className="portal-grip"/><button type="button" data-sheet-autofocus data-sheet-close aria-label={de ? 'Schließen' : 'Close'} onClick={() => dismiss()} /></div>
             <p className="focus-room-clock" role="timer">{clock(remaining)}</p>
             <div className="focus-settings focus-setup">
               <div className="focus-options-card">
@@ -375,7 +375,7 @@ function FocusRewardSheet({ result, de, onClose, onRest }: { onRest: () => void;
         <div className="completion-emblem focus-reward-emblem" aria-hidden="true">
           <FocusChest />
         </div>
-        <button type="button" onClick={() => dismiss()} aria-label={de ? 'Schließen' : 'Close'}><X size={17} /></button>
+        <button type="button" onClick={() => dismiss()} data-sheet-close aria-label={de ? 'Schließen' : 'Close'}><X size={17} /></button>
       </div>
       <p className="completion-divider">{de ? 'Fokus abgeschlossen' : 'Focus completed'}</p>
       <h2 id="focus-reward-title" tabIndex={-1} data-sheet-autofocus className="completion-task-name">{de ? 'Schatztruhe geöffnet' : 'Treasure chest opened'}</h2>
@@ -444,7 +444,7 @@ function FocusAbandonSheet({ dialog, de, onConfirm }: {
       if (event.clientY < bounds.top || event.clientX < bounds.left || event.clientX > bounds.right) close();
     }}>
     <span className="focus-abandon-handle" aria-hidden="true" />
-    <button type="button" className="focus-abandon-close" onClick={close} aria-label={de ? 'Schließen' : 'Close'}><X size={20} /></button>
+    <button type="button" className="focus-abandon-close" onClick={close} data-sheet-close aria-label={de ? 'Schließen' : 'Close'}><X size={20} /></button>
     <svg className="focus-abandon-portal" width="72" height="58" viewBox="0 0 72 58" aria-hidden="true">
       <path d="M17 53V29a19 19 0 0 1 38 0v24H17Z" fill="#655173" stroke="#9983aa" strokeWidth="1.5" />
       <path d="M23 53V29a13 13 0 0 1 26 0v24H23Z" fill="#382449" />

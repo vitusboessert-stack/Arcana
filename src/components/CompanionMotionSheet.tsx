@@ -1,13 +1,16 @@
 import { enableSheetDrag } from './sheetDrag';
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
-export function CompanionMotionSheet({ label, labelledBy, className = '', dragToClose = true, onClose, children }: {
+export function CompanionMotionSheet({ label, labelledBy, className = '', dragToClose = true, canDismiss, onClose, children }: {
+  canDismiss?: () => boolean;
   dragToClose?: boolean; label?: string;
   labelledBy?: string;
   className?: string;
   onClose: () => void;
   children: (dismiss: (afterClose?: () => void) => void) => ReactNode;
 }) {
+  const guard = useRef(canDismiss);
+  useLayoutEffect(() => { guard.current = canDismiss; }, [canDismiss]);
   const latestClose = useRef(onClose);
   useLayoutEffect(() => { latestClose.current = onClose; }, [onClose]);
   const panel = useRef<HTMLDialogElement>(null);
@@ -25,7 +28,7 @@ export function CompanionMotionSheet({ label, labelledBy, className = '', dragTo
 
   function dismiss(afterClose?: () => void) {
     const dialog = panel.current;
-    if (!dialog) return;
+    if (!dialog || (!afterClose && guard.current?.() === false)) return false;
     dismissMotionSheet(dialog, () => {
       if (panel.current !== dialog) return;
       latestClose.current();
@@ -76,7 +79,7 @@ export function dismissMotionSheet(dialog: HTMLDialogElement, onClose?: () => vo
   dialog.dataset.closing = 'true';
   const animation = dialog.animate(
     [{ transform: start }, { transform: 'translateY(100%)' }],
-    { duration: dragged ? Math.max(120, Math.min(280, remaining * .55)) : 440, easing: dragged ? 'ease-out' : 'cubic-bezier(.4, 0, .6, 1)', fill: 'forwards' },
+    { duration: Number(dialog.dataset.releaseMs) || (dragged ? Math.max(120, Math.min(280, remaining * .55)) : 440), easing: dragged ? 'ease-out' : 'cubic-bezier(.4, 0, .6, 1)', fill: 'forwards' },
   );
   const finish = () => {
     close();

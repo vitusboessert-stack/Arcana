@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronRight, Trophy } from 'lucide-react';
+import { ChevronRight, Trophy } from 'lucide-react';
 import { phase, preparationProgress } from '../engine/encounters';
 import { earnRewards, getCurrentBossDef, getCurrentBossMaxHp } from '../engine/game';
 import { village } from '../engine/village';
@@ -34,7 +34,7 @@ export function BountyBoard({save, update, close, encounter}: {
 
   return <CompanionMotionSheet className="companion-sheet v-sheet bounty-board" label={title} dragToClose onClose={close}>
     {dismiss => <div className="bounty-body">
-      <header><button aria-label={de?'Zurück':'Back'} onClick={() => dismiss()}><ArrowLeft size={19}/></button><h2>{title}</h2></header>
+      <header><h2>{title}</h2><button data-sheet-close aria-label={de?'Schließen':'Close'} onClick={() => dismiss()}/></header>
       <div className="bounty-art" style={{"--discover":percent*.008} as React.CSSProperties} data-hidden={!won && preparing}>
         {won ? <Trophy size={72}/> : <BossSprite name={boss.name} art={boss.art} wins={save.bossRotationIndex ?? save.bossWins} glow={false}/>}
       </div>

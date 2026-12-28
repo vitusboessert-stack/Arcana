@@ -34,7 +34,7 @@
 }
 .ritual-content .merlin-dialogue.merlin-glass {
   background: rgb(255 255 255 / 5%);
-  padding-top: 1.9rem;
+  padding-top: 2rem;
 }
 .ritual-content header small,
 .ritual-content h3,
@@ -77,7 +77,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   text-align: center;
-  padding: 9px 0;
+  padding: 8px 0;
   color: #d4cedc;
   font-size: var(--ui-caption);
 }
@@ -88,12 +88,12 @@
   justify-content: center;
   color: #fff;
   font: 700 var(--ui-section-title) var(--font-display);
-  margin-bottom: 3px;
-  gap: 0.3rem;
+  margin-bottom: 4px;
+  gap: 0.25rem;
 }
 .ritual-content h3 {
   font: 700 1rem var(--font-display);
-  margin: 14px 0 4px;
+  margin: 16px 0 4px;
 }
 .ritual-content.morning {
   --ritual-icon: var(--section-icon-color);
@@ -113,7 +113,7 @@
   position: sticky;
   top: 0;
   background: #323036;
-  padding: 6px 10px;
+  padding: 8px 12px;
   margin-top: -4px;
   border-radius: 12px;
 }
@@ -125,12 +125,12 @@
 }
 .ritual-list > div,
 .ritual-list p {
-  padding: 0 14px;
+  padding: 0 16px;
   min-height: 33px;
   overflow-wrap: anywhere;
 }
 .ritual-list p {
-  padding-top: 7px;
+  padding-top: 8px;
 }
 .ritual-list button {
   min-height: 32px;
@@ -173,8 +173,8 @@
   border-radius: 8px;
 }
 .ritual-goal {
-  margin-top: 14px;
-  gap: 5px;
+  margin-top: 16px;
+  gap: 4px;
 }
 .ritual-goal h3 {
   margin: 0 auto 0 0;
@@ -183,25 +183,25 @@
 .ritual-goal select {
   font-size: 0.8rem;
   min-width: 0;
-  padding: 8px 3px;
+  padding: 8px 4px;
 }
 .ritual-content textarea {
   resize: vertical;
-  padding: 10px;
+  padding: 12px;
   width: 100%;
   font-size: 16px;
 }
 .ritual-primary {
   width: 96%;
-  margin: 18px auto 0;
+  margin: 16px auto 0;
   min-height: 42px;
   border-radius: 28px;
   font-weight: 700;
 }
 .ritual-skip {
   display: block;
-  margin: 9px auto 0;
-  padding: 6px 16px;
+  margin: 8px auto 0;
+  padding: 8px 16px;
 }
 .camp-phase {
   min-height: 24px;
@@ -237,7 +237,7 @@
     padding-bottom: max(8px, env(safe-area-inset-bottom));
   }
   .ritual-content header {
-    margin-bottom: 6px;
+    margin-bottom: 8px;
   }
   .ritual-content h3,
   .ritual-goal,
@@ -258,15 +258,15 @@
   background: #ffffff09;
   border: 1px solid #ffffff19;
   border-radius: 17px;
-  padding: 13px;
+  padding: 12px;
   margin-top: 12px;
 }
 .plan-heading {
   display: flex;
   align-items: flex-start;
-  gap: 9px;
+  gap: 8px;
 }
-.plan-heading h3 { margin: 0 0 3px; }
+.plan-heading h3 { margin: 0 0 4px; }
 .plan-heading button {
   display: grid;
   place-items: center;
@@ -288,15 +288,15 @@
 }
 .ritual-plan .ritual-list:empty { display: none; }
 .ritual-plan .ritual-list form { margin: 0; }
-.ritual-plan .ritual-list > div { padding: 0 2px; }
+.ritual-plan .ritual-list > div { padding: 0 4px; }
 .ritual-plan .ritual-goal {
   border-top: 1px solid #ffffff1c;
-  margin-top: 11px;
-  padding-top: 11px;
+  margin-top: 12px;
+  padding-top: 12px;
 }
 .ritual-plan .ritual-goal select {
   border-radius: 16px;
-  padding-inline: 7px;
+  padding-inline: 8px;
   color-scheme: dark;
 }
 @media (max-width: 370px) {

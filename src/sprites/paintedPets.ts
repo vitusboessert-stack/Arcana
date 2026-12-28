@@ -14,7 +14,7 @@ const shapes: Record<PetSpriteId, Shape> = {
 const path = (d: string, fill: string) => `<path d="${d}" fill="${fill}"/>`;
 const dot = (x: number, y: number, r: number, color: string) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`;
 
-export function paintPet({ sprite, color }: Pet, resting: boolean) {
+export function paintPet({ sprite, color }: Pet, resting: boolean, grounded = false) {
   const base = color || '#a98b78';
   const light = mixHex(base, '#f2d6ae', .33);
   const mid = mixHex(base, '#927c7d', .18);
@@ -53,7 +53,7 @@ export function paintPet({ sprite, color }: Pet, resting: boolean) {
       </g><g class="pet-step-near">
         ${path('M12 17H15L14.5 22.9Q11 23.6 11 22.5L12 21.5ZM21 17H25L24 22.8Q20.4 23.3 20.8 22L22 21Z', mid)}
       </g>`;
-      body = `<g class="pet-tail">${tail}</g>` + paws +
+      body = (grounded ? '' : `<g class="pet-tail">${tail}</g>`) + paws +
         path(resting ? 'M6 17Q10 12 18 13Q27 14 26 20Q23 24 12 22L5 21Z'
           : 'M9 15Q15 11 22 13Q26 15 25 18Q24 20 22 19.5Q18 18.6 15 19.5Q10 20 9 15Z', mid) +
         path('M12 15Q19 11 24 16Q19 14 12 15', light) +
@@ -140,6 +140,21 @@ export function paintPet({ sprite, color }: Pet, resting: boolean) {
     snowman: path('M10 5L19 4 20 6 10 7Z','#ae6355')+dot(13,18,.65,ink)+dot(13,21,.65,ink),
     scarecrow: path('M9 6L20 5 21 6 10 7ZM13 13L15 16 19 13 17 17 13 17Z','#deb175')+path('M13 19L16 18 17 21 14 22Z','#b88761')
   };
+  if (grounded) {
+    // The camp pose curls the tail forward across the paws, inside the 28×24 viewBox.
+    let tail = '';
+    if (sprite === 'bunny' || sprite === 'bear') {
+      markings.bunny = path('M10 17L13 15 12 18 9 19Z',pale);
+      tail = dot(24, 20.5, 1.9, sprite === 'bunny' ? pale : shade);
+    } else if (['cat','fox','wolf','pup','squirrel'].includes(sprite)) {
+      markings.squirrel = '';
+      tail = path('M23 19Q28 19 26 22Q23 24 14 23Q12 21 15 21Q22 22 23 19Z',shade);
+      if (sprite === 'fox') tail += path('M18 21Q12 20 14 23L18 23Z',pale);
+    } else if (shapes[sprite] === 'bird') {
+      tail = path('M18 20L26 22 23 23 18 22Z',shade);
+    }
+    if (tail) body += `<g class="pet-tail">${tail}</g>`;
+  }
   body += shapes[sprite] === 'mammal'
     ? `<g class="pet-head" transform="translate(0 ${resting ? 2 : 0})">${markings[sprite]}${eye(8,14.4)}</g>`
     : markings[sprite];

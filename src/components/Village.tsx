@@ -123,7 +123,7 @@ export function Village({save, update, open, phase}: Props & {phase:TimePhase; o
     </HouseView> : place === 'Expeditions' && <CompanionMotionSheet className="companion-sheet v-sheet" label={label} onClose={() => choose(undefined)}>
       {dismiss => <div className="v-body">
         <header><h2>{label}</h2><span>{save.gold} Gold</span>
-          <button aria-label={de ? 'Schließen' : 'Close'} onClick={() => dismiss()}><X size={18}/></button>
+          <button data-sheet-close aria-label={de ? 'Schließen' : 'Close'} onClick={() => dismiss()}><X size={18}/></button>
         </header>
         <Expeditions save={save} update={update}/>
       </div>}

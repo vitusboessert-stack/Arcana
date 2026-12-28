@@ -23,7 +23,7 @@
 }
 .v-pin span svg {width:65%;height:auto;display:block;place-self:center}
 .v-pin b {
-  position:relative;isolation:isolate;margin-top:-3px;padding:0 13px;white-space:nowrap;
+  position:relative;isolation:isolate;margin-top:-3px;padding:0 12px;white-space:nowrap;
   min-width:clamp(65px,20vw,92px);font:700 clamp(11px,3.2vw,14px)/26px var(--font-display);color:#36241f;
 }
 .v-pin b svg {position:absolute;inset:0;width:100%;height:100%;z-index:-1}
@@ -31,27 +31,27 @@
 .v-pin[data-place="Expeditions"] .v-alert {bottom:29px;right:calc(50% + 26px)}
 .v-pin:active {filter:brightness(.92)}
 .companion-sheet.v-sheet::backdrop {background:#09071370;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
-.v-body {color:#f5f2f9;display:grid;gap:14px;font:500 14px/1.4 var(--font-sans);padding:16px 16px max(20px,env(safe-area-inset-bottom))}
+.v-body {color:#f5f2f9;display:grid;gap:16px;font:500 14px/1.4 var(--font-sans);padding:16px 16px max(24px,env(safe-area-inset-bottom))}
 .v-body header,.v-room,.v-back,.v-trip strong,.v-land span,.v-land h3 {display:flex;align-items:center;gap:8px}
 .v-body header h2 {font-size:22px;margin-right:auto}
 .v-body header span {color:#ebc882}
-.v-body header button,.v-room button,.v-land b {padding:9px;border-radius:24px;background:#ffffff12}
+.v-body header button,.v-room button,.v-land b {padding:8px;border-radius:24px;background:#ffffff12}
 .v-room {justify-content:space-between;min-height:42px;border-bottom:1px solid #ffffff12;padding-bottom:8px}
 .v-body h3,.v-back {font-size:17px;font-weight:650}
-.v-action {width:100%;border-radius:25px;padding:13px;background:var(--arcana-lavender);color:#19131f;font-weight:700}
+.v-action {width:100%;border-radius:25px;padding:12px;background:var(--arcana-lavender);color:#19131f;font-weight:700}
 .v-body button:disabled:not(.v-land) {opacity:.48}
 .v-list {display:grid;gap:12px;max-height:50dvh;overflow-y:auto;scrollbar-width:none}
-.v-land {position:relative;border-radius:18px;overflow:hidden;isolation:isolate;min-height:155px;display:flex;flex-direction:column;justify-content:end;align-items:start;padding:16px;gap:6px;text-align:left;text-shadow:0 1px 4px #000}
+.v-land {position:relative;border-radius:18px;overflow:hidden;isolation:isolate;min-height:155px;display:flex;flex-direction:column;justify-content:end;align-items:start;padding:16px;gap:8px;text-align:left;text-shadow:0 1px 4px #000}
 .v-land i,.v-land:before {position:absolute;inset:0;z-index:-2;background:url('../assets/trails.webp') no-repeat;background-size:202% auto;}
 .v-land i {inset:50% 0 auto;aspect-ratio:1;translate:0 -50%;background-size:202% 303%}
 .v-land:before {content:'';z-index:-1;background:linear-gradient(transparent 5%,#100c1eef)}
 .v-land:has(svg.lucide-lock) i {filter:saturate(.45) brightness(.6)}
-.v-land b {position:absolute;right:14px;top:14px;background:#1e182dea;color:#efdeff;padding:6px 14px}
-.v-land+.v-action {margin-top:10px}
+.v-land b {position:absolute;right:14px;top:14px;background:#1e182dea;color:#efdeff;padding:8px 16px}
+.v-land+.v-action {margin-top:12px}
 .v-body progress {display:block;appearance:none;border:0;width:100%;height:6px;background:#ffffff38;border-radius:10px;overflow:hidden;accent-color:var(--arcana-lavender)}
 .v-body progress::-webkit-progress-bar {background:transparent}
 .v-body progress::-webkit-progress-value {background:var(--arcana-lavender)}
-.v-trip {display:grid;gap:10px;border-radius:14px;padding:14px;background:#ffffff0c}
+.v-trip {display:grid;gap:12px;border-radius:14px;padding:16px;background:#ffffff0c}
 .v-trip p {font-variant-numeric:tabular-nums;color:#c9bdde}
 
 @media (prefers-reduced-motion: no-preference) {
@@ -114,7 +114,7 @@
 }
 .tavern-marker.wanted span {background:#ffd454;color:#402505;border-color:#fff0a2}
 .tavern-menu {gap:8px}
-.tavern-menu .house-row {padding-block:6px}
+.tavern-menu .house-row {padding-block:8px}
 .tavern-menu .house-row>svg:first-child {background:#b595dd1c}
 .inn-light circle {opacity:.2}
 @media(prefers-reduced-motion:no-preference){
@@ -126,11 +126,11 @@
 .inn-face {position:absolute;width:100%;aspect-ratio:2/3;background-size:201% 201%;background-repeat:no-repeat;top:50%;transform:translateY(-50%)}
 .inn-talk .merlin-portrait {position:relative;overflow:hidden}
 .inn-talk .merlin-portrait .inn-face {width:160%;left:-30%;transform:translateY(-39%)}
-.inn-exit {position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 14px);background:#16131be6;border-radius:12px;padding:11px}
+.inn-exit {position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 14px);background:#16131be6;border-radius:12px;padding:12px}
 .inn-lines {position:relative;margin:-4vh 5% 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 .inn-lines .merlin-dialogue {background:#24222b;border-color:#ffffff21;margin:0}
 .inn-lines .merlin-nameplate,.inn-lines .merlin-portrait {background:inherit;border-color:inherit}
-.inn-answers {display:grid;gap:8px;margin-top:14px}
+.inn-answers {display:grid;gap:8px;margin-top:16px}
 .inn-answers>button {display:flex;gap:12px;align-items:center;text-align:left;padding:12px 16px;min-height:46px;background:#232129;border-radius:14px;font:500 14px/1.4 var(--font-sans)}
 .inn-answers>button:before {content:'›';color:var(--arcana-lavender);font-size:19px}
 .inn-answers>button:active {background:#423749}
@@ -142,10 +142,10 @@
 .bounty-art {display:grid;place-items:center;height:clamp(105px,25dvh,230px);margin:8px auto;color:#ffcf7a;background:radial-gradient(closest-side,#af8fde26,transparent)}
 .bounty-art>svg:not(.lucide) {height:100%;width:100%;min-height:0}
 .bounty-art[data-hidden=true]>svg {filter:brightness(var(--discover,0)) drop-shadow(0 0 2px var(--arcana-lavender)) drop-shadow(0 0 4px var(--arcana-lavender))}
-.bounty-body small {display:block;margin-bottom:6px;font-weight:750;color:#ffcf7a;text-transform:uppercase;letter-spacing:.15em}
-.bounty-link,.bounty-loot {width:100%;padding:14px;margin:14px 0;border:1px solid #ffffff12;background:#242329;border-radius:16px}
+.bounty-body small {display:block;margin-bottom:8px;font-weight:750;color:#ffcf7a;text-transform:uppercase;letter-spacing:.15em}
+.bounty-link,.bounty-loot {width:100%;padding:16px;margin:16px 0;border:1px solid #ffffff12;background:#242329;border-radius:16px}
 .bounty-link strong,.bounty-link span {justify-content:space-between}
-.bounty-link span {margin-top:10px;color:#ccc9d2;font-size:13px}
+.bounty-link span {margin-top:12px;color:#ccc9d2;font-size:13px}
 .bounty-track {background:#ffffff14;border-radius:8px;overflow:hidden}
 .bounty-track i {height:7px}
 .bounty-loot strong {margin-right:auto}
@@ -167,7 +167,7 @@
 .camp-sky[data-time=day] {background:linear-gradient(#70bfff99,#c5edff73);mix-blend-mode:screen}
 .camp-sky[data-time=dusk] {background:linear-gradient(#59337355,#f784554f)}
 .camp-sky[data-time=night] {background:linear-gradient(#080c31cc,#19215299)}
-.boss-awakens {position:fixed;inset:0;z-index:60;width:100%;height:100dvh;background:#100b1bba;backdrop-filter:blur(10px);display:grid;place-items:center;align-content:center;gap:18px;animation:awaken 2.4s both}
+.boss-awakens {position:fixed;inset:0;z-index:60;width:100%;height:100dvh;background:#100b1bba;backdrop-filter:blur(10px);display:grid;place-items:center;align-content:center;gap:16px;animation:awaken 2.4s both}
 .boss-awakens small {color:#e4c6ff;text-transform:uppercase;letter-spacing:.2em}
 .boss-awakens strong {color:white;font:700 23px Georgia,serif}
 .boss-awakens>svg {width:min(72vw,350px);height:40dvh;animation:emerge 1.5s both}

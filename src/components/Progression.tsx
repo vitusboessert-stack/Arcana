@@ -92,7 +92,7 @@ export function Progression({save, back, update, children}: Props) {
     </button>}
     <dialog ref={attachSheet} onClose={() => select(null)} onClick={e => {if(e.target === e.currentTarget) dialog.current?.close();}}>
       <div>
-        <button aria-label={de?'Schließen':'Close'} className="pg-close" onClick={() => dialog.current?.close()}><X size={18}/></button>
+        <button data-sheet-close aria-label={de?'Schließen':'Close'} className="pg-close" onClick={() => dialog.current?.close()}><X size={18}/></button>
         {reward ? <>
           <h3>{reward.claimed ?? save.className} · Lv. {reward.level}</h3>
           <p className="pg-exclusive">✦ {de?'Exklusiv · Nicht im Markt erhältlich':'Exclusive · Unavailable in the Market'}</p>

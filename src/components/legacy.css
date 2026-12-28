@@ -23,7 +23,7 @@
   left: 4cqw;
   display: flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: 0.75rem;
   z-index: 3;
 }
 .legacy > header button,
@@ -126,7 +126,7 @@
 .ls-compare,
 .ls-options {
   display: flex;
-  gap: 0.6rem;
+  gap: 0.5rem;
   align-items: center;
   justify-content: space-between;
 }
@@ -168,7 +168,7 @@
 .ls-controls button,
 .ls-options button {
   border-radius: 2rem;
-  padding: 0.65rem 0.95rem;
+  padding: 0.75rem 1rem;
   background: #ffffff0d;
   border: 1px solid #ffffff21;
 }
@@ -179,7 +179,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
+  gap: 0.5rem;
   font-weight: 700;
 }
 .ls-forgebar .ls-action {
@@ -216,7 +216,7 @@
 .ls-object svg {
   width: 32px;
   height: 32px;
-  padding: 6px;
+  padding: 8px;
   border-radius: 50%;
   border: 1px solid #ead5ca66;
   background: #281e3299;
@@ -252,7 +252,7 @@
 }
 .legacy-sheet h3 {
   font-size: 1.2rem;
-  margin: 1rem 0 0.6rem;
+  margin: 1rem 0 0.5rem;
 }
 .legacy-sheet p,
 .ls-line small {
@@ -266,8 +266,8 @@
 .legacy-sheet textarea {
   width: 100%;
   border-radius: 1rem;
-  margin: 0.45rem 0;
-  padding: 0.8rem;
+  margin: 0.5rem 0;
+  padding: 0.75rem;
   background: #ffffff09;
   border: 1px solid #ffffff16;
   text-align: left;
@@ -371,7 +371,7 @@
   display: flex;
   align-items: center;
   justify-content: end;
-  gap: 0.3rem;
+  gap: 0.25rem;
 }
 .ls-forgebar > .ls-action:disabled {
   flex: none;

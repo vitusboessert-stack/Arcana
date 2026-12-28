@@ -174,7 +174,7 @@ export function OnboardingFlow({
                       onClick={() => setSelectedClass(c)}
                       aria-pressed={active}
                       style={{ '--onboarding-class-color': CLASS_COLORS[c] } as CSSProperties}
-                      className="onboarding-class-card relative isolate flex min-h-48 min-w-0 flex-col items-start overflow-hidden rounded-2xl border p-3.5 text-left sm:p-4"
+                      className="onboarding-class-card relative isolate flex min-h-48 min-w-0 flex-col items-start overflow-hidden rounded-2xl border p-4 text-left sm:p-4"
                     >
                       <HeroAvatar
                         avatar={{ ...avatar, bg: 0 }}
@@ -191,7 +191,7 @@ export function OnboardingFlow({
                         {CLASS_DESCRIPTIONS[c]}
                       </span>
                       <span
-                        className={`mt-3 inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-xs font-bold ${active ? 'bg-[#353045] text-white' : 'bg-[#f0edf4] text-[#191620]'}`}
+                        className={`mt-3 inline-flex min-h-8 items-center gap-2 rounded-full px-3 text-xs font-bold ${active ? 'bg-[#353045] text-white' : 'bg-[#f0edf4] text-[#191620]'}`}
                       >
                         {active ? 'Selected Path' : 'Choose Class'}
                         {active ? (

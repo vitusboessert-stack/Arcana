@@ -3,24 +3,16 @@ import campPlaceholder from '../assets/images/camp-scene-placeholder.webp?inline
 import campDuskBg from '../assets/images/arcana_camp_dusk_1797179056761.webp';
 import type { TimePhase, WeatherKind } from '../engine/atmosphere';
 
-const phaseTint: Record<TimePhase, string> = {
-  dawn: 'brightness(1.03) saturate(1.02) sepia(.08) hue-rotate(-6deg)',
-  day: 'brightness(1.08) saturate(1.05)',
-  dusk: 'brightness(1) saturate(1)',
-  night: 'brightness(.76) saturate(.9) hue-rotate(12deg)',
-};
+import { campLight } from '../engine/campLight';
 
-export function PaintedCamp({ phase, weather }: { phase: TimePhase; weather: WeatherKind }) {
+const presetHour = { dawn: 6, day: 12, dusk: 20, night: 23 };
+
+export function PaintedCamp({ phase, weather, hour = presetHour[phase] }: { phase: TimePhase; weather: WeatherKind; hour?: number }) {
   const id = useId();
-  const embers = phase==='dawn';
-  const lowFire = phase==='night' || embers;
+  const light = campLight(hour);
   const storm = weather === 'storm';
   const snow = weather === 'snow';
-  const filter = storm
-    ? 'brightness(.78) saturate(.75) contrast(1.04)'
-    : snow
-      ? 'brightness(.96) saturate(.72) hue-rotate(-8deg)'
-      : phaseTint[phase];
+  const filter = `brightness(${light.brightness * (storm ? .82 : 1)}) saturate(${storm || snow ? .74 : 1})`;
 
   return (
     <div className="painted-camp-art relative overflow-hidden bg-[#0d0d10]" aria-hidden="true">
@@ -28,7 +20,7 @@ export function PaintedCamp({ phase, weather }: { phase: TimePhase; weather: Wea
         className="absolute inset-0 bg-cover bg-center transition-[filter] duration-500"
         style={{ filter, backgroundImage: `url("${campDuskBg}"), url("${campPlaceholder}")` }}
       />
-      <div className="camp-sky" data-time={phase} />
+      <div className="camp-sky" style={{background:light.sky, opacity: .35 + light.stars*.42}} />
       <svg viewBox="0 0 360 480" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">
         <defs>
           <radialGradient id={`${id}fireGlow`} cx="50%" cy="50%" r="50%">
@@ -48,47 +40,49 @@ export function PaintedCamp({ phase, weather }: { phase: TimePhase; weather: Wea
           </linearGradient>
         </defs>
 
-        {phase==='night' && <g stroke="#fff3dc" strokeLinecap="round">
+        <g opacity={weather === 'clear' ? light.stars : 0} fill="#ffefdc">
+          {Array.from({length:36}, (_,i) => <circle key={i} cx={12 + (i*137)%336} cy={8 + (i*i*7+i*11)%105} r={.4+i%4*.16}/>)}
+        </g>
+        <ellipse cx="180" cy="353" rx="255" ry="48" fill={`url(#${id}mist)`} opacity={light.mist}/>
+        <defs>
+          <radialGradient id={id+'mist'}>
+            <stop stopColor="#d6e5fa"/><stop offset="1" stopColor="#c9dfff" stopOpacity="0"/>
+          </radialGradient>
+        </defs>
+        <g opacity={weather === 'clear' ? light.stars : 0} stroke="#fff3dc" strokeLinecap="round">
           {[0,1].map(i=><g key={i} transform={i?'translate(290 66)':'translate(210 85)'}>
             <g className="camp-meteor" style={{animationDelay:i?'9s':'2s'}}>
               <path d="M0 0l24-12" opacity=".42"/><path d="M0 0l9-4.5" strokeWidth="1.4"/>
               <circle r="1.2" fill="white"/>
             </g>
           </g>)}
-        </g>}
-        {lowFire && <g>
-          <defs>
-            <radialGradient id={id+'-ground'}>
-              <stop stopColor={embers?'#be965e':'#755043'}/><stop offset=".61" stopColor={embers?'#b18f59':'#725141'}/>
-              <stop offset="1" stopColor="#967048" stopOpacity="0"/>
-            </radialGradient>
-          </defs>
-          <ellipse cx="230" cy="300" rx="62" ry="72" fill={'url(#'+id+'-ground)'}/>
-          <ellipse cx="230" cy="333" rx="39" ry="10" fill="#453337" opacity=".68"/>
-          <path d="M195 330l7-9 13-2 12 5 18-6 12 2 8 11-16 5-39 1Z" fill="#513841"/>
-          <path d="M207 326l31-6 8 4-30 6Zm18-6 25 6-4 4-25-6Z" fill="#eb7239"/>
-          <path d="M214 326l11-2m11 2 7 2" stroke="#ffd299" strokeWidth="2"/>
-          <path d="M193 330l6-7 11 1 3 10 8-5 14 1 4 8 4-9 14-2 8 6-11 6-40 1Z" fill="#695055"/>
-          <path d="M199 324l10 1 2 4-12-1Zm23 6h12l2 3-18 1Zm22 0 11-2 4 3-17 3Z" fill="#a47261"/>
-        </g>}
-        <g opacity={embers ? .45 : 1} transform={lowFire?'translate(230 324) scale(.72 .53) translate(-230 -324)':undefined}>
+        </g>
+        <g className="hearth-light" fill={`url(#${id}fireGlow)`}>
+          <ellipse cx="226" cy="338" rx="112" ry="28"/>
+          <ellipse cx="96" cy="245" rx="86" ry="65" opacity=".32"/>
+          <ellipse cx="62" cy="289" rx="46" ry="29" opacity=".42"/>
+        </g>
+        <g>
         <ellipse cx="222" cy="304" rx="76" ry="52" fill={`url(#${id}fireGlow)`} className="painted-camp-flame" />
         <g className="camp-smoke" fill="#dbc9be">
           {[0,1,2,3].map(i => <ellipse key={i} cx={228+i%2*4} cy="282" rx="5" ry="8"
             style={{animationDelay: `-${i*1.7}s`}}/>)}
         </g>
-        {!embers && <CampFlames />}
+        <CampFlames />
         </g>
-        <g className="tent-light">
+        <rect x="46" y="211" width="10" height="13" rx="2" fill="#614331" opacity={(1-light.lantern)*.86}/>
+        <g opacity={light.lantern}><g className="tent-light">
           <circle cx="51" cy="218" r="28" fill={`url(#${id}lanternGlow)`} />
           <rect x="46" y="211" width="10" height="13" rx="2" fill="#ffdd91" opacity=".47"/>
-        </g>
-        {(phase === 'night' || phase === 'dusk') && !storm && !snow && weather !== 'rain' &&
+        </g></g>
+        <g opacity={light.flies}>
+        {light.flies > 0 && !storm && !snow && weather !== 'rain' &&
           [[28,275],[61,300],[111,221],[182,241],[276,260],[317,239],[336,284],[297,304],[78,374],[215,389]].map(([x,y],i) =>
             <g key={x} className="camp-firefly" style={{animationDelay:`-${i*2.71}s`,animationDuration:`${5+i%4*.87}s`}}>
               <circle cx={x} cy={y} r="5" fill={`url(#${id}lanternGlow)`}/>
               <circle cx={x} cy={y} r=".95" fill="#ffe7a3"/>
             </g>)}
+        </g>
 
         {(weather === 'rain' || storm) && (
           <g stroke="#cdd4e4" strokeWidth=".65" opacity=".45">
@@ -177,7 +171,9 @@ export function CampFlames() {
       <path fill="#fff2b6" d="M226 324Q220 319 226 310L229 314L232 305Q238 319 233 324Z"/>
       {[218,234,226,242,222,237].map((x,i) =>
         <circle key={x} cx={x} cy={301 + i % 3 * 6} r={i % 2 ? .8 : 1.15} fill="#ffe8ab"
-          style={{ animationDelay: (-i * .41) + 's' }}/>)}
+          style={{ animationDelay: (-i * .41) + 's', animationDuration: (1.9 + i*.24)+'s',
+            '--drift': (i%2 ? -1 : 1)*(6+i*3)+'px', '--rise': (-52-i*6)+'px' } as React.CSSProperties}/>)}
+      <circle className="large-ember" cx="229" cy="305" r="2" fill="#ffbb67"/>
     </g>
   );
 }

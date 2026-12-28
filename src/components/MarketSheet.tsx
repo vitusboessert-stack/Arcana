@@ -41,7 +41,7 @@ export function MarketSheet({ item, gold, price, selling, supply, de, close, sel
           <h2 id="trade-name">{item.name}</h2>
           <p>{[item.rarity, supply ? (de ? 'Vorräte' : 'Supplies') : item.detail, item.worn && (de ? 'Angelegt' : 'Equipped')].filter(Boolean).join(' · ')}</p>
         </div>
-        <button type="button" aria-label={de ? 'Schließen' : 'Close'} onClick={close}><X size={18}/></button>
+        <button type="button" data-sheet-close aria-label={de ? 'Schließen' : 'Close'} onClick={close}><X size={18}/></button>
       </header>
       <details className="trade-box">
         <summary><Info size={16}/> {de ? 'Gegenstandsdetails' : 'Item details'} <ChevronRight size={16} className="ml-auto"/></summary>

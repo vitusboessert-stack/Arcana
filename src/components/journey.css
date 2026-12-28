@@ -21,13 +21,13 @@ body:has(.journey) {
 .journey-sheet h2 {
   font: 700 var(--ui-page-title) / 1.14 var(--font-display);
   letter-spacing: -0.02em;
-  margin: 10px 0;
+  margin: 12px 0;
 }
 .journey > p,
 .story-page p {
   color: var(--muted);
   line-height: 1.45;
-  margin-bottom: 22px;
+  margin-bottom: 24px;
 }
 .journey > header,
 .journey-sheet header {
@@ -68,7 +68,7 @@ body:has(.journey) {
   text-align: center;
 }
 .journey > footer button + button {
-  margin-top: 10px;
+  margin-top: 12px;
   min-height: 32px;
   font-weight: 600;
 }
@@ -135,18 +135,18 @@ body:has(.journey) {
   font-weight: 700;
 }
 .story-page h1 {
-  margin: 3px 0;
+  margin: 4px 0;
   font-size: 28px;
 }
 .story-page p {
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 .story-page button:not(.journey-next) {
   display: flex;
   gap: 12px;
   text-align: left;
   align-items: center;
-  padding: 9px 0;
+  padding: 8px 0;
   font-weight: 600;
   width: 100%;
 }
@@ -187,12 +187,12 @@ body:has(.journey) {
   display: block;
   font: 400 12.5px/1.4 var(--font-sans, sans-serif);
   color: var(--muted);
-  margin-top: 2px;
+  margin-top: 4px;
 }
 .journey-grid,
 .journey-list {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 .journey-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -200,7 +200,7 @@ body:has(.journey) {
 .journey-card,
 .journey > input {
   position: relative;
-  padding: 11px;
+  padding: 12px;
   background: var(--card);
   border: 1px solid #ffffff08;
   border-radius: 13px;
@@ -248,12 +248,12 @@ body:has(.journey) {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
   min-height: 58px;
   text-align: left;
 }
 .journey-list div.journey-card {
-  padding: 0 11px;
+  padding: 0 12px;
 }
 .journey-card b {
   margin-left: auto;
@@ -284,9 +284,9 @@ body:has(.journey) {
   right: 42px;
   top: 50%;
   transform: translateY(-50%);
-  padding: 7px 10px;
+  padding: 8px 12px;
   display: flex;
-  gap: 3px;
+  gap: 4px;
   align-items: center;
   background: #ffffff14;
   border-radius: 18px;
@@ -294,7 +294,7 @@ body:has(.journey) {
 }
 .guide-note {
   display: flex;
-  gap: 9px;
+  gap: 8px;
   align-items: flex-start;
   margin-top: 16px;
   font: 16px/1.36 var(--font-display);
@@ -305,7 +305,7 @@ body:has(.journey) {
   border-radius: 50%;
 }
 .guide-note div {
-  padding: 11px 13px;
+  padding: 12px 12px;
   border-radius: 12px;
   background: var(--card);
 }
@@ -343,7 +343,7 @@ dialog.journey-sheet {
   color: white;
 }
 .journey-wheels {
-  padding: 8px 6% 18px;
+  padding: 8px 6% 16px;
 }
 .journey-wheel {
   flex: 1;
@@ -401,15 +401,15 @@ dialog.journey-sheet {
 }
 @media (max-width: 355px) {
   .journey-list div.journey-card {
-    padding: 0 6px;
+    padding: 0 8px;
   }
   .journey-list div.journey-card button {
     font-size: 12px;
-    gap: 5px;
+    gap: 4px;
   }
   .journey-time {
     right: 32px;
-    padding: 7px 5px;
+    padding: 8px 4px;
   }
   .journey-list div.journey-card i {
     width: 26px;
@@ -425,9 +425,9 @@ dialog.journey-sheet {
 }
 .journey-tip {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   align-items: center;
-  padding: 11px 12px;
+  padding: 12px 12px;
   margin-top: 8px;
   font-size: 13px;
   color: #c6c6cb;
@@ -455,7 +455,7 @@ dialog.journey-sheet {
 }
 .journey .journal-note {
   display: block;
-  padding: 28px 16px 16px;
+  padding: 32px 16px 16px;
   position: relative;
   font: 16px/1.55 var(--font-display);
   overflow-wrap: anywhere;
@@ -467,7 +467,7 @@ dialog.journey-sheet {
   display: flex;
   align-items: center;
   padding: 4px 12px 4px 4px;
-  gap: 7px;
+  gap: 8px;
   border-radius: 30px;
   background: #252529ed;
   font-size: var(--ui-body);
@@ -491,7 +491,7 @@ dialog.journey-sheet {
   inset: 0;
 }
 .chapter-title {
-  padding: 15px 0 13dvh;
+  padding: 16px 0 13dvh;
   font: 16px var(--font-display);
 }
 .chapter-title small {
@@ -514,11 +514,11 @@ dialog.journey-sheet {
 .first-effort {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin: 12px 0;
 }
 .first-effort button {
-  padding: 10px 6px;
+  padding: 12px 8px;
   border-radius: 10px;
   background: var(--card);
 }

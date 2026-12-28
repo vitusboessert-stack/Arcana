@@ -52,7 +52,7 @@ function Sheet({
         <section>
           <header>
             <h2>{title}</h2>
-            <button aria-label="Close" onClick={() => dismiss()}>
+            <button data-sheet-close aria-label="Close" onClick={() => dismiss()}>
               <X size={19} />
             </button>
           </header>

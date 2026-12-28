@@ -63,11 +63,13 @@ export function SlowDay({save,close,start}:{save:HeroSave;close:()=>void;start:(
   const [steps,setSteps] = useState<Record<string,string>>({});
   const ready = habits.length>0 && habits.every(h=>steps[h.id]?.trim() && steps[h.id].trim().toLowerCase()!==h.title.trim().toLowerCase());
   const unlock = next && new Date(next+'T12:00:00').toLocaleDateString(de?'de-DE':'en-GB',{weekday:'long',day:'numeric',month:'long'});
-  return <CompanionMotionSheet label="Slow Day" className="completion-sheet slow-sheet" onClose={close}>
+  return <CompanionMotionSheet label="Slow Day"
+    canDismiss={() => !Object.values(steps).some(value => value.trim()) || confirm(de ? 'Ungespeicherte Schritte verwerfen?' : 'Discard unsaved steps?')}
+    className="completion-sheet slow-sheet" onClose={close}>
     {dismiss=><form className="completion-sheet-content" ref={form} onSubmit={event=>{event.preventDefault(); if(available && ready) dismiss(()=>start(steps));}}>
       <div className="completion-toolbar">
         <div className="completion-emblem"><TurtleIcon/></div>
-        <button type="button" aria-label={de?'Schließen':'Close'} onClick={()=>dismiss()}><X size={18}/></button>
+        <button type="button" data-sheet-close aria-label={de?'Schließen':'Close'} onClick={()=>dismiss()}><X size={18}/></button>
       </div>
       <div className="slow-scroll">
         <div className="slow-copy">
