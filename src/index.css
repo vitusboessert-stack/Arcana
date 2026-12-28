@@ -3165,7 +3165,7 @@ dialog[data-dragging]::backdrop {transition:none}
 /* Shared controls. Preserve artwork, semantic colors and native picker controls. */
 body {font-variant-numeric:lining-nums tabular-nums}
 body svg.lucide {stroke-width:var(--ui-icon-stroke);vertical-align:middle;flex-shrink:0}
-:is(button,a) > svg.lucide:only-child {display:block;margin-block:auto}
+:where(button,a) > svg.lucide:only-child {display:block;margin-block:auto}
 :is(.ui-icon-control,.task-header-actions button,.raid-round-action,.eq-icon,.td-more,.atlas-control) {
   display:inline-grid;place-items:center;line-height:1;
 }
