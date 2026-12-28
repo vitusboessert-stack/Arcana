@@ -1,3 +1,4 @@
+import { activeIcon, displayIcon } from './appIcons';
 import {installInteractions} from './interactions';
 import { followKeyboard } from './keyboard';
 import { keepPortrait } from './portrait';
@@ -31,6 +32,7 @@ async function mount() {
   createRoot(root).render(<Launch />);
 }
 
+if (activeIcon !== "Classic") displayIcon(activeIcon);
 keepPortrait();
 followKeyboard();
 void mount();

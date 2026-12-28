@@ -1,3 +1,4 @@
+import { AppIconPicker } from './AppIconPicker';
 import { HeaderSlot } from './HeaderSlot';
 import { useDraggableDialog } from './sheetDrag';
 import { hasPendingSave, syncDailyQuestBoard } from '../engine/game';
@@ -2117,6 +2118,7 @@ function SettingsSection({
         </div>
       </div>
 
+      <AppIconPicker de={lang==='de'}/>
       {/* Offline PWA Install */}
       <div className="flex flex-wrap items-center justify-between gap-4 p-6">
         <div className="flex min-w-0 flex-1 items-start gap-3">

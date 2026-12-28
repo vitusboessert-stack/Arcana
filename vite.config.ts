@@ -16,6 +16,21 @@ export default defineConfig(({mode}) => {
   const pagesPath = (process.env.PAGES_BASE_PATH ?? projectPath).replace(/^\/+|\/+$/g, '');
   const base = !ios && pagesPath ? `/${pagesPath}/` : '/';
 
+  const appManifest = {
+    id: base,
+    start_url: base,
+    scope: base,
+
+    name: 'ARCANA — Pixel RPG Habit Tracker',
+    short_name: 'ARCANA',
+    description:
+      'Offline pixel RPG habit tracker where daily habits fuel hero gear, boss battles, companions, and your personal sanctuary.',
+
+    display: 'standalone' as const,
+    orientation: 'portrait-primary' as const,
+    theme_color: '#19191c',
+    background_color: '#19191c',
+  };
   return {
     base,
     define: {
@@ -24,6 +39,22 @@ export default defineConfig(({mode}) => {
 
     plugins: [
       react(),
+      !ios && {
+        name: 'alternate-icon-manifests',
+        apply: 'build',
+        generateBundle() {
+          for (const file of fs.readdirSync('public/icons').filter(f => f.endsWith('-192.png'))) {
+            const name = file.replace('-192.png', '');
+            this.emitFile({
+              type:'asset', fileName:name+'.webmanifest',
+              source:JSON.stringify({...appManifest, icons:[
+                {src:base+'icons/'+file, sizes:'192x192', type:'image/png'},
+                {src:base+'icons/'+name+'.png', sizes:'512x512', type:'image/png', purpose:'any maskable'},
+              ]}),
+            });
+          }
+        },
+      },
       {
         name: 'paint-launch-before-app-styles',
         apply: 'build',
@@ -54,35 +85,22 @@ export default defineConfig(({mode}) => {
         ],
 
         manifest: {
-          id: base,
-          start_url: base,
-          scope: base,
-
-          name: 'ARCANA — Pixel RPG Habit Tracker',
-          short_name: 'ARCANA',
-          description:
-            'Offline pixel RPG habit tracker where daily habits fuel hero gear, boss battles, companions, and your personal sanctuary.',
-
-          display: 'standalone',
-          orientation: 'portrait-primary',
-          theme_color: '#19191c',
-          background_color: '#19191c',
-
+          ...appManifest,
           icons: [
             {
-              src: `${base}pwa-192x192.png?v=plain-a`,
+              src: `${base}pwa-192x192.png?v=classic-v2`,
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: `${base}pwa-512x512.png?v=plain-a`,
+              src: `${base}pwa-512x512.png?v=classic-v2`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: `${base}pwa-maskable-512x512.png?v=plain-a`,
+              src: `${base}pwa-maskable-512x512.png?v=classic-v2`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',

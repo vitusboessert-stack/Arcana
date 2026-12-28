@@ -9,9 +9,35 @@ private final class GearImpact: NSObject, WKScriptMessageHandler {
     }
 }
 
+private final class IconPicker: NSObject, WKScriptMessageHandlerWithReply {
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage,
+                               replyHandler: @escaping (Any?, String?) -> Void) {
+        guard message.frameInfo.isMainFrame, let name = message.body as? String else {
+            replyHandler(nil, "Invalid request")
+            return
+        }
+        let app = UIApplication.shared
+        if name == "current" {
+            replyHandler(app.alternateIconName ?? "Classic", nil)
+            return
+        }
+        guard app.supportsAlternateIcons,
+              ["Classic", "Dusk", "Night", "Day", "Autumn", "Winter", "Aurora", "Rain", "Sunset"].contains(name) else {
+            replyHandler(nil, "Icon unavailable")
+            return
+        }
+        app.setAlternateIconName(name == "Classic" ? nil : name) { error in
+            DispatchQueue.main.async {
+                replyHandler(error == nil ? name : nil, error?.localizedDescription)
+            }
+        }
+    }
+}
+
 private final class ArcanaController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
+        webView?.configuration.userContentController.addScriptMessageHandler(IconPicker(), contentWorld: .page, name: "arcanaIcon")
         webView?.configuration.userContentController.add(GearImpact(), name: "gearImpact")
     }
 }
