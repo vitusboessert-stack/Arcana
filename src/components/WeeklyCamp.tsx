@@ -33,7 +33,7 @@ export function WeeklyCamp({save,date,update,close}:{
         <button data-sheet-close aria-label={t('Close','Schließen')} onClick={()=>dismiss()}><X size={19}/></button>
       </header>
       {chest ? <div className="week-prize" data-open={!!note?.chest}>
-        <FocusChest />
+        <div className="completion-emblem focus-reward-emblem" aria-hidden="true"><FocusChest /></div>
         <h2>{t('Weekly Chest','Wochentruhe')}</h2>
         {note?.chest ? <strong>+{note.chest.gold} Gold · +{note.chest.xp} {t('XP','EP')}</strong> :
           <p>{t('Your habits and tasks bring gold. Focus time and boss victories add XP.','Habits und Aufgaben bringen Gold. Fokuszeit und Boss-Siege bringen zusätzliche EP.')}</p>}
