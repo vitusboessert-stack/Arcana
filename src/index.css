@@ -2837,8 +2837,9 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
   html[data-page-motion]::view-transition-new(root) {
     mix-blend-mode:normal;animation:page-in var(--page-duration) cubic-bezier(.28,.68,.26,1) both;
   }
-  html[data-page-motion=open]::view-transition-old(root) {animation-name:page-recede}
-  html[data-page-motion=realm] {--page-duration:600ms}
+  html[data-page-motion=settings] {--page-duration:320ms}
+  html:is([data-page-motion=open],[data-page-motion=settings])::view-transition-old(root) {animation-name:page-recede}
+  html[data-page-motion=realm] {--page-duration:500ms}
   html[data-page-motion=realm]::view-transition-old(root),
   html[data-page-motion=realm]::view-transition-new(root) {
     animation-timing-function:cubic-bezier(.32,.1,.2,1);

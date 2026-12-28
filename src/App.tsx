@@ -651,7 +651,7 @@ export default function App() {
       window.scrollTo({ top: 0, behavior: 'instant' });
     };
     if (nextTab === 'realm' || tab === 'realm') {
-      navigatePage(change, tab === 'realm', origin, nextTab === 'realm' && !section ? 'realm' : 'open');
+      navigatePage(change, tab === 'realm', origin, section === 'Settings' ? 'settings' : nextTab === 'realm' && !section ? 'realm' : 'open');
     }
     else change();
   };
