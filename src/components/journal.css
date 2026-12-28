@@ -90,7 +90,7 @@
 .journal-date label { width:auto; height:8cqw; padding:0 4cqw; background:#54384e; color:#fff0de; gap:2cqw }
 .journal-date input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer }
 .journal-date label:focus-within { outline:2px solid #855974 }
-.journal-summary { align-items:baseline; white-space:nowrap; border-bottom:1px solid #68423d44; padding-bottom:1.8cqw }
+.journal-summary { align-items:baseline; white-space:nowrap; border-bottom:var(--ui-border) solid #68423d44; padding-bottom:1.8cqw }
 .journal-sheet strong { color:#402c39!important; font-size:4cqw }
 .journal-summary span { margin-left:auto; font-size:var(--ui-caption) }
 .game-shell:has(.journal-view) > .pixel-dock {
@@ -100,7 +100,7 @@
 }
 .game-shell:has(.journal-view) .pixel-dock button[aria-current=page] { background:rgb(255 255 255 / .08) }
 .journal-sheet ol { flex:1; min-height:0; overflow:auto; scrollbar-width:none; margin:0; padding:0 0 0 8cqw; overscroll-behavior:contain; background:linear-gradient(#76504880,#76504880) 2.4cqw center/1px 94% no-repeat }
-.journal-sheet li { min-height:20%; padding:1.1cqw 0; border-bottom:1px solid #68423d32; position:relative }
+.journal-sheet li { min-height:20%; padding:1.1cqw 0; border-bottom:var(--ui-border) solid #68423d32; position:relative }
 .journal-sheet li::before { content:''; position:absolute; left:-6.5cqw; width:2cqw; height:2cqw; border:1.5px solid #604052; background:var(--journal-paper); transform:rotate(45deg) }
 .journal-sheet li span { overflow-wrap:anywhere }
 .journal-sheet time { margin-left:auto; flex:none }
@@ -162,7 +162,7 @@
 .journal-week {padding:4px 4% max(12px,env(safe-area-inset-bottom));background:linear-gradient(#19191c,#0d0d0f 28%)}
 .journal-week h2 {margin:0 0 8px;font:700 16px/1.25 var(--font-display)}
 .journal-week>div {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1cqw}
-.journal-week button {color:#aaaab1;font:500 12px/1.4 var(--font-sans)}
+.journal-week button {color:var(--ui-secondary);font:500 12px/1.4 var(--font-sans)}
 .journal-week button:disabled {opacity:.48}
 .journal-week button[aria-pressed=true] {color:white;font-weight:700}
 .journal-week button>span {

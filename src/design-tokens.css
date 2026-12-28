@@ -33,9 +33,16 @@
   --ui-filter-height: 1.8125rem;
   --ui-border: 1px;
   --ui-touch: 2.75rem;
+  --ui-secondary: #b5b1bd;
+  --ui-field: #242429;
+  --ui-primary-height: 3rem;
+  --ui-disabled: .45;
+  --ui-sheet-blur: 8px;
+  --ui-icon-stroke: 2;
 }
 
 @theme inline {
+  --color-secondary: var(--ui-secondary);
   --text-xs: var(--ui-caption);
   --text-sm: var(--ui-body);
   --text-base: var(--ui-card-title);
@@ -66,6 +73,7 @@
 }
 
 @utility ui-secondary-text {
+  color: var(--ui-secondary);
   font-size: var(--ui-secondary-text);
   font-weight: var(--ui-regular);
 }

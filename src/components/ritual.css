@@ -61,7 +61,7 @@
 }
 .ritual-content p,
 .ritual-skip {
-  color: #bbb6c2;
+  color:var(--ui-secondary);
   line-height: 1.4;
   font-size: 0.81rem;
 }
@@ -290,7 +290,7 @@
 .ritual-plan .ritual-list form { margin: 0; }
 .ritual-plan .ritual-list > div { padding: 0 4px; }
 .ritual-plan .ritual-goal {
-  border-top: 1px solid #ffffff1c;
+  border-top: var(--ui-border) solid #ffffff1c;
   margin-top: 12px;
   padding-top: 12px;
 }

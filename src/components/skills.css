@@ -64,7 +64,7 @@
 .skill-art { display: grid; place-items: center; aspect-ratio: 1; border-radius: .62rem; background: #bb8fe22b; color: var(--ink); }
 .skill-art svg { width: 80%; height: 80%; }
 .skill-spell h3 { overflow-wrap: anywhere; font-size: var(--ui-body); line-height: 1.25; }
-.skill-spell p { margin-top: 0.25rem; font-size: clamp(.7rem, 2.72cqw, .88rem); line-height: 1.28; color: #c4b8cb; }
+.skill-spell p { margin-top: 0.25rem; font-size: clamp(.7rem, 2.72cqw, .88rem); line-height: 1.28; color:var(--ui-secondary); }
 .skill-action {
   min-width: 14.6cqw;
   padding: 0.5rem 0.5rem;

@@ -1,5 +1,20 @@
 import UIKit
 import Capacitor
+import WebKit
+
+private final class GearImpact: NSObject, WKScriptMessageHandler {
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.frameInfo.isMainFrame, message.body as? String == "equip" else { return }
+        UIImpactFeedbackGenerator(style: .soft).impactOccurred(intensity: 0.5)
+    }
+}
+
+private final class ArcanaController: CAPBridgeViewController {
+    override func capacitorDidLoad() {
+        super.capacitorDidLoad()
+        webView?.configuration.userContentController.add(GearImpact(), name: "gearImpact")
+    }
+}
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
@@ -9,7 +24,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         window = UIWindow(windowScene: windowScene)
         window?.backgroundColor = UIColor(red: 25.0/255, green: 25.0/255, blue: 28.0/255, alpha: 1)
-        window?.rootViewController = CAPBridgeViewController()
+        window?.rootViewController = ArcanaController()
         window?.makeKeyAndVisible()
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)

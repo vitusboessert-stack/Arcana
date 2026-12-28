@@ -38,7 +38,7 @@
 .review-page .merlin-context {font:600 1rem var(--font-display);color:#f4e5dd}
 .review-goal {display:flex;align-items:center;gap:3cqw;min-height:2.75rem}
 .review-goal input[type=text] {min-width:0;flex:1;font:400 .94rem var(--font-sans);height:2.75rem;background:transparent;color:#edeaf1}
-.review-goal+.review-goal input[type=text] {border-top:1px solid #ffffff15}
+.review-goal+.review-goal input[type=text] {border-top:var(--ui-border) solid #ffffff15}
 .review-goal input[type=checkbox] {appearance:none;width:1.25rem;height:1.25rem;border-radius:.36rem;background:#ffffff0e;border:1.5px solid #ffffff40;display:grid;place-items:center}
 .review-goal input:checked:after {content:'';width:.42rem;height:.72rem;border:solid var(--arcana-lavender);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
 .review-goal input:checked+input {text-decoration:line-through;opacity:.64}

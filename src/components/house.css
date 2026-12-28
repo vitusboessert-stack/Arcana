@@ -23,7 +23,7 @@
 .house-scene h1 {font-size:25px;margin-right:auto}
 .house-point {position:absolute;transform:translate(-50%,-50%);width:42px;height:42px;display:grid;place-items:center}
 .house-point svg {border-radius:50%;border:2px solid #c2a4d5;background:#2b1f37d9;color:#dec5ee;box-shadow:0 2px 8px #0006}
-.house-panel {position:relative;margin-top:-12px;border-radius:28px 28px 0 0;border-top:1px solid #ffffff25;background:linear-gradient(#1b1921,#141318);padding:24px 5% max(24px,env(safe-area-inset-bottom));display:grid;gap:12px}
+.house-panel {position:relative;margin-top:-12px;border-radius:28px 28px 0 0;border-top:var(--ui-border) solid #ffffff25;background:linear-gradient(#1b1921,#141318);padding:24px 5% max(24px,env(safe-area-inset-bottom));display:grid;gap:12px}
 .house-panel:before {content:'';position:absolute;top:10px;left:46%;width:8%;height:4px;border-radius:4px;background:var(--arcana-lavender)}
 .house-panel .merlin-dialogue,.house-row,.house-option {background:#24222b;border:1px solid #ffffff16;border-radius:16px}
 .house-panel .merlin-dialogue {padding:24px 16px 12px}

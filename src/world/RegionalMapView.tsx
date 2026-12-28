@@ -374,7 +374,7 @@ export function RegionalMapView({ save, onBack, onTravel }: RegionalMapViewProps
             <ChevronLeft className="h-5 w-5" />
           </button>
           <div className="min-w-0">
-            <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-[#8e8e93]">
+            <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-secondary">
               {de ? currentMap?.nameDe || 'Regionale Karte' : currentMap?.name || 'Regional Map'}
             </p>
             <h1 className="truncate text-lg font-bold tracking-[-0.02em] text-[#f5f5f7]">
@@ -382,7 +382,7 @@ export function RegionalMapView({ save, onBack, onTravel }: RegionalMapViewProps
             </h1>
           </div>
         </div>
-        <span className="font-mono-num shrink-0 text-xs font-semibold text-[#a1a1aa]">
+        <span className="font-mono-num shrink-0 text-xs font-semibold text-secondary">
           {currentRegion.biome} · Lv. {currentRegion.reqLevel}+
         </span>
       </div>
@@ -560,7 +560,7 @@ export function RegionalMapView({ save, onBack, onTravel }: RegionalMapViewProps
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-[#f5f5f7]">{currentRegion.name}</p>
-            <p className="mt-1 text-xs leading-relaxed text-[#a1a1aa]">{currentRegion.desc}</p>
+            <p className="mt-1 text-xs leading-relaxed text-secondary">{currentRegion.desc}</p>
           </div>
           <span className="font-mono-num shrink-0 text-xs font-semibold text-[#e8b84b]">
             Lv. {save.level}
@@ -568,7 +568,7 @@ export function RegionalMapView({ save, onBack, onTravel }: RegionalMapViewProps
         </div>
 
         <div className="space-y-2">
-          <div className="flex items-center justify-between text-xs text-[#8e8e93]">
+          <div className="flex items-center justify-between text-xs text-secondary">
             <span>
               {nextRegion
                 ? de
@@ -596,7 +596,7 @@ export function RegionalMapView({ save, onBack, onTravel }: RegionalMapViewProps
         {/* Optional Visit Past Unlocked Regions */}
         {unlockedRegions.length > 1 && (
           <div className="space-y-2 border-t border-white/[0.06] pt-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8e8e93]">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-secondary">
               {de ? `Freigeschaltete Regionen (${unlockedRegions.length})` : `Unlocked Regions (${unlockedRegions.length})`}
             </p>
             <div className="arcana-scroll flex items-center gap-2 overflow-x-auto pb-1">
@@ -610,7 +610,7 @@ export function RegionalMapView({ save, onBack, onTravel }: RegionalMapViewProps
                     className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition-colors ${
                       isHere
                         ? 'border-white/30 bg-[#2d253d] text-[#f5f5f7]'
-                        : 'border-white/[0.08] bg-[#141418] text-[#a1a1aa] hover:bg-[#202024] hover:text-[#f5f5f7]'
+                        : 'border-white/[0.08] bg-[#141418] text-secondary hover:bg-[#202024] hover:text-[#f5f5f7]'
                     }`}
                   >
                     <MapPin className="h-3.5 w-3.5 shrink-0" style={{ color: r.color }} aria-hidden="true" />

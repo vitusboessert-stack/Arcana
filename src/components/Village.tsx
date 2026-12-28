@@ -28,7 +28,7 @@ export function VillageSwitch({ active, villageOpen, toggle, camp }: {
   }, [active, villageOpen]);
   const label = villageOpen ? 'Camp' : 'Village';
   return <div className="v-switch">
-    <button className="section-trigger ui-touch flex w-full flex-col items-center justify-center gap-1 rounded-full py-1 text-[#aaaab1]"
+    <button className="section-trigger ui-touch flex w-full flex-col items-center justify-center gap-1 rounded-full py-1 text-secondary"
       type="button" aria-current={active ? "page" : undefined} aria-label={active ? label : 'Camp'} onClick={active ? toggle : camp}>
       <span className="relative flex">
         <FilledIcon name="camp" className="ui-dock-icon" />

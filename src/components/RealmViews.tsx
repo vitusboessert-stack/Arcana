@@ -358,7 +358,7 @@ export function RealmViews(props: RealmViewsProps) {
           <ChevronLeft size={20} strokeWidth={2.75} aria-hidden="true" />
         </button>
         {section !== 'Market' && <div>
-          {!['Equipment', 'Analytics', 'Achievements', 'Challenges'].includes(section) && <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8e8e93]">{t.realmTitle}</p>}
+          {!['Equipment', 'Analytics', 'Achievements', 'Challenges'].includes(section) && <p className="text-[11px] font-semibold uppercase tracking-wider text-secondary">{t.realmTitle}</p>}
           <h1 className="text-xl font-semibold tracking-[-0.02em] text-[#f5f5f7]">
             {section === 'Equipment' ? (lang === 'de' ? 'Ausrüstung' : 'Equipment') : section === "Settings" ? (lang === 'de' ? 'App-Einstellungen' : 'App settings') : getRealmSectionTitle(section, lang)}
           </h1>
@@ -471,7 +471,7 @@ function StatsSection({ save }: { save: HeroSave }) {
         />
         <RankEmblem rank={rankProg.rank} size="lg" className="mx-auto" />
         <h2 className="mt-3 text-xl font-bold text-[#f5f5f7]">{rankName} · {rankProg.rank.tierNumeral}</h2>
-        <p className="font-mono-num mt-2 text-xs text-[#c5bdcc]">
+        <p className="font-mono-num mt-2 text-xs text-secondary">
           {rankProg.currentXp.toLocaleString()} · {rankProg.isMax
             ? (lang === 'de' ? 'Höchster Rang' : 'Highest rank')
             : `${rankProg.xpToGo.toLocaleString()} ${lang === 'de' ? 'bis' : 'to'} ${nextRankName}`}
@@ -1176,7 +1176,7 @@ export function AmbientPlayerCard({
             <p className="truncate text-sm font-semibold leading-tight text-[#f5f5f7]">
               {de ? track.nameDe : track.name}
             </p>
-            <p className="mt-1 truncate text-[11px] text-[#8e8e93]">
+            <p className="mt-1 truncate text-[11px] text-secondary">
               {de ? track.subtitleDe : track.subtitle}
             </p>
           </div>
@@ -1198,7 +1198,7 @@ export function AmbientPlayerCard({
                   ? 'Stummschalten'
                   : 'Mute ambient audio'
             }
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-[#8e8e93] transition-colors hover:bg-[#222228] hover:text-[#f5f5f7]"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-secondary transition-colors hover:bg-[#222228] hover:text-[#f5f5f7]"
           >
             {volume === 0 || !enabled ? (
               <VolumeX className="h-4 w-4" strokeWidth={1.75} />
@@ -1248,7 +1248,7 @@ export function AmbientPlayerCard({
           type="button"
           onClick={() => stepTrack(-1)}
           aria-label={de ? 'Vorheriges Theme' : 'Previous theme'}
-          className="grid h-11 w-11 place-items-center rounded-full text-[#a1a1aa] transition-colors hover:bg-white/[0.06] hover:text-[#f5f5f7]"
+          className="grid h-11 w-11 place-items-center rounded-full text-secondary transition-colors hover:bg-white/[0.06] hover:text-[#f5f5f7]"
         >
           <SkipBack className="h-5 w-5 fill-current" />
         </button>
@@ -1281,7 +1281,7 @@ export function AmbientPlayerCard({
           type="button"
           onClick={() => stepTrack(1)}
           aria-label={de ? 'Nächstes Theme' : 'Next theme'}
-          className="grid h-11 w-11 place-items-center rounded-full text-[#a1a1aa] transition-colors hover:bg-white/[0.06] hover:text-[#f5f5f7]"
+          className="grid h-11 w-11 place-items-center rounded-full text-secondary transition-colors hover:bg-white/[0.06] hover:text-[#f5f5f7]"
         >
           <SkipForward className="h-5 w-5 fill-current" />
         </button>
@@ -1335,11 +1335,11 @@ function ChallengesSection({
               {de ? 'Siegel' : 'Badge'} · {badge.name}
             </p>
             <div className="font-mono-num mt-2 text-xs font-semibold text-[#e8b84b]">{rewards}</div>
-            <p className="mt-2 text-xs text-[#8e8e93]">{description}</p>
+            <p className="mt-2 text-xs text-secondary">{description}</p>
             <div className="mt-3" role="progressbar" aria-label={title} aria-valuenow={entry.progress} aria-valuemin={0} aria-valuemax={def.target}>
               <MeterBar value={entry.progress} max={def.target} color="bg-gradient-to-r from-[#d49b2a] to-[#f5c249]" />
             </div>
-            {entry.joined && <div className="mt-3 text-xs text-[#8e8e93]">
+            {entry.joined && <div className="mt-3 text-xs text-secondary">
               {entry.claimed ? <span className="inline-flex items-center gap-2 font-semibold text-[#30d158]">
                 <Check className="h-3.5 w-3.5" />
                 {weekly ? (de ? 'Siegel erhalten · Eingelöst' : 'Badge Earned · Claimed') : (de ? 'Eingelöst' : 'Claimed')}
@@ -1386,7 +1386,7 @@ function ChallengesSection({
           <h2 className="text-base font-semibold text-[#f5f5f7]">
             {de ? 'Tägliche Herausforderungen' : "Today's Daily Challenges"}
           </h2>
-          <p className="text-xs text-[#8e8e93]">
+          <p className="text-xs text-secondary">
             {de
               ? 'Jeden Tag 3 neue Quests · Jederzeit annehmen & heute abschließen'
               : '3 fresh challenges every day · Join & complete before midnight'}
@@ -1405,13 +1405,13 @@ function ChallengesSection({
             <h2 className="text-base font-semibold text-[#f5f5f7]">
               {de ? 'Wöchentliche Reichs-Challenges' : 'Weekly Realm Mastery Challenges'}
             </h2>
-            <p className="text-xs text-[#8e8e93]">
+            <p className="text-xs text-secondary">
               {de
                 ? 'Wechseln jeden Montag · Schließe alle Aufgaben ab & verdiene das Wochen-Siegel'
                 : 'Rotates every Monday · Join, complete & earn each weekly badge'}
             </p>
           </div>
-          <span className="font-mono-num text-xs font-semibold text-[#8e8e93]">
+          <span className="font-mono-num text-xs font-semibold text-secondary">
             {weeklyState.weekKey}
           </span>
         </div>
@@ -2092,10 +2092,10 @@ function SettingsSection({
       {/* Language Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-4 p-6">
         <div className="flex min-w-0 flex-1 items-start gap-3">
-          <Globe className="mt-1 h-4 w-4 shrink-0 text-[#8e8e93]" />
+          <Globe className="mt-1 h-4 w-4 shrink-0 text-secondary" />
           <div className="min-w-0">
             <p className="text-sm font-semibold text-[#f5f5f7]">{t.languageLabel}</p>
-            <p className="text-xs text-[#8e8e93]">{t.languageDesc}</p>
+            <p className="text-xs text-secondary">{t.languageDesc}</p>
           </div>
         </div>
         <div className="flex shrink-0 rounded-full border border-white/[0.08] bg-[#111114] p-1">
@@ -2107,7 +2107,7 @@ function SettingsSection({
                 type="button"
                 onClick={() => onChangeLanguage(code)}
                 className={`min-h-[32px] rounded-full px-4 py-1 text-xs font-semibold transition-colors ${
-                  active ? 'bg-[#f5f5f7] text-[#111113]' : 'text-[#8e8e93] hover:text-[#f5f5f7]'
+                  active ? 'bg-[#f5f5f7] text-[#111113]' : 'text-secondary hover:text-[#f5f5f7]'
                 }`}
               >
                 {code === 'en' ? 'English' : 'Deutsch'}
@@ -2120,10 +2120,10 @@ function SettingsSection({
       {/* Offline PWA Install */}
       <div className="flex flex-wrap items-center justify-between gap-4 p-6">
         <div className="flex min-w-0 flex-1 items-start gap-3">
-          <Smartphone className="mt-1 h-4 w-4 shrink-0 text-[#8e8e93]" />
+          <Smartphone className="mt-1 h-4 w-4 shrink-0 text-secondary" />
           <div className="min-w-0">
             <p className="text-sm font-semibold text-[#f5f5f7]">{t.pwaSectionTitle}</p>
-            <p className="text-xs text-[#8e8e93]">{t.pwaSectionDesc}</p>
+            <p className="text-xs text-secondary">{t.pwaSectionDesc}</p>
           </div>
         </div>
         <PWAInstallButton lang={lang} variant="settings" />
@@ -2132,7 +2132,7 @@ function SettingsSection({
       <div className="flex flex-wrap items-center justify-between gap-4 p-6">
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-[#f5f5f7]">{lang==='de'?'Soundeffekte':'Sound Effects'}</p>
-          <p className="text-xs text-[#8e8e93]">{lang==='de'?'Aktionen und Naturgeräusche':'Action cues and nature sounds'}</p>
+          <p className="text-xs text-secondary">{lang==='de'?'Aktionen und Naturgeräusche':'Action cues and nature sounds'}</p>
         </div>
         <button
           type="button"
@@ -2140,7 +2140,7 @@ function SettingsSection({
           className={`min-h-[36px] rounded-full px-4 py-2 text-xs font-semibold ${
             save.soundEnabled
               ? 'bg-[#30d158] text-[#092110]'
-              : 'border border-white/[0.08] bg-[#202024] text-[#8e8e93]'
+              : 'border border-white/[0.08] bg-[#202024] text-secondary'
           }`}
         >
           {save.soundEnabled ? t.soundOn : t.soundOff}
@@ -2150,7 +2150,7 @@ function SettingsSection({
       <div className="flex flex-wrap items-center justify-between gap-4 p-6">
         <div>
           <p className="text-sm font-semibold text-[#f5f5f7]">{t.revisitMerlin}</p>
-          <p className="text-xs text-[#8e8e93]">{t.revisitMerlinDesc}</p>
+          <p className="text-xs text-secondary">{t.revisitMerlinDesc}</p>
         </div>
         <button
           type="button"
@@ -2164,8 +2164,8 @@ function SettingsSection({
       <div className="flex flex-wrap items-center justify-between gap-4 p-6">
         <div>
           <p className="text-sm font-semibold text-[#f5f5f7]">{t.saveBackup}</p>
-          <p className="text-xs text-[#8e8e93]">{t.saveBackupDesc}</p>
-          <p role="status" className="text-xs text-[#aaaab0]">{hasPendingSave() ? (save.language === "de" ? "Speicherung ausstehend" : "Save pending") : (save.language === "de" ? "Auf diesem Gerät gespeichert" : "Saved on this device")}</p>
+          <p className="text-xs text-secondary">{t.saveBackupDesc}</p>
+          <p role="status" className="text-xs text-secondary">{hasPendingSave() ? (save.language === "de" ? "Speicherung ausstehend" : "Save pending") : (save.language === "de" ? "Auf diesem Gerät gespeichert" : "Saved on this device")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button
@@ -2185,7 +2185,7 @@ function SettingsSection({
       <div className="flex flex-wrap items-center justify-between gap-4 p-6">
         <div>
           <p className="text-sm font-semibold text-[#f5f5f7]">{t.titleScreen}</p>
-          <p className="text-xs text-[#8e8e93]">{t.titleScreenDesc}</p>
+          <p className="text-xs text-secondary">{t.titleScreenDesc}</p>
         </div>
         <button
           type="button"
@@ -2198,8 +2198,8 @@ function SettingsSection({
 
       <div className="flex flex-wrap items-center justify-between gap-3 p-6">
         <div>
-          <p className="text-xs text-[#8e8e93]">Build {import.meta.env.VITE_ARCANA_BUILD}</p>
-          {dockGeometry && <p className="mt-1 text-xs text-[#8e8e93]" role="status">{dockGeometry}</p>}
+          <p className="text-xs text-secondary">Build {import.meta.env.VITE_ARCANA_BUILD}</p>
+          {dockGeometry && <p className="mt-1 text-xs text-secondary" role="status">{dockGeometry}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={measureDock}
@@ -2216,7 +2216,7 @@ function SettingsSection({
       <div className="flex flex-wrap items-center justify-between gap-4 p-6">
         <div>
           <p className="text-sm font-semibold text-[#ff453a]">{t.resetProgress}</p>
-          <p className="text-xs text-[#8e8e93]">{t.resetProgressDesc}</p>
+          <p className="text-xs text-secondary">{t.resetProgressDesc}</p>
         </div>
         <button
           type="button"

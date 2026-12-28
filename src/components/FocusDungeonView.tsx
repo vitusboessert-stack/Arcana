@@ -206,7 +206,7 @@ export function FocusDungeonView({
   return (
     <section className="focus-room" data-active={Boolean(active || lastResult || save.focus.breakUntil)} data-entering={entering}>
       <div className="focus-room-hero">
-        <FocusScene active={Boolean(active || lastResult || save.focus.breakUntil)} studying={Boolean(active && !paused && !rest && !complete && !entering)} save={save} pet={pet} />
+        <FocusScene finished={complete || Boolean(lastResult || save.focus.breakUntil)} active={Boolean(active || lastResult || save.focus.breakUntil)} studying={Boolean(active && !paused && !rest && !complete && !entering)} save={save} pet={pet} />
       </div>
       {active ? <div className="camp-encounter focus-session-card">
         <div className="camp-boss-card">

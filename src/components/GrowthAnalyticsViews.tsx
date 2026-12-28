@@ -471,11 +471,11 @@ export function SkillTreeSection({
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-[#f5f5f7]">
                 {selectedNode.name}{' '}
-                <span className="font-mono-num text-[11px] font-medium text-[#8e8e93]">
+                <span className="font-mono-num text-[11px] font-medium text-secondary">
                   · Tier {selectedNode.tier}
                 </span>
               </p>
-              <p className="truncate text-xs text-[#8e8e93]">{selectedNode.effect}</p>
+              <p className="truncate text-xs text-secondary">{selectedNode.effect}</p>
             </div>
           </div>
 
@@ -485,7 +485,7 @@ export function SkillTreeSection({
               Active
             </span>
           ) : !selectedReqMet ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#2a2a30] px-3 py-2 text-xs font-medium text-[#8e8e93]">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#2a2a30] px-3 py-2 text-xs font-medium text-secondary">
               <Lock className="h-3.5 w-3.5" />
               Tier {selectedNode.tier - 1}
             </span>
@@ -526,7 +526,7 @@ export function SkillTreeSection({
                   </div>
                   <h3 className="text-sm font-semibold text-[#f5f5f7]">{domain}</h3>
                 </div>
-                <span className="font-mono-num text-xs font-medium text-[#8e8e93]">
+                <span className="font-mono-num text-xs font-medium text-secondary">
                   Lv. {lvl} · {xp}/{DOMAIN_XP_PER_LEVEL}
                 </span>
               </div>
@@ -568,7 +568,7 @@ export function SkillTreeSection({
                         </div>
                         <div className="min-w-0">
                           <p className="truncate text-xs font-semibold text-[#f5f5f7]">{node.name}</p>
-                          <p className="truncate text-[11px] text-[#8e8e93]">{node.effect}</p>
+                          <p className="truncate text-[11px] text-secondary">{node.effect}</p>
                         </div>
                       </div>
 
@@ -776,7 +776,7 @@ export function AnalyticsSection({ save, period }: { save: HeroSave; period: Ana
                 <div className="flex gap-2">
                   {/* Weekday Labels Column (aligned with rows 0..6, showing Tue/Thu/Sat) */}
                   <div className="flex shrink-0 flex-col pt-6">
-                    <div className="grid flex-1 grid-rows-7 gap-[3px] text-[10px] leading-none text-[#8e8e93]">
+                    <div className="grid flex-1 grid-rows-7 gap-[3px] text-[10px] leading-none text-secondary">
                       <span />
                       <span className="flex items-center">Tue</span>
                       <span />
@@ -794,7 +794,7 @@ export function AnalyticsSection({ save, period }: { save: HeroSave; period: Ana
                       {columns.map((col, idx) => (
                         <div key={idx} className="relative h-3.5">
                           {col.monthLabel && (
-                            <span className="absolute top-0 left-0 whitespace-nowrap text-[10px] font-medium text-[#8e8e93]">
+                            <span className="absolute top-0 left-0 whitespace-nowrap text-[10px] font-medium text-secondary">
                               {col.monthLabel}
                             </span>
                           )}
@@ -847,7 +847,7 @@ export function AnalyticsSection({ save, period }: { save: HeroSave; period: Ana
             );
           })
         ) : (
-          <div className="ui-card-radius border border-dashed border-white/[0.08] bg-[#18181b] p-6 text-center text-xs text-[#8e8e93]">
+          <div className="ui-card-radius border border-dashed border-white/[0.08] bg-[#18181b] p-6 text-center text-xs text-secondary">
             Create a habit first to see its multi-month consistency heatmap here.
           </div>
         )}

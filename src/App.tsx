@@ -1,3 +1,4 @@
+import { gearImpact } from './engine/haptics';
 import { SlowDay } from './components/SlowDay';
 import { startSlothDay } from './engine/sloth';
 import { TimeOfDayIcon } from './components/TimeOfDayIcon';
@@ -367,6 +368,13 @@ export default function App() {
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [screen]);
+
+  function equipItem(id: string) {
+    if (!save || !mutate(draft => equipGear(draft, id, draft.costumeMode))) return false;
+    gearImpact();
+    playSfx('equip', save.soundEnabled);
+    return true;
+  }
 
   const mutate = <T,>(
     fn: (draft: HeroSave) => T,
@@ -818,7 +826,7 @@ export default function App() {
                 className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 transition-colors ${
                   tab === item.id
                     ? 'bg-[#f5f5f7] font-semibold text-[#111113]'
-                    : 'text-[#aaaab1] hover:text-[#f5f5f7]'
+                    : 'text-secondary hover:text-[#f5f5f7]'
                 }`}
               >
                 {item.label}
@@ -882,7 +890,6 @@ export default function App() {
               onOpenRealm={openCampDestination}
               onResume={() => handleTabSwitch('focus')}
               onPrepareTask={key => handleTabSwitch('focus', key)}
-              onOpenInventory={() => setInventoryOpen(true)}
               onChangeAtmosphere={(mode) => {
                 mutate((draft) => {
                   draft.atmosphereMode = mode;
@@ -1033,8 +1040,8 @@ export default function App() {
                                     <button type="button" className="habit-task-edit ui-touch" onClick={() => setDetails(h)}>
                                       <HabitArt title={h.title} domain={domain} />
                                       <span className="min-w-0 flex-1">
-                                        <span className={`compact-task-title block ${minimal?'break-words':'truncate'} ${done ? 'text-[#8e8e93]' : 'text-[#f5f5f7]'}`}>{minimal ? sloth.steps[h.id] : h.title}</span>
-                                        {minimal && <small className="block text-[#aaaab1]">{h.title}</small>}
+                                        <span className={`compact-task-title block ${minimal?'break-words':'truncate'} ${done ? 'text-secondary' : 'text-[#f5f5f7]'}`}>{minimal ? sloth.steps[h.id] : h.title}</span>
+                                        {minimal && <small className="block text-secondary">{h.title}</small>}
                                         <span className="task-row-meta">
                                           <DomainBadgeIcon domain={domain} label={getDomainLabel(domain, lang)} />
                                           <span aria-hidden="true">·</span>
@@ -1077,7 +1084,7 @@ export default function App() {
                                           className={`habit-task-check grid place-items-center rounded-md border transition-all ${
                                             slipped
                                               ? 'border-[#eab949]/60 bg-[#eab949]/20 text-[#eab949]'
-                                              : 'border-white/[0.14] bg-white/[0.06] text-[#8e8e93] hover:border-[#eab949]/50 hover:text-[#eab949]'
+                                              : 'border-white/[0.14] bg-white/[0.06] text-secondary hover:border-[#eab949]/50 hover:text-[#eab949]'
                                           }`}
                                         >
                                           <Minus className="h-3 w-3 stroke-[2.5]" />
@@ -1101,7 +1108,7 @@ export default function App() {
                   })}
 
                   {dueHabits.length === 0 && (
-                    <div className="rounded-2xl border border-dashed border-white/[0.1] bg-[#18181b] p-6 text-center text-xs text-[#8e8e93]">
+                    <div className="rounded-2xl border border-dashed border-white/[0.1] bg-[#18181b] p-6 text-center text-xs text-secondary">
                       {t.noHabitsTitle}
                     </div>
                   )}
@@ -1109,7 +1116,7 @@ export default function App() {
               ) : minimal ? <p>{lang==='de'?'Keine offenen positiven Habits für heute.':'No positive habits left today.'}</p> : (
                 <div className="rounded-2xl border border-dashed border-white/[0.1] bg-[#18181b] p-8 text-center">
                   <h3 className="text-lg font-semibold text-[#f5f5f7]">{t.noHabitsTitle}</h3>
-                  <p className="mt-1 text-sm text-[#8e8e93]">{t.noHabitsDesc}</p>
+                  <p className="mt-1 text-sm text-secondary">{t.noHabitsDesc}</p>
                   <button
                     type="button"
                     onClick={() => setModal({ type: 'habit-add' })}
@@ -1134,7 +1141,7 @@ export default function App() {
                 settings={<div className="space-y-3">
               {/* Daily To-Do Reset Info & Mode Switcher */}
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-[#18181b] px-4 py-3">
-                <div className="flex items-center gap-3 text-xs text-[#8e8e93]">
+                <div className="flex items-center gap-3 text-xs text-secondary">
                   <RotateCcw className="h-3.5 w-3.5 shrink-0 text-[#d1d1d6]" />
                   <span>
                     {lang === 'de'
@@ -1160,7 +1167,7 @@ export default function App() {
                           notify(label);
                         }}
                         className={`min-h-[34px] truncate rounded-xl px-2 py-1 text-[11px] font-semibold whitespace-nowrap transition-colors sm:px-3 ${
-                          active ? 'bg-[#f5f5f7] text-[#111113]' : 'text-[#aaaab1] hover:text-[#f5f5f7]'
+                          active ? 'bg-[#f5f5f7] text-[#111113]' : 'text-secondary hover:text-[#f5f5f7]'
                         }`}
                       >
                         {label}
@@ -1280,8 +1287,7 @@ export default function App() {
               }
               onOpenEquipSelect={(slot) => setModal({ type: 'equip-select', slot })}
               onEquipItem={(id) => {
-                mutate((d) => equipGear(d, id, d.costumeMode));
-                playSfx('equip', save.soundEnabled);
+                if (!equipItem(id)) return;
                 notify('Gear equipped onto avatar');
               }}
               onSetActivePet={(petId) => mutate((draft) => {
@@ -1435,6 +1441,7 @@ export default function App() {
               }}
               onBuyCosmetic={(id) => {
                 if (mutate((d) => buyCosmetic(d, id))) {
+                  gearImpact();
                   playSfx('equip', save.soundEnabled);
                   notify('Cosmetic purchased & equipped');
                 } else {
@@ -1442,7 +1449,8 @@ export default function App() {
                 }
               }}
               onActivateCosmetic={(id) => {
-                mutate((d) => activateCosmetic(d, id));
+                if (!mutate(d => activateCosmetic(d, id))) return;
+                if (!Object.values(save.activeCosmetics).includes(id)) gearImpact();
                 playSfx('equip', save.soundEnabled);
                 notify('Cosmetic updated');
               }}
@@ -1535,7 +1543,7 @@ export default function App() {
                 aria-label={item.label}
                 aria-current={active ? 'page' : undefined}
                 className={`section-trigger ui-touch flex flex-col items-center justify-center gap-1 rounded-full py-1 ${
-                  active ? 'text-[#aaaab1]' : 'text-[#aaaab1] hover:text-[#f5f5f7]'
+                  active ? 'text-secondary' : 'text-secondary hover:text-[#f5f5f7]'
                 }`}
               >
                 <FilledIcon name={item.id} className="ui-dock-icon" />
@@ -1552,7 +1560,7 @@ export default function App() {
         chest={() => { setInventoryOpen(false); setModal({ type: 'inventory' }); }}
         toggleCostume={() => mutate(d => { d.costumeMode = !d.costumeMode; })}
         takeOff={slot => { mutate(d => unequipSlot(d, slot, d.costumeMode)); playSfx("equip", save.soundEnabled); }}
-        equip={id => { if (mutate(d => equipGear(d, id, d.costumeMode))) playSfx("equip", save.soundEnabled); }}
+        equip={equipItem}
         use={id => mutate(d => useSupply(d, id))?.msg ?? ""} />}
 
       {details && <TaskDetails save={save} task={details} close={() => setDetails(null)}
@@ -1679,8 +1687,7 @@ export default function App() {
           notify(lang === 'de' ? 'Profil gespeichert' : 'Profile saved');
         }}
         onEquipItem={(itemId) => {
-          mutate((d) => equipGear(d, itemId, d.costumeMode));
-          playSfx('equip', save.soundEnabled);
+          if (!equipItem(itemId)) return;
           setModal(null);
           notify('Gear equipped');
         }}
@@ -1698,13 +1705,13 @@ export default function App() {
             mutate((d) => unequipSlot(d, slot, d.costumeMode));
             notify(lang === 'de' ? `${slot} abgelegt` : `${slot} unequipped`);
           } else {
-            mutate((d) => equipGear(d, itemId, d.costumeMode));
-            playSfx('equip', save.soundEnabled);
+            if (!equipItem(itemId)) return;
             notify(lang === 'de' ? 'Ausrüstung angelegt' : 'Gear equipped');
           }
         }}
         onActivateCosmetic={(id) => {
-          mutate((d) => activateCosmetic(d, id));
+          if (!mutate(d => activateCosmetic(d, id))) return;
+          if (!Object.values(save.activeCosmetics).includes(id)) gearImpact();
           playSfx('equip', save.soundEnabled);
           notify(lang === 'de' ? 'Kosmetik aktualisiert' : 'Cosmetic updated');
         }}

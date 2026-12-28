@@ -30,7 +30,6 @@ interface CampProps {
   onOpenRealm: (section: RealmSection) => void;
   onPrepareTask: (key: string) => void;
   onResume: () => void;
-  onOpenInventory: () => void;
   onChangeAtmosphere: (mode: AtmosphereOverride) => void;
   onStrike: () => void;
   atmosphereAudioCard: ReactNode;
@@ -66,7 +65,6 @@ function CampDay({
   updatePlan, blocked, eveningRequested, onCloseEvening,
   onOpenRealm,
   onPrepareTask, onResume,
-  onOpenInventory,
   onChangeAtmosphere,
   onStrike,
   atmosphereAudioCard,
@@ -194,14 +192,6 @@ function CampDay({
                 : <PetSprite pet={pet} sleeping={petSleeping} className="h-full w-full" />}
             </button>
           )}
-
-          {/* 6. Schatztruhe -> Inventar */}
-          <button
-            type="button"
-            className="camp-chest-seat absolute"
-            aria-label={de ? 'Ausrüstung öffnen' : 'Open equipment'}
-            onClick={onOpenInventory}
-          />
 
           {merlinAtFire && <button type="button" className="camp-merlin-seat absolute"
             aria-label={weekly ? (de?'Wochenabschluss':'Weekly review') : de ? "Merlins Tipp öffnen" : "Open Merlin’s tip"} onClick={() => weekly ? showReview(true) : onOpenRealm("Analytics")}>

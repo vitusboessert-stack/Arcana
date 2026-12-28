@@ -10,8 +10,8 @@
 .eq-handle { display:grid; place-items:center; height:1.55rem; touch-action:none }
 .eq-handle:before { content:''; width:2rem; height:4px; border-radius:4px; background:#ffffff40 }
 .eq-sheet header,.eq-sheet nav,.eq-sheet button,.eq-row { display:flex; align-items:center; gap:0.5rem }
-.eq-sheet header button { justify-content:center; width:1.78rem; height:1.78rem; background:#ffffff0c; border-radius:.45rem; color:#c2bfc6 }
-.eq-sheet header span { font-size:.7rem; color:#c2bfc6 }
+.eq-sheet header button { justify-content:center; width:1.78rem; height:1.78rem; background:#ffffff0c; border-radius:.45rem; color:var(--ui-secondary) }
+.eq-sheet header span { font-size:.7rem; color:var(--ui-secondary) }
 .eq-sheet h1 { margin-right:auto; color:white; font:700 var(--ui-page-title)/1.12 var(--font-display); outline:none }
 .eq-sheet nav { padding:0.25rem; margin-top:0.75rem; background:#ffffff08; border-radius:.8rem }
 .eq-sheet nav button { flex:1; justify-content:center; gap:0.25rem; height:2rem; color:#a9a7ae; font-size:var(--ui-caption); border-radius:.62rem }

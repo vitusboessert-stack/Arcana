@@ -36,7 +36,7 @@
 .v-body header h2 {font-size:22px;margin-right:auto}
 .v-body header span {color:#ebc882}
 .v-body header button,.v-room button,.v-land b {padding:8px;border-radius:24px;background:#ffffff12}
-.v-room {justify-content:space-between;min-height:42px;border-bottom:1px solid #ffffff12;padding-bottom:8px}
+.v-room {justify-content:space-between;min-height:42px;border-bottom:var(--ui-border) solid #ffffff12;padding-bottom:8px}
 .v-body h3,.v-back {font-size:17px;font-weight:650}
 .v-action {width:100%;border-radius:25px;padding:12px;background:var(--arcana-lavender);color:#19131f;font-weight:700}
 .v-body button:disabled:not(.v-land) {opacity:.48}

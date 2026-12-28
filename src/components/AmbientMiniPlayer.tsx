@@ -33,7 +33,7 @@ export function AmbientMiniPlayer({ lang, enabled, trackId, onToggle, onSelectTr
           <p className="truncate text-xs font-semibold text-[#f5f5f7]">
             {de ? ambientTrack.nameDe : ambientTrack.name}
           </p>
-          <p className="font-mono-num truncate text-[11px] text-[#8e8e93]">
+          <p className="font-mono-num truncate text-[11px] text-secondary">
             {ambientIdx + 1}/{AMBIENT_SOUNDSCAPES.length} ·{' '}
             {de ? ambientTrack.subtitleDe : ambientTrack.subtitle}
           </p>
@@ -45,7 +45,7 @@ export function AmbientMiniPlayer({ lang, enabled, trackId, onToggle, onSelectTr
           type="button"
           onClick={() => stepAmbientTrack(-1)}
           aria-label={de ? 'Vorheriger Track' : 'Previous track'}
-          className="ambient-mini-control ui-touch grid place-items-center rounded-full text-[#8e8e93] transition-colors hover:bg-white/[0.06] hover:text-[#f5f5f7]"
+          className="ambient-mini-control ui-touch grid place-items-center rounded-full text-secondary transition-colors hover:bg-white/[0.06] hover:text-[#f5f5f7]"
         >
           <SkipBack className="h-4 w-4 fill-current" />
         </button>
@@ -76,7 +76,7 @@ export function AmbientMiniPlayer({ lang, enabled, trackId, onToggle, onSelectTr
           type="button"
           onClick={() => stepAmbientTrack(1)}
           aria-label={de ? 'Nächster Track' : 'Next track'}
-          className="ambient-mini-control ui-touch grid place-items-center rounded-full text-[#8e8e93] transition-colors hover:bg-white/[0.06] hover:text-[#f5f5f7]"
+          className="ambient-mini-control ui-touch grid place-items-center rounded-full text-secondary transition-colors hover:bg-white/[0.06] hover:text-[#f5f5f7]"
         >
           <SkipForward className="h-4 w-4 fill-current" />
         </button>

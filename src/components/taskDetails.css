@@ -17,14 +17,14 @@
 .td-body h2 {font-size:var(--ui-sheet-title);line-height:1.15;overflow-wrap:anywhere}
 .td-body button,.td-body h3,.td-body h3 span,.task-archive button {display:flex;align-items:center;gap:8px}
 .td-body :is(button,h3) svg {width:18px;height:18px}
-.td-body .td-time {display:flex;align-items:center;gap:4px;color:#bebcc4;font-size:var(--ui-caption)}
+.td-body .td-time {display:flex;align-items:center;gap:4px;color:var(--ui-secondary);font-size:var(--ui-caption)}
 .td-options svg:last-child {width:14px;color:#b6b3bb}
 .td-more,.td-tags span,.td-body section,.td-body footer button,.task-archive {background:#232326;border-radius:14px}
 .td-more {height:44px;justify-content:center}
 .td-dismiss {position:absolute;inset:0;z-index:1}
 .td-menu {position:absolute;right:12px;top:68px;z-index:2;padding:0 16px;max-width:85%;background:#252528;border:1px solid #ffffff1f;border-radius:20px;box-shadow:0 12px 36px #0009}
 .td-menu button {width:100%;min-height:54px;padding:0 12px}
-.td-menu button+button {border-top:1px solid #ffffff14}
+.td-menu button+button {border-top:var(--ui-border) solid #ffffff14}
 .td-menu button:last-of-type {color:#ff8084}
 .td-menu small {display:block;padding-bottom:12px}
 .td-tags {display:flex;gap:4px;flex-wrap:wrap;margin-top:12px}
@@ -40,7 +40,7 @@
 .td-history i[data-state=slip] {background:#db8487}
 .td-history p {margin-top:8px;font-size:var(--ui-body)}
 .td-rewards {display:grid;grid-template-columns:1fr 1fr}
-.td-rewards div {display:grid;grid-template-columns:32px auto;column-gap:8px;justify-content:center;align-items:center;font-size:var(--ui-caption);color:#bebcc4}
+.td-rewards div {display:grid;grid-template-columns:32px auto;column-gap:8px;justify-content:center;align-items:center;font-size:var(--ui-caption);color:var(--ui-secondary)}
 .td-rewards div+div {border-left:1px solid #ffffff18}
 .td-rewards svg {grid-row:span 2;width:32px;height:32px}
 .td-rewards strong {font-size:1.2rem;color:white;line-height:1.1}

@@ -1131,7 +1131,7 @@ export function sceneSounds(volume: number, phase: TimePhase, scene: 'camp'|'vil
   const bus = audio.createGain();
   bus.gain.value = volume;
   bus.connect(getEffectsBus(audio));
-  // Oculus Audio Pack 01, CC BY 4.0. See public/tavern-credits.txt.
+  // The tavern loop is mixed with the procedural hearth below.
   const crowd = scene === 'tavern' ? audio.createBufferSource() : null;
   const request = new AbortController();
   if (crowd) {
@@ -1147,7 +1147,7 @@ export function sceneSounds(volume: number, phase: TimePhase, scene: 'camp'|'vil
         if (request.signal.aborted) return;
         const level = audio.createGain();
         level.gain.value = 0;
-        level.gain.linearRampToValueAtTime(.32, audio.currentTime + .85);
+        level.gain.linearRampToValueAtTime(.24, audio.currentTime + .85);
         crowd.buffer = buffer;
         crowd.loop = true;
         crowd.connect(level).connect(bus);

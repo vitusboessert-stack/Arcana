@@ -38,7 +38,7 @@ export function CampAdventure({ save, mapId, onChoose, onPlace, onAlbum, showCam
           <p className="text-xs font-semibold">{de ? 'Lagerfeuer-Auftrag' : 'Campfire Commission'}</p>
         </div>
         <h3 className="mt-1 text-base font-bold text-white">{quest.title[lang]}</h3>
-        <p className="mt-1 text-sm leading-snug text-[#c5bdcc]">{quest.pitch[lang]}</p>
+        <p className="mt-1 text-sm leading-snug text-secondary">{quest.pitch[lang]}</p>
         {commission?.completedOn && route ? (
           <div className="mt-3 rounded-xl border border-[#557864] bg-[#192922] p-3 text-sm text-[#d3efde]">
             <p className="flex items-center gap-2 font-semibold"><Check className="h-4 w-4" aria-hidden="true" />{route.place[lang]}</p>
@@ -56,7 +56,7 @@ export function CampAdventure({ save, mapId, onChoose, onPlace, onAlbum, showCam
               event.preventDefault();
               if (availableTodos) onChoose(mapId, 1, availableTodos);
             }}>
-              <label className="min-w-0 flex-1 text-xs text-[#c5bdcc]">
+              <label className="min-w-0 flex-1 text-xs text-secondary">
                 <span className="block font-semibold">{quest.routes[1].title[lang]}</span>
                 <select value={availableTodos} onChange={(event) => setPickedTodo(event.target.value)}
                   className="mt-1 min-h-10 w-full rounded-xl border border-white/15 bg-[#111116] px-2 text-white">
@@ -78,7 +78,7 @@ export function CampAdventure({ save, mapId, onChoose, onPlace, onAlbum, showCam
           <Flag aria-hidden="true" className="h-4 w-4 text-[#eab949]" />{de ? 'Dein Lager' : 'Your Camp'} · {campRegion?.name}
         </h3>
         <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-[#111119] px-3 py-2">
-          <p className="text-xs text-[#c5bdcc]">{de ? 'Aktive Tage' : 'Active days'} {camp.activeDays.length}/7 · {de ? 'Fokus' : 'Focus'} {camp.focusSessions}/10</p>
+          <p className="text-xs text-secondary">{de ? 'Aktive Tage' : 'Active days'} {camp.activeDays.length}/7 · {de ? 'Fokus' : 'Focus'} {camp.focusSessions}/10</p>
           <div className="flex items-center gap-2" aria-hidden="true">
             {camp.banner && <CampPixelArt key={bannerPlacement} kind="banner"
               color={WORLD_MAPS.find(({ id }) => id === camp.banner)?.accent} animate={bannerPlacement > 0} />}
@@ -86,7 +86,7 @@ export function CampAdventure({ save, mapId, onChoose, onPlace, onAlbum, showCam
           </div>
         </div>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
-          <label className="text-xs text-[#c5bdcc]">
+          <label className="text-xs text-secondary">
             {de ? 'Kapitelbanner' : 'Chapter banner'}
             <select className="mt-1 min-h-10 w-full rounded-xl border border-white/15 bg-[#111116] px-2 text-white" value={camp.banner ?? ''}
               onChange={(event) => {
@@ -97,7 +97,7 @@ export function CampAdventure({ save, mapId, onChoose, onPlace, onAlbum, showCam
               {banners.map(({ id, titleDe, titleEn }) => <option key={id} value={id}>{de ? titleDe : titleEn}</option>)}
             </select>
           </label>
-          <label className="text-xs text-[#c5bdcc]">
+          <label className="text-xs text-secondary">
             Statue
             <select className="mt-1 min-h-10 w-full rounded-xl border border-white/15 bg-[#111116] px-2 text-white" value={camp.statue ?? ''}
               onChange={(event) => onPlace({ statue: event.target.value === 'owl' ? 'owl' : event.target.value === 'warden' ? 'warden' : null })}>

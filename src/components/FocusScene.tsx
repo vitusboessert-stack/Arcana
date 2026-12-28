@@ -25,7 +25,7 @@ function FoxFromBehind({ color }: { color: string }) {
     </g>
   </g>;
 }
-function Traveller({ save, seated, studying = false }: { save: HeroSave; seated: boolean; studying?: boolean }) {
+function Traveller({ save, seated, finished = false, studying = false }: { save: HeroSave; seated: boolean; finished?: boolean; studying?: boolean }) {
   const figure=posedTraveller(save,seated?'study':'portal');
   const {skin, glove, boot, tabard}=figure;
   const hand = glove ?? skin;
@@ -76,7 +76,7 @@ function Traveller({ save, seated, studying = false }: { save: HeroSave; seated:
         <g className={seated?undefined:"focus-portal-cape"}>{figure.mantle}</g>
       </g>
       {seated ? <g>
-        <StudyReading studying={studying} skin={hand} cloak={shoulderFabric} />
+        <StudyReading finished={finished} studying={studying} skin={hand} cloak={shoulderFabric} />
       </g> : !weapon ?
         <g transform="translate(41 -3) scale(-1.1 1.08)" dangerouslySetInnerHTML={{__html: hangingArm}}/>
       : <>
@@ -96,8 +96,8 @@ function Traveller({ save, seated, studying = false }: { save: HeroSave; seated:
     </g>
   </g>;
 }
-export const FocusScene = memo(function FocusScene({ active, studying, save, pet }: {
-  active: boolean; studying: boolean; save: HeroSave; pet: OwnedPet | null;
+export const FocusScene = memo(function FocusScene({ active, finished, studying, save, pet }: {
+  active: boolean; finished: boolean; studying: boolean; save: HeroSave; pet: OwnedPet | null;
 }) {
   const id = useId();
   useEffect(() => {
@@ -137,7 +137,7 @@ export const FocusScene = memo(function FocusScene({ active, studying, save, pet
           </g>
         </g>
       ))}
-      <SeatedTraveller save={save} studying={studying} />
+      <SeatedTraveller save={save} finished={finished} studying={studying} />
       {pet && <SleepingPet pet={pet} />}
     </>}
   </svg>;
@@ -155,12 +155,14 @@ const rows = [
 const clamp = (t: number) => Math.max(0, Math.min(1, t));
 const ease = (t: number) => t * t * (3 - 2 * t);
 
-function StudyReading({ skin, cloak, studying }: { skin: string; cloak: string; studying: boolean }) {
+function StudyReading({ skin, cloak, studying, finished }: { finished:boolean; skin: string; cloak: string; studying: boolean }) {
   const root = useRef<SVGGElement>(null);
   const elapsed = useRef(0);
+  const closingTime = useRef(0);
   useEffect(() => {
     const group = root.current!;
 
+    const cover = group.querySelector<SVGGElement>('[data-cover]')!;
     const leaf = group.querySelector('[data-leaf]')!;
     const hand = group.querySelector('[data-reading-hand]')!;
     const arm = group.querySelector('[data-sleeve]')!;
@@ -171,22 +173,25 @@ function StudyReading({ skin, cloak, studying }: { skin: string; cloak: string; 
     let last = performance.now();
 
     function draw(time: number) {
+      // Reuse the page turn pivot for the final, heavier cover.
+      if (finished) time = 12 + time * 1.8;
       const reach = ease(clamp((time - 12) / 1.1));
       const turn = ease(clamp((time - 13.1) / 1.85));
-      const release = ease(clamp((time - 14.18) / .74));
+      const release = ease(clamp((time - (finished ? 14.92 : 14.18)) / .74));
       const angle = turn * Math.PI;
       const width = Math.cos(angle);
       const lift = -.72 * Math.sin(angle);
       // Rotate about the sloping spine. The printed spread stays underneath.
       leaf.setAttribute('transform',
         `translate(29 3) matrix(${width} ${lift} ${(width - 1) / 7} ${1 + lift / 7} 0 0) translate(-29 -3)`);
-      leaf.setAttribute('opacity', turn === 1 ? '0' : '1');
+      leaf.setAttribute('opacity', !finished && turn === 1 ? '0' : '1');
+      cover.style.display = finished && width < 0 ? '' : 'none';
 
       // Follow the lower corner with the fingertips, then let the leaf settle.
       const grip = reach * (1 - release);
-      const x = 26 + (27 + 23 * width - 8 - 26) * grip;
-      const y = 17 + (13 + 23 * lift - 17) * grip - 3 * Math.sin(Math.PI * reach);
-      const lean = reach * (1 - turn);
+      const x = 26 - (finished ? 18 * release : 0) + (27 + 23 * width - 8 - 26) * grip;
+      const y = 17 + (finished ? 5 * release : 0) + (13 + 23 * lift - 17) * grip - 3 * Math.sin(Math.PI * reach);
+      const lean = reach * (1 - turn) - (finished ? .7 * release : 0);
       torso.setAttribute('transform', `rotate(${6 * lean} 18 48)`);
       const sx = 1 + 5 * lean;
       const sy = -8 + lean;
@@ -199,6 +204,11 @@ function StudyReading({ skin, cloak, studying }: { skin: string; cloak: string; 
     // The book and hand are stationary for the first twelve seconds.
     let wake: number | undefined;
     function schedule() {
+      if (finished) {
+        if (!motion.matches && !document.hidden && closingTime.current < 2.1)
+          frame = requestAnimationFrame(tick);
+        return;
+      }
       if (!studying || motion.matches || document.hidden) return;
       if (elapsed.current < 12) {
         wake = window.setTimeout(() => {
@@ -211,6 +221,13 @@ function StudyReading({ skin, cloak, studying }: { skin: string; cloak: string; 
       }
     }
     function tick(now: number) {
+      if (finished) {
+        closingTime.current += Math.min(80, now-last)/1000;
+        last = now;
+        draw(closingTime.current);
+        schedule();
+        return;
+      }
       elapsed.current = (elapsed.current + Math.min(80, now - last) / 1000) % 16;
       last = now;
       draw(elapsed.current);
@@ -220,7 +237,9 @@ function StudyReading({ skin, cloak, studying }: { skin: string; cloak: string; 
       window.clearTimeout(wake);
       cancelAnimationFrame(frame);
       last = performance.now();
-      draw(motion.matches ? 0 : elapsed.current);
+      if (!finished) closingTime.current = 0;
+      if (finished && motion.matches) closingTime.current = 2.1;
+      draw(finished ? closingTime.current : motion.matches ? 0 : elapsed.current);
       schedule();
     }
     start();
@@ -232,16 +251,21 @@ function StudyReading({ skin, cloak, studying }: { skin: string; cloak: string; 
       document.removeEventListener('visibilitychange', start);
       motion.removeEventListener('change', start);
     };
-  }, [studying]);
+  }, [studying, finished]);
 
   return (
     <g ref={root} transform="scale(.54945055) translate(40 48)">
       {[false, true].map(turning => (
         <g key={String(turning)} data-leaf={turning ? '' : undefined}>
           {turning && <path d="M29 3Q42-3 56 0L51 14Q39 13 27 17Z" fill="#ecd0a4" stroke="#c5a27a" strokeWidth=".35" />}
-          {rows.slice(turning ? 3 : 0).map(([x,y,u,v]) => (
+          {rows.slice(turning ? 3 : 0, finished && !turning ? 3 : undefined).map(([x,y,u,v]) => (
             <path key={x} d={`M${x} ${y}Q${(x+u)/2} ${(y+v)/2-2} ${u} ${v}`} fill="none" stroke="#987350" strokeWidth=".68" strokeLinecap="round"/>
           ))}
+          {turning && <g data-cover="" style={{display:'none'}}>
+            <path d="M29 2L57 0 53 18 26 21Z" fill="#56354a" stroke="#bc8954" strokeWidth="1.2"/>
+            <path d="M32 5L53 3 50 15 30 17Z" fill="none" stroke="#d6a565" strokeWidth=".7"/>
+            <path d="M42 6L45 10 41 14 38 10Z" fill="#edca85"/>
+          </g>}
         </g>
       ))}
       <path data-sleeve="" fill="none" stroke={shadeHex(cloak,.8)} strokeWidth="10" strokeLinejoin="round" strokeLinecap="round"/>
@@ -255,7 +279,7 @@ function StudyReading({ skin, cloak, studying }: { skin: string; cloak: string; 
   );
 }
 
-export function SeatedTraveller({save, studying}: {save: HeroSave; studying: boolean}) {
+export function SeatedTraveller({save, studying, finished=false}: {save: HeroSave; studying: boolean; finished?: boolean}) {
   return <>
       <ellipse cx="92" cy="345" rx="33" ry="7" fill="#302338" opacity=".37" />
       <path d="M75 286L81 285 77 327Q74 330 70 328Z" fill="#51353a" />
@@ -264,6 +288,11 @@ export function SeatedTraveller({save, studying}: {save: HeroSave; studying: boo
       <path d="M67 291L91 276 126 273 102 293Z" fill="#99674f" />
       <path d="M81 284Q97 278 108 281L102 288 77 290Z" fill="#543941" opacity=".51" />
       <g transform="translate(102 231)" data-focus-book="">
+        {finished ? <>
+          <path d="M1 6L30 5 28 24 -1 23Z" fill="#56354a"/>
+          <path d="M4 2Q17-2 29 3L27 21Q14 19 1 21Z" fill="#ecd0a4"/>
+          <path d="M10 20H14L13 32 11 30 9 32Z" fill="#906599"/>
+        </> : <>
         <path d="M1 7Q16 3 30 6Q43 1 59 3L55 22Q43 22 29 24Q15 22-1 23Z" fill="#332840" />
         <path d="M1 7Q16 3 30 6Q43 1 58 3L53 20Q41 19 29 22Q15 19 0 21Z" fill="#66506b" />
         <path d="M4 4Q17 0 29 4Q43-3 57 0L52 17Q39 16 28 20Q14 16 1 19Z" fill="#ba946d" />
@@ -271,9 +300,10 @@ export function SeatedTraveller({save, studying}: {save: HeroSave; studying: boo
         <path d="M29 3L27 17" fill="none" stroke="#ac8867" strokeWidth=".56" strokeLinecap="round" />
         <path d="M37 20L44 19 43 35 40 33 37 36Z" fill="#6d507e" />
         <path d="M40.5 25L41 27 43 28 41 28.5 40 30 39.8 28.5 38 28 40 27Z" fill="#cca275" />
+        </>}
       </g>
       <ellipse cx="110" cy="331" rx="13" ry="2" fill="#302330" opacity=".27" />
-      <g transform="translate(62 183) scale(1.82)"><Traveller save={save} seated studying={studying} /></g>
+      <g transform="translate(62 183) scale(1.82)"><Traveller save={save} seated finished={finished} studying={studying} /></g>
       <g>
         <path d="M96 295L128 278 128 285 103 305Z" fill="#90604b" />
         <path d="M100 295L127 278 127 281 102 298Z" fill="#b78160" />

@@ -13,7 +13,7 @@
 }
 .journeys p,
 .j-count {
-  color: #bbb6c2;
+  color:var(--ui-secondary);
   font-size: var(--ui-body);
   margin: 0.5rem 0;
 }
@@ -204,7 +204,7 @@
   align-items: center;
 }
 .j-steps button + button {
-  border-top: 1px solid #ffffff17;
+  border-top: var(--ui-border) solid #ffffff17;
 }
 .j-steps b,
 .j-stop b {

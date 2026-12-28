@@ -123,7 +123,7 @@ export function PWAInstallButton({
               </div>
               <h3 className="text-base font-semibold text-[#f5f5f7]">{t.pwaIosGuideTitle}</h3>
             </div>
-            <p className="mt-3 text-sm leading-relaxed text-[#a1a1aa]">{t.pwaIosGuideSteps}</p>
+            <p className="mt-3 text-sm leading-relaxed text-secondary">{t.pwaIosGuideSteps}</p>
             <button
               type="button"
               onClick={() => setShowIosGuide(false)}

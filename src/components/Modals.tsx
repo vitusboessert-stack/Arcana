@@ -344,7 +344,7 @@ function ModalContent(props: ModalsProps) {
         {modal.type === 'confirm-reset' && (
           <div>
             <ModalHeader title={t.resetProgress} onClose={onClose} />
-            <p className="text-sm leading-relaxed text-[#8e8e93]">
+            <p className="text-sm leading-relaxed text-secondary">
               {lang === 'de'
                 ? 'Dadurch werden Held, Gewohnheiten, Pets, Ausrüstung und Hausdaten dauerhaft aus diesem Browser gelöscht. Erstelle bei Bedarf vorher ein JSON-Backup.'
                 : 'This permanently deletes your current hero, habits, pets, gear, and sanctuary data from this browser. Consider exporting a JSON backup first.'}
@@ -380,7 +380,7 @@ function ModalHeader({ title, onClose }: { title: string; onClose: () => void })
         type="button"
         onClick={onClose}
         data-sheet-close aria-label="Close modal"
-        className="ui-icon-control ui-touch grid place-items-center text-[#8e8e93] hover:text-[#f5f5f7]"
+        className="ui-icon-control ui-touch grid place-items-center text-secondary hover:text-[#f5f5f7]"
       >
         <X/>
       </button>
@@ -825,7 +825,7 @@ function EquipSelectModal({
     <div>
       <ModalHeader title={`${save.costumeMode ? 'Vanity ' : ''}${slot} Slot`} onClose={onClose} />
       {slot === 'Weapon' && (
-        <p className="mb-3 text-xs text-[#8e8e93]">
+        <p className="mb-3 text-xs text-secondary">
           {save.language === 'de'
             ? `Nur ${save.className}-Waffen können ausgerüstet werden.`
             : `Only ${save.className} weapons can be equipped.`}
@@ -853,7 +853,7 @@ function EquipSelectModal({
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-[#f5f5f7]">{item.name}</p>
                   {item.id.startsWith('relic-') && <small className="text-[#e7c48f]">✦ Progression · Lv. {item.id.split('-')[2]}</small>}
-                  <p className="font-mono-num mt-1 text-xs text-[#8e8e93]">
+                  <p className="font-mono-num mt-1 text-xs text-secondary">
                     {Object.entries(item.stats)
                       .map(([k, v]) => `+${v} ${k.toUpperCase()}`)
                       .join(' · ')}
@@ -866,7 +866,7 @@ function EquipSelectModal({
             );
           })
         ) : (
-          <p className="rounded-xl border border-dashed border-white/[0.1] p-6 text-center text-sm text-[#8e8e93]">
+          <p className="rounded-xl border border-dashed border-white/[0.1] p-6 text-center text-sm text-secondary">
             You do not own any {slot === 'Weapon' ? `${save.className} ` : ''}{slot.toLowerCase()} gear yet. Visit the Market to buy equipment.
           </p>
         )}
@@ -907,7 +907,7 @@ function ClassSwitchModal({
   return (
     <div>
       <ModalHeader title="Combat Classes" onClose={onClose} />
-      <p className="mb-4 text-sm text-[#8e8e93]">
+      <p className="mb-4 text-sm text-secondary">
         {locked
           ? 'Switching classes unlocks at Level 10. Reach Level 10 through daily quests to freely change your path.'
           : 'Switch classes freely. Your customized appearance and equipment stay intact.'}
@@ -975,7 +975,7 @@ function ResolvePreviewModal({
           : 'Your habits will be reviewed. Boss preparation continues tomorrow.'}</p>
       </> : <>
         <ModalHeader title={lang === 'de' ? 'Tag abschließen & Kampf auswerten' : 'End Day & Resolve Battle'} onClose={onClose} />
-        <p className="text-sm text-[#8e8e93]">
+        <p className="text-sm text-secondary">
           {lang === 'de'
             ? 'Beim Tagesabschluss greift dein Held den Raid-Boss an. Regel „Never Miss Twice“: 1× Aussetzen kostet 0 HP; 2× in Folge zieht HP & Rank-XP ab und stärkt den Boss.'
             : 'Resolving the day strikes the Raid Boss. Never Miss Twice: your 1st missed day is forgiven (0 HP), while 2+ consecutive misses deal slip damage, drain Rank XP, and strengthen the Boss.'}
@@ -984,19 +984,19 @@ function ResolvePreviewModal({
       <div className="mt-4 space-y-3 rounded-xl border border-white/[0.07] bg-[#111114] p-4 text-sm">
         {save.encounter?.started && <>
           <div className="flex justify-between">
-            <span className="text-[#8e8e93]">{lang === 'de' ? 'Aktiver Boss' : 'Target Boss'}</span>
+            <span className="text-secondary">{lang === 'de' ? 'Aktiver Boss' : 'Target Boss'}</span>
             <span className="font-semibold text-[#f5f5f7]">{activeBoss.name}</span>
           </div>
           {activeBoss.mechanic !== 'none' && (
             <div className="flex justify-between gap-2 text-xs">
-              <span className="text-[#8e8e93]">{lang === 'de' ? 'Boss-Mechanik' : 'Boss Mechanic'}</span>
+              <span className="text-secondary">{lang === 'de' ? 'Boss-Mechanik' : 'Boss Mechanic'}</span>
               <span className="font-semibold" style={{ color: mechInfo.accent }}>
                 {mechInfo.title} · {mechInfo.shortHint}
               </span>
             </div>
           )}
           <div className="flex justify-between">
-            <span className="text-[#8e8e93]">{lang === 'de' ? 'Boss-Schaden bereit' : 'Queued Boss Damage'}</span>
+            <span className="text-secondary">{lang === 'de' ? 'Boss-Schaden bereit' : 'Queued Boss Damage'}</span>
             <span className="font-mono-num inline-flex items-center gap-1 font-semibold text-[#e8b84b]">
               <RewardValue kind="dmg" value={save.damageQueued + cleanOathBonus} iconClassName="h-3.5 w-3.5" />
               {cleanOathBonus > 0 ? <span>(+{cleanOathBonus} Oath)</span> : null}
@@ -1004,7 +1004,7 @@ function ResolvePreviewModal({
           </div>
         </>}
         <div className="flex justify-between">
-          <span className="text-[#8e8e93]">{lang === 'de' ? 'Standhaft geblieben' : 'Resisted Bad Habits'} ({cleanBad.length})</span>
+          <span className="text-secondary">{lang === 'de' ? 'Standhaft geblieben' : 'Resisted Bad Habits'} ({cleanBad.length})</span>
           <span className="font-mono-num font-semibold text-[#30d158]">
             <RewardList
               iconClassName="h-3.5 w-3.5"
@@ -1017,7 +1017,7 @@ function ResolvePreviewModal({
         </div>
         {forgivenMisses.length > 0 && (
           <div className="flex justify-between">
-            <span className="text-[#8e8e93]">
+            <span className="text-secondary">
               {lang === 'de' ? '1× verpasst (Never Miss Twice)' : '1st Miss Forgiven (Never Miss Twice)'} ({forgivenMisses.length})
             </span>
             <span className="font-mono-num font-semibold text-[#30d158]">
@@ -1026,7 +1026,7 @@ function ResolvePreviewModal({
           </div>
         )}
         <div className="flex justify-between">
-          <span className="text-[#8e8e93]">
+          <span className="text-secondary">
             {lang === 'de' ? '2× in Folge verpasst' : 'Missed 2+ Days in a Row'} ({doubleMisses.length})
           </span>
           <span className={`font-mono-num font-semibold ${incomingDmg > 0 || rankXpPenalty > 0 ? 'text-[#ff6961]' : 'text-[#30d158]'}`}>
@@ -1124,7 +1124,7 @@ function ResolutionSummaryModal({
                     style={{ '--progress-from': `${hpBefore}%`, width: `${hpAfter}%` } as CSSProperties}
                   />
                 </div>
-                <p className="mt-2 text-xs text-[#8e8e93]">
+                <p className="mt-2 text-xs text-secondary">
                   {summary.bossDefeated
                     ? lang === 'de'
                       ? 'Volltreffer! Der Boss wurde bezwungen.'
@@ -1258,24 +1258,24 @@ function ResolutionSummaryModal({
 
         <div className="space-y-2 rounded-xl border border-white/[0.07] bg-[#111114] p-4">
           <div className="flex justify-between">
-            <span className="text-[#8e8e93]">{lang === 'de' ? 'Ausgewertete Tage' : 'Days Resolved'}</span>
+            <span className="text-secondary">{lang === 'de' ? 'Ausgewertete Tage' : 'Days Resolved'}</span>
             <span className="font-mono-num font-semibold text-[#f5f5f7]">{summary.daysProcessed}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-[#8e8e93]">{lang === 'de' ? 'Boss-Schaden' : 'Boss Damage Dealt'}</span>
+            <span className="text-secondary">{lang === 'de' ? 'Boss-Schaden' : 'Boss Damage Dealt'}</span>
             <span className="font-mono-num font-semibold text-[#e8b84b]">
               <RewardValue kind="dmg" value={summary.damageDealt} iconClassName="h-3.5 w-3.5" />
             </span>
           </div>
           <div className="flex justify-between">
-            <span className="text-[#8e8e93]">{lang === 'de' ? 'HP-Verlust' : 'HP Lost to Missed Quests'}</span>
+            <span className="text-secondary">{lang === 'de' ? 'HP-Verlust' : 'HP Lost to Missed Quests'}</span>
             <span className="font-mono-num font-semibold text-[#ff6961]">
               <RewardValue kind="hp" value={summary.damageTaken} iconClassName="h-3.5 w-3.5" />
             </span>
           </div>
           {summary.firstMissForgivenCount > 0 && (
             <div className="flex justify-between">
-              <span className="text-[#8e8e93]">
+              <span className="text-secondary">
                 {lang === 'de' ? 'Never Miss Twice (1. Aussetzen)' : 'Never Miss Twice (1st Miss)'}
               </span>
               <span className="font-mono-num font-semibold text-[#30d158]">
@@ -1285,7 +1285,7 @@ function ResolutionSummaryModal({
           )}
           {summary.cleanXpEarned > 0 && (
             <div className="flex justify-between">
-              <span className="text-[#8e8e93]">{lang === 'de' ? 'Standhaftigkeit' : 'Resisted Bad Habits'}</span>
+              <span className="text-secondary">{lang === 'de' ? 'Standhaftigkeit' : 'Resisted Bad Habits'}</span>
               <span className="font-mono-num font-semibold text-[#30d158]">
                 <RewardValue kind="xp" value={`+${summary.cleanXpEarned}`} iconClassName="h-3.5 w-3.5" />
               </span>
@@ -1293,7 +1293,7 @@ function ResolutionSummaryModal({
           )}
           {summary.cleanBonusGold > 0 && (
             <div className="flex justify-between">
-              <span className="text-[#8e8e93]">{lang === 'de' ? 'Bonus (Standhaftigkeit)' : 'Resisted Bonus'}</span>
+              <span className="text-secondary">{lang === 'de' ? 'Bonus (Standhaftigkeit)' : 'Resisted Bonus'}</span>
               <span className="font-mono-num font-semibold text-[#e8b84b]">
                 <RewardValue kind="gold" value={`+${summary.cleanBonusGold}`} iconClassName="h-3.5 w-3.5" />
               </span>
@@ -1301,7 +1301,7 @@ function ResolutionSummaryModal({
           )}
           {summary.healed > 0 && (
             <div className="flex justify-between">
-              <span className="text-[#8e8e93]">{lang === 'de' ? 'Heilgarten-Regeneration' : 'Healing Garden Regen'}</span>
+              <span className="text-secondary">{lang === 'de' ? 'Heilgarten-Regeneration' : 'Healing Garden Regen'}</span>
               <span className="font-mono-num font-semibold text-[#30d158]">
                 <RewardValue kind="hp" value={`+${summary.healed}`} iconClassName="h-3.5 w-3.5" />
               </span>
@@ -1309,7 +1309,7 @@ function ResolutionSummaryModal({
           )}
           {summary.rankXpLost > 0 && (
             <div className="flex justify-between">
-              <span className="text-[#8e8e93]">{lang === 'de' ? 'Rang verloren (2× verpasst)' : 'Rank Lost (2+ Misses)'}</span>
+              <span className="text-secondary">{lang === 'de' ? 'Rang verloren (2× verpasst)' : 'Rank Lost (2+ Misses)'}</span>
               <span className="font-mono-num font-semibold text-[#ff6961]">
                 <RewardValue kind="rankxp" value={`−${summary.rankXpLost}`} iconClassName="h-3.5 w-3.5" />
               </span>
@@ -1317,7 +1317,7 @@ function ResolutionSummaryModal({
           )}
           {summary.todosResetCount > 0 && (
             <div className="flex justify-between">
-              <span className="text-[#8e8e93]">{lang === 'de' ? 'To-Dos für heute zurückgesetzt' : 'To-Dos Refreshed for New Day'}</span>
+              <span className="text-secondary">{lang === 'de' ? 'To-Dos für heute zurückgesetzt' : 'To-Dos Refreshed for New Day'}</span>
               <span className="font-mono-num font-semibold text-[#d1d1d6]">{summary.todosResetCount}</span>
             </div>
           )}
@@ -1481,14 +1481,14 @@ function RankDetailModal({ save, onClose }: { save: HeroSave; onClose: () => voi
       <div className="ui-card-radius border border-white/[0.08] bg-[#111116] p-4">
         <div className="flex items-baseline justify-between gap-3">
           <div>
-            <p className="text-[11px] font-semibold tracking-[0.14em] text-[#8e8e93] uppercase">
+            <p className="text-[11px] font-semibold tracking-[0.14em] text-secondary uppercase">
               RANK SCORE
             </p>
             <p className="font-mono-num mt-1 text-3xl font-bold tracking-tight text-[#f5f5f7]">
               <RewardValue kind="rankxp" value={prog.currentXp.toLocaleString()} iconClassName="h-5 w-5" />
             </p>
           </div>
-          <p className="font-mono-num text-right text-xs font-semibold text-[#8e8e93]">
+          <p className="font-mono-num text-right text-xs font-semibold text-secondary">
             {prog.isMax
               ? lang === 'de'
                 ? 'Höchster Rang'
@@ -1508,7 +1508,7 @@ function RankDetailModal({ save, onClose }: { save: HeroSave; onClose: () => voi
           />
         </div>
 
-        <p className="font-mono-num mt-2 flex items-center gap-1 text-xs text-[#8e8e93]">
+        <p className="font-mono-num mt-2 flex items-center gap-1 text-xs text-secondary">
           {prog.isMax ? (
             lang === 'de' ? (
               'Du hast den höchsten Rang des Ordens gemeistert.'
@@ -1564,13 +1564,13 @@ function RankDetailModal({ save, onClose }: { save: HeroSave; onClose: () => voi
                 key={perk.label}
                 className="flex items-center justify-between gap-2 rounded-xl border border-white/[0.06] bg-[#17171e] px-3 py-2 text-xs"
               >
-                <span className="text-[#a1a1aa]">{perk.label}</span>
+                <span className="text-secondary">{perk.label}</span>
                 <span className="font-mono-num font-bold text-[#f5f5f7]">{perk.value}</span>
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-xs text-[#8e8e93]">
+          <p className="text-xs text-secondary">
             {lang === 'de'
               ? 'Erreiche 300 für Novize, um erste dauerhafte Boni und Stats freizuschalten.'
               : 'Reach 300 for Novice to unlock your first permanent bonuses and stat gains.'}
@@ -1579,7 +1579,7 @@ function RankDetailModal({ save, onClose }: { save: HeroSave; onClose: () => voi
 
         {promoParts.length > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3 text-xs">
-            <span className="text-[#8e8e93]">
+            <span className="text-secondary">
               {selectedIdx <= highestUnlockedIdx
                 ? lang === 'de'
                   ? 'Aufstiegsbelohnung (erhalten)'
@@ -1598,7 +1598,7 @@ function RankDetailModal({ save, onClose }: { save: HeroSave; onClose: () => voi
       {/* All 14 Ranks Progression Selector */}
       <div>
         <div className="mb-3 flex items-center justify-between">
-          <h4 className="text-xs font-bold tracking-[0.12em] text-[#8e8e93] uppercase">
+          <h4 className="text-xs font-bold tracking-[0.12em] text-secondary uppercase">
             {lang === 'de' ? 'Alle 14 Ränge antippen' : 'Tap any Rank to Inspect'}
           </h4>
           <span className="font-mono-num text-[11px] text-[#6e6e7a]">I – XIV</span>
@@ -1637,7 +1637,7 @@ function RankDetailModal({ save, onClose }: { save: HeroSave; onClose: () => voi
                       {r.tierNumeral}
                     </span>
                   </div>
-                  <p className="font-mono-num mt-1 flex items-center gap-1 text-[10px] text-[#8e8e93]">
+                  <p className="font-mono-num mt-1 flex items-center gap-1 text-[10px] text-secondary">
                     <RewardValue kind="rankxp" value={r.minXp.toLocaleString()} iconClassName="h-3 w-3" />
                     {isCurrent ? <span>{lang === 'de' ? '· Aktiv' : '· Active'}</span> : null}
                   </p>
@@ -1684,7 +1684,7 @@ function RankUpModal({
           {lang === 'de' ? `Rang ${rank.tierNumeral}` : `Rank ${rank.tierNumeral}`}
         </p>
         <h2 className="mt-1 text-3xl font-bold tracking-[-0.02em] text-[#f5f5f7]">{rankName}</h2>
-        <p className="mt-2 max-w-sm text-xs leading-relaxed text-[#a1a1aa]">{rankDesc}</p>
+        <p className="mt-2 max-w-sm text-xs leading-relaxed text-secondary">{rankDesc}</p>
       </div>
 
       {promoParts.length > 0 && (
@@ -1700,7 +1700,7 @@ function RankUpModal({
 
       {perks.length > 0 && (
         <div className="ui-card-radius border border-white/[0.08] bg-[#111116] p-4 text-left">
-          <p className="mb-3 text-center text-[11px] font-bold tracking-wider text-[#8e8e93] uppercase">
+          <p className="mb-3 text-center text-[11px] font-bold tracking-wider text-secondary uppercase">
             {lang === 'de' ? 'Neue Rang-Vorteile aktiv' : 'Active Rank Benefits'}
           </p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -1709,7 +1709,7 @@ function RankUpModal({
                 key={p.label}
                 className="flex items-center justify-between gap-2 rounded-xl border border-white/[0.06] bg-[#17171e] px-3 py-2 text-xs"
               >
-                <span className="text-[#a1a1aa]">{p.label}</span>
+                <span className="text-secondary">{p.label}</span>
                 <span className="font-mono-num font-bold text-[#f5f5f7]">{p.value}</span>
               </div>
             ))}
@@ -1831,7 +1831,7 @@ function MerlinCutsceneModal({
           {de ? stage.cutsceneTitleDe : stage.cutsceneTitleEn}
         </h2>
         {region && (
-          <p className="mt-1 text-xs text-[#8e8e93]">
+          <p className="mt-1 text-xs text-secondary">
             {de ? `Schauplatz: ${region.name}` : `Region: ${region.name}`}
           </p>
         )}
@@ -1861,14 +1861,14 @@ function MerlinCutsceneModal({
       {/* Boss Special Mechanic Callout */}
       <div className="ui-card-radius border border-white/[0.08] bg-[#121218] p-4">
         <div className="flex items-center justify-between gap-2 text-xs">
-          <span className="font-bold uppercase tracking-wider text-[#8e8e93]">
+          <span className="font-bold uppercase tracking-wider text-secondary">
             {de ? 'Spezial-Mechanik' : 'Special Mechanic'}
           </span>
           <span className="font-bold" style={{ color: mech.accent }}>
             {mech.title} · {mech.shortHint}
           </span>
         </div>
-        <p className="mt-1 text-xs leading-relaxed text-[#a1a1aa]">{mech.detail}</p>
+        <p className="mt-1 text-xs leading-relaxed text-secondary">{mech.detail}</p>
       </div>
 
       <button
@@ -1917,12 +1917,12 @@ function InventoryModal({
       {/* Owned Equipment */}
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[#a1a1aa]">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-secondary">
             {save.costumeMode
               ? de ? 'Ausrüstung (Kosmetik-Modus)' : 'Gear (Vanity Mode)'
               : de ? 'Ausrüstung' : 'Equipment'}
           </h3>
-          <span className="font-mono-num text-xs text-[#8e8e93]">{ownedGear.length}</span>
+          <span className="font-mono-num text-xs text-secondary">{ownedGear.length}</span>
         </div>
 
         {ownedGear.length > 0 ? (
@@ -1966,7 +1966,7 @@ function InventoryModal({
                       {isEquipped ? (de ? 'Ablegen' : 'Unequip') : (de ? 'Ausrüsten' : 'Equip')}
                     </button>
                   ) : (
-                    <span className="shrink-0 text-[11px] font-medium text-[#8e8e93]">
+                    <span className="shrink-0 text-[11px] font-medium text-secondary">
                       {item.allowedClasses?.join('/')}
                     </span>
                   )}
@@ -1975,7 +1975,7 @@ function InventoryModal({
             })}
           </div>
         ) : (
-          <p className="rounded-xl border border-dashed border-white/[0.1] p-4 text-center text-xs text-[#8e8e93]">
+          <p className="rounded-xl border border-dashed border-white/[0.1] p-4 text-center text-xs text-secondary">
             {de
               ? 'Noch keine Ausrüstung in deiner Truhe. Besuche den Markt!'
               : 'No gear in your chest yet. Visit the Market to unlock items.'}
@@ -1987,10 +1987,10 @@ function InventoryModal({
       {ownedCosmetics.length > 0 && (
         <section className="space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#a1a1aa]">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-secondary">
               {de ? 'Kosmetik & Akzente' : 'Cosmetics'}
             </h3>
-            <span className="font-mono-num text-xs text-[#8e8e93]">{ownedCosmetics.length}</span>
+            <span className="font-mono-num text-xs text-secondary">{ownedCosmetics.length}</span>
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {ownedCosmetics.map((cos) => {
@@ -2006,7 +2006,7 @@ function InventoryModal({
                     <p className="truncate text-xs font-semibold text-[#f5f5f7]">
                       {cos.icon} {cos.name}
                     </p>
-                    <p className="text-[10px] text-[#8e8e93]">{cos.type}</p>
+                    <p className="text-[10px] text-secondary">{cos.type}</p>
                   </div>
                   {onActivateCosmetic && (
                     <button
