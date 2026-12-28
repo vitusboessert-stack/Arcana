@@ -38,23 +38,11 @@ const chimney = `M632 60L692 55L702 104L716 126L720 174L717 178L724 223L722 229L
  M635 261L661 232L686 251L685 281L661 304L635 284Z
  M550 575V536L544 534V515L567 512V493L576 491V461L578 433L575 431L581 405V371L605 370L601 346L704 341L710 367H737L760 372V586L748 588Z
  M613 512L612 435L617 418Q636 381 668 386Q704 389 714 434V517Z`;
-const spines = [
-  'M468 270L480 269V309H468Z','M481 273L492 271L493 309H481Z',
-  'M493 280L503 277L513 308H502Z','M470 330L482 329V368H470Z',
-  'M483 332L493 331L495 368H483Z','M494 338L504 335L515 367H503Z'
-];
-const bindings=[
-  ['#3b5948','#727347','#315452'],
-  ['#384568','#405e76','#584a71'],
-  ['#843f41','#713340','#a76f43']
-];
-export function MasonryAndBooks({finishes}:{finishes:HomeState['finishes']}) {
-  const palette=bindings[(finishes?.shelf??0)-1];
+export function Masonry({finishes}:{finishes:HomeState['finishes']}) {
   const stone=finishes?.hearth;
-  if(!palette&&!stone) return null;
+  if(!stone) return null;
   return <svg className="house-layer house-tint" viewBox="0 0 760 760" preserveAspectRatio="none" aria-hidden="true">
     {!!stone && <path d={chimney} fillRule="evenodd" opacity=".86" fill={stone===1?'#ad5034':'#546174'}/>}
-    {palette && spines.map((d,i)=><path key={d} d={d} fill={palette[i%3]} opacity=".94"/>)}
   </svg>;
 }
 

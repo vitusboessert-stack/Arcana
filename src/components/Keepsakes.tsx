@@ -15,7 +15,7 @@ export function RoomDetails({save,finish}:{save:HeroSave;finish:NonNullable<Home
         <path d="M0 -4L2 0L0 4L-2 0Z" fill="#8b573c"/>
       </g>)}
     </g>
-    {books.slice(-4).map((n,i)=><g key={i} opacity=".78" transform={'translate('+(257+i%2*2.6)+' '+(i<2?154:183)+')'}>
+    {!finish.shelf && books.slice(-4).map((n,i)=><g key={i} opacity=".78" transform={'translate('+(257+i%2*2.6)+' '+(i<2?154:183)+')'}>
       <rect y={-11-i%2*2} width="2.6" height={11+i%2*2} rx=".4" fill={genres[n]?.[2]??'#826e78'}/>
       <path d="M0 -8H2.4M0 -2H2.4" stroke="#d7aa6c" strokeWidth=".5"/>
     </g>)}

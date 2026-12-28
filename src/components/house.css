@@ -24,7 +24,7 @@
 .house-point {position:absolute;transform:translate(-50%,-50%);width:42px;height:42px;display:grid;place-items:center}
 .house-point svg {border-radius:50%;border:2px solid #c2a4d5;background:#2b1f37d9;color:#dec5ee;box-shadow:0 2px 8px #0006}
 .house-panel {position:relative;margin-top:-12px;border-radius:28px 28px 0 0;border-top:var(--ui-border) solid #ffffff25;background:linear-gradient(#1b1921,#141318);padding:24px 5% max(24px,env(safe-area-inset-bottom));display:grid;gap:12px}
-.house-panel:before {content:'';position:absolute;top:10px;left:46%;width:8%;height:4px;border-radius:4px;background:var(--arcana-lavender)}
+.house-panel:not(:has(.room-options)):before,.house-grip:before {content:'';position:absolute;top:10px;left:46%;width:8%;height:4px;border-radius:4px;background:var(--arcana-lavender)}
 .house-panel .merlin-dialogue,.house-row,.house-option {background:#24222b;border:1px solid #ffffff16;border-radius:16px}
 .house-panel .merlin-dialogue {padding:24px 16px 12px}
 .house-panel .merlin-nameplate {background:#282630;border-color:#ffffff26}
@@ -80,4 +80,7 @@
 .house-grid button,.room-links button {min-width:0;hyphens:auto;overflow-wrap:anywhere}
 .house-panel .house-option svg {flex:none}
 .house-panel .room-options {gap:12px}
-.house-panel .room-options header {position:sticky;top:-24px;z-index:1;background:#1b1921;padding-block:8px}
+.house-panel .room-options header {position:sticky;top:0;z-index:1;background:#1b1921;padding-block:40px 8px}
+.house-panel:has(.room-options),.house-panel .v-body.room-options {padding-top:0}
+.house-grip {position:absolute;inset:0 -5% auto;height:36px;touch-action:none;cursor:grab}
+.house-panel[data-closing] {pointer-events:none}

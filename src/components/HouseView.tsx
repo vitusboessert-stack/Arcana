@@ -1,6 +1,8 @@
+import {ShelfContents} from './ShelfContents';
+import {enableSheetDrag} from './sheetDrag';
 import { FocusBooks, RoomDetails, TrophyWall } from './Keepsakes';
 import { finishOffer, selectFinish } from '../engine/house';
-import { MasonryAndBooks, FinishLayers, HouseEffects } from './HouseArt';
+import { Masonry, FinishLayers, HouseEffects } from './HouseArt';
 import { getActivePet } from '../engine/game';
 import { SeatedTraveller, SleepingPet } from './FocusScene';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
@@ -27,7 +29,7 @@ const palettes = {
   wall: [['Clay','Ton',''],['Sage','Salbei','#579b87'],['Dusk','Dämmerung','#6664bc']],
   floor: [['Violet','Violett',''],['Ocean','Ozean','#1d6f99'],['Wine','Weinrot','#b42b39']],
   vase: [['Ivy','Efeu',''],['Lavender','Lavendel','#765898'],['Sun lilies','Sonnenlilien','#be5936']],
-  shelf: [['Books','Bücher'],['Forest bindings','Waldgrüne Einbände'],['Midnight bindings','Nachtblaue Einbände'],['Burgundy bindings','Weinrote Einbände']],
+  shelf: [['Books','Bücher'],['Potions','Tränke'],['Treasures','Schätze'],['Astral cabinet','Sternenschrank']],
   light: [['Firelight','Feuerlicht'],['Moonlight','Mondlicht'],['Honey','Honig']],
 } as const;
 const points = [['petBed',72,86],['hearth',88,42],['window',11,36],['awards',29,37],['vase',7,73],['shelf',66,40],['decor',45,39],['furniture',58,64],['light',49,23],['floor',50,89]] as const;
@@ -50,6 +52,20 @@ export function HouseView({save, update, close, open, children, weather}: {
     preview(undefined);
     show(key);
   };
+  useLayoutEffect(()=>{
+    const sheet=list.current;
+    if(!sheet || !panel) return;
+    let exit: Animation | undefined;
+    const dismiss=()=>{ preview(undefined); show(undefined); };
+    const detach=enableSheetDrag(sheet,()=>{
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches) return dismiss();
+      sheet.dataset.closing='true';
+      exit=sheet.animate([{transform:sheet.style.transform},{transform:'translateY(100%)'}],
+        {duration:Number(sheet.dataset.releaseMs)||210,easing:'ease-out',fill:'forwards'});
+      exit.onfinish=dismiss;
+    });
+    return ()=>{ detach(); exit?.cancel(); };
+  },[panel]);
   const de = save.language === 'de';
   const locale = de ? 1 : 0;
   const pet = getActivePet(save);
@@ -79,7 +95,8 @@ export function HouseView({save, update, close, open, children, weather}: {
         <div className="house-art">
           <img width={1254} height={1254} src={hearth} alt="" />
           <FinishLayers colors={{furniture:color('furniture'), decor:color('decor'), wall:color('wall'), floor:color('floor'), vase:color('vase')}} />
-          <MasonryAndBooks finishes={finishes}/>
+          <Masonry finishes={finishes}/>
+          <ShelfContents variant={finishes.shelf??0}/>
           <HouseEffects finishes={finishes} weather={weather}/>
           <svg className="house-occupants" viewBox="0 0 380 380" preserveAspectRatio="none" aria-hidden="true">
             <RoomDetails save={save} finish={finishes}/>
@@ -105,7 +122,7 @@ export function HouseView({save, update, close, open, children, weather}: {
           <Plus size={19} strokeWidth={3}/>
         </button>)}
       </div>
-      <section ref={list} className="house-panel">
+      <section key={panel??'home'} ref={list} className="house-panel">
         {!panel ? <>
           <MerlinBubble>
             <small>{de ? 'Dein Haus' : 'Your house'}</small>
@@ -124,7 +141,7 @@ export function HouseView({save, update, close, open, children, weather}: {
             <FilledIcon name="camp"/><span><strong>{upgrade}</strong>{de ? 'Verbessere deine Räume' : 'Expand and improve your rooms'}</span><ChevronRight/>
           </button>
         </> : <div className="v-body room-options" key={panel}>
-          <header><h2>{titles[panel]}</h2>
+          <header><div className="house-grip" aria-hidden="true"/><h2>{titles[panel]}</h2>
             <span>{save.gold} Gold</span>
           </header>
           {panel === 'awards'? <TrophyWall save={save}/> : panel === 'upgrade' ? children : palettes[panel].map((option,index) => {
