@@ -2373,8 +2373,13 @@ html:has(.motion-sheet[open]) .game-scroll { overflow: hidden; }
   }
   .camp-pet-seat[data-awake="true"] .pet-tail {
     transform-box: view-box;
-    transform-origin: 24px 21px;
-    animation: var(--tail-motion, seated-tail-sweep) var(--tail-time, 5s) ease-in-out infinite;
+    transform-origin: 21px 17px;
+    animation: companion-wag var(--tail-time, 4.5s) ease-in-out infinite;
+  }
+  @keyframes companion-wag {
+    0%,23%,65%,100% {transform:none}
+    32%,49% {transform:rotate(-17deg)}
+    41%,58% {transform:rotate(8deg)}
   }
   @keyframes pet-breath {50% {transform:scaleY(1.035)}}
   @keyframes pet-listen {
@@ -2689,9 +2694,8 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
   .market-greeting { transition: none; }
 }
 
-.camp-burn { display:none }
+.camp-burn circle { opacity:0 }
 @media (prefers-reduced-motion:no-preference) {
-  .camp-burn { display:inline }
   .camp-burn path {
     transform-box:fill-box;
     transform-origin:center bottom;
@@ -2701,6 +2705,14 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
   .camp-burn path:nth-child(3) { animation-duration:.63s }
   .camp-burn circle { animation:camp-ember 2.4s linear infinite }
   .camp-burn circle:nth-child(even) { animation-duration:1.87s }
+  .painted-camp-art .camp-burn circle { animation: occasional-spark 14s linear infinite }
+  @keyframes occasional-spark {
+    0%,15%,100% {opacity:0}
+    0% {transform:translate(0,0)}
+    4% {opacity:.9;transform:translate(3px,-19px)}
+    9% {opacity:.65;transform:translate(-3px,-43px)}
+    15%,100% {transform:translate(6px,-68px)}
+  }
   @keyframes camp-flicker {
     0%,100% { transform:scale(1,.95) skewX(2deg) }
     25% { transform:scale(.93,1.08) skewX(-3deg) }
@@ -3043,8 +3055,7 @@ dialog.slow-sheet {max-height:calc(100svh - env(safe-area-inset-top) - 8px);over
 dialog.weekly-fire {max-height:88dvh;overflow:auto;padding-top:0;background:#19191d}
 .weekly-fire section {display:grid;gap:12px;overflow-wrap:anywhere}
 .weekly-fire header {margin-inline:-16px;padding:32px 16px 24px;display:block}
-.weekly-fire header .journal-land {mask-image:linear-gradient(black 42%,transparent 100%)}
-.weekly-fire header time {color:#faf8f5}
+.weekly-fire header time {color:#faf8f5;background:#ffffff0b}
 .weekly-fire h2 {margin:0}
 .weekly-fire dl {display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .weekly-fire dl div {padding:12px 4px;border-radius:13px;background:#ffffff0b;text-align:center}

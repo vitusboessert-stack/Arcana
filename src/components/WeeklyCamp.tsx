@@ -6,7 +6,6 @@ import { shiftDate } from '../engine/game';
 import { CompanionMotionSheet } from './CompanionMotionSheet';
 import { MerlinBubble } from './MerlinDialogue';
 import { FocusChest } from './AchievementArt';
-import { JournalLandscape } from './JournalLandscape';
 import './journal.css';
 
 export function WeeklyCamp({save,date,update,close}:{
@@ -30,7 +29,6 @@ export function WeeklyCamp({save,date,update,close}:{
   return <CompanionMotionSheet label={title} className="journey-sheet weekly-fire" onClose={close}>
     {dismiss=><section>
       <header>
-        <JournalLandscape mood={save.dailyHistory[date]?.journalMood}/>
         <time dateTime={date}>{stamp}</time>
         <button data-sheet-close aria-label={t('Close','Schließen')} onClick={()=>dismiss()}><X size={19}/></button>
       </header>

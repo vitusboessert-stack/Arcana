@@ -1,7 +1,7 @@
 import { WeeklyCamp } from './WeeklyCamp';
 import { sundayEvening } from '../engine/sunday';
 import { FilledIcon } from './FilledIcon';
-import { paintPet, paintPetFromBehind } from '../sprites/paintedPets';
+import { paintPetFromBehind } from '../sprites/paintedPets';
 import { useDraggableDialog } from './sheetDrag';
 import { createPortal } from 'react-dom';
 import { phase as battlePhase, preparationProgress } from '../engine/encounters';
@@ -188,10 +188,10 @@ function CampDay({
                   };
               }}
             >
-              {petSleeping
-                ? <PetSprite pet={pet} sleeping className="h-full w-full" />
-                : <svg aria-hidden="true" className="h-full w-full" viewBox={seated ? '0 0 28 28' : '0 0 28 24'}
-                    dangerouslySetInnerHTML={{__html:seated ? paintPetFromBehind(pet,true) : paintPet(pet,false,true)}}/>}
+              {seated
+                ? <svg aria-hidden="true" className="h-full w-full" viewBox="0 0 28 28"
+                    dangerouslySetInnerHTML={{__html:paintPetFromBehind(pet,true)}}/>
+                : <PetSprite pet={pet} sleeping={petSleeping} className="h-full w-full" />}
             </button>
           )}
 
