@@ -637,7 +637,7 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
   const clothPanel = tabard ? facet('M19.5 21L27.5 21L26.9 32L28 40L23.5 43L19 40L20.1 32Z',tabard) +
     facet('M23.5 27.4L24.73 29.5L23.5 31.6L22.27 29.5Z',brass) +
     facet('M19.7 32.5H27.3V33.8H19.7Z','#65463e') : '';
-  const scarf = doll.collar + `<g transform="translate(46.5 -1.86) scale(-1 1)">${insignia}</g>`;
+  const scarf = `<g transform="translate(47 0) scale(-1 1)">${doll.collar}<g transform="translate(0 -1.86)">${insignia}</g></g>`;
   const sleeve = sleeveArt(coat, skin, Boolean(armor), false, glove);
   const satchel = avatar.accessory === 5 || opts.seated;
   const strap = !detailed || satchel;
