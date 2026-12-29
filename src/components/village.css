@@ -301,15 +301,15 @@ body .v-town > dialog.v-sheet[open][data-iris-entry]::backdrop {
   .travel-road div {transition:width 1s linear}
 }
 
-/* The extended road occupies the last 178 units of the 1952-unit panorama. */
-.v-town>.v-panorama {height:110.04%}
+/* The extended road occupies the last 88 units of the 1862-unit panorama. */
+.v-town>.v-panorama {height:104.96%}
 @media (max-width:1023px) {
   .v-town {container-type:size}
   .v-town>.v-town-art,.v-town>.v-effects {
-    width:max(100cqw,45.44cqh);height:max(90.88cqh,200cqw);
+    width:max(100cqw,47.64cqh);height:max(95.28cqh,200cqw);
     left:50%;top:min(0px,calc(50% - 100cqw));translate:-50% 0;
   }
-  .v-town>.v-panorama {height:max(100cqh,220.08cqw)}
+  .v-town>.v-panorama {height:max(100cqh,209.92cqw)}
   .v-town .v-pin:is([data-place="Tavern"],[data-place="Shop"]) {
     --pin-limit:calc(100% - var(--dock-height) - 42px);
   }

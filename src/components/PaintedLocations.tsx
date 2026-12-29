@@ -16,22 +16,22 @@ export function PaintedCamp({ phase, weather, hour = presetHour[phase] }: { phas
 
   return (
     <div className="painted-camp-art relative overflow-hidden bg-[#0d0d10] bg-cover" style={{backgroundImage:`url("${campPlaceholder}")`}} aria-hidden="true">
-      <svg viewBox="0 -128 360 756" preserveAspectRatio="xMidYMid slice"
+      <svg viewBox="0 -90 360 680" preserveAspectRatio="xMidYMid slice"
         className="absolute inset-0 h-full w-full transition-[filter] duration-500" style={{filter}}>
         <defs>
           <image id={id+'camp'} href={campDuskBg} width="360" height="480" preserveAspectRatio="none"/>
         </defs>
         {/* Extend the canopy and foreground while keeping the campsite proportional. */}
         <use href={'#'+id+'camp'}/>
-        <svg y="-128" width="360" height="233" viewBox="0 0 360 105" preserveAspectRatio="none">
+        <svg y="-90" width="360" height="195" viewBox="0 0 360 105" preserveAspectRatio="none">
           <use href={'#'+id+'camp'}/>
         </svg>
-        <svg y="389" width="360" height="239" viewBox="0 389 360 91" preserveAspectRatio="none">
+        <svg y="389" width="360" height="201" viewBox="0 389 360 91" preserveAspectRatio="none">
           <use href={'#'+id+'camp'}/>
         </svg>
       </svg>
       <div className="camp-sky" style={{background:light.sky, opacity: .35 + light.stars*.42}} />
-      <svg viewBox="0 -128 360 756" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 h-full w-full">
+      <svg viewBox="0 -90 360 680" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 h-full w-full">
         <defs>
           <radialGradient id={`${id}fireGlow`} cx="50%" cy="50%" r="50%">
             <stop stopColor="#ffca7a" stopOpacity=".46" />
