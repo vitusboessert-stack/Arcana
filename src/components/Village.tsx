@@ -12,7 +12,7 @@ import { navigatePage } from './pageMotion';
 import { playDoor, sceneSounds } from '../engine/sound';
 import type { TimePhase } from '../engine/atmosphere';
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Check, Lock, Repeat2, X } from 'lucide-react';
+import { ArrowLeft, Check, Lock, ArrowUpDown, X } from 'lucide-react';
 import type { HeroSave, RealmSection } from '../types/arcana';
 import { getActivePet, maxHp, today } from '../engine/game';
 import { collect, depart, minutes, prices, regionOf, reward, unlock, village, villageClimate } from '../engine/village';
@@ -35,11 +35,11 @@ export function VillageSwitch({ de, active, villageOpen, toggle, camp }: {
   return <div className="v-switch">
     <button className="section-trigger ui-touch flex w-full flex-col items-center justify-center gap-1 rounded-full py-1 text-secondary"
       type="button" aria-current={active ? "page" : undefined} aria-label={active ? label : 'Camp'} onClick={active ? toggle : camp}>
-      <span className="relative flex">
-        <FilledIcon name="camp" className="ui-dock-icon" />
-        <Repeat2 className="v-switch-arrow" size={12} strokeWidth={2.7} aria-hidden />
+      <span className="dock-home"><FilledIcon name="camp" className="ui-dock-icon"/></span>
+      <span aria-hidden="true" className="ui-dock-label">
+        <ArrowUpDown className="v-switch-arrow" size={12} strokeWidth={2.5}/>
+        {active ? label : "Camp"}
       </span>
-      <span aria-hidden="true" className="ui-dock-label whitespace-nowrap">{active ? label : 'Camp'}</span>
     </button>
     {!active && <button type="button" className="v-switch-hit" aria-label={label} onClick={toggle} />}
   </div>;
@@ -132,7 +132,7 @@ export function Village({save, update, open, phase}: Props & {phase:TimePhase; o
     <VillageEffects season={season} weather={weather} town={town} />
     <VillageLife phase={phase} sound={save.soundEnabled && !place && !wish}/>
     {places.map(([name, german, icon, x, y]) => (
-      <button className="v-pin" data-place={name} key={name} style={{ left: name === 'Expeditions' ? `min(${x}%, 100% - 56px)` : x+'%', top: name === 'Expeditions' ? `max(${y}%, 150px)` : y+'%' }}
+      <button className="v-pin" data-place={name} key={name} style={{ left: name === 'Expeditions' ? `min(${x}%, 100% - 56px)` : x+'%', top: name === 'Expeditions' ? `max(${y}%, 150px)` : `min(${y}%, var(--pin-limit, 100%))` }}
         onClick={event => {
           if (document.documentElement.dataset.pageMotion === 'village') return;
           // Keep the labels and medallions in the same snapshot as the scenery.

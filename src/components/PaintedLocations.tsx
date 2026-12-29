@@ -15,13 +15,23 @@ export function PaintedCamp({ phase, weather, hour = presetHour[phase] }: { phas
   const filter = `brightness(${light.brightness * (storm ? .82 : 1)}) saturate(${storm || snow ? .74 : 1})`;
 
   return (
-    <div className="painted-camp-art relative overflow-hidden bg-[#0d0d10]" aria-hidden="true">
-      <div
-        className="absolute inset-0 bg-cover bg-center transition-[filter] duration-500"
-        style={{ filter, backgroundImage: `url("${campDuskBg}"), url("${campPlaceholder}")` }}
-      />
+    <div className="painted-camp-art relative overflow-hidden bg-[#0d0d10] bg-cover" style={{backgroundImage:`url("${campPlaceholder}")`}} aria-hidden="true">
+      <svg viewBox="0 -60 360 620" preserveAspectRatio="xMidYMid slice"
+        className="absolute inset-0 h-full w-full transition-[filter] duration-500" style={{filter}}>
+        <defs>
+          <image id={id+'camp'} href={campDuskBg} width="360" height="480" preserveAspectRatio="none"/>
+        </defs>
+        {/* Extend the canopy and foreground while keeping the campsite proportional. */}
+        <use href={'#'+id+'camp'}/>
+        <svg y="-60" width="360" height="165" viewBox="0 0 360 105" preserveAspectRatio="none">
+          <use href={'#'+id+'camp'}/>
+        </svg>
+        <svg y="389" width="360" height="171" viewBox="0 389 360 91" preserveAspectRatio="none">
+          <use href={'#'+id+'camp'}/>
+        </svg>
+      </svg>
       <div className="camp-sky" style={{background:light.sky, opacity: .35 + light.stars*.42}} />
-      <svg viewBox="0 0 360 480" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">
+      <svg viewBox="0 -60 360 620" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 h-full w-full">
         <defs>
           <radialGradient id={`${id}fireGlow`} cx="50%" cy="50%" r="50%">
             <stop stopColor="#ffca7a" stopOpacity=".46" />

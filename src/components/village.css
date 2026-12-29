@@ -1,8 +1,4 @@
 .v-switch { position:relative; display:grid; justify-items:center; }
-.pixel-dock .v-switch [aria-current="page"] .ui-dock-label {color:var(--arcana-lavender)}
-.pixel-dock .v-switch-arrow {
-  position:absolute; left:82%; top:-12%; color:white; pointer-events:none;
-}
 .pixel-dock .v-switch button.v-switch-hit {
   position:absolute; right:0; top:0; width:calc(50% - 6px); height:50%;
   min-width:0; min-height:0; padding:0;
@@ -303,4 +299,21 @@ body .v-town > dialog.v-sheet[open][data-iris-entry]::backdrop {
 @media(prefers-reduced-motion:no-preference){
   .travel-companion {transition:left 1s linear}
   .travel-road div {transition:width 1s linear}
+}
+
+/* Keep the village at the painted aspect ratio, with the effects on the same plane. */
+@media (max-width:1023px) {
+  .v-town {container-type:size}
+  .v-town>.v-town-art,.v-town>.v-effects {
+    width:max(100cqw,50cqh);height:max(100cqh,200cqw);
+    left:50%;top:50%;translate:-50% -50%;
+  }
+}
+@media (max-width:1023px) {
+  .v-town .v-pin:is([data-place="Tavern"],[data-place="Shop"]) {
+    --pin-limit:calc(100% - var(--dock-height) - 42px);
+  }
+  .v-town .v-pin[data-place="Trial Building"] {
+    --pin-limit:calc(100% - var(--dock-height) - 16cqw - 44px);
+  }
 }

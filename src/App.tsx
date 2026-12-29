@@ -1,3 +1,4 @@
+import { DockMeters } from "./components/DockMeters";
 import { visibleClock } from "./engine/visibleClock";
 import { accents, validAccent } from './engine/preferences';
 import { HabitHistory } from './components/HabitHistory';
@@ -1534,8 +1535,9 @@ export default function App() {
         refreshStorage(n => n + 1);
       }}>{lang === 'de' ? 'Nicht gespeichert. Speicher prüfen und erneut versuchen.' : 'Not saved. Check storage and tap to retry.'}</button>}
       {tab === 'camp' && <div ref={switchVeil} className="v-switch-veil" aria-hidden="true" />}
-      {showDock && <nav className="pixel-dock z-30 px-3 lg:hidden">
-        <div className="mx-auto grid max-w-md grid-cols-5 items-center gap-1">
+      {showDock && <nav className="pixel-dock z-30 lg:hidden">
+        <div className="dock-panel">
+          <DockMeters save={save}/>
           {navItems.map((item) => {
             if (item.id === 'camp') return <VillageSwitch de={lang==='de'} key="camp" villageOpen={villageOpen}
               active={tab === 'camp'} toggle={toggleVillage} camp={() => handleTabSwitch('camp')} />;

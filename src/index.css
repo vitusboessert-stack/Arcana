@@ -2338,9 +2338,9 @@ html:has(.motion-sheet[open]) .game-scroll { overflow: hidden; }
 .painted-camp-art, .painted-camp-actions { position: absolute; inset: 0; width: 100%; height: 100%; }
 .painted-camp-art { display: block; }
 .painted-camp-actions .camp-avatar {
-  --camp-art-width: max(100cqw, calc(100cqh * 896 / 1200));
+  --camp-art-width: max(100cqw, calc(100cqh * 360 / 620));
   left: calc(50% - var(--camp-art-width) * .385);
-  top: calc(50% + var(--camp-art-width) * .002);
+  top: calc(50% - var(--camp-art-width) * .026);
   width: calc(var(--camp-art-width) * .415);
   height: calc(var(--camp-art-width) * .415 * 320 / 330);
   filter: drop-shadow(0 1px 2px rgb(16 11 20 / .34));
@@ -3275,7 +3275,6 @@ body .weekly-fire dt {overflow-wrap:anywhere;hyphens:auto}
   }
 }
 dialog:not([open]) *,[hidden]:not([hidden=false]) * {animation-play-state:paused!important}
-html:lang(de) .pixel-dock > div {grid-template-columns:minmax(80px,1.36fr) 1fr repeat(3,minmax(44px,1fr))}
 @media(max-width:360px) {
   html:lang(de) .pixel-dock {padding-inline:6px}
   html:lang(de) .pixel-dock .ui-dock-label {font-size:10px}
@@ -3393,11 +3392,6 @@ html[data-scene-idle] [data-favored=true]::after {
     position:fixed;inset:auto 0 0;background:transparent;
     padding-bottom:max(10px,env(safe-area-inset-bottom));
   }
-  .game-shell:has(.camp-workspace,.focus-workspace) > .pixel-dock > div {
-    background:rgb(19 18 26 / .76);border-radius:16px;
-    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
-    box-shadow:0 3px 14px #0b091733,inset 0 0 0 1px #ffffff0e;
-  }
   .camp-workspace .camp-view-fit:not(.v-town) {position:relative}
   .camp-workspace .camp-view-fit .camp-hero,.focus-room .focus-room-hero {
     position:absolute;inset:0;
@@ -3413,5 +3407,52 @@ html[data-scene-idle] [data-favored=true]::after {
   .camp-workspace .painted-camp-actions .camp-pet-seat {
     left:65%;width:min(25cqw,12cqh);height:min(25cqw,12cqh);bottom:calc(var(--dock-height) + 80px);
   }
-  .v-town .v-pin:is([data-place="Tavern"],[data-place="Shop"]) {top:min(84%,calc(100% - var(--dock-height) - 42px)) !important}
+}
+
+@media (max-width:1023px) {
+  .game-shell > .pixel-dock {padding:0 2.6vw max(14px,env(safe-area-inset-bottom))}
+  .game-shell .pixel-dock .dock-panel {
+    position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    width:100%;max-width:480px;margin:auto;padding-inline:3%;
+    height:clamp(72px,18.9vw,94px);border-radius:clamp(15px,4vw,21px);
+    background:#19171ff5;box-shadow:0 3px 12px #08060b40,inset 0 0 0 1px #ffffff07;
+    container-type:inline-size;
+  }
+  .dock-meters {
+    position:absolute;inset:8% 3% auto;height:18%;display:flex;justify-content:space-between;
+    pointer-events:none;
+  }
+  .dock-meter {
+    width:41%;position:relative;overflow:hidden;border-radius:100px;
+    background:#403535;box-shadow:0 2px 3px #0006;
+  }
+  .dock-meter span {display:block;height:100%;background:#995d4e;transition:width .28s ease-out}
+  .dock-meter:last-child {background:#303936}
+  .dock-meter:last-child span {background:#60776b}
+  .dock-meter b {
+    position:absolute;inset:0;display:grid;place-items:center;color:#fff9f1;
+    font:700 clamp(10px,2.6cqw,13px)/1 var(--font-sans);text-shadow:0 1px 2px #0009;
+    font-variant-numeric:tabular-nums;
+  }
+  .pixel-dock .dock-panel>button.section-trigger {
+    height:72%;align-self:end;padding:0 0 2cqw;gap:1cqw;color:#ded9d6;
+  }
+  .dock-panel .ui-dock-icon {width:clamp(17px,4.65cqw,23px);height:clamp(17px,4.65cqw,23px)}
+  .dock-panel .ui-dock-label {font:700 clamp(10px,3cqw,14px)/1.15 var(--font-display)}
+  .dock-panel .v-switch {min-width:0}
+  .pixel-dock .v-switch button.section-trigger {position:absolute;inset:0;padding:0;gap:0;color:var(--arcana-lavender)}
+  .dock-home {
+    display:grid;place-items:center;height:74%;aspect-ratio:1;border-radius:50%;
+    border:2px solid currentColor;background:#19171f;
+  }
+  .dock-home .ui-dock-icon {width:47%;height:47%}
+  .dock-panel .v-switch .ui-dock-label {
+    position:absolute;top:86%;height:22%;min-width:94%;border-radius:100px;
+    display:flex;align-items:center;justify-content:center;gap:.8cqw;padding-inline:1.6cqw;
+    background:color-mix(in srgb,var(--arcana-lavender) 16%,#15131a);
+    border:1px solid color-mix(in srgb,var(--arcana-lavender) 70%,transparent);
+    white-space:nowrap;
+  }
+  .dock-panel .v-switch-arrow {width:1em;height:1em}
+  html:lang(de) .dock-panel>button .ui-dock-label {font-size:clamp(9px,2.35cqw,12px)}
 }

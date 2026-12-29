@@ -106,13 +106,19 @@ export const FocusScene = memo(function FocusScene({ active, finished, studying,
     nextScene.src = active ? portalArt : libraryArt;
     void nextScene.decode().catch(() => {});
   }, [active]);
-  return <svg className="focus-scene" viewBox={active ? "0 35 294 540" : "0 0 294 441"} preserveAspectRatio={active ? "xMidYMin slice" : "xMidYMid slice"} aria-hidden="true" data-studying={studying}>
+  return <svg className="focus-scene" viewBox={active ? "0 35 294 540" : "0 -48 294 550"} preserveAspectRatio={active ? "xMidYMin slice" : "xMidYMid slice"} aria-hidden="true" data-studying={studying}>
     <defs>
       <radialGradient id={`${id}-portal`}><stop stopColor="#3c215b" stopOpacity=".16" /><stop offset=".76" stopColor="#ad6bde" stopOpacity=".04" /><stop offset="1" stopColor="#df9cf9" stopOpacity=".55" /></radialGradient>
       <radialGradient id={`${id}-lamp`}><stop stopColor="#ffc27e" stopOpacity=".31" /><stop offset="1" stopColor="#ffc27e" stopOpacity="0" /></radialGradient>
     </defs>
     <image id={id+"-room"} href={active ? libraryArt : portalArt} width="294" height="441" />
     {!active ? <>
+      <svg y="-48" width="294" height="110" viewBox="0 0 294 62" preserveAspectRatio="none">
+        <use href={'#'+id+'-room'}/>
+      </svg>
+      <svg y="351" width="294" height="151" viewBox="0 351 294 90" preserveAspectRatio="none">
+        <use href={'#'+id+'-room'}/>
+      </svg>
       <path d={portalShape} fill={`url(#${id}-portal)`} stroke="#aa7ac5" strokeWidth="1.8" className="focus-portal-glow" />
       <path d={portalShape} pathLength="100" fill="none" stroke="#e0b9ec" strokeLinecap="round" strokeWidth="1.2" strokeDasharray="12 28 5 55" className="focus-portal-current" />
       <path d="M145 136Q165 119 189 131M224 226Q219 253 205 270M131 263Q120 244 117 221" fill="none" stroke="#df9dee" strokeWidth="1.2" strokeLinecap="round" className="focus-portal-glow" />
