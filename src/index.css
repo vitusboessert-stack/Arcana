@@ -3357,3 +3357,5 @@ body .house-scene header > button + button {margin-inline-start:-4px}
   background-color:var(--arcana-lavender);color:#17131d
 }
 :root[data-accent] :focus-visible {outline-color:var(--arcana-lavender)}
+body .todo-flat-row[data-waiting=true] button.todo-row-check:disabled {opacity:1}
+.todo-flat-row[data-waiting=true] .todo-row-check span {background:#a0c5a5;color:#162419;border-color:transparent}

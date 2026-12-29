@@ -1,3 +1,4 @@
+import {repeatInterval,showTodoCheck} from '../engine/todoSchedule';
 import {MerlinFavor} from './MerlinFavor';
 import { TimeOfDayIcon } from './TimeOfDayIcon';
 import { useState } from 'react';
@@ -24,7 +25,7 @@ export function TaskDetails({save,task,close,act}:{
   const bad = habit?.kind === 'bad';
   const date = today();
   const events = 'done' in task ? (task.completedOn ? [task.completedOn] : []) : bad ? task.slips : task.doneDates;
-  const done = 'done' in task ? task.done : events.includes(date);
+  const done = 'done' in task ? showTodoCheck(task,date) : events.includes(date);
   const priority = task.priority ?? 'B', domain = task.domain ?? inferDomain(task.title);
   const [explaining,explain]=useState(false);
   const key=(habit?'habit:':'todo:')+task.id;
@@ -65,7 +66,7 @@ export function TaskDetails({save,task,close,act}:{
           {blessed && <button type="button" className="favor-tag" onClick={()=>explain(true)}>✦ {t('Merlin’s Favor','Merlins Gunst')}</button>}<span>{schedule}{'done' in task && task.dueTime && ' · '+task.dueTime}</span>
           {'done' in task && task.repeat && <span>↻ {({
             daily:t('Daily','Täglich'), monthly:t('Monthly','Monatlich'),
-            every:t('Every '+task.repeat.everyDays+' days','Alle '+task.repeat.everyDays+' Tage'),
+            every:repeatInterval(task.repeat.everyDays,de),
             weekdays:task.repeat.weekdays.map(day=>new Date(2023,0,1+day).toLocaleDateString(lang,{weekday:'short'})).join(', ')
           })[task.repeat.rhythm]}</span>}<span>{getDomainLabel(domain,lang)}</span><span>{t('Priority','Priorität')} {priority}</span>
           {'done' in task && <span>{effortLabels[task.effort ?? 'varies'][de?0:1]}</span>}</div>

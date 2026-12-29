@@ -1,3 +1,4 @@
+import {repeatInterval} from '../engine/todoSchedule';
 import { Repeat2 } from 'lucide-react';
 import type { HabitItem, TodoItem, HeroSave } from '../types/arcana';
 import { inferDomain,today } from '../engine/game';
@@ -11,7 +12,7 @@ export function TaskMeta({task,lang,blessed}:{task:HabitItem|TodoItem;lang:HeroS
   const schedule='kind' in task?task:task.repeat;
   const streak='kind' in task?task.streak:!task.done && task.dueDate && task.dueDate<today()?0:task.streak??0;
   const rhythm=!schedule?(de?'Einmalig':'Once'):schedule.rhythm==='monthly'?(de?'Monatlich':'Monthly'):
-    schedule.rhythm==='every'?(de?'Alle '+schedule.everyDays+' Tage':'Every '+schedule.everyDays+' days'):
+    schedule.rhythm==='every'?(('kind' in task?(de?'Alle ':'Every '):'')+repeatInterval(schedule.everyDays??2,de)):
     schedule.rhythm==='weekdays'?[1,2,3,4,5,6,0].filter(i=>schedule.weekdays.includes(i)).map(i=>
       (de?['So','Mo','Di','Mi','Do','Fr','Sa']:['Su','Mo','Tu','We','Th','Fr','Sa'])[i]).join(' '):(de?'Täglich':'Daily');
   return <>

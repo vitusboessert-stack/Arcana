@@ -61,3 +61,13 @@ export function repeatTodo(item:TodoItem, id:string, now:string):TodoItem {
     timeOfDay:item.timeOfDay,priority:item.priority,effort:item.effort,
     steps:item.steps?.map(({title})=>({title}))};
 }
+
+// A generated successor carries the completed streak. Keep it open in storage
+// so daily cleanup preserves it, but show the check until its scheduled date.
+export function showTodoCheck(todo:TodoItem, date:string):boolean {
+  return todo.done || (!!todo.repeat && (todo.streak??0)>0 && todo.dueDate>date);
+}
+
+export function repeatInterval(days:number,de:boolean){
+  return days+' '+(de?(days===1?'Tag':'Tage'):(days===1?'day':'days'));
+}

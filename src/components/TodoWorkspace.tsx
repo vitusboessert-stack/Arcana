@@ -1,3 +1,4 @@
+import {showTodoCheck} from '../engine/todoSchedule';
 import { HeaderSlot } from './HeaderSlot';
 import { HabitArt } from './HabitArt';
 import { FilledIcon } from './FilledIcon';
@@ -73,7 +74,9 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
       </select></label>
     </div>
     {stack && settings}
-    {todos.length ? <ul className="todo-flat-list">{todos.map(todo=><li key={todo.id}><div className="todo-flat-row" data-favored={blessed(todo)} data-done={todo.done}>
+    {todos.length ? <ul className="todo-flat-list">{todos.map(todo=>{
+      const checked=showTodoCheck(todo,date);
+      return <li key={todo.id}><div className="todo-flat-row" data-favored={blessed(todo)} data-done={checked} data-waiting={checked && !todo.done}>
       <button type="button" className="todo-row-edit" onClick={()=>onEdit(todo)}>
         <HabitArt title={todo.title} domain={todo.domain ?? inferDomain(todo.title)} />
         <span className="min-w-0 flex-1">
@@ -84,14 +87,14 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
           </span>
         </span>
       </button>
-      <button type="button" className="todo-row-check" disabled={todo.done || (!!todo.repeat && todo.dueDate>date)} aria-label={todo.done ? (de?`${todo.title} erledigt`:`${todo.title} completed`) : (de?`${todo.title} erledigen`:`Complete ${todo.title}`)}
+      <button type="button" className="todo-row-check" disabled={todo.done || (!!todo.repeat && todo.dueDate>date)} aria-label={checked ? (de?`${todo.title} erledigt`:`${todo.title} completed`) : (de?`${todo.title} erledigen`:`Complete ${todo.title}`)}
         onClick={() => {
-          setRecentlyChecked(current => current.includes(todo.id) ? current : [...current, todo.id]);
+          if(!todo.repeat) setRecentlyChecked(current => current.includes(todo.id) ? current : [...current, todo.id]);
           onComplete(todo.id);
-        }}><span>{todo.done && <Check size={12} className={recentlyChecked.includes(todo.id) ? 'animate-check-pop' : undefined}/>}</span></button>
+        }}><span>{checked && <Check size={12} className={recentlyChecked.includes(todo.id) ? 'animate-check-pop' : undefined}/>}</span></button>
       </div>
       {todo.steps && todo.steps.length > 0 && <TaskChecklist steps={todo.steps} de={de} onToggle={index=>onToggleStep(todo.id,index)} />}
-    </li>)}</ul> : allClear ? (
+    </li>})}</ul> : allClear ? (
       <EmptyTodos de={de} completed={save.todos.length > 0} onAdd={onAdd}/>
     ) : <p className="todo-workspace-empty">{de?'Keine Aufgaben in dieser Ansicht.':'No tasks in this view.'}</p>}
   </section>;
