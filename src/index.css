@@ -3,13 +3,6 @@
 @import "./sprites/characterIdle.css";
 
 @font-face {
-  font-family: Poppins;
-  src: url('./assets/fonts/poppins-latin-700.woff2') format('woff2');
-  font-weight: 700;
-  font-display: swap;
-}
-
-@font-face {
   font-family: Inter;
   src: url('./assets/fonts/inter-latin-variable.ttf') format('truetype');
   font-weight: 100 900;
@@ -42,7 +35,6 @@
     --accent-success: #30d158;
     --accent-danger: #ff453a;
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
-    --font-heading: 'Poppins', var(--font-sans);
     --font-display: "Averia Serif Libre", Georgia, serif;
   }
 
@@ -3471,10 +3463,4 @@ html[data-scene-idle] [data-favored=true]::after {
 @media (prefers-reduced-motion:no-preference) {
   .pet-heart { animation:pet-love .85s ease-out forwards }
   @keyframes pet-love { from { transform:translateY(10px) scale(.65) } to { transform:translateY(-14px); opacity:0 } }
-}
-
-/* Page and large sheet titles share a face independently of decorative labels. */
-:is(#root, dialog) :is(h1, h2.text-2xl, h3.text-2xl, .completion-task-name,
-  .task-create-header h2, .journey-sheet h2, .v-body header h2) {
-  font-family: var(--font-heading);
 }
