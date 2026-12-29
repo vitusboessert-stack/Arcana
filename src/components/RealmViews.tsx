@@ -286,7 +286,7 @@ export function RealmViews(props: RealmViewsProps) {
         onTouchStart={trackRow} onTouchMove={trackRow}
         onTouchEnd={()=>highlightRow(null)} onTouchCancel={()=>highlightRow(null)}>
         <header className="task-workspace-header realm-profile-header">
-          <button type="button" className="realm-back ui-touch" onClick={onBack}
+          <button type="button" className="realm-back ui-touch ui-icon-control" onClick={onBack}
             aria-label={lang === 'de' ? 'Zurück' : 'Go back'}>
             <FilledIcon name="back" size={22} />
           </button>

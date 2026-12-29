@@ -26,7 +26,8 @@
   --ui-section-gap: 1.5rem;
   --ui-habit-height: 3rem;
   --ui-todo-height: var(--ui-habit-height);
-  --ui-header-control: 2rem;
+  --ui-header-control: 33.44px;
+  --ui-header-icon: 17.36px;
   --ui-icon: 1.0625rem;
   --ui-pixel-icon: 1.25rem;
   --ui-check: 1.125rem;
