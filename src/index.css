@@ -1544,13 +1544,13 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
   pointer-events: none;
 }
 .habit-day[data-future=true] strong { color:#8d8a85; }
-.habit-day[aria-pressed=true] { background:#2b2b30; }
+.habit-day[aria-pressed=true] { background:#252528; }
 .habit-day[aria-pressed=true] strong { color:#fff; }
 .habit-month-heading { display:grid; grid-template-columns:auto 1fr auto; align-items:center; text-align:center; gap:0.5rem; margin:1rem 0 0.5rem; }
 .habit-month-heading h2 { font-size:var(--ui-card-title); color:#f1ede4; }
 .habit-weekdays { color:#b1afb4; font-size:.72rem; margin-bottom:0.5rem; }
 .habit-month-days .habit-day { background:#1a1a1d; }
-.habit-month-days .habit-day[aria-pressed=true] { background:#2b2b30; }
+.habit-month-days .habit-day[aria-pressed=true] { background:#252528; }
 .todo-workspace { display:grid; gap:0.5rem; }
 .todo-filter-strip {
   display:flex; gap:0.5rem; overflow-x:auto;
@@ -3299,7 +3299,6 @@ body .task-create-header .task-create-close {min-width:44px}
 .habit-history-empty {text-align:center;background:#19191c;padding:24px 16px;border-radius:var(--ui-card-radius)}
 .habit-history-empty p {margin-top:4px}
 
-.habit-calendar .habit-day[aria-current=date] {box-shadow:inset 0 0 0 1.5px var(--arcana-lavender)}
 .habit-today-dot[data-progress=full] {background:#a5ce94}
 .habit-today-dot[data-progress=partial] {background:#a5ce9466}
 .habit-today-dot[data-progress=none] {background:#86838e88}
