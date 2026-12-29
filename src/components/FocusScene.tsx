@@ -43,35 +43,35 @@ function Traveller({ save, seated, finished = false, studying = false }: { save:
   return <g className="focus-traveller">
     {!seated && <ellipse cx="16" cy="61" rx="14" ry="3" fill="#251a28" opacity=".4" />}
     {seated ? <g>
-      <path d="M12 42Q17 40 23 43L33 47Q36 49 35 54L32 71 27 72 26 68 28 54Q19 54 11 50Z" fill="#353039" />
-      <path d="M9 45Q14 43 20 45L29 50Q31 52 29 57L26 74 20 75 19 70 22 56Q12 56 8 51Z" fill={trousers} />
-      <path d="M17 49Q24 49 28 52L24 55 21 68 22 55Z" fill={trousersLight} />
-      <path d="M27 68L32 69 32 74 36 77 35 79 28 79 25 77Z" fill={boot ?? '#473437'} />
-      <path d="M20 70L26 71 25 77 30 80 29 82 21 82 17 80Z" fill={boot ?? '#513b3a'} />
-      <path d="M18 79L23 78 28 80 25 81 20 81Z" fill={boot ? mixHex(boot,'#d4b391',.23) : '#68504a'} />
+      <path fill={shadeHex(trousers,.7)} d="M11 42L21 41 34 47 35 52 32 70 27 70 28 54 13 51Z"/>
+      <path fill={trousers} d="M9 43Q16 42 28 49L30 53 26 71 20 71 22 55 12 53 7 49Z"/>
+      <path fill={trousersLight} d="M14 47L27 51 23 55 21 53 24 52Z"/>
+      <path fill={boot??'#452c30'} d="M27 64L33 65 32 74 37 77 36 79 28 79 25 75ZM20 66L27 68 24 76 30 80 29 82 20 82 17 80Z"/>
+      <path fill={mixHex(boot??'#452c30','#cd9672',.37)} d="M27 62L34 63 33 67 26 66ZM19 64L28 66 27 70 18 68Z"/>
     </g> : <>
       {figure.legs}
       <g transform={offhand && figure.cape ? "translate(9 17) rotate(14) scale(1.1 1.08) translate(-16 -18.5)" : "translate(-8.7 -3) scale(1.1 1.08)"} dangerouslySetInnerHTML={{
         __html: offhand ? heldOffhand(offhand, coat, skin, armored, glove) : hangingArm
       }}/>
 
-      <path fill={coat} d="M9 23Q8 17 14 15H19Q25 17 24 23C22.6 28 22.8 32 23.6 36Q16.5 38 9.4 36C10.2 32 10.4 28 9 23Z"/>
+      <path fill={coat} d="M8 21L11 16 17 14 23 17 25 22 22 31 24 40 15 42 8 39 10 30Z"/>
+      <path fill={shadeHex(coat,.72)} d="M9 21L15 30 21 26 17 32 16 41 9 39 11 31Z"/>
+      <path fill="#ad7955" d="M9 31L23 30 23 32 9 33ZM8 38L16 41 24 39 24 40 16 42 8 39Z"/>
     </>}
     {seated && <g>
       {/* Keep the left forearm planted beneath the moving shoulder. */}
-      <path fill={shadeHex(shoulderFabric,.8)} d="M15 15.9C6 15.5 4.2 21.7 0.6 28.8C-1.3 32.6 0 35 4 35L10 34L11 30L6 30Q9 25 15 23Z"/>
-      <path fill={hand} d="M3.5 31Q6 29.5 10 30L12 32Q13 33 11 33L6 34Q3 35 3.5 31Z"/>
+      <path fill={shadeHex(shoulderFabric,.74)} d="M14 16L6 18 0 30 1 35 10 34 10 30 6 29 13 22Z"/>
+      <path fill={hand} d="M8 30L12 29 14 30 12 31 15 32 14 33 12 33 10 34 8 33Z"/>
     </g>}
     <g className={seated ? undefined : 'focus-portal-stance'}>
       <g data-upper-body="">
         {figure.head}
         {seated ? <>
-          <path fill={shoulderFabric} d="M15 15C6 14.2 2.2 17.7 1.9 24.5Q5 26.6 9 26.4L15 20Z"/>
-          <path fill={mixHex(shoulderFabric,"#af8e82",.09)} d="M1.9 24.5Q2 18.5 8 16.3Q4 19 6 26Z"/>
-          {/* Keep the whole back on the hip pivot, including the shirt hem. */}
-          <path fill={coat} d="M14.8 14.8Q18 16.35 21.2 15C25 15.7 27.6 18.6 27.5 23.1C27.4 28.4 24.3 32.2 25 37.6Q25.3 40.5 26 43Q17 45.8 7.1 44C6.2 39 7.5 34.6 6.7 29.4C5.5 21.7 6.5 16.5 14.8 14.8Z"/>
-          <path fill={shadeHex(coat, .91)} d="M22.6 24C22 31 18 35.7 12 36.9Q20 36.8 23.8 34Q21.7 38.8 16.1 40.4Q21 40.2 25 37.6C24.3 32.2 27.4 28.4 27.5 23.1Z"/>
-        </> : !figure.cape && <path fill={coat} d="M7 23Q7.5 16 14 15Q16.5 17 19 15Q25.5 16 26 23L22 24H11Z"/>}
+          <path fill={coat} d="M1 25L5 18 14 14 20 15 26 19 28 25 23 36 25 45 14 48 5 46 7 35 6 26Z"/>
+          <path fill={shadeHex(coat,.7)} d="M6 24L12 32 23 27 16 34 23 33 13 39 9 45 5 46 7 35Z"/>
+          <path fill="#704638" d="M6 38L23 36 24 39 6 41Z"/>
+          <path fill="#bb8758" d="M5 45L14 47 25 44 25 45 14 48 5 46Z"/>
+        </> : !figure.cape && <path fill={coat} d="M7 22L9 17 14 14 17 16 20 14 25 18 26 23 21 25 17 21 10 24Z"/>}
         {tabard && <path fill={tabard} d={seated ? "M11 16Q18 19 23 16L21 42H10Z" : "M11 16Q17 18 21 16L20 33L21 39L16 41L11 39L12 32Z"}/>}
         <g className={seated?undefined:"focus-portal-cape"}>{figure.mantle}</g>
       </g>
@@ -80,12 +80,11 @@ function Traveller({ save, seated, finished = false, studying = false }: { save:
       </g> : !weapon ?
         <g transform="translate(41 -3) scale(-1.1 1.08)" dangerouslySetInnerHTML={{__html: hangingArm}}/>
       : <>
-        <path fill={armored ? shadeHex(coat,.91) : skin} d="M22.2 23C22.8 26 23.6 30.4 26.5 29.96Q28 29 27.4 27L25.8 22Z"/>
-        <path fill={glove ?? (armored ? '#67463d' : skin)} d="M25.24 27.1Q27.31 26.59 30.7 25.3L31.53 27.81Q28.71 30.32 26.11 29.95Q24.55 29.19 25.24 27.1Z"/>
-        {armored && <path fill="#976e50" d="M25.24 27.1L25.97 26.92Q25.47 28.7 26.89 29.94L26.11 29.95Q24.55 29.19 25.24 27.1Z"/>}
-        <path fill={shadeHex(coat,.91)} d="M20.5 16Q25.8 16.9 26.3 23.85Q24.6 24.7 22.2 24.8Z"/>
+        <path fill={coat} d="M20 16Q26 17 26 23L27 25 30 24 31 28 26 30 24 29 22 24Z"/>
+        <path fill={shadeHex(coat,.7)} d="M23 23L27 27 30 26 30 28 25 30Z"/>
+        <path fill="#c18b58" d="M24 26L27 24 27.5 25 24.5 27ZM28 25L29 24 30 29 29 29Z"/>
         {staff ? <g>
-          <path d="M32 15H33L31 63H30Z" fill="#422a29"/>
+          <path d="M32 15L33 15 31 63 30.4 63Z" fill="#422a29"/>
           <path d="M32 16L30 62" stroke="#ac7857" strokeWidth=".28"/>
           <path d="M31.5 16H33V17H31.5ZM30 61H31V62H30Z" fill="#e4b576"/>
           <g transform="translate(32.5 16) scale(1.04) translate(-35.3 -19)" dangerouslySetInnerHTML={{__html: forged(weapon,weapon==='staff'||weapon==='wand' ? crystalFork(weapon) : '<g transform="translate(28.14 8.43) scale(.42)">'+staffHead(weapon)+'</g>',finish)}}/>
@@ -214,7 +213,7 @@ function StudyReading({ skin, cloak, studying, finished }: { finished:boolean; s
       shoulder.setAttribute('transform', `translate(${sx + 7} ${sy + 9})`);
       const elbowX = 9 + 11 * lean;
       const elbowY = 15 - 10 * Math.sin(angle);
-      arm.setAttribute('d', `M${sx} ${sy} Q${sx+2} ${sy+9} ${elbowX} ${elbowY} L${x} ${y}`);
+      arm.setAttribute('d', `M${sx-5} ${sy} Q${sx-4} ${sy+10} ${elbowX-3} ${elbowY+5} L${elbowX+2} ${elbowY+6} ${x} ${y+3} ${x} ${y-4} ${elbowX+4} ${elbowY-4} ${sx+6} ${sy}Z`);
       hand.setAttribute('transform', `translate(${x} ${y}) rotate(${-12 * grip})`);
     }
     // The book and hand are stationary for the first twelve seconds.
@@ -284,10 +283,10 @@ function StudyReading({ skin, cloak, studying, finished }: { finished:boolean; s
           </g>}
         </g>
       ))}
-      <path data-sleeve="" fill="none" stroke={shadeHex(cloak,.8)} strokeWidth="10" strokeLinejoin="round" strokeLinecap="round"/>
+      <path data-sleeve="" fill={shadeHex(cloak,.8)}/>
       <path data-shoulder="" d="M-14-6Q-11-17-4-13Q1-11 0-2Q-5-9-14-6" fill={cloak}/>
       <g data-reading-hand="">
-        <path fill={skin} d="M-1-3Q2-5 5-4L9-3Q10-2 9-1L7-1Q10 0 8 1L6 2Q3 4 0 3Z"/>
+        <path fill={skin} d="M-1-3L3-5 6-5 5-3 10-3 10-2 6-1 10 0 9 1 6 1 7 2 4 3 0 3Z"/>
         <path fill={shadeHex(skin,.85)} d="M3-1Q6-1 9 0L8 .6Z"/>
         <path fill={shadeHex(cloak,.72)} d="M-4-5Q-1-4 0-4L1 4L-4 5Z"/>
       </g>

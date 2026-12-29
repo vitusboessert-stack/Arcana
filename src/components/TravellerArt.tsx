@@ -44,9 +44,9 @@ export function posedTraveller(
     head: part(profile, transforms[0] + ' translate(-23.7 -11)'),
     cape,
     mantle: part(
-      cape ? model.cape + model.collar : '',
+      model.cape + model.collar,
       transforms[1] + ' translate(-23 -16)',
     ),
-    legs: part(model.boots, 'translate(-7.9 -5.1) scale(1.04 1.11)'),
+    legs: part(model.boots, 'translate(-6.6 -1) scale(1 1.03)'),
   };
 }
