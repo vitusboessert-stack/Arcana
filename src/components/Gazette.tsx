@@ -1,5 +1,6 @@
 import {useLayoutEffect,useRef,useState} from 'react';
-import { ArrowLeft, X, Store, Moon, Hammer, Beer, Gem, Clock3 } from 'lucide-react';
+import { GazetteFrame } from './GazetteFrame';
+import { ArrowLeft, X } from 'lucide-react';
 import type {HeroSave} from '../types/arcana';
 import {today} from '../engine/game';
 import {events,weekday,marketOffers,buyMarketOffer} from '../engine/marketDays';
@@ -19,13 +20,25 @@ const letters=[
   ['Pip','Found a ring in my soup. Looking for a very small knight.','Ring in der Suppe gefunden. Suche sehr kleinen Ritter.'],
   ['Alma','Fresh cider at dusk. Bring your own mug.','Most zum Abendrot. Bring einen Krug mit.']
 ];
-const icons=[Gem,Store,Clock3,Hammer,Moon,Beer,Store];
+const stall='M4 2H20L23 9Q21 14 18 10Q15 14 12 10Q9 14 6 10Q3 14 1 9ZM3 13H21V22H3ZM6 15V19H12V15ZM15 15V22H19V15Z';
+const symbols=[
+  'M1 9 6 3H18L23 9 12 22ZM4 9H20V8H4ZM8 4 11 8H13L16 4H15L12 7 9 4ZM7 10 12 20 9 10ZM15 10 12 20 17 10Z',
+  stall,
+  'M12 1A11 11 0 1 1 12 23A11 11 0 1 1 12 1ZM11 5V13L17 16 18 14 13 11V5Z',
+  'M2 19 12 9 15 12 5 22Q4 23 2 21T2 19ZM7 4Q13 0 17 4L23 10 18 15 11 8Q10 6 7 4Z',
+  'M16 2A11 11 0 1 0 22 17Q8 18 16 2Z',
+  'M3 7Q1 3 6 3Q9 -1 13 3Q19 1 18 7ZM3 8H21Q23 8 23 11V16Q23 19 17 19V22H3ZM17 11V16H20V11ZM6 11V19H8V11ZM11 11V19H13V11Z',
+  stall
+];
+function EventIcon({day}:{day:number}){
+  return <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden><path fill="currentColor" fillRule="evenodd" d={symbols[day]}/></svg>;
+}
 export function Gazette({save,update,close,tavern}:{save:HeroSave;update:(fn:(s:HeroSave)=>void)=>void;close:()=>void;tavern:()=>void}){
   const ref=useRef<HTMLDialogElement>(null);
   const [detail,set]=useState<number>();
   const [page,flip]=useState(0);
   const de=save.language==='de',i=de?1:0;
-  const date=today(),day=weekday(date),Icon=icons[day],event=events[day];
+  const date=today(),day=weekday(date),event=events[day];
   const offers=marketOffers(save,date);
   const quiet=day===2||day===4;
   const notes=Array.from({length:6},(_,n)=>letters[(Date.parse(date)/86400000+n+page*6)%letters.length]);
@@ -37,12 +50,13 @@ export function Gazette({save,update,close,tavern}:{save:HeroSave;update:(fn:(s:
   },[]);
   return <dialog ref={ref} className="v-gazette" aria-label={de?'Dorfchronik':'Village Gazette'} onCancel={e=>{e.preventDefault();back()}}>
     <div className="gazette-art">
+      <GazetteFrame/>
       <header><button aria-label={de?'Zurück':'Back'} onClick={back}><ArrowLeft/></button>
         <h1>{de?'Dorfchronik':'Village Gazette'}</h1>
         {new Date(date+'T12:00:00').toLocaleDateString(de?'de-DE':'en-GB',{weekday:'long',day:'numeric',month:'long'})}
       </header>
       <button className="gazette-feature" onClick={()=>set(-1)}>
-        <Icon size={21}/><strong>{event[i]}</strong><span>{event[i+2]} ›</span>
+        <EventIcon day={day}/><strong>{event[i]}</strong><span>{event[i+2]} ›</span>
       </button>
       <div className="gazette-notes">
         {notes.map(([name,...text],n)=><button key={n} onClick={()=>set(n)}>
@@ -55,7 +69,7 @@ export function Gazette({save,update,close,tavern}:{save:HeroSave;update:(fn:(s:
       <section className="gazette-read" role="dialog" aria-modal="true">
         <button autoFocus className="gazette-x" onClick={back} aria-label={de?'Schließen':'Close'}><X size={20}/></button>
         {detail>=0?<><p>{notes[detail][1+i]}</p><b>— {notes[detail][0]}</b></>:<>
-          <Icon/><h2>{event[i]}</h2><b>{event[2+i]}</b>
+          <EventIcon day={day}/><h2>{event[i]}</h2><b>{event[2+i]}</b>
           {quiet?<p>{de?'Heute ruht der Markt. Morgen findest du das Programm hier.':'The market rests today. Come back tomorrow for the event.'}</p>:
           day===5?<button onClick={tavern}>{de?'Zur Taverne':'Visit tavern'} ›</button>:
           save.marketPurchase===date?<p>{de?'Gekauft! Morgen gibt es neue Nachrichten.':'Purchased! Check back tomorrow for more news.'}</p>:
