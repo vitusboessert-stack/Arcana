@@ -1,3 +1,5 @@
+import {activeNotes} from '../engine/preferences';
+import {NoteEditor,paperColors,pinColors,seals,type Note} from './BoardNote';
 import {useLayoutEffect,useRef,useState} from 'react';
 import { GazetteFrame } from './GazetteFrame';
 import { ArrowLeft, X } from 'lucide-react';
@@ -36,6 +38,21 @@ function EventIcon({day}:{day:number}){
 export function Gazette({save,update,close,tavern}:{save:HeroSave;update:(fn:(s:HeroSave)=>void)=>void;close:()=>void;tavern:()=>void}){
   const ref=useRef<HTMLDialogElement>(null);
   const [detail,set]=useState<number>();
+  const [editor,edit]=useState<number>();
+  const [clock,tick]=useState(Date.now);
+  const personal=activeNotes(save.boardNotes,clock);
+  const earliest=Math.min(...personal.map(n=>n.expires||Infinity));
+  useLayoutEffect(()=>{
+    if(editor!==undefined || !Number.isFinite(earliest))return;
+    const timer=window.setTimeout(()=>{tick(Date.now());set(undefined)},Math.min(86400000,Math.max(0,earliest-Date.now())));
+    return ()=>clearTimeout(timer);
+  },[earliest,clock,editor]);
+  const write=(index:number,note?:Note)=>{
+    const next=[...personal];
+    if(note)next.splice(index,1,note);else next.splice(index,1);
+    update(s=>{s.boardNotes=activeNotes(next)});
+    set(undefined);
+  };
   const [page,flip]=useState(0);
   const [refreshing,refresh]=useState(false);
   function turnPage(){
@@ -55,6 +72,7 @@ export function Gazette({save,update,close,tavern}:{save:HeroSave;update:(fn:(s:
   const quiet=day===2||day===4;
   const notices=(page:number)=>Array.from({length:6},(_,n)=>letters[(Date.parse(date)/86400000+n+page*6)%letters.length]);
   const notes=notices(page);
+  const mine=detail===undefined?undefined:personal[detail];
   const back=()=>detail===undefined?close():set(undefined);
   useLayoutEffect(()=>{
     const el=ref.current!;
@@ -63,7 +81,7 @@ export function Gazette({save,update,close,tavern}:{save:HeroSave;update:(fn:(s:
   },[]);
   return <dialog ref={ref} className="v-gazette" aria-label={de?'Dorfchronik':'Village Gazette'} onCancel={e=>{e.preventDefault();back()}}>
     <div className="gazette-art">
-      <GazetteFrame/>
+      <GazetteFrame date={date}/>
       <header><button aria-label={de?'Zurück':'Back'} onClick={back}><ArrowLeft/></button>
         <h1>{de?'Dorfchronik':'Village Gazette'}</h1>
         {new Date(date+'T12:00:00').toLocaleDateString(de?'de-DE':'en-GB',{weekday:'long',day:'numeric',month:'long'})}
@@ -78,11 +96,17 @@ export function Gazette({save,update,close,tavern}:{save:HeroSave;update:(fn:(s:
         </svg> : <EventIcon day={day}/>}
         <strong data-length={event[i].length>21?'long':event[i].length>16?'medium':'short'}>{event[i]}</strong><span>{event[i+2]} ›</span>
       </button>
+      <div className="gazette-notes pinned">
+        {personal.map((note,n)=><button key={n} onClick={()=>set(n)} style={{background:paperColors[note.paper],'--pin-color':pinColors[note.pin]} as React.CSSProperties}>
+          <span>{note.text}</span><small>— {save.name}</small>
+          {note.seal!==0&&<b>{seals[note.seal]}</b>}
+        </button>)}
+      </div>
       {(refreshing?[1-page,page]:[page]).map(sheet=>{
         const old=sheet!==page;
-        return <div key={sheet} className="gazette-notes" aria-hidden={old}
+        return <div key={sheet} className="gazette-notes public-notes" aria-hidden={old}
           data-turn={refreshing?(old?'out':'in'):undefined}>
-          {notices(sheet).map(([name,...text],n)=><button key={n} tabIndex={old?-1:0}
+          {notices(sheet).map(([name,...text],n)=>personal[n]?<i key={n}/>:<button key={n} tabIndex={old?-1:0}
             style={{'--pin-index':n} as React.CSSProperties}
             onAnimationEnd={n===5 && !old ? e=>{if(e.animationName==='notice-pin') refresh(false)} : undefined}
             aria-disabled={refreshing} onClick={()=>!refreshing && set(n)}>
@@ -91,11 +115,18 @@ export function Gazette({save,update,close,tavern}:{save:HeroSave;update:(fn:(s:
         </div>;
       })}
       <button className="gazette-more" aria-disabled={refreshing} onClick={turnPage}>{de?'Weitere Aushänge':'Other notices'} ›</button>
+      <button className="gazette-pin" disabled={personal.length>=3} onClick={()=>edit(personal.length)}>
+        {personal.length>=3?(de?'3 von 3 angeheftet':'3 of 3 pinned'):de?'Notiz anheften':'Pin a note'}
+      </button>
     </div>
+    {editor!==undefined&&<NoteEditor de={de} initial={personal[editor]} close={()=>edit(undefined)} submit={note=>write(editor,note)}/>}
     {detail!==undefined && <div className="gazette-veil" onClick={e=>{if(e.target===e.currentTarget)back()}}>
       <section className="gazette-read" role="dialog" aria-modal="true">
         <button autoFocus className="gazette-x" onClick={back} aria-label={de?'Schließen':'Close'}><X size={20}/></button>
-        {detail>=0?<><p>{notes[detail][1+i]}</p><b>— {notes[detail][0]}</b></>:<>
+        {mine?<><p className="personal-message">{mine.text}</p><b>— {save.name} {seals[mine.seal]}</b>
+          <small>{mine.expires?(de?'Bis ':'Until ')+new Date(mine.expires).toLocaleString(de?'de-DE':'en-GB',{dateStyle:'medium',timeStyle:'short'}):de?'Unbegrenzt':'Until removed'}</small>
+          <button onClick={()=>{edit(detail);set(undefined)}}>{de?'Bearbeiten':'Edit'}</button>
+          <button onClick={()=>write(detail)}>{de?'Abnehmen':'Unpin'}</button></>:detail>=0?<><p>{notes[detail][1+i]}</p><b>— {notes[detail][0]}</b></>:<>
           <EventIcon day={day}/><h2>{event[i]}</h2><b>{event[2+i]}</b>
           {quiet?<p>{de?'Heute ruht der Markt. Morgen findest du das Programm hier.':'The market rests today. Come back tomorrow for the event.'}</p>:
           day===5?<button onClick={tavern}>{de?'Zur Taverne':'Visit tavern'} ›</button>:

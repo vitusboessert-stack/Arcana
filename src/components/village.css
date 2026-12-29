@@ -292,3 +292,15 @@ body .v-town > dialog.v-sheet[open][data-iris-entry]::backdrop {
   75% {transform:translateY(-1px)}
 }
 @keyframes trip-tail {50% {transform:rotate(-13deg)}}
+.travel-scene {position:relative;isolation:isolate;height:78px;border-radius:11px;overflow:hidden;background:#282334}
+.travel-scene i {position:absolute;inset:50% 0 auto;aspect-ratio:1;translate:0 -50%;background:url('../assets/trails.webp') no-repeat;background-size:202% 303%;z-index:-2}
+.travel-scene:before {content:'';position:absolute;inset:0;background:linear-gradient(#16111b18,#131122ab 78%);z-index:-1}
+.travel-road {position:absolute;inset:39% 20px auto;height:4px;background:#ffffff55;border-radius:6px}
+.travel-road div {background:var(--arcana-lavender);height:100%;border-radius:inherit}
+.travel-road .travel-start,.travel-road .travel-end {position:absolute;top:50%;width:11px;height:11px;border:2px solid white;background:var(--arcana-lavender);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 1px 4px #161021}
+.travel-road .travel-end {left:100%;background:#ffd47c;border-radius:2px;transform:translate(-50%,-50%) rotate(45deg)}
+.travel-companion {position:absolute;top:9px;transform:translateX(-50%) scaleX(-1);filter:drop-shadow(0 2px 2px #100d18)}
+@media(prefers-reduced-motion:no-preference){
+  .travel-companion {transition:left 1s linear}
+  .travel-road div {transition:width 1s linear}
+}

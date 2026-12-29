@@ -171,11 +171,13 @@ const regions = [
   ['Aetherium','Starfall','Sky Gardens','Celestial Spire'],
 ];
 
+const trailPosition=(i:number)=>({backgroundPosition:(i%2?'100%':'0%')+' '+Math.floor(i/2)*50+'%'});
 function Expeditions({save, update}: Props) {
   const de = save.language === 'de';
   const [region, select] = useState<number>();
   const [now, tick] = useState(Date.now);
   const { unlocked, cleared, trip } = village(save);
+  const distance=trip?Math.max(0,Math.min(1,(now-trip.start)/Math.max(1,trip.end-trip.start))):0;
   const remaining = trip ? Math.max(0, Math.ceil((trip.end-Math.max(now,trip.start))/1000)) : 0;
   useEffect(() => {
     if (!trip) return;
@@ -187,8 +189,15 @@ function Expeditions({save, update}: Props) {
   const loot = (route: number) => '+'+reward(route).xp+'\u00a0XP · +'+reward(route).gold+'\u00a0Gold';
   return <>
     {trip && <section className="v-trip">
-      <strong>{name(trip.route)}<PetSprite className={remaining ? "trip-pet running" : "trip-pet"} pet={getActivePet(save) ?? save.pets[0] ?? {sprite:"fox",color:"#d98553"}}/></strong>
-      <progress max={trip.end-trip.start} value={Math.max(0,now-trip.start)} />
+      <strong>{name(trip.route)}</strong>
+      <div className="travel-scene" role="progressbar" aria-label={name(trip.route)} aria-valuenow={Math.floor(distance*100)}>
+        <i style={trailPosition(regionOf(trip.route))}/>
+        <div className="travel-road">
+          <div style={{width:distance*100+'%'}}/>
+          <span className="travel-start"/><span className="travel-end"/>
+          <span className="travel-companion" style={{left:distance*100+'%'}}><PetSprite className={remaining ? "trip-pet running" : "trip-pet"} pet={getActivePet(save) ?? save.pets[0] ?? {sprite:"fox",color:"#d98553"}}/></span>
+        </div>
+      </div>
       {remaining ? <p>{Math.floor(remaining/60)}:{String(remaining%60).padStart(2,'0')} · {loot(trip.route)}</p>
         : <button className="v-action" onClick={() => update(s => collect(s))}>{de ? 'Abholen' : 'Collect'} · {loot(trip.route)}</button>}
     </section>}
@@ -198,7 +207,7 @@ function Expeditions({save, update}: Props) {
       {(region === undefined ? regions.map((_,i)=>i) : [region]).map(i => {
         const owned = unlocked.includes(i);
         const count = cleared.filter(id => regionOf(id) === i).length;
-        const style = {backgroundPosition: (i%2 ? '100%' : '0%')+' '+Math.floor(i/2)*50+'%'};
+        const style = trailPosition(i);
         if (region === undefined) return <button className="v-land" key={i} onClick={() => select(i)}>
           <i style={style}/><h3>{regions[i][0]}</h3>
           {owned ? <><span>{count} / 3</span><progress max={3} value={count}/></> : <span><Lock size={14}/>{prices[i]} Gold</span>}

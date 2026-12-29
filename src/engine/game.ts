@@ -1,3 +1,4 @@
+import {activeNotes, validAccent} from './preferences';
 import { awardCompletionEvent } from './completionEvents';
 import { repeatTodo } from "./todoSchedule";
 import { syncAwards, volumes } from './keepsakes';
@@ -798,6 +799,8 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
   const merged: HeroSave = {
     ...base,
     ...savedFields,
+    accent:validAccent(raw.accent)?raw.accent:'Arcane Lavender',
+    boardNotes:activeNotes(raw.boardNotes),
     archivedTasks: Array.isArray(raw.archivedTasks) ? raw.archivedTasks : [],
     adventure: hydrateAdventure(raw.adventure),
     version: 2,

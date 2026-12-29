@@ -175,11 +175,11 @@ export function AvatarWorkshop({
                 onClick={() => setActiveCategory(cat.id)}
                 className={`relative flex min-h-[58px] flex-col items-center justify-center gap-1 px-2 py-2 text-[11px] font-semibold transition-colors ${
                   isActive
-                    ? 'bg-[#353539] text-[#bfa4e3]'
+                    ? 'bg-[#353539] text-[var(--accent-light,#bfa4e3)]'
                     : 'text-[#cccccf]/70 hover:bg-[#353539] hover:text-white'
                 }`}
               >
-                {isActive && <span className="absolute bottom-0 h-0.5 w-8 bg-[#a58bc8]" aria-hidden="true" />}
+                {isActive && <span className="absolute bottom-0 h-0.5 w-8 bg-[var(--arcana-lavender)]" aria-hidden="true" />}
                 <Icon className="h-4.5 w-4.5" strokeWidth={1.9} />
                 <span>{cat.label}</span>
               </button>
@@ -202,7 +202,7 @@ export function AvatarWorkshop({
                 }
                 className={`border-b-2 pb-2 text-[11px] font-bold tracking-wider uppercase transition-colors ${
                   isSubActive
-                    ? 'border-[#a58bc8] text-[#bfa4e3]'
+                    ? 'border-[var(--arcana-lavender)] text-[var(--accent-light,#bfa4e3)]'
                     : 'border-transparent text-[#d0d0d4]/65 hover:text-white'
                 }`}
               >
@@ -229,7 +229,7 @@ export function AvatarWorkshop({
                     onClick={() => apply({ ...avatar, [activeKey]: idx })}
                     className={`relative h-12 w-12 shrink-0 rounded-full p-1 transition-transform ${
                       active
-                        ? 'scale-105 bg-white ring-2 ring-[#a58bc8]'
+                        ? 'scale-105 bg-white ring-2 ring-[var(--arcana-lavender)]'
                         : 'bg-white/25 hover:scale-105 hover:bg-white/50'
                     }`}
                   >
@@ -248,7 +248,7 @@ export function AvatarWorkshop({
                   title={label}
                   onClick={() => apply({ ...avatar, [activeKey]: idx })}
                   className={`flex w-16 shrink-0 flex-col items-center gap-1 rounded-2xl p-2 transition-all ${
-                    active ? 'bg-[#343438] ring-2 ring-[#a58bc8]' : 'bg-[#36363a]/90 hover:bg-[#48484c]'
+                    active ? 'bg-[#343438] ring-2 ring-[var(--arcana-lavender)]' : 'bg-[#36363a]/90 hover:bg-[#48484c]'
                   }`}
                 >
                   <div className="h-11 w-11 overflow-hidden rounded-xl bg-[#202024] p-1">

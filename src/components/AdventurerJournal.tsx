@@ -1,3 +1,4 @@
+import {MonthGrid} from './HabitCalendar';
 import { playSfx } from '../engine/sound';
 import { JournalLandscape } from './JournalLandscape';
 import { useEffect, useRef, useState } from 'react';
@@ -89,6 +90,24 @@ export function AdventurerJournal({ save, back, update }: Props) {
     return () => window.clearTimeout(timer);
   }, [from]);
 
+  const [month,setMonth]=useState('');
+  const monthPanel=useRef<HTMLElement>(null);
+  useEffect(()=>{monthPanel.current?.scrollIntoView({block:'nearest'})},[month]);
+  function dayCard(key:string){
+          const stamp = new Date(key+'T12:00:00');
+          const mood = save.dailyHistory[key]?.journalMood;
+          const logged = mood !== undefined && faces[mood] !== undefined;
+          return <button key={key} disabled={key>now} onClick={()=>{turn(key);if(month){setMonth('');paper.current?.scrollIntoView({block:"nearest"})}}}
+            aria-label={stamp.toLocaleDateString(locale,{dateStyle:'full'}) + (logged ? ', '+faces[mood][de?2:1] : '')}
+            aria-pressed={date===key} aria-current={key===now?'date':undefined}>
+            <span>
+              {logged && <JournalLandscape mood={mood} miniature/>}
+              <b>{stamp.getDate()}</b>
+              {logged && <MoodFace i={mood}/>}
+            </span>
+            {!month && stamp.toLocaleDateString(locale,{weekday:'narrow'})}
+          </button>;
+  }
   function turn(to: string) {
     if (from || !to || to === date || to > now || to < '0001-01-01') return;
     playSfx('page-turn', save.soundEnabled);
@@ -139,7 +158,7 @@ export function AdventurerJournal({ save, back, update }: Props) {
   return <section className="journal-view">
     <div className="journal-book" onTouchStart={e => {
       const t = e.touches[0];
-      touch.current = (e.target as HTMLElement).closest('textarea,input') ? null : { x:t.clientX, y:t.clientY };
+      touch.current = (e.target as HTMLElement).closest('textarea,input,.journal-week') ? null : { x:t.clientX, y:t.clientY };
     }} onTouchEnd={e => {
       if (!touch.current) return;
       const t = e.changedTouches[0], dx = t.clientX - touch.current.x;
@@ -166,24 +185,14 @@ export function AdventurerJournal({ save, back, update }: Props) {
       </div>
       </div>
       <section className="journal-week">
-        <h2>{week === monday(now) ? (de?'Diese Woche':'This week') :
+        <div className="mood-heading"><h2>{week === monday(now) ? (de?'Diese Woche':'This week') :
           new Date(week+'T12:00:00').toLocaleDateString(locale,{day:'numeric',month:'long'})}</h2>
-        <div>{Array.from({length:7},(_,i)=>{
-          const key = shiftDate(week,i);
-          const stamp = new Date(key+'T12:00:00');
-          const mood = save.dailyHistory[key]?.journalMood;
-          const logged = mood !== undefined && faces[mood] !== undefined;
-          return <button key={key} disabled={key>now} onClick={()=>turn(key)}
-            aria-label={stamp.toLocaleDateString(locale,{dateStyle:'full'}) + (logged ? ', '+faces[mood][de?2:1] : '')}
-            aria-pressed={date===key} aria-current={key===now?'date':undefined}>
-            <span>
-              {logged && <JournalLandscape mood={mood} miniature/>}
-              <b>{stamp.getDate()}</b>
-              {logged && <MoodFace i={mood}/>}
-            </span>
-            {stamp.toLocaleDateString(locale,{weekday:'narrow'})}
-          </button>;
-        })}</div>
+          <div className="task-header-actions"><button aria-expanded={!!month} aria-label={de?'Stimmungskalender':'Mood calendar'}
+            onClick={()=>setMonth(month?'':date.slice(0,7)+'-01')}><FilledIcon name="calendar" size={19}/></button></div>
+        </div>
+        {month?<section className="habit-calendar" data-expanded="true" ref={monthPanel}>
+          <MonthGrid month={month} setMonth={setMonth} de={de} renderDay={dayCard}/>
+        </section>:<div>{Array.from({length:7},(_,i)=>dayCard(shiftDate(week,i)))}</div>}
       </section>
     </div>
     {editing && <CompanionMotionSheet className="journal-editor" label={de?'Notizen':'Notes'} onClose={()=>setEditing(false)}>

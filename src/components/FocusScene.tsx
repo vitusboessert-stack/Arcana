@@ -96,7 +96,8 @@ function Traveller({ save, seated, finished = false, studying = false }: { save:
     </g>
   </g>;
 }
-export const FocusScene = memo(function FocusScene({ active, finished, studying, save, pet }: {
+export const FocusScene = memo(function FocusScene({ active, finished, studying, save, pet, progress=0 }: {
+  progress?:number;
   active: boolean; finished: boolean; studying: boolean; save: HeroSave; pet: OwnedPet | null;
 }) {
   const id = useId();
@@ -110,7 +111,7 @@ export const FocusScene = memo(function FocusScene({ active, finished, studying,
       <radialGradient id={`${id}-portal`}><stop stopColor="#3c215b" stopOpacity=".16" /><stop offset=".76" stopColor="#ad6bde" stopOpacity=".04" /><stop offset="1" stopColor="#df9cf9" stopOpacity=".55" /></radialGradient>
       <radialGradient id={`${id}-lamp`}><stop stopColor="#ffc27e" stopOpacity=".31" /><stop offset="1" stopColor="#ffc27e" stopOpacity="0" /></radialGradient>
     </defs>
-    <image href={active ? libraryArt : portalArt} width="294" height="441" />
+    <image id={id+"-room"} href={active ? libraryArt : portalArt} width="294" height="441" />
     {!active ? <>
       <path d={portalShape} fill={`url(#${id}-portal)`} stroke="#aa7ac5" strokeWidth="1.8" className="focus-portal-glow" />
       <path d={portalShape} pathLength="100" fill="none" stroke="#e0b9ec" strokeLinecap="round" strokeWidth="1.2" strokeDasharray="12 28 5 55" className="focus-portal-current" />
@@ -128,17 +129,27 @@ export const FocusScene = memo(function FocusScene({ active, finished, studying,
         <ellipse cx="263" cy="219" rx="23" ry="28" />
         <ellipse cx="263" cy="219" rx="11" ry="15" fill="#ffedaa" opacity=".32" />
       </g>
-      {/* Flame centres in the library artwork, in scene coordinates. */}
-      {[[38, 156, 0.62], [47, 144, 1], [58.5, 157, 0.95]].map(([x, y, size]) => (
-        <g key={x} transform={`translate(${x} ${y}) scale(${size})`}>
-          <g className="focus-candle" style={{ animationDuration: `${4.6 + size * 2}s`, animationDelay: `-${x / 4}s` }}>
-            <circle r="18" fill={`url(#${id}-lamp)`} />
-            <path d="M0 3.5Q-2.8 3 0-4Q2.8 3 0 3.5" fill="#fff1b3" />
+      {/* Move each painted flame and wick down, clipping the wax at its fixed brass holder. */}
+      {[[38,156,.62,169,4],[47,144,1,161,8],[58.5,157,.95,175,9]].map(([x,y,size,base,burn],index)=>{
+        const fall=progress*burn;
+        const clip=id+'-wax-'+index;
+        const width=index===0?4:9;
+        const left=index===0?36.8:x-width/2;
+        return <g key={x}>
+          <clipPath id={clip}><rect x={left} y={y-7} width={width} height={base-y+7}/></clipPath>
+          <g clipPath={'url(#'+clip+')'}>
+            <use href={'#'+id+'-room'} y={fall}/>
           </g>
-        </g>
-      ))}
+          <g transform={'translate('+x+' '+(y+fall)+') scale('+size+')'}>
+            <g className="focus-candle" style={{ animationDuration: (4.6+size*2)+'s',animationDelay:-x/4+'s' }}>
+              <circle r="18" fill={'url(#'+id+'-lamp)'}/>
+              <path d="M0 3.5Q-2.8 3 0-4Q2.8 3 0 3.5" fill="#fff1b3"/>
+            </g>
+          </g>
+        </g>;
+      })}
       <SeatedTraveller save={save} finished={finished} studying={studying} />
-      {pet && <SleepingPet pet={pet} />}
+      {pet && <SleepingPet pet={pet} tucked={Math.floor(progress*5)%2===1} />}
     </>}
   </svg>;
 });
@@ -333,8 +344,8 @@ export function SeatedTraveller({save, studying, finished=false}: {save: HeroSav
   </>;
 }
 
-export function SleepingPet({pet}: {pet: OwnedPet}) {
-  return <g transform="translate(138 290) scale(2.8)">
+export function SleepingPet({pet,tucked=false}: {pet: OwnedPet;tucked?:boolean}) {
+  return <g transform="translate(138 290) scale(2.8)" className="focus-sleeper" data-tucked={tucked}>
     <g className="camp-pet-breathe" dangerouslySetInnerHTML={{ __html: paintPet(pet, true) }} />
     <g transform="translate(8.4 6) scale(.59)" opacity=".52"><PetSleepMarks /></g>
   </g>;

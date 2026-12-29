@@ -1,3 +1,4 @@
+import { accents, validAccent } from './engine/preferences';
 import { HabitHistory } from './components/HabitHistory';
 import { gearImpact } from './engine/haptics';
 import { SlowDay } from './components/SlowDay';
@@ -135,6 +136,17 @@ export default function App() {
     }
     return loaded;
   });
+  useLayoutEffect(()=>{
+    const root=document.documentElement;
+    const name=save?.accent;
+    if(validAccent(name) && name!=='Arcane Lavender'){
+      root.style.setProperty('--chosen-accent',accents[name]);
+      root.dataset.accent=name;
+    }else{
+      delete root.dataset.accent;
+      root.style.removeProperty('--chosen-accent');
+    }
+  },[save?.accent]);
   const [, refreshStorage] = useState(0);
   useEffect(() => {
     function retry() {

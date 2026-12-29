@@ -142,12 +142,14 @@ export function paintPet({ sprite, color }: Pet, resting: boolean) {
     : markings[sprite];
   if (resting && sprite === 'fox') {
     body = path('M4 20C6 8 27 7 27 17Q27 24 13 23Z',mid) +
+      '<g class="pet-tail">' +
       path('M24 13C31 21 22 24 12 22Q16 18 21 18Q25 17 24 13',shade) +
       path('M12 22Q15 17 21 18L19 19Q21 19 22 21Q18 20 12 22',pale) +
+      '</g><g class="pet-head" transform="translate(0 0)">' +
       path('M3 18Q2 15 2.6 12.7Q5 13 7 14Q9 13 10 13Q11 10 13 9Q14 10 14 15C17 19 12 23 7 23.5Q-1 23 3 18',mid) +
       path('M3.6 16Q3 15 3 14L6 15ZM11 13Q12 11 13 11L13 15Z',shade) +
       path('M2 21Q6 22 8 20Q12 19 13 16L15 18Q14 22 7 23.5Q3 23 2 21',pale) +
-      `<g transform="rotate(-9 7.4 18.5)">${eye(5.3,18.5)}${eye(9.5,18.5)}<ellipse cx="7.4" cy="22" rx=".85" ry=".55" fill="${ink}"/></g>`;
+      `<g transform="rotate(-9 7.4 18.5)">${eye(5.3,18.5)}${eye(9.5,18.5)}<ellipse cx="7.4" cy="22" rx=".85" ry=".55" fill="${ink}"/></g></g>`;
   }
   // Draw a single continuous curl from the rump to the muzzle.
   if (resting && ['cat','wolf','pup','squirrel'].includes(sprite)) {

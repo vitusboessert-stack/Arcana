@@ -19,8 +19,6 @@ export function HabitCalendar({save,date,today,lang,onDate,minimal,onMinimal,onA
   const locale=de?'de-DE':'en-GB';
   const [expanded,setExpanded]=useState(false);
   const [month,setMonth]=useState(()=>startOfMonth(date));
-  const monthDate=toDate(month);
-  const monthCount=new Date(monthDate.getFullYear(),monthDate.getMonth()+1,0).getDate();
   const weekStart=shiftDate(date,-mondayOffset(date));
   const weeks = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -49,7 +47,6 @@ export function HabitCalendar({save,date,today,lang,onDate,minimal,onMinimal,onA
   }, [date, expanded]);
   const weekday=(day:string) => toDate(day).toLocaleDateString(locale,{weekday:'short'});
   const selectedLabel=new Intl.DateTimeFormat(locale,{weekday:'short',month:'short',day:'numeric',numberingSystem:'latn'}).formatToParts(toDate(date));
-  const changeMonth=(by:number)=>setMonth(keyFor(new Date(monthDate.getFullYear(),monthDate.getMonth()+by,1,12)));
   const dayButton=(key:string,weekly:boolean)=>{
     const progress=habitProgress(save,key,today);
     return <button key={key} type="button" className="habit-day" aria-pressed={key===date}
@@ -79,18 +76,7 @@ export function HabitCalendar({save,date,today,lang,onDate,minimal,onMinimal,onA
     </header></HeaderSlot>
     <section className="habit-calendar" data-expanded={expanded}>
       <div id="habit-month-calendar" className="habit-calendar-reveal" inert={!expanded}><div>
-        <div className="habit-month-heading">
-          <button type="button" aria-label={de?'Vorheriger Monat':'Previous month'} onClick={()=>changeMonth(-1)}><ChevronLeft size={18}/></button>
-          <h2>{monthDate.toLocaleDateString(locale,{month:'long',year:'numeric'})}</h2>
-          <button type="button" aria-label={de?'Nächster Monat':'Next month'} onClick={()=>changeMonth(1)}><ChevronRight size={18}/></button>
-        </div>
-        <div className="habit-calendar-grid habit-weekdays">
-          {Array.from({length:7},(_,i)=><span key={i}>{weekday(shiftDate(weekStart,i)).replace(/\.$/,'').slice(0,2)}</span>)}
-        </div>
-        <div className="habit-calendar-grid habit-month-days">
-          {Array.from({length:mondayOffset(month)},(_,i)=><span key={`gap-${i}`}/>)}
-          {Array.from({length:monthCount},(_,i)=>dayButton(shiftDate(month,i),false))}
-        </div>
+        <MonthGrid month={month} setMonth={setMonth} de={de} renderDay={key=>dayButton(key,false)}/>
       </div></div>
       <div className="habit-calendar-reveal habit-week-reveal" inert={expanded}><div>
         <div className="habit-weeks" ref={weeks} onKeyDown={event => {
@@ -106,5 +92,29 @@ export function HabitCalendar({save,date,today,lang,onDate,minimal,onMinimal,onA
         </div>
       </div></div>
     </section>
+  </>;
+}
+
+export function MonthGrid({month,setMonth,de,renderDay}:{
+  month:string;setMonth:(month:string)=>void;de:boolean;renderDay:(date:string)=>React.ReactNode;
+}){
+  const locale=de?'de-DE':'en-GB';
+  const weekday=(day:string)=>toDate(day).toLocaleDateString(locale,{weekday:'short'});
+  const monthDate=toDate(month);
+  const monthCount=new Date(monthDate.getFullYear(),monthDate.getMonth()+1,0).getDate();
+  const changeMonth=(by:number)=>setMonth(keyFor(new Date(monthDate.getFullYear(),monthDate.getMonth()+by,1,12)));
+  return <>
+        <div className="habit-month-heading">
+          <button type="button" aria-label={de?'Vorheriger Monat':'Previous month'} onClick={()=>changeMonth(-1)}><ChevronLeft size={18}/></button>
+          <h2>{monthDate.toLocaleDateString(locale,{month:'long',year:'numeric'})}</h2>
+          <button type="button" aria-label={de?'Nächster Monat':'Next month'} onClick={()=>changeMonth(1)}><ChevronRight size={18}/></button>
+        </div>
+        <div className="habit-calendar-grid habit-weekdays">
+          {Array.from({length:7},(_,i)=><span key={i}>{weekday(shiftDate(month,i-mondayOffset(month))).replace(/\.$/,'').slice(0,2)}</span>)}
+        </div>
+        <div className="habit-calendar-grid habit-month-days">
+          {Array.from({length:mondayOffset(month)},(_,i)=><span key={`gap-${i}`}/>)}
+          {Array.from({length:monthCount},(_,i)=>renderDay(shiftDate(month,i)))}
+        </div>
   </>;
 }

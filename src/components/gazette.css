@@ -66,3 +66,24 @@ dialog.v-gazette[open]{position:fixed;inset:0;margin:0;padding:0;max-width:none;
   72% { translate:0 1px; scale:1.012; opacity:1; }
   100% { translate:0 0; scale:1; opacity:1; }
 }
+.gazette-art .gazette-more {bottom:11.7%;height:5.6%;padding:0}
+.gazette-pin {position:absolute;bottom:max(2.1%,env(safe-area-inset-bottom));left:25%;width:50%;height:5.7%;border:1px solid #d49668;background:#8b3937;color:#ffeacc;font-weight:bold;font-size:min(4cqw,16px);border-radius:9px;box-shadow:0 3px #572938}
+.gazette-pin:disabled {background:#593741}
+.gazette-notes.pinned {pointer-events:none;z-index:1}
+.gazette-notes.pinned button {pointer-events:auto;overflow-wrap:anywhere}
+.gazette-notes.pinned button:before {background:var(--pin-color);box-shadow:inset 1px 1px 2px #fff7,1px 2px 2px #56261788}
+.gazette-notes.pinned span {-webkit-line-clamp:5}
+.gazette-notes.pinned small {white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding-right:6px}
+.gazette-notes.pinned b,.note-preview b {position:absolute;bottom:5%;right:5%;border-radius:50%;background:#9b4237;color:#ffdda3;width:1.65em;height:1.65em;display:grid;place-items:center;box-shadow:0 2px 2px #542a2599}
+.personal-message {white-space:pre-wrap;overflow-wrap:anywhere}
+.note-preview {--ui-field:transparent;position:relative;border-radius:7px;padding:24px 12px 30px;color:#38221d}
+.note-preview>i {position:absolute;top:6px;left:49%;width:12px;height:12px;border-radius:50%;box-shadow:0 2px 3px #541c1666}
+.note-preview textarea {color:#38221d;caret-color:#7c3328;display:block;width:100%;height:100px;font:16px/1.4 Georgia,serif;background:transparent!important;resize:none;outline:none}
+body .note-preview textarea::placeholder {color:#66473e}
+.note-options {display:flex;align-items:center;gap:5px;font-size:14px}
+.note-options strong {flex:1}
+.note-options button {width:36px;height:36px;display:grid;place-items:center;background:#ffffff0b;border-radius:50%;font-size:18px}
+.note-options button[aria-pressed=true] {outline:2px solid var(--arcana-lavender)}
+.note-options i {width:24px;height:24px;border-radius:50%}
+.note-options select {padding:8px 12px;border-radius:10px;background:var(--surface-elevated);font-size:16px}
+.board-editor button:disabled {opacity:.5}

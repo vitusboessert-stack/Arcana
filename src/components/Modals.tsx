@@ -900,7 +900,7 @@ function EquipSelectModal({
                 aria-pressed={isEquipped}
                 className={`gear-picker-option flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-colors ${
                   isEquipped
-                    ? 'border-[#a58bc8]/50 bg-[#342944]'
+                    ? 'border-[var(--arcana-lavender)]/50 bg-[var(--arcana-lavender-surface)]'
                     : 'border-white/[0.07] bg-[#22202b] hover:bg-[#2b2736]'
                 }`}
               >

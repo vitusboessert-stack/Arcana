@@ -1,3 +1,4 @@
+import { AccentPicker } from './AccentPicker';
 import { AppIconPicker } from './AppIconPicker';
 import { HeaderSlot } from './HeaderSlot';
 import { useDraggableDialog } from './sheetDrag';
@@ -411,6 +412,7 @@ export function RealmViews(props: RealmViewsProps) {
         <div className="grid min-w-0 max-w-full gap-[var(--ui-section-gap)] overflow-x-hidden">
           <SettingsSection
             save={save}
+            onAccent={accent=>props.updateHero(d=>{d.accent=accent})}
             onCollapse={enabled=>props.updateHero(d=>{d.autoCollapseHabits=enabled})}
             audio={<>
           <div className="audio-mix">
@@ -2050,7 +2052,7 @@ function AchievementsSection({ save }: { save: HeroSave }) {
 }
 
 function SettingsSection({
-  save, audio, onCollapse,
+  save, audio, onCollapse, onAccent,
   onToggleSound,
   onChangeLanguage,
   onReplay,
@@ -2059,7 +2061,7 @@ function SettingsSection({
   onGoStart,
   onReset,
 }: {
-  save: HeroSave; audio: React.ReactNode; onCollapse:(enabled:boolean)=>void;
+  save: HeroSave; audio: React.ReactNode; onAccent:(name:string)=>void; onCollapse:(enabled:boolean)=>void;
   onToggleSound: (enabled: boolean) => void;
   onChangeLanguage: (lang: AppLanguage) => void;
   onReplay: () => void;
@@ -2125,6 +2127,7 @@ function SettingsSection({
       </div>
 
       <AppIconPicker de={lang==='de'}/>
+      <AccentPicker value={save.accent??'Arcane Lavender'} change={onAccent} de={lang==='de'}/>
       </div>
     </section>
     <section className="settings-category">

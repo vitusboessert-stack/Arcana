@@ -3,7 +3,7 @@ body:has(.journey) {
 }
 .journey,
 .journey-sheet {
-  --accent: #a58bc8;
+  --accent: var(--arcana-lavender);
   --card: #202024;
   --muted: #b9b8c1;
   color: #faf9fb;

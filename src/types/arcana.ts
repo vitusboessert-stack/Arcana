@@ -601,6 +601,8 @@ export interface Encounter extends EncounterWork {
 export interface HeroSave {
   perfectDays?: string[];
   pendingPerfect?: number;
+  accent?: string;
+  boardNotes?: {text:string;paper:number;pin:number;seal:number;expires:number;days:number}[];
   marketPurchase?: string;
   merlinFavor?: { date:string; key:string | null };
   fireside?: Record<string, import("../engine/sunday").FiresideNote>;

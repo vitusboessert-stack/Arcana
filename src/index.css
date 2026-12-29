@@ -1066,7 +1066,7 @@ img.camp-boss-icon { object-fit: contain; object-position: center top; padding: 
 .camp-boss-copy strong {display:block;font:700 19px/1.15 var(--font-display);overflow-wrap:anywhere}
 .camp-health {margin-top:12px;color:#d3c6dc;font-size:11px}
 .camp-boss-track {flex:1;height:8px;overflow:hidden;border-radius:1rem;background:#45374e}
-.camp-boss-fill {display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--arcana-lavender),#cea0ea);transform-origin:left center}
+.camp-boss-fill {display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--arcana-lavender),var(--accent-light,#cea0ea));transform-origin:left center}
 .camp-boss-chevron {flex:none;color:var(--arcana-lavender);transition:transform .16s ease,color .16s ease}
 .camp-boss-card:hover .camp-boss-chevron {
   color: #e6d7f7;
@@ -3330,3 +3330,30 @@ body .house-scene header > button + button {margin-inline-start:-4px}
 .task-row-meta .row-flame svg {display:block;width:.92em;height:1em}
 .task-row-meta .row-flame {display:inline-flex;align-items:center;gap:2px;color:#ed995b;font-weight:600}
 .habit-day .day-star {position:absolute;bottom:1px;left:50%;transform:translateX(-50%);font:11px/1 sans-serif;color:#ffcf69;text-shadow:0 0 6px #e2994166}
+
+:root[data-accent] {
+  --arcana-lavender:var(--chosen-accent);
+  --accent-primary:var(--chosen-accent);
+  --arcana-lavender-surface:color-mix(in srgb,var(--chosen-accent) 18%,#100e14);
+  --accent-light:color-mix(in srgb,var(--chosen-accent) 73%,white);
+  accent-color:var(--chosen-accent);
+}
+.accent-row,.accent-list button {display:flex;align-items:center;gap:12px;width:100%;font-size:14px;text-align:left}
+.accent-row {padding:20px 24px}
+.accent-row strong {flex:1}
+.accent-row span {color:var(--ui-secondary);font-size:13px}
+.accent-row svg,.accent-list svg {color:var(--arcana-lavender);flex:none}
+.accent-row i,.accent-list i {width:24px;height:24px;flex:none;background:var(--arcana-lavender);border-radius:50%}
+.accent-list {display:grid;gap:6px}
+.accent-list button {padding:12px 14px;background:#222226;border:1px solid transparent;border-radius:14px}
+.accent-list [aria-pressed=true] {background:var(--arcana-lavender-surface);border-color:var(--arcana-lavender)}
+.accent-list svg {margin-left:auto}
+:root[data-accent] :is(.pixel-dock button[aria-current=page] .ui-dock-label,.todo-row-edit .task-row-meta>svg,.focus-quest-row>svg,.camp-boss-copy small,.weekly-fire h3,.realm-group .section-trigger>svg:first-child) {color:var(--arcana-lavender)}
+:root[data-accent] :is(.completion-meter>div,.expedition-progress [data-filled=true],.weekly-goal-dot,.pet-xp-fill,.progression .pg-level i) {background:var(--arcana-lavender)}
+:root[data-accent] :is(.task-header-actions button:hover::before,.habit-workspace-header button[aria-pressed=true]::before,.icon-grid button[aria-pressed=true],.eq-sheet nav [aria-pressed=true],.habit-calendar .habit-day[aria-pressed=true],.gear-segmented button[aria-pressed=true],.trade-switch button[aria-pressed=true],.reflection-tabs button[aria-pressed=true],.journey-actions button[aria-pressed=true],.cosmetic-item button[aria-pressed=true],.companion-card[aria-pressed=true],.focus-room .focus-mode-option[aria-pressed=true],.todo-tokens button) {
+  background:var(--arcana-lavender-surface);color:var(--accent-light);border-color:var(--arcana-lavender)
+}
+:root[data-accent] :is(.camp-start,.focus-setup-start,.td-complete,.completion-continue,.v-action,.trade-action,.pe-primary,.j-primary,.ls-action,.journey-next,.review-action,.expedition-button,.task-create-sheet button[type=submit],.todo-empty button) {
+  background-color:var(--arcana-lavender);color:#17131d
+}
+:root[data-accent] :focus-visible {outline-color:var(--arcana-lavender)}
