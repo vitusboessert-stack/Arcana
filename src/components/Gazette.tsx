@@ -37,11 +37,24 @@ export function Gazette({save,update,close,tavern}:{save:HeroSave;update:(fn:(s:
   const ref=useRef<HTMLDialogElement>(null);
   const [detail,set]=useState<number>();
   const [page,flip]=useState(0);
+  const [refreshing,refresh]=useState(false);
+  function turnPage(){
+    if(refreshing) return;
+    refresh(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+    flip(1-page);
+  }
+  useLayoutEffect(()=>{
+    if(!refreshing) return;
+    // Release the controls even if motion is disabled during the transition.
+    const timer=window.setTimeout(()=>refresh(false),650);
+    return ()=>window.clearTimeout(timer);
+  },[refreshing]);
   const de=save.language==='de',i=de?1:0;
   const date=today(),day=weekday(date),event=events[day];
   const offers=marketOffers(save,date);
   const quiet=day===2||day===4;
-  const notes=Array.from({length:6},(_,n)=>letters[(Date.parse(date)/86400000+n+page*6)%letters.length]);
+  const notices=(page:number)=>Array.from({length:6},(_,n)=>letters[(Date.parse(date)/86400000+n+page*6)%letters.length]);
+  const notes=notices(page);
   const back=()=>detail===undefined?close():set(undefined);
   useLayoutEffect(()=>{
     const el=ref.current!;
@@ -58,12 +71,17 @@ export function Gazette({save,update,close,tavern}:{save:HeroSave;update:(fn:(s:
       <button className="gazette-feature" onClick={()=>set(-1)}>
         <EventIcon day={day}/><strong>{event[i]}</strong><span>{event[i+2]} ›</span>
       </button>
-      <div className="gazette-notes">
-        {notes.map(([name,...text],n)=><button key={n} onClick={()=>set(n)}>
-          <span>{text[i]}</span><small>— {name}</small>
-        </button>)}
-      </div>
-      <button className="gazette-more" onClick={()=>flip(1-page)}>{de?'Weitere Aushänge':'Other notices'} ›</button>
+      {(refreshing?[1-page,page]:[page]).map(sheet=>{
+        const old=sheet!==page;
+        return <div key={sheet} className="gazette-notes" aria-hidden={old}
+          data-turn={refreshing?(old?'out':'in'):undefined}>
+          {notices(sheet).map(([name,...text],n)=><button key={n} tabIndex={old?-1:0}
+            aria-disabled={refreshing} onClick={()=>!refreshing && set(n)}>
+            <span>{text[i]}</span><small>— {name}</small>
+          </button>)}
+        </div>;
+      })}
+      <button className="gazette-more" aria-disabled={refreshing} onClick={turnPage}>{de?'Weitere Aushänge':'Other notices'} ›</button>
     </div>
     {detail!==undefined && <div className="gazette-veil" onClick={e=>{if(e.target===e.currentTarget)back()}}>
       <section className="gazette-read" role="dialog" aria-modal="true">

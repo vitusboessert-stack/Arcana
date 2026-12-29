@@ -38,3 +38,45 @@ dialog.v-gazette[open]{position:fixed;inset:0;margin:0;padding:0;max-width:none;
 .gazette-more::before,.gazette-more::after{content:'';position:absolute;top:44%;width:6px;height:6px;border-radius:50%;background:#d6a769;box-shadow:0 1px 1px #331f22}
 .gazette-more::before{left:5%}
 .gazette-more::after{right:5%}
+
+.gazette-notes button { transform-origin: 50% 7%; }
+.gazette-notes[data-turn] { pointer-events:none; }
+.gazette-notes[data-turn=out] { visibility:hidden; }
+@media (prefers-reduced-motion:no-preference) {
+  .gazette-notes[data-turn=out] { visibility:visible; }
+  .gazette-notes[data-turn] button {
+    --sweep: 0ms;
+    --tilt: -7deg;
+    --drift: -5%;
+  }
+  .gazette-notes[data-turn] button:nth-child(even) { --tilt:6deg; --drift:5%; }
+  .gazette-notes[data-turn] button:nth-child(2) { --sweep:45ms; }
+  .gazette-notes[data-turn] button:nth-child(3) { --sweep:90ms; }
+  .gazette-notes[data-turn] button:nth-child(4) { --sweep:70ms; }
+  .gazette-notes[data-turn] button:nth-child(5) { --sweep:115ms; }
+  .gazette-notes[data-turn] button:nth-child(6) { --sweep:160ms; }
+  .gazette-notes[data-turn=out] button { animation:notice-lift 145ms var(--sweep) ease-in both; }
+  .gazette-notes[data-turn=in] button { animation:notice-land 320ms calc(var(--sweep) + 145ms) ease-out both; }
+  .gazette-notes[data-turn=in] button::after {
+    content:''; position:absolute; left:calc(48% - 5px); top:calc(4% - 5px);
+    width:19px; height:19px; background:#fff7c2;
+    clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%);
+    animation:notice-spark 225ms calc(var(--sweep) + 260ms) ease-out both;
+  }
+}
+@keyframes notice-lift {
+  0% {rotate:0deg;opacity:1}
+  38% {rotate:var(--tilt);opacity:1}
+  100% {translate:var(--drift) -13%;rotate:var(--tilt);scale:.92;opacity:0}
+}
+@keyframes notice-land {
+  0% {translate:var(--drift) -14%;rotate:var(--tilt);opacity:0}
+  48% {translate:0 0;rotate:calc(var(--tilt) * -.4);opacity:1}
+  75% {rotate:calc(var(--tilt) * .15)}
+  100% {translate:0 0;rotate:0deg;opacity:1}
+}
+@keyframes notice-spark {
+  0% {opacity:0;transform:scale(.2)}
+  38% {opacity:1;transform:scale(1)}
+  100% {opacity:0;transform:rotate(55deg) scale(.25)}
+}
