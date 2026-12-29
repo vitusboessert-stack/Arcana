@@ -118,7 +118,7 @@ import { Modals, type ActiveModal } from './components/Modals';
 import { goals, efforts } from './components/Journey';
 import { OnboardingFlow } from './components/OnboardingFlow';
 import { PWAInstallButton } from './components/PwaControls';
-import { BossSection, AmbientPlayerCard, RealmViews } from './components/RealmViews';
+import { BossSection, AmbientPlayerCard, CompanionSheet, RealmViews } from './components/RealmViews';
 import {
   FormattedRewardText,
   RewardList,
@@ -182,6 +182,7 @@ export default function App() {
   const [realmSection, setRealmSection] = useState<RealmSection>('');
   const [inventoryOpen, setInventoryOpen] = useState(false);
   const [eveningRequested, setEveningRequested] = useState(false);
+  const [campPetsOpen, setCampPetsOpen] = useState(false);
   const [campBossOpen, setCampBossOpen] = useState(false);
   const [centerWorldOnHero, setCenterWorldOnHero] = useState(false);
   const [selectedHabitDate, setSelectedHabitDate] = useState<string>();
@@ -634,6 +635,10 @@ export default function App() {
 
   const openRealmSection = (section: RealmSection) => {
     if (section !== realmSection) playSfx("navigate", save.soundEnabled);
+    if (section === 'Pets' && tab === 'camp') {
+      setCampPetsOpen(true);
+      return;
+    }
     if (section === "Equipment") { setInventoryOpen(true); return; }
     const change = () => {
       setCenterWorldOnHero(false);
@@ -691,7 +696,16 @@ export default function App() {
   };
   const pageTitle = villageOpen ? (lang==='de'?'Dorf':'Village') : navItems.find((item) => item.id === tab)?.label;
 
+  const setActivePet = (petId: string | null) => mutate(draft => {
+    syncCompanions(draft);
+    if (petId === null || draft.pets.some(pet => pet.id === petId)) draft.activePetId = petId;
+  });
+
   const openCampDestination = (section: RealmSection, origin?: DOMRect) => {
+    if (section === 'Pets' && tab === 'camp') {
+      setCampPetsOpen(true);
+      return;
+    }
     if (section === "Equipment") { setInventoryOpen(true); return; }
     if (section === 'Boss' && tab === 'camp') {
       setInVillage(false);
@@ -900,7 +914,7 @@ export default function App() {
             <CampView save={save}
               eveningRequested={eveningRequested} onCloseEvening={() => setEveningRequested(false)}
               updatePlan={fn => mutate(fn)}
-              blocked={!!modal || campBossOpen || inventoryOpen}
+              blocked={!!modal || campPetsOpen || campBossOpen || inventoryOpen}
               onOpenRealm={openCampDestination}
               onResume={() => handleTabSwitch('focus')}
               onPrepareTask={key => handleTabSwitch('focus', key)}
@@ -916,6 +930,9 @@ export default function App() {
             />
           )}
 
+          {tab === 'camp' && campPetsOpen && (
+            <CompanionSheet save={save} onClose={() => setCampPetsOpen(false)} onSetActivePet={setActivePet} />
+          )}
           {tab === 'camp' && campBossOpen && (
             <CompanionMotionSheet label={lang === 'de' ? 'Boss-Begegnung' : 'Boss encounter'}
               className="companion-sheet camp-boss-sheet" onClose={() => setCampBossOpen(false)}>
@@ -1296,10 +1313,7 @@ export default function App() {
                 if (!equipItem(id)) return;
                 notify('Gear equipped onto avatar');
               }}
-              onSetActivePet={(petId) => mutate((draft) => {
-                syncCompanions(draft);
-                if (petId === null || draft.pets.some((pet) => pet.id === petId)) draft.activePetId = petId;
-              })}
+              onSetActivePet={setActivePet}
               onEvening={() => { setInVillage(false); handleTabSwitch("camp"); setEveningRequested(true); }}
               onOpenResolveDay={() => setModal({ type: 'resolve-preview' })}
               onJoinWeeklyChallenge={(id) => {
@@ -1740,6 +1754,7 @@ export default function App() {
             return result;
           }, { suppressRankModal: true });
           if (summary) {
+            setCampPetsOpen(false);
             setCampBossOpen(false);
             handleTabSwitch('camp');
             playSfx(summary.bossDefeated ? 'level' : 'hit', save.soundEnabled);

@@ -2146,6 +2146,7 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
   margin: 0 auto; padding: 0; color: #f5f0f9; background: #151219; border: 1px solid #53445f; border-radius: 1rem 1rem 0 0; }
 .companion-sheet { overflow-y: auto; overscroll-behavior: contain; }
 .companion-sheet::backdrop { background: #08060bc0; touch-action: none; }
+.pet-collection-sheet::backdrop,
 .camp-boss-sheet::backdrop,
 .completion-sheet::backdrop {
   background: #08080ba6;

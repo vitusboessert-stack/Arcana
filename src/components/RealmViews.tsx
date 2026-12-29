@@ -733,7 +733,7 @@ function EquipmentSection({
   );
 }
 
-function CompanionSheet({ save, onClose, onSetActivePet }: {
+export function CompanionSheet({ save, onClose, onSetActivePet }: {
   save: HeroSave; onClose: () => void; onSetActivePet: (id: string | null) => void;
 }) {
   return <CompanionMotionSheet className="companion-sheet pet-collection-sheet" labelledBy="companion-title" onClose={onClose}>{dismiss => (
