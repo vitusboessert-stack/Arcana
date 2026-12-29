@@ -130,18 +130,6 @@ export function Village({save, update, open, phase}: Props & {phase:TimePhase; o
     </CompanionMotionSheet>}
     <VillageEffects season={season} weather={weather} town={town} />
     <VillageLife phase={phase} sound={save.soundEnabled && !place && !wish}/>
-    {![2,4].includes(weekday(day)) && <button className="v-stall" aria-label={de?'Tagesangebot':'Daily special'} onClick={()=>choose('Gazette')}>
-      <svg viewBox="0 0 66 58" aria-hidden>
-        <ellipse cx="33" cy="50" rx="31" ry="6" fill="#24172988"/>
-        <path fill="#593328" d="M8 15h50v35H8z"/><path fill="#36232b" d="M13 17h40v21H13z"/>
-        <path fill="#a36542" d="M6 35h54v5H6zm6 6h42v7H12z"/>
-        <path fill={['#8652a5','#a34839','','#455886','','#934237','#407675'][weekday(day)]} d="M2 18 15 4h36l13 14v6H2z"/>
-        <path fill="#f4cc90" d="M10 18 21 4h6l-8 14v6h-9zm19 0 1-14h6l1 14v6h-8zm18 0L39 4h6l11 14v6h-9z"/>
-        <path fill="#331d3044" d="M2 18h62v6H2z"/>
-        <path fill="#e09d50" d="M14 28h8v7h-8zm12 2h7v5h-7zm18-4h7v9h-7z"/>
-        <circle fill="#fff1a2" cx="47" cy="31" r="3" style={{filter:'drop-shadow(0 0 4px orange)'}}/>
-      </svg>
-    </button>}
     {places.map(([name, german, icon, x, y]) => (
       <button className="v-pin" data-place={name} key={name} style={{ left: name === 'Expeditions' ? `min(${x}%, 100% - 56px)` : x+'%', top: name === 'Expeditions' ? `max(${y}%, 150px)` : y+'%' }}
         onClick={event => {
