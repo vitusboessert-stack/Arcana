@@ -42,12 +42,12 @@
 .journal-hero .journal-land {height:53cqw;mask-image:linear-gradient(black 68%,transparent)}
 .journal-hero h1 {font:700 6.7cqw/1.2 var(--font-display);text-align:center}
 .journal-checkin,.journal-prompt {
-  margin:5cqw 4.5cqw 0;padding:3.6cqw 5.6cqw;border-radius:4cqw;
+  margin:5cqw 4.5cqw 0;padding:2.4cqw 5.6cqw;border-radius:4cqw;
   background:linear-gradient(162deg,#352e39,#242127 72%);border:1px solid #ffffff0d;
   box-shadow:inset 0 1px #ffffff0a,0 3px 10px #0002;
 }
 .journal-checkin h2,.journal-editor h2 {font:700 4.6cqw/1.2 var(--font-display)}
-.journal-moods {position:relative;margin-top:2cqw;--size:max(44px,11cqw)}
+.journal-moods {position:relative;margin-top:1.2cqw;--size:max(44px,11cqw)}
 .journal-moods>div {height:var(--size);position:relative}
 .journal-moods>div button {
   position:absolute;left:calc((100% - var(--size))*var(--pos));width:var(--size);aspect-ratio:1;display:grid;place-items:center;
@@ -87,11 +87,11 @@
 .journal-sheet li span {overflow-wrap:anywhere}
 .journal-sheet li span::after {content:'';position:absolute;bottom:0;left:8cqw;right:0;height:1px;background:#ffffff2b}
 .journal-sheet time {margin-left:auto;flex:none;color:#d9cbd0;font-size:3.2cqw}
-.journal-prompt {margin-top:4cqw;padding:4cqw}
+.journal-prompt {margin-top:4cqw;padding:2.8cqw 4cqw}
 .journal-prompt h2,.journal-prompt div {display:flex;align-items:center;gap:1.6cqw}
 .journal-prompt h2 {font:500 3.35cqw/1.4 var(--font-sans);color:#d1cbd4}
 .journal-prompt h2::before {content:"";width:2cqw;height:2cqw;border-radius:50%;background:#ffd567}
-.journal-prompt p {margin:2cqw 0 3.5cqw;font:700 4.9cqw/1.25 var(--font-display);text-wrap:pretty}
+.journal-prompt p {margin:1.3cqw 0 2cqw;font:700 4.9cqw/1.25 var(--font-display);text-wrap:pretty}
 .journal-prompt div {justify-content:space-between}
 .journal-prompt button {min-height:40px;color:#c9c3ce;font-weight:500;font-size:max(13px,3.4cqw)}
 .journal-prompt button:last-child {
