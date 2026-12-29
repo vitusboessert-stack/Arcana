@@ -2,7 +2,7 @@ import {MonthGrid} from './HabitCalendar';
 import { playSfx } from '../engine/sound';
 import { JournalLandscape } from './JournalLandscape';
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronLeft, Hourglass, Pencil, Check } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Hourglass, Pencil, Check } from 'lucide-react';
 import { RewardIcon } from "./RewardIcons";
 import { FilledIcon } from "./FilledIcon";
 import { CompanionMotionSheet } from "./CompanionMotionSheet";
@@ -64,6 +64,38 @@ function MoodScale({de, value, select, change, write, compact}: {compact:boolean
 function dayNote(save:HeroSave, day:string) {
   const reflection = save.campPlanning?.reflections?.[day];
   return save.dailyHistory[day]?.note ?? (reflection ? [reflection.wentWell, reflection.improve, reflection.tomorrow].filter(Boolean).join(' ') : '');
+}
+
+function RecentReflections({save, open}: {save:HeroSave; open:(day:string)=>void}) {
+  const [limit, setLimit] = useState(3);
+  const de = save.language === 'de';
+  const now = today();
+  const days = [...new Set([...Object.keys(save.dailyHistory), ...Object.keys(save.campPlanning?.reflections ?? {})])]
+    .filter(day => day <= now && dayNote(save,day).trim())
+    .sort().reverse();
+  return <section className="journal-recent">
+    <h2>{de ? 'Letzte Einträge' : 'Recent Reflections'}</h2>
+    {!days.length && <p>{de ? 'Hier erscheinen deine geschriebenen Einträge.' : 'Your written reflections will appear here.'}</p>}
+    {days.slice(0,limit).map(day => {
+      const mood = save.dailyHistory[day]?.journalMood;
+      return <button key={day} className="reflection-row" onClick={()=>open(day)}>
+        <span className="reflection-art">
+          <JournalLandscape mood={mood} miniature/>
+          {mood !== undefined && faces[mood] && <MoodFace i={mood}/>}
+        </span>
+        <span>
+          <time dateTime={day}>{new Date(day+'T12:00:00').toLocaleDateString(de?'de-DE':'en-GB',{
+            weekday:'short',day:'numeric',month:'short',year:day.slice(0,4)===now.slice(0,4)?undefined:'numeric'
+          })}</time>
+          <span className="reflection-preview">{dayNote(save,day)}</span>
+        </span>
+        <ChevronRight size={16} aria-hidden/>
+      </button>;
+    })}
+    {days.length>limit && <button className="reflection-more" onClick={()=>setLimit(n=>n+5)}>
+      {de?'Mehr anzeigen':'Show more'} <ChevronDown size={16}/>
+    </button>}
+  </section>;
 }
 
 export function AdventurerJournal({ save, back, update }: Props) {
@@ -194,6 +226,12 @@ export function AdventurerJournal({ save, back, update }: Props) {
           <MonthGrid month={month} setMonth={setMonth} de={de} renderDay={dayCard}/>
         </section>:<div>{Array.from({length:7},(_,i)=>dayCard(shiftDate(week,i)))}</div>}
       </section>
+      <RecentReflections save={save} open={day=>{
+        if (from) return;
+        setMonth('');
+        turn(day);
+        setEditing(true);
+      }}/>
     </div>
     {editing && <CompanionMotionSheet className="journal-editor" label={de?'Notizen':'Notes'} onClose={()=>setEditing(false)}>
       {dismiss=><>

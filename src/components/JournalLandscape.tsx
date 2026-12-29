@@ -12,7 +12,7 @@ export function JournalLandscape({mood=2, miniature=false, panoramic=false}:{moo
     <svg viewBox={miniature ? '177 0 166 200' : panoramic ? '0 -152 400 352' : '0 0 400 200'} preserveAspectRatio="xMaxYMin slice">
       <defs>
         <linearGradient id={id+'leaves'} x2=".35" y2="1">
-          <stop stopColor="#918361"/><stop offset=".52" stopColor="#65604e"/><stop offset="1" stopColor="#45434a"/>
+          <stop stopColor="var(--crown)"/><stop offset=".52" stopColor="#65604e"/><stop offset="1" stopColor="#45434a"/>
         </linearGradient>
         <radialGradient id={id+'meadow'} cx=".42" cy=".15" r=".78">
           <stop stopColor="#efc684" stopOpacity=".6"/>
@@ -29,9 +29,9 @@ export function JournalLandscape({mood=2, miniature=false, panoramic=false}:{moo
             <use key={x} href={'#'+id+'sprig'} transform={`translate(${x} ${9-Math.abs(x)*.28+i%3*3}) rotate(${i*59}) scale(.86)`}
               fill={i%2?'#504c46':'#595549'}/>)}
           <use href={'#'+id+'sprig'} transform="translate(-18 -9) rotate(23)" fill="#8a795a"/>
-          <use href={'#'+id+'sprig'} transform="translate(-5 -16) scale(.82)" fill="#9e875f"/>
+          <use href={'#'+id+'sprig'} transform="translate(-5 -16) scale(.82)" fill="var(--crown)"/>
           <use href={'#'+id+'sprig'} transform="translate(11 -11) rotate(52)" fill="#817455"/>
-          <use href={'#'+id+'sprig'} transform="translate(-21 1) scale(.62)" fill="#b39568" opacity=".7"/>
+          <use href={'#'+id+'sprig'} transform="translate(-21 1) scale(.62)" fill="var(--crown)" opacity=".7"/>
         </g>
         <linearGradient id={id+'sky'} x2="0" y2="1">
           <stop stopColor="var(--sky)"/><stop offset={panoramic ? ".75" : ".56"} stopColor="var(--light)"/>
@@ -42,20 +42,27 @@ export function JournalLandscape({mood=2, miniature=false, panoramic=false}:{moo
         <path id={id+'pine'} d="M0 0l-4 10 2-1-5 9 4-1-6 10h18l-6-10 4 1-5-9 2 1Z"/>
       </defs>
       <rect width="400" y={panoramic ? -152 : 0} height={panoramic ? 352 : 200} fill={`url(#${id}sky)`}/>
-      <g className="journal-sun">
+      {mood < 2 && <g fill={mood===0?'#202845':'#d0dae1'} opacity=".54">
+        <path d="M0 20Q30 9 61 14Q85-12 125 6Q174 0 196 27L0 35Z"/>
+        <path d="M142 49Q165 30 199 36Q232 12 278 31L343 49Z"/>
+      </g>}
+      {mood===4 && <path fill="#ffb37c" opacity=".24" d="M129 64L0-72V-28ZM129 64L248-152H195ZM129 64L48-152H12Z"/>}
+      <g className="journal-sun" transform={mood===3?'translate(0 -48)':mood===4?'translate(0 -22)':undefined}>
         <circle cx="129" cy="86" r="72" fill={`url(#${id}glow)`}/>
-        <circle cx="129" cy="86" r="15" fill="#fff5cc"/>
+        <circle cx="129" cy="86" r={mood===4?23:15} fill="#fff5cc"/>
       </g>
       <g fill="#fff6e5" opacity=".46">
         <path d="M-5 53Q20 52 33 42Q46 34 66 49Q80 46 92 54Z"/>
         <path d="M136 65Q160 64 176 57Q187 51 207 61L241 66Z"/>
       </g>
       <path fill="#aaa1ae" d="M0 87Q34 69 44 74T72 83Q84 79 95 85L129 100Q184 73 195 77L222 64L260 83Q288 68 300 73L400 96V130H0Z"/>
-      <path fill="#817f97" d="M0 85Q64 89 109 105Q178 98 199 79L222 64Q224 82 265 100L400 70V129H0Z"/>
+      <path fill="var(--ridge)" d="M0 85Q64 89 109 105Q178 98 199 79L222 64Q224 82 265 100L400 70V129H0Z"/>
       <path fill="#eee6dc" d="M193 79L199 78L222 64L244 75L225 71L219 74L218 71L204 80Z"/>
       <path fill="#666e82" d="M0 88Q48 83 83 103Q176 113 242 91L300 98L400 87V132H0Z"/>
-      <path fill="#97a1b0" d="M0 109H329V176H0Z"/>
-      <path fill="#fbe1bf" opacity=".68" d="M106 110h46l-32 2 21 2-47 1 30-2zm9 9h49l-44 2 15 3-36-1zm-67 9h67l-37 2z"/>
+      <path fill="var(--lake)" d="M0 109H329V176H0Z"/>
+      <path fill={mood<2?"#c3d6ee":"#fbe1bf"} opacity={mood===0 ? .18 : .68} d="M106 110h46l-32 2 21 2-47 1 30-2zm9 9h49l-44 2 15 3-36-1zm-67 9h67l-37 2z"/>
+      {mood===1 && <path fill="#d9e4e9" opacity=".45" d="M0 94Q100 105 240 96L330 105H0ZM70 113L240 108L260 112Z"/>}
+      {mood===3 && <path stroke="#415467" strokeWidth="1.5" fill="none" d="M61 24q5-2 9 3q3-5 9-5M88 15q4-2 7 2q2-4 7-4"/>}
       <path fill="#505663" d="M0 95Q31 108 63 112T90 118L0 126ZM400 96Q272 96 190 110Q175 112 197 114L235 117L270 123H400Z"/>
       <g fill="#414854">
         {[0,11,18,28,39,53,213,226,234,248,260].map((x,i)=>
