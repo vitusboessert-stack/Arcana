@@ -2,7 +2,7 @@ import {MonthGrid} from './HabitCalendar';
 import { playSfx } from '../engine/sound';
 import { JournalLandscape } from './JournalLandscape';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, Hourglass, SquareCheck } from 'lucide-react';
+import { ChevronDown, ChevronLeft, Hourglass, SquareCheck } from 'lucide-react';
 import { FilledIcon } from "./FilledIcon";
 import { CompanionMotionSheet } from "./CompanionMotionSheet";
 import { ensureDailyRecord, journalEntries, shiftDate, today } from '../engine/game';
@@ -57,7 +57,6 @@ function MoodScale({de, value, select, change, write, compact}: {compact:boolean
       <button onClick={write}><strong>{faces[value][label]}</strong>{de?'Gefühle notieren':'Add what you felt'}</button>
       <button onClick={change}>{de?'Ändern':'Change'}</button>
     </section>}
-    <small>{faces[0][label]}<span>{faces[4][label]}</span></small>
   </div>;
 }
 
@@ -105,7 +104,6 @@ export function AdventurerJournal({ save, back, update }: Props) {
               <b>{stamp.getDate()}</b>
               {logged && <MoodFace i={mood}/>}
             </span>
-            {!month && stamp.toLocaleDateString(locale,{weekday:'narrow'})}
           </button>;
   }
   function turn(to: string) {
@@ -128,18 +126,12 @@ export function AdventurerJournal({ save, back, update }: Props) {
       const list = el?.querySelector('ol');
       if (list) list.scrollTop = offsets.current;
     } : undefined} key={day} inert={copy || !!from}>
-      <h1>{de ? 'Abenteuertagebuch' : 'Adventurer Journal'}</h1>
-      <div className="journal-star" aria-hidden><FilledIcon name="crystal" size={14} /></div>
       <div className="journal-date">
-        <button aria-label={de ? 'Vortag' : 'Previous day'} onClick={() => turn(shiftDate(day,-1))}><ChevronLeft /></button>
-        <label>{stamp.toLocaleDateString(locale, { weekday:'short', day:'numeric', month:'short', year: day.slice(0,4) === now.slice(0,4) ? undefined : 'numeric' })}<ChevronDown />
+        <label><FilledIcon name="calendar" />{stamp.toLocaleDateString(locale, { weekday:'short', day:'numeric', month:'short', year: day.slice(0,4) === now.slice(0,4) ? undefined : 'numeric' })}<ChevronDown />
           <input type="date" aria-label={de ? 'Datum' : 'Date'} value={day} max={now}
             onClick={e => { if (e.nativeEvent.isTrusted && e.currentTarget.showPicker) { try { e.currentTarget.showPicker(); } catch { /* Use the native date control in embedded browsers. */ } } }}
             onChange={e => turn(e.target.value)} />
         </label>
-        <button aria-label={de ? 'Nächster Tag' : 'Next day'} disabled={day >= now} onClick={() => turn(shiftDate(day,1))}><ChevronRight /></button>
-      </div>
-      <div className="journal-summary"><strong>{day === now ? de ? 'Heute' : 'Today' : stamp.toLocaleDateString(locale,{weekday:'short'})}</strong>
         <span>{count} {de ? count === 1 ? 'Aufgabe' : 'Aufgaben' : count === 1 ? 'Task' : 'Tasks'} · {stats?.xpEarned || 0} XP · {stats?.goldEarned || 0} Gold</span>
       </div>
       <ol>
@@ -165,16 +157,17 @@ export function AdventurerJournal({ save, back, update }: Props) {
       if (Math.abs(dx) > Math.max(45, Math.abs(t.clientY - touch.current.y)*1.6)) turn(shiftDate(date,dx < 0 ? 1 : -1));
       touch.current = null;
     }}>
-      <button className="journal-back" aria-label={de ? 'Zurück' : 'Back'} onClick={back}><ArrowLeft /></button>
-      <header className="journal-hero" data-compact={compact}>
+      <button className="journal-back" aria-label={de ? 'Zurück' : 'Back'} onClick={back}><ChevronLeft /></button>
+      <header className="journal-hero">
         <JournalLandscape mood={record?.journalMood}/>
-        <h2 id="journal-question">{date === now ? (de ? 'Wie war dein Tag?' : 'How was your day?') :
-          new Date(date+'T12:00:00').toLocaleDateString(locale,{weekday:'long', month:'long',day:'numeric'})}</h2>
+        <h1>{de ? 'Abenteuertagebuch' : 'Adventurer Journal'}</h1>
       </header>
+      <section className="journal-checkin">
+        <h2>{de ? 'Wie war dein Tag?' : 'How was your day?'}</h2>
       <MoodScale de={de} value={record?.journalMood} compact={compact}
         write={()=>setEditing(true)} change={()=>setChanging(true)}
         select={n=>{setChanging(false); update(d=>{ensureDailyRecord(d,date).journalMood=n;});}}/>
-      <div className="journal-cover">
+      </section>
       <div ref={paper} className="journal-paper">
         {sheet(date)}
         {from && <div aria-hidden className="journal-turn" data-back={!next}
@@ -182,7 +175,6 @@ export function AdventurerJournal({ save, back, update }: Props) {
           <div className="journal-old">{sheet(from,true)}</div>
           <div className="journal-curl" />
         </div>}
-      </div>
       </div>
       <section className="journal-week">
         <div className="mood-heading"><h2>{week === monday(now) ? (de?'Diese Woche':'This week') :

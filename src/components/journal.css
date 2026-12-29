@@ -1,7 +1,7 @@
 .navigation-page:has(.journal-view), .navigation-page > .arcana-ui:has(.journal-view) { padding:0; height:100%; max-width:none }
-.journal-view {height:100%;overflow:auto;background:#19191c;color:#faf8f5;container-type:size}
+.journal-view {height:100%;overflow:auto;background:#19181d;color:#f6ede8;container-type:size}
 .journal-book {
-  --journal-paper:#ebcfba;
+  --journal-paper:#19181d;
   position:relative;container-type:inline-size;margin:auto;width:min(100%,max(420px,60cqh));
   font-family:var(--font-sans);font-variant-numeric:lining-nums tabular-nums;
 }
@@ -38,15 +38,22 @@
 }
 @keyframes journal-rain {to {background-position:0 117px}}
 @keyframes journal-light {to {background-position:89px -63px,117px -105px}}
-.journal-hero {display:flex;align-items:end;height:max(58cqw,calc(env(safe-area-inset-top) + 125px));padding:0 6% 2cqw}
-.journal-hero h2,.journal-editor h2 {font:700 clamp(19px,5.4cqw,26px)/1.2 var(--font-display);text-wrap:balance}
-.journal-moods {position:relative;margin:0 6%;padding-bottom:3cqw;--size:clamp(44px,11.5cqw,56px)}
+.journal-hero {height:60cqw;display:flex;align-items:end;justify-content:center}
+.journal-hero .journal-land {height:53cqw;mask-image:linear-gradient(black 68%,transparent)}
+.journal-hero h1 {font:700 6.7cqw/1.2 var(--font-display);text-align:center}
+.journal-checkin,.journal-note-link {
+  margin:5cqw 4.5cqw 0;padding:3.6cqw 5.6cqw;border-radius:4cqw;
+  background:linear-gradient(162deg,#352e39,#242127 72%);border:1px solid #ffffff0d;
+  box-shadow:inset 0 1px #ffffff0a,0 3px 10px #0002;
+}
+.journal-checkin h2,.journal-editor h2,.journal-note-link strong {font:700 4.6cqw/1.2 var(--font-display)}
+.journal-moods {position:relative;margin-top:2cqw;--size:max(44px,11cqw)}
 .journal-moods>div {height:var(--size);position:relative}
-.journal-moods small {display:flex;justify-content:space-between;color:#c4c2ca;margin-top:8px;font-size:12px}
 .journal-moods>div button {
-  position:absolute;left:calc((100% - var(--size))*var(--pos));width:var(--size);aspect-ratio:1;padding:4px;
+  position:absolute;left:calc((100% - var(--size))*var(--pos));width:var(--size);aspect-ratio:1;display:grid;place-items:center;
   transition:left .48s cubic-bezier(.22,.85,.24,1),opacity .22s,transform .32s;
 }
+.journal-moods svg {width:8cqw}
 .journal-moods button:nth-child(1) {--pos:0}
 .journal-moods button:nth-child(2) {--pos:.25}
 .journal-moods button:nth-child(3) {--pos:.5}
@@ -61,60 +68,37 @@
 .journal-moods section button {text-align:left;font-size:13px;color:#c8c5cb}
 .journal-moods section strong {display:block;color:white;font:700 clamp(18px,5.6cqw,25px)/1.2 var(--font-display)}
 .journal-moods section button+button {border:1px solid #ffffff25;padding:8px 12px;border-radius:24px;color:white}
-.journal-hero h2,.journal-moods small {transition:opacity .2s}
-.journal-hero[data-compact=true] h2,.journal-moods[data-compact=true] small {opacity:0}
-.journal-moods small {height:18px;overflow:hidden;transition:opacity .2s,height .4s,margin-top .4s}
-.journal-moods[data-compact=true] small {height:0;margin-top:0}
-.journal-hero[data-compact=true] .journal-land {mask-image:linear-gradient(black 70%,transparent)}
 @media(prefers-reduced-motion:reduce){
-  .journal-view :is(.journal-land *,.journal-moods *,.journal-hero h2) {animation:none!important;transition:none!important}
+  .journal-view :is(.journal-land *,.journal-moods *,.journal-hero h1) {animation:none!important;transition:none!important}
 }
-.journal-cover {
-  position:relative;height:clamp(380px,calc(100cqh - 58cqw - 214px),min(116cqw,650px));color:#402c39;
-  background:url('../assets/images/adventurer-journal.webp') center 61.5%/100% 160% no-repeat;
-  clip-path:polygon(0 7%,5% 4.5%,17% 4.5%,26% 2%,37% 1.6%,45% 3%,50% 5%,56% 2.6%,65% 1.8%,73% 2.6%,79% 3.8%,81% 2.2%,87% 2.2%,90% 4.4%,95% 4.4%,100% 7%,100% 100%,0 100%);
-  mask-image:linear-gradient(black 95%,transparent);
+.journal-paper {position:relative;margin:3cqw 4.5cqw 0;font-size:3.5cqw}
+.journal-date,.journal-date label,.journal-sheet li {display:flex;align-items:center;gap:2.5cqw}
+.journal-date {margin-inline:1cqw;justify-content:space-between;flex-wrap:wrap;gap:1cqw;border-bottom:1px solid #ffffff36;padding-bottom:1cqw}
+.journal-date label {position:relative;min-height:9cqw;font:700 4.2cqw/1.2 var(--font-display)}
+.journal-date svg,.journal-note-link svg {width:5cqw;height:5cqw;color:var(--arcana-lavender)}
+.journal-date input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.journal-date label:focus-within {outline:2px solid var(--arcana-lavender)}
+.journal-date span {font-size:3.1cqw;color:#d6c9d4;margin-left:auto}
+.journal-sheet ol {max-height:40cqw;overflow:auto;scrollbar-width:none;margin:1.5cqw 1cqw 0;padding-left:9cqw}
+.journal-sheet li {position:relative;min-height:10cqw;padding-block:1.6cqw}
+.journal-sheet li::before {content:'';position:absolute;left:-6cqw;top:0;height:100%;width:1px;background:#937d99}
+.journal-sheet li::after {content:'';position:absolute;left:calc(-7.1cqw + .5px);width:2.2cqw;height:2.2cqw;border:1.5px solid #ccb2c7;background:var(--journal-paper);transform:rotate(45deg)}
+.journal-sheet li svg {width:5.2cqw;height:5.2cqw;flex:none;color:#debfcd}
+.journal-sheet li span {overflow-wrap:anywhere}
+.journal-sheet li span::after {content:'';position:absolute;bottom:0;left:8cqw;right:0;height:1px;background:#ffffff2b}
+.journal-sheet time {margin-left:auto;flex:none;color:#d9cbd0;font-size:3.2cqw}
+.journal-note-link {
+  display:grid;grid-template-columns:6cqw minmax(0,1fr);gap:1.8cqw 2cqw;
+  position:relative;width:100%;text-align:left;margin:4cqw 0 0;padding:3.5cqw 4.5cqw;
 }
-.journal-paper {position:absolute;inset:6% 6% 10%;perspective:220cqw}
-.journal-sheet { position:absolute; inset:0; display:flex; flex-direction:column; padding:2cqw 5cqw; font-size:min(3.6cqw,var(--ui-body)); line-height:1.3 }
-.journal-sheet :is(button,textarea,input) { font:inherit; color:inherit }
-.journal-sheet h1 { text-align:center; font:700 min(6.8cqw,var(--ui-page-title))/1.15 var(--font-display); color:inherit; margin:0 }
-.journal-star { display:flex; justify-content:center; align-items:center; gap:2cqw; font-size:5cqw; height:6cqw }
-.journal-star::before,.journal-star::after { content:''; width:13cqw; height:1px; background:#543449a8 }
-.journal-date,.journal-summary,.journal-sheet li { display:flex; align-items:center; gap:2cqw }
-.journal-date { justify-content:center; gap:4cqw; margin:1.5cqw 0 3cqw }
-.journal-date button,.journal-date label { position:relative; display:flex; align-items:center; justify-content:center; border-radius:999px; border:1px solid #55364c88; width:7cqw; height:7cqw }
-.journal-date button::after { content:''; position:absolute; inset:-2cqw }
-.journal-date button:disabled { opacity:.38 }
-.journal-sheet svg { width:4.3cqw; height:4.3cqw; flex:none }
-.journal-date label { width:auto; height:8cqw; padding:0 4cqw; background:#54384e; color:#fff0de; gap:2cqw }
-.journal-date input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer }
-.journal-date label:focus-within { outline:2px solid #855974 }
-.journal-summary { align-items:baseline; white-space:nowrap; border-bottom:var(--ui-border) solid #68423d44; padding-bottom:1.8cqw }
-.journal-sheet strong { color:#402c39!important; font-size:4cqw }
-.journal-summary span { margin-left:auto; font-size:var(--ui-caption) }
-.game-shell:has(.journal-view) > .pixel-dock {
-  background:rgb(31 31 34 / .82);
-  backdrop-filter:blur(16px);
-  box-shadow:none;
-}
-.game-shell:has(.journal-view) .pixel-dock button[aria-current=page] { background:rgb(255 255 255 / .08) }
-.journal-sheet ol { flex:1; min-height:0; overflow:auto; scrollbar-width:none; margin:0; padding:0 0 0 8cqw; overscroll-behavior:contain; background:linear-gradient(#76504880,#76504880) 2.4cqw center/1px 94% no-repeat }
-.journal-sheet li { min-height:20%; padding:1.1cqw 0; border-bottom:var(--ui-border) solid #68423d32; position:relative }
-.journal-sheet li::before { content:''; position:absolute; left:-6.5cqw; width:2cqw; height:2cqw; border:1.5px solid #604052; background:var(--journal-paper); transform:rotate(45deg) }
-.journal-sheet li span { overflow-wrap:anywhere }
-.journal-sheet time { margin-left:auto; flex:none }
-.journal-sheet .journal-note-link {
-  display:grid;grid-template-columns:6cqw minmax(0,1fr);align-items:center;text-align:left;
-  background:transparent;border:0;box-shadow:none;padding:2.3cqw 0;margin-top:2cqw
-}
-.journal-note-link span {grid-column:2/-1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#664437}
+.journal-note-link::after {content:'';position:absolute;right:2%;bottom:13%;width:26%;height:49%;background:linear-gradient(#a286a73d,transparent);clip-path:polygon(0 100%,34% 44%,42% 52%,62% 10%,100% 86%,63% 41%,36% 77%,38% 64%)}
+.journal-note-link span {grid-column:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cbbfcb;font-size:3.3cqw;padding-right:20%}
 .journal-editor {
   position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,560px);max-width:none;
   --sheet-top:max(7lvh,calc(env(safe-area-inset-top) + 4px));
   height:min(830px,calc(var(--visible-height,100dvh) - var(--sheet-top)));
   max-height:100dvh;padding:0;border:0;box-shadow:none;outline:none;
-  border-radius:26px 26px 0 0;background:#19191c;color:#faf8f5;overflow:auto
+  border-radius:26px 26px 0 0;background:#19181d;color:#f6ede8;overflow:auto
 }
 .journal-editor[open] {display:flex;flex-direction:column}
 .journal-editor::backdrop {background:#07070a80;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
@@ -138,8 +122,7 @@
 .journal-curl { position:absolute; inset:0; animation:sweep var(--flip) }
 .journal-curl::before { content:''; position:absolute; right:0; top:-6%; height:112%; width:19%;
   transform-origin:right; border-radius:28% 0 0 34% / 50% 0 0 50%;
-  background:linear-gradient(90deg,#a27761,#ebc7ab 9%,#f9dfc7 38%,#e9c4a7 83%,#bb9176);
-  box-shadow:1.6cqw 0 3cqw #532e2852,-1px 0 2px #6f48364a;
+  background:linear-gradient(90deg,#1d1921,#46384a 38%,#241e29);
   animation:bend var(--flip) }
 @keyframes unroll {
   from { clip-path:polygon(0 0,100% 0,100% 100%,0 100%) }
@@ -157,23 +140,23 @@
   45% { transform:scaleX(1);opacity:1 }
 }
 
-.journal-week {padding:4px 4% max(12px,env(safe-area-inset-bottom));background:linear-gradient(#19191c,#0d0d0f 28%)}
-.journal-week h2 {margin:0 0 8px;font:700 16px/1.25 var(--font-display)}
+.journal-week {padding:7cqw 5.5% max(14px,env(safe-area-inset-bottom))}
+.journal-week h2 {font:700 4.6cqw/1.25 var(--font-display)}
 .journal-week>div {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1cqw}
 .journal-week button {color:var(--ui-secondary);font:500 12px/1.4 var(--font-sans)}
 .journal-week button:disabled {opacity:.48}
 .journal-week button[aria-pressed=true] {color:white;font-weight:700}
 .journal-week button>span {
   display:flex;align-items:center;flex-direction:column;justify-content:space-between;
-  isolation:isolate;overflow:hidden;position:relative;background:#171719;border-radius:12px;
+  isolation:isolate;overflow:hidden;position:relative;background:#242127;border-radius:12px;
   aspect-ratio:5/6;padding:4px 0;margin-bottom:4px;color:#eeeef1;
 }
-.journal-week button[aria-pressed=true]>span {background:#2b2b30;outline:1px solid #fff7;outline-offset:-1px}
+.journal-week button[aria-pressed=true]>span {background:#352b3a;outline:2px solid var(--arcana-lavender);outline-offset:-2px}
 .journal-week b {font-size:14px;font-weight:600;line-height:21px}
 .journal-week .journal-land {mask-image:none}
 .journal-week .journal-land+b {background:#19191c99;border-radius:14px;min-width:24px;color:white}
 .journal-week span>svg {width:47%;max-height:47%;filter:drop-shadow(0 1px 2px #15151888)}
-.journal-week .mood-heading {display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.journal-week .mood-heading {display:flex;align-items:center;justify-content:space-between;margin-bottom:3cqw}
 .journal-week .mood-heading h2,.journal-week .habit-month-heading {margin:0}
 .journal-week .mood-heading button {color:var(--arcana-lavender)}
 .journal-week .habit-month-days button {min-width:0}
