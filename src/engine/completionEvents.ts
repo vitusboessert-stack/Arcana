@@ -1,5 +1,5 @@
 import type { HeroSave } from '../types/arcana';
-import { earnRewards, today } from './game';
+import { earnRewards, favoredTask, today } from './game';
 
 const events = [
   {
@@ -29,7 +29,7 @@ export function awardCompletionEvent(save: HeroSave, taskKey: string): Completio
     hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
   }
   const roll = hash >>> 0;
-  if (roll % 100 >= 10) return null;
+  if (roll % 100 >= (favoredTask(save)===taskKey ? 20 : 10)) return null;
   const event = events[Math.floor(roll / 100) % events.length];
   earnRewards(save, 0, event.gold, `${event.title[save.language ?? 'en']} · +${event.gold} Gold`);
   return event;

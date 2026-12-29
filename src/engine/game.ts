@@ -1,3 +1,4 @@
+import { awardCompletionEvent } from './completionEvents';
 import { repeatTodo } from "./todoSchedule";
 import { syncAwards, volumes } from './keepsakes';
 import { type Action, armorProgress, discover, preparationProgress, recordWork, phase, power } from './encounters';
@@ -1155,7 +1156,30 @@ export function flushSave() {
   }
 }
 
+// Persist misses too. Editing the list or reloading must never reroll a day.
+export function drawMerlinFavor(s:HeroSave, date=today(), random=Math.random) {
+  if (s.merlinFavor?.date === date) return;
+  const eligible = [
+    ...s.habits.filter(h=>h.kind==='good' && isHabitDue(h,date) && !h.doneDates.includes(date)).map(h=>'habit:'+h.id),
+    ...s.todos.filter(t=>!t.done && !t.skippedDates?.includes(date) && (!t.dueDate || t.dueDate<=date)).map(t=>'todo:'+t.id)
+  ];
+  if (!eligible.length) return;
+  const key = random()<1/3 ? eligible[Math.floor(random()*eligible.length)] : null;
+  s.merlinFavor={date,key};
+  if(key) syncDailyQuestBoard(s);
+}
+
+export function favoredTask(s:HeroSave,date=today()) {
+  return s.merlinFavor?.date===date ? s.merlinFavor.key : null;
+}
+
+function taskReward(s:HeroSave,key:string|undefined,reward:{xp:number;gold:number}) {
+  if (!key || favoredTask(s)!==key) return reward;
+  return {xp:Math.round(reward.xp*1.5),gold:Math.round(reward.gold*1.5)};
+}
+
 export function persistSave(s: HeroSave): void {
+  drawMerlinFavor(s);
   syncLegacy(s,today());
   syncCompanions(s);
   syncAwards(s,today());
@@ -1467,7 +1491,7 @@ export function isHabitDue(h: HabitItem, d = today()): boolean {
   return dayBetween(h.createdDate, d) % Math.max(2, h.everyDays || 2) === 0;
 }
 
-export function getHabitRewardPreview(s: HeroSave, priority: TaskPriority = 'B', domain?: LifeDomain): { xp: number; gold: number } {
+export function getHabitRewardPreview(s: HeroSave, priority: TaskPriority = 'B', domain?: LifeDomain, key?:string): { xp: number; gold: number } {
   const st = calcStats(s);
   const skillB = getSkillTreeBonuses(s);
   const rankB = getRankBonuses(s);
@@ -1485,13 +1509,13 @@ export function getHabitRewardPreview(s: HeroSave, priority: TaskPriority = 'B',
     rankB.goldBonus +
     specB.bonusGoldPerQuest;
 
-  return {
+  return taskReward(s,key,{
     xp: Math.max(4, Math.round(baseXp * pCfg.xpMult * skillB.questXpMult * rankB.xpMult * specB.questXpMult)),
     gold: Math.max(2, Math.round(baseGold * pCfg.goldMult)),
-  };
+  });
 }
 
-export function getTodoRewardPreview(s: HeroSave, priority: TaskPriority = 'B', domain?: LifeDomain, effort?: HeroSave['todos'][number]['effort']): { xp: number; gold: number } {
+export function getTodoRewardPreview(s: HeroSave, priority: TaskPriority = 'B', domain?: LifeDomain, effort?: HeroSave['todos'][number]['effort'], key?:string): { xp: number; gold: number } {
   const st = calcStats(s);
   const skillB = getSkillTreeBonuses(s);
   const rankB = getRankBonuses(s);
@@ -1510,10 +1534,10 @@ export function getTodoRewardPreview(s: HeroSave, priority: TaskPriority = 'B', 
     rankB.goldBonus +
     specB.bonusGoldPerQuest;
 
-  return {
+  return taskReward(s,key,{
     xp: Math.max(6, Math.round(baseXp * effortFactor * pCfg.xpMult * skillB.questXpMult * rankB.xpMult * specB.questXpMult)),
     gold: Math.max(3, Math.round(baseGold * effortFactor * pCfg.goldMult)),
-  };
+  });
 }
 
 // ============================================================
@@ -1578,8 +1602,8 @@ export function syncDailyQuestBoard(s: HeroSave): DailyQuestBoard {
   const topThree = sorted.slice(0, 3).map((c): DailyQuestEntry => {
     const reward =
       c.refType === 'habit'
-        ? getHabitRewardPreview(s, c.priority, c.domain)
-        : getTodoRewardPreview(s, c.priority, c.domain, s.todos.find(t=>t.id===c.refId)?.effort);
+        ? getHabitRewardPreview(s, c.priority, c.domain, 'habit:'+c.refId)
+        : getTodoRewardPreview(s, c.priority, c.domain, s.todos.find(t=>t.id===c.refId)?.effort, 'todo:'+c.refId);
     return {
       id: `${c.refType}:${c.refId}`,
       refType: c.refType,
@@ -1798,7 +1822,7 @@ export function completeHabit(
   const affinity = getWeeklyBossAffinity(s);
   const affinityHit = domain === affinity;
 
-  const { xp: baseXpGain, gold: goldGain } = getHabitRewardPreview(s, effort ?? priority, domain);
+  const { xp: baseXpGain, gold: goldGain } = getHabitRewardPreview(s, effort ?? priority, domain, 'habit:'+id);
   const isSpecial = priority === 'A';
   const rawDmg =
     Math.max(2, 6 + Math.floor(st.str / 2)) +
@@ -1845,7 +1869,7 @@ export function completeHabit(
     domain,
     isRoutineCombo: Boolean(routineCombo),
   });
-  dmgGain = mechRes.dmg;
+  dmgGain = favoredTask(s)==='habit:'+id ? Math.round(mechRes.dmg*1.5) : mechRes.dmg;
 
   queueRaid(s, dmgGain, { source: 'habit', priority, domain, combo: !!routineCombo }, d);
   s.mp = Math.min(maxMp(s.level), s.mp + 1 + Math.floor(st.int / 8) + skillB.bonusMpOnHabit);
@@ -2209,7 +2233,7 @@ export function completeTodo(
   const affinity = getWeeklyBossAffinity(s);
   const affinityHit = domain === affinity;
 
-  const { xp: xpGain, gold: goldGain } = getTodoRewardPreview(s, priority, domain, t.effort);
+  const { xp: xpGain, gold: goldGain } = getTodoRewardPreview(s, priority, domain, t.effort, 'todo:'+id);
   const isSpecial = priority === 'A';
   const rawDmg =
     Math.max(4, 10 + Math.floor(st.str / 2)) +
@@ -2222,7 +2246,7 @@ export function completeTodo(
     priority,
     domain,
   });
-  const dmgGain = mechRes.dmg;
+  const dmgGain = favoredTask(s)==='todo:'+id ? Math.round(mechRes.dmg*1.5) : mechRes.dmg;
 
   (s.companionQuestChecks ??= {})[domain] = companionQuestCount(s) + 1;
   t.done = true;
@@ -2761,6 +2785,8 @@ export function completeFocusSession(s: HeroSave): {
 
 
 
+  const linkedKey=active.questRefType+':'+active.questRefId;
+  if (questCompleted && favoredTask(s)===linkedKey) awardCompletionEvent(s,linkedKey);
   const leveledUp = earnRewards(
     s,
     xpGain,

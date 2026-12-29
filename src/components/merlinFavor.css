@@ -1,0 +1,35 @@
+body :is(.habit-task-card,.todo-flat-row)[data-favored=true] {
+  position:relative;
+  background:radial-gradient(ellipse at 90% 0%,#d6942836,transparent 64%),linear-gradient(110deg,#413420,#282220 75%);
+  box-shadow:inset 0 0 0 1px #e9b45c3d;
+}
+[data-favored=true] .task-row-meta {flex-wrap:wrap}
+.favor-extra {color:#ffd37c;font-weight:700;white-space:nowrap}
+[data-favored=true] :is(.habit-task-check,.todo-row-check span) {border-color:#e8b45d;background-color:#e8b45d14}
+[data-favored=true]::after,[data-favored=true]::before {
+  content:'✦';position:absolute;right:47px;top:9%;font-size:12px;
+  color:#ffe3a3;text-shadow:0 0 6px #f7bf52;pointer-events:none;
+}
+[data-favored=true]::before {right:60px;top:auto;bottom:9%;font-size:9px}
+[data-favored=true] .compact-task-title {padding-right:12px}
+@media(prefers-reduced-motion:no-preference){
+  [data-favored=true]::after,[data-favored=true]::before {animation:favor-glint 3.8s ease-in-out infinite}
+  [data-favored=true]::before {animation-delay:-1.4s}
+  @keyframes favor-glint {0%,70%,100%{opacity:0;scale:.45}85%{opacity:1;scale:1}}
+}
+.td-body .td-tags .favor-tag {border-radius:14px;padding:4px 10px;background:#f1c372;color:#30210a;font-size:var(--ui-caption);font-weight:700}
+.td-complete .favor-mult {background:#24173026;padding:3px 8px;border-radius:8px;font:700 13px var(--font-sans)}
+dialog.favor-sheet {background:#19191e;border-color:#ffffff19;border-radius:24px 24px 0 0;max-height:92dvh}
+.favor-info {display:grid;gap:16px;padding:8px 16px max(20px,env(safe-area-inset-bottom));font-size:15px;line-height:1.45}
+.favor-info .td-handle {margin-bottom:0}
+.favor-info header {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.favor-info header i {display:grid;place-items:center;width:40px;height:40px;background:#f4c4781c;color:#ffd68d;border-radius:12px}
+.favor-info header p {color:var(--ui-secondary);font-size:14px;overflow-wrap:anywhere}
+.favor-info :is(h2,h3) {font-family:var(--font-display);color:#f6d498;font-size:21px}
+.favor-info h3 {font-size:17px}
+.favor-info section p {margin-top:8px}
+.favor-info section p::first-letter {color:#f6d498}
+.favor-info aside,.favor-odds {padding:12px;border-radius:14px;background:#f4c47810}
+.favor-info aside strong {display:block;margin-bottom:4px;color:#f6d498}
+.favor-odds {display:flex;justify-content:space-between;background:#111115}
+.favor-info .v-action {border-radius:14px}

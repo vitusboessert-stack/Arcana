@@ -1,8 +1,9 @@
+import {MerlinFavor} from './MerlinFavor';
 import { TimeOfDayIcon } from './TimeOfDayIcon';
 import { useState } from 'react';
 import { FilledIcon } from './FilledIcon';
 import { getDomainLabel, getTimeOfDayLabel } from '../i18n/translations';
-import { getHabitRewardPreview, getTodoRewardPreview, getPriorityConfig, inferDomain, isHabitDue, shiftDate, today } from '../engine/game';
+import { favoredTask, getHabitRewardPreview, getTodoRewardPreview, getPriorityConfig, inferDomain, isHabitDue, shiftDate, today } from '../engine/game';
 import type { HabitItem, TodoItem, HeroSave } from '../types/arcana';
 import { CompanionMotionSheet } from './CompanionMotionSheet';
 import { AchievementArt } from './AchievementArt';
@@ -25,7 +26,10 @@ export function TaskDetails({save,task,close,act}:{
   const events = 'done' in task ? (task.completedOn ? [task.completedOn] : []) : bad ? task.slips : task.doneDates;
   const done = 'done' in task ? task.done : events.includes(date);
   const priority = task.priority ?? 'B', domain = task.domain ?? inferDomain(task.title);
-  const reward = 'kind' in task ? getHabitRewardPreview(save,priority,domain) : getTodoRewardPreview(save,priority,domain,task.effort);
+  const [explaining,explain]=useState(false);
+  const key=(habit?'habit:':'todo:')+task.id;
+  const blessed=favoredTask(save,date)===key && !done && !bad;
+  const reward = 'kind' in task ? getHabitRewardPreview(save,priority,domain,key) : getTodoRewardPreview(save,priority,domain,task.effort,key);
   const days = Array.from({length:7},(_,i)=>shiftDate(date,i-6));
   const eligible = days.filter(d=>habit ? isHabitDue(habit,d) : d >= (task.addedOn ?? events[0] ?? date));
   const recent = days.filter(d=>events.includes(d)).length;
@@ -36,7 +40,7 @@ export function TaskDetails({save,task,close,act}:{
   })[task.rhythm] : task.dueDate ? new Date(task.dueDate+'T12:00:00').toLocaleDateString(lang,{day:'numeric',month:'short'}) : t('No deadline','Ohne Frist');
   const pin = task.pinnedToBoard;
   const locked = !!task.stake || ('chainId' in task && !!task.chainId);
-  return <CompanionMotionSheet dragToClose label={task.title} className="companion-sheet task-details" onClose={close}>
+  return <><CompanionMotionSheet dragToClose label={task.title} className="companion-sheet task-details" onClose={close}>
     {dismiss=>{
       const run=(action:TaskAction)=>dismiss(()=>act(action));
       return <div className="td-body">
@@ -57,7 +61,8 @@ export function TaskDetails({save,task,close,act}:{
             {locked && <small>{t('Finish the stake or quest first.','Schließe erst den Einsatz oder die Quest ab.')}</small>}
           </div>
         </>}
-        <div className="td-tags"><span>{schedule}{'done' in task && task.dueTime && ' · '+task.dueTime}</span>
+        <div className="td-tags">
+          {blessed && <button type="button" className="favor-tag" onClick={()=>explain(true)}>✦ {t('Merlin’s Favor','Merlins Gunst')}</button>}<span>{schedule}{'done' in task && task.dueTime && ' · '+task.dueTime}</span>
           {'done' in task && task.repeat && <span>↻ {({
             daily:t('Daily','Täglich'), monthly:t('Monthly','Monatlich'),
             every:t('Every '+task.repeat.everyDays+' days','Alle '+task.repeat.everyDays+' Tage'),
@@ -73,7 +78,7 @@ export function TaskDetails({save,task,close,act}:{
             : <p>{done?t('Completed','Erledigt'):t('Open','Offen')} · {schedule}</p>}
         </section>
         {!bad && !done && <>
-          <h3>{t('You’ll earn','Deine Belohnung')}<span>XP × {getPriorityConfig(priority).xpMult}</span></h3>
+          <h3>{t('You’ll earn','Deine Belohnung')}<span>XP × {getPriorityConfig(priority).xpMult*(blessed?1.5:1)}</span></h3>
           <section className="td-rewards">
             <div><AchievementArt id="xp"/><strong>{reward.xp}</strong>XP</div>
             <div><AchievementArt id="coin"/><strong>{reward.gold}</strong>Gold</div>
@@ -93,9 +98,11 @@ export function TaskDetails({save,task,close,act}:{
           <button onClick={()=>run('edit')}><FilledIcon name="edit"/>{t('Edit','Bearbeiten')}</button>
         </footer>
         <button disabled={'done' in task && !!task.repeat && task.dueDate>date && !done} className="td-complete" onClick={()=>done?dismiss():run('complete')}>
-          {bad&&!done?<FilledIcon name="close"/>:<FilledIcon name="check"/>}{done?t('Close','Schließen'):bad?t('Log slip','Ausrutscher erfassen'):t('Complete','Erledigen')}
+          {bad&&!done?<FilledIcon name="close"/>:<FilledIcon name="check"/>}{done?t('Close','Schließen'):bad?t('Log slip','Ausrutscher erfassen'):t('Complete','Erledigen')}{blessed && <span className="favor-mult">{de?'×1,5':'×1.5'}</span>}
         </button>
       </div>;
     }}
-  </CompanionMotionSheet>;
+  </CompanionMotionSheet>
+    {explaining && blessed && <MerlinFavor title={task.title} de={de} close={()=>explain(false)}/>}
+  </>;
 }

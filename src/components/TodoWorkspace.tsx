@@ -8,7 +8,7 @@ import { TaskChecklist } from './TaskFormFields';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Check, Search, Weight } from 'lucide-react';
 import { TaskPriorityBadge } from './PixelWorkspace';
-import { inferDomain, shiftDate, today } from '../engine/game';
+import { favoredTask, inferDomain, shiftDate, today } from '../engine/game';
 import type { HeroSave, TodoItem } from '../types/arcana';
 
 export const effortLabels = { varies:['Variiert','Varies'], light:['Leicht','Light'], medium:['Mittel','Medium'], heavy:['Hoch','Heavy'] } as const;
@@ -34,6 +34,8 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
   const allClear = status === 'unfinished' && range === 'all' && effort === 'all' &&
     !query.trim() && save.todos.every(todo => todo.done && !recentlyChecked.includes(todo.id));
   const date=today();
+  const favor=favoredTask(save,date);
+  const blessed=(todo:HeroSave['todos'][number])=>!todo.done && favor==='todo:'+todo.id;
   const todos=save.todos.filter(todo => {
     if (todo.skippedDates?.includes(date)) return false;
     const justChecked = status === 'unfinished' && recentlyChecked.includes(todo.id);
@@ -42,7 +44,7 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
     if (range==='today' && todo.dueDate!==date || range==='week' && (!todo.dueDate || todo.dueDate<date || todo.dueDate>shiftDate(date,6))
       || range==='undated' && todo.dueDate || range==='overdue' && (!todo.dueDate || todo.dueDate>=date)) return false;
     return todo.title.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
-  }).sort((a,b)=>Number(a.snoozedOn===date)-Number(b.snoozedOn===date) || (sort==='title' ? a.title.localeCompare(b.title,save.language)
+  }).sort((a,b)=>Number(blessed(b))-Number(blessed(a)) || Number(a.snoozedOn===date)-Number(b.snoozedOn===date) || (sort==='title' ? a.title.localeCompare(b.title,save.language)
     : sort==='priority' ? (a.priority ?? 'B').localeCompare(b.priority ?? 'B')
       : (a.dueDate || '9999').localeCompare(b.dueDate || '9999')));
   const dateLabel=(value:string)=>new Date(`${value}T12:00:00`).toLocaleDateString(de?'de-DE':'en-GB',{day:'numeric',month:'short'});
@@ -73,12 +75,13 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
       </select></label>
     </div>
     {stack && settings}
-    {todos.length ? <ul className="todo-flat-list">{todos.map(todo=><li key={todo.id}><div className="todo-flat-row" data-done={todo.done}>
+    {todos.length ? <ul className="todo-flat-list">{todos.map(todo=><li key={todo.id}><div className="todo-flat-row" data-favored={blessed(todo)} data-done={todo.done}>
       <button type="button" className="todo-row-edit" onClick={()=>onEdit(todo)}>
         <HabitArt title={todo.title} domain={todo.domain ?? inferDomain(todo.title)} />
         <span className="min-w-0 flex-1">
           <span className="todo-row-title compact-task-title">{todo.title}</span>
           <span className="task-row-meta">
+            {blessed(todo) && <b className="favor-extra">✦ +50%</b>}
             <TaskPriorityBadge priority={todo.priority ?? 'B'} label={de?'Priorität':'Priority'} />
             {todo.timeOfDay && todo.timeOfDay !== 'any' && (
               <span role="img" aria-label={getTimeOfDayLabel(todo.timeOfDay, save.language)}>

@@ -598,6 +598,7 @@ export interface Encounter extends EncounterWork {
   sources: string[];
 }
 export interface HeroSave {
+  merlinFavor?: { date:string; key:string | null };
   fireside?: Record<string, import("../engine/sunday").FiresideNote>;
   slothDay?: { date: string; steps: Record<string,string>; active: boolean };
   encounter?: Encounter;

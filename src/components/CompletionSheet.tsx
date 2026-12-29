@@ -24,6 +24,7 @@ export type CompletedTask = {
   event: CompletionEvent | null;
   streak?: number;
   perfectDay?: boolean;
+  favored?: boolean;
   domainReward?: { domain: LifeDomain; xp: number };
 };
 
@@ -75,6 +76,7 @@ export function CompletionSheet({ task, lang, undoLabel, progress, onUndo, onClo
           {de ? `${task.streak} ${task.streak === 1 ? 'Tag' : 'Tage'} in Folge` : `${task.streak} day streak`}
         </p>}
         <p className="completion-divider">{de ? 'Belohnungen' : 'Rewards'}</p>
+        {task.favored && <b className="favor-extra">✦ {de?'Merlins Gunst':'Merlin’s Favor'} · +50%</b>}
         <dl className="completion-rewards">
           <div><dt><span aria-hidden="true"><RewardIcon kind="xp" /></span>{de ? 'Erfahrung' : 'Experience'}</dt><dd>+{task.xp} XP</dd></div>
           <div><dt><span aria-hidden="true"><RewardIcon kind="gold" /></span>Gold</dt><dd>+{task.gold} Gold</dd></div>

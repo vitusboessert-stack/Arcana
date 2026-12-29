@@ -75,6 +75,7 @@ import {
   claimOnboardingReward,
   hydrate,
   inferDomain,
+  favoredTask,
   isHabitDue,
   shiftDate,
   joinDailyChallenge,
@@ -614,6 +615,7 @@ export default function App() {
     if (!sloth) return setSlothSheet(true);
     mutate(s=>{if(s.slothDay) s.slothDay.active=!minimal;});
   };
+  const favor = favoredTask(save);
   const dueHabits = minimal ? scheduled.filter(h=>h.kind==='good' && sloth.steps[h.id]) : scheduled;
 
 
@@ -952,7 +954,7 @@ export default function App() {
                 <div className="space-y-[var(--ui-section-gap)]">
                   {TIME_SLOT_ORDER.filter(slot => dueHabits.some(h => (h.timeOfDay || 'any') === slot)).map((slot) => {
                     const slotHabits = dueHabits.filter((h) => (h.timeOfDay || 'any') === slot)
-                      .sort((a,b) => Number(a.snoozedOn === today()) - Number(b.snoozedOn === today()));
+                      .sort((a,b) => Number(favor==='habit:'+b.id)-Number(favor==='habit:'+a.id) || Number(a.snoozedOn === today()) - Number(b.snoozedOn === today()));
                     const slotGood = slotHabits.filter((h) => h.kind === 'good');
                     const slotDoneCount = slotGood.filter((h) => h.doneDates.includes(today())).length;
                     const isSlotComplete = slotGood.length > 0 && slotDoneCount === slotGood.length;
@@ -1029,13 +1031,14 @@ export default function App() {
                                 const isGood = h.kind === 'good';
                                 const done = h.doneDates.includes(today());
                                 const slipped = h.slips.includes(today());
+                                const blessed = !done && favor==='habit:'+h.id;
                                 const priority = h.priority || 'B';
                                 const domain = h.domain || inferDomain(h.title);
 
                                 return (
                                   <div key={h.id}>
                                   <div
-                                    className="habit-task-card bg-[#19191c] transition-colors hover:bg-[#1d1d22]"
+                                    data-favored={blessed} className="habit-task-card bg-[#19191c] transition-colors hover:bg-[#1d1d22]"
                                   >
                                     <button type="button" className="habit-task-edit ui-touch" onClick={() => setDetails(h)}>
                                       <HabitArt title={h.title} domain={domain} />
@@ -1043,6 +1046,7 @@ export default function App() {
                                         <span className={`compact-task-title block ${minimal?'break-words':'truncate'} ${done ? 'text-secondary' : 'text-[#f5f5f7]'}`}>{minimal ? sloth.steps[h.id] : h.title}</span>
                                         {minimal && <small className="block text-secondary">{h.title}</small>}
                                         <span className="task-row-meta">
+                                          {blessed && <b className="favor-extra">✦ +50%</b>}
                                           <DomainBadgeIcon domain={domain} label={getDomainLabel(domain, lang)} />
                                           <span aria-hidden="true">·</span>
                                           <TaskPriorityBadge priority={priority} label={t.priorityShort} />
@@ -1762,7 +1766,7 @@ export default function App() {
 
 
       {toast && <ToastBanner key={toast.id} message={toast.message} undo={toast.undo} />}
-      {completedTask && undoSnapshot && <CompletionSheet task={completedTask} lang={lang} undoLabel={t.undo}
+      {completedTask && undoSnapshot && <CompletionSheet task={{...completedTask,favored:favor===completedTask.key}} lang={lang} undoLabel={t.undo}
         from={undoSnapshot.level} to={save.level} hero={save.className} sound={save.soundEnabled}
         progress={{ before: undoSnapshot.xp, after: save.level > undoSnapshot.level ? xpNeeded(undoSnapshot.level) : save.xp, max: xpNeeded(undoSnapshot.level) }}
         onUndo={handleUndo} onClose={dismissCompletion} />}
