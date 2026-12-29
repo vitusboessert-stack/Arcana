@@ -1479,7 +1479,7 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
 .task-workspace-header h1 {
   margin:0; font:700 var(--ui-page-title)/1.12 var(--font-display); color:#f5f4f3;
 }
-.task-header-actions { display: flex; align-items: center; gap: 0.25rem; margin-left: auto; }
+.task-header-actions { display: flex; align-items: center; gap: 0; margin-left: auto; }
 .task-header-actions button,.habit-month-heading button,.ui-icon-control {
   position: relative;
   isolation: isolate;
@@ -3303,7 +3303,13 @@ body .task-create-header .task-create-close {min-width:44px}
 .habit-today-dot[data-progress=full] {background:#a5ce94}
 .habit-today-dot[data-progress=partial] {background:#a5ce9466}
 .habit-today-dot[data-progress=none] {background:#86838e88}
-.task-header-actions {gap:0}
+/* Adjacent controls share the visible gap evenly, without overlapping hit areas. */
+.task-header-actions:has(> button + button) > button,
+body .house-scene header > button:is(:has(+ button), button + button) {
+  width:calc(var(--ui-header-control) + 4px);
+  min-width:0;
+}
+body .house-scene header > button + button {margin-inline-start:-4px}
 .milestone .completion-emblem {grid-column:2;color:#f5b369;background:#412c24}
 .milestone-name {text-align:center;color:var(--ui-secondary);overflow-wrap:anywhere}
 @media(prefers-reduced-motion:no-preference){
