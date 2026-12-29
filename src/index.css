@@ -2206,7 +2206,7 @@ html:has(.motion-sheet[open]) .game-scroll { overflow: hidden; }
 }
 
 .task-header-actions button::before { inset: max(4px, calc((var(--ui-touch) - 33px) / 2)); }
-.task-header-actions button svg { width: 1.125rem; height: 1.125rem; }
+.task-header-actions button svg { width: 16px; height: 16px; }
 .settings-row-group {
   min-width: 0;
   max-width: 100%;
