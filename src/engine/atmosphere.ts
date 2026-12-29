@@ -1,3 +1,4 @@
+import { visibleClock } from "./visibleClock";
 import { useEffect, useState } from 'react';
 import {
   getActiveSeason,
@@ -263,14 +264,13 @@ export function getAtmosphereLabel(state: AtmosphereState, lang: AppLanguage = '
 }
 
 export function useAtmosphere(mode: AtmosphereOverride = 'auto'): AtmosphereState {
-  const [tick, setTick] = useState(0);
-
-  useEffect(() => {
-    const id = window.setInterval(() => setTick((t) => t + 1), 60_000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  void tick;
+  // Weather changes in UTC three-hour slots, daylight on local hours.
+  const slot = () => {
+    const now = new Date();
+    return now.getHours() + ":" + Math.floor(now.getTime() / 10_800_000);
+  };
+  const [, setSlot] = useState(slot);
+  useEffect(() => visibleClock(() => setSlot(slot())), []);
   return getAtmosphereState(mode, new Date());
 }
 

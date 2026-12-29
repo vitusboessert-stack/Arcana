@@ -1,3 +1,4 @@
+import { visibleClock } from "../engine/visibleClock";
 import {useEffect,useId,useState} from 'react';
 import {useReducedMotion} from 'motion/react';
 import {playSfx} from '../engine/sound';
@@ -60,7 +61,7 @@ function Smith({sound,reduced}:{sound:boolean;reduced:boolean}){
     let timer:number,impact:number;
     function schedule(delay:number){
       timer=window.setTimeout(()=>{
-        if(!document.hidden && !document.querySelector('dialog[open]')){
+        if(!document.hidden && !document.documentElement.hasAttribute("data-scene-idle") && !document.querySelector('dialog[open]')){
           hit(n=>n+1);
           impact=window.setTimeout(()=>playSfx('distant-anvil',sound && !document.hidden && !document.querySelector('dialog[open]')),560);
         }
@@ -95,8 +96,7 @@ export function VillageLife({phase,sound}:{phase:TimePhase;sound:boolean}){
   const night=phase==='night',evening=phase==='dusk';
   const [hour,setHour]=useState(()=>new Date().getHours());
   useEffect(()=>{
-    const timer=window.setInterval(()=>setHour(new Date().getHours()),60000);
-    return ()=>clearInterval(timer);
+    return visibleClock(()=>setHour(new Date().getHours()));
   },[]);
   const morning=phase==='dawn'||(phase==='day'&&hour>=5&&hour<11);
   return <svg className="v-effects v-life" viewBox="0 0 400 800" preserveAspectRatio="none" aria-hidden="true">

@@ -1,3 +1,4 @@
+import { visibleClock } from "../engine/visibleClock";
 import { useDraggableDialog } from './sheetDrag';
 import '../world/atlas.css';
 import { useMemo, useRef, useState, useEffect } from 'react';
@@ -36,12 +37,9 @@ export function CampExpedition({save,onBegin,onMap}: {
   const progress=trip && expeditionProgress(trip,now);
   const active=progress && progress.phase!=='complete';
   useEffect(()=>{
-    if (!active) return;
-    const update=()=>setNow(Date.now());
-    const timer=window.setInterval(update,500);
-    window.addEventListener('focus',update);
-    return ()=>{window.clearInterval(timer);window.removeEventListener('focus',update);};
-  },[active]);
+    if (!open || !active) return;
+    return visibleClock(()=>setNow(Date.now()), 1000);
+  },[open,active]);
   const choices=useMemo(()=>open && !active ? expeditionChoices(save) : [],[open,active,save]);
   const selected=choices.find(({region})=>region.id===destination) ?? choices[0];
   const region=WORLD_REGIONS.find(item=>item.id===trip?.destinationId);

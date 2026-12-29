@@ -1,3 +1,4 @@
+import { visibleClock } from "../engine/visibleClock";
 import { TavernTalk, type Guest } from './TavernTalk';
 import { TavernLights } from './TavernLights';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
@@ -19,8 +20,7 @@ export function TavernView({save, update, close, open, children}: {
   const [panel, show] = useState<Guest|'bounty'>();
   const [day,setDay] = useState(today());
   useLayoutEffect(() => {
-    const timer = window.setInterval(()=>setDay(today()),15000);
-    return () => clearInterval(timer);
+    return visibleClock(()=>setDay(today()));
   },[]);
   const quest = travelerQuest(save,day);
   const taken = save.village?.bounty;

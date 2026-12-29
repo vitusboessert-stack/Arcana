@@ -1,3 +1,4 @@
+import { visibleClock } from "../engine/visibleClock";
 import { FireRim } from './FireRim';
 import { WeeklyCamp } from './WeeklyCamp';
 import { sundayEvening } from '../engine/sunday';
@@ -14,7 +15,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { Play, ChevronRight, X } from 'lucide-react';
 import { CampRitual } from './CampRitual';
 import { inferDomain, computeAnalytics, getCurrentBossDef, getCurrentBossMaxHp, isHabitDue, shiftDate, today } from '../engine/game';
-import { ATMOSPHERE_PRESETS, useAtmosphere } from '../engine/atmosphere';
+import { ATMOSPHERE_PRESETS, getAtmosphereState } from '../engine/atmosphere';
 import { type HeroSave, type RealmSection } from '../types/arcana';
 import { CampSeatedAvatar } from './CampSeatedAvatar';
 import { getBossPortrait } from '../sprites/bossPortraits';
@@ -40,16 +41,12 @@ export function CampView(props: CampProps) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const refresh = () => setNow(new Date());
-    const timer = window.setInterval(refresh, 15000);
-    window.addEventListener('focus', refresh);
-    document.addEventListener('visibilitychange', refresh);
+    const stop = visibleClock(refresh);
     // Commit any due modal in the same paint as the splash handoff.
     const onOpened = () => flushSync(refresh);
     document.addEventListener('arcana:opened', onOpened);
     return () => {
-      window.clearInterval(timer);
-      window.removeEventListener('focus', refresh);
-      document.removeEventListener('visibilitychange', refresh);
+      stop();
       document.removeEventListener('arcana:opened', onOpened);
     };
   }, []);
@@ -101,7 +98,7 @@ function CampDay({
   const attachSheet = useDraggableDialog(atmosphereDialog);
   const pet = save.pets.find((item) => item.id === save.activePetId) ?? null;
 
-  const atmos = useAtmosphere(save.atmosphereMode || 'auto');
+  const atmos = getAtmosphereState(save.atmosphereMode || "auto", now);
 
 
   const boss = getCurrentBossDef(save);

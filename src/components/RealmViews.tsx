@@ -1,3 +1,4 @@
+import { visibleClock } from '../engine/visibleClock';
 import { AccentPicker } from './AccentPicker';
 import { AppIconPicker } from './AppIconPicker';
 import { HeaderSlot } from './HeaderSlot';
@@ -1106,16 +1107,22 @@ export function AmbientPlayerCard({
 
   const cycleSeconds = 60;
 
+  const elapsedMs = useRef(0);
   useEffect(() => {
+    elapsedMs.current = 0;
     setElapsedSec(0);
   }, [trackId]);
 
   useEffect(() => {
     if (!enabled) return;
-    const id = window.setInterval(() => {
-      setElapsedSec((prev) => (prev + 1) % cycleSeconds);
-    }, 1000);
-    return () => window.clearInterval(id);
+    const start = Date.now() - elapsedMs.current;
+    const stop = visibleClock(() => {
+      setElapsedSec(Math.floor((Date.now() - start) / 1000) % cycleSeconds);
+    }, 1000, start);
+    return () => {
+      stop();
+      elapsedMs.current = Date.now() - start;
+    };
   }, [enabled, trackId]);
 
   const stepTrack = (delta: number) => {

@@ -1,3 +1,4 @@
+import { visibleClock } from "../engine/visibleClock";
 import { useDraggableDialog } from './sheetDrag';
 import { FilledIcon } from './FilledIcon';
 import { AchievementArt, FocusChest } from './AchievementArt';
@@ -80,16 +81,8 @@ const clock = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(
 function RestCard({until, de, end}: {until:number; de:boolean; end:()=>void}) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
-    const refresh = () => setNow(Date.now());
-    const timer = window.setInterval(refresh, 1000);
-    window.addEventListener('pageshow', refresh);
-    document.addEventListener('visibilitychange', refresh);
-    return () => {
-      clearInterval(timer);
-      window.removeEventListener('pageshow', refresh);
-      document.removeEventListener('visibilitychange', refresh);
-    };
-  }, []);
+    return visibleClock(() => setNow(Date.now()), 1000, until);
+  }, [until]);
   useEffect(() => { if (now >= until) end(); }, [now, until, end]);
   return <div className="camp-encounter focus-session-card focus-rest">
     <span>{de ? 'Erholungspause' : 'Focus break'}</span>

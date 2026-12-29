@@ -1,3 +1,4 @@
+import { visibleClock } from "../engine/visibleClock";
 import { PetSprite } from "./PixelSprite";
 import { Gazette } from './Gazette';
 import { weekday } from '../engine/marketDays';
@@ -180,10 +181,10 @@ function Expeditions({save, update}: Props) {
   const distance=trip?Math.max(0,Math.min(1,(now-trip.start)/Math.max(1,trip.end-trip.start))):0;
   const remaining = trip ? Math.max(0, Math.ceil((trip.end-Math.max(now,trip.start))/1000)) : 0;
   useEffect(() => {
-    if (!trip) return;
-    const timer = window.setInterval(() => tick(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, [trip?.end]);
+    if (!trip || !remaining) return;
+    tick(Date.now());
+    return visibleClock(()=>tick(Date.now()), 1000, trip.end);
+  }, [trip?.end, remaining > 0]);
   const routesDe=['Windmühlental','Sonnenweg','Kronenhügel','Farnlichtung','Flüsterfälle','Smaragdbrücke','Kiefernwacht','Polarlichtpass','Weißer Gipfel','Schilfbuchten','Laterneninsel','Letzter Leuchtturm','Schlackenpfad','Obsidiangrat','Glutfeste','Sternenfall','Himmelsgärten','Himmelsspitze'];
   const name = (route: number) => de?routesDe[route]:regions[regionOf(route)][1+route%3];
   const loot = (route: number) => '+'+reward(route).xp+'\u00a0XP · +'+reward(route).gold+'\u00a0Gold';

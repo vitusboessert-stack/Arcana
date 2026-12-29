@@ -1,3 +1,4 @@
+import { visibleClock } from "./engine/visibleClock";
 import { accents, validAccent } from './engine/preferences';
 import { HabitHistory } from './components/HabitHistory';
 import { gearImpact } from './engine/haptics';
@@ -237,8 +238,9 @@ export default function App() {
         notify('Merlin · '+habit.title);
       }
     };
-    const timer = window.setInterval(check,15000);
-    return ()=>clearInterval(timer);
+    if (!save.journey.times.some(t=>t.enabled)) return;
+    check();
+    return visibleClock(check);
   },[screen,save,modal,completedTask]);
 
   const showCompletion = (task: CompletedTask, snapshot: HeroSave) => {
@@ -371,17 +373,7 @@ export default function App() {
         return draft;
       });
     };
-    const onVisibility = () => {
-      if (document.visibilityState === 'visible') checkRollover();
-    };
-    const timer = window.setInterval(checkRollover, 15000);
-    window.addEventListener('focus', checkRollover);
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => {
-      window.clearInterval(timer);
-      window.removeEventListener('focus', checkRollover);
-      document.removeEventListener('visibilitychange', onVisibility);
-    };
+    return visibleClock(checkRollover);
   }, [screen]);
 
   function equipItem(id: string) {

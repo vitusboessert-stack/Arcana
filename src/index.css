@@ -3358,3 +3358,11 @@ body .house-scene header > button + button {margin-inline-start:-4px}
   background-color:var(--arcana-lavender);color:#17131d
 }
 :root[data-accent] :focus-visible {outline-color:var(--arcana-lavender)}
+
+/* Only ambient scenery. Keep controls, transitions and progress indicators live. */
+html:is([data-scene-idle],[data-scene-scroll]) :is(.painted-camp-frame svg, .focus-scene, .v-effects, .v-town-art, .house-art) *,
+html[data-scene-idle] :is(.journal-rain, .journal-pollen),
+html[data-scene-idle] [data-favored=true]::before,
+html[data-scene-idle] [data-favored=true]::after {
+  animation-play-state: paused !important;
+}

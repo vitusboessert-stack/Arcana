@@ -1,5 +1,29 @@
 // A pan must cancel the pressed state even when WebKit keeps :active until touchend.
 export function installInteractions() {
+  // Rest decorative loops independently of gameplay clocks and transitions.
+  let restTimer: number | undefined;
+  let scrollTimer: number | undefined;
+  const root = document.documentElement;
+  function rest() {
+    root.setAttribute('data-scene-idle', '');
+    // Village walks use SVG motion paths, which ignore CSS animation-play-state.
+    document.querySelectorAll<SVGSVGElement>('svg.v-effects').forEach(svg => svg.pauseAnimations());
+  }
+  function wake() {
+    window.clearTimeout(restTimer);
+    if (document.hidden) return rest();
+    if (root.hasAttribute('data-scene-idle')) {
+      root.removeAttribute('data-scene-idle');
+      document.querySelectorAll<SVGSVGElement>('svg.v-effects').forEach(svg => svg.unpauseAnimations());
+    }
+    restTimer = window.setTimeout(rest, 12000);
+  }
+  for (const event of ['visibilitychange', 'pointerdown', 'keydown', 'wheel']) {
+    document.addEventListener(event, wake, {capture:true, passive:true});
+  }
+  window.addEventListener('pageshow', wake);
+  wake();
+
   // Safari can ignore viewport scale limits. Leave single-finger scrolling native.
   const capture = {capture:true, passive:false};
   const preventZoom = (event:Event) => {
@@ -61,7 +85,16 @@ export function installInteractions() {
     cancel();
   },true);
   document.addEventListener('pointercancel',cancel,true);
-  document.addEventListener('scroll',cancel,true);
+  document.addEventListener('scroll', () => {
+    cancel();
+    // Avoid repainting animated SVGs underneath a moving list or sheet.
+    if (scrollTimer === undefined) root.setAttribute('data-scene-scroll', '');
+    window.clearTimeout(scrollTimer);
+    scrollTimer = window.setTimeout(() => {
+      root.removeAttribute('data-scene-scroll');
+      scrollTimer = undefined;
+    }, 160);
+  }, {capture:true, passive:true});
   window.addEventListener('blur',cancel);
   document.addEventListener('keydown',event=>{
     document.documentElement.removeAttribute('data-touch');
