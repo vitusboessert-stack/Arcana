@@ -278,3 +278,17 @@ body .v-town > dialog.v-sheet[open][data-iris-entry]::backdrop {
   backdrop-filter:none;
 }
 .v-town .v-stall{position:absolute;left:58%;top:78%;width:14%;filter:var(--palette);padding:0}
+.v-trip .trip-pet {width:18px;height:18px;flex:none}
+@media (prefers-reduced-motion:no-preference) {
+  .trip-pet.running .pet-body {animation:trip-hop 320ms ease-in-out infinite}
+  .trip-pet.running :is(.pet-step,.pet-step-near) {animation:trip-stride 640ms ease-in-out infinite}
+  .trip-pet.running .pet-step-near {animation-delay:-320ms}
+  .trip-pet.running .pet-tail {transform-origin:20px 17px;animation:trip-tail 640ms ease-in-out infinite}
+}
+@keyframes trip-hop {50% {transform:translateY(-2px)}}
+@keyframes trip-stride {
+  0%,100% {transform:translateX(-2px)}
+  50% {transform:translateX(2px)}
+  75% {transform:translateY(-1px)}
+}
+@keyframes trip-tail {50% {transform:rotate(-13deg)}}

@@ -126,7 +126,7 @@
 .journal-editor h2 {font-size:clamp(17px,4.6vw,21px);text-wrap:pretty;line-height:1.16}
 .journal-editor textarea {
   flex:1;min-height:96px;max-height:var(--writing-space,none);width:100%;padding:8px 16px;resize:none;background:transparent;color:inherit;
-  font:17px/1.42 var(--font-sans);font-size:17px!important;appearance:none;box-shadow:none;border:0;outline-offset:-3px;caret-color:var(--arcana-lavender)
+  font:17px/1.42 var(--font-sans);font-size:17px!important;appearance:none;box-shadow:none;border:0;outline:none;caret-color:var(--arcana-lavender)
 }
 .journal-editor footer {display:flex;justify-content:space-between;padding:16px 16px max(16px,env(safe-area-inset-bottom))}
 .journal-editor button {background:#29292e;padding:8px 12px;min-height:40px;border-radius:12px;font-size:13px;line-height:18px;font-weight:600}

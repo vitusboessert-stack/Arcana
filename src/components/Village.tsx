@@ -1,3 +1,4 @@
+import { PetSprite } from "./PixelSprite";
 import { Gazette } from './Gazette';
 import { weekday } from '../engine/marketDays';
 import {VillageLife} from './VillageLife';
@@ -10,9 +11,9 @@ import { navigatePage } from './pageMotion';
 import { playDoor, sceneSounds } from '../engine/sound';
 import type { TimePhase } from '../engine/atmosphere';
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Check, Compass, Lock, Repeat2, X } from 'lucide-react';
+import { ArrowLeft, Check, Lock, Repeat2, X } from 'lucide-react';
 import type { HeroSave, RealmSection } from '../types/arcana';
-import { maxHp, today } from '../engine/game';
+import { getActivePet, maxHp, today } from '../engine/game';
 import { collect, depart, minutes, prices, regionOf, reward, unlock, village, villageClimate } from '../engine/village';
 import { CompanionMotionSheet } from './CompanionMotionSheet';
 import town from '../assets/village.webp';
@@ -198,7 +199,7 @@ function Expeditions({save, update}: Props) {
   const loot = (route: number) => '+'+reward(route).xp+'\u00a0XP · +'+reward(route).gold+'\u00a0Gold';
   return <>
     {trip && <section className="v-trip">
-      <strong><Compass size={18}/>{name(trip.route)}</strong>
+      <strong><PetSprite className={remaining ? "trip-pet running" : "trip-pet"} pet={getActivePet(save) ?? save.pets[0] ?? {sprite:"fox",color:"#d98553"}}/>{name(trip.route)}</strong>
       <progress max={trip.end-trip.start} value={Math.max(0,now-trip.start)} />
       {remaining ? <p>{Math.floor(remaining/60)}:{String(remaining%60).padStart(2,'0')} · {loot(trip.route)}</p>
         : <button className="v-action" onClick={() => update(s => collect(s))}>{de ? 'Abholen' : 'Collect'} · {loot(trip.route)}</button>}

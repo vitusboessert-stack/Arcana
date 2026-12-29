@@ -1,7 +1,7 @@
-import { FocusChest } from "./AchievementArt";
+import { AchievementArt, FocusChest } from "./AchievementArt";
 import { CompanionMotionSheet } from './CompanionMotionSheet';
 import { CelebrationSparks } from './PromotionSheet';
-import { Star,Gift } from 'lucide-react';
+import { Star } from 'lucide-react';
 
 export function PerfectDay({count,de,close}:{count:number;de:boolean;close:()=>void}){
   const stars=count%7||7;
@@ -19,7 +19,7 @@ export function PerfectDay({count,de,close}:{count:number;de:boolean;close:()=>v
       <p className="completion-divider">{de?'Wochentruhe':'Weekly chest'} · {stars}/7</p>
       <div className="flex justify-center items-center gap-2 my-4 text-[#ffcf77]">
         {Array.from({length:7},(_,i)=><Star key={i} size={19} fill={i<stars?'currentColor':'none'} opacity={i<stars?1:.3}/>)}
-        {stars===7?<span className="w-10"><FocusChest/></span>:<Gift/>}
+        {stars===7?<span className="w-10"><FocusChest/></span>:<AchievementArt id="mystery-chest"/>}
       </div>
       {stars===7 && <p className="mb-4">{de?'Merlins Überraschungstruhe liegt in deinen Vorräten.':'Merlin’s Mystery Chest is in your supplies.'}</p>}
       <button className="completion-continue" onClick={()=>dismiss()}>{de?'Weiter':'Continue'}</button>
