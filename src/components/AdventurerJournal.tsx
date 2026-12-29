@@ -2,7 +2,8 @@ import {MonthGrid} from './HabitCalendar';
 import { playSfx } from '../engine/sound';
 import { JournalLandscape } from './JournalLandscape';
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronLeft, Hourglass, Check } from 'lucide-react';
+import { ChevronDown, ChevronLeft, Hourglass, Pencil, Check } from 'lucide-react';
+import { RewardIcon } from "./RewardIcons";
 import { FilledIcon } from "./FilledIcon";
 import { CompanionMotionSheet } from "./CompanionMotionSheet";
 import { ensureDailyRecord, journalEntries, shiftDate, today } from '../engine/game';
@@ -55,7 +56,7 @@ function MoodScale({de, value, select, change, write, compact}: {compact:boolean
       </button>)}</div>
     {compact && value !== undefined && <section>
       <button onClick={write}><strong>{faces[value][label]}</strong>{de?'Gefühle notieren':'Add what you felt'}</button>
-      <button onClick={change}>{de?'Ändern':'Change'}</button>
+      <button onClick={change} aria-label={de?'Stimmung ändern':'Edit mood'}><Pencil size={17}/></button>
     </section>}
   </div>;
 }
@@ -99,7 +100,7 @@ export function AdventurerJournal({ save, back, update }: Props) {
           const logged = mood !== undefined && faces[mood] !== undefined;
           return <button key={key} disabled={key>now} onClick={()=>{turn(key);if(month){setMonth('');paper.current?.scrollIntoView({block:"nearest"})}}}
             aria-label={stamp.toLocaleDateString(locale,{dateStyle:'full'}) + (logged ? ', '+faces[mood][de?2:1] : '')}
-            aria-pressed={date===key} aria-current={key===now?'date':undefined}>
+            data-logged={logged} aria-pressed={date===key} aria-current={key===now?'date':undefined}>
             <span>
               {logged && <JournalLandscape mood={mood} miniature/>}
               <b>{stamp.getDate()}</b>
@@ -120,7 +121,6 @@ export function AdventurerJournal({ save, back, update }: Props) {
   function sheet(day: string, copy = false) {
     const stats = save.dailyHistory[day];
     const rows = journalEntries(save, day);
-    const count = Math.max(stats?.completedTasks || 0, rows.filter(r => !r.minutes).length);
     const stamp = new Date(day + 'T12:00:00');
     return <div className="journal-sheet" ref={copy ? el => {
       const list = el?.querySelector('ol');
@@ -132,7 +132,10 @@ export function AdventurerJournal({ save, back, update }: Props) {
             onClick={e => { if (e.nativeEvent.isTrusted && e.currentTarget.showPicker) { try { e.currentTarget.showPicker(); } catch { /* Use the native date control in embedded browsers. */ } } }}
             onChange={e => turn(e.target.value)} />
         </label>
-        <span>{count} {de ? count === 1 ? 'Aufgabe' : 'Aufgaben' : count === 1 ? 'Task' : 'Tasks'} · {stats?.xpEarned || 0} XP · {stats?.goldEarned || 0} Gold</span>
+        <div className="journal-rewards">
+          <span><RewardIcon kind="xp" title="XP"/>{stats?.xpEarned ?? 0}</span>
+          <span><RewardIcon kind="gold" title="Gold"/>{stats?.goldEarned ?? 0}</span>
+        </div>
       </div>
       <ol>
         {rows.map((row,i) => <li key={i}>

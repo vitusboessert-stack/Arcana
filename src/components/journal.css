@@ -46,18 +46,19 @@
 .journal-hero::before {content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#17151c88,transparent 60%)}
 .journal-hero h1 {font:700 6.7cqw/40px var(--font-display);color:white;text-shadow:0 1px 5px #19181d99}
 .journal-checkin,.journal-prompt {
-  margin:1cqw 4.5cqw 0;padding:2.4cqw 5.6cqw;border-radius:4cqw;
+  margin:1cqw 4.5cqw 0;padding:1.65cqw 5.6cqw;border-radius:4cqw;
   background:linear-gradient(162deg,#352e39,#242127 72%);border:1px solid #ffffff0d;
   box-shadow:inset 0 1px #ffffff0a,0 3px 10px #0002;
 }
-.journal-checkin h2,.journal-editor h2 {font:700 4.6cqw/1.2 var(--font-display)}
-.journal-moods {position:relative;margin-top:1.2cqw;--size:max(44px,11cqw)}
+.journal-checkin h2 {font:500 clamp(12px,3.4cqw,16px)/1.3 var(--font-sans);color:#bdb9c3}
+.journal-editor h2 {font:700 4.6cqw/1.2 var(--font-display)}
+.journal-moods {position:relative;margin-top:.5cqw;--size:max(44px,11cqw)}
 .journal-moods>div {height:var(--size);position:relative}
 .journal-moods>div button {
   position:absolute;left:calc((100% - var(--size))*var(--pos));width:var(--size);aspect-ratio:1;display:grid;place-items:center;
   transition:left .48s cubic-bezier(.22,.85,.24,1),opacity .22s,transform .32s;
 }
-.journal-moods svg {width:8cqw}
+.journal-moods>div svg {width:8cqw}
 .journal-moods button:nth-child(1) {--pos:0}
 .journal-moods button:nth-child(2) {--pos:.25}
 .journal-moods button:nth-child(3) {--pos:.5}
@@ -70,8 +71,8 @@
 .journal-moods section {position:absolute;left:calc(var(--size) + 12px);right:0;top:0;height:var(--size);display:flex;align-items:center;justify-content:space-between;animation:journal-answer .35s .24s both}
 @keyframes journal-answer {from {opacity:0;transform:translateY(6px)}}
 .journal-moods section button {text-align:left;font-size:13px;color:#c8c5cb}
-.journal-moods section strong {display:block;color:white;font:700 clamp(18px,5.6cqw,25px)/1.2 var(--font-display)}
-.journal-moods section button+button {border:1px solid #ffffff25;padding:8px 12px;border-radius:24px;color:white}
+.journal-moods section strong {display:block;color:white;font:700 clamp(14.4px,4.48cqw,20px)/1.2 var(--font-display)}
+.journal-moods section button+button {display:grid;place-items:center;width:44px;height:44px;margin-right:-10px}
 @media(prefers-reduced-motion:reduce){
   .journal-view :is(.journal-land *,.journal-moods *,.journal-hero h1) {animation:none!important;transition:none!important}
 }
@@ -79,10 +80,12 @@
 .journal-date,.journal-date label,.journal-sheet li {display:flex;align-items:center;gap:2.5cqw}
 .journal-date {margin-inline:1cqw;justify-content:space-between;flex-wrap:wrap;gap:1cqw;border-bottom:1px solid #ffffff36;padding-bottom:1cqw}
 .journal-date label {position:relative;min-height:9cqw;font:700 4.2cqw/1.2 var(--font-display)}
-.journal-date svg {width:5cqw;height:5cqw;color:#aaa8b1}
+.journal-date label svg {width:5cqw;height:5cqw;color:#aaa8b1}
 .journal-date input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .journal-date label:focus-within {outline:2px solid var(--arcana-lavender)}
-.journal-date span {font-size:3.1cqw;color:#bdbdc4;margin-left:auto}
+.journal-rewards {display:flex;gap:3cqw;margin-left:auto;font-size:max(13px,3.4cqw);color:#d3d1d8}
+.journal-rewards span {display:flex;align-items:center;gap:1cqw}
+.journal-rewards svg {width:1.15em;height:1.15em}
 .journal-sheet ol {max-height:40cqw;overflow:auto;scrollbar-width:none;margin:1.5cqw 1cqw 0;padding-left:9cqw}
 .journal-sheet li {position:relative;min-height:10cqw;padding-block:1.6cqw}
 .journal-sheet li::before {content:'';position:absolute;left:-6cqw;top:0;height:100%;width:1px;background:#67676f}
@@ -162,7 +165,7 @@
   isolation:isolate;overflow:hidden;position:relative;background:#242127;border-radius:12px;
   aspect-ratio:5/6;padding:4px 0;margin-bottom:4px;color:#eeeef1;
 }
-.journal-week button[aria-pressed=true]>span {background:#352b3a;outline:2px solid var(--arcana-lavender);outline-offset:-2px}
+.journal-week button[aria-pressed=true][data-logged=false]>span {background:#352b3a;outline:2px solid var(--arcana-lavender);outline-offset:-2px}
 .journal-week b {font-size:14px;font-weight:600;line-height:21px}
 .journal-week .journal-land {mask-image:none}
 .journal-week .journal-land+b {background:#19191c99;border-radius:14px;min-width:24px;color:white}
@@ -172,4 +175,4 @@
 .journal-week .mood-heading button {color:var(--arcana-lavender)}
 .journal-week .habit-month-days button {min-width:0}
 .journal-week .habit-month-days button>span {margin:0;min-height:49px}
-.journal-week .habit-month-days button[aria-pressed=true]>span {outline:2px solid var(--arcana-lavender);outline-offset:-2px}
+.journal-week .habit-month-days button[aria-pressed=true][data-logged=false]>span {outline:2px solid var(--arcana-lavender);outline-offset:-2px}
