@@ -25,12 +25,6 @@ import './village.css';
 export function VillageSwitch({ de, active, villageOpen, toggle, camp }: {
   de:boolean; active: boolean; villageOpen: boolean; toggle: () => void; camp: () => void;
 }) {
-  useEffect(() => {
-    if (!active || villageOpen) return;
-    const image = new Image();
-    image.src = town;
-    void image.decode().catch(() => {});
-  }, [active, villageOpen]);
   const label = villageOpen ? 'Camp' : de ? 'Dorf' : 'Village';
   return <div className="v-switch">
     <button className="section-trigger ui-touch flex w-full flex-col items-center justify-center gap-1 rounded-full py-1 text-secondary"

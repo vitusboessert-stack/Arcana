@@ -1,6 +1,5 @@
-import { useId } from 'react';
-import campPlaceholder from '../assets/images/camp-scene-placeholder.webp?inline';
-import campDuskBg from '../assets/images/arcana_camp_dusk_1797179056761.webp';
+import { useId, useLayoutEffect, useRef } from 'react';
+import { campImage } from '../sceneImages';
 import type { TimePhase, WeatherKind } from '../engine/atmosphere';
 
 import { campLight } from '../engine/campLight';
@@ -14,22 +13,30 @@ export function PaintedCamp({ phase, weather, hour = presetHour[phase] }: { phas
   const snow = weather === 'snow';
   const filter = `brightness(${light.brightness * (storm ? .82 : 1)}) saturate(${storm || snow ? .74 : 1})`;
 
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    // Paint all three bands in one frame, avoiding partial SVG <use> paints in WebKit.
+    function paint() {
+      const ctx = canvas.current?.getContext('2d');
+      if (!ctx || !campImage.naturalWidth) return;
+      const scale = campImage.naturalHeight / 480;
+      function band(start: number, end: number, y: number, height: number) {
+        ctx?.drawImage(campImage, 0, start * scale, campImage.naturalWidth, (end-start) * scale,
+          0, y * 3, 1080, height * 3);
+      }
+      band(0, 105, 0, 195);
+      band(105, 389, 195, 284);
+      band(389, 480, 479, 201);
+    }
+    if (campImage.complete) paint();
+    else campImage.addEventListener('load', paint);
+    return () => campImage.removeEventListener('load', paint);
+  }, []);
+
   return (
-    <div className="painted-camp-art relative overflow-hidden bg-[#0d0d10] bg-cover" style={{backgroundImage:`url("${campPlaceholder}")`}} aria-hidden="true">
-      <svg viewBox="0 -90 360 680" preserveAspectRatio="xMidYMid slice"
-        className="absolute inset-0 h-full w-full transition-[filter] duration-500" style={{filter}}>
-        <defs>
-          <image id={id+'camp'} href={campDuskBg} width="360" height="480" preserveAspectRatio="none"/>
-        </defs>
-        {/* Extend the canopy and foreground while keeping the campsite proportional. */}
-        <use href={'#'+id+'camp'}/>
-        <svg y="-90" width="360" height="195" viewBox="0 0 360 105" preserveAspectRatio="none">
-          <use href={'#'+id+'camp'}/>
-        </svg>
-        <svg y="389" width="360" height="201" viewBox="0 389 360 91" preserveAspectRatio="none">
-          <use href={'#'+id+'camp'}/>
-        </svg>
-      </svg>
+    <div className="painted-camp-art relative overflow-hidden bg-[#0d0d10] bg-cover" style={{backgroundImage:`url("${campImage.src}")`}} aria-hidden="true">
+      <canvas ref={canvas} width={1080} height={2040}
+        className="absolute inset-0 h-full w-full object-cover transition-[filter] duration-500" style={{filter}} />
       <div className="camp-sky" style={{background:light.sky, opacity: .35 + light.stars*.42}} />
       <svg viewBox="0 -90 360 680" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 h-full w-full">
         <defs>

@@ -101,11 +101,6 @@ export const FocusScene = memo(function FocusScene({ active, finished, studying,
   active: boolean; finished: boolean; studying: boolean; save: HeroSave; pet: OwnedPet | null;
 }) {
   const id = useId();
-  useEffect(() => {
-    const nextScene = new Image();
-    nextScene.src = active ? portalArt : libraryArt;
-    void nextScene.decode().catch(() => {});
-  }, [active]);
   return <svg className="focus-scene" viewBox={active ? "0 20 294 570" : "0 -64 294 584"} preserveAspectRatio={active ? "xMidYMin slice" : "xMidYMid slice"} aria-hidden="true" data-studying={studying}>
     <defs>
       <radialGradient id={`${id}-portal`}><stop stopColor="#3c215b" stopOpacity=".16" /><stop offset=".76" stopColor="#ad6bde" stopOpacity=".04" /><stop offset="1" stopColor="#df9cf9" stopOpacity=".55" /></radialGradient>
@@ -114,10 +109,10 @@ export const FocusScene = memo(function FocusScene({ active, finished, studying,
     <image id={id+"-room"} href={active ? libraryArt : portalArt} width="294" height="441" />
     {!active ? <>
       <svg y="-64" width="294" height="126" viewBox="0 0 294 62" preserveAspectRatio="none">
-        <use href={'#'+id+'-room'}/>
+        <image href={active ? libraryArt : portalArt} width="294" height="441" />
       </svg>
       <svg y="351" width="294" height="169" viewBox="0 351 294 90" preserveAspectRatio="none">
-        <use href={'#'+id+'-room'}/>
+        <image href={active ? libraryArt : portalArt} width="294" height="441" />
       </svg>
       <path d={portalShape} fill={`url(#${id}-portal)`} stroke="#aa7ac5" strokeWidth="1.8" className="focus-portal-glow" />
       <path d={portalShape} pathLength="100" fill="none" stroke="#e0b9ec" strokeLinecap="round" strokeWidth="1.2" strokeDasharray="12 28 5 55" className="focus-portal-current" />
@@ -132,7 +127,7 @@ export const FocusScene = memo(function FocusScene({ active, finished, studying,
     </> : <>
       {/* Extend the rug under the floating controls without stretching the desk or pet. */}
       <svg y="344" width="294" height="246" viewBox="0 344 294 97" preserveAspectRatio="none">
-        <use href={'#'+id+'-room'}/>
+        <image href={active ? libraryArt : portalArt} width="294" height="441" />
       </svg>
       <g className="focus-lamp-light" fill={`url(#${id}-lamp)`}>
         <ellipse cx="248" cy="233" rx="64" ry="49" />

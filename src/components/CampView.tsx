@@ -99,6 +99,29 @@ function CampDay({
   const canInviteMerlin = sunday && hour >= 6 && hour < 12 && !merlinAtFire;
   const atmosphereDialog = useRef<HTMLDialogElement>(null);
   const attachSheet = useDraggableDialog(atmosphereDialog);
+  const press = useRef<{id:number; x:number; y:number; timer:number} | null>(null);
+  const [petted, setPetted] = useState(false);
+  const heartTimer = useRef<number>(0);
+  function cancelPress() {
+    if (press.current) clearTimeout(press.current.timer);
+    press.current = null;
+  }
+  useEffect(() => {
+    window.addEventListener('blur', cancelPress);
+    return () => {
+      window.removeEventListener('blur', cancelPress);
+      cancelPress();
+      clearTimeout(heartTimer.current);
+    };
+  }, []);
+  function strokePet(el: HTMLButtonElement) {
+    setPetted(true);
+    clearTimeout(heartTimer.current);
+    heartTimer.current = window.setTimeout(() => setPetted(false), 850);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      el.animate?.([{translate:'0 0'}, {translate:'0 -8px',rotate:'-5deg'}, {translate:'0 0'}],
+        {duration:360,easing:'ease-out'});
+  }
   const pet = save.pets.find((item) => item.id === save.activePetId) ?? null;
 
   const atmos = getAtmosphereState(save.atmosphereMode || "auto", now);
@@ -175,19 +198,40 @@ function CampDay({
               type="button"
               className="camp-pet-seat absolute" data-pet={pet.id}
               data-awake={!petSleeping}
-              aria-label={de ? `${pet.name} – Companion verwalten` : `${pet.name} – Manage companion`}
+              aria-label={de ? `${pet.name} streicheln, halten zum Wechseln` : `Pet ${pet.name}, hold to change companion`}
+              onContextMenu={event => event.preventDefault()}
+              onPointerDown={event => {
+                if (!event.isPrimary || event.button !== 0) return;
+                cancelPress();
+                event.currentTarget.setPointerCapture(event.pointerId);
+                press.current = {id:event.pointerId, x:event.clientX, y:event.clientY,
+                  timer:window.setTimeout(() => {
+                    press.current = null;
+                    onOpenRealm('Pets');
+                  }, 500)};
+              }}
+              onPointerMove={event => {
+                const start = press.current;
+                if (start?.id === event.pointerId && Math.hypot(event.clientX-start.x, event.clientY-start.y)>10) cancelPress();
+              }}
+              onPointerCancel={cancelPress}
+              onLostPointerCapture={cancelPress}
+              onPointerUp={event => {
+                if (press.current?.id !== event.pointerId) return;
+                cancelPress();
+                strokePet(event.currentTarget);
+              }}
               onClick={event => {
-                const el = event.currentTarget;
-                if (!el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return onOpenRealm('Pets');
-                if (el.dataset.petBusy) return;
-                el.dataset.petBusy = 'true';
-                el.animate([{translate:'0 0'}, {translate:'0 -10px',rotate:'-6deg'}, {translate:'0 0'}, {translate:'0 -3px'}, {translate:'0 0'}],
-                  {duration:420,easing:'ease-out'}).onfinish = () => {
-                    delete el.dataset.petBusy;
-                    if (el.isConnected) onOpenRealm('Pets');
-                  };
+                if (event.detail === 0) strokePet(event.currentTarget);
+              }}
+              onKeyDown={event => {
+                if (event.key === 'Enter' && event.shiftKey) {
+                  event.preventDefault();
+                  onOpenRealm('Pets');
+                }
               }}
             >
+              {petted && <span className="pet-heart" aria-hidden>♥</span>}
               {seated
                 ? <svg aria-hidden="true" className="h-full w-full" viewBox="0 0 28 28"><FireRim pet><g dangerouslySetInnerHTML={{__html:paintPetFromBehind(pet,true)}}/></FireRim></svg>
                 : <PetSprite firelit pet={pet} sleeping={petSleeping} className="h-full w-full" />}

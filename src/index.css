@@ -3456,3 +3456,10 @@ html[data-scene-idle] [data-favored=true]::after {
   .dock-panel .v-switch-arrow {width:1em;height:1em}
   html:lang(de) .dock-panel>button .ui-dock-label {font-size:clamp(9px,2.35cqw,12px)}
 }
+
+.camp-pet-seat { -webkit-touch-callout:none; user-select:none; touch-action:manipulation }
+.pet-heart { position:absolute; top:-12%; left:50%; color:#ff91a1; font-size:22px; pointer-events:none; text-shadow:0 1px 4px #40152d88 }
+@media (prefers-reduced-motion:no-preference) {
+  .pet-heart { animation:pet-love .85s ease-out forwards }
+  @keyframes pet-love { from { transform:translateY(10px) scale(.65) } to { transform:translateY(-14px); opacity:0 } }
+}

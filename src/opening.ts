@@ -1,3 +1,5 @@
+import { scenesReady } from './sceneImages';
+
 let cancelOpening: (() => void) | undefined;
 
 const frame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
@@ -26,7 +28,7 @@ async function prepareScreen(root: HTMLElement) {
 
   // Flush layout so fonts used by this screen are included in fonts.ready.
   root.getBoundingClientRect();
-  await Promise.allSettled([document.fonts.ready, ...images.map(img => img.decode())]);
+  await Promise.allSettled([scenesReady, document.fonts.ready, ...images.map(img => img.decode())]);
   // Let final font metrics, ResizeObservers and decoded textures reach a paint.
   await frame();
   await frame();
