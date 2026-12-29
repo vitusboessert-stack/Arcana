@@ -46,7 +46,7 @@ export function Gazette({save,update,close,tavern}:{save:HeroSave;update:(fn:(s:
   useLayoutEffect(()=>{
     if(!refreshing) return;
     // Release the controls even if motion is disabled during the transition.
-    const timer=window.setTimeout(()=>refresh(false),650);
+    const timer=window.setTimeout(()=>refresh(false),1100);
     return ()=>window.clearTimeout(timer);
   },[refreshing]);
   const de=save.language==='de',i=de?1:0;
@@ -76,6 +76,8 @@ export function Gazette({save,update,close,tavern}:{save:HeroSave;update:(fn:(s:
         return <div key={sheet} className="gazette-notes" aria-hidden={old}
           data-turn={refreshing?(old?'out':'in'):undefined}>
           {notices(sheet).map(([name,...text],n)=><button key={n} tabIndex={old?-1:0}
+            style={{'--pin-index':n} as React.CSSProperties}
+            onAnimationEnd={n===5 && !old ? e=>{if(e.animationName==='notice-pin') refresh(false)} : undefined}
             aria-disabled={refreshing} onClick={()=>!refreshing && set(n)}>
             <span>{text[i]}</span><small>— {name}</small>
           </button>)}
