@@ -1611,7 +1611,7 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
 .todo-row-edit .task-row-meta > svg { color: #b69ce4; }
 .todo-row-check { display: grid; place-items: center; flex: none; min-width: var(--ui-touch); min-height: var(--ui-touch); color: #e4e3e7; }
 .todo-row-check span { display: grid; place-items: center; width: var(--ui-check); height: var(--ui-check); border-radius: .375rem; border: var(--ui-border) solid #ffffff40; background: #ffffff10; }
-.habit-task-check.is-complete, .todo-flat-row[data-done=true] .todo-row-check span { background: white; border-color: white; color: #111114; box-shadow: 0 0 12px #ffffff38; }
+.habit-task-check.is-complete, .journal-sheet li .journal-tick, .todo-flat-row[data-done=true] .todo-row-check span { background: white; border-color: white; color: #111114; box-shadow: 0 0 12px #ffffff38; }
 .todo-workspace-empty { color:#9d9ba4; font-size:.82rem; padding:.75rem 0; }
 
 .habit-calendar { transition: padding 220ms ease, background-color 220ms ease; }
@@ -2918,7 +2918,7 @@ body :is(.house-scene,.winter) header button::before {
 }
 body .winter header button::before {background:#211933ce}
 body .house-scene header, body .winter header {padding:calc(env(safe-area-inset-top) + 14px) 16px 24px}
-body .legacy>header,body .journal-book .journal-back {top:calc(env(safe-area-inset-top) + 14px);left:16px}
+body .legacy>header {top:calc(env(safe-area-inset-top) + 14px);left:16px}
 body .bounty-body {padding-inline:16px}
 .v-back>svg {width:20px;height:20px}
 * { scrollbar-width: none; }

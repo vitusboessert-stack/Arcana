@@ -2,7 +2,7 @@ import {MonthGrid} from './HabitCalendar';
 import { playSfx } from '../engine/sound';
 import { JournalLandscape } from './JournalLandscape';
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronLeft, Hourglass, SquareCheck } from 'lucide-react';
+import { ChevronDown, ChevronLeft, Hourglass, Check } from 'lucide-react';
 import { FilledIcon } from "./FilledIcon";
 import { CompanionMotionSheet } from "./CompanionMotionSheet";
 import { ensureDailyRecord, journalEntries, shiftDate, today } from '../engine/game';
@@ -127,7 +127,7 @@ export function AdventurerJournal({ save, back, update }: Props) {
       if (list) list.scrollTop = offsets.current;
     } : undefined} key={day} inert={copy || !!from}>
       <div className="journal-date">
-        <label><FilledIcon name="calendar" />{stamp.toLocaleDateString(locale, { weekday:'short', day:'numeric', month:'short', year: day.slice(0,4) === now.slice(0,4) ? undefined : 'numeric' })}<ChevronDown />
+        <label>{stamp.toLocaleDateString(locale, { weekday:'short', day:'numeric', month:'short', year: day.slice(0,4) === now.slice(0,4) ? undefined : 'numeric' })}<ChevronDown />
           <input type="date" aria-label={de ? 'Datum' : 'Date'} value={day} max={now}
             onClick={e => { if (e.nativeEvent.isTrusted && e.currentTarget.showPicker) { try { e.currentTarget.showPicker(); } catch { /* Use the native date control in embedded browsers. */ } } }}
             onChange={e => turn(e.target.value)} />
@@ -136,7 +136,7 @@ export function AdventurerJournal({ save, back, update }: Props) {
       </div>
       <ol>
         {rows.map((row,i) => <li key={i}>
-          {row.minutes ? <Hourglass /> : <SquareCheck />}
+          {row.minutes ? <Hourglass /> : <Check className="journal-tick" strokeWidth={3} />}
           <span>{row.minutes ? (de ? 'Fokus' : 'Focus') + ' · ' + row.minutes + ' min' + (row.title ? ' – ' + row.title : '') : row.title}</span>
           {row.at && <time dateTime={row.at}>{new Date(row.at).toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit',hour12:false})}</time>}
         </li>)}
@@ -154,10 +154,10 @@ export function AdventurerJournal({ save, back, update }: Props) {
       if (Math.abs(dx) > Math.max(45, Math.abs(t.clientY - touch.current.y)*1.6)) turn(shiftDate(date,dx < 0 ? 1 : -1));
       touch.current = null;
     }}>
-      <button className="journal-back" aria-label={de ? 'Zurück' : 'Back'} onClick={back}><ChevronLeft /></button>
       <header className="journal-hero">
         <JournalLandscape mood={record?.journalMood}/>
-        <h1>{de ? 'Abenteuertagebuch' : 'Adventurer Journal'}</h1>
+        <button className="journal-back" aria-label={de ? 'Zurück' : 'Back'} onClick={back}><ChevronLeft /></button>
+        <h1>Journal</h1>
       </header>
       <section className="journal-checkin">
         <h2>{de ? 'Wie war dein Tag?' : 'How was your day?'}</h2>
