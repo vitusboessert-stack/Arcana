@@ -69,7 +69,14 @@ export function Gazette({save,update,close,tavern}:{save:HeroSave;update:(fn:(s:
         {new Date(date+'T12:00:00').toLocaleDateString(de?'de-DE':'en-GB',{weekday:'long',day:'numeric',month:'long'})}
       </header>
       <button className="gazette-feature" onClick={()=>set(-1)}>
-        <EventIcon day={day}/><strong>{event[i]}</strong><span>{event[i+2]} ›</span>
+        {day===1 || day===6 ? <svg viewBox="0 0 40 34" aria-hidden>
+          <path fill="#ffdd93" d="M3 11h3v17H3zm31 0h3v17h-3zM1 28h38v4H1z"/>
+          <path fill="#f9bd7d" d="M7 22h26v5H7z"/>
+          <path fill="#ffe5a2" d="M8 22q5-10 10 0zm14 0q4-9 9 0z"/>
+          <path fill="#d76145" d="M0 11 6 1h28l6 10q-4 7-8 1-4 7-8 0-4 7-8 0-4 7-8 0-4 7-8-1"/>
+          <path fill="#ffdf97" d="M0 11 6 1h6L8 12q-5 6-8-1zm16 1 1-11h6l1 11q-4 6-8 0zm16 0L28 1h6l6 10q-3 7-8 1"/>
+        </svg> : <EventIcon day={day}/>}
+        <strong data-length={event[i].length>21?'long':event[i].length>16?'medium':'short'}>{event[i]}</strong><span>{event[i+2]} ›</span>
       </button>
       {(refreshing?[1-page,page]:[page]).map(sheet=>{
         const old=sheet!==page;

@@ -3,9 +3,21 @@ dialog.v-gazette[open]{position:fixed;inset:0;margin:0;padding:0;max-width:none;
 .gazette-art header{position:absolute;top:max(3%,env(safe-area-inset-top));width:100%;text-shadow:0 2px 5px #271635,0 1px 2px #271635}
 .gazette-art h1{font-size:6cqw;line-height:1.35}
 .gazette-art header button,.gazette-x{position:absolute;left:4%;top:0;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#291a28bd;color:white}
-.gazette-art .gazette-feature{position:absolute;left:24%;width:52%;height:12.8%;top:27.5%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;border:4px double #ffd888;border-radius:6px;background:#8e4142;box-shadow:0 3px 3px #30203155;color:#ffe4a2;font-size:min(3.6cqw,1.9cqh);text-wrap:balance}
-.gazette-feature strong{font-size:1.2em}
-.gazette-feature span{color:#fff1cd}
+.gazette-art .gazette-feature {
+  position:absolute;left:22.5%;width:55%;height:12.8%;top:27.35%;
+  border:none;padding:0;background:transparent url(../assets/market-poster.svg) center/100% 100% no-repeat;
+  filter:drop-shadow(0 3px 3px #1f0c22aa);color:#ffe6b2;
+  text-shadow:0 1px 2px #54131e;
+}
+.gazette-feature svg {position:absolute;top:14%;left:43.5%;width:13%;height:21%}
+.gazette-feature :is(strong,span) {
+  position:absolute;left:0;width:100%;line-height:1.1;white-space:nowrap;
+  transform:translateY(-50%) scaleX(1.12);text-align:center;
+}
+.gazette-feature strong {top:47%;font-family:var(--font-display);font-size:min(4.85cqw,2.25cqh)}
+.gazette-feature strong[data-length=medium] {font-size:min(4.18cqw,2.1cqh)}
+.gazette-feature strong[data-length=long] {font-size:min(3.55cqw,1.9cqh)}
+.gazette-feature span {top:67%;font-family:var(--font-display);font-size:min(3.25cqw,1.55cqh);text-transform:capitalize}
 .gazette-notes{position:absolute;inset:41.8% 11% 23.5%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:1.3cqh 2cqw;filter:drop-shadow(0 3px 3px #29100d85)}
 .gazette-notes button{position:relative;padding:12px 6px;color:#492818;background:#efd4a6;clip-path:polygon(0 0,36% 1%,40% 5%,40% 1%,99% 0,98% 55%,94% 58%,100% 57%,97% 98%,18% 99%,1% 97%,2% 29%,6% 25%,1% 26%);transform:rotate(-2deg);font:600 min(3.28cqw,1.46cqh)/1.2 Georgia,serif;hyphens:auto;overflow-wrap:normal}
 .gazette-notes button:nth-child(even){transform:rotate(2deg);background:#fae6be}
