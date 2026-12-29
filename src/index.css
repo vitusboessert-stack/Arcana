@@ -820,7 +820,7 @@
   aspect-ratio: 5 / 3;
   flex: none;
 }
-.camp-scene-frame::after {
+.camp-scene-frame:not(.painted-camp-frame)::after {
   content: '';
   position: absolute;
   inset: auto 0 0;
@@ -3383,3 +3383,35 @@ html[data-scene-idle] [data-favored=true]::after {
 .journey-sheet .camp-encounter {margin:0;padding:0 18px calc(18px + env(safe-area-inset-bottom));background:transparent;border:0}
 .game-scroll:has(.camp-view-fit>.scene-action) {padding-bottom:0}
 .camp-view-fit:has(>.scene-action) .camp-hero {isolation:isolate}
+
+/* Fill the viewport with the illustration. Only the controls reserve dock space. */
+@media (max-width:1023px) {
+  .game-shell:has(.camp-workspace,.focus-workspace) > .game-scroll {
+    grid-row:1/-1;padding-bottom:0;overflow:clip;
+  }
+  .game-shell:has(.camp-workspace,.focus-workspace) > .pixel-dock {
+    position:fixed;inset:auto 0 0;background:transparent;
+    padding-bottom:max(10px,env(safe-area-inset-bottom));
+  }
+  .game-shell:has(.camp-workspace,.focus-workspace) > .pixel-dock > div {
+    background:rgb(19 18 26 / .76);border-radius:16px;
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    box-shadow:0 3px 14px #0b091733,inset 0 0 0 1px #ffffff0e;
+  }
+  .camp-workspace .camp-view-fit:not(.v-town) {position:relative}
+  .camp-workspace .camp-view-fit .camp-hero,.focus-room .focus-room-hero {
+    position:absolute;inset:0;
+  }
+  .camp-view-fit>.scene-action,.focus-room>.scene-action {
+    position:absolute;bottom:calc(var(--dock-height) + 14px);margin:0;
+  }
+  .camp-view-fit>.scene-action {inset-inline:-4px}
+  .focus-room>.scene-action {inset-inline:12px}
+  .focus-room .focus-session-card {grid-row:2;margin-bottom:calc(var(--dock-height) + 14px)}
+  .camp-workspace .v-town {width:100%}
+  .v-town .v-fountain {bottom:calc(var(--dock-height) + 4px)}
+  .camp-workspace .painted-camp-actions .camp-pet-seat {
+    left:65%;width:min(25cqw,12cqh);height:min(25cqw,12cqh);bottom:calc(var(--dock-height) + 80px);
+  }
+  .v-town .v-pin:is([data-place="Tavern"],[data-place="Shop"]) {top:min(84%,calc(100% - var(--dock-height) - 42px)) !important}
+}

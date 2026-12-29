@@ -418,9 +418,9 @@ export default function App() {
     const shell = gameShellRef.current;
     const standalone = import.meta.env.MODE === 'ios' || (navigator as Navigator & { standalone?: boolean }).standalone
       || window.matchMedia('(display-mode: standalone)').matches;
-    if (!shell || !standalone || !/iPhone/.test(navigator.userAgent)) return;
+    if (!shell) return;
 
-    shell.setAttribute('data-iphone-standalone', '');
+    if (standalone && /iPhone/.test(navigator.userAgent)) shell.setAttribute('data-iphone-standalone', '');
     const dock = shell.querySelector<HTMLElement>(':scope > .pixel-dock');
     // Keep the last scrollable item above the fixed tabs, including when
     // the character menu hides them or the device rotates.

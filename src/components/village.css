@@ -10,7 +10,7 @@
 .v-town {position:relative;isolation:isolate;width:min(100%,560px);margin:auto;overflow:hidden;}
 .v-town-art {position:absolute;inset:0;width:100%;height:100%;z-index:-2;}
 .v-fountain {position:absolute;left:50%;bottom:5.5%;transform:translateX(-50%);width:22%;height:auto;aspect-ratio:160/116;pointer-events:auto;z-index:-2;padding:0}
-.v-town:before {pointer-events:none;content:'';position:absolute;inset:0;background:linear-gradient(#1e1533aa,transparent 22%,transparent 80%,var(--dock-surface));z-index:-1}
+.v-town:before {pointer-events:none;content:'';position:absolute;inset:0;background:linear-gradient(#1e1533aa,transparent 22%);z-index:-1}
 @media(max-width:1023px){
   .arcana-ui.camp-workspace:has(.v-town) {padding-inline:0;}
   .camp-workspace:has(.v-town) .camp-overlay-header {margin-inline:var(--ui-gutter, 1rem);}

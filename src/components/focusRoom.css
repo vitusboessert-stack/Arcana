@@ -37,7 +37,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(180deg, #211d2780, transparent 20%, transparent 76%, var(--room-ink));
+  background: linear-gradient(180deg, #211d2780, transparent 20%);
 }
 .focus-room-panel {
   display: grid;
@@ -356,10 +356,6 @@ body:has(.focus-workspace),
   50% { transform: scaleY(.95); }
 }
 
-.focus-room[data-active=true] .focus-room-hero::after {
-  background: linear-gradient(180deg, #211d2766, transparent 19%, transparent 65%,
-    #38273e1a 73%, #38273e61 82%, #2c2231c4 92%, #2c2231);
-}
 .focus-room[data-active=true] {
   background: linear-gradient(#2c2231 58%, var(--room-ink) 89%);
 }

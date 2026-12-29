@@ -33,11 +33,6 @@ export function PaintedCamp({ phase, weather, hour = presetHour[phase] }: { phas
             <stop offset=".55" stopColor="#e89b4d" stopOpacity=".12" />
             <stop offset="1" stopColor="#e89b4d" stopOpacity="0" />
           </radialGradient>
-          <linearGradient id={`${id}bottomFade`} x2="0" y2="1">
-            <stop offset="0" stopColor="#0d0d10" stopOpacity="0" />
-            <stop offset=".6" stopColor="#0d0d10" stopOpacity=".62" />
-            <stop offset="1" stopColor="#0d0d10" stopOpacity="1" />
-          </linearGradient>
         </defs>
 
         <g opacity={weather === 'clear' ? light.stars : 0} fill="#ffefdc">
@@ -99,7 +94,6 @@ export function PaintedCamp({ phase, weather, hour = presetHour[phase] }: { phas
         )}
 
         {/* Seamless Obsidian fade at the base */}
-        <rect y="418" width="360" height="62" fill={`url(#${id}bottomFade)`} />
       </svg>
     </div>
   );
