@@ -183,6 +183,7 @@ export default function App() {
   const [lastFocusResult, setLastFocusResult] = useState<FocusClaimResult | null>(null);
   const toastTimer = useRef<number | null>(null);
   const [slotOpenOverrides, setSlotOpenOverrides] = useState<Record<string, boolean>>({});
+  useEffect(()=>setSlotOpenOverrides({}),[save?.autoCollapseHabits]);
   const [shimmerSlots, setShimmerSlots] = useState<Record<string, boolean>>({});
   const prevSlotCompleteRef = useRef<Record<string, boolean> | null>(null);
   const slotTimersRef = useRef<Record<string, number>>({});
@@ -776,7 +777,11 @@ export default function App() {
       if (action === 'duplicate') {
         const domain = item.domain ?? inferDomain(item.title);
         if ('kind' in item) addHabit(d,item.title,item.kind,item.rhythm,item.everyDays ?? 2,item.weekdays,item.priority ?? 'B',domain,item.timeOfDay,item.minimalGoal);
-        else addTodo(d,item.title,item.dueDate,item.priority ?? 'B',domain,item.timeOfDay,item.effort);
+        else {
+          addTodo(d,item.title,item.dueDate,item.priority ?? 'B',domain,item.timeOfDay,item.effort);
+          d.todos[0].dueTime=item.dueTime;
+          d.todos[0].repeat=item.repeat;
+        }
         const copy = 'kind' in item ? d.habits[0] : d.todos[0];
         copy.description = item.description;
         copy.steps = item.steps?.map(({title}) => ({title}));
@@ -953,7 +958,7 @@ export default function App() {
                     const isSlotComplete = slotGood.length > 0 && slotDoneCount === slotGood.length;
                     const slotKey = `habit:${slot}`;
                     const isShimmering = Boolean(shimmerSlots[slotKey]);
-                    const isCollapsed = slotKey in slotOpenOverrides ? !slotOpenOverrides[slotKey] : false;
+                    const isCollapsed = slotKey in slotOpenOverrides ? !slotOpenOverrides[slotKey] : Boolean(save.autoCollapseHabits && isSlotComplete && slotGood.length===slotHabits.length);
 
                     return (
                       <div
@@ -1629,7 +1634,7 @@ export default function App() {
             const stakeDay = dueDate > today() ? dueDate : today();
             if (extras.stakeChoice && !reserveTaskStake(d, taskExtras, extras.stakeChoice, stakeDay)) return false;
             addTodo(d, title, dueDate, priority, domain, timeOfDay, effort);
-            Object.assign(d.todos[0], taskExtras);
+            Object.assign(d.todos[0], taskExtras, {repeat:extras.repeat, dueTime:extras.dueTime});
             syncDailyQuestBoard(d);
             return true;
           });
@@ -1648,6 +1653,8 @@ export default function App() {
             if (item) {
               item.title = title;
               item.dueDate = dueDate;
+              item.dueTime = extras.dueTime;
+              item.repeat = extras.repeat;
               item.effort = effort;
               item.description = extras.description;
               item.steps = extras.steps;

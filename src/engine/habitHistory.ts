@@ -20,3 +20,10 @@ export function habitDay(save: HeroSave, date: string, today: string) {
   }
   return rows;
 }
+
+export function habitProgress(save:HeroSave, date:string, today:string) {
+  const rows=habitDay(save,date,today);
+  if (!rows.length) return;
+  const count=rows.filter(row=>row.complete).length;
+  return count===rows.length ? 'full' : count ? 'partial' : 'none';
+}

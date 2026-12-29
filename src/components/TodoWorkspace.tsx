@@ -86,11 +86,11 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
               </span>
             )}
             <Weight size={12} aria-hidden="true"/>
-            <span>{effortLabels[todo.effort ?? 'varies'][lang]}{todo.dueDate && <> · {dateLabel(todo.dueDate)}</>}</span>
+            <span>{effortLabels[todo.effort ?? 'varies'][lang]}{todo.dueDate && <> · {dateLabel(todo.dueDate)}</>}{todo.dueTime && ` · ${todo.dueTime}`}{todo.repeat && " ↻"}</span>
           </span>
         </span>
       </button>
-      <button type="button" className="todo-row-check" disabled={todo.done} aria-label={todo.done ? (de?`${todo.title} erledigt`:`${todo.title} completed`) : (de?`${todo.title} erledigen`:`Complete ${todo.title}`)}
+      <button type="button" className="todo-row-check" disabled={todo.done || (!!todo.repeat && todo.dueDate>date)} aria-label={todo.done ? (de?`${todo.title} erledigt`:`${todo.title} completed`) : (de?`${todo.title} erledigen`:`Complete ${todo.title}`)}
         onClick={() => {
           setRecentlyChecked(current => current.includes(todo.id) ? current : [...current, todo.id]);
           onComplete(todo.id);

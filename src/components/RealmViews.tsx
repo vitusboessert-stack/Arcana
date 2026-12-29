@@ -411,14 +411,8 @@ export function RealmViews(props: RealmViewsProps) {
         <div className="grid min-w-0 max-w-full gap-[var(--ui-section-gap)] overflow-x-hidden">
           <SettingsSection
             save={save}
-            onToggleSound={props.onToggleSound}
-            onChangeLanguage={props.onChangeLanguage}
-            onReplay={props.onReplayOnboarding}
-            onExport={props.onExportSave}
-            onImport={props.onImportSave}
-            onGoStart={props.onGoStart}
-            onReset={props.onOpenResetConfirm}
-          />
+            onCollapse={enabled=>props.updateHero(d=>{d.autoCollapseHabits=enabled})}
+            audio={<>
           <div className="audio-mix">
             {(['masterVolume','effectsVolume'] as const).map(key => {
               const master = key === 'masterVolume';
@@ -436,6 +430,16 @@ export function RealmViews(props: RealmViewsProps) {
           </div>
           <h2>{lang==='de'?'Hintergrundmusik':'Ambient Music'}</h2>
           {props.ambientSettings}
+            </>}
+            onToggleSound={props.onToggleSound}
+            onChangeLanguage={props.onChangeLanguage}
+            onReplay={props.onReplayOnboarding}
+            onExport={props.onExportSave}
+            onImport={props.onImportSave}
+            onGoStart={props.onGoStart}
+            onReset={props.onOpenResetConfirm}
+          />
+
         </div>
       )}
     </div>
@@ -2046,7 +2050,7 @@ function AchievementsSection({ save }: { save: HeroSave }) {
 }
 
 function SettingsSection({
-  save,
+  save, audio, onCollapse,
   onToggleSound,
   onChangeLanguage,
   onReplay,
@@ -2055,7 +2059,7 @@ function SettingsSection({
   onGoStart,
   onReset,
 }: {
-  save: HeroSave;
+  save: HeroSave; audio: React.ReactNode; onCollapse:(enabled:boolean)=>void;
   onToggleSound: (enabled: boolean) => void;
   onChangeLanguage: (lang: AppLanguage) => void;
   onReplay: () => void;
@@ -2089,8 +2093,10 @@ function SettingsSection({
   };
 
   return (
+    <>
+    <section className="settings-category">
+      <h2>{lang==='de'?'Personalisierung':'Personalization'}</h2>
     <div className="settings-row-group min-w-0 max-w-full overflow-x-hidden ui-card-radius border border-white/[0.07] bg-[#18181b]">
-      {/* Language Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-4 p-6">
         <div className="flex min-w-0 flex-1 items-start gap-3">
           <Globe className="mt-1 h-4 w-4 shrink-0 text-secondary" />
@@ -2119,18 +2125,21 @@ function SettingsSection({
       </div>
 
       <AppIconPicker de={lang==='de'}/>
-      {/* Offline PWA Install */}
-      <div className="flex flex-wrap items-center justify-between gap-4 p-6">
-        <div className="flex min-w-0 flex-1 items-start gap-3">
-          <Smartphone className="mt-1 h-4 w-4 shrink-0 text-secondary" />
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-[#f5f5f7]">{t.pwaSectionTitle}</p>
-            <p className="text-xs text-secondary">{t.pwaSectionDesc}</p>
-          </div>
-        </div>
-        <PWAInstallButton lang={lang} variant="settings" />
       </div>
-
+    </section>
+    <section className="settings-category">
+      <h2>{lang==='de'?'Habits':'Habits'}</h2>
+    <div className="settings-row-group min-w-0 max-w-full overflow-x-hidden ui-card-radius border border-white/[0.07] bg-[#18181b]">
+      <label className="flex items-center justify-between gap-4 p-6 text-sm font-semibold">
+        {lang==='de'?'Erledigte Habit-Gruppen automatisch einklappen':'Auto-collapse completed habit groups'}
+        <input type="checkbox" role="switch" className="collapse-setting" checked={!!save.autoCollapseHabits}
+          onChange={event=>onCollapse(event.target.checked)}/>
+      </label>
+      </div>
+    </section>
+    <section className="settings-category">
+      <h2>{lang==='de'?'Ton':'Sound'}</h2>
+    <div className="settings-row-group min-w-0 max-w-full overflow-x-hidden ui-card-radius border border-white/[0.07] bg-[#18181b]">
       <div className="flex flex-wrap items-center justify-between gap-4 p-6">
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-[#f5f5f7]">{lang==='de'?'Soundeffekte':'Sound Effects'}</p>
@@ -2148,6 +2157,22 @@ function SettingsSection({
           {save.soundEnabled ? t.soundOn : t.soundOff}
         </button>
       </div>
+      </div>
+      {audio}
+    </section>
+    <section className="settings-category">
+      <h2>{lang==='de'?'App':'App'}</h2>
+    <div className="settings-row-group min-w-0 max-w-full overflow-x-hidden ui-card-radius border border-white/[0.07] bg-[#18181b]">
+      <div className="flex flex-wrap items-center justify-between gap-4 p-6">
+        <div className="flex min-w-0 flex-1 items-start gap-3">
+          <Smartphone className="mt-1 h-4 w-4 shrink-0 text-secondary" />
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-[#f5f5f7]">{t.pwaSectionTitle}</p>
+            <p className="text-xs text-secondary">{t.pwaSectionDesc}</p>
+          </div>
+        </div>
+        <PWAInstallButton lang={lang} variant="settings" />
+      </div>
 
       <div className="flex flex-wrap items-center justify-between gap-4 p-6">
         <div>
@@ -2163,6 +2188,24 @@ function SettingsSection({
         </button>
       </div>
 
+      <div className="flex flex-wrap items-center justify-between gap-4 p-6">
+        <div>
+          <p className="text-sm font-semibold text-[#f5f5f7]">{t.titleScreen}</p>
+          <p className="text-xs text-secondary">{t.titleScreenDesc}</p>
+        </div>
+        <button
+          type="button"
+          onClick={onGoStart}
+          className="min-h-[36px] rounded-full border border-white/[0.08] bg-[#202024] px-4 py-2 text-xs font-semibold text-[#f5f5f7] hover:bg-[#2a2a30]"
+        >
+          {t.goToStart}
+        </button>
+      </div>
+      </div>
+    </section>
+    <section className="settings-category">
+      <h2>{lang==='de'?'Daten & Sicherung':'Data & backup'}</h2>
+    <div className="settings-row-group min-w-0 max-w-full overflow-x-hidden ui-card-radius border border-white/[0.07] bg-[#18181b]">
       <div className="flex flex-wrap items-center justify-between gap-4 p-6">
         <div>
           <p className="text-sm font-semibold text-[#f5f5f7]">{t.saveBackup}</p>
@@ -2186,18 +2229,22 @@ function SettingsSection({
 
       <div className="flex flex-wrap items-center justify-between gap-4 p-6">
         <div>
-          <p className="text-sm font-semibold text-[#f5f5f7]">{t.titleScreen}</p>
-          <p className="text-xs text-secondary">{t.titleScreenDesc}</p>
+          <p className="text-sm font-semibold text-[#ff453a]">{t.resetProgress}</p>
+          <p className="text-xs text-secondary">{t.resetProgressDesc}</p>
         </div>
         <button
           type="button"
-          onClick={onGoStart}
-          className="min-h-[36px] rounded-full border border-white/[0.08] bg-[#202024] px-4 py-2 text-xs font-semibold text-[#f5f5f7] hover:bg-[#2a2a30]"
+          onClick={onReset}
+          className="min-h-[36px] rounded-full bg-[#ff453a]/15 px-4 py-2 text-xs font-semibold text-[#ff6961] hover:bg-[#ff453a]/25"
         >
-          {t.goToStart}
+          {t.resetGame}
         </button>
       </div>
-
+      </div>
+    </section>
+    <section className="settings-category">
+      <h2>{lang==='de'?'Über Arcana':'About'}</h2>
+    <div className="settings-row-group min-w-0 max-w-full overflow-x-hidden ui-card-radius border border-white/[0.07] bg-[#18181b]">
       <div className="flex flex-wrap items-center justify-between gap-3 p-6">
         <div>
           <p className="text-xs text-secondary">Build {import.meta.env.VITE_ARCANA_BUILD}</p>
@@ -2214,20 +2261,8 @@ function SettingsSection({
           </button>
         </div>
       </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-4 p-6">
-        <div>
-          <p className="text-sm font-semibold text-[#ff453a]">{t.resetProgress}</p>
-          <p className="text-xs text-secondary">{t.resetProgressDesc}</p>
-        </div>
-        <button
-          type="button"
-          onClick={onReset}
-          className="min-h-[36px] rounded-full bg-[#ff453a]/15 px-4 py-2 text-xs font-semibold text-[#ff6961] hover:bg-[#ff453a]/25"
-        >
-          {t.resetGame}
-        </button>
       </div>
-    </div>
+    </section>
+    </>
   );
 }

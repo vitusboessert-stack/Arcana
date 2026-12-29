@@ -106,7 +106,12 @@ export interface TaskExtras {
   stake?: TaskStakeChoice & { day: string };
 }
 
-export interface TaskFormExtras {
+export interface TodoSchedule {
+  dueTime?: string;
+  repeat?: { rhythm: HabitRhythm; everyDays: number; weekdays: number[]; anchor?: number };
+}
+
+export interface TaskFormExtras extends TodoSchedule {
   description: string;
   steps: NonNullable<TaskExtras['steps']>;
   stakeChoice?: TaskStakeChoice;
@@ -134,7 +139,7 @@ export interface HabitItem extends TaskExtras {
 
 export type TodoEffort = 'varies' | 'light' | 'medium' | 'heavy';
 
-export interface TodoItem extends TaskExtras {
+export interface TodoItem extends TaskExtras, TodoSchedule {
   effort?: TodoEffort;
   chainId?: string;
   id: string;
@@ -654,6 +659,7 @@ export interface HeroSave {
   activeCosmetics: Partial<Record<'Frame' | 'Badge', string>>;
   friends: string[];
   soundEnabled: boolean;
+  autoCollapseHabits?: boolean;
   masterVolume?: number;
   effectsVolume?: number;
   faintCount: number;

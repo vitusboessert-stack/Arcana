@@ -3267,9 +3267,6 @@ html:lang(de) .pixel-dock > div {grid-template-columns:minmax(80px,1.36fr) 1fr r
 body .eq-sheet header button[data-sheet-close],body .v-body header button[data-sheet-close] {flex:none;min-width:44px}
 body .task-create-header .task-create-close {min-width:44px}
 
-.task-header-actions .habit-return {width:auto;padding-inline:12px;font-size:13px;font-weight:600}
-.task-header-actions .habit-return::before {width:100%;border-radius:12px}
-.habit-day:not([aria-current]) .habit-today-dot {background:#a5c898}
 .habit-history-list {display:grid;gap:var(--ui-card-gap)}
 .habit-history-list header {display:flex;align-items:center;justify-content:space-between;padding:0 4px 4px}
 .habit-history-list h2 {font-size:18px}
@@ -3281,3 +3278,26 @@ body .task-create-header .task-create-close {min-width:44px}
 .habit-history-list [data-status=slip] i {color:#ff9797;border-color:currentColor}
 .habit-history-empty {text-align:center;background:#19191c;padding:24px 16px;border-radius:var(--ui-card-radius)}
 .habit-history-empty p {margin-top:4px}
+
+.habit-calendar .habit-day[aria-current=date] {box-shadow:inset 0 0 0 1.5px var(--arcana-lavender)}
+.habit-today-dot[data-progress=full] {background:#a5ce94}
+.habit-today-dot[data-progress=partial] {background:#a5ce9466}
+.habit-today-dot[data-progress=none] {background:#86838e88}
+.task-header-actions {gap:0}
+.task-header-actions button::before {inset:3px}
+.milestone .completion-emblem {grid-column:2;color:#f5b369;background:#412c24}
+.milestone-name {text-align:center;color:var(--ui-secondary);overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){
+  .milestone .completion-emblem svg {animation:streak-flare 540ms ease-out both}
+  @keyframes streak-flare {0%{scale:.6;opacity:.2}55%{scale:1.15;filter:drop-shadow(0 0 8px #ff9127)}100%{scale:1}}
+}
+.settings-category {display:grid;gap:12px;min-width:0}
+.settings-category > h2 {font-size:18px;padding-inline:4px}
+.collapse-setting {appearance:none;width:44px;height:26px;border-radius:16px;background:#45434c;flex:none;padding:3px}
+.collapse-setting:checked {background:var(--arcana-lavender)}
+.collapse-setting::before {content:'';display:block;width:20px;height:20px;background:white;border-radius:50%}
+.collapse-setting:checked::before {translate:18px}
+.todo-tokens {display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}
+.todo-tokens button {background:#a58bc822;color:#d3bbed;border-radius:12px;padding:6px 12px;font-size:14px}
+.task-create-options .task-option-row input[type=time] {background:transparent!important;color:var(--ui-secondary);text-align:right}
+.completion-sheet.milestone .completion-continue {--completion-delay:160ms}

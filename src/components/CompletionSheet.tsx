@@ -9,6 +9,12 @@ import type { LifeDomain } from '../types/arcana';
 import { DomainBadgeIcon, RewardIcon } from './RewardIcons';
 import type { CompletionEvent } from '../engine/completionEvents';
 
+const milestones:Record<number,[string,string]>={
+  3:['First Steps','Erste Schritte'], 7:['Finding Rhythm','Im Rhythmus'],
+  14:['Steady Hands','Ruhige Hände'], 30:['Unbroken','Ungebrochen'],
+  60:['Devoted','Hingabe'], 100:['Relentless','Unaufhaltsam'], 365:['Legendary','Legendär']
+};
+
 export type CompletedTask = {
   key: string;
   title: string;
@@ -30,17 +36,33 @@ export function CompletionSheet({ task, lang, undoLabel, progress, onUndo, onClo
   onClose: () => void;
 }) {
   const advance = useRef(false);
-  const [page, setPage] = useState<"reward" | "level" | "rank">("reward");
-  if (page !== "reward") return <PromotionSheet key={page} {...promotion} lang={lang} rank={page === "rank"}
-    onClose={onClose} onNext={page === "level" && rankAt(promotion.to) > rankAt(promotion.from) ? () => setPage("rank") : onClose} />;
+  const undoing = useRef(false);
+  const [page, setPage] = useState<"reward" | "streak" | "level" | "rank">("reward");
+  const milestone = task.streak && milestones[task.streak];
+  const next = () => advance.current && promotion.to > promotion.from ? setPage("level") : onClose();
   const de = lang === 'de';
+  if (page === "streak" && milestone) return <CompanionMotionSheet key="streak" className="completion-sheet milestone" labelledBy="streak-title" onClose={next}>
+    {dismiss=><div className="completion-sheet-content">
+      <CelebrationSparks/>
+      <div className="completion-toolbar">
+        <div className="completion-emblem" aria-hidden="true"><FilledIcon name="flame" size={32}/></div>
+        <button data-sheet-close aria-label={de?'Schließen':'Close'} onClick={()=>dismiss()}/>
+      </div>
+      <p className="completion-divider">{task.streak} {de?'Tage in Folge':'day streak'}</p>
+      <h2 id="streak-title" className="completion-task-name">{milestone[de?1:0]}</h2>
+      <p className="milestone-name">{task.title}</p>
+      <button className="completion-continue" onClick={()=>dismiss()}>{de?'Weiter':'Continue'} <FilledIcon name="arrowRight" size={19}/></button>
+    </div>}
+  </CompanionMotionSheet>;
+  if (page === "level" || page === "rank") return <PromotionSheet key={page} {...promotion} lang={lang} rank={page === "rank"}
+    onClose={onClose} onNext={page === "level" && rankAt(promotion.to) > rankAt(promotion.from) ? () => setPage("rank") : onClose} />;
   const domainLabel = task.domainReward ? getDomainLabel(task.domainReward.domain, lang) : '';
 
-  return <CompanionMotionSheet className={task.perfectDay ? "completion-sheet daily-trophy" : "completion-sheet"} labelledBy="completion-title" onClose={() => advance.current && promotion.to > promotion.from ? setPage("level") : onClose()}>{dismiss => (
+  return <CompanionMotionSheet className={task.perfectDay ? "completion-sheet daily-trophy" : "completion-sheet"} labelledBy="completion-title" onClose={() => !undoing.current && milestone ? setPage("streak") : next()}>{dismiss => (
       <div className="completion-sheet-content">
         {task.perfectDay && <CelebrationSparks/>}
         <div className="completion-toolbar">
-          <button type="button" onClick={() => dismiss(onUndo)}><FilledIcon name="undo" size={16} />{undoLabel}</button>
+          <button type="button" onClick={() => { undoing.current=true; dismiss(onUndo); }}><FilledIcon name="undo" size={16} />{undoLabel}</button>
           <div className="completion-emblem" aria-hidden="true"><FilledIcon name={task.perfectDay ? "trophy" : "check"} size={33} /></div>
           <button type="button" onClick={() => dismiss()} data-sheet-close aria-label={de ? 'Schließen' : 'Close'}><FilledIcon name="close" size={19} /></button>
         </div>

@@ -1,3 +1,4 @@
+import { repeatTodo } from "./todoSchedule";
 import { syncAwards, volumes } from './keepsakes';
 import { type Action, armorProgress, discover, preparationProgress, recordWork, phase, power } from './encounters';
 import {syncLegacy,recordUse,legacy,trainingCount} from './legacy';
@@ -839,6 +840,7 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
           id: t.id || uid(),
           title: t.title || 'Task',
           dueDate: t.dueDate || '',
+          dueTime: t.dueTime, repeat: t.repeat,
           effort: t.effort === 'light' || t.effort === 'medium' || t.effort === 'heavy' ? t.effort : 'varies',
           priority: t.priority === 'A' || t.priority === 'C' ? t.priority : 'B',
           domain: LIFE_DOMAINS.includes(t.domain as LifeDomain)
@@ -874,6 +876,7 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
     activeCosmetics: raw.activeCosmetics || {},
     friends: Array.isArray(raw.friends) ? raw.friends : [],
     soundEnabled: raw.soundEnabled ?? true,
+    autoCollapseHabits: raw.autoCollapseHabits === true,
     masterVolume: Number.isFinite(raw.masterVolume) ? Math.max(0, Math.min(1, raw.masterVolume!)) : 1,
     effectsVolume: Number.isFinite(raw.effectsVolume) ? Math.max(0, Math.min(1, raw.effectsVolume!)) : .75,
     faintCount: raw.faintCount ?? 0,
@@ -1549,7 +1552,7 @@ export function syncDailyQuestBoard(s: HeroSave): DailyQuestBoard {
   }
 
   for (const t of s.todos) {
-    if (t.skippedDates?.includes(d)) continue;
+    if (t.skippedDates?.includes(d) || (t.repeat && t.dueDate>d)) continue;
     if (!t.done || s.dailyBoard.quests.some((q) => q.refType === 'todo' && q.refId === t.id)) {
       candidates.push({
         refType: 'todo',
@@ -2184,7 +2187,7 @@ export function completeTodo(
   mechanicImpact: 'weakness' | 'resisted' | 'normal';
 } {
   const t = s.todos.find((x) => x.id === id);
-  if (!t || t.done) {
+  if (!t || t.done || (t.repeat && t.dueDate>today())) {
     return {
       ok: false,
       leveledUp: false,
@@ -2227,6 +2230,7 @@ export function completeTodo(
   settleTaskStake(s, t, true);
   const date = today();
   const dailyRecord = ensureDailyRecord(s, date);
+  if (t.repeat && !t.chainId) s.todos.push(repeatTodo(t,uid(),date));
   advanceJourneys(s, 'todo:' + id);
   recordEntry(s, date, t.title);
   dailyRecord.todosCompleted = dailyRecord.todosCompleted === undefined
@@ -3806,11 +3810,11 @@ export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = f
   if (resetMode === 'clear-all') {
     const activeSteps = new Set(readAdventure(s).chains.map(({ todoId }) => todoId));
     const beforeCount = s.todos.length;
-    s.todos = s.todos.filter((todo) => (activeSteps.has(todo.id) || todo.stake) && !todo.done);
+    s.todos = s.todos.filter((todo) => (activeSteps.has(todo.id) || todo.stake || todo.repeat) && !todo.done);
     todosResetCount = beforeCount - s.todos.length;
   } else if (resetMode === 'uncheck-all') {
     const beforeCount = s.todos.length;
-    s.todos = s.todos.filter((todo) => !todo.chainId || !todo.done);
+    s.todos = s.todos.filter((todo) => (!todo.chainId && !todo.repeat) || !todo.done);
     todosResetCount = beforeCount - s.todos.length;
     for (const t of s.todos) {
       if (t.done) {

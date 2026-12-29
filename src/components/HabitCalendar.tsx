@@ -1,3 +1,4 @@
+import {habitProgress} from '../engine/habitHistory';
 import { TurtleIcon } from './TurtleIcon';
 import { HeaderSlot } from './HeaderSlot';
 import { FilledIcon } from './FilledIcon';
@@ -14,13 +15,6 @@ const mondayOffset = (date: string) => (toDate(date).getDay()+6)%7;
 export function HabitCalendar({save,date,today,lang,onDate,minimal,onMinimal,onAdd}: {
   save:HeroSave; date:string; today:string; lang:HeroSave['language']; onDate:(date:string)=>void; minimal:boolean; onMinimal:()=>void; onAdd:()=>void;
 }) {
-  const activity = new Set<string>();
-  for (const habit of [...save.habits,...(save.archivedTasks??[])]) {
-    if ('doneDates' in habit) {
-      for (const day of habit.doneDates) activity.add(day);
-      for (const day of habit.slips) activity.add(day);
-    }
-  }
   const de=lang==='de';
   const locale=de?'de-DE':'en-GB';
   const [expanded,setExpanded]=useState(false);
@@ -56,13 +50,16 @@ export function HabitCalendar({save,date,today,lang,onDate,minimal,onMinimal,onA
   const weekday=(day:string) => toDate(day).toLocaleDateString(locale,{weekday:'short'});
   const selectedLabel=new Intl.DateTimeFormat(locale,{weekday:'short',month:'short',day:'numeric',numberingSystem:'latn'}).formatToParts(toDate(date));
   const changeMonth=(by:number)=>setMonth(keyFor(new Date(monthDate.getFullYear(),monthDate.getMonth()+by,1,12)));
-  const dayButton=(key:string,weekly:boolean)=><button key={key} type="button" className="habit-day" aria-pressed={key===date}
+  const dayButton=(key:string,weekly:boolean)=>{
+    const progress=habitProgress(save,key,today);
+    return <button key={key} type="button" className="habit-day" aria-pressed={key===date}
     aria-label={toDate(key).toLocaleDateString(locale,{dateStyle:'full'})} aria-current={key===today?'date':undefined}
     data-future={key>today} onClick={()=>{onDate(key); if(expanded)setExpanded(false);}}>
     {weekly && <span>{weekday(key).slice(0,1)}</span>}
     <strong>{toDate(key).getDate()}</strong>
-    {(key === today || activity.has(key)) && <span aria-hidden="true" className="habit-today-dot" />}
+    {progress && <span data-progress={progress} aria-hidden="true" className="habit-today-dot" />}
   </button>;
+  };
 
   return <>
     <HeaderSlot><header className="page-top-bar task-workspace-header habit-workspace-header">
@@ -70,8 +67,8 @@ export function HabitCalendar({save,date,today,lang,onDate,minimal,onMinimal,onA
         ? <span className="habit-header-day" key={i}>{value}</span>
         : value)}</h1>
       <div className="task-header-actions">
-        {date!==today ? <button type="button" className="habit-return" onClick={()=>{onDate(today);setExpanded(false)}}>
-          {de?'Heute':'Today'}
+        {date!==today ? <button type="button" className="habit-return" aria-label={de?'Heute':'Today'} onClick={()=>{onDate(today);setExpanded(false)}}>
+          <FilledIcon name="undo" />
         </button> : <button type="button" aria-label="Slow Day" aria-pressed={minimal} onClick={onMinimal}>
           <TurtleIcon/>
         </button>}

@@ -57,7 +57,12 @@ export function TaskDetails({save,task,close,act}:{
             {locked && <small>{t('Finish the stake or quest first.','Schließe erst den Einsatz oder die Quest ab.')}</small>}
           </div>
         </>}
-        <div className="td-tags"><span>{schedule}</span><span>{getDomainLabel(domain,lang)}</span><span>{t('Priority','Priorität')} {priority}</span>
+        <div className="td-tags"><span>{schedule}{'done' in task && task.dueTime && ' · '+task.dueTime}</span>
+          {'done' in task && task.repeat && <span>↻ {({
+            daily:t('Daily','Täglich'), monthly:t('Monthly','Monatlich'),
+            every:t('Every '+task.repeat.everyDays+' days','Alle '+task.repeat.everyDays+' Tage'),
+            weekdays:task.repeat.weekdays.map(day=>new Date(2023,0,1+day).toLocaleDateString(lang,{weekday:'short'})).join(', ')
+          })[task.repeat.rhythm]}</span>}<span>{getDomainLabel(domain,lang)}</span><span>{t('Priority','Priorität')} {priority}</span>
           {'done' in task && <span>{effortLabels[task.effort ?? 'varies'][de?0:1]}</span>}</div>
         {task.description && <p className="td-note">{task.description}</p>}
         <h3>{t('History','Verlauf')}{habit && !bad && <span><span className={habit.streak > 0 ? 'streak-flame' : undefined}><AchievementArt id="rare-streak-7"/></span>{habit.streak}</span>}</h3>
@@ -87,7 +92,7 @@ export function TaskDetails({save,task,close,act}:{
           </>}
           <button onClick={()=>run('edit')}><FilledIcon name="edit"/>{t('Edit','Bearbeiten')}</button>
         </footer>
-        <button className="td-complete" onClick={()=>done?dismiss():run('complete')}>
+        <button disabled={'done' in task && !!task.repeat && task.dueDate>date && !done} className="td-complete" onClick={()=>done?dismiss():run('complete')}>
           {bad&&!done?<FilledIcon name="close"/>:<FilledIcon name="check"/>}{done?t('Close','Schließen'):bad?t('Log slip','Ausrutscher erfassen'):t('Complete','Erledigen')}
         </button>
       </div>;

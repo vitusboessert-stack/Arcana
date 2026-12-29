@@ -1,3 +1,4 @@
+import {parseTodo} from '../engine/todoSchedule';
 import { HabitArt } from './HabitArt';
 import { honors } from '../engine/journeys';
 import { avatarLandscape } from '../sprites/paintedBackdrops';
@@ -536,22 +537,9 @@ function HabitFormModal({
             {(['A', 'B', 'C'] as const).map(grade => <option key={grade} value={grade}>{grade} · {PRIORITY_CONFIG[grade].xpMult}×</option>)}
           </select>
         </TaskOption>
-          <TaskOption label={de ? 'Wiederholen' : 'Repeat'}>
-            <select value={rhythm} disabled={Boolean(initialHabit?.stake)} onChange={event => setRhythm(event.target.value as HabitRhythm)}>
-              <option value="daily">{de ? 'Täglich' : 'Daily'}</option><option value="every">{de ? 'Alle N Tage' : 'Every N days'}</option>
-              <option value="monthly">{de ? 'Monatlich' : 'Monthly'}</option><option value="weekdays">{de ? 'Wochentage' : 'Weekdays'}</option>
-            </select>
-          </TaskOption>
-          {rhythm === 'every' && <TaskOption label={de ? 'Tage' : 'Days'}>
-            <input type="number" min={2} max={7} required value={everyDays} disabled={Boolean(initialHabit?.stake)}
-              onChange={event => setEveryDays(Number(event.target.value))} />
-          </TaskOption>}
-          {rhythm === 'weekdays' && <TaskOption label={de ? 'Wochentage' : 'Weekdays'}>
-            <select multiple value={weekdays.map(String)} disabled={Boolean(initialHabit?.stake)}
-              onChange={event => setWeekdays(Array.from(event.target.selectedOptions, option => Number(option.value)))}>
-              {WEEKDAY_NAMES.map((day, index) => <option key={day} value={index}>{new Intl.DateTimeFormat(lang, { weekday: 'short' }).format(new Date(2026, 0, 4 + index))}</option>)}
-            </select>
-          </TaskOption>}
+          <RepeatFields de={de} rhythm={rhythm} everyDays={everyDays} weekdays={weekdays}
+            setEveryDays={setEveryDays} setWeekdays={setWeekdays} locked={!!initialHabit?.stake}
+            setRhythm={value=>{if(value!=='none') setRhythm(value)}}/>
           <StakeFields fields={fields} save={save} de={de} editable={!initialHabit?.doneDates.includes(today()) && !initialHabit?.slips.includes(today())} initial={initialHabit?.stake} />
         </div>
         {onDelete && <button className="task-form-delete" type="button" onClick={onDelete}>{t.deleteHabit}</button>}
@@ -559,6 +547,33 @@ function HabitFormModal({
       </form>
     </div>
   );
+}
+
+function RepeatFields({de,rhythm,setRhythm,everyDays,setEveryDays,weekdays,setWeekdays,locked=false,optional=false}:{
+  de:boolean; rhythm:HabitRhythm|'none'; setRhythm:(value:HabitRhythm|'none')=>void;
+  everyDays:number; setEveryDays:(value:number)=>void; weekdays:number[]; setWeekdays:(value:number[])=>void;
+  locked?:boolean; optional?:boolean;
+}) {
+  const lang=de?'de':'en';
+  return <>
+          <TaskOption label={de ? 'Wiederholen' : 'Repeat'}>
+            <select value={rhythm} disabled={locked} onChange={event => setRhythm(event.target.value as HabitRhythm | "none")}>
+              {optional && <option value="none">{de?'Nie':'Never'}</option>}
+              <option value="daily">{de ? 'Täglich' : 'Daily'}</option><option value="every">{de ? 'Alle N Tage' : 'Every N days'}</option>
+              <option value="monthly">{de ? 'Monatlich' : 'Monthly'}</option><option value="weekdays">{de ? 'Wochentage' : 'Weekdays'}</option>
+            </select>
+          </TaskOption>
+          {rhythm === 'every' && <TaskOption label={de ? 'Tage' : 'Days'}>
+            <input type="number" min={2} max={7} required value={everyDays} disabled={locked}
+              onChange={event => setEveryDays(Number(event.target.value))} />
+          </TaskOption>}
+          {rhythm === 'weekdays' && <TaskOption label={de ? 'Wochentage' : 'Weekdays'}>
+            <select required multiple value={weekdays.map(String)} disabled={locked}
+              onChange={event => setWeekdays(Array.from(event.target.selectedOptions, option => Number(option.value)))}>
+              {WEEKDAY_NAMES.map((day, index) => <option key={day} value={index}>{new Intl.DateTimeFormat(lang, { weekday: 'short' }).format(new Date(2026, 0, 4 + index))}</option>)}
+            </select>
+          </TaskOption>}
+  </>;
 }
 
 function TodoFormModal({
@@ -583,6 +598,16 @@ function TodoFormModal({
   const [title, setTitle] = useState(initialTodo?.title || '');
   const [effort, setEffort] = useState<TodoEffort>(initialTodo?.effort ?? 'varies');
   const [dueDate, setDueDate] = useState(initialTodo?.dueDate || '');
+  const [dueTime,setDueTime]=useState(initialTodo?.dueTime||'');
+  const [rhythm,setRhythm]=useState<HabitRhythm|'none'>(initialTodo?.repeat?.rhythm??'none');
+  const [everyDays,setEveryDays]=useState(initialTodo?.repeat?.everyDays??3);
+  const [weekdays,setWeekdays]=useState(initialTodo?.repeat?.weekdays??[1,2,3,4,5]);
+  const parsed=parseTodo(!initialTodo || title!==initialTodo.title ? title : '');
+  const dateToken=initialTodo?.stake ? '' : parsed.dateToken||'';
+  const dateValue=dateToken?parsed.date:dueDate;
+  const timeValue=parsed.time||dueTime;
+  const strip=(text:string,token:string)=>text.replace(token,'').replace(/\s+/g,' ').trim();
+  const cleanTitle=strip(strip(title,dateToken),parsed.timeToken);
   const [priority, setPriority] = useState<TaskPriority>(initialTodo?.priority || 'B');
   const [domain, setDomain] = useState<LifeDomain>(
     initialTodo?.domain || inferDomain(initialTodo?.title || '')
@@ -592,7 +617,7 @@ function TodoFormModal({
 
   const de = lang === 'de';
   const fields = useTaskFormExtras(initialTodo);
-  const draft = JSON.stringify([title,priority,domain,timeOfDay,effort,dueDate,fields]);
+  const draft = JSON.stringify([title,priority,domain,timeOfDay,effort,dueDate,dueTime,rhythm,everyDays,weekdays,fields]);
   const original = useRef(draft);
 
   return (
@@ -600,8 +625,12 @@ function TodoFormModal({
       <TaskCreateHeader title={titleText} onClose={onClose} />
       <form className="space-y-4" onSubmit={event => {
         event.preventDefault();
-        if (!title.trim()) return;
-        onSubmit(title.trim(), dueDate, priority, domain, timeOfDay, effort, fields.data());
+        if (!cleanTitle) return;
+        const deadline=dateValue || (timeValue || rhythm!=='none' ? today() : '');
+        const repeat=rhythm==='none'?undefined:{rhythm,everyDays,weekdays,
+          anchor:initialTodo?.dueDate===deadline ? initialTodo.repeat?.anchor : undefined};
+        onSubmit(cleanTitle, deadline, priority, domain, timeOfDay, effort,
+          {...fields.data(),repeat,dueTime:timeValue||undefined});
       }}>
         <div className="task-create-intro">
           <div className="task-title-row">
@@ -611,6 +640,11 @@ function TodoFormModal({
             if (!domainManual) setDomain(inferDomain(next));
           }} />
           </div>
+          {(dateToken || parsed.timeToken) && <div className="todo-tokens">
+            {[dateToken,parsed.timeToken].filter(Boolean).map(token=><button type="button" key={token}
+              aria-label={(de?'Entfernen':'Remove')+' '+token}
+              onClick={()=>setTitle(strip(title,token))}>{token} ×</button>)}
+          </div>}
           <input className="task-form-description" aria-label={de ? 'Beschreibung' : 'Description'}
             placeholder={de ? 'Beschreibung hinzufügen' : 'Add a description'} maxLength={240}
             value={fields.description} onChange={event => fields.setDescription(event.target.value)} />
@@ -637,13 +671,24 @@ function TodoFormModal({
               {Object.entries(effortLabels).map(([key, label]) => <option key={key} value={key}>{label[de ? 0 : 1]}</option>)}
             </select>
           </TaskOption>
+          {!initialTodo?.chainId && <RepeatFields optional de={de} rhythm={rhythm} everyDays={everyDays} weekdays={weekdays}
+            setEveryDays={setEveryDays} setWeekdays={setWeekdays} setRhythm={setRhythm} locked={!!initialTodo?.done}/>}
           <TaskOption label={de ? 'Frist' : 'Deadline'}>
-            <input type="date" value={dueDate} disabled={Boolean(initialTodo?.stake)} onChange={event => setDueDate(event.target.value)} />
+            <input type="date" value={dateValue} disabled={Boolean(initialTodo?.stake)} onChange={event => {
+              if(dateToken) setTitle(strip(title,dateToken));
+              setDueDate(event.target.value);
+            }} />
+          </TaskOption>
+          <TaskOption label={de?'Uhrzeit':'Due time'}>
+            <input type="time" value={timeValue} onChange={event=>{
+              if(parsed.timeToken) setTitle(strip(title,parsed.timeToken));
+              setDueTime(event.target.value);
+            }}/>
           </TaskOption>
           <StakeFields fields={fields} save={save} de={de} editable={!initialTodo?.done} initial={initialTodo?.stake} />
         </div>
         {onDelete && <button className="task-form-delete" type="button" onClick={onDelete}>{de ? 'Aufgabe löschen' : 'Delete To-Do'}</button>}
-        <button type="submit"><Check size={17} aria-hidden="true" />{submitLabel}</button>
+        <button type="submit" disabled={!cleanTitle}><Check size={17} aria-hidden="true" />{submitLabel}</button>
       </form>
     </div>
   );
