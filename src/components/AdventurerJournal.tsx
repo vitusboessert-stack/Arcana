@@ -158,7 +158,7 @@ export function AdventurerJournal({ save, back, update }: Props) {
       touch.current = null;
     }}>
       <header className="journal-hero">
-        <JournalLandscape mood={record?.journalMood}/>
+        <JournalLandscape mood={record?.journalMood} panoramic/>
         <button className="journal-back" aria-label={de ? 'Zurück' : 'Back'} onClick={back}><ChevronLeft /></button>
         <h1>Journal</h1>
       </header>

@@ -6,10 +6,10 @@ const branches = [
   [369,43,.82,21],[351,60,.98,-8],[321,49,.84,-20],[286,63,.64,15],
 ];
 
-export function JournalLandscape({mood=2, miniature=false}:{mood?:number; miniature?:boolean}) {
+export function JournalLandscape({mood=2, miniature=false, panoramic=false}:{mood?:number; miniature?:boolean; panoramic?:boolean}) {
   const id = useId().replace(/:/g,'');
   return <div className="journal-land" data-mood={mood} aria-hidden>
-    <svg viewBox={miniature ? '177 0 166 200' : '0 0 400 200'} preserveAspectRatio="xMaxYMin slice">
+    <svg viewBox={miniature ? '177 0 166 200' : panoramic ? '0 -152 400 352' : '0 0 400 200'} preserveAspectRatio="xMaxYMin slice">
       <defs>
         <linearGradient id={id+'leaves'} x2=".35" y2="1">
           <stop stopColor="#918361"/><stop offset=".52" stopColor="#65604e"/><stop offset="1" stopColor="#45434a"/>
@@ -34,14 +34,14 @@ export function JournalLandscape({mood=2, miniature=false}:{mood?:number; miniat
           <use href={'#'+id+'sprig'} transform="translate(-21 1) scale(.62)" fill="#b39568" opacity=".7"/>
         </g>
         <linearGradient id={id+'sky'} x2="0" y2="1">
-          <stop stopColor="var(--sky)"/><stop offset=".56" stopColor="var(--light)"/>
+          <stop stopColor="var(--sky)"/><stop offset={panoramic ? ".75" : ".56"} stopColor="var(--light)"/>
         </linearGradient>
         <radialGradient id={id+'glow'}>
           <stop stopColor="#ffeba6"/><stop offset="1" stopColor="#ffc676" stopOpacity="0"/>
         </radialGradient>
         <path id={id+'pine'} d="M0 0l-4 10 2-1-5 9 4-1-6 10h18l-6-10 4 1-5-9 2 1Z"/>
       </defs>
-      <rect width="400" height="200" fill={`url(#${id}sky)`}/>
+      <rect width="400" y={panoramic ? -152 : 0} height={panoramic ? 352 : 200} fill={`url(#${id}sky)`}/>
       <g className="journal-sun">
         <circle cx="129" cy="86" r="72" fill={`url(#${id}glow)`}/>
         <circle cx="129" cy="86" r="15" fill="#fff5cc"/>
