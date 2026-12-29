@@ -22,6 +22,8 @@ export function habitDay(save: HeroSave, date: string, today: string) {
 }
 
 export function habitProgress(save:HeroSave, date:string, today:string) {
+  if (date > today) return;
+  if (date === today) return "today";
   const rows=habitDay(save,date,today);
   if (!rows.length) return;
   const count=rows.filter(row=>row.complete).length;

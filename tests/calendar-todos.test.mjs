@@ -44,7 +44,7 @@ test('repeating to-do generates a single fresh occurrence across reset modes',()
 test('calendar dots distinguish no plan, open, partial, complete',()=>{
   const s=defaultSave(), day=today();
   s.habits=[];
-  const check=()=>habitProgress(s,day,day);
+  const check=()=>habitProgress(s,day,shiftDate(day,1));
   assert.equal(check(),undefined);
   s.habits=['a','b'].map(id=>({id,kind:'good',rhythm:'daily',createdDate:day,slips:[],doneDates:[]}));
   assert.equal(check(),'none');
@@ -52,4 +52,16 @@ test('calendar dots distinguish no plan, open, partial, complete',()=>{
   assert.equal(check(),'partial');
   s.habits[1].doneDates.push(day);
   assert.equal(check(),'full');
+});
+
+test('only today has an accent dot, which moves at midnight',()=>{
+  const s=defaultSave(), day='2026-12-31', next='2027-01-01';
+  s.habits=[];
+  assert.equal(habitProgress(s,day,day),'today');
+  s.habits=[{id:'a',kind:'good',rhythm:'daily',createdDate:day,slips:[],doneDates:[day]}];
+  assert.equal(habitProgress(s,day,day),'today');
+  assert.equal(habitProgress(s,next,day),undefined);
+  assert.equal(habitProgress(s,day,next),'full');
+  assert.equal(habitProgress(s,next,next),'today');
+  assert.equal(habitProgress(s,'2027-01-02',next),undefined);
 });
