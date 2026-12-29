@@ -532,11 +532,7 @@ function HabitFormModal({
             {LIFE_DOMAINS.map(item => <option key={item} value={item}>{getDomainLabel(item, lang)}</option>)}
           </select>
         </TaskOption>
-        <TaskOption label={de ? 'Priorität' : 'Priority'}>
-          <select value={priority} onChange={event => setPriority(event.target.value as TaskPriority)}>
-            {(['A', 'B', 'C'] as const).map(grade => <option key={grade} value={grade}>{grade} · {PRIORITY_CONFIG[grade].xpMult}×</option>)}
-          </select>
-        </TaskOption>
+        <PriorityPicker de={de} value={priority} onChange={setPriority} />
           <RepeatFields de={de} rhythm={rhythm} everyDays={everyDays} weekdays={weekdays}
             setEveryDays={setEveryDays} setWeekdays={setWeekdays} locked={!!initialHabit?.stake}
             setRhythm={value=>{if(value!=='none') setRhythm(value)}}/>
@@ -547,6 +543,26 @@ function HabitFormModal({
       </form>
     </div>
   );
+}
+
+function PriorityPicker({de,value,onChange}: {
+  de:boolean; value:TaskPriority; onChange:(priority:TaskPriority)=>void;
+}) {
+  const label=de?'Priorität':'Priority';
+  return <div className="task-option-row">
+    <span>{label}</span>
+    <div className="priority-picker" role="radiogroup" aria-label={label}>
+      {(['A','B','C'] as const).map(grade=>{
+        const {color,bg,xpMult}=PRIORITY_CONFIG[grade];
+        const hint=grade+' · '+xpMult.toLocaleString(de?'de':'en')+'× XP';
+        return <label key={grade} title={hint} style={{color}}>
+          <input type="radio" name="priority" value={grade} checked={value===grade}
+            aria-label={hint} onChange={()=>onChange(grade)}/>
+          <span style={{backgroundColor:value===grade?bg:undefined}}>{grade}</span>
+        </label>;
+      })}
+    </div>
+  </div>;
 }
 
 function RepeatFields({de,rhythm,setRhythm,everyDays,setEveryDays,weekdays,setWeekdays,locked=false,optional=false}:{
@@ -661,11 +677,7 @@ function TodoFormModal({
             {LIFE_DOMAINS.map(item => <option key={item} value={item}>{getDomainLabel(item, lang)}</option>)}
           </select>
         </TaskOption>
-        <TaskOption label={de ? 'Priorität' : 'Priority'}>
-          <select value={priority} onChange={event => setPriority(event.target.value as TaskPriority)}>
-            {(['A', 'B', 'C'] as const).map(grade => <option key={grade} value={grade}>{grade} · {PRIORITY_CONFIG[grade].xpMult}×</option>)}
-          </select>
-        </TaskOption>
+        <PriorityPicker de={de} value={priority} onChange={setPriority} />
           <TaskOption label={de ? 'Aufwand' : 'Effort'}>
             <select value={effort} onChange={event => setEffort(event.target.value as TodoEffort)}>
               {Object.entries(effortLabels).map(([key, label]) => <option key={key} value={key}>{label[de ? 0 : 1]}</option>)}

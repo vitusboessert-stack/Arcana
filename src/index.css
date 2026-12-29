@@ -2006,6 +2006,18 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
   text-align: end;
   text-overflow: ellipsis;
 }
+.priority-picker {
+  display:grid; grid-template-columns:repeat(3,1fr); justify-self:end;
+  width:min(100%,144px); border-radius:12px; background:#101014; padding:3px;
+}
+.priority-picker label {position:relative;display:grid;cursor:pointer}
+.priority-picker input {position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
+.priority-picker span {
+  display:grid;place-items:center;height:28px;border-radius:9px;font-weight:600;
+  pointer-events:none;
+}
+.priority-picker input:checked + span {box-shadow:inset 0 0 0 1px currentColor}
+.priority-picker input:focus-visible + span {outline:2px solid white}
 .task-form .task-option-row > span:nth-child(2) { text-align: end; }
 .task-form .task-option-row:has(> select:not([multiple])) { position: relative; }
 .task-form .task-option-row > select:not([multiple]) {
@@ -2194,7 +2206,7 @@ html:has(.motion-sheet[open]) .game-scroll { overflow: hidden; }
 }
 
 .task-header-actions button::before { inset: max(4px, calc((var(--ui-touch) - 33px) / 2)); }
-.task-header-actions button svg { width: .875rem; height: .875rem; }
+.task-header-actions button svg { width: 1.125rem; height: 1.125rem; }
 .settings-row-group {
   min-width: 0;
   max-width: 100%;
