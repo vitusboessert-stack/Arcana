@@ -106,17 +106,17 @@ export const FocusScene = memo(function FocusScene({ active, finished, studying,
     nextScene.src = active ? portalArt : libraryArt;
     void nextScene.decode().catch(() => {});
   }, [active]);
-  return <svg className="focus-scene" viewBox={active ? "0 35 294 540" : "0 -48 294 550"} preserveAspectRatio={active ? "xMidYMin slice" : "xMidYMid slice"} aria-hidden="true" data-studying={studying}>
+  return <svg className="focus-scene" viewBox={active ? "0 0 294 610" : "0 -84 294 628"} preserveAspectRatio={active ? "xMidYMin slice" : "xMidYMid slice"} aria-hidden="true" data-studying={studying}>
     <defs>
       <radialGradient id={`${id}-portal`}><stop stopColor="#3c215b" stopOpacity=".16" /><stop offset=".76" stopColor="#ad6bde" stopOpacity=".04" /><stop offset="1" stopColor="#df9cf9" stopOpacity=".55" /></radialGradient>
       <radialGradient id={`${id}-lamp`}><stop stopColor="#ffc27e" stopOpacity=".31" /><stop offset="1" stopColor="#ffc27e" stopOpacity="0" /></radialGradient>
     </defs>
     <image id={id+"-room"} href={active ? libraryArt : portalArt} width="294" height="441" />
     {!active ? <>
-      <svg y="-48" width="294" height="110" viewBox="0 0 294 62" preserveAspectRatio="none">
+      <svg y="-84" width="294" height="146" viewBox="0 0 294 62" preserveAspectRatio="none">
         <use href={'#'+id+'-room'}/>
       </svg>
-      <svg y="351" width="294" height="151" viewBox="0 351 294 90" preserveAspectRatio="none">
+      <svg y="351" width="294" height="193" viewBox="0 351 294 90" preserveAspectRatio="none">
         <use href={'#'+id+'-room'}/>
       </svg>
       <path d={portalShape} fill={`url(#${id}-portal)`} stroke="#aa7ac5" strokeWidth="1.8" className="focus-portal-glow" />
@@ -131,7 +131,7 @@ export const FocusScene = memo(function FocusScene({ active, finished, studying,
         : <g data-pet={pet.id} transform="translate(160 280) scale(1.52)"><g dangerouslySetInnerHTML={{ __html: paintPetFromBehind(pet) }} /></g>)}
     </> : <>
       {/* Extend the rug under the floating controls without stretching the desk or pet. */}
-      <svg y="344" width="294" height="231" viewBox="0 344 294 97" preserveAspectRatio="none">
+      <svg y="344" width="294" height="266" viewBox="0 344 294 97" preserveAspectRatio="none">
         <use href={'#'+id+'-room'}/>
       </svg>
       <g className="focus-lamp-light" fill={`url(#${id}-lamp)`}>

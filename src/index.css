@@ -2338,7 +2338,7 @@ html:has(.motion-sheet[open]) .game-scroll { overflow: hidden; }
 .painted-camp-art, .painted-camp-actions { position: absolute; inset: 0; width: 100%; height: 100%; }
 .painted-camp-art { display: block; }
 .painted-camp-actions .camp-avatar {
-  --camp-art-width: max(100cqw, calc(100cqh * 360 / 620));
+  --camp-art-width: max(100cqw, calc(100cqh * 360 / 756));
   left: calc(50% - var(--camp-art-width) * .385);
   top: calc(50% - var(--camp-art-width) * .026);
   width: calc(var(--camp-art-width) * .415);
@@ -3405,7 +3405,7 @@ html[data-scene-idle] [data-favored=true]::after {
   .camp-workspace .v-town {width:100%}
   .v-town .v-fountain {bottom:calc(var(--dock-height) + 4px)}
   .camp-workspace .painted-camp-actions .camp-pet-seat {
-    left:65%;width:min(25cqw,12cqh);height:min(25cqw,12cqh);bottom:calc(var(--dock-height) + 80px);
+    left:65%;width:min(25cqw,12cqh);height:min(25cqw,12cqh);bottom:max(24cqh,calc(var(--dock-height) + 80px));
   }
 }
 

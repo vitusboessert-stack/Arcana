@@ -90,7 +90,12 @@ export function Village({save, update, open, phase}: Props & {phase:TimePhase; o
       full ? (de ? 'Volle Gesundheit' : 'Full health') : (de ? 'Essen' : 'Eat')}</button>
   </>;
   return <section className="camp-view-fit v-town" data-time={phase} data-season={season} data-weather={weather} aria-label={de?'Dorf':'Village'}>
-    <img width={887} height={1774} className="v-town-art" src={town} alt="" />
+    <svg className="v-town-art v-panorama" viewBox="0 0 887 1952" preserveAspectRatio="none" aria-hidden>
+      <image href={town} width="887" height="1774"/>
+      <svg y="1620" width="887" height="332" viewBox="0 1620 887 154" preserveAspectRatio="none">
+        <image href={town} width="887" height="1774"/>
+      </svg>
+    </svg>
     <svg className="v-town-art" viewBox="0 0 887 1774" preserveAspectRatio="none" aria-hidden="true">
       {/* Unbroken curtain wall between the two western towers. */}
       <defs>
