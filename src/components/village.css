@@ -278,7 +278,7 @@ body .v-town > dialog.v-sheet[open][data-iris-entry]::backdrop {
   -webkit-backdrop-filter:none;
   backdrop-filter:none;
 }
-.v-trip .trip-pet {width:22px;height:22px;flex:none}
+.v-trip .trip-pet {width:24px;height:24px;flex:none}
 @media (prefers-reduced-motion:no-preference) {
   .trip-pet.running .pet-body {animation:trip-hop 320ms ease-in-out infinite}
   .trip-pet.running :is(.pet-step,.pet-step-near) {animation:trip-stride 640ms ease-in-out infinite}
