@@ -44,6 +44,10 @@ export function traveller(
   const cape = `<path fill="${cloak}" d="M15.72 19L30 18Q30.11 30 34.53 50.98L24.09 54.21 12.31 51.12 14.71 29Z"/>
     <path fill="${fold}" d="M15.88 22L20.62 28 14.78 49.45ZM26 29L30.11 23 33.6 50.91 29 48.54ZM23.44 32L25.44 52 22.73 53.4Z"/>
     <path fill="${trim}" d="M12.32 51.14L12.43 49.93 24.04 53.16 34.3 49.93 34.56 51.09 24.08 54.3Z"/>`;
+  // Lay the outer fold over the raised sleeve, following the shoulder cap.
+  const shoulder = pose === 'portal' ? `<path fill="${cloak}" d="M26 16.34L30 16.45Q34.91 16.8 35.4 22.9L31.36 25.56 27.1 21Z"/>
+    <path fill="${fold}" d="M30.1 18.06L35.4 22.9 31.36 25.56Z"/>
+    <path fill="${trim}" d="M30.2 24.96L35.29 22.12 35.46 22.96 31.33 25.62Z"/>` : '';
   const collar = `<path fill="${fold}" d="M14.88 20.21L16.33 17.32 21.29 15.7 25.31 15.63 30.2 17 31.74 22.47 23.17 34.36 14.3 24Z"/>
     <path fill="${cloak}" d="M14.3 23.45L15.36 18.62 23.12 20.34 30.26 18.51 31.43 23.74 23.12 32.86Z"/>
     <path fill="${rim}" d="M14.82 20L16.71 16.67 20.72 15.95 23.7 17.91 26.29 15.96 30.76 18.12 24.34 20.64Z"/>
@@ -53,14 +57,24 @@ export function traveller(
     head,
     hairArt,
     halo: rearHalo,
-    collar: (capeStyle ? collar : '') + tail,
+    collar: (capeStyle ? shoulder + collar : '') + tail,
     cape: capeStyle
-      ? `<g data-cape="${capeStyle}" transform="translate(0 16) scale(1 ${pose === 'camp' ? 0.65 : pose === 'study' ? 0.56 : 1}) translate(0 -16)">${cape}</g>`
+      ? `<g data-cape="${capeStyle}" transform="translate(0 16) scale(1 ${pose === 'camp' ? 0.89 : pose === 'study' ? 0.56 : 1}) translate(0 -16)">${cape}</g>`
       : '',
-    boots: lowerBody(trousers, boot),
+    boots: pose === 'portal' ? portalLegs(trousers, boot) : lowerBody(trousers, boot),
     coat,
     trim,
   };
+}
+
+// Heels face the viewer. Keep the toes foreshortened on the far side.
+function portalLegs(trousers: string, boot = '#432d2e') {
+  const sole = shadeHex(boot, .58);
+  const cuff = mixHex(boot, '#bf886a', .36);
+  return `<path fill="${trousers}" d="M17 34L29.4 34 28.1 49 24.6 49 23.2 40 21.4 49 17.6 49Z"/>
+    <path fill="${boot}" d="M17.45 47L21.71 47.2 20.85 55.91 21.26 59.86 20.91 60.42 17.23 60.45 16.76 59.57 17.81 56.86ZM24.59 47.28L28.39 47 28.4 56.1 29.57 58.63 29.12 59.95 25.35 60.03 24.93 58.74 25.29 55.52Z"/>
+    <path fill="${sole}" d="M18 50L19.34 56.85 21 57.38 21.23 58.71 18.36 58.16ZM16.76 59.34L21.24 59.53 20.99 60.72 17.16 60.65ZM24.85 49L26.67 56.61 28.85 57.38 25.13 57.75ZM25 58.99L29.56 58.63 29.22 60.22 25.3 60.32Z"/>
+    <path fill="${cuff}" d="M17 46.6L21.99 46.92 21.72 49.56 17.3 49.03ZM24.18 46.81L28.76 46.45 28.56 49.03 24.57 49.48Z"/>`;
 }
 
 export function sleeveArt(

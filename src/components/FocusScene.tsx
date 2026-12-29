@@ -73,7 +73,7 @@ function Traveller({ save, seated, finished = false, studying = false }: { save:
           <path fill="#bb8758" d="M5 45L14 47 25 44 25 45 14 48 5 46Z"/>
         </> : !figure.cape && <path fill={coat} d="M7 22L9 17 14 14 17 16 20 14 25 18 26 23 21 25 17 21 10 24Z"/>}
         {tabard && <path fill={tabard} d={seated ? "M11 16Q18 19 23 16L21 42H10Z" : "M11 16Q17 18 21 16L20 33L21 39L16 41L11 39L12 32Z"}/>}
-        <g className={seated?undefined:"focus-portal-cape"}>{figure.mantle}</g>
+        {seated && figure.mantle}
       </g>
       {seated ? <g>
         <StudyReading finished={finished} studying={studying} skin={hand} cloak={shoulderFabric} />
@@ -92,6 +92,7 @@ function Traveller({ save, seated, finished = false, studying = false }: { save:
         <path d="M30 25.7Q31 24 33 24.4Q34.4 24.8 33.5 27.3L31 28.3Q30 27.6 30 25.7Z" fill={hand}/>
         <path d="M30.5 26Q31 23.8 33.5 25Q31.8 25 30.5 26" fill={mixHex(hand,'#efbf94',glove ? .15 : .55)}/>
       </>}
+      {!seated && <g className="focus-portal-cape">{figure.mantle}</g>}
     </g>
   </g>;
 }

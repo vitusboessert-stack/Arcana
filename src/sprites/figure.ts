@@ -281,7 +281,7 @@ export function standing(o: Look) {
       '</g><g data-grip-part="fingers">' +
       project(grip) +
       '</g></g>'
-    : `<g transform="translate(45 2.2) rotate(4) scale(-1 1)">${project(relaxed)}</g>`;
+    : `<g transform="translate(45.81 .65) rotate(2) scale(-1 1)">${project(relaxed)}</g>`;
   return (
     '<g data-rpg-character="" transform="translate(-1.65 0) scale(1.07 1)" shape-rendering="geometricPrecision">' +
     (o.cape ? `<g class="rpg-cloak" data-cape="${o.cape}">${project(cape)}</g>` : '') +

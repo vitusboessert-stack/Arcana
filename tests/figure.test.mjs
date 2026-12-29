@@ -42,12 +42,13 @@ test('standing layers preserve animation pivots and grip order', () => {
   assert.doesNotMatch(standing(look), /data-grip-part/);
 });
 
-test('rear and front share boots and trousers while sitting changes mantle length', () => {
+test('portal faces away from the viewer and sitting changes mantle length', () => {
   const { skin, hair, cloak, coat, trousers, boot } = colors;
   const poses = ['portal', 'camp', 'study'].map((p) =>
     traveller(skin, hair, 0, cloak, coat, trousers, p, 'traveler', boot),
   );
   assert.equal(new Set(poses.map((p) => p.cape)).size, 3);
-  assert.equal(poses[0].boots, lowerBody(trousers, boot));
-  assert.ok(standing(look).includes(poses[0].boots));
+  assert.notEqual(poses[0].boots, lowerBody(trousers, boot));
+  assert.ok(poses[0].boots.includes(boot));
+  assert.ok(standing(look).includes(lowerBody(trousers, boot)));
 });
