@@ -1086,7 +1086,7 @@ export default function App() {
                                         <span
                                           className={`habit-task-check grid place-items-center rounded-md border transition-all ${
                                             done
-                                              ? 'border-white bg-white text-[#111114] shadow-[0_0_12px_rgba(255,255,255,0.22)]'
+                                              ? 'is-complete'
                                               : 'border-white/[0.16] bg-white/[0.08] text-transparent hover:border-white/35 hover:bg-white/[0.14]'
                                           }`}
                                         >

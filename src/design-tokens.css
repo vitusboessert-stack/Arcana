@@ -25,12 +25,12 @@
   --ui-card-gap: 0.5rem;
   --ui-section-gap: 1.5rem;
   --ui-habit-height: 3rem;
-  --ui-todo-height: var(--ui-habit-height);
+  --ui-task-height: 3.375rem;
   --ui-header-control: 33.44px;
   --ui-header-icon: 17.36px;
   --ui-icon: 1.0625rem;
   --ui-pixel-icon: 1.25rem;
-  --ui-check: 1.125rem;
+  --ui-check: 1.375rem;
   --ui-filter-height: 1.8125rem;
   --ui-border: 1px;
   --ui-touch: 2.75rem;

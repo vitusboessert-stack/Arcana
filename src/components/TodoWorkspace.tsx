@@ -76,7 +76,7 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
     {stack && settings}
     {todos.length ? <ul className="todo-flat-list">{todos.map(todo=>{
       const checked=showTodoCheck(todo,date);
-      return <li key={todo.id}><div className="todo-flat-row" data-favored={blessed(todo)} data-done={checked} data-waiting={checked && !todo.done}>
+      return <li key={todo.id}><div className="todo-flat-row" data-favored={blessed(todo)} data-done={checked}>
       <button type="button" className="todo-row-edit" onClick={()=>onEdit(todo)}>
         <HabitArt title={todo.title} domain={todo.domain ?? inferDomain(todo.title)} />
         <span className="min-w-0 flex-1">
@@ -91,7 +91,7 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
         onClick={() => {
           if(!todo.repeat) setRecentlyChecked(current => current.includes(todo.id) ? current : [...current, todo.id]);
           onComplete(todo.id);
-        }}><span>{checked && <Check size={12} className={recentlyChecked.includes(todo.id) ? 'animate-check-pop' : undefined}/>}</span></button>
+        }}><span>{checked && <Check size={14} strokeWidth={3} className={recentlyChecked.includes(todo.id) ? 'animate-check-pop' : undefined}/>}</span></button>
       </div>
       {todo.steps && todo.steps.length > 0 && <TaskChecklist steps={todo.steps} de={de} onToggle={index=>onToggleStep(todo.id,index)} />}
     </li>})}</ul> : allClear ? (
