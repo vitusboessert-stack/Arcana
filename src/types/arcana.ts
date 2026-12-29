@@ -140,6 +140,7 @@ export interface HabitItem extends TaskExtras {
 export type TodoEffort = 'varies' | 'light' | 'medium' | 'heavy';
 
 export interface TodoItem extends TaskExtras, TodoSchedule {
+  streak?: number;
   effort?: TodoEffort;
   chainId?: string;
   id: string;
@@ -598,6 +599,9 @@ export interface Encounter extends EncounterWork {
   sources: string[];
 }
 export interface HeroSave {
+  perfectDays?: string[];
+  pendingPerfect?: number;
+  marketPurchase?: string;
   merlinFavor?: { date:string; key:string | null };
   fireside?: Record<string, import("../engine/sunday").FiresideNote>;
   slothDay?: { date: string; steps: Record<string,string>; active: boolean };

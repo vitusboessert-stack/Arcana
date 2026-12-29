@@ -18,7 +18,8 @@ import { awardCompletionEvent } from './engine/completionEvents';
 import { HabitCalendar } from './components/HabitCalendar';
 import { TodoWorkspace } from './components/TodoWorkspace';
 import { acceptAtlasContract, discoverAtlasPlace, reportAtlasContract } from './world/progress';
-import { TaskPriorityBadge } from './components/PixelWorkspace';
+import { TaskMeta } from './components/TaskMeta';
+import { PerfectDay } from './components/PerfectDay';
 import { merlinRevealDuration, MerlinDialogue } from './components/MerlinDialogue';
 import { TaskDetails, type Task, type TaskAction } from './components/TaskDetails';
 import { addTodo, campRecap } from './engine/camp';
@@ -107,7 +108,7 @@ import {
 import { useAtmosphere } from './engine/atmosphere';
 import { generateMerlinSpeech, type MerlinSpeech } from './engine/merlin';
 import { setAudioMix, sceneSounds, playSfx, setAmbientVolume, stopAmbientSoundscape, syncAmbientAudio } from './engine/sound';
-import { getDomainLabel, getT, getTimeOfDayLabel } from './i18n/translations';
+import { getT, getTimeOfDayLabel } from './i18n/translations';
 import { CampView } from './components/CampView';
 import { FocusDungeonView, type FocusClaimResult } from './components/FocusDungeonView';
 import { Modals, type ActiveModal } from './components/Modals';
@@ -116,7 +117,6 @@ import { OnboardingFlow } from './components/OnboardingFlow';
 import { PWAInstallButton } from './components/PwaControls';
 import { BossSection, AmbientPlayerCard, RealmViews } from './components/RealmViews';
 import {
-  DomainBadgeIcon,
   FormattedRewardText,
   RewardList,
   RewardValue,
@@ -1046,10 +1046,7 @@ export default function App() {
                                         <span className={`compact-task-title block ${minimal?'break-words':'truncate'} ${done ? 'text-secondary' : 'text-[#f5f5f7]'}`}>{minimal ? sloth.steps[h.id] : h.title}</span>
                                         {minimal && <small className="block text-secondary">{h.title}</small>}
                                         <span className="task-row-meta">
-                                          {blessed && <b className="favor-extra">✦ +50%</b>}
-                                          <DomainBadgeIcon domain={domain} label={getDomainLabel(domain, lang)} />
-                                          <span aria-hidden="true">·</span>
-                                          <TaskPriorityBadge priority={priority} label={t.priorityShort} />
+                                          <TaskMeta task={h} lang={lang} blessed={blessed}/>
                                           {h.minimalDates?.includes(today()) && (
                                             <span className="truncate text-[#cba9e8]">{lang === 'de' ? 'Minimalziel erreicht' : 'Minimum goal reached'}</span>
                                           )}
@@ -1766,6 +1763,7 @@ export default function App() {
 
 
       {toast && <ToastBanner key={toast.id} message={toast.message} undo={toast.undo} />}
+      {!!save.pendingPerfect && !completedTask && !lastFocusResult && !modal && <PerfectDay count={save.pendingPerfect} de={lang==="de"} close={()=>mutate(s=>{delete s.pendingPerfect})}/>}
       {completedTask && undoSnapshot && <CompletionSheet task={{...completedTask,favored:favor===completedTask.key}} lang={lang} undoLabel={t.undo}
         from={undoSnapshot.level} to={save.level} hero={save.className} sound={save.soundEnabled}
         progress={{ before: undoSnapshot.xp, after: save.level > undoSnapshot.level ? xpNeeded(undoSnapshot.level) : save.xp, max: xpNeeded(undoSnapshot.level) }}

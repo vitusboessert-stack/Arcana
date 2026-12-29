@@ -1,0 +1,24 @@
+import { Repeat2 } from 'lucide-react';
+import type { HabitItem, TodoItem, HeroSave } from '../types/arcana';
+import { inferDomain,today } from '../engine/game';
+import { getDomainLabel } from '../i18n/translations';
+import { DomainBadgeIcon } from './RewardIcons';
+import { TaskPriorityBadge } from './PixelWorkspace';
+import { FilledIcon } from './FilledIcon';
+
+export function TaskMeta({task,lang,blessed}:{task:HabitItem|TodoItem;lang:HeroSave['language'];blessed:boolean}) {
+  const de=lang==='de', domain=task.domain??inferDomain(task.title);
+  const schedule='kind' in task?task:task.repeat;
+  const streak='kind' in task?task.streak:!task.done && task.dueDate && task.dueDate<today()?0:task.streak??0;
+  const rhythm=!schedule?(de?'Einmalig':'Once'):schedule.rhythm==='monthly'?(de?'Monatlich':'Monthly'):
+    schedule.rhythm==='every'?(de?'Alle '+schedule.everyDays+' Tage':'Every '+schedule.everyDays+' days'):
+    schedule.rhythm==='weekdays'?[1,2,3,4,5,6,0].filter(i=>schedule.weekdays.includes(i)).map(i=>
+      (de?['So','Mo','Di','Mi','Do','Fr','Sa']:['Su','Mo','Tu','We','Th','Fr','Sa'])[i]).join(' '):(de?'Täglich':'Daily');
+  return <>
+    <DomainBadgeIcon domain={domain} label={getDomainLabel(domain,lang)}/> ·
+    <TaskPriorityBadge priority={task.priority??'B'} label={de?'Priorität':'Priority'}/>
+    {schedule && <>· <span className="row-flame"><FilledIcon name="flame" size={13}/>{streak}</span></>}
+    · {schedule && <Repeat2 aria-hidden/>}<span className="truncate">{rhythm}</span>
+    {blessed && <b className="favor-extra shrink-0">✦ +50%</b>}
+  </>;
+}

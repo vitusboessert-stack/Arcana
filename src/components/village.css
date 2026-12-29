@@ -277,3 +277,4 @@ body .v-town > dialog.v-sheet[open][data-iris-entry]::backdrop {
   -webkit-backdrop-filter:none;
   backdrop-filter:none;
 }
+.v-town .v-stall{position:absolute;left:58%;top:78%;width:14%;filter:var(--palette);padding:0}

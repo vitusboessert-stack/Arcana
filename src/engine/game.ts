@@ -841,7 +841,7 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
           id: t.id || uid(),
           title: t.title || 'Task',
           dueDate: t.dueDate || '',
-          dueTime: t.dueTime, repeat: t.repeat,
+          dueTime: t.dueTime, repeat: t.repeat, streak:t.streak,
           effort: t.effort === 'light' || t.effort === 'medium' || t.effort === 'heavy' ? t.effort : 'varies',
           priority: t.priority === 'A' || t.priority === 'C' ? t.priority : 'B',
           domain: LIFE_DOMAINS.includes(t.domain as LifeDomain)
@@ -1879,12 +1879,22 @@ export function completeHabit(
 
   strikeWeeklyBoss(s, dmgGain, isSpecial || mechRes.impact === 'weakness', h.title);
 
-  const leveledUp = earnRewards(
+  let leveledUp = earnRewards(
     s,
     xpGain,
     goldGain,
     `${h.title} (${priority}) completed · +${xpGain} XP +${goldGain} Gold`
   );
+  const perfect = !s.perfectDays?.includes(d) && s.habits.every(item =>
+    item.kind!=='good' || !isHabitDue(item,d) || item.doneDates.includes(d));
+  if(perfect){
+    s.pendingPerfect=(s.perfectDays??=[]).push(d);
+    leveledUp=earnRewards(s,50,25,'Perfect Day · +50 XP · +25 Gold')||leveledUp;
+    if(s.pendingPerfect%7===0){
+      const bag=s.supplies??={};
+      bag['mystery-chest']=(bag['mystery-chest']??0)+1;
+    }
+  }
   if (s.habitChecks + s.todoChecks >= 25) unlockTrophy(s, 'focus-adept');
   syncDailyQuestBoard(s);
 
@@ -2249,10 +2259,11 @@ export function completeTodo(
   const dmgGain = favoredTask(s)==='todo:'+id ? Math.round(mechRes.dmg*1.5) : mechRes.dmg;
 
   (s.companionQuestChecks ??= {})[domain] = companionQuestCount(s) + 1;
+  const date = today();
+  if(t.repeat) t.streak=(t.dueDate && t.dueDate<date?0:t.streak??0)+1;
   t.done = true;
   t.completedOn = today();
   settleTaskStake(s, t, true);
-  const date = today();
   const dailyRecord = ensureDailyRecord(s, date);
   if (t.repeat && !t.chainId) s.todos.push(repeatTodo(t,uid(),date));
   advanceJourneys(s, 'todo:' + id);

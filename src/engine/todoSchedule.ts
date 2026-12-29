@@ -56,7 +56,7 @@ export function nextDue(date:string, repeat:NonNullable<TodoSchedule['repeat']>,
 
 export function repeatTodo(item:TodoItem, id:string, now:string):TodoItem {
   const repeat={...item.repeat!,anchor:item.repeat?.anchor||Number((item.dueDate||now).slice(-2))};
-  return {id,repeat,addedOn:now,title:item.title,description:item.description,done:false,
+  return {id,repeat,streak:item.streak,addedOn:now,title:item.title,description:item.description,done:false,
     dueDate:nextDue(item.dueDate,repeat,now),dueTime:item.dueTime,domain:item.domain,
     timeOfDay:item.timeOfDay,priority:item.priority,effort:item.effort,
     steps:item.steps?.map(({title})=>({title}))};

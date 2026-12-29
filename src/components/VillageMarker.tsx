@@ -11,6 +11,12 @@ const materials = {
 function illustrations(id: string) {
   const paint = (key: keyof typeof materials) => `url(#${id}-${key})`;
   return {
+    gazette: () => <>
+      <path fill={paint('oak')} d="M4 10h24v15H4zm2 15h3v5H6zm17 0h3v5h-3z"/>
+      <path fill={paint('wine')} d="M1 10 16 2l15 8-1 3-14-6-14 6Z"/>
+      <path fill={paint('linen')} d="m7 13 8-2 2 10-9 2zm12-1 7 1-1 9-7-1Z"/>
+      <circle cx="16" cy="6" r="2" fill={paint('bronze')}/><path d="m9 16 5-1m-4 4 4-1m6-2 4 .5"/>
+    </>,
     camp: () => <>
       <path fill={paint('linen')} d="M3 14 10 5l7 10v13L3 26Z"/>
       <path fill={paint('slate')} d="m17 15 12-2v12l-12 3Z"/>

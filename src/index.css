@@ -3325,3 +3325,7 @@ body .house-scene header > button + button {margin-inline-start:-4px}
 .todo-tokens button {background:#a58bc822;color:#d3bbed;border-radius:12px;padding:6px 12px;font-size:14px}
 .task-create-options .task-option-row input[type=time] {background:transparent!important;color:var(--ui-secondary);text-align:right}
 .completion-sheet.milestone .completion-continue {--completion-delay:160ms}
+.task-row-meta {white-space:nowrap;overflow:hidden}
+.task-row-meta svg {flex-shrink:0}
+.task-row-meta .row-flame {display:inline-flex;align-items:center;gap:2px;color:#ed995b;font-weight:600}
+.habit-day .day-star {position:absolute;bottom:1px;left:50%;transform:translateX(-50%);font:11px/1 sans-serif;color:#ffcf69;text-shadow:0 0 6px #e2994166}

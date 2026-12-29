@@ -369,12 +369,12 @@ export function DomainBadgeIcon({
           <path
             d="M3.2 4.5C3.2 3.9 3.7 3.5 4.3 3.6C6.4 3.9 8.4 4.7 10 5.9C11.6 4.7 13.6 3.9 15.7 3.6C16.3 3.5 16.8 3.9 16.8 4.5V14.8C16.8 15.3 16.4 15.7 15.9 15.8C13.8 16.1 11.7 16.8 10 17.8C8.3 16.8 6.2 16.1 4.1 15.8C3.6 15.7 3.2 15.3 3.2 14.8V4.5Z"
             fill="currentColor"
-            fillOpacity="0.22"
+            fillOpacity="1"
             stroke="currentColor"
             strokeWidth="1.5"
             strokeLinejoin="round"
           />
-          <path d="M10 6V17.4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+          <path d="M10 6V17.4" stroke="#19191f" strokeWidth="1.4" strokeLinecap="round" />
         </svg>
       )}
       {domain === 'Strength' && (
@@ -382,7 +382,7 @@ export function DomainBadgeIcon({
           <path
             d="M15.8 3.2L12.1 4.2L6.6 9.7L10.3 13.4L15.8 7.9L16.8 4.2L15.8 3.2Z"
             fill="currentColor"
-            fillOpacity="0.26"
+            fillOpacity="1"
             stroke="currentColor"
             strokeWidth="1.4"
             strokeLinejoin="round"
@@ -402,7 +402,7 @@ export function DomainBadgeIcon({
           <path
             d="M6.4 3.6C6.4 6.6 8.3 8.4 10 10C8.3 11.6 6.4 13.4 6.4 16.4H13.6C13.6 13.4 11.7 11.6 10 10C11.7 8.4 13.6 6.6 13.6 3.6H6.4Z"
             fill="currentColor"
-            fillOpacity="0.24"
+            fillOpacity="1"
             stroke="currentColor"
             strokeWidth="1.4"
             strokeLinejoin="round"
@@ -414,7 +414,7 @@ export function DomainBadgeIcon({
           <path
             d="M10 3.2C12 6 12.6 8.8 10 13.2C7.4 8.8 8 6 10 3.2Z"
             fill="currentColor"
-            fillOpacity="0.3"
+            fillOpacity="1"
             stroke="currentColor"
             strokeWidth="1.4"
             strokeLinejoin="round"
@@ -422,7 +422,7 @@ export function DomainBadgeIcon({
           <path
             d="M3.6 9.6C6.4 9 8.6 10.6 10 14.2C6.4 14.6 4.2 12.8 3.6 9.6Z"
             fill="currentColor"
-            fillOpacity="0.2"
+            fillOpacity="1"
             stroke="currentColor"
             strokeWidth="1.3"
             strokeLinejoin="round"
@@ -430,7 +430,7 @@ export function DomainBadgeIcon({
           <path
             d="M16.4 9.6C13.6 9 11.4 10.6 10 14.2C13.6 14.6 15.8 12.8 16.4 9.6Z"
             fill="currentColor"
-            fillOpacity="0.2"
+            fillOpacity="1"
             stroke="currentColor"
             strokeWidth="1.3"
             strokeLinejoin="round"

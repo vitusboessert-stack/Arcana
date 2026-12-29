@@ -57,7 +57,7 @@ export function HabitCalendar({save,date,today,lang,onDate,minimal,onMinimal,onA
     data-future={key>today} onClick={()=>{onDate(key); if(expanded)setExpanded(false);}}>
     {weekly && <span>{weekday(key).slice(0,1)}</span>}
     <strong>{toDate(key).getDate()}</strong>
-    {progress && <span data-progress={progress} aria-hidden="true" className="habit-today-dot" />}
+    {key<=today && save.perfectDays?.includes(key) ? <i className="day-star" aria-hidden>★</i> : progress && <span data-progress={progress} aria-hidden="true" className="habit-today-dot" />}
   </button>;
   };
 

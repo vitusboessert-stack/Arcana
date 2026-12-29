@@ -1,3 +1,5 @@
+import { Gazette } from './Gazette';
+import { weekday } from '../engine/marketDays';
 import {VillageLife} from './VillageLife';
 import { VillageMarker } from './VillageMarker';
 import { Advent } from './Advent';
@@ -42,6 +44,7 @@ export function VillageSwitch({ de, active, villageOpen, toggle, camp }: {
 }
 
 const places = [
+  ['Gazette','Chronik','gazette',47,30],
   ['House','Haus', 'camp', 20, 28],
   ['Expeditions','Expeditionen', 'trailMap', 82.6, 21.5],
   ['Advent','Advent', 'present', 56, 44],
@@ -71,14 +74,15 @@ export function Village({save, update, open, phase}: Props & {phase:TimePhase; o
   const {season,weather} = villageClimate(day);
   const used = state.innDay === day;
   const full = save.hp >= maxHp(save.level);
+  const healing=weekday(day)===5?20:10;
   const meal = <>
     <h3>{de ? 'Eine warme Mahlzeit' : 'A warm meal'}</h3>
-    <p>{de ? 'Einmal täglich' : 'Once a day'} · +10 HP</p>
+    <p>{de ? 'Einmal täglich' : 'Once a day'} · +{healing} HP</p>
     <button className="v-action" disabled={used || full} onClick={() => update(s => {
       const v = s.village = village(s);
       if (v.innDay !== day && s.hp < maxHp(s.level)) {
         v.innDay = day;
-        s.hp = Math.min(maxHp(s.level), s.hp+10);
+        s.hp = Math.min(maxHp(s.level), s.hp+healing);
       }
     })}>{used ? (de ? 'Morgen wieder' : 'Come back tomorrow') :
       full ? (de ? 'Volle Gesundheit' : 'Full health') : (de ? 'Essen' : 'Eat')}</button>
@@ -125,6 +129,18 @@ export function Village({save, update, open, phase}: Props & {phase:TimePhase; o
     </CompanionMotionSheet>}
     <VillageEffects season={season} weather={weather} town={town} />
     <VillageLife phase={phase} sound={save.soundEnabled && !place && !wish}/>
+    {![2,4].includes(weekday(day)) && <button className="v-stall" aria-label={de?'Tagesangebot':'Daily special'} onClick={()=>choose('Gazette')}>
+      <svg viewBox="0 0 66 58" aria-hidden>
+        <ellipse cx="33" cy="50" rx="31" ry="6" fill="#24172988"/>
+        <path fill="#593328" d="M8 15h50v35H8z"/><path fill="#36232b" d="M13 17h40v21H13z"/>
+        <path fill="#a36542" d="M6 35h54v5H6zm6 6h42v7H12z"/>
+        <path fill={['#8652a5','#a34839','','#455886','','#934237','#407675'][weekday(day)]} d="M2 18 15 4h36l13 14v6H2z"/>
+        <path fill="#f4cc90" d="M10 18 21 4h6l-8 14v6h-9zm19 0 1-14h6l1 14v6h-8zm18 0L39 4h6l11 14v6h-9z"/>
+        <path fill="#331d3044" d="M2 18h62v6H2z"/>
+        <path fill="#e09d50" d="M14 28h8v7h-8zm12 2h7v5h-7zm18-4h7v9h-7z"/>
+        <circle fill="#fff1a2" cx="47" cy="31" r="3" style={{filter:'drop-shadow(0 0 4px orange)'}}/>
+      </svg>
+    </button>}
     {places.map(([name, german, icon, x, y]) => (
       <button className="v-pin" data-place={name} key={name} style={{ left: name === 'Expeditions' ? `min(${x}%, 100% - 56px)` : x+'%', top: name === 'Expeditions' ? `max(${y}%, 150px)` : y+'%' }}
         onClick={event => {
@@ -132,7 +148,7 @@ export function Village({save, update, open, phase}: Props & {phase:TimePhase; o
           // Keep the labels and medallions in the same snapshot as the scenery.
           const origin = event.currentTarget.getBoundingClientRect();
           const target = links[name];
-          if (save.soundEnabled) playDoor(name);
+          if (save.soundEnabled) playDoor(name==="Gazette"?"Shop":name);
           if (target) open(target, origin);
           else navigatePage(() => choose(name), false, origin);
         }}>
@@ -140,7 +156,8 @@ export function Village({save, update, open, phase}: Props & {phase:TimePhase; o
           alert={Boolean((name === 'Expeditions' && state.trip) || (name === 'Advent' && state.giftDay !== day))}/>
       </button>
     ))}
-    {place === 'Advent' ? <Advent save={save} update={update} close={() => choose(undefined)} /> :
+    {place === 'Gazette' ? <Gazette save={save} update={update} close={()=>choose(undefined)} tavern={()=>choose('Tavern')}/> :
+    place === 'Advent' ? <Advent save={save} update={update} close={() => choose(undefined)} /> :
     place === 'Tavern' ? <TavernView save={save} update={update} close={() => choose(undefined)}
       open={section => { choose(undefined); open(section); }}>{meal}</TavernView> : place === 'House' ? <HouseView weather={weather} save={save} update={update} close={() => choose(undefined)}
       open={section => { choose(undefined); open(section); }}>

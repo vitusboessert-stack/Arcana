@@ -1,13 +1,11 @@
-import { TimeOfDayIcon } from './TimeOfDayIcon';
-import { getTimeOfDayLabel } from '../i18n/translations';
 import { HeaderSlot } from './HeaderSlot';
 import { HabitArt } from './HabitArt';
 import { FilledIcon } from './FilledIcon';
 import { MerlinDialogue } from './MerlinDialogue';
 import { TaskChecklist } from './TaskFormFields';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Check, Search, Weight } from 'lucide-react';
-import { TaskPriorityBadge } from './PixelWorkspace';
+import { Check, Search } from 'lucide-react';
+import { TaskMeta } from './TaskMeta';
 import { favoredTask, inferDomain, shiftDate, today } from '../engine/game';
 import type { HeroSave, TodoItem } from '../types/arcana';
 
@@ -81,15 +79,8 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
         <span className="min-w-0 flex-1">
           <span className="todo-row-title compact-task-title">{todo.title}</span>
           <span className="task-row-meta">
-            {blessed(todo) && <b className="favor-extra">✦ +50%</b>}
-            <TaskPriorityBadge priority={todo.priority ?? 'B'} label={de?'Priorität':'Priority'} />
-            {todo.timeOfDay && todo.timeOfDay !== 'any' && (
-              <span role="img" aria-label={getTimeOfDayLabel(todo.timeOfDay, save.language)}>
-                <TimeOfDayIcon slot={todo.timeOfDay} />
-              </span>
-            )}
-            <Weight size={12} aria-hidden="true"/>
-            <span>{effortLabels[todo.effort ?? 'varies'][lang]}{todo.dueDate && <> · {dateLabel(todo.dueDate)}</>}{todo.dueTime && ` · ${todo.dueTime}`}{todo.repeat && " ↻"}</span>
+            <TaskMeta task={todo} lang={save.language} blessed={blessed(todo)}/>
+            {(todo.dueDate||todo.dueTime) && <span className="truncate">· {todo.dueDate && dateLabel(todo.dueDate)} {todo.dueTime}</span>}
           </span>
         </span>
       </button>
