@@ -85,16 +85,20 @@ function portrait(o: Look) {
     dark = mixHex(hair, '#1e151f', 0.66);
   const light = mixHex(hair, '#946361', 0.19);
   const swept = !o.hood && (style === 0 || style === 2);
+  const halfTone = mixHex(skin, dusk, 0.47);
+  const brow = mixHex(dark, skin, 0.23);
   const socket = (far: boolean) => {
-    const h = [9, 7, 12, 8, 5, 0, 10][eyes] ?? 9;
+    // Compress the distant eye without reflecting the direction of the gaze.
+    const h = [3.65, 3.1, 4.5, 3.4, 2.3, 0, 4][eyes] ?? 3.65;
+    const align = far ? 'translate(291 181) scale(.82 .94)' : 'translate(249 184)';
     return (
-      `<g data-avatar-eye="${far ? 'far' : 'near'}" transform="${far ? 'translate(312 180) scale(-.81 1)' : 'translate(246 184)'}">` +
-      plane(dark, 'M-3-10L3-14 26-11 28-6 7-8Z') +
+      `<g data-avatar-eye="${far ? 'far' : 'near'}" transform="${align}">` +
+      plane(brow, far ? 'M-1-8Q11-12 19-11L23-9 14-9 0-5.6Z' : 'M-3-8L3-11Q13-11 22-9.7L21-7 5-8.5Z') +
       (h
-        ? plane(mixHex(skin, '#fff1c9', 0.31), `M1 1L26 0 20 ${h * 0.75} 9 ${h}Z`) +
-          plane(iris, `M5 0H17L16 ${h * 0.77} 11 ${h} 6 ${h * 0.65}Z`) +
-          plane(dark, 'M-2 2L2-2 20-3 27 0 6 1Z')
-        : plane(dark, 'M0 0L13 3 26 0 15 6 6 4Z')) +
+        ? plane(mixHex(skin, '#ffe4bd', 0.15), `M1 1L20 0Q13 ${h + 1} 5 ${h * .7}Z`) +
+          plane(mixHex(iris, dark, .38), `M8-.3L15-.5 14 ${h * .75} 10 ${h} 8 ${h * .59}Z`) +
+          plane(dark, 'M-1 1Q7-2.7 16-2L21-.4 11 .2 3 1.4Z')
+        : plane(dark, 'M0 0Q9 3 20-1L16 1Q7 4 0 0Z')) +
       '</g>'
     );
   };
@@ -109,15 +113,15 @@ function portrait(o: Look) {
       : '') +
     plane(
       skin,
-      'M220 157Q223 123 261 119Q301 119 309 151L312 168 311 194 306 202 309 217 296 238 278 237 246 220 238 214 225 215 214 205 214 192 225 190Z',
+      'M220 157Q223 123 261 119Q301 119 309 151L312 168 310 193 307 201 307 216 296 236 281 237 247 221 238 214 225 215 214 205 214 192 225 190Z',
     ) +
-    plane(
-      dusk,
-      'M218 196L224 192 236 209 225 207ZM239 208L246 220 279 237 251 226Z M284 182L293 199 287 204 282 201Z M300 204L302 197 300 196 304 195 307 190 305 199Z',
-    ) +
+    plane(halfTone, 'M237 194L256 201 247 205 253 221 240 213Z M247 218L282 234 297 233 296 236 281 237 247 221Z') +
+    plane(dusk, 'M218 196L224 192 234 209 224 206Z M299 202L302 196 301 195 305 191 304 197Z') +
+    plane(halfTone, 'M283 179L293 198 289 202 284 201Z') +
+    plane(dusk, 'M284 201L293 198 289 203Z') +
     socket(false) +
     socket(true) +
-    plane(mixHex(skin, ink, 0.78), 'M274 219L285 215 298 215 297 217 287 217Z') +
+    plane(mixHex(skin, ink, 0.55), 'M277 216Q287 214 295 214.6L294 216 286 215.9 278 217Z') +
     (o.beard
       ? plane(
           o.beard === 1 ? mixHex(skin, hair, 0.23) : hair,
