@@ -3366,3 +3366,20 @@ html[data-scene-idle] [data-favored=true]::before,
 html[data-scene-idle] [data-favored=true]::after {
   animation-play-state: paused !important;
 }
+
+.scene-action {
+  position:relative;z-index:1;flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;gap:12px;min-height:64px;padding:10px 16px;
+  border-radius:15px;background:#1c1b21;color:var(--arcana-lavender);
+  box-shadow:0 3px 12px #0003,inset 0 0 0 1px #ffffff0b;text-align:left;
+}
+.camp-view-fit>.scene-action {margin:-32px -4px 14px}
+.focus-room>.scene-action {margin:-32px 12px 14px}
+.scene-action strong {display:block;font:700 16px/1.25 var(--font-display)}
+.scene-action small {display:block;color:#c9c6d0;font:500 13px/1.35 var(--font-sans);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scene-action>svg:last-child {color:#c9c6d0}
+.journey-sheet.companion-sheet {background:#1c1b21;border:1px solid #ffffff18;border-bottom:0;border-radius:26px 26px 0 0}
+.journey-sheet.companion-sheet::backdrop {background:#09070d55;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+.journey-sheet .camp-encounter {margin:0;padding:0 18px calc(18px + env(safe-area-inset-bottom));background:transparent;border:0}
+.game-scroll:has(.camp-view-fit>.scene-action) {padding-bottom:0}
+.camp-view-fit:has(>.scene-action) .camp-hero {isolation:isolate}

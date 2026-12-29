@@ -1,3 +1,5 @@
+import { SceneAction } from './SceneAction';
+import { CompanionMotionSheet } from './CompanionMotionSheet';
 import { visibleClock } from "../engine/visibleClock";
 import { FireRim } from './FireRim';
 import { WeeklyCamp } from './WeeklyCamp';
@@ -91,6 +93,7 @@ function CampDay({
     });
   }, [blocked, openSheet, dueSheet, now, date, updatePlan]);
   const weekly = sundayEvening(now);
+  const [journeyOpen, setJourneyOpen] = useState(false);
   const [review,showReview]=useState(false);
   const merlinAtFire = weekly || (sunday && save.campPlanning?.merlinVisitDate === date);
   const canInviteMerlin = sunday && hour >= 6 && hour < 12 && !merlinAtFire;
@@ -128,6 +131,7 @@ function CampDay({
     (a.task.priority ?? 'B').localeCompare(b.task.priority ?? 'B')
   );
   const next = queue[0];
+  const prepareNext = () => { if (next) onPrepareTask(`${next.type}:${next.task.id}`); };
   const domain = next && (next.task.domain ?? inferDomain(next.task.title));
   const maxHp = getCurrentBossMaxHp(save);
   const preparing = save.encounter && !save.encounter.started;
@@ -208,43 +212,53 @@ function CampDay({
         <strong>{boss.name}</strong>
       </button>, document.body)}
       {weekly && review && !blocked && !openSheet && <WeeklyCamp save={save} date={date} update={updatePlan} close={()=>showReview(false)}/>}
-      <section className="camp-encounter">
-        {weekly && <button className="week-invite" onClick={()=>showReview(true)}>
-          <FilledIcon name="chest"/>{de?'Wochenabschluss mit Merlin':'Week by the fire with Merlin'}<ChevronRight size={16}/>
-        </button>}
-        <button type="button" onClick={event => { event.currentTarget.focus({ preventScroll: true }); onOpenRealm('Boss'); }} className="camp-boss-card" aria-haspopup="dialog">
-          <span style={{'--discover': prep.fraction*.8} as React.CSSProperties} className="camp-boss-row" data-concealed={!save.encounter?.started}>
-            {/* Let prepareScreen decode the displayed portrait directly before Camp appears. */}
-            {bossPortrait ? (
-              <img width={40} height={40} className="camp-boss-icon" src={bossPortrait} alt="" loading="eager" fetchPriority="high" />
-            ) : (
-              <BossSprite className="camp-boss-icon" glow={false} name={boss.name} art={boss.art}
-                wins={save.bossRotationIndex ?? save.bossWins} />
-            )}
-            <span className="camp-boss-copy">
-              <small>{!save.encounter ? (de ? 'Nächste Begegnung' : 'Upcoming encounter') :
-                save.encounter.started ? 'Phase ' + 'I'.repeat(battlePhase(save.bossHp,maxHp)) :
-                (de ? 'Vorbereitung' : 'Preparation') + ' · ' + prep.done + '/3'}</small>
-              <strong>{displayBossName(boss.name)}</strong>
-            </span>
-            <ChevronRight size={17} strokeWidth={3} className="camp-boss-chevron" aria-hidden />
-          </span>
-          <span className="camp-health">
-            <span className="camp-boss-track" role="progressbar" aria-label={preparing ? (de ? 'Vorbereitung' : 'Preparation') : 'Boss HP'} aria-valuemin={0} aria-valuemax={preparing ? 100 : maxHp} aria-valuenow={preparing ? Math.round(prep.fraction * 100) : save.bossHp}>
-              <span className="camp-boss-fill" style={{ transform: `scaleX(${preparing ? prep.fraction : bossHpPercent / 100})` }} />
-            </span>
-            <span className="font-mono-num">{preparing ? Math.round(prep.fraction * 100) + "%" : `${save.bossHp} / ${maxHp}`}</span>
-          </span>
-        </button>
-        {next ? <button type="button" className="camp-next-task" onClick={() => onPrepareTask(`${next.type}:${next.task.id}`)}>
-          <HabitArt title={next.task.title} domain={domain} />
-          <span title={next.task.title}>{next.task.title}</span>
-          <ChevronRight size={17} strokeWidth={3} className="camp-boss-chevron" aria-hidden />
-        </button> : <p className="py-3 text-sm">{de ? 'Keine offenen Aufgaben für heute.' : 'No open tasks for today.'}</p>}
-        {(save.focus.active || next) && <button className="camp-start" type="button" onClick={save.focus.active ? onResume : () => onPrepareTask(`${next.type}:${next.task.id}`)}>
-          <Play size={17} fill="currentColor" />{save.focus.active ? (de ? 'Zur Fokus-Sitzung' : 'Return to session') : (de ? 'Jetzt starten' : 'Start now')}
-        </button>}
-      </section>
+      <SceneAction scene="camp" de={de} expanded={journeyOpen} onOpen={()=>setJourneyOpen(true)}/>
+      {journeyOpen && !openSheet && !blocked && <CompanionMotionSheet className="companion-sheet journey-sheet"
+        label={de?'Setze deine Reise fort':'Continue your journey'} onClose={()=>setJourneyOpen(false)}>
+        {dismiss => (
+          <section className="camp-encounter">
+            <div className="sheet-tools">
+              <div className="portal-grip"/>
+              <button type="button" data-sheet-close data-sheet-autofocus aria-label={de?'Schließen':'Close'} onClick={()=>dismiss()}/>
+            </div>
+            {weekly && <button className="week-invite" onClick={()=>dismiss(()=>showReview(true))}>
+              <FilledIcon name="chest"/>{de?'Wochenabschluss mit Merlin':'Week by the fire with Merlin'}<ChevronRight size={16}/>
+            </button>}
+            <button type="button" onClick={()=>dismiss(()=>onOpenRealm('Boss'))} className="camp-boss-card" aria-haspopup="dialog">
+              <span style={{'--discover': prep.fraction*.8} as React.CSSProperties} className="camp-boss-row" data-concealed={!save.encounter?.started}>
+                {/* Let prepareScreen decode the displayed portrait directly before Camp appears. */}
+                {bossPortrait ? (
+                  <img width={40} height={40} className="camp-boss-icon" src={bossPortrait} alt="" loading="eager" fetchPriority="high" />
+                ) : (
+                  <BossSprite className="camp-boss-icon" glow={false} name={boss.name} art={boss.art}
+                    wins={save.bossRotationIndex ?? save.bossWins} />
+                )}
+                <span className="camp-boss-copy">
+                  <small>{!save.encounter ? (de ? 'Nächste Begegnung' : 'Upcoming encounter') :
+                    save.encounter.started ? 'Phase ' + 'I'.repeat(battlePhase(save.bossHp,maxHp)) :
+                    (de ? 'Vorbereitung' : 'Preparation') + ' · ' + prep.done + '/3'}</small>
+                  <strong>{displayBossName(boss.name)}</strong>
+                </span>
+                <ChevronRight size={17} strokeWidth={3} className="camp-boss-chevron" aria-hidden />
+              </span>
+              <span className="camp-health">
+                <span className="camp-boss-track" role="progressbar" aria-label={preparing ? (de ? 'Vorbereitung' : 'Preparation') : 'Boss HP'} aria-valuemin={0} aria-valuemax={preparing ? 100 : maxHp} aria-valuenow={preparing ? Math.round(prep.fraction * 100) : save.bossHp}>
+                  <span className="camp-boss-fill" style={{ transform: `scaleX(${preparing ? prep.fraction : bossHpPercent / 100})` }} />
+                </span>
+                <span className="font-mono-num">{preparing ? Math.round(prep.fraction * 100) + "%" : `${save.bossHp} / ${maxHp}`}</span>
+              </span>
+            </button>
+            {next ? <button type="button" className="camp-next-task" onClick={()=>dismiss(prepareNext)}>
+              <HabitArt title={next.task.title} domain={domain} />
+              <span title={next.task.title}>{next.task.title}</span>
+              <ChevronRight size={17} strokeWidth={3} className="camp-boss-chevron" aria-hidden />
+            </button> : <p className="py-3 text-sm">{de ? 'Keine offenen Aufgaben für heute.' : 'No open tasks for today.'}</p>}
+            {(save.focus.active || next) && <button className="camp-start" type="button" onClick={()=>dismiss(save.focus.active ? onResume : prepareNext)}>
+              <Play size={17} fill="currentColor" />{save.focus.active ? (de ? 'Zur Fokus-Sitzung' : 'Return to session') : (de ? 'Jetzt starten' : 'Start now')}
+            </button>}
+          </section>
+        )}
+      </CompanionMotionSheet>}
 
       {/* Laterne -> Musik & Atmosphäre */}
       <dialog

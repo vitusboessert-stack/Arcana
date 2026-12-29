@@ -132,28 +132,7 @@
 
 /* Portal preview and setup sheet */
 .focus-room[data-active=false] { --room-ink:#1f1f23; }
-.focus-room .portal-card {
-  display: grid;
-  grid-template-rows: 1fr 52px 48px;
-  height: 219.5px;
-  text-align: left;
-  padding-inline: 16px;
-}
-.focus-room .portal-card .camp-boss-row { height: auto; gap: 16px; }
-.portal-card .session-hourglass { width: 56px; height: 56px; border-radius: 18px; }
-.portal-card .session-hourglass svg { width: 37px; height: 37px; }
 .focus-session-card .camp-boss-copy { display:grid; grid-template-rows:1fr auto 1fr; align-items:center; }
-.portal-card .camp-boss-copy strong { margin: 4px 0; }
-.portal-card .camp-boss-copy > span { display:block; color:#c2bacb; font-size:12px; }
-.portal-quest,.portal-rewards {
-  display:flex; align-items:center; gap:12px; border-top:var(--ui-border) solid var(--border-hairline);
-  font-size:14px; font-weight:500;
-}
-.portal-quest svg { color:var(--arcana-lavender); flex:none; }
-.portal-quest span { flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-.portal-rewards { justify-content:space-between; padding-top:8px; font-family:var(--font-display); }
-.portal-rewards .focus-reward-values > span + span { margin-left:8px; padding-left:8px; }
-.portal-rewards .focus-reward-values > span { font:700 14px/1 var(--font-sans); font-variant-numeric: lining-nums tabular-nums; }
 .focus-room .portal-sheet {
   bottom:0;
   padding-bottom:env(safe-area-inset-bottom, 0px);

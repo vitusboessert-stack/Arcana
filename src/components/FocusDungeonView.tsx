@@ -1,3 +1,4 @@
+import { SceneAction } from './SceneAction';
 import { visibleClock } from "../engine/visibleClock";
 import { useDraggableDialog } from './sheetDrag';
 import { FilledIcon } from './FilledIcon';
@@ -239,27 +240,8 @@ export function FocusDungeonView({
           </button>}
         {!complete && <FocusAbandonSheet key={active.startedAt} dialog={abandonSheet} de={de} onConfirm={onCancelFocus} />}
       </div> : save.focus.breakUntil ? <RestCard until={save.focus.breakUntil} de={de} end={() => onBreak()} /> : !lastResult && <>
-        <button type="button" className="camp-encounter focus-session-card portal-card"
-          aria-haspopup="dialog" aria-expanded={setupOpen} disabled={entering} onClick={() => setSetupOpen(true)}>
-          <span className="camp-boss-row">
-            <span className="session-hourglass"><AchievementArt id="epic-focus-120" /></span>
-            <span className="camp-boss-copy">
-              <small>{de ? 'Fokus-Sitzung' : 'Focus Session'}</small>
-              <strong>{clock(remaining)}</strong>
-              <span>{pomodoroSetup ? 'Pomodoro' : de ? 'Konzentriertes Arbeiten' : 'Deep Work'}</span>
-            </span>
-            <span className="focus-timer-toggle"><Play size={18} fill="currentColor" /></span>
-          </span>
-          <span className="portal-quest">
-            <Link2 size={18} aria-hidden="true" />
-            <span>{linkedQuest?.title ?? (de ? 'Quest verknüpfen' : 'Link a quest')}</span>
-            <ChevronRight size={16} aria-hidden="true" />
-          </span>
-          <span className="portal-rewards">
-            <span>{de ? 'Belohnungen' : 'Rewards'}</span>
-            {rewardPreview}
-          </span>
-        </button>
+        <SceneAction scene="focus" de={de} expanded={setupOpen} disabled={entering}
+          subtitle={linkedQuest?.title} onOpen={()=>setSetupOpen(true)}/>
         {setupOpen && <CompanionMotionSheet dragToClose className="companion-sheet portal-sheet"
           label={de ? 'Fokus-Sitzung' : 'Focus Session'} onClose={() => setSetupOpen(false)}>
           {dismiss => <div className="focus-room-panel">
