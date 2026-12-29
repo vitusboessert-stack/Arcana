@@ -32,7 +32,7 @@ export function HabitCalendar({save,date,today,lang,onDate,minimal,onMinimal,onA
   useLayoutEffect(() => {
     const rail = weeks.current;
     if (!rail || expanded) return;
-    // The left page is newer, so dragging left reveals the previous week.
+    // Keep weeks in chronological order, with the selected week centered.
     const center = () => { rail.scrollLeft = rail.clientWidth; };
     center();
     const resize = new ResizeObserver(center);
@@ -42,7 +42,7 @@ export function HabitCalendar({save,date,today,lang,onDate,minimal,onMinimal,onA
       clearTimeout(settle);
       settle = window.setTimeout(() => {
         if (!rail.clientWidth) return;
-        const offset = 1 - Math.round(rail.scrollLeft / rail.clientWidth);
+        const offset = Math.round(rail.scrollLeft / rail.clientWidth) - 1;
         if (offset) onDate(shiftDate(date, offset * 7));
       }, 90);
     };
@@ -101,7 +101,7 @@ export function HabitCalendar({save,date,today,lang,onDate,minimal,onMinimal,onA
           event.preventDefault();
           onDate(shiftDate(date, event.key === 'ArrowLeft' ? -7 : 7));
         }}>
-          {[1, 0, -1].map(offset => (
+          {[-1, 0, 1].map(offset => (
             <div className="habit-calendar-grid habit-week" key={offset} inert={offset !== 0}>
               {Array.from({length:7}, (_,i) => dayButton(shiftDate(weekStart, offset * 7 + i), true))}
             </div>
