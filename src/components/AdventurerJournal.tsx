@@ -79,6 +79,7 @@ export function AdventurerJournal({ save, back, update }: Props) {
   const record = save.dailyHistory[date];
   const compact = record?.journalMood !== undefined && !changing;
   const prompt = record?.journalPrompt ?? Math.abs(Date.parse(date) / 86400000) % prompts.length;
+  const nextPrompt = ()=>update(d=>{ensureDailyRecord(d,date).journalPrompt=(prompt+1)%prompts.length;});
   const monday = (key:string) => shiftDate(key, -((new Date(key+'T12:00:00').getDay()+6)%7));
   const week = monday(date);
   const next = from < date;
@@ -120,7 +121,6 @@ export function AdventurerJournal({ save, back, update }: Props) {
     const stats = save.dailyHistory[day];
     const rows = journalEntries(save, day);
     const count = Math.max(stats?.completedTasks || 0, rows.filter(r => !r.minutes).length);
-    const note = dayNote(save, day);
     const stamp = new Date(day + 'T12:00:00');
     return <div className="journal-sheet" ref={copy ? el => {
       const list = el?.querySelector('ol');
@@ -142,9 +142,6 @@ export function AdventurerJournal({ save, back, update }: Props) {
         </li>)}
         {!rows.length && <li>{de ? 'Keine Einträge für diesen Tag.' : 'No entries for this day.'}</li>}
       </ol>
-      <button className="journal-note-link" onClick={()=>setEditing(true)}><FilledIcon name="feather" /><strong>{de ? 'Notizen' : 'Notes'}</strong>
-        <span>{note || (de ? 'Notiz schreiben …' : 'Write a note…')}</span>
-      </button>
     </div>;
   }
   return <section className="journal-view">
@@ -176,6 +173,14 @@ export function AdventurerJournal({ save, back, update }: Props) {
           <div className="journal-curl" />
         </div>}
       </div>
+      <section className="journal-prompt">
+        <h2>{de ? 'Frage des Tages' : 'Prompt of the day'}</h2>
+        <p aria-live="polite">{prompts[prompt][de ? 1 : 0]}</p>
+        <div>
+          <button onClick={nextPrompt}>{de ? 'Neue Frage' : 'New prompt'}</button>
+          <button onClick={()=>setEditing(true)}>{de ? 'Loslegen' : 'Begin writing'}</button>
+        </div>
+      </section>
       <section className="journal-week">
         <div className="mood-heading"><h2>{week === monday(now) ? (de?'Diese Woche':'This week') :
           new Date(week+'T12:00:00').toLocaleDateString(locale,{day:'numeric',month:'long'})}</h2>
@@ -200,7 +205,7 @@ export function AdventurerJournal({ save, back, update }: Props) {
           placeholder={de?'Was geht dir durch den Kopf?':'What’s on your mind?'}
           onChange={e=>{const text=e.currentTarget.value; update(d=>{ensureDailyRecord(d,date).note=text;});}}/>
         <footer>
-          <button onClick={()=>update(d=>{ensureDailyRecord(d,date).journalPrompt=(prompt+1)%prompts.length;})}>
+          <button onClick={nextPrompt}>
             ↻ {de?'Andere Frage':'Another prompt'}
           </button>
           <button onClick={()=>dismiss()}>{de?'Speichern':'Save'}</button>
