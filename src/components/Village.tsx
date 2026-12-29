@@ -199,7 +199,7 @@ function Expeditions({save, update}: Props) {
   const loot = (route: number) => '+'+reward(route).xp+'\u00a0XP · +'+reward(route).gold+'\u00a0Gold';
   return <>
     {trip && <section className="v-trip">
-      <strong><PetSprite className={remaining ? "trip-pet running" : "trip-pet"} pet={getActivePet(save) ?? save.pets[0] ?? {sprite:"fox",color:"#d98553"}}/>{name(trip.route)}</strong>
+      <strong>{name(trip.route)}<PetSprite className={remaining ? "trip-pet running" : "trip-pet"} pet={getActivePet(save) ?? save.pets[0] ?? {sprite:"fox",color:"#d98553"}}/></strong>
       <progress max={trip.end-trip.start} value={Math.max(0,now-trip.start)} />
       {remaining ? <p>{Math.floor(remaining/60)}:{String(remaining%60).padStart(2,'0')} · {loot(trip.route)}</p>
         : <button className="v-action" onClick={() => update(s => collect(s))}>{de ? 'Abholen' : 'Collect'} · {loot(trip.route)}</button>}

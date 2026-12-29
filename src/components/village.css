@@ -30,6 +30,7 @@
 .v-pin .v-alert {position:absolute;bottom:calc(100% + 3px);width:15px;filter:drop-shadow(0 0 5px #ffcb4d)}
 .v-pin[data-place="Expeditions"] .v-alert {bottom:29px;right:calc(50% + 26px)}
 .v-pin:active {filter:brightness(.92)}
+.companion-sheet.v-sheet {border-color:#4f4e54}
 .companion-sheet.v-sheet::backdrop {background:#09071370;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
 .v-body {color:#f5f2f9;display:grid;gap:16px;font:500 14px/1.4 var(--font-sans);padding:16px 16px max(24px,env(safe-area-inset-bottom))}
 .v-body header,.v-room,.v-back,.v-trip strong,.v-land span,.v-land h3 {display:flex;align-items:center;gap:8px}
