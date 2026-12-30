@@ -70,13 +70,13 @@ function Traveller({ save, seated, finished = false, studying = false }: { save:
           <path fill={coat} d="M1 25L5 18 14 14 20 15 26 19 28 25 23 36 25 45 14 48 5 46 7 35 6 26Z"/>
           <path fill={shadeHex(coat,.7)} d="M6 24L12 32 23 27 16 34 23 33 13 39 9 45 5 46 7 35Z"/>
           <path fill="#704638" d="M6 38L23 36 24 39 6 41Z"/>
-          <path fill="#bb8758" d="M5 45L14 47 25 44 25 45 14 48 5 46Z"/>
+          {!figure.cape && <path fill="#bb8758" d="M5 45L14 47 25 44 25 45 14 48 5 46Z"/>}
         </> : !figure.cape && <path fill={coat} d="M7 22L9 17 14 14 17 16 20 14 25 18 26 23 21 25 17 21 10 24Z"/>}
         {tabard && <path fill={tabard} d={seated ? "M11 16Q18 19 23 16L21 42H10Z" : "M11 16Q17 18 21 16L20 33L21 39L16 41L11 39L12 32Z"}/>}
-        {seated && figure.mantle}
       </g>
       {seated ? <g>
         <StudyReading finished={finished} studying={studying} skin={hand} cloak={shoulderFabric} />
+        <g data-study-mantle="">{figure.mantle}</g>
       </g> : !weapon ?
         <g transform="translate(41 -3) scale(-1.1 1.08)" dangerouslySetInnerHTML={{__html: hangingArm}}/>
       : <>
@@ -184,6 +184,7 @@ function StudyReading({ skin, cloak, studying, finished }: { finished:boolean; s
     const arm = group.querySelector('[data-sleeve]')!;
     const shoulder = group.querySelector('[data-shoulder]')!;
     const torso = group.closest('.focus-traveller')!.querySelector('[data-upper-body]')!;
+    const mantle = group.closest(".focus-traveller")!.querySelector("[data-study-mantle]")!;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;
     let last = performance.now();
@@ -208,7 +209,9 @@ function StudyReading({ skin, cloak, studying, finished }: { finished:boolean; s
       const x = 26 - (finished ? 18 * release : 0) + (27 + 23 * width - 8 - 26) * grip;
       const y = 17 + (finished ? 5 * release : 0) + (13 + 23 * lift - 17) * grip - 3 * Math.sin(Math.PI * reach);
       const lean = reach * (1 - turn) - (finished ? .7 * release : 0);
-      torso.setAttribute('transform', `rotate(${6 * lean} 18 48)`);
+      const tilt = `rotate(${6 * lean} 18 48)`;
+      torso.setAttribute("transform", tilt);
+      mantle.setAttribute("transform", tilt);
       const sx = 1 + 5 * lean;
       const sy = -8 + lean;
       shoulder.setAttribute('transform', `translate(${sx + 7} ${sy + 9})`);

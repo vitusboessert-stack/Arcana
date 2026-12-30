@@ -17,7 +17,7 @@ export function traveller(
   capeStyle?: string,
   boot?: string,
 ) {
-  const seated = pose === 'camp';
+  const seated = pose !== 'portal';
   const fold = shadeHex(cloak, seated ? 0.91 : 0.7),
     rim = mixHex(cloak, '#be8498', seated ? 0.055 : 0.21);
   const trim = capeStyle === 'frostcloak' ? '#c6d0dc' : '#bf895d';
@@ -54,7 +54,11 @@ export function traveller(
   const shoulder = pose === 'portal' ? `<path fill="${cloak}" d="M26 16.34L30 16.45Q34.91 16.8 35.4 22.9L31.36 25.56 27.1 21Z"/>
     <path fill="${fold}" d="M30.1 18.06L35.4 22.9 31.36 25.56Z"/>
     <path fill="${trim}" d="M30.2 24.96L35.29 22.12 35.46 22.96 31.33 25.62Z"/>` : '';
-  const collar = seated
+  const collar = pose === 'study'
+    ? `<path fill="${cloak}" d="M11 25C12 18 16 15.5 22 15.5Q34 14.8 35 25Q29 29 23.18 33Q16 29 11 25Z"/>
+    <path fill="${rim}" d="M13 20Q16 15 22 15.5Q30 14.9 33 20Q23 22 13 20Z"/>
+    <path fill="${trim}" d="M11 25L11.13 24.25Q16 28.25 23.18 32.25Q29 28.25 34.86 24.25L35 25Q29 29 23.18 33Q16 29 11 25Z"/>`
+    : seated
     ? `<path fill="${cloak}" d="M14.3 23.8C14.7 17.4 16.4 15.6 22.9 15.6S30.6 17 31.5 23.8Q28 29 23.18 33Q18 29 14.3 23.8Z"/>
     <path fill="${rim}" d="M15.3 19Q17 14.8 22.9 15.6Q29 15.4 30.4 18.7Q23 21.4 15.3 19Z"/>
     <path fill="${trim}" d="M14.3 23.8L14.4 23Q18 28.2 23.18 32.2Q28 28.2 31.4 23L31.5 23.8Q28 29 23.18 33Q18 29 14.3 23.8Z"/>`
@@ -70,7 +74,7 @@ export function traveller(
     halo: rearHalo,
     collar: (capeStyle ? shoulder + collar + insignia : '') + tail,
     cape: capeStyle
-      ? `<g data-cape="${capeStyle}" transform="translate(0 16) scale(1 ${pose === 'camp' ? 0.89 : pose === 'study' ? 0.56 : 1}) translate(0 -16)">${cape}</g>`
+      ? `<g data-cape="${capeStyle}" transform="translate(0 16) scale(1 ${pose === 'camp' ? 0.89 : pose === 'study' ? 0.73 : 1}) translate(0 -16)">${cape}</g>`
       : '',
     boots: pose === 'portal' ? portalLegs(trousers, boot) : lowerBody(trousers, boot),
     coat,
