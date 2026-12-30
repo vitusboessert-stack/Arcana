@@ -1369,7 +1369,7 @@ function ChallengesSection({
         </div>
         {!entry.joined && <button type="button" className="absolute inset-0 w-full rounded-[inherit]" aria-haspopup="dialog"
           aria-label={title} onClick={() => setSelected(def.id)} />}
-        {!entry.joined && selected === def.id && <CompanionMotionSheet className="completion-sheet" label={title}
+        {!entry.joined && selected === def.id && <CompanionMotionSheet className="completion-sheet trial-sheet" label={title}
           onClose={() => setSelected(undefined)}>{dismiss => (
           <div className="completion-sheet-content">
             <div className="completion-toolbar">

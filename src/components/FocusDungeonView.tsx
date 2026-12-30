@@ -245,8 +245,9 @@ export function FocusDungeonView({
         {setupOpen && <CompanionMotionSheet dragToClose className="companion-sheet portal-sheet"
           label={de ? 'Fokus-Sitzung' : 'Focus Session'} onClose={() => setSetupOpen(false)}>
           {dismiss => <div className="focus-room-panel">
-            <div className="sheet-tools"><div className="portal-grip"/><button type="button" data-sheet-autofocus data-sheet-close aria-label={de ? 'Schließen' : 'Close'} onClick={() => dismiss()} /></div>
-            <p className="focus-room-clock" role="timer">{clock(remaining)}</p>
+            <div className="sheet-tools"><div className="portal-grip"/>
+              <p className="focus-room-clock" role="timer">{clock(remaining)}</p>
+              <button type="button" data-sheet-autofocus data-sheet-close aria-label={de ? 'Schließen' : 'Close'} onClick={() => dismiss()} /></div>
             <div className="focus-settings focus-setup">
               <div className="focus-options-card">
                 <details className="focus-duration">

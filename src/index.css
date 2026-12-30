@@ -3256,7 +3256,7 @@ body .eq-body header,.motion-sheet > .v-body > header,.task-create-sheet .task-c
 body .eq-body header {background:#1c1c1f;padding-block:8px}
 .motion-sheet > .v-body > header,.task-details .companion-sheet-body > header {background:#151219;padding-block:8px}
 .task-create-sheet .task-create-header {background:inherit}
-.portal-sheet .sheet-tools {background:var(--room-ink)}
+.portal-sheet .sheet-tools {background:var(--surface-sheet);padding:20px 0 0;gap:8px}
 body .eq-sheet header h1 {font-size:var(--ui-sheet-title)}
 body .eq-sheet header span,.v-body header span,.weekly-fire dd,.focus-option-value {white-space:nowrap;font-variant-numeric:tabular-nums}
 body .eq-sheet .eq-slot>span:last-child {min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -3384,7 +3384,7 @@ html[data-scene-idle] [data-favored=true]::after {
 .scene-action strong {display:block;font:700 16px/1.25 var(--font-display)}
 .scene-action small {display:block;color:#c9c6d0;font:500 13px/1.35 var(--font-sans);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .scene-action>svg:last-child {color:#c9c6d0}
-.journey-sheet.companion-sheet {background:#1c1b21;border:1px solid #ffffff18;border-bottom:0;border-radius:26px 26px 0 0}
+.journey-sheet.companion-sheet {padding:0;background:var(--surface-sheet);border:1px solid #ffffff18;border-bottom:0;border-radius:26px 26px 0 0}
 .journey-sheet.companion-sheet::backdrop {background:#09070d55;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
 .journey-sheet .camp-encounter {margin:0;padding:0 18px calc(18px + env(safe-area-inset-bottom));background:transparent;border:0}
 .game-scroll:has(.camp-view-fit>.scene-action) {padding-bottom:0}
@@ -3431,14 +3431,14 @@ html[data-scene-idle] [data-favored=true]::after {
   }
   .dock-meter {
     width:41%;position:relative;overflow:hidden;border-radius:100px;
-    background:#403535;box-shadow:0 2px 3px #0006;
+    background:#403535;
   }
   .dock-meter span {display:block;height:100%;background:#995d4e;transition:width .28s ease-out}
   .dock-meter:last-child {background:#303936}
   .dock-meter:last-child span {background:#60776b}
   .dock-meter b {
     position:absolute;inset:0;display:grid;place-items:center;color:#fff9f1;
-    font:700 clamp(10px,2.6cqw,13px)/1 var(--font-sans);text-shadow:0 1px 2px #0009;
+    font:700 clamp(10px,2.6cqw,13px)/1 var(--font-sans);
     font-variant-numeric:tabular-nums;
   }
   .pixel-dock .dock-panel>button.section-trigger {
@@ -3832,3 +3832,13 @@ body .arcana-modal:not(.avatar-edit-sheet, .task-create-sheet) {
 body .game-shell .task-header-actions button::before {
   border-radius: var(--radius-control);
 }
+
+.journey-sheet .camp-encounter .sheet-tools {padding-block:4px}
+.journey-sheet .camp-encounter .camp-next-task {min-height:64px}
+.journey-sheet .camp-encounter .camp-start {min-height:48px}
+.focus-room .portal-sheet .portal-grip {position:absolute;inset:0 0 auto;height:20px}
+.focus-room .portal-sheet .focus-room-panel,
+.focus-room .portal-sheet .focus-setup {gap:clamp(10px,1.7svh,16px)}
+.focus-room .portal-sheet :is(.focus-options-card,.focus-reward-row) {background:var(--surface-panel)}
+.completion-sheet.trial-sheet {width:min(100%,34rem);padding:12px 0 calc(16px + env(safe-area-inset-bottom))}
+.trial-sheet .completion-sheet-content {background:transparent;border:0;padding:0 16px}
