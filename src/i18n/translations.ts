@@ -356,6 +356,7 @@ export function getRealmSectionTitle(section: RealmSection, lang?: AppLanguage):
   }
   const map: Partial<Record<Exclude<RealmSection, ''>, string>> = {
     'Adventurer Journal': 'Abenteuertagebuch',
+    'Skill Tree': 'Talentbaum',
     Profile: 'Heldenprofil',
     'World Map': 'Regionen',
     Analytics: 'Statistiken',

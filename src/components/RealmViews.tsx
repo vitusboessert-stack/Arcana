@@ -213,6 +213,7 @@ export function RealmViews(props: RealmViewsProps) {
 
     const growthGroup: { name: RealmSection; icon: FilledIconName; badge?: string }[] = [
       { name: 'Stats', icon: 'stats' },
+      { name: 'Skill Tree', icon: 'branches' },
       { name: 'Quests', icon: 'quest' },
       { name: 'Achievements', icon: 'trophy' },
     ];
