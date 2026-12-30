@@ -11,7 +11,7 @@ export function CampSeatedAvatar({ save }: { save: HeroSave }) {
   const shade = shadeHex(coat,.68);
   return (
     <svg
-      className="block h-full w-full"
+      className="block h-full w-full" style={{overflow:"visible"}}
       viewBox="0 0 330 320"
       aria-hidden="true"
     >

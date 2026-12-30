@@ -2340,6 +2340,7 @@ html:has(.motion-sheet[open]) .game-scroll { overflow: hidden; }
 .painted-camp-art, .painted-camp-actions { position: absolute; inset: 0; width: 100%; height: 100%; }
 .painted-camp-art { display: block; }
 .painted-camp-actions .camp-avatar {
+  overflow:visible; /* Tall hats and the halo move above the seated SVG during inhalation. */
   --camp-art-width: max(100cqw, calc(100cqh * 360 / 680));
   left: calc(50% - var(--camp-art-width) * .385);
   top: calc(50% - var(--camp-art-width) * .026);

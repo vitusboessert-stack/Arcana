@@ -4,6 +4,7 @@ import { useId, type ReactNode } from 'react';
 export function FireRim({children, pet=false}:{children:ReactNode;pet?:boolean}) {
   const id=useId();
   const size=pet?32:330;
+  const headroom = pet ? 0 : 48;
   return <g>
     <defs>
       <linearGradient id={id+'heat'} gradientUnits="userSpaceOnUse" x1={pet?1:135} x2={pet?17:183}>
@@ -13,6 +14,6 @@ export function FireRim({children, pet=false}:{children:ReactNode;pet?:boolean})
       <mask id={id+'edge'} style={{maskType:'alpha'}}><use href={'#'+id}/></mask>
     </defs>
     <g id={id}>{children}</g>
-    <rect className="fire-rim" width={size} height={size} fill={'url(#'+id+'heat)'} mask={'url(#'+id+'edge)'}/>
+    <rect className="fire-rim" y={-headroom} width={size} height={size + headroom} fill={'url(#'+id+'heat)'} mask={'url(#'+id+'edge)'}/>
   </g>;
 }
