@@ -80,9 +80,9 @@ function Traveller({ save, seated, finished = false, studying = false }: { save:
       </g> : !weapon ?
         <g transform="translate(41 -3) scale(-1.1 1.08)" dangerouslySetInnerHTML={{__html: hangingArm}}/>
       : <>
-        <path fill={coat} d="M20 16Q26 17 26 23L27 25 30 24 31 28 26 30 24 29 22 24Z"/>
-        <path fill={shadeHex(coat,.7)} d="M23 23L27 27 30 26 30 28 25 30Z"/>
-        <path fill="#c18b58" d="M24 26L27 24 27.5 25 24.5 27ZM28 25L29 24 30 29 29 29Z"/>
+        <path fill={coat} d="M20 16Q25 16 26 22L27 25 30 24 31 28 26.5 29.6Q24.5 30 23.7 28L21.8 23Z"/>
+        <path fill={shadeHex(coat,.7)} d="M22.8 25Q25 28 27 27L30 26 30 28 26.5 29.6Q24.5 30 23.7 28Z"/>
+        <path fill="#c18b58" d="M28 25L29 24 30 29 29 29Z"/>
         {staff ? <g>
           <path d="M32 15L33 15 31 63 30.4 63Z" fill="#422a29"/>
           <path d="M32 16L30 62" stroke="#ac7857" strokeWidth=".28"/>

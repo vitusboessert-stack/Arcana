@@ -50,9 +50,6 @@ export function traveller(
     : `<path fill="${cloak}" d="M15.72 19L30 18Q30.11 30 34.53 50.98L24.09 54.21 12.31 51.12 14.71 29Z"/>
     <path fill="${fold}" d="M15.88 22L20.62 28 14.78 49.45ZM26 29L30.11 23 33.6 50.91 29 48.54ZM23.44 32L25.44 52 22.73 53.4Z"/>
     <path fill="${trim}" d="M12.32 51.14L12.43 49.93 24.04 53.16 34.3 49.93 34.56 51.09 24.08 54.3Z"/>`;
-  // Lay the outer fold over the raised sleeve, following the shoulder cap.
-  const shoulder = pose === 'portal' ? `<path fill="${cloak}" d="M26 16.34L30 16.45Q34.91 16.8 35.4 22.9L31.57 24.09 27.1 21Z"/>
-    <path fill="${fold}" d="M30.1 18.06L35.4 22.9 31.57 24.09Z"/>` : '';
   const collar = pose === 'study'
     ? `<path fill="${cloak}" d="M11 25C12 18 16 15.5 22 15.5Q34 14.8 35 25Q29 29 23.18 33Q16 29 11 25Z"/>
     <path fill="${rim}" d="M13 20Q16 15 22 15.5Q30 14.9 33 20Q23 22 13 20Z"/>
@@ -61,17 +58,17 @@ export function traveller(
     ? `<path fill="${cloak}" d="M14.3 23.8C14.7 17.4 16.4 15.6 22.9 15.6S30.6 17 31.5 23.8Q28 29 23.18 33Q18 29 14.3 23.8Z"/>
     <path fill="${rim}" d="M15.3 19Q17 14.8 22.9 15.6Q29 15.4 30.4 18.7Q23 21.4 15.3 19Z"/>
     <path fill="${trim}" d="M14.3 23.8L14.4 23Q18 28.2 23.18 32.2Q28 28.2 31.4 23L31.5 23.8Q28 29 23.18 33Q18 29 14.3 23.8Z"/>`
-    : `<path fill="${fold}" d="M14.88 20.21L16.33 17.32 21.29 15.7 25.31 15.63 30.2 17 31.74 22.47 23.17 34.36 14.3 24Z"/>
-    <path fill="${cloak}" d="M14.3 23.45L15.36 18.62 23.12 20.34 30.26 18.51 31.43 23.74 23.12 32.86Z"/>
-    <path fill="${rim}" d="M14.82 20L16.71 16.67 20.72 15.95 23.7 17.91 26.29 15.96 30.76 18.12 24.34 20.64Z"/>
-    <path fill="${trim}" d="M14.35 23.28L23.18 32.31 31.12 23.12 35.28 21.88 35.4 22.9 31.57 24.09 23.18 33.56 14.27 24Z"/>`;
+    : `<path fill="${cloak}" d="M11.6 24.8C11.8 18.3 14 17.8 18.4 16.5Q23 14.5 28.4 16.2C33 17 34.9 18.8 35.4 23Q32.1 23.8 30.6 25.2L23.18 33.56Q16.9 27 11.6 24.8Z"/>
+    <path fill="${rim}" d="M13.2 19Q15 17.4 18.4 16.5Q23 14.5 28.4 16.2Q31 16.7 32.5 17.9Q23 21.5 13.2 19Z"/>
+    <path fill="${fold}" opacity=".48" d="M29 18.95Q32.5 20 34.2 22.9L30.6 24.6Q31 21.7 29 18.95Z"/>
+    <path fill="${trim}" d="M11.6 24.8L11.66 23.83Q17 26 23.18 32.24L30 24.4Q31.8 22.85 35.25 22L35.4 23Q32.1 23.8 30.6 25.2L23.18 33.56Q16.9 27 11.6 24.8Z"/>`;
   const insignia = `<path fill="${trim}" d="M23.18 20.51Q23.7 24.01 26.87 24.94Q23.87 25.76 23.27 29.85Q22.46 26 19.57 25Q22.47 24.17 23.18 20.51Z"/>
     <path fill="${fold}" d="M23.14 23.38L24.06 24.99 23.21 26.89 22.22 25Z"/>`;
   return {
     head,
     hairArt,
     halo: rearHalo,
-    collar: (capeStyle ? shoulder + collar + insignia : '') + tail,
+    collar: (capeStyle ? collar + insignia : '') + tail,
     cape: capeStyle
       ? `<g data-cape="${capeStyle}" transform="translate(0 16) scale(1 ${pose === 'camp' ? 0.89 : pose === 'study' ? 0.73 : 1}) translate(0 -16)">${cape}</g>`
       : '',
