@@ -476,10 +476,12 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
   const holdsWeapon = Boolean(weapon || opts.externalWeapon);
   const staff = weapon && (gearFamilies.staff as readonly string[]).includes(weapon);
   const short = weapon === 'oakwand' || weapon === 'mace';
-  const hood = head === 'paladinhelm' || head === 'pumpkinhelm';
+  const guard = opts.outfit?.hood === 'helm';
+  const hood = guard || head === 'paladinhelm' || head === 'pumpkinhelm';
   // Fit around the hairline while keeping the brim clear of eyewear.
   const headFit = merlin || head === 'halo' ? 'matrix(.445 0 .02 .45 12.75 2.85)'
-    : hood ? 'translate(23.9 9.9) scale(.49 .46) translate(-24 -18)'
+    : hood && !guard ? 'translate(23.9 9.9) scale(.49 .46) translate(-24 -18)'
+    : opts.outfit?.hood ? 'translate(24.9 10.55) scale(.49 .46) translate(-24 -17.8)'
     : head === 'crown' || head === 'helm'
       ? 'translate(23.7 9.45) scale(.51 .48) translate(-24 -17.8)'
       : 'translate(23.7 9.65) scale(.52 .46) translate(-24 -17.8)';
@@ -525,6 +527,11 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
           : 'translate(34.7 25.6) scale(.77) translate(-7 -26)') : '';
 
   if (detailed) {
+    const guardHelm = guard ?
+      facet('M15 22V15Q15 8 24 7Q32 7 33 16L22 17 20 24Z','#51505e') +
+      facet('M16 15Q16 8 24 7Q28 8 28 14Z','#828190') +
+      facet('M14 16Q23 13 34 15L34 17Q24 15 14 18Z','#b29666') +
+      facet('M25 15L28 12 30 15 28 18Z','#e7c993') : '';
     const mirror = (art:string) => `<g transform="translate(47 0) scale(-1 1)">${art}</g>`;
     const halo = !opts.hideHalo && (head === 'halo' || (!head && avatar.accessory === 6));
     const eyewearArt = eyewear ? paintGear(eyewear) : avatar.glasses ? paintAppearanceEyewear(avatar.glasses) : '';
@@ -534,7 +541,7 @@ export function paintHero(opts: HeroRenderOptions, merlin = false, speaking = fa
       : `<g transform="translate(49.15 1.55) scale(-1 1)">${staffArt}</g>`;
     return standing({
       skin,hair,accessory:avatar.accessory,style:normalizeAvatarHair(avatar.hair),iris,eyes:opts.eyesClosed?5:avatar.eyes,beard:avatar.beard,
-      hood,halo,headgear:head && head!=='halo' ? `<g transform="translate(22.55 9.8) scale(.84 .94) translate(-23.7 -9.8) ${headFit}">${paintWornHead(head)}</g>` : '',
+      hood,halo,headgear:head && head!=='halo' ? `<g transform="translate(22.55 9.8) scale(.84 .94) translate(-23.7 -9.8) ${headFit}">${guardHelm || paintWornHead(head)}</g>` : '',
       eyewear:eyewearArt ? `<g data-worn-eyewear="" transform="matrix(.132 -.009 .008 .145 20.98 9.35)">${eyewearArt}</g>` : '',
       coat,trousers,cloak,cape,boot:dye('Boots'),glove,ring,
       raised:holdsWeapon,weapon:staff?`<g class="rpg-staff" style="transform-origin:14.4px 27px">${held}</g>`:held,

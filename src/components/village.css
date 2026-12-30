@@ -118,7 +118,7 @@
 }
 .inn-talk {position:absolute;inset:0;z-index:3;overflow:auto;background:#141318;max-width:560px;margin:auto}
 .inn-frame {height:min(70dvh,145vw,812px);overflow:hidden;position:relative;mask-image:linear-gradient(black 76%,transparent)}
-.inn-face {position:absolute;width:100%;aspect-ratio:2/3;background-size:201% 201%;background-repeat:no-repeat;top:50%;transform:translateY(-50%)}
+.inn-face {position:absolute;width:100%;aspect-ratio:2/3;background-size:301% 201%;background-repeat:no-repeat;top:50%;transform:translateY(-50%)}
 .inn-talk .merlin-portrait {position:relative;overflow:hidden}
 .inn-talk .merlin-portrait .inn-face {width:160%;left:-30%;transform:translateY(-39%)}
 .inn-exit {position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 14px);background:#16131be6;border-radius:12px;padding:12px}

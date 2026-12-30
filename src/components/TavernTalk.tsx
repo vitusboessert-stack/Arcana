@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
-import stranger from '../assets/stranger.webp?inline';
 import type { HeroSave } from '../types/arcana';
 import { innQuest, weeklyGuest, type travelerQuest } from '../engine/village';
 import guests from '../assets/guests.webp?inline';
@@ -24,7 +23,7 @@ export function TavernTalk({guest,de,boss,hint,leave,quests,bounty,children,save
   const task = innQuest(save,day);
   const people = {
     stranger: {
-      name:t('Stranger','Fremder'),role:t('Traveler','Reisender'),position:'center',
+      name:t('Stranger','Fremder'),role:t('Traveler','Reisender'),position:'100% 100%',
       lines:[
         t('Three lamps mark the pass. Finish three habits or tasks after accepting, then return before midnight for 25 gold and 30 XP.', 'Drei Lampen markieren den Pass. Erledige nach Annahme drei Habits oder Aufgaben und kehre vor Mitternacht für 25 Gold und 30 EP zurück.'),
         t('The lamps burn with every promise kept. I leave at midnight.', 'Jede eingehaltene Zusage nährt ihr Feuer. Um Mitternacht reise ich ab.')
@@ -41,7 +40,7 @@ export function TavernTalk({guest,de,boss,hint,leave,quests,bounty,children,save
       questions:[t('What’s cooking?', 'Was kochst du?'),t('Tell me the secret.', 'Verrat mir das Geheimnis.')]
     },
     rumors: {
-      name:'Elin', role:t('Archivist','Archivarin'), position:'100% 0%',
+      name:'Elin', role:t('Archivist','Archivarin'), position:'50% 0%',
       lines:[
         t('Hold the candle closer. Someone scratched a name out of this ledger. I can still read the marks on the next page.', 'Halt die Kerze näher. Jemand hat einen Namen aus dem Buch gekratzt. Auf der nächsten Seite sieht man noch den Abdruck.'),
         t('Here, beneath the wax.','Hier, unter dem Wachs.')+' '+boss+'. '+hint,
@@ -50,7 +49,7 @@ export function TavernTalk({guest,de,boss,hint,leave,quests,bounty,children,save
       questions:[t('Whose name?', 'Welcher Name?'),t('How do you know where to look?', 'Woher weißt du, wo du suchen musst?')]
     },
     jobs: {
-      name:'Finn', role:t('Scout','Kundschafter'), position:'0% 100%',
+      name:'Finn', role:t('Scout','Kundschafter'), position:'100% 0%',
       lines:[
         t('You look like someone who finishes what they start. Want to split the work? I’ll take the north road.', 'Du siehst aus, als würdest du zu Ende bringen, was du anfängst. Teilen wir uns die Arbeit? Ich nehme die Nordstraße.'),
         t('Pick a job from my list. The reward is yours. Just leave me enough daylight to get back for supper.', 'Such dir einen Auftrag aus meiner Liste aus. Die Belohnung gehört dir. Lass mir nur genug Tageslicht, um zum Essen zurück zu sein.'),
@@ -59,7 +58,7 @@ export function TavernTalk({guest,de,boss,hint,leave,quests,bounty,children,save
       questions:[t('What needs doing?', 'Was steht an?'),t('Why the north road?', 'Warum die Nordstraße?')]
     },
     travelers: sister ? {
-      name:'Nela', role:t('Cartographer','Kartografin'), position:'100% 100%',
+      name:'Nela', role:t('Cartographer','Kartografin'), position:'50% 100%',
       lines:[
         t('Mira is on the mail run. I’m her twin. Have you seen a river that flows uphill?', 'Mira trägt die Post aus. Ich bin ihre Zwillingsschwester. Hast du je einen Fluss bergauf fließen sehen?'),
         t('On my map, right behind the bounty hunter’s last camp. Look at the poster. Do you recognise the tracks?', 'Auf meiner Karte, direkt hinter dem Lager der Kopfgeldjäger. Schau auf den Steckbrief. Erkennst du die Spuren?'),
@@ -67,7 +66,7 @@ export function TavernTalk({guest,de,boss,hint,leave,quests,bounty,children,save
       ],
       questions:[t('Where?', 'Wo denn?'),t('Do you draw together?', 'Zeichnet ihr zusammen?')]
     } : {
-      name:'Mira', role:t('Courier','Botin'), position:'100% 100%',
+      name:'Mira', role:t('Courier','Botin'), position:'0% 100%',
       lines:[
         t('An empty saddle came through the pass this morning. I found this letter in the saddlebag. Still sealed.', 'Heute Morgen kam ein Pferd ohne Reiter über den Pass. In der Satteltasche lag dieser Brief. Noch versiegelt.'),
         t('It’s addressed to whoever brings down the creature on that poster. The seal belongs to the treasury. Good news for your purse.', 'Er ist an denjenigen gerichtet, der das Wesen auf dem Steckbrief besiegt. Das Siegel gehört der Schatzkammer. Gut für deinen Geldbeutel.'),
@@ -106,8 +105,7 @@ export function TavernTalk({guest,de,boss,hint,leave,quests,bounty,children,save
   }
   if (visits>=4) add(t('Save me a seat?', 'Hältst du mir einen Platz frei?'),
     t('The one by the window. Two cups, like old friends.', 'Den am Fenster. Zwei Tassen, wie unter alten Freunden.'));
-  const portrait = guest==='stranger' ? {backgroundImage:'url('+stranger+')',backgroundSize:'cover'} :
-    {backgroundImage:'url('+guests+')', backgroundPosition:person.position,filter:sister?'hue-rotate(-18deg) saturate(.74)':undefined,scale:sister?'-1 1':undefined};
+  const portrait = {backgroundImage:'url('+guests+')', backgroundPosition:person.position};
   const next = (n:number) => {reveal(false); choose(n); remember(key,n);};
   const hour = new Date().getHours();
   const greeting = hour<5 ? t('Still awake?', 'Noch wach?') : hour<12 ? t('Good morning.', 'Guten Morgen.') :
