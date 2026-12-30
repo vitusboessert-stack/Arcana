@@ -832,8 +832,11 @@ export default function App() {
     else setModal({ type: 'avatar-edit' });
   };
 
+  const slatePage = tab === 'habits' || tab === 'todos' ||
+    (tab === 'realm' && ['', 'Pets', 'Skill Tree', 'Quests', 'Achievements', 'Analytics', 'Adventurer Journal'].includes(realmSection));
+
   return (
-    <div ref={gameShellRef} className={`game-shell w-full max-w-full lg:min-h-dvh ${tab === 'camp' ? 'lg:pb-4' : 'lg:pb-14'}`}>
+    <div data-slate-page={slatePage || undefined} ref={gameShellRef} className={`game-shell w-full max-w-full lg:min-h-dvh ${tab === 'camp' ? 'lg:pb-4' : 'lg:pb-14'}`}>
 
       {/* Desktop Top Navigation — Apple Dark Glass */}
       <header className="desktop-top-bar hidden border-b border-white/[0.07] bg-[#121215]/90 backdrop-blur-xl lg:block">

@@ -338,7 +338,7 @@ export function AnalyticsPeriodSwitch({
   const de = language === 'de';
   return (
     <div
-      className="ml-auto flex shrink-0 gap-1 whitespace-nowrap rounded-full border border-white/10 bg-[#18181b] p-1"
+      className="ml-auto flex shrink-0 gap-1 whitespace-nowrap rounded-full border border-white/10 bg-[var(--surface-panel)] p-1"
       role="group"
       aria-label={de ? 'Zeitraum' : 'Date range'}
     >

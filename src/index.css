@@ -3468,3 +3468,30 @@ html[data-scene-idle] [data-favored=true]::after {
   .pet-heart { animation:pet-love .85s ease-out forwards }
   @keyframes pet-love { from { transform:translateY(10px) scale(.65) } to { transform:translateY(-14px); opacity:0 } }
 }
+
+/* Shared matte surfaces for task lists and the selected Realm pages.
+   Inherit through the root so safe areas and sticky headers match. */
+:root:has(.game-shell[data-slate-page]) {
+  --bg-canvas: #1f2127;
+  --surface-panel: #2d3036;
+}
+.game-shell[data-slate-page] :is(
+  .habit-task-card:not([data-favored=true]), .todo-flat-row:not([data-favored=true]),
+  .habit-day:not([aria-pressed=true]), .todo-search, .realm-group .settings-row-group,
+  .mastery-page section, .analytics-summary, .reflection-card, .reflection-tabs,
+  .weekday-insight .merlin-dialogue, .weekday-insight .merlin-nameplate,
+  .journeys .j-tabs, .journeys .j-card, .journeys .j-steps, .journeys .j-step-edit,
+  .journal-prompt, .reflection-row
+),
+.game-shell[data-slate-page] .todo-filter-strip label::before,
+.game-shell[data-slate-page] .journal-week button:not([aria-pressed=true]) > span {
+  background-color: var(--surface-panel);
+}
+.game-shell[data-slate-page] .habit-day[aria-pressed=true],
+.game-shell[data-slate-page] .reflection-tabs button[aria-pressed=true] {
+  background-color: #41454e;
+}
+.game-shell[data-slate-page] .journal-view {
+  background-color: var(--bg-canvas);
+}
+.game-shell[data-slate-page] .journal-book { --journal-paper: var(--bg-canvas); }

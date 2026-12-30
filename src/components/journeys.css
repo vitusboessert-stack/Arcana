@@ -115,7 +115,7 @@
   padding: 125px 16px 24px;
   text-align: center;
   background:
-    linear-gradient(transparent, #111016ef 72%),
+    linear-gradient(transparent, var(--surface-panel) 72%),
     url('../assets/journeys/path.webp') center 26% / cover;
 }
 .journeys label,

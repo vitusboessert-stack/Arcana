@@ -104,20 +104,20 @@
   margin: 12px 0;
 }
 .activity-history [data-level] {
-  background: #292830;
+  background: var(--surface-panel);
   aspect-ratio: 1;
   border-radius: 20%;
   min-width: 0;
   min-height: 0;
 }
 .activity-history [data-level='1'] {
-  background: color-mix(in srgb, var(--arcana-lavender) 25%, #292830);
+  background: color-mix(in srgb, var(--arcana-lavender) 25%, var(--surface-panel));
 }
 .activity-history [data-level='2'] {
-  background: color-mix(in srgb, var(--arcana-lavender) 50%, #292830);
+  background: color-mix(in srgb, var(--arcana-lavender) 50%, var(--surface-panel));
 }
 .activity-history [data-level='3'] {
-  background: color-mix(in srgb, var(--arcana-lavender) 75%, #292830);
+  background: color-mix(in srgb, var(--arcana-lavender) 75%, var(--surface-panel));
 }
 .activity-history [data-level='4'] {
   background: var(--arcana-lavender);
