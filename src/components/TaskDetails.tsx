@@ -1,3 +1,4 @@
+import { StreakFlame } from './StreakFlame';
 import {habitRecord,habitStatus} from '../engine/habitHistory';
 import {HabitReport} from './HabitReport';
 import {repeatInterval,showTodoCheck} from '../engine/todoSchedule';
@@ -77,7 +78,7 @@ export function TaskDetails({save,task,close,act}:{
           })[task.repeat.rhythm]}</span>}<span>{getDomainLabel(domain,lang)}</span><span>{t('Priority','Priorität')} {priority}</span>
           {'done' in task && <span>{effortLabels[task.effort ?? 'varies'][de?0:1]}</span>}</div>
         {task.description && <p className="td-note">{task.description}</p>}
-        <h3>{t('History','Verlauf')}{record && <button className="td-series" aria-label={t('Habit analytics','Habit-Statistik')} onClick={()=>showAnalytics(true)}><FilledIcon name="flame" size={18}/>{record.current}<FilledIcon name="chevron" className="rotate-180" size={13}/></button>}</h3>
+        <h3>{t('History','Verlauf')}{record && <button className="td-series" aria-label={t('Habit analytics','Habit-Statistik')} onClick={()=>showAnalytics(true)}><StreakFlame size={18}/>{record.current}<FilledIcon name="chevron" className="rotate-180" size={13}/></button>}</h3>
         <section className="td-history">
           <div>{days.map((d,i)=><div key={d}><i data-state={states[i]}/>
             {new Date(d+'T12:00:00').toLocaleDateString(lang,{weekday:'narrow'})}</div>)}</div>

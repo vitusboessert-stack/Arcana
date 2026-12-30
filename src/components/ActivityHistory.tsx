@@ -1,5 +1,6 @@
+import { StreakFlame } from './StreakFlame';
 import { useState } from 'react';
-import { Check, Flame, Hourglass, X } from 'lucide-react';
+import { Check, Hourglass, X } from 'lucide-react';
 import { computeAnalytics, inferDomain, journalEntries, today } from '../engine/game';
 import type { HeroSave } from '../types/arcana';
 import { CompanionMotionSheet } from './CompanionMotionSheet';
@@ -49,7 +50,7 @@ export function ActivityHistory({ save }: { save: HeroSave }) {
           {de ? 'Mehr' : 'More'}
         </span>
         <span>
-          <Flame size={14} />
+          <StreakFlame size={14} />
           {de ? `Aktuell ${current} · Rekord ${longest}` : `Current ${current} · Longest ${longest}`}
         </span>
       </footer>
