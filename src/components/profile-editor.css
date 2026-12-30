@@ -58,3 +58,15 @@
   .pe-appearance .pe-tools { padding:0.5rem; }
   .pe-appearance .pe-primary { padding:0.75rem; margin-top:0.5rem; }
 }
+
+/* Work in the 48 × 64 avatar viewBox so the eyes stay centered on resize. */
+.pe-stage [data-painted-avatar] {
+  transform-origin: 23px 11.6px;
+  transition: transform 380ms cubic-bezier(.22,.8,.25,1);
+}
+.pe-stage[data-eyes=true] [data-painted-avatar] {
+  transform: translate(1px,20px) scale(5.2);
+}
+@media (prefers-reduced-motion:reduce) {
+  .pe-stage [data-painted-avatar] { transition:none }
+}

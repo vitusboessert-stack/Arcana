@@ -1,5 +1,5 @@
 import { mixHex, shadeHex } from './PixelGrid';
-import { paintPortraitHair } from './portraitArt';
+import { cutLayers } from './haircuts';
 
 // Drawing space of the standing figure. Keep animated groups outside the
 // projection so their pivots stay in the game's 48 × 64 coordinate system.
@@ -15,7 +15,7 @@ export function lowerBody(trousers: string, boot = '#432d2e') {
   return project(
     plane(
       shade,
-      'M240 704L350 688Q369 763 350 823L361 808 347 879 351 934 319 1000 270 964 259 890 269 814 237 774Z',
+      'M240 704L345 688Q358 771 345 879 351 934 319 1000 270 964 259 890 269 814 237 774Z',
     ) +
       plane(trousers, 'M282 832L329 765 339 815 307 873 271 907Z') +
       plane(shadeHex(shade, 0.72), 'M265 886L305 876 284 899 346 854 340 942 272 944Z') +
@@ -31,10 +31,10 @@ export function lowerBody(trousers: string, boot = '#432d2e') {
       plane(cuff, 'M266 916L305 921 354 921 349 967 310 960 265 957Z') +
       plane(shadeHex(cuff, 0.8), 'M267 918L289 921 281 958 265 957Z') +
       '</g>' +
-      plane(trousers, 'M147 711L290 692 267 803Q240 856 250 885L243 964 169 970 155 888 159 833Z') +
+      plane(trousers, 'M175 711L290 692 267 803Q240 856 250 885L243 964 169 970 158 888 165 816Z') +
       plane(
         shadeHex(trousers, 0.7),
-        'M150 793L258 744 205 815 177 883 211 866 176 911 209 895 236 942 160 942 151 866Z',
+        'M169 793L258 744 205 815 177 883 211 866 176 911 209 895 236 942 165 942 160 866Z',
       ) +
       plane(mixHex(trousers, '#896262', 0.16), 'M192 853L246 805 215 878Z') +
       plane(
@@ -79,12 +79,26 @@ interface Look {
   ring?: string;
   accessory: number;
 }
+function beardArt(style:number,hair:string,skin:string) {
+  if (!style) return '';
+  if (style === 3) return plane(hair,'M271 222L284 226 297 222 304 218 300 238 288 246 272 238Z');
+  const chin = style===4 ? 'L309 224 301 246 287 254 264 245 241 226' :
+    style===2 ? 'L308 220 297 240 282 243 261 234 241 222' :
+    'L307 217 296 236 282 237 247 221 238 214';
+  const base = style===1 ? mixHex(skin,hair,.29) : hair;
+  return plane(base, 'M231 181L239 177 243 199Q254 211 269 211L280 207 295 208 303 212 308 193 311 188 '+chin+' 234 207Z') +
+    plane(skin,'M271 215Q283 209 299 214L296 220 281 222 273 219Z') +
+    plane(mixHex(skin,ink,.55),'M277 216Q287 214 295 214.6L294 216 286 215.9 278 217Z') +
+    (style===1?'':plane(mixHex(hair,'#b68976',.18),'M244 205L266 219 272 233 254 220Z M280 227L297 224 288 233Z'));
+}
+
 function portrait(o: Look) {
   const { skin, hair, eyes, iris, style } = o;
   const dusk = mixHex(skin, '#542328', 0.44),
     dark = mixHex(hair, '#1e151f', 0.66);
   const light = mixHex(hair, '#946361', 0.19);
-  const swept = !o.hood && (style === 0 || style === 2);
+  const swept = !o.hood && style === 2;
+  const cut = cutLayers(o.hood ? 14 : style, hair);
   const halfTone = mixHex(skin, dusk, 0.47);
   const brow = mixHex(dark, skin, 0.23);
   const socket = (far: boolean) => {
@@ -103,6 +117,7 @@ function portrait(o: Look) {
     );
   };
   const head =
+    cut.back +
     plane(skin, 'M242 194L290 201 291 261 307 279 288 315 223 282 241 244Z') +
     plane(dusk, 'M241 208L293 223 290 261 275 252 248 233Z') +
     (swept
@@ -122,14 +137,7 @@ function portrait(o: Look) {
     socket(false) +
     socket(true) +
     plane(mixHex(skin, ink, 0.55), 'M277 216Q287 214 295 214.6L294 216 286 215.9 278 217Z') +
-    (o.beard
-      ? plane(
-          o.beard === 1 ? mixHex(skin, hair, 0.23) : hair,
-          o.beard === 3
-            ? 'M269 225L294 228 303 223 295 241 279 240Z'
-            : `M237 204L251 217 278 222 296 222 308 212 306 226 294 ${o.beard === 4 ? 254 : 240} 276 239 247 222Z`,
-        )
-      : '') +
+    beardArt(o.beard,hair,skin) +
     (swept
       ? plane(
           hair,
@@ -147,10 +155,7 @@ function portrait(o: Look) {
       : '');
   return (
     '<g class="rpg-head">' +
-    project(head) +
-    (!swept && !o.hood
-      ? `<g transform="translate(22.52 11.3) scale(.84 .94) translate(-23.45 -11.3)">${paintPortraitHair(style, hair)}</g>`
-      : '') +
+    project(head + cut.front) +
     o.eyewear +
     o.headgear +
     (o.halo

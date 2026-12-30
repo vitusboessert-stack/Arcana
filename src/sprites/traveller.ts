@@ -1,5 +1,5 @@
 import { mixHex, shadeHex } from './PixelGrid';
-import { paintPortraitHair } from './portraitArt';
+import { cutLayers } from './haircuts';
 import { lowerBody } from './figure';
 
 export type Pose = 'camp' | 'portal' | 'study';
@@ -21,7 +21,8 @@ export function traveller(
     rim = mixHex(cloak, '#be8498', 0.21);
   const trim = capeStyle === 'frostcloak' ? '#c6d0dc' : '#bf895d';
   const light = mixHex(hair, '#976865', 0.2);
-  const tied = [0, 2, 5].includes(style);
+  const tied = style === 2 || style === 5;
+  const cut = cutLayers(style,hair);
   const head = `<path fill="${shadeHex(skin, 0.77)}" d="M21.8 12L25.45 11.8 25.79 16.7 21.3 16.3Z"/>
     <path fill="${skin}" d="M20.37 11.23Q20.53 7.53 23.91 7.8Q26.43 7.87 26.63 10.6L27.19 11.56 26.89 12.8 26.45 13.02 25.07 14.5 22 14.37 20.73 13.2 20.03 12.51 19.99 11.25Z"/>`;
   const hairArt =
@@ -30,10 +31,10 @@ export function traveller(
       : `<g class="rpg-hair">
     <path fill="${hair}" d="M20.11 10Q20.63 7.13 23.8 7.28Q26.47 7.54 26.83 10.6L26.33 13.34 24.48 14.62 21.84 14.22 20.7 12.92Z"/>
     ${
-      tied
+      style === 2
         ? `<path fill="${hair}" d="M21 13.59L19.57 13.14 20.1 12.33Q18.93 12.41 18.29 11.61Q19.76 11.64 20.11 10.37L18.99 10.59 20.54 8.22 19.5 8.02Q21.22 7.97 22.67 7.13L21.46 6.44 24.14 6.99Q25.59 6.47 26.11 8.34L27.47 8.19 27.01 9.04Q27.38 10.45 28.89 10.61L27.51 11.82 26.24 11.23 27.32 13.2 25.48 13.19 23.94 14.67Z"/>
     <path fill="${light}" d="M19.78 10.11L21.63 8.11 23.93 7.36 22.33 8.99ZM23.24 8.92L24.3 7.76 27.02 10.64 25.25 9.91 24.39 8.59Z"/>`
-        : paintPortraitHair(style, hair)
+        : `<g transform="translate(23.55 11) scale(.056 .054) translate(-263 -177)">${cut.back}${cut.front}</g>`
     }
     </g>`;
   const tail = tied

@@ -2349,15 +2349,9 @@ html:has(.motion-sheet[open]) .game-scroll { overflow: hidden; }
 .camp-seated-sway { transform-box: view-box; transform-origin: 74% 48%; }
 @media (prefers-reduced-motion: no-preference) {
   .camp-head-tilt { transform-origin:144px 82px; animation:camp-nod 23s ease-in-out infinite }
-  .camp-warm-hands { transform-origin:162px 109px; animation:camp-reach 31s ease-in-out infinite }
   @keyframes camp-nod {
     0%,52%,73%,100% {transform:none}
     59%,65% {transform:rotate(6deg)}
-  }
-  @keyframes camp-reach {
-    0%,20%,42%,100% {transform:none}
-    25%,36% {transform:rotate(-8deg) translateX(6px)}
-    30% {transform:rotate(-6deg) translateX(8px)}
   }
   .camp-seated-sway { animation: camp-seated-sway 5.2s ease-in-out infinite; }
 }
