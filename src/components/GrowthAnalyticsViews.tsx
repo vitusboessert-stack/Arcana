@@ -1,3 +1,4 @@
+import { ActivityHistory } from './ActivityHistory';
 import { useState } from 'react';
 import {
   Check,
@@ -191,7 +192,12 @@ export function AnalyticsPeriodSwitch({
   );
 }
 
-export function AnalyticsSection({ save, period }: { save: HeroSave; period: AnalyticsPeriod }) {
+type HabitProps = { save: HeroSave; onOpenHabit: (habit: HeroSave['habits'][number]) => void };
+export function AnalyticsSection({
+  save,
+  period,
+  onOpenHabit,
+}: HabitProps & { period: AnalyticsPeriod }) {
   const report = computeAnalytics(save, period);
 
   const de = save.language === 'de';
@@ -268,12 +274,13 @@ export function AnalyticsSection({ save, period }: { save: HeroSave; period: Ana
           </div>
         </dl>
       </section>
-      <HabitConsistency save={save} />
+      <ActivityHistory save={save} />
+      <HabitConsistency save={save} onOpenHabit={onOpenHabit} />
     </div>
   );
 }
 
-function HabitConsistency({ save }: { save: HeroSave }) {
+function HabitConsistency({ save, onOpenHabit }: HabitProps) {
   const de = save.language === 'de';
   const [all, showAll] = useState(false);
   const end = today();
@@ -299,56 +306,22 @@ function HabitConsistency({ save }: { save: HeroSave }) {
         <p>{de ? 'Keine geplanten Tage in diesem Zeitraum.' : 'No scheduled days in this period.'}</p>
       )}
       {rows.slice(0, all ? rows.length : 4).map(({ h, hits, scheduled, count, rate }, i) => (
-        <details key={h.id}>
-          <summary>
-            <div>
-              <strong>{h.title}</strong>
-              {i === 0 && count > 0 && rows.length > 1 && <em>{de ? 'Konstanteste' : 'Steadiest'}</em>}
-              <b>{Math.round(rate * 100)}%</b>
-              <ChevronRight size={16} />
-            </div>
-            <div aria-hidden="true">
-              {hits.map((hit, j) => (
-                <i key={scheduled[j]} data-hit={hit} />
-              ))}
-            </div>
-            {de
-              ? `${count} von ${hits.length} geplanten Tagen`
-              : `${count} of ${hits.length} scheduled days`}
-          </summary>
-          <ul>
-            {scheduled.map((date, j) => (
-              <li key={date}>
-                {new Date(date + 'T12:00:00').toLocaleDateString(de ? 'de-DE' : 'en-US', {
-                  day: 'numeric',
-                  month: 'short',
-                  weekday: 'short',
-                })}
-                <span>
-                  {h.kind === 'bad'
-                    ? hits[j]
-                      ? de
-                        ? 'Ohne Rückfall'
-                        : 'Clean'
-                      : de
-                        ? 'Rückfall'
-                        : 'Slip'
-                    : hits[j]
-                      ? de
-                        ? 'Erledigt'
-                        : 'Done'
-                      : date === end
-                        ? de
-                          ? 'Offen'
-                          : 'Pending'
-                        : de
-                          ? 'Verpasst'
-                          : 'Missed'}
-                </span>
-              </li>
+        <button type="button" className="habit-report" key={h.id} onClick={() => onOpenHabit(h)}>
+          <div>
+            <strong>{h.title}</strong>
+            {i === 0 && count > 0 && rows.length > 1 && <em>{de ? 'Konstanteste' : 'Steadiest'}</em>}
+            <b>{Math.round(rate * 100)}%</b>
+            <ChevronRight size={16} />
+          </div>
+          <div aria-hidden="true">
+            {hits.map((hit, j) => (
+              <i key={scheduled[j]} data-hit={hit} />
             ))}
-          </ul>
-        </details>
+          </div>
+          {de
+            ? `${count} von ${hits.length} geplanten Tagen`
+            : `${count} of ${hits.length} scheduled days`}
+        </button>
       ))}
       {rows.length > 4 && (
         <button type="button" aria-expanded={all} onClick={() => showAll(!all)}>

@@ -1352,6 +1352,7 @@ export default function App() {
                   );
                 }
               }}
+              onOpenHabit={setDetails}
               onUnlockSkillNode={(nodeId) => {
                 const res = mutate((d) => unlockSkillNode(d, nodeId));
                 if (res?.ok) {

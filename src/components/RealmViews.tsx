@@ -143,6 +143,7 @@ interface RealmViewsProps {
   onClaimWeeklyChallenge: (id: string) => void;
   onJoinDailyChallenge: (id: string) => void;
   onClaimDailyChallenge: (id: string) => void;
+  onOpenHabit: (habit: HeroSave["habits"][number]) => void;
   onUnlockSkillNode: (nodeId: string) => void;
   onTravelRegion: (regionId: string) => void;
   centerWorldOnHero?: boolean;
@@ -378,7 +379,7 @@ export function RealmViews(props: RealmViewsProps) {
       )}
       {section === 'Travel Album' && <TravelAlbum save={save} onSave={props.onSaveMemory} />}
 
-      {section === 'Analytics' && <AnalyticsSection save={save} period={analyticsPeriod} />}
+      {section === 'Analytics' && <AnalyticsSection onOpenHabit={props.onOpenHabit} save={save} period={analyticsPeriod} />}
       {section === 'Boss' && (
         <BossSection update={props.updateHero}
           save={save}
