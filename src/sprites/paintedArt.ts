@@ -870,3 +870,191 @@ export function previewWeapon(sprite: GearSpriteId, f: Finish) {
     "</g>"
   );
 }
+
+// Miniatures have their own proportions and detailing, independent of pose anchors.
+const miniatures = new Map<GearSpriteId, string>();
+export function inventoryArt(sprite: GearSpriteId) {
+  const cached = miniatures.get(sprite);
+  if (cached) return cached;
+  const family = Object.entries(gearFamilies).find(([, items]) =>
+    (items as readonly string[]).includes(sprite),
+  )?.[0];
+  const material: Partial<Record<GearSpriteId, string>> = {
+    claymore: '#5e536d',
+    katana: '#a35252',
+    dirk: '#618c7c',
+    kris: '#775281',
+    greataxe: '#cd984e',
+    scythe: '#7f7096',
+    longbow: '#896549',
+    shortbow: '#be8567',
+    arbalest: '#968e86',
+    dragonshield: '#944c4c',
+    shield: '#806047',
+    buckler: '#747c89',
+    armor: '#826454',
+  };
+  const base = material[sprite] ?? gearColors[sprite] ?? iron;
+  const light = mixHex(base, '#fff3d9', 0.48),
+    edge = mixHex(base, '#fff8ef', 0.77),
+    shade = shadeHex(base, 0.67);
+  const line = (d: string, c = light, w = 0.75) =>
+    `<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
+  const mirror = (art: string) => art + '<g transform="translate(32 0) scale(-1 1)">' + art + '</g>';
+  const gem = (x: number, y: number, c = brass) =>
+    facet(`M${x} ${y - 2}l1.6 2-1.6 2-1.6-2Z`, c) + facet(`M${x} ${y - 2}v2h-1.6Z`, edge);
+  let art = paintGear(sprite);
+  if (material[sprite]) art = art.replaceAll(iron, base).replaceAll('#776154', base).replaceAll(wood, base);
+  switch (family) {
+    case 'helmet':
+      if (sprite === 'pumpkinhelm') {
+        art =
+          facet('M5 9Q16-1 27 9L29 19 25 26 17 28 7 25 3 18Z', '#cd783a') +
+          facet('M8 12L15 16 10 17ZM24 12L17 16 22 17ZM9 20L15 22 17 20 23 20 18 25 13 24Z', dark) +
+          line('M16 6L18 2', '#817946', 3);
+        break;
+      }
+      art =
+        facet('M5 10L10 5 20 3 26 7 28 14 26 26 21 29 7 25Z', base) +
+        facet('M5 10L10 5 20 3 17 9Z', edge) +
+        facet('M5 10L17 9 19 28 7 25Z', light) +
+        facet('M17 9L26 7 28 14 26 26 21 29Z', shade) +
+        facet('M10 13L19 14 27 11 26 15 22 17 22 29 18 28 17 17 10 16Z', '#272432') +
+        line('M6 10L17 9 25 7M8 23L15 25M8 19L8.5 21M11 19L11.5 22M14 20L14.5 23', shade) +
+        line('M18 16L19 27M10 12L19 13 26 10', edge);
+      if (sprite === 'paladinhelm') art += facet('M6 14L1 5 8 9 12 17Z', brass) + gem(19, 10);
+      break;
+    case 'coat':
+      if (sprite === 'armor' || sprite === 'steelplate') {
+        art =
+          facet('M9 6L13 4Q16 8 19 4L24 7 22 20 24 26 16 29 8 26 10 20Z', base) +
+          facet('M9 8L16 11V20L10 17Z', light) +
+          facet('M16 11L23 7 22 17 16 20Z', shade) +
+          mirror(
+            facet('M11 5L5 6 2 10 1 15 6 16 11 11Z', base) +
+              facet('M2 10L5 6 11 5 7 10Z', light) +
+              facet('M3 15L8 14 7 23 4 25Z', shade) +
+              line('M2 13L7 14 10 10M4 18L7 17M4 21L7 20', edge),
+          ) +
+          line('M11 5Q16 12 21 5M10 19L16 22 22 19M10 22L16 25 22 22M9 25L16 28 23 25', light) +
+          gem(16, 13);
+      } else
+        art +=
+          line('M6 19L10 21M22 21L26 19M11 18L21 18', light) +
+          gem(16, 18) +
+          line('M11 8L9 14M21 8L23 14', shade);
+      break;
+    case 'pants':
+      art =
+        mirror(
+          facet('M8 4L16 5V13L14 17 13 29H7L6 17Z', base) +
+            facet('M8 6H11L9 15 7 16Z', light) +
+            facet('M13 8L16 9 14 18 12 29H10Z', shade) +
+            facet('M6 16L10 14 14 16 12 20 8 20Z', sprite === 'greaves' ? light : shade) +
+            line('M7 17L10 16 13 17M8 22L9 27M8 7H16', light),
+        ) + facet('M14 5H18V8H14Z', brass);
+      break;
+    case 'boots':
+      art = [0, 11]
+        .map(
+          (x, i) =>
+            `<g transform="translate(${x} ${i * 3 - 1})">` +
+            facet('M7 6H18L16 19V26H2Q0 22 7 19Z', base) +
+            facet('M6 5H19L18 10 7 9Z', light) +
+            facet('M14 10L17 9 16 23 11 24Z', shade) +
+            line('M3 25H15', dark, 2) +
+            line('M8 13L16 14M8 16L15 17M4 22L9 20', light) +
+            gem(10, 14) +
+            '</g>',
+        )
+        .join('');
+      break;
+    case 'cape':
+      art +=
+        facet('M9 7L16 11 23 7 21 11 16 15 11 11Z', shade) +
+        line('M10 8L16 13 22 8M18 15L21 23', light) +
+        gem(16, 11);
+      break;
+    case 'gloves':
+      art += mirror(line('M5 15L9 16M5 18L10 19M6 7V12', light) + gem(8, 20));
+      break;
+    case 'shield':
+      art += line('M7 9L16 6 25 9M8 13L11 21 16 25', edge) + gem(16, 16, shade);
+      break;
+    case 'axe':
+      if (sprite === 'scythe') {
+        art =
+          line('M5 30L21 5', wood, 2.6) +
+          facet('M26 10Q17 -4 2 13Q15 6 23 13Z', light) +
+          line('M6 10Q17 5 23 12', shade) +
+          gem(21, 8);
+        break;
+      }
+      if (sprite === 'halberd') art += facet('M19 7L27 1 23 10Z', edge);
+      if (sprite === 'greataxe') art += facet('M18 5L12 3 8 8 15 13 19 9Z', base);
+      art += line('M6 27L12 18M19 7L26 4 29 7', edge) + gem(22, 9);
+      break;
+    case 'sword':
+    case 'dagger':
+      if (sprite === 'candycane') {
+        art =
+          line('M6 28L23 6Q28 2 29 10', '#e4d8c3', 4) +
+          line('M6 28L23 6Q28 2 29 10', '#b54456', 3)
+            .replace('<path', '<path stroke-dasharray="3 3" stroke-linecap="butt"')
+            .replace('stroke-linecap="round"', '');
+        break;
+      }
+      if (sprite === 'claymore') art += facet('M10 19L27 3 28 7 14 22Z', base) + line('M13 20L26 6', light);
+      if (sprite === 'katana')
+        art =
+          facet('M3 29L9 20Q19 14 28 2Q25 12 12 22L5 30Z', edge) +
+          line('M4 29L11 21', base, 3) +
+          line('M8 18L14 24', brass, 2);
+      art +=
+        line('M5 26L8 28M7 24L10 26M9 22L12 24', brass) +
+        line('M13 19L18 13', shade, 0.6) +
+        gem(11, 22, base);
+      break;
+    case 'staff':
+      art += line('M6 27L9 30M9 24L12 27M15 18L18 21', brass, 1.3) + gem(8, 26, base);
+      break;
+    case 'bow':
+    case 'crossbow':
+      art +=
+        line('M10 5L20 10 24 16 19 22M10 25L15 23', brass) +
+        line('M10 16H25', light) +
+        facet('M23 14L29 16 23 18Z', edge);
+      break;
+    case 'orb':
+      art += line('M9 15Q10 8 17 8', edge, 1.5) + gem(18, 17, edge);
+      break;
+    case 'book':
+      art += line('M12 10L21 9M11 23L19 22M8 8L7 23', light) + gem(16, 16, edge);
+      break;
+    case 'lantern':
+      art += line('M13 7Q16-1 20 7M10 11H22M12 24H20', brass, 1.5) + gem(16, 19, edge);
+      break;
+    case 'ring':
+    case 'necklace':
+      art +=
+        line(family === 'ring' ? 'M9 13Q5 22 15 26' : 'M6 7Q9 16 15 19', edge) +
+        gem(16, family === 'ring' ? 8 : 22, shade);
+      break;
+    case 'glasses':
+      if (sprite === 'monocle')
+        art = '<g transform="translate(-16 -8) scale(1.28)">' + art + line('M21 15L24 14', edge) + '</g>';
+      else art = art.replaceAll('#493e4a', '#b69b84') + line('M6 15L9 14M20 15L23 14', edge, 1.2);
+      break;
+    case 'charm':
+      art += gem(16, 14) + line('M9 22H22', light);
+      break;
+    case 'hat':
+    case 'crown':
+      art += gem(16, sprite === 'halo' ? 13 : 16);
+      break;
+  }
+  const icon =
+    '<g stroke="#211d29" stroke-opacity=".32" stroke-width=".35" stroke-linejoin="round">' + art + '</g>';
+  miniatures.set(sprite, icon);
+  return icon;
+}

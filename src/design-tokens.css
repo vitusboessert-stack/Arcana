@@ -34,8 +34,8 @@
   --ui-filter-height: 1.8125rem;
   --ui-border: 1px;
   --ui-touch: 2.75rem;
-  --ui-secondary: #b5b1bd;
-  --ui-field: #242429;
+  --ui-secondary: var(--text-secondary);
+  --ui-field: var(--surface-elevated);
   --ui-primary-height: 3rem;
   --ui-disabled: .45;
   --ui-sheet-blur: 8px;

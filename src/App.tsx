@@ -31,6 +31,9 @@ import { TaskChecklist } from './components/TaskFormFields';
 import { reserveTaskStake, settleTaskStake } from './engine/taskExtras';
 import { DAILY_CHALLENGE_POOL, WEEKLY_CHALLENGE_POOL, type TaskExtras } from './types/arcana';
 import { CAMP_QUESTS, campProgress, completedChapters, writeAdventure } from './engine/adventure';
+import {clearViews} from './components/viewMemory';
+import {deliver} from './engine/letters';
+import {Routines,SlipNote} from './components/Routines';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Check,
@@ -135,6 +138,7 @@ export default function App() {
     const loaded = loadSave();
     if (loaded) {
       resolveDays(loaded);
+      deliver(loaded,today());
       persistSave(loaded);
     }
     return loaded;
@@ -180,6 +184,7 @@ export default function App() {
   const realmOrigin = useRef<TabId>('camp');
   const showDock = tab !== 'realm';
   const tabScrollPositions = useRef(new Map<TabId, number>());
+  const lastRealm=useRef<RealmSection>('');
   const [realmSection, setRealmSection] = useState<RealmSection>('');
   const [inventoryOpen, setInventoryOpen] = useState(false);
   const [eveningRequested, setEveningRequested] = useState(false);
@@ -187,6 +192,8 @@ export default function App() {
   const [campBossOpen, setCampBossOpen] = useState(false);
   const [centerWorldOnHero, setCenterWorldOnHero] = useState(false);
   const [selectedHabitDate, setSelectedHabitDate] = useState<string>();
+  const [slip,reflect]=useState<{id:string,day:string,lost:number}>()
+  const [tripRequested,requestTrip]=useState(false)
   const [slothSheet,setSlothSheet] = useState(false);
   const habitDate = selectedHabitDate ?? today();
   const [details, setDetails] = useState<Task | null>(null);
@@ -372,6 +379,7 @@ export default function App() {
         if (!prev || prev.lastDay === today()) return prev;
         const draft = draftSave(prev);
         resolveDays(draft);
+        deliver(draft,today());
         persistSave(draft);
         return draft;
       });
@@ -650,6 +658,7 @@ export default function App() {
   };
 
   const handleTabSwitch = (nextTab: TabId, questKey = "free", section: RealmSection = '', origin?: DOMRect) => {
+    if(tab==='realm'&&nextTab!=='realm')lastRealm.current=realmSection==='Pets'?'':realmSection;
     if (nextTab === 'realm' && tab !== 'realm') villageDestination.current = villageOpen ? section : '';
     if (nextTab !== 'realm' && (tab !== 'realm' || nextTab !== 'camp')) setInVillage(false);
     if (tab === nextTab && !section) {
@@ -752,20 +761,15 @@ export default function App() {
     const out = mutate((d) => {
       const slipRes = recordSlip(d, h.id);
       if (!slipRes.ok) return null;
-      const speech = generateMerlinSpeech(d, 'bad-habit-slip', {
-        title: h.title,
-        bossHpAfter: d.bossHp,
-        bossName: getCurrentBossDef(d).name,
-      });
-      return { slipRes, speech };
+      return {slipRes};
     });
     if (out?.slipRes.ok) {
-      setMerlinSpeech(out.speech);
+      reflect({id:h.id,day:today(),lost:out.slipRes.rankXpLost});
       playSfx('slip', save.soundEnabled);
       notify(
         lang === 'de'
-          ? `Ausrutscher · −${out.slipRes.rankXpLost} Rang-XP · Boss gestärkt`
-          : `Slip logged · −${out.slipRes.rankXpLost} Rank XP · Boss strengthened`
+          ? `Ausrutscher erfasst · Bisherige Erfolge bleiben erhalten`
+          : `Slip logged · Your past successes still count`
       );
     }
   };
@@ -913,12 +917,12 @@ export default function App() {
 
         {/* Active Tab Workspace */}
         <main key={tab} className={`min-w-0${tab === 'camp' || tab === 'focus' ? ' relative z-[1]' : ''}`}>
-          {villageOpen && <Village phase={atmos.timePhase} save={save} update={fn => mutate(fn)} open={openCampDestination} />}
+          {villageOpen && <Village startTrip={tripRequested} consume={()=>requestTrip(false)} phase={atmos.timePhase} save={save} update={fn => mutate(fn)} open={openCampDestination} />}
           {tab === 'camp' && !inVillage && (
-            <CampView save={save}
+            <CampView save={save} openTask={setDetails} showTrip={()=>{requestTrip(true);setInVillage(true)}} showTasks={kind=>{setSelectedHabitDate(undefined);handleTabSwitch(kind)}}
               eveningRequested={eveningRequested} onCloseEvening={() => setEveningRequested(false)}
               updatePlan={fn => mutate(fn)}
-              blocked={!!modal || campPetsOpen || campBossOpen || inventoryOpen}
+              blocked={!!modal || !!details || campPetsOpen || campBossOpen || inventoryOpen}
               onOpenRealm={openCampDestination}
               onResume={() => handleTabSwitch('focus')}
               onPrepareTask={key => handleTabSwitch('focus', key)}
@@ -976,6 +980,7 @@ export default function App() {
                   {minimal ? (lang==='de'?'Normale Ansicht':'Regular view') : (lang==='de'?'Zur Slow-Day-Ansicht':'Slow Day view')}
                 </button>
               </div>}
+              <Routines save={save} update={fn=>mutate(fn)} complete={task=>handleTask(task,'complete')} open={setDetails}>
               {dueHabits.length > 0 ? (
                 <div className="space-y-[var(--ui-section-gap)]">
                   {TIME_SLOT_ORDER.filter(slot => dueHabits.some(h => (h.timeOfDay || 'any') === slot)).map((slot) => {
@@ -991,7 +996,7 @@ export default function App() {
                     return (
                       <div
                         key={slot}
-                        className="relative overflow-hidden rounded-2xl transition-all duration-500"
+                        className="relative overflow-hidden rounded-2xl transition-all duration-[220ms]"
                       >
                         {isShimmering && (
                           <div
@@ -1154,7 +1159,7 @@ export default function App() {
                 </div>
               )}
 
-              </>}
+              </Routines></>}
             </section>
           )}
 
@@ -1502,6 +1507,9 @@ export default function App() {
                     throw new Error('Invalid save');
                   }
                   const restored = parsed.version === 1 ? migrateV1(parsed) : hydrate(parsed);
+                  lastRealm.current='';tabScrollPositions.current.clear();
+                  clearViews();
+                  deliver(restored,today());
                   persistSave(restored);
                   setSave(restored);
                   setTab('habits');
@@ -1565,7 +1573,7 @@ export default function App() {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => {if(!active) handleTabSwitch(item.id)}}
+                onClick={() => {if(!active) handleTabSwitch(item.id,'free',item.id==='realm'?lastRealm.current:'')}}
                 aria-label={item.label}
                 aria-current={active ? 'page' : undefined}
                 className={`section-trigger ui-touch flex flex-col items-center justify-center gap-1 rounded-full py-1 ${
@@ -1591,6 +1599,7 @@ export default function App() {
 
       {details && <TaskDetails save={save} task={details} close={() => setDetails(null)}
         act={action => handleTask(details, action)} />}
+      {slip&&<SlipNote {...slip} save={save} update={fn=>mutate(fn)} close={()=>reflect(undefined)}/>}
       {rating && <CompanionMotionSheet label={lang==='de'?'Aufwand':'Habit effort'} className="journey-sheet" onClose={()=>rate(undefined)}>
         {dismiss=><><header><h2>{lang==='de'?'Wie schwer war es heute?':'How hard was it today?'}</h2><button data-sheet-close aria-label={lang==='de'?'Schließen':'Close'} onClick={()=>dismiss()}/></header>
         <footer>{(['C','B','A'] as const).map((v,i)=><button key={v} onClick={()=>dismiss(()=>completeHabitWithUndo(rating.id,rating.mode,v))}>{(lang==='de'?['Gering','Mittel','Hoch']:['Small','Medium','Large'])[i]}</button>)}</footer></>}
@@ -1780,6 +1789,7 @@ export default function App() {
         onConfirmResetGame={() => {
           showOpening();
           clearSave();
+          clearViews();
           setSave(null);
           setModal(null);
           setScreen('onboarding');

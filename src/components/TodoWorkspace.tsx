@@ -1,3 +1,4 @@
+import {useView} from './viewMemory';
 import {showTodoCheck} from '../engine/todoSchedule';
 import { HeaderSlot } from './HeaderSlot';
 import { HabitArt } from './HabitArt';
@@ -17,13 +18,13 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
 }) {
   const de=save.language==='de';
   const lang=de?0:1;
-  const [status,setStatus]=useState('unfinished');
-  const [sort,setSort]=useState('due');
-  const [range,setRange]=useState('all');
-  const [effort,setEffort]=useState('all');
-  const [searchOpen,setSearchOpen]=useState(false);
-  const [query,setQuery]=useState('');
-  const [stack,setStack]=useState(false);
+  const [status,setStatus]=useView('TodoWorkspacestatus','unfinished');
+  const [sort,setSort]=useView('TodoWorkspacesort','due');
+  const [range,setRange]=useView('TodoWorkspacerange','all');
+  const [effort,setEffort]=useView('TodoWorkspaceeffort','all');
+  const [searchOpen,setSearchOpen]=useView('TodoWorkspacesearchOpen',false);
+  const [query,setQuery]=useView('TodoWorkspacequery','');
+  const [stack,setStack]=useView('TodoWorkspacestack',false);
   const [recentlyChecked, setRecentlyChecked] = useState<string[]>([]);
   useEffect(() => {
     if (!recentlyChecked.length) return;
@@ -54,10 +55,10 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
         <button type="button" aria-label={de?'Aufgabe hinzufügen':'Add to-do'} onClick={onAdd}><FilledIcon name="plus" /></button>
         <button type="button" aria-label={de?'Aufgabenoptionen':'Task options'} aria-expanded={stack} onClick={()=>setStack(!stack)}><FilledIcon name="layers" size={19} /></button>
         <button type="button" aria-label={de?'Aufgaben suchen':'Search tasks'} className="todo-search-toggle" aria-expanded={searchOpen}
-          onClick={()=>{setSearchOpen(!searchOpen);if(searchOpen)setQuery('');}}><FilledIcon name="search" size={19} /></button>
+          onClick={()=>{setSearchOpen(!searchOpen);if(!searchOpen)requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('.todo-search')?.focus({preventScroll:true}));if(searchOpen)setQuery('');}}><FilledIcon name="search" size={19} /></button>
       </div>
     </header></HeaderSlot>
-    {searchOpen && <input className="todo-search" type="search" autoFocus aria-label={de?'Aufgaben suchen':'Search tasks'}
+    {searchOpen && <input className="todo-search" type="search" aria-label={de?'Aufgaben suchen':'Search tasks'}
       placeholder={de?'Aufgaben suchen':'Search tasks'} value={query} onChange={event=>setQuery(event.target.value)} />}
     <div className="todo-filter-strip" role="group" aria-label={de?'Aufgabenfilter':'Task filters'}>
       <label><span aria-hidden="true">●</span><select aria-label={de?'Status':'Status'} value={status} onChange={event=>{ setRecentlyChecked([]); setStatus(event.target.value); }}>
@@ -76,7 +77,7 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
     {stack && settings}
     {todos.length ? <ul className="todo-flat-list">{todos.map(todo=>{
       const checked=showTodoCheck(todo,date);
-      return <li key={todo.id}><div className="todo-flat-row" data-favored={blessed(todo)} data-done={checked}>
+      return <li key={todo.id}><div className="todo-flat-row" data-overdue={!checked && !todo.done && !!todo.dueDate && todo.dueDate<date} data-favored={blessed(todo)} data-done={checked}>
       <button type="button" className="todo-row-edit" onClick={()=>onEdit(todo)}>
         <HabitArt title={todo.title} domain={todo.domain ?? inferDomain(todo.title)} />
         <span className="min-w-0 flex-1">

@@ -2,6 +2,7 @@ import {habitProgress} from '../engine/habitHistory';
 import { TurtleIcon } from './TurtleIcon';
 import { HeaderSlot } from './HeaderSlot';
 import { FilledIcon } from './FilledIcon';
+import {useView} from './viewMemory';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { shiftDate } from '../engine/game';
@@ -17,8 +18,8 @@ export function HabitCalendar({save,date,today,lang,onDate,minimal,onMinimal,onA
 }) {
   const de=lang==='de';
   const locale=de?'de-DE':'en-GB';
-  const [expanded,setExpanded]=useState(false);
-  const [month,setMonth]=useState(()=>startOfMonth(date));
+  const [expanded,setExpanded]=useView('calendar.expanded',false);
+  const [month,setMonth]=useView('calendar.month',()=>startOfMonth(date));
   const weekStart=shiftDate(date,-mondayOffset(date));
   const weeks = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {

@@ -68,7 +68,7 @@ export function CharacterView({ save, onBack, onOpen, onEdit }: {
               const item = ITEMS.find(candidate => candidate.id === save.equipped[slot]);
               return (
                 <span key={slot} title={item?.name ?? slot} className="character-gear-slot">
-                  {item ? <GearIcon sprite={item.sprite} className="h-full w-full" /> : <span aria-hidden="true">–</span>}
+                  {item ? <GearIcon itemId={item.id} sprite={item.sprite} className="h-full w-full" /> : <span aria-hidden="true">–</span>}
                 </span>
               );
             })}

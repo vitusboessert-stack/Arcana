@@ -19,23 +19,23 @@
 
 @layer base {
   :root {
-    --bg-canvas: #0d0d0f;
+    --bg-canvas: #1f2127;
     --slate-card: #2d3036;
-    --surface-panel: #18181b;
-    --surface-elevated: #222226;
+    --surface-panel: #2d3036;
+    --surface-elevated: #373a42;
     --border-hairline: rgba(255, 255, 255, 0.07);
-    --text-primary: #f5f5f7;
-    --text-secondary: #8e8e93;
-    --text-muted: #636369;
-    --accent-primary: #a78bfa;
+    --text-primary: #f5f4f7;
+    --text-secondary: #b7b8c1;
+    --text-muted: #92959f;
+    --accent-primary: #aa90cb;
     --accent-gold: #eab949;
     --boss-hp-fill: #fa666d;
     --dock-surface: var(--bg-canvas);
     --character-dock-surface: #1b181f;
     --avatar-edit-backdrop: #09090c;
     --app-bottom-surface: var(--dock-surface);
-    --accent-success: #30d158;
-    --accent-danger: #ff453a;
+    --accent-success: #91b69b;
+    --accent-danger: #e77c72;
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
     --font-display: "Averia Serif Libre", Georgia, serif;
   }
@@ -550,7 +550,7 @@
   border-radius: 50%;
   background: #171719;
 }
-.raid-round-action:hover { background: #222226; }
+.raid-round-action:hover { background: #373a42; }
 .raid-hero {
   position: relative;
   isolation: isolate;
@@ -586,8 +586,8 @@
   padding-bottom: env(safe-area-inset-bottom);
   border: 1px solid #ffffff16;
   border-radius: 20px 20px 0 0;
-  background: #18181b;
-  color: #f5f5f7;
+  background: #2d3036;
+  color: #f5f4f7;
   overflow-y: auto;
 }
 .raid-briefing::backdrop { background: #0009; }
@@ -621,7 +621,7 @@
   border: 1px solid color-mix(in srgb, var(--level-color), #17131b 45%);
   border-radius: .65rem;
   background: color-mix(in srgb, var(--level-color) 13%, #151218);
-  color: #f5f5f7;
+  color: #f5f4f7;
   font-size: .85rem;
   font-weight: 750;
 }
@@ -724,7 +724,7 @@
 }
 
 .camp-hero {
-  --camp-canvas: #0d0d0f;
+  --camp-canvas: #1f2127;
   position: relative;
   width: min(100%, 896px);
   margin-inline: auto;
@@ -747,12 +747,12 @@
   align-items: center;
   overflow: hidden;
   border-radius: 1rem;
-  background: #0d0d0f;
+  background: #1f2127;
 }
-.camp-stage-night { background: linear-gradient(180deg, #0d0b14, #21173b 48%, #0d0d0f); }
-.camp-stage-morning { background: linear-gradient(180deg, #151930, #4d4166 48%, #0d0d0f); }
-.camp-stage-day { background: linear-gradient(180deg, #0e1e38, #225996 48%, #0d0d0f); }
-.camp-stage-evening { background: linear-gradient(180deg, #130e24, #4d2542 48%, #0d0d0f); }
+.camp-stage-night { background: linear-gradient(180deg, #0d0b14, #21173b 48%, #1f2127); }
+.camp-stage-morning { background: linear-gradient(180deg, #151930, #4d4166 48%, #1f2127); }
+.camp-stage-day { background: linear-gradient(180deg, #0e1e38, #225996 48%, #1f2127); }
+.camp-stage-evening { background: linear-gradient(180deg, #130e24, #4d2542 48%, #1f2127); }
 .camp-view-fit .camp-stage {
   flex: 1 1 0;
   min-height: 0;
@@ -1082,7 +1082,7 @@ img.camp-boss-icon { object-fit: contain; object-position: center top; padding: 
   background: rgb(255 255 255 / 4%);
 }
 .analytics-range { color:var(--ui-secondary); font-size: var(--ui-caption); }
-.analytics-summary h2 { margin-top: .25rem; font-size: var(--ui-section-title); font-weight: 750; color: #f5f5f7; }
+.analytics-summary h2 { margin-top: .25rem; font-size: var(--ui-section-title); font-weight: 750; color: #f5f4f7; }
 .analytics-comparison { margin-top: 0.25rem; color:var(--ui-secondary); font-size: var(--ui-caption); }
 .analytics-comparison strong { color: #e2e2e7; }
 .analytics-summary h3 { margin: 1rem 0 0.5rem; color:var(--ui-secondary); font-size: var(--ui-section-label); text-transform: uppercase; letter-spacing: .12em; font-weight: 700; }
@@ -1095,7 +1095,7 @@ img.camp-boss-icon { object-fit: contain; object-position: center top; padding: 
 .analytics-summary dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0.5rem; margin-top: 0.75rem; padding-top: 0.75rem; border-top: var(--ui-border) solid rgb(255 255 255 / 8%); }
 .analytics-summary dl div { display: flex; flex-direction: column-reverse; gap: 0.25rem; }
 .analytics-summary dt { font-size: var(--ui-caption); color:var(--ui-secondary); }
-.analytics-summary dd { color: #f5f5f7; font-size: var(--ui-card-title); font-weight: 750; }
+.analytics-summary dd { color: #f5f4f7; font-size: var(--ui-card-title); font-weight: 750; }
 
 .camp-merlin-seat {
   left: 71%;
@@ -1281,7 +1281,7 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
   padding-inline: var(--ui-card-padding);
   border: 1px solid #ffffff1a;
   border-radius: var(--ui-card-radius);
-  background: #18181b;
+  background: #2d3036;
   box-shadow: 0 .4rem 1rem #0005;
   pointer-events: none;
 }
@@ -1323,7 +1323,7 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
   inset: .28rem 0;
   border: 1px solid #ffffff12;
   border-radius: .65rem;
-  background: #18181b;
+  background: #2d3036;
 }
 .focus-mode-option {
   position: relative;
@@ -1345,7 +1345,7 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
 .focus-duration-option { background: #1b1b1d; }
 .focus-duration-option[aria-pressed=true] { background: #ececee; color: #151518; }
 .focus-options-card {
-  background: #18181b;
+  background: #2d3036;
   border: 1px solid #ffffff12;
   border-radius: var(--ui-card-radius);
   padding-inline: var(--ui-card-padding);
@@ -1381,7 +1381,7 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
   content: '';
   position: absolute;
   z-index: -1;
-  background: #f5f5f7;
+  background: #f5f4f7;
   pointer-events: none;
 }
 .focus-enter::before { inset: .29rem 0; border-radius: .65rem; background: var(--arcana-lavender-surface); }
@@ -1542,7 +1542,7 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
   height: .3rem;
   translate: -50% 0;
   border-radius: 50%;
-  background: #A58BC8;
+  background: #AA90CB;
   pointer-events: none;
 }
 .habit-day[data-future=true] strong { color:#8d8a85; }
@@ -1597,7 +1597,7 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
 .todo-search:focus {outline:none;border-color:#85858c}
 .task-header-actions .todo-search-toggle[aria-expanded=true]::before {border-color:transparent}
 .task-header-actions .todo-search-toggle:focus-visible {outline-color:#85858c}
-.todo-search { min-height:var(--ui-touch); width:100%; border:1px solid #4f4e54; border-radius:.75rem; padding-inline:0.75rem; background:#18181b; font-size:16px; }
+.todo-search { min-height:var(--ui-touch); width:100%; border:1px solid #4f4e54; border-radius:.75rem; padding-inline:0.75rem; background:#2d3036; font-size:16px; }
 .todo-flat-list { display:grid; gap:var(--ui-card-gap); padding:0; margin:0; list-style:none; }
 .habit-task-card, .todo-flat-row {
   --ui-task-height: clamp(3rem, 12.25vw, 3.375rem);
@@ -1613,7 +1613,7 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
   min-height: var(--ui-task-height);
   padding-inline: var(--ui-heading-gap) 0;
   border-radius: var(--ui-card-radius);
-  background: #18181b;
+  background: #2d3036;
 }
 .todo-row-edit { flex: 1; min-width: 0; min-height: var(--ui-touch); padding-block: 0.25rem; text-align: left; }
 .todo-row-title { display: block; overflow-wrap: anywhere; }
@@ -1873,7 +1873,7 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
   min-width: var(--ui-touch);
 }
 
-:root { --section-icon-color: #d2d2d6; --arcana-lavender: #A58BC8; --arcana-lavender-surface: #2A2234; }
+:root { --section-icon-color: #d2d2d6; --arcana-lavender: #AA90CB; --arcana-lavender-surface: #2A2234; }
 .character-toolbar h1, .realm-section .page-top-bar h1 { font-size: var(--ui-page-title); line-height: 1.12; overflow-wrap: anywhere; }
 .realm-section .page-top-bar > div:has(h1) { max-width: calc(100% - var(--ui-touch) - .75rem); }
 .realm-section .page-top-bar { flex-wrap: wrap; row-gap: var(--ui-row-gap); }
@@ -2078,7 +2078,7 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
 .todo-empty .merlin-actions button:hover {background:var(--arcana-lavender)}
 .todo-empty button:disabled {opacity:.45}
 
-.realm-back {color:#f5f5f7}
+.realm-back {color:#f5f4f7}
 /* Keep the status bar readable while the whole Realm overview scrolls. */
 .navigation-viewport:has(.realm-profile-header)::after {
   content: "";
@@ -2176,7 +2176,7 @@ html:has(.motion-sheet[open]) .game-scroll { overflow: hidden; }
   border-color: #ffffff16;
   border-radius: 1.6rem 1.6rem 0 0;
   background: linear-gradient(to bottom, rgb(24 24 27 / .94) 0%,
-    rgb(24 24 27 / .94) 64%, #18181b 82%);
+    rgb(24 24 27 / .94) 64%, #2d3036 82%);
 }
 .camp-boss-sheet .raid-encounter {
   padding: clamp(14px, 4vw, 22px);
@@ -2556,7 +2556,7 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
 .market-counter { z-index: 2; }
 
 .pet-collection-sheet {
-  background: linear-gradient(to bottom, rgb(24 24 27 / .94) 65%, #18181b 90%);
+  background: linear-gradient(to bottom, rgb(24 24 27 / .94) 65%, #2d3036 90%);
   border: 0;
 }
 .pet-collection-sheet .companion-card { background: rgb(255 255 255 / .035); }
@@ -2569,7 +2569,7 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
 .reflection-card {
   border: 1px solid rgb(255 255 255 / .08);
   border-radius: 1.125rem;
-  background: #18181b;
+  background: #2d3036;
 }
 .weekly-summary, .weekly-goals { padding: 1rem; }
 .weekly-summary-heading, .weekly-habit-counts {
@@ -2597,7 +2597,7 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
   gap: 0.5rem .25rem;
   padding: .75rem;
   border-radius: .875rem;
-  background: #222226;
+  background: #373a42;
 }
 .weekly-metrics svg, .weekly-metrics dt { grid-column: 1 / -1; }
 .weekly-metrics dd { margin: 0; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
@@ -2619,7 +2619,7 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
   gap: .25rem;
   padding: .25rem;
   border-radius: .875rem;
-  background: #18181b;
+  background: #2d3036;
 }
 .reflection-tabs button { padding: 0.75rem 0.25rem; border-radius: .65rem; color: #bdb9c3; font-size: .875rem; }
 .reflection-tabs button[aria-pressed=true] { background: #33303a; color: #f3edf7; }
@@ -2837,14 +2837,14 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
   :is(.td-more, .realm-group .section-trigger, .camp-boss-card, .raid-encounter header .raid-round-action):focus-visible {box-shadow:inset 0 0 0 2px #aaaab1}
 }
 .game-scroll:has(.todo-empty) main > section:has(.todo-empty) {flex:1;display:flex;flex-direction:column}
-.audio-mix {display:grid;gap:1rem;background:#19191c;padding:1rem;border-radius:var(--ui-card-radius)}
+.audio-mix {display:grid;gap:1rem;background:var(--surface-panel);padding:1rem;border-radius:var(--ui-card-radius)}
 .audio-mix label {display:grid;grid-template-columns:1fr auto;align-items:center;font-size:var(--ui-body)}
 .audio-mix output {color:#cdc4db;font-variant-numeric:tabular-nums}
 .audio-mix input {width:100%;min-height:44px;grid-column:1/-1;accent-color:var(--arcana-lavender)}
 
 @media (prefers-reduced-motion: no-preference) {
-  html[data-page-motion] {--page-duration:240ms}
-  html[data-page-motion=back] {--page-duration:210ms}
+  html[data-page-motion] {--page-duration:300ms}
+  html[data-page-motion=back] {--page-duration:280ms}
   /* The viewport stays the same height even when Realm removes the dock.
      Slide both complete frames without interpolating the scroll area's height. */
   html[data-page-motion] .section-enter {animation-duration:0ms}
@@ -2857,7 +2857,7 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
   }
   html[data-page-motion=settings] {--page-duration:320ms}
   html:is([data-page-motion=open],[data-page-motion=settings])::view-transition-old(root) {animation-name:page-recede}
-  html[data-page-motion=realm] {--page-duration:500ms}
+  html[data-page-motion=realm] {--page-duration:320ms}
   html[data-page-motion=realm]::view-transition-old(root),
   html[data-page-motion=realm]::view-transition-new(root) {
     animation-timing-function:cubic-bezier(.32,.1,.2,1);
@@ -3146,7 +3146,7 @@ dialog :is(.pg-close,.focus-abandon-close,.promotion-close) {top:16px;right:16px
   z-index:2;
   padding:16px;
   margin:0 -16px;
-  background:#18181b;
+  background:#2d3036;
 }
 .pet-collection-sheet {scroll-padding-top:80px}
 :is(input,textarea,[contenteditable=true]) {scroll-margin-block:12px}
@@ -3297,12 +3297,12 @@ body .task-create-header .task-create-close {min-width:44px}
 .habit-history-list header {display:flex;align-items:center;justify-content:space-between;padding:0 4px 4px}
 .habit-history-list h2 {font-size:18px}
 .habit-history-list span,.habit-history-empty p {color:var(--ui-secondary);font-size:13px;font-variant-numeric:tabular-nums}
-.habit-history-list .habit-task-card {gap:12px;padding:12px 16px;background:#19191c;min-width:0}
+.habit-history-list .habit-task-card {gap:12px;padding:12px 16px;background:var(--surface-panel);min-width:0}
 .habit-history-list i {display:grid;place-items:center;width:20px;height:20px;border-radius:6px;border:1.5px solid #76747f;flex:none}
 .habit-history-list i svg {width:14px;height:14px;stroke-width:3}
 .habit-history-list i[data-complete=true] {background:#a5c898;color:#20241f;border:none}
 .habit-history-list [data-status=slip] i {color:#ff9797;border-color:currentColor}
-.habit-history-empty {text-align:center;background:#19191c;padding:24px 16px;border-radius:var(--ui-card-radius)}
+.habit-history-empty {text-align:center;background:var(--surface-panel);padding:24px 16px;border-radius:var(--ui-card-radius)}
 .habit-history-empty p {margin-top:4px}
 
 .habit-today-dot[data-progress=full] {background:#a5ce94}
@@ -3328,7 +3328,7 @@ body .house-scene header > button + button {margin-inline-start:-4px}
 .collapse-setting::before {content:'';display:block;width:20px;height:20px;background:white;border-radius:50%}
 .collapse-setting:checked::before {translate:18px}
 .todo-tokens {display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}
-.todo-tokens button {background:#a58bc822;color:#d3bbed;border-radius:12px;padding:6px 12px;font-size:14px}
+.todo-tokens button {background:#aa90cb22;color:#d3bbed;border-radius:12px;padding:6px 12px;font-size:14px}
 .task-create-options .task-option-row input[type=time] {background:transparent!important;color:var(--ui-secondary);text-align:right}
 .completion-sheet.milestone .completion-continue {--completion-delay:160ms}
 .task-row-meta {white-space:nowrap;overflow:hidden}
@@ -3351,7 +3351,7 @@ body .house-scene header > button + button {margin-inline-start:-4px}
 .accent-row svg,.accent-list svg {color:var(--arcana-lavender);flex:none}
 .accent-row i,.accent-list i {width:24px;height:24px;flex:none;background:var(--arcana-lavender);border-radius:50%}
 .accent-list {display:grid;gap:6px}
-.accent-list button {padding:12px 14px;background:#222226;border:1px solid transparent;border-radius:14px}
+.accent-list button {padding:12px 14px;background:#373a42;border:1px solid transparent;border-radius:14px}
 .accent-list [aria-pressed=true] {background:var(--arcana-lavender-surface);border-color:var(--arcana-lavender)}
 .accent-list svg {margin-left:auto}
 :root[data-accent] :is(.pixel-dock button[aria-current=page] .ui-dock-label,.todo-row-edit .task-row-meta>svg,.focus-quest-row>svg,.camp-boss-copy small,.weekly-fire h3,.realm-group .section-trigger>svg:first-child) {color:var(--arcana-lavender)}
@@ -3491,9 +3491,344 @@ html[data-scene-idle] [data-favored=true]::after {
 }
 .game-shell[data-slate-page] .habit-day[aria-pressed=true],
 .game-shell[data-slate-page] .reflection-tabs button[aria-pressed=true] {
-  background-color: #41454e;
+  background-color:var(--surface-elevated);
 }
 .game-shell[data-slate-page] .journal-view {
   background-color: var(--bg-canvas);
 }
 .game-shell[data-slate-page] .journal-book { --journal-paper: var(--bg-canvas); }
+
+/* Shared surface and interaction roles. Scene art keeps its own palette. */
+:root {
+  --surface-sheet: #26292f;
+  --radius-control: 8px;
+  --radius-task: 15px;
+  --radius-info: 19px;
+  --radius-sheet: 28px;
+  --press-time: 90ms;
+  --check-time: 180ms;
+  --filter-time: 180ms;
+  --card-time: 220ms;
+  --sheet-time: 300ms;
+}
+body .game-shell :is(.habit-task-card, .todo-flat-row) {
+  border-radius: var(--radius-task);
+}
+body
+  :is(
+    .habit-art,
+    .habit-task-check,
+    .todo-row-check span,
+    .eq-icon,
+    .task-header-actions button,
+    .mastery-spark,
+    .td-more
+  ) {
+  border-radius: var(--radius-control);
+}
+body
+  .game-shell
+  :is(
+    .scene-action,
+    .focus-session-card,
+    .settings-row-group,
+    .analytics-summary,
+    .mastery-page section,
+    .reflection-card,
+    .j-card,
+    .journal-prompt,
+    .arc-box,
+    .weekday-insight .merlin-dialogue
+  ),
+body :is(.td-body section, .eq-row, .eq-sheet .eq-slot, .habit-report-sheet section, .house-row, .arc-box) {
+  background-color: var(--surface-panel);
+  border-radius: var(--radius-info);
+}
+body
+  dialog:is(
+    .motion-sheet,
+    .companion-sheet,
+    .eq-sheet,
+    .market-sheet,
+    .atlas-sheet,
+    .task-details,
+    .v-sheet,
+    .journey-sheet,
+    .raid-briefing
+  ),
+body .house-view .house-panel {
+  background-color: var(--surface-sheet);
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+}
+body
+  :is(.motion-sheet, .companion-sheet)
+  :is(.v-body > header, .eq-body > header, .companion-sheet-body > header, .habit-report-sheet, .td-body) {
+  background-color: var(--surface-sheet);
+}
+body
+  :is(
+    .td-tags span,
+    .td-more,
+    .td-body footer button,
+    .arc-pills button,
+    .arc-box input,
+    .eq-icon,
+    .td-menu
+  ) {
+  background-color: var(--surface-elevated);
+}
+body
+  :is(
+    .todo-filter-strip label,
+    .todo-filter-strip label::before,
+    .mastery-tabs button,
+    .td-tags span,
+    .hr-filters button,
+    .arc-pills button,
+    .j-tabs button,
+    .reflection-tabs button
+  ) {
+  border-radius: 999px;
+}
+.arc-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.arc-pills.wrap {
+  flex-wrap: wrap;
+}
+.arc-pills button {
+  padding: 8px 12px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+body .arc-pills button[aria-pressed='true'],
+body .arc-action {
+  background: var(--arcana-lavender);
+  color: var(--bg-canvas);
+}
+.arc-box,
+.arc-action {
+  width: 100%;
+  min-width: 0;
+  padding: 14px;
+  overflow-wrap: anywhere;
+}
+.arc-action {
+  border-radius: var(--radius-task);
+  font-weight: 650;
+  margin-top: 10px;
+}
+.arc-action:disabled {
+  opacity: 0.5;
+}
+.arc-link {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 4px;
+  min-height: 44px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-hairline);
+}
+.arc-link button:last-child {
+  width: 42px;
+  height: 40px;
+  font-size: 21px;
+}
+.arc-link[data-next='true'],
+.arc-link[aria-pressed='true'] {
+  color: var(--arcana-lavender);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  border-radius: 8px;
+  padding-inline: 10px;
+}
+.game-shell .scene-action.camp-context {
+  grid-template-columns: minmax(0, 1fr) 44px;
+  padding-right: 6px;
+}
+.camp-context button:first-child {
+  text-align: left;
+  min-width: 0;
+}
+.camp-context strong {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.camp-context button:last-child {
+  font-size: 23px;
+  height: 44px;
+}
+.dock-meter svg {
+  position: absolute;
+  height: 72%;
+  left: 5%;
+  top: 14%;
+  color: white;
+  opacity: 0.86;
+}
+body .game-shell .todo-flat-row[data-overdue='true'] {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 90% 0%, #e77c7240, transparent 70%),
+    linear-gradient(110deg, #512e34, var(--surface-panel));
+  box-shadow:
+    inset 0 0 0 1px #e77c7270,
+    0 0 10px #e77c721a;
+}
+[data-overdue='true'] .task-row-meta .truncate {
+  color: #ffada6;
+}
+[data-overdue='true'] .compact-task-title {
+  padding-right: 12px;
+}
+[data-overdue='true']::after,
+[data-overdue='true']::before {
+  content: '✦';
+  position: absolute;
+  right: 47px;
+  top: 8%;
+  font-size: 12px;
+  color: #ffc2bb;
+  text-shadow: 0 0 6px #ef5249;
+  pointer-events: none;
+}
+[data-overdue='true']::before {
+  right: 60px;
+  top: auto;
+  bottom: 8%;
+  font-size: 9px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game-shell button:active:not(:disabled) {
+    scale: 0.98;
+    transition: scale var(--press-time) ease-out;
+  }
+  body .motion-sheet[open] {
+    animation-duration: var(--sheet-time);
+  }
+  body :is(.habit-task-card, .todo-flat-row, .arc-link, .dock-meter span) {
+    transition-duration: var(--card-time);
+  }
+  body :is(.habit-task-check, .todo-row-check span, .animate-check-pop) {
+    transition-duration: var(--check-time);
+    animation-duration: var(--check-time);
+  }
+  body
+    :is(
+      .arc-pills button,
+      .mastery-tabs button,
+      .j-tabs button,
+      .reflection-tabs button,
+      .hr-filters button,
+      .todo-filter-strip label::before
+    ) {
+    transition:
+      background-color var(--filter-time),
+      color var(--filter-time);
+  }
+  .dock-meter svg {
+    animation: meter-pulse 0.44s ease-out;
+  }
+  @keyframes meter-pulse {
+    40% {
+      opacity: 1;
+      filter: drop-shadow(0 0 3px white);
+      scale: 1.14;
+    }
+  }
+  [data-overdue='true']::after,
+  [data-overdue='true']::before {
+    animation: favor-glint 3.8s ease-in-out infinite;
+  }
+  [data-overdue='true']::before {
+    animation-delay: -1.4s;
+  }
+  html[data-scene-idle] [data-overdue='true']::before,
+  html[data-scene-idle] [data-overdue='true']::after {
+    animation-play-state: paused;
+  }
+}
+body .arcana-modal:is(.task-create-sheet, .avatar-edit-sheet),
+body .house-view .house-panel {
+  background: var(--surface-sheet);
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+}
+body .task-create-sheet :is(.task-create-intro, .task-create-options),
+body
+  .game-shell
+  :is(
+    .house-option,
+    .house-panel .merlin-dialogue,
+    .trade-box,
+    .gear-slot-row,
+    .ui-card-radius:not(.arcana-modal),
+    .habit-history-empty,
+    .audio-mix
+  ) {
+  background-color: var(--surface-panel);
+  border-radius: var(--radius-info);
+}
+body
+  .game-shell
+  :is(
+    .market-art,
+    .gear-slot-art,
+    .achievement-medal,
+    .task-header-actions button::before,
+    .task-create-sheet .habit-art
+  ) {
+  border-radius: var(--radius-control);
+}
+body .game-shell .camp-context button:last-child {
+  display: grid;
+  place-items: center;
+  color: var(--arcana-lavender);
+}
+body .game-shell .arc-box textarea,
+body textarea.arc-box {
+  background: var(--surface-elevated);
+}
+body .game-shell .arc-pills button {
+  flex: none;
+}
+body .hr-event > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+body .game-shell .mastery-copy .arc-link {
+  font: 500 var(--ui-body) / 1.4 var(--font-sans);
+}
+body .game-shell .mastery-copy .arc-link small {
+  flex: none;
+  color: var(--text-secondary);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock-meter span {
+    transition: none;
+  }
+}
+body .task-create-sheet.task-edit-sheet .task-create-options :is(input, select) {
+  background-color: var(--surface-panel);
+}
+body .task-create-sheet .task-form-delete {
+  color: var(--accent-danger);
+}
+body .game-shell .task-create-sheet .task-create-intro,
+body .game-shell .task-create-sheet .task-create-options {
+  background: var(--surface-panel);
+}
+body .arcana-modal:not(.avatar-edit-sheet, .task-create-sheet) {
+  background-color: var(--surface-sheet);
+  border-radius: var(--radius-info);
+}
+body .game-shell .task-header-actions button::before {
+  border-radius: var(--radius-control);
+}

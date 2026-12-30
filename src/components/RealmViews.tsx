@@ -1,3 +1,5 @@
+import {EquipmentDelta} from './EquipmentDelta';
+import {useView} from './viewMemory';
 import { visibleClock } from '../engine/visibleClock';
 import { AccentPicker } from './AccentPicker';
 import { AppIconPicker } from './AppIconPicker';
@@ -142,7 +144,7 @@ interface RealmViewsProps {
   onClaimWeeklyChallenge: (id: string) => void;
   onJoinDailyChallenge: (id: string) => void;
   onClaimDailyChallenge: (id: string) => void;
-  onOpenHabit: (habit: HeroSave["habits"][number]) => void;
+  onOpenHabit: (habit: HeroSave["habits"][number] | HeroSave["todos"][number]) => void;
   onUnlockSkillNode: (nodeId: string) => void;
   onTravelRegion: (regionId: string) => void;
   centerWorldOnHero?: boolean;
@@ -191,12 +193,12 @@ export function RealmViews(props: RealmViewsProps) {
     highlightRow(row && event.currentTarget.contains(row) ? row : null);
   }
 
-  const [analyticsPeriod, setAnalyticsPeriod] = useState<'week' | 'month'>('week');
+  const [analyticsPeriod, setAnalyticsPeriod] = useView<'week' | 'month'>('RealmViewsanalyticsPeriod','week');
   const { save, section, onBack } = props;
   const lang = save.language || 'en';
   const t = getT(lang);
   if(section==='The Forge'||section==='Hall of Honour') return <LegacyPage section={section} save={save} back={onBack} update={props.updateHero}/>;
-  if (section === 'Skill Tree') return <SkillTreeSection save={save} back={onBack} update={props.updateHero} onUnlockNode={props.onUnlockSkillNode} />;
+  if (section === 'Skill Tree') return <SkillTreeSection openTask={props.onOpenHabit} save={save} back={onBack} update={props.updateHero} onUnlockNode={props.onUnlockSkillNode} />;
   if (section === 'Stats') return <Progression save={save} back={onBack} update={props.updateHero}><StatsSection save={save}/></Progression>;
   if (section === 'Quests') return <Journeys save={save} update={props.updateHero} back={onBack} />;
   if (section === 'Adventurer Journal') {
@@ -678,7 +680,7 @@ function EquipmentSection({
   onToggleCostume: (enabled: boolean) => void;
   onOpenSlot: (slot: EquipSlot) => void;
 }) {
-  const [view, setView] = useState<'gear' | 'stats'>('gear');
+  const [view, setView] = useView<'gear' | 'stats'>('RealmViewsview','gear');
   const st = calcStats(save);
   const de = save.language === 'de';
   const lang = de ? 1 : 0;
@@ -707,7 +709,7 @@ function EquipmentSection({
                 const item = ITEMS.find(candidate => candidate.id === activeMap[id]);
                 return (
                   <button type="button" className="gear-slot-row" key={id} onClick={() => onOpenSlot(id)}>
-                    <span className="gear-slot-art">{item ? <GearIcon sprite={item.sprite} className="h-full w-full" /> : <Icon size={19} aria-hidden="true" />}</span>
+                    <span className="gear-slot-art">{item ? <GearIcon itemId={item.id} sprite={item.sprite} className="h-full w-full" /> : <Icon size={19} aria-hidden="true" />}</span>
                     <span className="gear-slot-copy">
                       <span className="gear-slot-label">{label[lang]}</span>
                       <span className="gear-slot-name" data-empty={!item}>{item?.name ?? (de ? 'Leer' : 'Empty')}</span>
@@ -1489,9 +1491,9 @@ function MarketSection({
   onBuyCosmetic: (id: string) => void;
   onActivateCosmetic: (id: string) => void;
 }) {
-  const [category, setCategory] = useState<MarketCategory>('Supplies');
+  const [category, setCategory] = useView<MarketCategory>('market.category','Supplies');
 
-  const [selling, setSelling] = useState(false);
+  const [selling, setSelling] = useView('RealmViewsselling',false);
   const [pending, setPending] = useState('');
   const de = save.language === 'de';
   const [quote] = useState(() => {
@@ -1550,6 +1552,7 @@ function MarketSection({
     rows.push({
       ...item, owned, worn: equipped || save.costume[item.slot] === item.id,
       detail: [item.slot, ...Object.entries(item.stats).map(([k,v]) => '+' + v + ' ' + k.toUpperCase())].join(' · '),
+      comparison:!equipped&&<EquipmentDelta save={save} item={item}/>,
       art: <MarketGearArt sprite={item.sprite} rarity={item.rarity} />,
       action: equipped ? active : equip,
       run: () => owned ? onEquipItem(item.id) : onBuy(item.id),
@@ -1651,8 +1654,8 @@ interface RelicEntry {
 }
 
 function AchievementsSection({ save }: { save: HeroSave }) {
-  const [vaultView, setVaultView] = useState<'core4x4' | 'milestones'>('core4x4');
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [vaultView, setVaultView] = useView<'core4x4' | 'milestones'>('vault.tab','core4x4');
+  const [selectedId, setSelectedId] = useView<string | null>('achievement.expanded',null);
   const de = save.language === 'de';
 
   const onboarding = getOnboardingTasks(save);

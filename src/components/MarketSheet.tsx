@@ -6,7 +6,7 @@ import './market.css';
 
 export interface MarketRow {
   id: string; name: string; cost: number; detail: string; art: ReactNode;
-  owned?: boolean; worn?: boolean; action?: string; rarity?: string;
+  comparison?:ReactNode; owned?: boolean; worn?: boolean; action?: string; rarity?: string;
   run: (quantity: number) => void;
 }
 
@@ -43,6 +43,7 @@ export function MarketSheet({ item, gold, price, selling, supply, de, close, sel
         </div>
         <button type="button" data-sheet-close aria-label={de ? 'Schließen' : 'Close'} onClick={close}><X size={18}/></button>
       </header>
+      {!selling&&item.comparison}
       <details className="trade-box">
         <summary><Info size={16}/> {de ? 'Gegenstandsdetails' : 'Item details'} <ChevronRight size={16} className="ml-auto"/></summary>
         <p>{item.detail}{supply && (de ? ' · Ins Inventar' : ' · Added to inventory')}</p>

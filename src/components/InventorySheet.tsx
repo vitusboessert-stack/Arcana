@@ -1,3 +1,4 @@
+import {EquipmentDelta} from './EquipmentDelta';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { ITEMS, QUEST_SHOP, type EquipSlot, type HeroSave } from '../types/arcana';
 import { calcStats, isGearAllowedForClass, maxHp, maxMp } from '../engine/game';
@@ -52,29 +53,26 @@ export function InventorySheet({save,close,equip,takeOff,use,chest,toggleCostume
     const choices = owned.filter(i => i.slot === p[3] && i !== worn);
     const item = choices.find(i=>i.id===preview);
     const equipment = item ? {...active,[item.slot]:item.id} : active;
-    const statsAfter = calcStats({...save,equipped:save.costumeMode?save.equipped:equipment});
+
     return <>
       {item && <div className="eq-preview eq-row">
         <HeroAvatar fullBody includeBackground={false} classNameWrapper="w-28 h-32 shrink-0" avatar={item.slot==='Eyewear'?{...save.avatar,glasses:0,hiddenEyewear:undefined}:save.avatar} className={save.className}
           equipped={save.costumeMode?save.equipped:equipment} costume={save.costumeMode?equipment:save.costume} costumeMode={save.costumeMode} finishes={save.legacy?.finishes}/>
         <div>{item.name}
-          {Object.entries(values).map(([name,value])=>{
-            const next=statsAfter[name as keyof typeof values];
-            return next!==value && <small key={name}>{name.toUpperCase()} {value} → {next}</small>;
-          })}
+          <EquipmentDelta save={save} item={item}/>
           <button onClick={()=>{equip(item.id);previewItem(undefined)}}>{de?'Anlegen':'Equip'}</button>
         </div>
       </div>}
       <h2>{de?'Aktuell getragen':'Wearing now'}</h2>
       <div className="eq-row">
-        <span className="eq-icon">{worn?<GearIcon sprite={worn.sprite}/>:<FilledIcon name={p[2]}/>}</span>
+        <span className="eq-icon">{worn?<GearIcon itemId={worn.id} sprite={worn.sprite}/>:<FilledIcon name={p[2]}/>}</span>
         {worn?.name ?? (de?'Leer':'Empty')}
         {worn && <button onClick={()=>takeOff(worn.slot)}>{de?'Ablegen':'Take off'}</button>}
       </div>
       {choices.length ? <>
         <h2>{de?'Verfügbar':'Available'}</h2>
         {choices.map(i=><button className="eq-row" key={i.id} aria-pressed={item===i} onClick={()=>{previewItem(item===i?undefined:i.id);body.current?.scrollTo(0,0)}}>
-          <span className="eq-icon"><GearIcon sprite={i.sprite}/></span>
+          <span className="eq-icon"><GearIcon itemId={i.id} sprite={i.sprite}/></span>
           <div>{i.name}<small>{Object.entries(i.stats).map(([k,v])=>'+'+v+' '+k.toUpperCase()).join(' · ')}</small></div>
           <small className="ml-auto">{de?'Vorschau':'Preview'}</small>
         </button>)}
@@ -124,7 +122,7 @@ export function InventorySheet({save,close,equip,takeOff,use,chest,toggleCostume
           <div className="eq-grid">{group[2].map(p=>{
             const item = wearing(p);
             return <button key={p[0]} className="eq-slot" data-empty={!item} onClick={()=>{mainScroll.current=body.current?.scrollTop??0;select(p)}}>
-              <span className="eq-icon">{item?<GearIcon sprite={item.sprite}/>:<FilledIcon name={p[2]} size={17}/>}</span>
+              <span className="eq-icon">{item?<GearIcon itemId={item.id} sprite={item.sprite}/>:<FilledIcon name={p[2]} size={17}/>}</span>
               <span><small>{p[lang]}</small>{item?.name ?? (de?'Leer':'Empty')}</span>
             </button>;
           })}</div>

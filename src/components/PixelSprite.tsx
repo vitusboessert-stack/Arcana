@@ -3,7 +3,7 @@ import { PetSleepMarks } from './PetSleepMarks';
 import { avatarLandscape, paintRegionalBackdrop } from '../sprites/paintedBackdrops';
 import { getBossPortrait } from '../sprites/bossPortraits';
 import { buildPaintedBoss } from '../sprites/paintedBosses';
-import { paintAppearanceEyewear, paintGear, paintHero, paintLandscape, paintMerlin, paintSupply } from '../sprites/paintedArt';
+import { paintAppearanceEyewear, inventoryArt, paintGear, paintHero, paintLandscape, paintMerlin, paintSupply } from '../sprites/paintedArt';
 import { AchievementArt } from './AchievementArt';
 import { challengeBadges } from '../sprites/challengeBadges';
 import { useId, useMemo } from 'react';
@@ -284,15 +284,18 @@ export function PetSprite({
 }
 
 export function GearIcon({
+  itemId,
   sprite,
   className = '',
 }: {
   sprite: GearItem['sprite'];
+  itemId?: string;
   className?: string;
 }) {
   return (
     <svg className={className} viewBox="0 0 32 32" aria-hidden="true">
-      <g data-painted-item="" dangerouslySetInnerHTML={{ __html: paintGear(sprite) }} />
+      <g data-painted-item="" dangerouslySetInnerHTML={{ __html: inventoryArt(sprite) }} />
+      {itemId?.startsWith('relic-')&&<path d="M26 19L28 23L32 25L28 27L26 31L24 27L20 25L24 23Z" fill="#f3cf86" stroke="#654935"/>}
     </svg>
   );
 }

@@ -17,7 +17,7 @@ export function CosmeticCollection({ save, inventory = false, onSelect }: {
   const entries = category === 'outfit' ? ITEMS.filter((item) => item.cost > 0 || save.owned.includes(item.id)).map((item) => ({
     id: item.id, name: item.name, cost: item.cost, owned: save.owned.includes(item.id),
     active: (save.costumeMode ? save.costume : save.equipped)[item.slot] === item.id,
-    art: <GearIcon sprite={item.sprite} className="cosmetic-item-icon" />,
+    art: <GearIcon itemId={item.id} sprite={item.sprite} className="cosmetic-item-icon" />,
   })) : [...COSMETICS.map((item) => ({
     id: item.id, name: item.name, cost: item.cost, owned: save.ownedCosmetics.includes(item.id),
     active: save.activeCosmetics[item.type] === item.id, art: <span aria-hidden="true">{item.icon}</span>,

@@ -1,3 +1,4 @@
+import {useView} from './viewMemory';
 import { useState } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight, Map, MoreHorizontal, List, Trash2 } from 'lucide-react';
 import { LIFE_DOMAINS, type HeroSave } from '../types/arcana';
@@ -47,7 +48,7 @@ export function Journeys({
   back: () => void;
 }) {
   const de = save.language === 'de';
-  const [filter, setFilter] = useState(save.journeys?.length && save.journeys.every(complete) ? 1 : 0);
+  const [filter, setFilter] = useView('journeyFilter',save.journeys?.length && save.journeys.every(complete) ? 1 : 0);
   const [selected, select] = useState('');
   const [path, setPath] = useState(false);
   const [draft, edit] = useState<Journey>();

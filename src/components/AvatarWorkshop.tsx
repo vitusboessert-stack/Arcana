@@ -1,3 +1,4 @@
+import {useView} from './viewMemory';
 import { useState } from 'react';
 import { avatarLandscape } from '../sprites/paintedBackdrops';
 import { Undo2, Dices, Glasses, Scissors, Shirt, User } from 'lucide-react';
@@ -95,8 +96,8 @@ export function AvatarWorkshop({
   onChange,
   merlinSection,
 }: AvatarWorkshopProps) {
-  const [activeCategory, setActiveCategory] = useState<CategoryId>('skin');
-  const [subAttrIndex, setSubAttrIndex] = useState<Record<CategoryId, number>>({
+  const [activeCategory, setActiveCategory] = useView<CategoryId>('avatar.category','skin');
+  const [subAttrIndex, setSubAttrIndex] = useView<Record<CategoryId, number>>('avatar.sub',{
     skin: 0,
     body: 0,
     hair: 0,

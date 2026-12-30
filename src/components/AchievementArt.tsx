@@ -1,5 +1,5 @@
 import type { GearItem } from '../types/arcana';
-import { paintGear } from '../sprites/paintedArt';
+import { inventoryArt } from '../sprites/paintedArt';
 import type { ReactNode } from 'react';
 
 const gold = '#d6a65c', light = '#ffe1a0', brass = '#94603d', ink = '#392c35';
@@ -48,7 +48,7 @@ function potion(color: string) {
 export function MarketGearArt({ sprite, rarity }: Pick<GearItem, 'sprite' | 'rarity'>) {
   const accent = rarity === 'Epic' ? lilac : rarity === 'Rare' ? blue : rarity === 'Uncommon' ? teal : gold;
   return <svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true">
-    <g transform="translate(2 2) scale(1.36)" dangerouslySetInnerHTML={{ __html: paintGear(sprite) }} />
+    <g transform="translate(2 2) scale(1.36)" dangerouslySetInnerHTML={{ __html: inventoryArt(sprite) }} />
     {star(39,36,7,accent)}{star(43,27,3)}
   </svg>;
 }

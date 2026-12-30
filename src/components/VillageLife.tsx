@@ -4,8 +4,8 @@ import {useReducedMotion} from 'motion/react';
 import {playSfx} from '../engine/sound';
 import type {TimePhase} from '../engine/atmosphere';
 
-type Job='guard'|'smith'|'baker'|'merchant'|'water'|'cart'|'walker';
-function Resident({job='walker',coat='#876399',walking=false}:{job?:Job;coat?:string;walking?:boolean}){
+type Job='child'|'guard'|'smith'|'baker'|'merchant'|'water'|'cart'|'walker';
+export function Resident({job='walker',coat='#876399',walking=false}:{job?:Job;coat?:string;walking?:boolean}){
   return <g strokeLinecap="round">
     <ellipse rx="8" ry="2" fill="#22142d75"/>
     <g stroke="#422c38" strokeWidth="3">
@@ -45,7 +45,7 @@ function Walk({path,seconds,delay=0,reverse=false,coat,job,cat=false}:{path:stri
   return <g opacity="0">
     <animateMotion path={path} calcMode={patrol?"linear":"paced"} keyPoints={patrol?'0;1;1':undefined} keyTimes={patrol?'0;.5;1':undefined} begin={delay+'s'} dur={duration} repeatCount="indefinite"/>
     <animate attributeName="opacity" values={patrol?'0;1;1;0;0':'0;1;1;0'} keyTimes={patrol?'0;.035;.46;.5;1':'0;.07;.92;1'} begin={delay+'s'} dur={duration} repeatCount="indefinite"/>
-    <g transform={reverse?'scale(-1 1)':undefined}>
+    <g transform={job==='child'?'scale(-.7 .7)':reverse?'scale(-1 1)':undefined}>
       {cat?<g fill="#d48c59" stroke="#633e3a" className="walk-bob">
         <path d="M-6-6Q-13-7-11-14" fill="none" strokeWidth="2"/>
         <path d="M-7-2V-7Q-2-11 5-8L5-14L8-12L12-14V-7L8-5V0H5L4-4H-3L-4 0H-7Z"/>
@@ -113,7 +113,23 @@ export function VillageLife({phase,sound}:{phase:TimePhase;sound:boolean}){
       <g transform="translate(249 743) scale(-1 1)"><Resident job="water" coat="#8185ae"/></g>
       {!reduced && <Walk path="M239 684Q190 688 131 715" seconds={18} reverse delay={-6} job="merchant" coat="#91603f"/>}
     </>}
-    {!night && <Smith sound={sound} reduced={reduced}/>}
+    {!night&&!evening&&(hour===12?
+      <g transform="translate(251 529)"><Resident job="smith" coat="#a45c43"/><path d="M5-10h4v5H5Z" fill="#daa971"/></g>:
+      <Smith sound={sound} reduced={reduced}/>)}
+    {!night&&<g transform="translate(128 716)">
+      {!morning&&<g transform="translate(0 -4)"><Resident job="merchant" coat="#91603f"/></g>}
+      <path d="M-13-7H14L12 1H-12Z" fill="#7d4636"/>
+      {!evening&&<>
+       <path d="M-12-7V-28H12V-7" fill="none" stroke="#744735" strokeWidth="2"/>
+       <path d="M-16-23L-11-30H11L16-23V-20H-16Z" fill="#a55349"/>
+       <path d="M-9-30H-4L-5-20H-12ZM3-30H8L11-20H5Z" fill="#efd3a3"/>
+       {[0,1,2,3,4].map(i=><circle key={i} cx={-9+i*4.5} cy="-8" r="2.3" fill={i%2?'#adbd70':'#ecab60'}>
+        {!reduced&&i===3&&<animateTransform attributeName="transform" type="translate" values="0 0;0 0;2 -4;0 0" keyTimes="0;.8;.9;1" dur="7s" repeatCount="indefinite"/>}
+       </circle>)}
+      </>}
+      {evening&&<path d="M-14-7V-12H11V-7Z" fill="#ae664d"/>}
+    </g>}
+    {!night&&!evening&&!reduced&&<Walk path="M235 682 Q187 691 163 680 L149 671" seconds={13} delay={-2} job="child" coat="#d28757"/>}
     {!night && !evening && !morning && <>
       <g transform="translate(246 750)"><Resident coat="#9e5653"/></g>
       <g transform="translate(265 749) scale(-1 1)"><Resident coat="#538483"/></g>

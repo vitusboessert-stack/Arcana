@@ -1,3 +1,4 @@
+import {Resident} from './VillageLife';
 import { visibleClock } from "../engine/visibleClock";
 import { TavernTalk, type Guest } from './TavernTalk';
 import { TavernLights } from './TavernLights';
@@ -11,7 +12,7 @@ import { DialogueCopy, MerlinBubble } from './MerlinDialogue';
 import { FilledIcon } from './FilledIcon';
 import art from '../assets/tavern.webp?inline';
 
-export function TavernView({save, update, close, open, children}: {
+export function TavernView({save, update, close, open, children,smith}: {smith?:boolean;
   save: HeroSave; update: (fn: (s: HeroSave) => void) => void;
   close: () => void; open: (section: RealmSection) => void; children: ReactNode;
 }) {
@@ -57,7 +58,10 @@ export function TavernView({save, update, close, open, children}: {
     <div className="house-interior" inert={!!panel && panel!=='bounty'}>
       <div className={panel === "bounty" ? "tavern-blurred" : undefined}>
       <div className="house-scene">
-        <div className="house-art"><img width={1254} height={1254} src={art} alt="" /><TavernLights/></div>
+        <div className="house-art"><img width={1254} height={1254} src={art} alt="" /><TavernLights/>{smith&&<svg viewBox="-15 -29 30 34" aria-label={de?'Schmied':'Smith'} style={{position:'absolute',width:'12%',left:'48%',top:'53%',pointerEvents:'none'}}>
+          <Resident coat="#a45c43" job="smith"/>
+          <path fill="#61372b" d="M-14-8H14V-5H10V4H8V-5H-9V4H-11V-5H-14Z"/>
+          <path fill="#dfa85e" d="M3-14H8V-8H3Z"/></svg>}</div>
         <header>
           <button aria-label={de ? 'Zurück' : 'Back'} onClick={back}><ArrowLeft size={17}/></button>
           <h1>{title}</h1>

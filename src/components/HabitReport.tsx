@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import {useView} from './viewMemory';
 import type { HeroSave, HabitItem } from '../types/arcana';
 import type { habitRecord } from '../engine/habitHistory';
 import { FilledIcon } from './FilledIcon';
@@ -26,10 +26,10 @@ export function HabitReport({
   end: string;
   back: () => void;
 }) {
-  const [history, setHistory] = useState(false);
-  const [filter, setFilter] = useState('all');
-  const [limit, setLimit] = useState(6);
-  const [month, setMonth] = useState(end.slice(0, 7));
+  const [history, setHistory] = useView('report.setHistory.'+habit.id,false);
+  const [filter, setFilter] = useView('report.setFilter.'+habit.id,'all');
+  const [limit, setLimit] = useView('report.setLimit.'+habit.id,6);
+  const [month, setMonth] = useView('report.setMonth.'+habit.id,end.slice(0, 7));
   const de = save.language === 'de',
     locale = de ? 'de-DE' : 'en-US',
     bad = habit.kind === 'bad';
@@ -99,7 +99,7 @@ export function HabitReport({
             return (
               <div key={date} className="hr-event">
                 <i data-state={state} />
-                {labels[state]}
+                <span>{labels[state]}{habit.slipNotes?.[date]&&<small className="block break-words">{[(save.language==='de'?['Stress','Langeweile','Müdigkeit','Soziale Situation','Gewohnheit']:['Stress','Boredom','Fatigue','Social situation','Habit'])[habit.slipNotes[date].cause],habit.slipNotes[date].note].filter(Boolean).join(' · ')}</small>}</span>
                 <time>
                   {new Date(date + 'T12:00:00').toLocaleDateString(locale, {
                     day: 'numeric',

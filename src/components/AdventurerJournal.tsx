@@ -1,3 +1,4 @@
+import {useView} from './viewMemory';
 import {MonthGrid} from './HabitCalendar';
 import { playSfx } from '../engine/sound';
 import { JournalLandscape } from './JournalLandscape';
@@ -67,7 +68,7 @@ function dayNote(save:HeroSave, day:string) {
 }
 
 function RecentReflections({save, open}: {save:HeroSave; open:(day:string)=>void}) {
-  const [limit, setLimit] = useState(3);
+  const [limit, setLimit] = useView('AdventurerJournallimit',3);
   const de = save.language === 'de';
   const now = today();
   const days = [...new Set([...Object.keys(save.dailyHistory), ...Object.keys(save.campPlanning?.reflections ?? {})])]
@@ -99,7 +100,7 @@ function RecentReflections({save, open}: {save:HeroSave; open:(day:string)=>void
 }
 
 export function AdventurerJournal({ save, back, update }: Props) {
-  const [date, setDate] = useState(() => today());
+  const [date, setDate] = useView('AdventurerJournaldate',() => today());
   const [from, setFrom] = useState('');
   const paper = useRef<HTMLDivElement>(null);
   const offsets = useRef(0);

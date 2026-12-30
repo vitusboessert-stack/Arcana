@@ -46,6 +46,7 @@ export function HouseView({save, update, close, open, children, weather}: {
   useLayoutEffect(()=>{
     if(list.current) list.current.scrollTop=panel?0:scroll.current;
   },[panel]);
+  const [opened,read]=useState('')
   const [trial,preview]=useState<number>();
   const choose=(key:typeof panel)=>{
     if(!panel) scroll.current=list.current?.scrollTop??0;
@@ -78,7 +79,7 @@ export function HouseView({save, update, close, open, children, weather}: {
   const light = de ? 'Stil & Atmosphäre' : 'Style & Ambience';
   const titles = {
     petBed:de?'Tierbett':'Pet bed',hearth:de?'Kamin':'Fireplace',window:de?'Fenster':'Window',awards:de?'Trophäenwand':'Trophy wall',
-    upgrade, light, decor: de ? 'Wandbanner' : 'Banner', furniture: de ? 'Tisch' : 'Table',
+    upgrade, light, decor: de ? 'Wandbanner' : 'Banner', furniture: de ? 'Schreibtisch' : 'Desk',
     floor: de ? 'Teppich' : 'Rug', wall: styles.wall[locale], vase: de?'Pflanzen':'Plants', shelf: de ? 'Regal' : 'Shelf',
   };
   const color = (key: keyof typeof styles | 'vase') => palettes[key][finishes[key] ?? 0]?.[2] ?? '';
@@ -119,7 +120,7 @@ export function HouseView({save, update, close, open, children, weather}: {
         </header>
         {points.map(([key,x,y]) => <button key={key} className="house-point" hidden={!!panel} style={{left:x+'%',top:y+'%'}}
           aria-label={titles[key]} aria-pressed={panel===key} onClick={() => choose(key)}>
-          <Plus size={19} strokeWidth={3}/>
+          {key==='furniture'&&save.letters?.length?<span style={{color:save.letters.some(l=>!l.read)?'#ffd379':'white'}}>✉</span>:<Plus size={19} strokeWidth={3}/>}
         </button>)}
       </div>
       <section key={panel??'home'} ref={list} className="house-panel">
@@ -144,6 +145,12 @@ export function HouseView({save, update, close, open, children, weather}: {
           <header><div className="house-grip" aria-hidden="true"/><h2>{titles[panel]}</h2>
             <span>{save.gold} Gold</span>
           </header>
+          {panel==='furniture'&&!!save.letters?.length&&<section className="arc-box">
+            <h3>{de?'Briefe von Merlin':'Letters from Merlin'}</h3>
+            {save.letters.map(l=><div key={l.day}>
+            <button className="arc-link" aria-expanded={opened===l.day} onClick={()=>{read(opened===l.day?'':l.day);if(!l.read)update(s=>{const mail=s.letters?.find(x=>x.day===l.day);if(mail)mail.read=true})}}>✉ {l.day} {l.read?'':' · !'}</button>
+            {opened===l.day&&l.lines.map((line,i)=><p className="my-3" key={i}>{line}</p>)}</div>)}
+          </section>}
           {panel === 'awards'? <TrophyWall save={save}/> : panel === 'upgrade' ? children : palettes[panel].map((option,index) => {
             const {selected,locked,cost}=finishOffer(save,panel,index);
             const condition=panel==='furniture'?(de?'3 Boss-Siege':'3 boss wins'):(de?'600 Fokusminuten':'600 focus minutes');

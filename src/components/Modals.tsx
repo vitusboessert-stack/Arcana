@@ -1,3 +1,4 @@
+import {EquipmentDelta} from './EquipmentDelta';
 import {parseTodo} from '../engine/todoSchedule';
 import { HabitArt } from './HabitArt';
 import { honors } from '../engine/journeys';
@@ -905,10 +906,11 @@ function EquipSelectModal({
                 }`}
               >
                 <div className="grid h-12 w-12 shrink-0 place-items-center rounded-lg border border-white/[0.08] bg-[#111114] p-1">
-                  <GearIcon sprite={item.sprite} className="h-full w-full" />
+                  <GearIcon itemId={item.id} sprite={item.sprite} className="h-full w-full" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-[#f5f5f7]">{item.name}</p>
+                  {!isEquipped&&<EquipmentDelta save={save} item={item}/>}
                   {item.id.startsWith('relic-') && <small className="text-[#e7c48f]">✦ Progression · Lv. {item.id.split('-')[2]}</small>}
                   <p className="font-mono-num mt-1 text-xs text-secondary">
                     {Object.entries(item.stats)
@@ -2002,13 +2004,14 @@ function InventoryModal({
                   }`}
                 >
                   <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-white/[0.08] bg-[#111115] p-1">
-                    <GearIcon sprite={item.sprite} className="h-full w-full" />
+                    <GearIcon itemId={item.id} sprite={item.sprite} className="h-full w-full" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-[#f5f5f7]">{item.name}</p>
                     <p className="font-mono-num truncate text-[11px] text-[#9b9ba4]">
                       {item.slot}{statsSummary ? ` · ${statsSummary}` : ''}
                     </p>
+                    {allowed&&!isEquipped&&<EquipmentDelta save={save} item={item}/>}
                   </div>
                   {allowed ? (
                     <button

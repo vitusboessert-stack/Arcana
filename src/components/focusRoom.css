@@ -87,16 +87,16 @@
   overflow: hidden;
   pointer-events: auto;
   background: #241d2d;
-  animation: focus-veil 1080ms ease-in-out both;
+  animation: focus-veil 520ms ease-in-out both;
 }
 .focus-portal-transition div {
   position: absolute;
   inset: -15%;
   border-radius: 50%;
   background: radial-gradient(ellipse at 56% 45%, #9b77b0 0%, #654978 26%, #241d2d 63%);
-  animation: focus-tunnel 1080ms cubic-bezier(.3,.08,.54,.99) both;
+  animation: focus-tunnel 520ms cubic-bezier(.3,.08,.54,.99) both;
 }
-.focus-room[data-entering=true] .focus-scene { animation: focus-approach 560ms cubic-bezier(.42,0,.65,1) both; transform-origin: 58% 47%; }
+.focus-room[data-entering=true] .focus-scene { animation: focus-approach 270ms cubic-bezier(.42,0,.65,1) both; transform-origin: 58% 47%; }
 .focus-room[data-entering=true][data-active=true] .focus-scene { animation: none; }
 @keyframes focus-portal-pulse { from { opacity: .55; } to { opacity: 1; } }
 @keyframes focus-portal-current { to { stroke-dashoffset: -108; } }

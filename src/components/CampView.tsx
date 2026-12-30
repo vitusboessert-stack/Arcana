@@ -26,6 +26,9 @@ import { displayBossName } from './RaidBossCard';
 
 const SECONDARY = 'min-h-10 rounded-full border border-white/12 bg-[#24212c] px-3 py-2 text-xs font-semibold text-[#eae3f5]';
 interface CampProps {
+  showTrip:()=>void;
+  openTask:(task:HeroSave['habits'][number]|HeroSave['todos'][number])=>void;
+  showTasks:(kind:'habits'|'todos')=>void;
   eveningRequested: boolean;
   onCloseEvening: () => void;
   save: HeroSave;
@@ -62,7 +65,7 @@ function CampDay({
   date,
   hour,
   sunday,
-  updatePlan, blocked, eveningRequested, onCloseEvening,
+  showTasks,showTrip,openTask,updatePlan, blocked, eveningRequested, onCloseEvening,
   onOpenRealm,
   onPrepareTask, onResume,
   onChangeAtmosphere,
@@ -137,6 +140,12 @@ function CampDay({
     ...pending.filter(t => t.pinnedToBoard || !t.dueDate || t.dueDate <= date)
       .map(task => ({ type: 'todo' as const, task, overdue: !!task.dueDate && task.dueDate < date })),
   ];
+  const waiting=queue.filter(i=>i.type==='habit').length
+  const arrived=save.village?.trip && save.village.trip.end<=now.getTime()
+  const action=arrived ? {heading:de?'Zurück von der Reise':'Expedition returned',subtitle:de?'Hol deine Belohnung ab':'Collect your rewards',run:showTrip}
+    :hour>=18&&!camp?.reflections?.[date]&&!record?.note?{heading:de?'Dein Tag im Rückblick':'A day worth remembering',subtitle:de?'Schreib deinen Tagesrückblick':'Write your evening reflection',run:()=>onOpenRealm('Adventurer Journal')}
+    :hour<12&&waiting?{heading:(de?'Guten Morgen, ':'Good morning, ')+save.name,subtitle:de?'Offene Habits: '+waiting:'Habits waiting: '+waiting,run:()=>showTasks('habits')}
+    :queue.length===1?{heading:de?'Noch eine Aufgabe':'One step remaining',subtitle:queue[0].task.title,run:()=>openTask(queue[0].task)}:undefined
   const slot = { morning: 0, day: 1, evening: 2, any: 0 };
   const currentSlot = hour < 12 ? 0 : hour < 18 ? 1 : 2;
   const rank = ({ task, overdue }: typeof queue[number]) =>
@@ -256,7 +265,10 @@ function CampDay({
         <strong>{boss.name}</strong>
       </button>, document.body)}
       {weekly && review && !blocked && !openSheet && <WeeklyCamp save={save} date={date} update={updatePlan} close={()=>showReview(false)}/>}
-      <SceneAction scene="camp" de={de} expanded={journeyOpen} onOpen={()=>setJourneyOpen(true)}/>
+      {action ? <div className="scene-action camp-context">
+        <button onClick={action.run}><strong>{action.heading}</strong><small>{action.subtitle}</small></button>
+        <button aria-label={de?'Reise':'Journey'} aria-expanded={journeyOpen} onClick={()=>setJourneyOpen(true)}><FilledIcon name="blades" size={23}/></button>
+      </div>:<SceneAction scene="camp" de={de} expanded={journeyOpen} onOpen={()=>setJourneyOpen(true)}/>}
       {journeyOpen && !openSheet && !blocked && <CompanionMotionSheet className="companion-sheet journey-sheet"
         label={de?'Setze deine Reise fort':'Continue your journey'} onClose={()=>setJourneyOpen(false)}>
         {dismiss => (

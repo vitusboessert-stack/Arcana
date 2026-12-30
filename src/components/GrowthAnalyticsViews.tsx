@@ -1,3 +1,5 @@
+import {useView} from './viewMemory';
+import {inferDomain} from '../engine/game';
 import { habitStatus } from '../engine/habitHistory';
 import { HeaderSlot } from './HeaderSlot';
 import { ActivityHistory } from './ActivityHistory';
@@ -37,18 +39,21 @@ const branches = {
 } as const;
 
 export function SkillTreeSection({
+  openTask,
   save,
   back,
   update,
   onUnlockNode,
 }: {
   save: HeroSave;
+  openTask:(task:HeroSave['habits'][number]|HeroSave['todos'][number])=>void;
   back: () => void;
   update: (fn: (s: HeroSave) => void) => void;
   onUnlockNode: (id: string) => void;
 }) {
-  const [domain, setDomain] = useState<LifeDomain | null>(null);
-  const [training, train] = useState(false);
+  const [domain, setDomain] = useView<LifeDomain | null>('GrowthAnalyticsViewsdomain',null);
+  const [training, train] = useView('GrowthAnalyticsViewstraining',false);
+  const linked=[...save.habits,...save.todos.filter(i=>!i.done)].filter(i=>(i.domain??inferDomain(i.title))===domain)
   const [choosing, choose] = useState(false);
   const [direction, slide] = useState(0);
   const start = useRef<{ clientX: number; clientY: number } | null>(null);
@@ -233,6 +238,10 @@ export function SkillTreeSection({
             {training ? (
               <section className="mastery-copy">
                 <p>{source}</p>
+                <h3>{t('Your training','Dein Training')}</h3>
+                {!linked.length&&<p>{t('No linked tasks yet. Choose this skill when editing a habit or to-do.','Noch keine Aufgaben. Wähle diesen Skill beim Bearbeiten eines Habits oder To-dos.')}</p>}
+                {linked.map(i=>
+                  <button type="button" className="arc-link" key={i.id} onClick={()=>openTask(i)}>{i.title}<small>{'kind' in i?'Habit':'To-do'} ›</small></button>)}
                 <p>
                   {t(
                     'Link a task from this group to a focus session. Finishing it earns skill XP directly. Ancient shrines also grant XP based on their region.',
@@ -447,7 +456,7 @@ export function AnalyticsSection({
 
 function HabitConsistency({ save, onOpenHabit }: HabitProps) {
   const de = save.language === 'de';
-  const [all, showAll] = useState(false);
+  const [all, showAll] = useView('GrowthAnalyticsViewsall',false);
   const end = today();
   const dates = Array.from({ length: 28 }, (_, i) => shiftDate(end, i - 27));
   const rows = save.habits

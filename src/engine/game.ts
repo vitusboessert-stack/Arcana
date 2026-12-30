@@ -814,9 +814,15 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
       bg: isAvatarBackdropAvailable(backdrop, ownedBackdrops) ? backdrop : AVATAR_DEFAULT.bg,
     },
     ownedBackdrops,
+    routines:Array.isArray(raw.routines)?raw.routines.filter(r=>typeof r?.name==='string'&&typeof r.id==='string'&&Array.isArray(r.ids)):[],
+    letters:Array.isArray(raw.letters)?raw.letters.filter(l=>typeof l?.day==='string'&&Array.isArray(l.lines)&&l.lines.every(x=>typeof x==='string')):[],
     habits: Array.isArray(raw.habits)
       ? raw.habits.map((h: Partial<HabitItem> & { completedDates?: string[] }) => ({
           ...hydrateTaskExtras(h),
+          slipNotes:h.slipNotes&&typeof h.slipNotes==='object'
+            ? Object.fromEntries(Object.entries(h.slipNotes).filter(([day,n])=>
+              h.slips?.includes(day)&&typeof n?.note==='string'&&Number.isInteger(n.cause)&&n.cause>=-1&&n.cause<5))
+            : undefined,
           id: h.id || uid(),
           title: h.title || 'Habit',
           kind: h.kind === 'bad' ? 'bad' : 'good',

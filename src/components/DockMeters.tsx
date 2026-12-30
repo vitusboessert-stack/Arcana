@@ -10,10 +10,11 @@ export function taskMeter(save:HeroSave, day=today()) {
   return {remaining, total:habits.length + pending.length + completed};
 }
 
-function Meter({value,max,label}:{value:number;max:number;label:string}) {
+function Meter({value,max,label,health}:{health?:boolean;value:number;max:number;label:string}) {
   return <span className="dock-meter" role="progressbar" aria-label={label}
     aria-valuenow={value} aria-valuemin={0} aria-valuemax={max || 1} aria-valuetext={value+'/'+max}>
     <span style={{width:(max ? 100*value/max : 0)+'%'}}/>
+    <svg key={value} viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path d={health?"M10 18 3 11C-3 4 5-2 10 4 15-2 23 4 17 11Z":"M1 10 4 7 8 11 16 2 19 5 8 17Z"}/></svg>
     <b>{value}/{max}</b>
   </span>;
 }
@@ -23,7 +24,7 @@ export function DockMeters({save}:{save:HeroSave}) {
   const hp=getCurrentBossMaxHp(save);
   const de=save.language==='de';
   return <div className="dock-meters">
-    <Meter value={remaining} max={total} label={de?'Offene Aufgaben':'Tasks remaining'}/>
-    <Meter value={Math.max(0,Math.min(hp,save.bossHp))} max={hp} label={de?'Boss-Leben':'Boss health'}/>
+    <Meter value={total-remaining} max={total} label={de?'Erledigte Aufgaben':'Tasks completed'}/>
+    <Meter health value={Math.max(0,Math.min(hp,save.bossHp))} max={hp} label={de?'Boss-Leben':'Boss health'}/>
   </div>;
 }

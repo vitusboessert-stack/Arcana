@@ -55,10 +55,11 @@ type Props = { save: HeroSave; update: (fn: (s: HeroSave) => void) => void };
 type Place = typeof places[number][0];
 const links: Partial<Record<Place, RealmSection>> = { Forge: 'The Forge', Shop: 'Market', 'Hall of Honour': 'Hall of Honour', 'Trial Building': 'Challenges' };
 
-export function Village({save, update, open, phase}: Props & {phase:TimePhase; open: (section: RealmSection, origin?: DOMRect) => void}) {
+export function Village({save, update, open, phase,startTrip,consume}: Props & {startTrip:boolean;consume:()=>void;phase:TimePhase; open: (section: RealmSection, origin?: DOMRect) => void}) {
   const [toss,tossed]=useState<string>();
   const [wish,ask]=useState(false);
-  const [place, choose] = useState<Place>();
+  const [place, choose] = useState<Place|undefined>(startTrip?'Expeditions':undefined);
+  useEffect(()=>{if(startTrip)consume()},[startTrip]);
   const scene=place==='House'?null:place==='Tavern'?'tavern':'village';
   useEffect(() => {
     if (save.soundEnabled && scene) return sceneSounds(.4, phase, scene);
@@ -142,12 +143,12 @@ export function Village({save, update, open, phase}: Props & {phase:TimePhase; o
           else navigatePage(() => choose(name), false, origin);
         }}>
         <VillageMarker icon={icon} label={de ? german : name}
-          alert={Boolean((name === 'Expeditions' && state.trip) || (name === 'Advent' && state.giftDay !== day))}/>
+          alert={Boolean((name==='House'&&save.letters?.some(l=>!l.read))||(name === 'Expeditions' && state.trip) || (name === 'Advent' && state.giftDay !== day))}/>
       </button>
     ))}
     {place === 'Gazette' ? <Gazette save={save} update={update} close={()=>choose(undefined)} tavern={()=>choose('Tavern')}/> :
     place === 'Advent' ? <Advent save={save} update={update} close={() => choose(undefined)} /> :
-    place === 'Tavern' ? <TavernView save={save} update={update} close={() => choose(undefined)}
+    place === 'Tavern' ? <TavernView smith={phase==='dusk'||phase==='night'} save={save} update={update} close={() => choose(undefined)}
       open={section => { choose(undefined); open(section); }}>{meal}</TavernView> : place === 'House' ? <HouseView weather={weather} save={save} update={update} close={() => choose(undefined)}
       open={section => { choose(undefined); open(section); }}>
       <Rooms save={save} update={update} />

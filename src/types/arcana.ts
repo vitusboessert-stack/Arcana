@@ -117,6 +117,7 @@ export interface TaskFormExtras extends TodoSchedule {
 }
 
 export interface HabitItem extends TaskExtras {
+  slipNotes?:Record<string,{cause:number;note:string}>;
   id: string;
   title: string;
   kind: HabitKind;
@@ -599,6 +600,8 @@ export interface Encounter extends EncounterWork {
   sources: string[];
 }
 export interface HeroSave {
+  routines?: {id:string;name:string;ids:string[]}[];
+  letters?: {day:string;read:boolean;lines:string[]}[];
   perfectDays?: string[];
   pendingPerfect?: number;
   accent?: string;

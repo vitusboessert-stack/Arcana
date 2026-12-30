@@ -1,7 +1,7 @@
 import type { HeroSave } from '../types/arcana';
 
 export const accents = {
-  'Arcane Lavender':'#a58bc8', Moonstone:'#82b4ed', 'Forest Sage':'#94c4a0',
+  'Arcane Lavender':'#aa90cb', Moonstone:'#82b4ed', 'Forest Sage':'#94c4a0',
   Amber:'#f3aa63', Crimson:'#ef7985', 'Royal Gold':'#e9c16b', Rosewood:'#df94b6'
 };
 
