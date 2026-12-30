@@ -48,8 +48,7 @@
 .v-body progress {display:block;appearance:none;border:0;width:100%;height:6px;background:#ffffff38;border-radius:10px;overflow:hidden;accent-color:var(--arcana-lavender)}
 .v-body progress::-webkit-progress-bar {background:transparent}
 .v-body progress::-webkit-progress-value {background:var(--arcana-lavender)}
-.v-trip {display:grid;gap:12px;border-radius:14px;padding:16px;background:#ffffff0c}
-.v-trip p {font-variant-numeric:tabular-nums;color:#c9bdde}
+
 
 @media (prefers-reduced-motion: no-preference) {
   html:root[data-page-motion=village] #root {pointer-events:none;min-height:100dvh}
@@ -274,7 +273,7 @@ body .v-town > dialog.v-sheet[open][data-iris-entry]::backdrop {
   -webkit-backdrop-filter:none;
   backdrop-filter:none;
 }
-.v-trip .trip-pet {width:24px;height:24px;flex:none}
+.v-trip .trip-pet {display:block;width:42px;height:42px;flex:none}
 @media (prefers-reduced-motion:no-preference) {
   .trip-pet.running .pet-body {animation:trip-hop 320ms ease-in-out infinite}
   .trip-pet.running :is(.pet-step,.pet-step-near) {animation:trip-stride 640ms ease-in-out infinite}
@@ -288,14 +287,6 @@ body .v-town > dialog.v-sheet[open][data-iris-entry]::backdrop {
   75% {transform:translateY(-1px)}
 }
 @keyframes trip-tail {50% {transform:rotate(-13deg)}}
-.travel-scene {position:relative;isolation:isolate;height:78px;border-radius:11px;overflow:hidden;background:#282334}
-.travel-scene i {position:absolute;inset:50% 0 auto;aspect-ratio:1;translate:0 -50%;background:url('../assets/trails.webp') no-repeat;background-size:202% 303%;z-index:-2}
-.travel-scene:before {content:'';position:absolute;inset:0;background:linear-gradient(#16111b18,#131122ab 78%);z-index:-1}
-.travel-road {position:absolute;inset:39% 20px auto;height:4px;background:#ffffff55;border-radius:6px}
-.travel-road div {background:var(--arcana-lavender);height:100%;border-radius:inherit}
-.travel-road .travel-start,.travel-road .travel-end {position:absolute;top:50%;width:11px;height:11px;border:2px solid white;background:var(--arcana-lavender);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 1px 4px #161021}
-.travel-road .travel-end {left:100%;background:#ffd47c;border-radius:2px;transform:translate(-50%,-50%) rotate(45deg)}
-.travel-companion {position:absolute;top:9px;transform:translateX(-50%) scaleX(-1);filter:drop-shadow(0 2px 2px #100d18)}
 @media(prefers-reduced-motion:no-preference){
   .travel-companion {transition:left 1s linear}
   .travel-road div {transition:width 1s linear}
@@ -316,4 +307,36 @@ body .v-town > dialog.v-sheet[open][data-iris-entry]::backdrop {
   .v-town .v-pin[data-place="Trial Building"] {
     --pin-limit:calc(100% - var(--dock-height) - 16cqw - 44px);
   }
+}
+
+/* Expedition atlas */
+.v-trip {
+  position:relative; isolation:isolate; overflow:hidden; padding:18px;
+  color:#382737; background:#efdbb5;
+}
+.v-trip::before {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:linear-gradient(90deg,#efdbb5 42%,transparent 76%),
+    url('../assets/expedition-atlas.svg') right top / auto 180px no-repeat;
+}
+.v-trip::after {content:"";position:absolute;inset:5px;border:1px solid #825d384d;border-radius:inherit;pointer-events:none}
+.atlas-label,.atlas-action,.atlas-stats,.atlas-stats span {display:flex;align-items:center;gap:6px}
+.atlas-label {font-size:11px;text-transform:uppercase;letter-spacing:.09em;font-weight:750;color:#794732}
+.v-trip h3 {font-size:21px;line-height:1.12;margin:7px 0 4px;max-width:68%;overflow-wrap:anywhere}
+.v-trip p {font-size:13px;color:#614835}
+.atlas-action {margin-top:16px;padding:11px 14px;width:100%;border-radius:12px;background:#392e43;color:#fff2d7;font-weight:700;justify-content:center;gap:10px}
+.atlas-action:active {background:#51405c}
+.atlas-stats {justify-content:center;gap:14px;margin:10px -6px -5px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;flex-wrap:wrap}
+.v-trip:has(.travel-road)::before {background:linear-gradient(0deg,#efdbb5 0%,#efdbb5dd 22%,transparent 60%),linear-gradient(90deg,#efdbb5 42%,transparent 76%),url('../assets/expedition-atlas.svg') right top / auto 180px no-repeat}
+.travel-scene {padding:46px 12px 4px}
+.travel-road {height:7px;position:relative;background:#bca382;border-radius:8px}
+.travel-road div {height:100%;background:#56405e;border-radius:inherit}
+.travel-start,.travel-end {position:absolute;top:50%;width:12px;height:12px;border:2px solid #efdbb5;background:#56405e;transform:translate(-50%,-50%);border-radius:50%}
+.travel-end {left:100%;background:#974838;rotate:45deg;translate:-50% -50%;transform:none;border-radius:3px}
+.travel-companion {position:absolute;bottom:3px;transform:translateX(-50%) scaleX(-1)}
+@media(max-width:370px) {
+  .v-trip::before {background-size:100% 100%,auto 144px}
+  .v-trip:has(.travel-road)::before {background-size:100% 100%,100% 100%,auto 144px}
+  .atlas-stats {gap:8px}
+  .atlas-action {gap:6px;padding-inline:8px}
 }

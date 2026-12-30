@@ -12,7 +12,7 @@ import { navigatePage } from './pageMotion';
 import { playDoor, sceneSounds } from '../engine/sound';
 import type { TimePhase } from '../engine/atmosphere';
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Check, Lock, ArrowUpDown, X } from 'lucide-react';
+import { Compass, MapPinned, ChevronRight, Coins, Sparkle, Clock3, ArrowLeft, Check, Lock, ArrowUpDown, X } from 'lucide-react';
 import type { HeroSave, RealmSection } from '../types/arcana';
 import { getActivePet, maxHp, today } from '../engine/game';
 import { collect, depart, minutes, prices, regionOf, reward, unlock, village, villageClimate } from '../engine/village';
@@ -187,20 +187,44 @@ function Expeditions({save, update}: Props) {
   const routesDe=['Windmühlental','Sonnenweg','Kronenhügel','Farnlichtung','Flüsterfälle','Smaragdbrücke','Kiefernwacht','Polarlichtpass','Weißer Gipfel','Schilfbuchten','Laterneninsel','Letzter Leuchtturm','Schlackenpfad','Obsidiangrat','Glutfeste','Sternenfall','Himmelsgärten','Himmelsspitze'];
   const name = (route: number) => de?routesDe[route]:regions[regionOf(route)][1+route%3];
   const loot = (route: number) => '+'+reward(route).xp+'\u00a0XP · +'+reward(route).gold+'\u00a0Gold';
+  const available = region === undefined ? unlocked : [region];
+  const routes = available.flatMap(i => [3*i,3*i+1,3*i+2]);
+  const route = trip?.route ?? routes.find(id => !cleared.includes(id)) ?? routes[0];
+  const lockedRegion = !trip && region !== undefined && !unlocked.includes(region);
+  const launch = (id:number) => {
+    const start = Date.now();
+    tick(start);
+    update(s => depart(s,id,start));
+  };
+  const status = !trip ? (de ? 'Startbereit' : 'Ready to launch') :
+    remaining ? (de ? 'Unterwegs' : 'On expedition') : (de ? 'Ziel erreicht' : 'Arrived');
   return <>
-    {trip && <section className="v-trip">
-      <strong>{name(trip.route)}</strong>
-      <div className="travel-scene" role="progressbar" aria-label={name(trip.route)} aria-valuenow={Math.floor(distance*100)}>
-        <i style={trailPosition(regionOf(trip.route))}/>
-        <div className="travel-road">
-          <div style={{width:distance*100+'%'}}/>
-          <span className="travel-start"/><span className="travel-end"/>
-          <span className="travel-companion" style={{left:distance*100+'%'}}><PetSprite className={remaining ? "trip-pet running" : "trip-pet"} pet={getActivePet(save) ?? save.pets[0] ?? {sprite:"fox",color:"#d98553"}}/></span>
-        </div>
+    <section className="v-trip">
+      <div className="atlas-label">{lockedRegion ? <Lock size={13}/> : <Compass size={15}/>}
+        {lockedRegion ? (de ? 'Gesperrt' : 'Locked') : status}
       </div>
-      {remaining ? <p>{Math.floor(remaining/60)}:{String(remaining%60).padStart(2,'0')} · {loot(trip.route)}</p>
-        : <button className="v-action" onClick={() => update(s => collect(s))}>{de ? 'Abholen' : 'Collect'} · {loot(trip.route)}</button>}
-    </section>}
+      <h3>{lockedRegion ? regions[region][0] : name(route)}</h3>
+      {lockedRegion ? <p>{prices[region]} Gold</p> : <>
+        <p>{regions[regionOf(route)][0]} · {minutes(route)} min</p>
+        {!trip ? <button className="atlas-action" onClick={()=>launch(route)}>
+          <MapPinned size={18}/>{de ? 'Expedition starten' : 'Launch expedition'}<ChevronRight size={17}/>
+        </button> : <>
+          <div className="travel-scene" role="progressbar" aria-label={name(route)} aria-valuenow={Math.floor(distance*100)}>
+            <div className="travel-road">
+              <div style={{width:distance*100+'%'}}/>
+              <span className="travel-start"/><span className="travel-end"/>
+              <span className="travel-companion" style={{left:distance*100+'%'}}><PetSprite className={remaining ? "trip-pet running" : "trip-pet"} pet={getActivePet(save) ?? save.pets[0] ?? {sprite:"fox",color:"#d98553"}}/></span>
+            </div>
+          </div>
+          {!remaining && <button className="atlas-action" onClick={() => update(s => collect(s))}><Check size={18}/>{de ? 'Abholen' : 'Collect'} · {loot(route)}</button>}
+        </>}
+        {(!trip || !!remaining) && <div className="atlas-stats">
+          {trip && <span><Clock3 size={14}/>{Math.floor(remaining/60)}:{String(remaining%60).padStart(2,'0')}</span>}
+          <span><Sparkle size={14} fill="currentColor"/>+{reward(route).xp} XP</span>
+          <span><Coins size={15}/>+{reward(route).gold} Gold</span>
+        </div>}
+      </>}
+    </section>
     {region === undefined ? <h3>{de ? 'Regionen' : 'Regions'}</h3> :
       <button className="v-back" onClick={() => select(undefined)}><ArrowLeft size={17}/>{regions[region][0]}</button>}
     <div className="v-list" key={region ?? 'regions'}>
@@ -221,11 +245,7 @@ function Expeditions({save, update}: Props) {
         return [0,1,2].map(j => {
           const id = i*3+j;
           const locked = j > 0 && !cleared.includes(id-1);
-          return <button key={id} className="v-land" disabled={locked || !!trip} onClick={() => {
-            const start = Date.now();
-            tick(start);
-            update(s => depart(s,id,start));
-          }}>
+          return <button key={id} className="v-land" disabled={locked || !!trip} onClick={() => launch(id)}>
             <i style={{...style, transform:'scale('+(1+j*.22)+')',transformOrigin: j===1 ? 'left center' : 'right center'}}/>
             <h3>{cleared.includes(id) && <Check size={17}/>}{name(id)}</h3>
             <span>{minutes(id)} min · {loot(id)}</span>
