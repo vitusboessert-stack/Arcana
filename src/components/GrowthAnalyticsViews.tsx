@@ -1,3 +1,4 @@
+import { habitStatus } from '../engine/habitHistory';
 import { HeaderSlot } from './HeaderSlot';
 import { ActivityHistory } from './ActivityHistory';
 import { useState, useRef } from 'react';
@@ -8,7 +9,6 @@ import {
   allocateSkillXp,
   computeAnalytics,
   DOMAIN_XP_PER_LEVEL,
-  isHabitDue,
   shiftDate,
   today,
 } from '../engine/game';
@@ -452,12 +452,13 @@ function HabitConsistency({ save, onOpenHabit }: HabitProps) {
   const dates = Array.from({ length: 28 }, (_, i) => shiftDate(end, i - 27));
   const rows = save.habits
     .map((h) => {
-      const scheduled = dates.filter((date) => isHabitDue(h, date));
-      const hits = scheduled.map((date) =>
-        h.kind === 'good' ? h.doneDates.includes(date) : !h.slips.includes(date),
-      );
+      const scheduled = dates
+        .map((date) => ({ date, state: habitStatus(save, h, date, end) }))
+        .filter(({ state }) => state !== 'off' && state !== 'skip');
+      const due = scheduled.filter(({ state }) => state !== 'open' && state !== 'snooze').length;
+      const hits = scheduled.map(({ state }) => state === 'active');
       const count = hits.filter(Boolean).length;
-      return { h, scheduled, hits, count, rate: hits.length ? count / hits.length : 0 };
+      return { h, scheduled, hits, count, due, rate: due ? count / due : 0 };
     })
     .filter((row) => row.hits.length)
     .sort((a, b) => b.rate - a.rate || b.count - a.count);
@@ -470,22 +471,24 @@ function HabitConsistency({ save, onOpenHabit }: HabitProps) {
       {!rows.length && (
         <p>{de ? 'Keine geplanten Tage in diesem Zeitraum.' : 'No scheduled days in this period.'}</p>
       )}
-      {rows.slice(0, all ? rows.length : 4).map(({ h, hits, scheduled, count, rate }, i) => (
+      {rows.slice(0, all ? rows.length : 4).map(({ h, hits, scheduled, count, due, rate }, i) => (
         <button type="button" className="habit-report" key={h.id} onClick={() => onOpenHabit(h)}>
           <div>
             <strong>{h.title}</strong>
             {i === 0 && count > 0 && rows.length > 1 && <em>{de ? 'Konstanteste' : 'Steadiest'}</em>}
-            <b>{Math.round(rate * 100)}%</b>
+            <b>{due ? Math.round(rate * 100) + '%' : '—'}</b>
             <ChevronRight size={16} />
           </div>
           <div aria-hidden="true">
             {hits.map((hit, j) => (
-              <i key={scheduled[j]} data-hit={hit} />
+              <i
+                key={scheduled[j].date}
+                data-state={h.kind === 'bad' ? scheduled[j].state : undefined}
+                data-hit={hit}
+              />
             ))}
           </div>
-          {de
-            ? `${count} von ${hits.length} geplanten Tagen`
-            : `${count} of ${hits.length} scheduled days`}
+          {de ? `${count} von ${due} geplanten Tagen` : `${count} of ${due} scheduled days`}
         </button>
       ))}
       {rows.length > 4 && (

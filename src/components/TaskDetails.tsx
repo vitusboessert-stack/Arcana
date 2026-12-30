@@ -1,7 +1,9 @@
+import {habitRecord,habitStatus} from '../engine/habitHistory';
+import {HabitReport} from './HabitReport';
 import {repeatInterval,showTodoCheck} from '../engine/todoSchedule';
 import {MerlinFavor} from './MerlinFavor';
 import { TimeOfDayIcon } from './TimeOfDayIcon';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { FilledIcon } from './FilledIcon';
 import { getDomainLabel, getTimeOfDayLabel } from '../i18n/translations';
 import { favoredTask, getHabitRewardPreview, getTodoRewardPreview, getPriorityConfig, inferDomain, isHabitDue, shiftDate, today } from '../engine/game';
@@ -33,7 +35,10 @@ export function TaskDetails({save,task,close,act}:{
   const reward = 'kind' in task ? getHabitRewardPreview(save,priority,domain,key) : getTodoRewardPreview(save,priority,domain,task.effort,key);
   const days = Array.from({length:7},(_,i)=>shiftDate(date,i-6));
   const eligible = days.filter(d=>habit ? isHabitDue(habit,d) : d >= (task.addedOn ?? events[0] ?? date));
-  const recent = days.filter(d=>events.includes(d)).length;
+  const [analytics,showAnalytics]=useState(false);
+  const record=useMemo(()=>habit && habitRecord(save,habit,date),[save,habit,date]);
+  const states=days.map(d=>habit?habitStatus(save,habit,d,date):events.includes(d)?'active':eligible.includes(d)?'open':'off');
+  const recent=states.filter(state=>state==='active').length;
   const schedule = 'kind' in task ? ({
     daily:t('Every day','Täglich'), monthly:t('Monthly','Monatlich'),
     weekdays:task.weekdays.map(day=>new Date(2023,0,1+day).toLocaleDateString(lang,{weekday:'short'})).join(', '),
@@ -44,6 +49,7 @@ export function TaskDetails({save,task,close,act}:{
   return <><CompanionMotionSheet dragToClose label={task.title} className="companion-sheet task-details" onClose={close}>
     {dismiss=>{
       const run=(action:TaskAction)=>dismiss(()=>act(action));
+      if(analytics && habit && record)return <HabitReport save={save} habit={habit} record={record} end={date} back={()=>showAnalytics(false)}/>;
       return <div className="td-body">
         <div className="td-handle"/>
         <header>
@@ -71,11 +77,11 @@ export function TaskDetails({save,task,close,act}:{
           })[task.repeat.rhythm]}</span>}<span>{getDomainLabel(domain,lang)}</span><span>{t('Priority','Priorität')} {priority}</span>
           {'done' in task && <span>{effortLabels[task.effort ?? 'varies'][de?0:1]}</span>}</div>
         {task.description && <p className="td-note">{task.description}</p>}
-        <h3>{t('History','Verlauf')}{habit && !bad && <span><span className={habit.streak > 0 ? 'streak-flame' : undefined}><AchievementArt id="rare-streak-7"/></span>{habit.streak}</span>}</h3>
+        <h3>{t('History','Verlauf')}{record && <button className="td-series" aria-label={t('Habit analytics','Habit-Statistik')} onClick={()=>showAnalytics(true)}><FilledIcon name="flame" size={18}/>{record.current}<FilledIcon name="chevron" className="rotate-180" size={13}/></button>}</h3>
         <section className="td-history">
-          <div>{days.map(d=><div key={d}><i data-state={events.includes(d)?(bad?'slip':'active'):eligible.includes(d)?'open':'off'}/>
+          <div>{days.map((d,i)=><div key={d}><i data-state={states[i]}/>
             {new Date(d+'T12:00:00').toLocaleDateString(lang,{weekday:'narrow'})}</div>)}</div>
-          {habit ? <p>{recent} / {eligible.length} {bad?t('slips','Ausrutscher'):t('completed','erledigt')} · {events.length} {t('all time','insgesamt')}</p>
+          {habit ? <p>{recent} {bad?t('clean days','Tage ohne Rückfall'):t('completed','erledigt')} {t('in 7 days','in 7 Tagen')} · {record?.success} {t('all time','insgesamt')}</p>
             : <p>{done?t('Completed','Erledigt'):t('Open','Offen')} · {schedule}</p>}
         </section>
         {!bad && !done && <>
