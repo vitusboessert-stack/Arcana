@@ -20,7 +20,7 @@ Combat HP, damage, XP, ranks, quest rewards and task completion come from Arcana
 
 ## Character rendering
 
-`npcProfiles.json` holds 30 stable character IDs and explicitly records each character's avatar parameters, profession and outfit palette. `characters.ts` defines NPC-only capes, clothing, headwear and tools for the existing avatar compositor in `heroSprite.ts`. Ione's armillary sphere, Vey's lantern staff, Ada's apron and hammer, and the sailors' coats are built on the same pixel grid as the player. The canvas uses the complete character and the dialogue uses a shoulder crop of the same pixels. Outfit layers have no gear IDs, prices, ownership checks or inventory entries.
+`npcProfiles.json` holds 30 stable character IDs and explicitly records each character's avatar parameters, profession and outfit palette. `characters.ts` defines NPC-only capes, clothing, headwear and tools for the existing avatar compositor in `heroSprite.ts`. Ione's armillary sphere, Vey's lantern staff, Ada's apron and hammer, and the sailors' coats are built on the same pixel grid as the player. The canvas and cutscene use the full character. Outfit layers have no gear IDs, prices, ownership checks or inventory entries.
 
 The dialogue retains the existing compact nameplate, portrait slot, typewriter, highlights and quest actions. NPC IDs and all quest/boss progress keys remain stable. Halda, Jorren and Tess have slightly adjusted world anchors to keep their feet on dry terrain.
 

@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { getActiveStoryArc, getCurrentBossMaxHp, getBossMechanicInfo, getRegionMastery, getRegionTrialThreshold, getHeroExplorationPower, isMapUnlocked, isRegionUnlocked, canScoutRegionToday, getHeroMaxStreak, getHeroStatSum, getMaxDomainLevel, type RegionEncounterResult } from '../engine/game';
 import { CAMP_QUESTS, readAdventure, type CampStatue } from '../engine/adventure';
 import { WORLD_MAPS, type HeroSave, type RealmSection, type WorldCameraState, type WorldMapId } from '../types/arcana';
-import { mapHeroImage, npcImages } from './characters';
+import { mapHeroImage, npcWorldImage } from './characters';
 import { BossSprite } from '../components/PixelSprite';
 import { displayBossName } from '../components/RaidBossCard';
 import { CampAdventure } from '../components/AdventureViews';
@@ -146,7 +146,6 @@ export default function WorldAtlas(props: Props) {
   const placeCell = detail
     ? { x:detail.index%4*96, y:Math.floor(detail.index/4)*96 }
     : rebuiltPlace ? artCell(rebuiltPlace) : undefined;
-  const npcPortrait = place?.kind === 'npc' ? npcImages(place.id)?.portrait : undefined;
   const scene = place && sceneUrl(({
     'map-1':'camp-eldoria', 'map-2':'camp-frostfang', 'map-3':'camp-aetherium',
     'map-4':'camp-ashen', 'map-5':'camp-moonveil', 'map-6':'avatar-glasswater',
@@ -203,13 +202,13 @@ export default function WorldAtlas(props: Props) {
         }}>
         {talking && place?.kind === 'npc' ? <div className="atlas-cutscene-stage" style={{ backgroundImage: scene ? `url(${scene})` : undefined }}>
           <div className="atlas-cutscene-top"><Control icon="back" label={de ? 'Zum NPC zurück' : 'Back to character'} onClick={back} /></div>
-          {npcImages(place.id)?.world && <img className="atlas-cutscene-character" alt="" src={npcImages(place.id)?.world} />}
+          {npcWorldImage(place.id) && <img className="atlas-cutscene-character" alt="" src={npcWorldImage(place.id)} />}
           <NPCEncounter key={place.id} place={place} props={props} close={back} exit={() => sheet.current?.close()} />
         </div> : <div className="atlas-sheet-body" key={selected}>
         <div className="atlas-sheet-grabber" aria-hidden="true" />
         <div className="atlas-sheet-head">
           {ancestors.length > 0 && <Control icon="back" label={de ? 'Zurück' : 'Back'} onClick={back} />}
-          {npcPortrait ? <img className="atlas-npc-portrait" alt="" src={npcPortrait} /> : place && <span className="atlas-place-art" aria-hidden="true"
+          {place && place.kind !== 'npc' && <span className="atlas-place-art" aria-hidden="true"
             style={placeCell ? {
               backgroundImage: `url(${detail ? refinedAtlas : rebuiltAtlas})`,
               backgroundPosition: `-${placeCell.x/2}px -${placeCell.y/2}px`,

@@ -1,7 +1,6 @@
 import { ChevronRight, Sun } from 'lucide-react';
 import { CAMP_QUESTS, readAdventure } from '../engine/adventure';
 import type { HeroSave } from '../types/arcana';
-import { npcImages } from './characters';
 import { local, type Place } from './places';
 import { contractStatus } from './progress';
 
@@ -47,9 +46,7 @@ export function PlaceEncounters({ items, save, onOpen }: { items: Place[]; save:
       {npcs.map(place => {
         const name = local(place.name,de);
         const quest = questTitle(place);
-        const image = npcImages(place.id)?.portrait;
         return <button key={place.id} type="button" className="atlas-encounter-row" onClick={() => onOpen(place)}>
-          {image && <img src={image} alt="" />}
           <span><strong>{name}</strong>{quest && <small>{local(quest,de)} · {questStatus(save,place)}</small>}</span>
           <span className="atlas-encounter-sun"><Sun aria-hidden="true" size={19} /></span>
         </button>;

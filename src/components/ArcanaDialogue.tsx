@@ -1,10 +1,9 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { DialogueCopy, type DialogueSpan } from './MerlinDialogue';
 
-export function ArcanaDialogue({ name, role, portrait, spans, leave, onLeave, actions }: {
+export function ArcanaDialogue({ name, role, spans, leave, onLeave, actions }: {
   name: string;
   role?: string;
-  portrait?: ReactNode;
   spans: DialogueSpan[];
   leave: string;
   onLeave: () => void;
@@ -34,7 +33,6 @@ export function ArcanaDialogue({ name, role, portrait, spans, leave, onLeave, ac
     }}
     onClick={() => { if (!revealed) setRevealed(true); }}>
     <header className="arcana-speech-nameplate">
-      {portrait}
       <h2 id={title}>{name}{role && <small>{role}</small>}</h2>
     </header>
     <DialogueCopy spans={spans} active={!revealed} />

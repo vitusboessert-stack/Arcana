@@ -11,7 +11,7 @@ import { WORLD, SPRITES, local, type Place, type Point, type Sprite } from './pl
 
 import { paintCastleBanner } from './castleBanners';
 import { paintNpcActivity } from './npcActivities';
-import { npcImages } from './characters';
+import { npcWorldImage } from './characters';
 import settlements from './settlements.json';
 import { layoutPlaces, overlaps, placeLabels, type PlaceIndex } from './layout';
 
@@ -265,7 +265,7 @@ export function paintWorld(ctx: CanvasRenderingContext2D, view: Viewport, camera
   }
   if (atlas) for (const { place,x,y,size } of [...layout].sort((a,b)=>a.y-b.y)) {
     paintBefore(y);
-    const url = place.kind === 'npc' ? npcImages(place.id)?.world : undefined;
+    const url = place.kind === 'npc' ? npcWorldImage(place.id) : undefined;
     const person = url ? textures.get(url) : undefined;
     // Oakwater's deck is baked into the terrain. Its place supplies the label and hit area.
     const detail = refinedLandmark(place);

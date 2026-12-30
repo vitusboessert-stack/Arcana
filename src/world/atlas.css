@@ -178,17 +178,6 @@
 .atlas-directory button small { color: #bba8c4; }
 
 
-.atlas-npc-portrait {
-  display: block;
-  width: 48px;
-  height: 48px;
-  flex: none;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px #68556d;
-  background-color: #211a2d;
-  background-repeat: no-repeat;
-  image-rendering: auto;
-}
 .atlas-sheet-body { padding: .5rem 1rem max(1.05rem, calc(env(safe-area-inset-bottom) + .55rem)); }
 .atlas-sheet-grabber {
   width: 2rem;
@@ -226,14 +215,6 @@
 .atlas-encounter-row > span:nth-last-child(2) { flex: 1; min-width: 0; }
 .atlas-encounter-row strong { display: block; font-size: var(--ui-task-title); font-weight: var(--ui-medium); }
 .atlas-encounter-row small, .atlas-npc-quest small { display: block; color: #c0abc7; font-size: var(--ui-secondary-text); }
-.atlas-encounter-row img {
-  width: 2.45rem;
-  height: 2.45rem;
-  object-fit: contain;
-  border-radius: .65rem;
-  background: #332741;
-  image-rendering: auto;
-}
 .atlas-encounter-sun {
   display: grid;
   width: 2.35rem;
@@ -302,7 +283,7 @@
   max-height: 38dvh;
   object-fit: contain;
   object-position: bottom;
-  image-rendering: auto;
+  image-rendering: pixelated;
   margin: 0 0 0.5rem;
   filter: drop-shadow(0 .6rem .5rem #11091b8f);
 }

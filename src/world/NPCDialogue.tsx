@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { ArcanaDialogue } from '../components/ArcanaDialogue';
 import type { DialogueSpan } from '../components/MerlinDialogue';
-import { npcImages } from './characters';
 import { WORLD_MAPS } from '../types/arcana';
 import { local, type LocalText, type Place } from './places';
 import type { ContractStatus } from './progress';
@@ -39,13 +38,11 @@ export function NPCDialogue({ place, de, status, chapterCleared, commissionRoute
   const role = place.detail?.role ?? (place.id === 'stellarch' ? ['Astronomin','Astronomer'] as const
     : place.id === 'magister-vey' ? ['Hüter der Sternenuhr','Keeper of the star clock'] as const
     : undefined);
-  const portrait = npcImages(place.id)?.portrait;
   const chapter = WORLD_MAPS.find(({id}) => id === place.region.mapId);
   const area: DialogueSpan[] = [{ text: place.region.name, highlighted: true }];
   if (chapter) area.push({ text: '. ' + (de ? chapter.subtitleDe : chapter.subtitle) });
   return <ArcanaDialogue key={`${current}:${status ?? ''}:${askArea}`} name={local(place.name,de)} role={role && local(role,de)}
     leave={de ? 'Verabschieden' : 'Farewell'} onLeave={onLeave} spans={askArea ? area : pages[current]}
-    portrait={portrait && <img className="atlas-npc-portrait" alt="" src={portrait} />}
     actions={askArea ? <button type="button" className="arcana-speech-primary"
       onClick={() => setAskArea(false)}>{de ? 'Zurück zum Gespräch' : 'Return to conversation'}</button> : <>
       {!last ? <>
