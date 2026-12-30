@@ -1,5 +1,5 @@
 import {useView} from './viewMemory';
-import {showTodoCheck} from '../engine/todoSchedule';
+import {isOverdue,showTodoCheck} from '../engine/todoSchedule';
 import { HeaderSlot } from './HeaderSlot';
 import { HabitArt } from './HabitArt';
 import { FilledIcon } from './FilledIcon';
@@ -77,7 +77,7 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
     {stack && settings}
     {todos.length ? <ul className="todo-flat-list">{todos.map(todo=>{
       const checked=showTodoCheck(todo,date);
-      return <li key={todo.id}><div className="todo-flat-row" data-overdue={!checked && !todo.done && !!todo.dueDate && todo.dueDate<date} data-favored={blessed(todo)} data-done={checked}>
+      return <li key={todo.id}><div className="todo-flat-row" data-overdue={isOverdue(todo,date)} data-favored={blessed(todo)} data-done={checked}>
       <button type="button" className="todo-row-edit" onClick={()=>onEdit(todo)}>
         <HabitArt title={todo.title} domain={todo.domain ?? inferDomain(todo.title)} />
         <span className="min-w-0 flex-1">

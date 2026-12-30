@@ -17,7 +17,7 @@ body :is(.habit-task-card,.todo-flat-row)[data-favored=true] {
   [data-favored=true]::before {animation-delay:-1.4s}
   @keyframes favor-glint {0%,70%,100%{opacity:0;scale:.45}85%{opacity:1;scale:1}}
 }
-.td-body .td-tags .favor-tag {border-radius:14px;padding:4px 10px;background:#f1c372;color:#30210a;font-size:var(--ui-caption);font-weight:700}
+.td-body .td-tags :is(.favor-tag,.overdue-tag) {border-radius:14px;padding:4px 10px;background:#f1c372;color:#30210a;font-size:var(--ui-caption);font-weight:700}
 .td-complete .favor-mult {background:#24173026;padding:3px 8px;border-radius:8px;font:700 13px var(--font-sans)}
 dialog.favor-sheet {background:#19191e;border-color:#ffffff19;border-radius:24px 24px 0 0;max-height:92dvh}
 .favor-info {display:grid;gap:16px;padding:8px 16px max(20px,env(safe-area-inset-bottom));font-size:15px;line-height:1.45}
@@ -33,3 +33,4 @@ dialog.favor-sheet {background:#19191e;border-color:#ffffff19;border-radius:24px
 .favor-info aside strong {display:block;margin-bottom:4px;color:#f6d498}
 .favor-odds {display:flex;justify-content:space-between;background:#111115}
 .favor-info .v-action {border-radius:14px}
+.td-body .td-tags .overdue-tag {background:var(--accent-danger);color:#291316}

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {parseTodo,nextDue} from '../src/engine/todoSchedule.ts';
+import {parseTodo,nextDue,isOverdue} from '../src/engine/todoSchedule.ts';
 import {habitProgress} from '../src/engine/habitHistory.ts';
 import {defaultSave,hydrate,today,completeTodo,shiftDate,resolveDays} from '../src/engine/game.ts';
 
@@ -64,4 +64,12 @@ test('only today has an accent dot, which moves at midnight',()=>{
   assert.equal(habitProgress(s,day,next),'full');
   assert.equal(habitProgress(s,next,next),'today');
   assert.equal(habitProgress(s,'2027-01-02',next),undefined);
+});
+
+test('only unfinished to-dos due before today are overdue',()=>{
+  const day='2026-12-30';
+  const task={done:false,dueDate:'2026-12-29'};
+  assert.equal(isOverdue(task,day),true);
+  assert.equal(isOverdue({...task,done:true},day),false);
+  for(const dueDate of ['',day,'2026-12-31'])assert.equal(isOverdue({...task,dueDate},day),false);
 });

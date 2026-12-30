@@ -1,7 +1,7 @@
 import { StreakFlame } from './StreakFlame';
 import {habitRecord,habitStatus} from '../engine/habitHistory';
 import {HabitReport} from './HabitReport';
-import {repeatInterval,showTodoCheck} from '../engine/todoSchedule';
+import {repeatInterval,isOverdue,showTodoCheck} from '../engine/todoSchedule';
 import {MerlinFavor} from './MerlinFavor';
 import { TimeOfDayIcon } from './TimeOfDayIcon';
 import { useMemo, useState } from 'react';
@@ -70,6 +70,7 @@ export function TaskDetails({save,task,close,act}:{
           </div>
         </>}
         <div className="td-tags">
+          {"done" in task && isOverdue(task,date) && <span className="overdue-tag">✦ {t("Overdue","Überfällig")}</span>}
           {blessed && <button type="button" className="favor-tag" onClick={()=>explain(true)}>✦ {t('Merlin’s Favor','Merlins Gunst')}</button>}<span>{schedule}{'done' in task && task.dueTime && ' · '+task.dueTime}</span>
           {'done' in task && task.repeat && <span>↻ {({
             daily:t('Daily','Täglich'), monthly:t('Monthly','Monatlich'),

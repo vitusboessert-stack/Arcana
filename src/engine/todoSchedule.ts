@@ -64,6 +64,10 @@ export function repeatTodo(item:TodoItem, id:string, now:string):TodoItem {
 
 // A generated successor carries the completed streak. Keep it open in storage
 // so daily cleanup preserves it, but show the check until its scheduled date.
+export function isOverdue(todo:TodoItem, date:string):boolean {
+  return !todo.done && !!todo.dueDate && todo.dueDate < date;
+}
+
 export function showTodoCheck(todo:TodoItem, date:string):boolean {
   return todo.done || (!!todo.repeat && (todo.streak??0)>0 && todo.dueDate>date);
 }
