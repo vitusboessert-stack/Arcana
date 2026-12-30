@@ -1,3 +1,4 @@
+import { prepareDayWrite, serializeSave } from './saveDraft';
 import {activeNotes, validAccent} from './preferences';
 import { awardCompletionEvent } from './completionEvents';
 import { repeatTodo } from "./todoSchedule";
@@ -1189,7 +1190,7 @@ export function persistSave(s: HeroSave): void {
   syncCompanions(s);
   syncAwards(s,today());
   s.home.volumes=volumes(s);
-  pendingSave = JSON.stringify(s);
+  pendingSave = serializeSave(s);
   flushSave();
 }
 
@@ -1230,6 +1231,7 @@ function recordEntry(s: HeroSave, date: string, title: string, minutes?: number)
 
 export function ensureDailyRecord(s: HeroSave, date = today()): DailyStatsRecord {
   if (!s.dailyHistory) s.dailyHistory = {};
+  prepareDayWrite(s, date);
   if (!s.dailyHistory[date]) {
     s.dailyHistory[date] = {
       date,

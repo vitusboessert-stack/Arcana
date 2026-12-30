@@ -1,3 +1,4 @@
+import { draftSave } from './engine/saveDraft';
 import { DockMeters } from "./components/DockMeters";
 import { visibleClock } from "./engine/visibleClock";
 import { accents, validAccent } from './engine/preferences';
@@ -369,7 +370,7 @@ export default function App() {
     const checkRollover = () => {
       setSave((prev) => {
         if (!prev || prev.lastDay === today()) return prev;
-        const draft = cloneSave(prev);
+        const draft = draftSave(prev);
         resolveDays(draft);
         persistSave(draft);
         return draft;
@@ -391,7 +392,7 @@ export default function App() {
   ): T | undefined => {
     if (!save) return undefined;
     dismissCompletion();
-    const draft = cloneSave(save);
+    const draft = draftSave(save);
     const result = fn(draft);
     claimOnboardingReward(draft);
     if (draft.gold > save.gold) playSfx("gold", draft.soundEnabled);
@@ -445,7 +446,7 @@ export default function App() {
 
   const handleUndo = () => {
     if (!undoSnapshot) return;
-    const restored = cloneSave(undoSnapshot);
+    const restored = draftSave(undoSnapshot);
     persistSave(restored);
     setSave(restored);
     setUndoSnapshot(null);
@@ -536,7 +537,7 @@ export default function App() {
       rate({id:habitId, mode});
       return;
     }
-    const snapshot = cloneSave(save);
+    const snapshot = save;
     const out = mutate((d) => {
       const res = completeHabit(d, habitId, mode, effort);
       if (!res.ok) return null;
@@ -583,7 +584,7 @@ export default function App() {
   };
 
   const completeTodoWithUndo = (todoId: string) => {
-    const snapshot = cloneSave(save);
+    const snapshot = save;
     const out = mutate((d) => {
       const res = completeTodo(d, todoId);
       return res.ok ? { res, event: awardCompletionEvent(d, `todo:${todoId}`) } : null;
