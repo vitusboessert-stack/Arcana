@@ -155,8 +155,8 @@
 .v-switch-veil[data-busy] {pointer-events:auto}
 
 .v-town[data-time=dawn]::after {content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(transparent 18%,#ffe8dc38 33%,transparent 52%,#d4d9ff29 70%,transparent)}
-.v-town:is([data-time=dusk],[data-time=night]) .v-shimmer {opacity:.7;animation-name:evening-glow}
-@keyframes evening-glow {from{opacity:0}25%{opacity:.45}to{opacity:.86}}
+.v-town:is([data-time=dusk],[data-time=night]) .v-shimmer {opacity:.7}
+@keyframes evening-glow {from{opacity:0}to{opacity:.76}}
 .camp-sky {position:absolute;inset:0 0 42%;pointer-events:none;mask-image:linear-gradient(black 25%,transparent)}
 .camp-sky[data-time=dawn] {background:linear-gradient(#ffbb994d,#ffe8ae80)}
 .camp-sky[data-time=day] {background:linear-gradient(#70bfff99,#c5edff73);mix-blend-mode:screen}
@@ -207,7 +207,7 @@
 .v-town:is([data-time=dusk],[data-time=night]) .v-firelight {opacity:.23}
 .v-reflections {opacity:.14}
 .v-town:is([data-time=dusk],[data-time=night]) .v-reflections {opacity:.52}
-.v-pane {opacity:.82}
+.v-pane {opacity:.94}
 .v-town:is([data-time=dusk],[data-time=night]) .v-pane {opacity:0}
 @media (prefers-reduced-motion:no-preference) {
   .v-town:is([data-time=dusk],[data-time=night]) .v-pane {animation:v-light-on 1.3s ease both}
@@ -216,14 +216,14 @@
   .v-leaf {animation:v-drift linear infinite}
 }
 @keyframes v-bough {from{transform:rotate(-2deg)}to{transform:rotate(3deg)}}
-@keyframes v-light-on {from{opacity:.82}to{opacity:0}}
+@keyframes v-light-on {from{opacity:.94}to{opacity:0}}
 @keyframes v-drizzle {to{transform:translate(-60px,1030px)}}
 @keyframes v-drift {0%{transform:translate(0,0)}45%{transform:translate(32px,460px)}to{transform:translate(-18px,1010px)}}
 .v-gardens {color:#536048;filter:var(--sun,brightness(1))}
 [data-season=spring] .v-gardens {color:#66785d}
 [data-season=autumn] .v-gardens {color:#934d38}
 @media (prefers-reduced-motion:no-preference) {
-  .v-town:is([data-time=dusk],[data-time=night]) .v-shimmer {opacity:0}
+  .v-town:is([data-time=dusk],[data-time=night]) .v-shimmer {opacity:0;animation:evening-glow 1.65s ease-out both}
 }
 .v-fountain {background:transparent;border:0;filter:var(--palette) var(--sun,brightness(1)) brightness(1.05) saturate(.86);isolation:isolate}
 .v-fountain img {width:100%;height:auto}
@@ -257,7 +257,7 @@
 @keyframes draw-water {45%,60%{translate:1px -5px}}
 @keyframes hammer-down {0%,77%,100%{transform:rotate(0)}55%{transform:rotate(-108deg)}85%{transform:rotate(-12deg)}}
 @keyframes iron-glow {0%{opacity:.9}100%{opacity:0}}
-@keyframes metal-chip {0%{opacity:1}70%{opacity:.85;translate:0 -18px}100%{opacity:0;translate:0 -15px}}
+@keyframes metal-chip {0%{opacity:1}55%{opacity:.95;translate:0 -17px}100%{opacity:0;translate:0 -24px}}
 @keyframes pass-window {0%,76%{translate:0}89%,100%{translate:32px}}
 @keyframes well-stream {to{stroke-dashoffset:-30}}
 @keyframes water-sheen {0%,100%{opacity:0;translate:-6px}44%{opacity:1}84%{opacity:.22;translate:10px}}

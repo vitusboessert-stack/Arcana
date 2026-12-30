@@ -43,7 +43,7 @@ function Walk({path,seconds,delay=0,reverse=false,coat,job,cat=false}:{path:stri
   const patrol=job==='guard';
   const duration=(patrol?seconds*2:seconds)+'s';
   return <g opacity="0">
-    <animateMotion path={path} calcMode="linear" keyPoints={patrol?'0;1;1':undefined} keyTimes={patrol?'0;.5;1':undefined} begin={delay+'s'} dur={duration} repeatCount="indefinite"/>
+    <animateMotion path={path} calcMode={patrol?"linear":"paced"} keyPoints={patrol?'0;1;1':undefined} keyTimes={patrol?'0;.5;1':undefined} begin={delay+'s'} dur={duration} repeatCount="indefinite"/>
     <animate attributeName="opacity" values={patrol?'0;1;1;0;0':'0;1;1;0'} keyTimes={patrol?'0;.035;.46;.5;1':'0;.07;.92;1'} begin={delay+'s'} dur={duration} repeatCount="indefinite"/>
     <g transform={reverse?'scale(-1 1)':undefined}>
       {cat?<g fill="#d48c59" stroke="#633e3a" className="walk-bob">
@@ -65,7 +65,7 @@ function Smith({sound,reduced}:{sound:boolean;reduced:boolean}){
           hit(n=>n+1);
           impact=window.setTimeout(()=>playSfx('distant-anvil',sound && !document.hidden && !document.querySelector('dialog[open]')),560);
         }
-        schedule(15000+Math.random()*25000);
+        schedule(9000+Math.random()*14000);
       },delay);
     }
     schedule(3200);
@@ -82,8 +82,8 @@ function Smith({sound,reduced}:{sound:boolean;reduced:boolean}){
       </g>
       {!!strike && <>
         <circle className="forge-flash" cx="16" cy="-11" r="49" opacity="0" fill="url(#watch-light)"/>
-        {[-55,-32,-8,22,51].map((angle,i)=><g key={i} transform={'translate(16 -11) rotate('+angle+')'}>
-          <circle className="forge-chip" r="1.1" opacity="0" fill="#ffdf85" style={{animationDuration:340+60*i+'ms'}}/>
+        {[-76,-59,-36,42,62,78].map((angle,i)=><g key={i} transform={'translate(16 -11) rotate('+angle+')'}>
+          <circle className="forge-chip" r={i % 2 ? 1.05 : 1.45} opacity="0" fill={i%2?"#ffad52":"#fff1a2"} style={{animationDuration:420+85*(i%3)+'ms',animationDelay:(560+i*9)+'ms'}}/>
         </g>)}
       </>}
     </g>
@@ -105,36 +105,37 @@ export function VillageLife({phase,sound}:{phase:TimePhase;sound:boolean}){
       <clipPath id={id}><rect x="319" y="691" width="16" height="19"/></clipPath>
     </defs>
     {morning && <>
-      <g transform="translate(158 669)">
+      <g transform="translate(149 671)">
         <path d="M-11-43H6V0H-11Z" fill="#492b31"/>
         <path className="bakery-door" d="M-11-43H6V0H-11Z" fill="#83513b" stroke="#402a35"/>
         <Resident job="baker" coat="#b68267"/>
       </g>
       <g transform="translate(249 743) scale(-1 1)"><Resident job="water" coat="#8185ae"/></g>
-      {!reduced && <Walk path="M279 703Q210 685 130 733" seconds={18} reverse delay={-6} job="merchant" coat="#91603f"/>}
+      {!reduced && <Walk path="M239 684Q190 688 131 715" seconds={18} reverse delay={-6} job="merchant" coat="#91603f"/>}
     </>}
-    {!night && !evening && <Smith sound={sound} reduced={reduced}/>}
+    {!night && <Smith sound={sound} reduced={reduced}/>}
     {!night && !evening && !morning && <>
       <g transform="translate(246 750)"><Resident coat="#9e5653"/></g>
       <g transform="translate(265 749) scale(-1 1)"><Resident coat="#538483"/></g>
       {!reduced && <>
-        <Walk path="M114 737Q169 687 230 707L287 719" seconds={25} delay={-8} job="cart" coat="#627f88"/>
-        <Walk path="M125 526L202 526Q245 522 286 540" seconds={20} delay={-9} coat="#70855d"/>
-        <Walk path="M163 672Q223 688 266 674" seconds={10} delay={-4} cat/>
+        <Walk path="M118 727Q147 707 177 699T236 683" seconds={25} delay={-8} job="cart" coat="#627f88"/>
+        <Walk path="M264 706L276 674Q285 649 274 628Q260 598 222 567" seconds={22} delay={-10} reverse coat="#8d6452"/>
+        <Walk path="M102 527Q169 523 216 527T277 531" seconds={20} delay={-9} coat="#70855d"/>
+        <Walk path="M115 677Q169 693 238 681" seconds={10} delay={-4} cat/>
       </>}
     </>}
     {(evening||night)&&<>
       <ellipse cx="337" cy="729" rx="56" ry="14" fill="url(#watch-light)" opacity=".62"/>
       <circle cx="327" cy="700" r="40" fill="url(#watch-light)" opacity=".43"/>
-      {reduced?<g transform="translate(232 531)"><Resident job="guard"/></g>:<>
-        <Walk job="guard" path="M73 523Q156 545 212 520L240 480L204 451" delay={-5} seconds={28} coat="#525575"/>
-        <Walk job="guard" path="M204 451L240 480L212 520Q156 545 73 523" delay={-33} seconds={28} reverse coat="#525575"/>
+      {reduced?<g transform="translate(202 523)"><Resident job="guard"/></g>:<>
+        <Walk job="guard" path="M76 526Q138 530 202 523L211 506L232 485L231 478" delay={-5} seconds={28} coat="#525575"/>
+        <Walk job="guard" path="M231 478L232 485L211 506L202 523Q138 530 76 526" delay={-33} seconds={28} reverse coat="#525575"/>
       </>}
     </>}
     {evening && !reduced && <>
-      <Walk path="M218 700Q263 728 354 731" delay={-7} seconds={21} coat="#b17b53"/>
-      <Walk path="M218 700Q263 728 354 731" delay={-4} seconds={21} coat="#77588d"/>
-      <Walk path="M340 249Q305 264 284 318" delay={-4} seconds={14} reverse coat="#657358"/>
+      <Walk path="M140 682Q164 691 199 684L236 680" delay={-7} seconds={21} coat="#b17b53"/>
+      <Walk path="M140 682Q164 691 199 684L236 680" delay={-4} seconds={21} coat="#77588d"/>
+      <Walk path="M330 201L330 235L325 253Q312 263 292 269Q272 278 286 299" delay={-4} seconds={14} reverse coat="#657358"/>
     </>}
     {night && !reduced && <g clipPath={'url(#'+id+')'}><g className="tavern-guest" fill="#523444" opacity=".7">
       <circle cx="312" cy="699" r="4"/><ellipse cx="312" cy="710" rx="7" ry="9"/>

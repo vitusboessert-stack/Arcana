@@ -137,7 +137,8 @@ function portrait(o: Look) {
     socket(false) +
     socket(true) +
     plane(mixHex(skin, ink, 0.55), 'M277 216Q287 214 295 214.6L294 216 286 215.9 278 217Z') +
-    beardArt(o.beard,hair,skin) +
+    beardArt(o.beard,hair,skin);
+  const fringe =
     (swept
       ? plane(
           hair,
@@ -155,7 +156,7 @@ function portrait(o: Look) {
       : '');
   return (
     '<g class="rpg-head">' +
-    project(head + cut.front) +
+    project(head + `<g class="rpg-fringe">${fringe}${cut.front}</g>`) +
     o.eyewear +
     o.headgear +
     (o.halo

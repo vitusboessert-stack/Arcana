@@ -43,3 +43,17 @@
   64% { transform: skewX(-1.9deg); }
   89% { transform: skewX(-.15deg); }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .reader-breath {transform-origin:16px 39px;animation:reader-inhale 4.6s ease-in-out infinite}
+  .camp-seated-sway .rpg-hair,.focus-portal-stance .rpg-hair,
+  [data-rpg-character] .rpg-fringe {
+    transform-box:fill-box;transform-origin:50% 75%;animation:fringe-wind 6.1s ease-in-out infinite;
+  }
+  .camp-cloak .rpg-ponytail,.focus-portal-cape .rpg-ponytail {
+    transform-box:fill-box;transform-origin:50% 0;animation:hair-wind 6.1s ease-in-out -.2s infinite;
+  }
+}
+@keyframes reader-inhale {0%,85%,100%{scale:1}40%{scale:1.008 1.019}}
+@keyframes fringe-wind {0%,67%,100%{transform:none}33%{transform:skewX(3deg) rotate(-1deg)}49%{transform:skewX(-1deg)}}
+@keyframes hair-wind {0%,73%,100%{rotate:0deg}38%{rotate:8deg}54%{rotate:-3deg}}

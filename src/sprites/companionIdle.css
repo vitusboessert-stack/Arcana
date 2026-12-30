@@ -1,0 +1,61 @@
+/* Only awake scene companions perform gestures. Keep the ground shadow stationary. */
+@media (prefers-reduced-motion:no-preference) {
+  :is(.camp-pet-seat[data-awake=true],.focus-scene [data-pet]) .pet-gesture {
+    transform-box:fill-box;
+    transform-origin:center bottom;
+    animation:var(--gesture,none) var(--interval,9s) ease-in-out infinite;
+  }
+  :is(.camp-pet-seat[data-awake=true],.focus-scene [data-pet]) .bird-head {
+    transform-box:fill-box;
+    transform-origin:50% 80%;
+    animation:var(--look,none) var(--interval,9s) ease-in-out infinite;
+  }
+  :is([data-painted-pet=fox],[data-painted-pet-rear=fox]) {--gesture:sniff;--interval:8s}
+  :is([data-painted-pet=wolf],[data-painted-pet-rear=wolf]) {--gesture:scent-air;--interval:13s}
+  :is([data-painted-pet=cat],[data-painted-pet-rear=cat]) {--gesture:cat-stretch;--interval:12s}
+  :is([data-painted-pet=bunny],[data-painted-pet-rear=bunny]) {--gesture:double-hop;--interval:9s}
+  :is([data-painted-pet=deer],[data-painted-pet-rear=deer]) {--gesture:graze;--interval:10s}
+  :is([data-painted-pet=bear],[data-painted-pet-rear=bear]) {--gesture:drowse;--interval:14s}
+  :is([data-painted-pet=pup],[data-painted-pet-rear=pup]) {--gesture:play-bow;--interval:7s}
+  :is([data-painted-pet=squirrel],[data-painted-pet-rear=squirrel]) {--gesture:nibble;--interval:6s}
+  :is([data-painted-pet=owl],[data-painted-pet-rear=owl]) {--look:owl-look;--interval:8s}
+  :is([data-painted-pet=raven],[data-painted-pet-rear=raven]) {--look:peck;--interval:6s}
+  :is([data-painted-pet=griffin],[data-painted-pet-rear=griffin]) {--look:owl-look;--gesture:scent-air;--interval:11s}
+  :is([data-painted-pet=phoenix],[data-painted-pet-rear=phoenix]) {--gesture:rise;--interval:7s}
+  :is([data-painted-pet=moth],[data-painted-pet-rear=moth]) {--gesture:flutter;--interval:4s}
+  :is([data-painted-pet=crab],[data-painted-pet-rear=crab]) {--gesture:scuttle;--interval:8s}
+  :is([data-painted-pet=tortoise],[data-painted-pet-rear=tortoise]) {--gesture:withdraw;--interval:15s}
+  :is([data-painted-pet=beetle],[data-painted-pet-rear=beetle]) {--gesture:probe;--interval:6s}
+  :is([data-painted-pet=slime],[data-painted-pet-rear=slime]) {--gesture:jelly;--interval:5s}
+  :is([data-painted-pet=frog],[data-painted-pet-rear=frog]) {--gesture:leap;--interval:8s}
+  :is([data-painted-pet=axolotl],[data-painted-pet-rear=axolotl]) {--gesture:paddle;--interval:7s}
+  :is([data-painted-pet=wyrm],[data-painted-pet-rear=wyrm]) {--gesture:rear-up;--interval:11s}
+  :is([data-painted-pet=snowman],[data-painted-pet-rear=snowman]) {--gesture:snow-wobble;--interval:10s}
+  :is([data-painted-pet=scarecrow],[data-painted-pet-rear=scarecrow]) {--gesture:straw-sway;--interval:7s}
+  [data-pet=direwolf] .pet-gesture {--gesture:rear-up;--interval:14s}
+  [data-pet=ironbear] .pet-gesture {--gesture:scent-air;--interval:16s}
+  [data-pet=mossfox] .pet-gesture {--gesture:graze;--interval:8s}
+  [data-pet=duskwing] .pet-gesture {--look:owl-look;--gesture:rise;--interval:12s}
+  [data-pet=dawnstag] .pet-gesture {--gesture:scent-air;--interval:9s}
+}
+@keyframes sniff {15%,29%{scale:1}19%,25%{scale:1 .94;rotate:-3deg}22%{scale:1}}
+@keyframes scent-air {23%,57%{transform:none}34%,45%{transform:scaleY(1.09) skewX(-4deg)}}
+@keyframes cat-stretch {16%,49%{transform:none}26%,37%{transform:skewX(7deg) scale(1.07,.84)}43%{transform:scaleY(1.05)}}
+@keyframes double-hop {23%,31%,40%{transform:none}25%,33%,38%{transform:scale(1.04,.89)}28%,36%{transform:translateY(-2px)}}
+@keyframes graze {24%,53%{transform:none}32%,44%{transform:skewX(7deg) scaleY(.86)}38%{transform:skewX(5deg) scaleY(.91)}}
+@keyframes drowse {16%,63%{transform:none}45%,55%{transform:rotate(-6deg) scaleY(.91)}58%{transform:scaleY(1.04)}}
+@keyframes play-bow {16%,39%{transform:none}25%,30%{transform:skewX(8deg) scaleY(.79)}34%{transform:translateY(-1px)}}
+@keyframes nibble {12%,19%,26%,33%{scale:1}16%,23%,30%{scale:1 .91}}
+@keyframes owl-look {17%,59%{rotate:0deg}23%,35%{rotate:-16deg}40%,52%{rotate:11deg}}
+@keyframes peck {18%,30%,43%{transform:none}25%,38%{transform:translateY(2px) rotate(-14deg)}}
+@keyframes rise {20%,65%{translate:0 0}42%{translate:0 -3px}}
+@keyframes flutter {20%,32%,44%,56%{scale:1}26%,38%,50%{scale:.7 1;translate:0 -2px}}
+@keyframes scuttle {14%,52%{translate:0}22%,43%{translate:1px}30%,37%{translate:2px}}
+@keyframes withdraw {30%,70%{scale:1}37%,56%{scale:.96 .82}}
+@keyframes probe {13%,41%{rotate:0deg}21%{rotate:6deg}33%{rotate:-4deg}}
+@keyframes jelly {15%,54%{scale:1}25%{scale:1.07 .79}33%{scale:.91 1.16}41%{scale:1.04 .93}}
+@keyframes leap {16%,33%{transform:none}20%,28%{transform:scale(1.05,.83)}24%{transform:translateY(-4px) scale(.94,1.1)}}
+@keyframes paddle {20%,64%{transform:none}32%{transform:skewX(-7deg)}49%{transform:skewX(6deg)}}
+@keyframes rear-up {15%,52%{transform:none}22%{transform:scaleY(.93)}32%,41%{transform:rotate(4deg) scaleY(1.09)}}
+@keyframes snow-wobble {18%,42%{rotate:0deg}26%{rotate:-7deg}33%{rotate:4deg}38%{rotate:-2deg}}
+@keyframes straw-sway {0%,100%{rotate:-2deg}36%{rotate:6deg}66%{rotate:1deg}79%{rotate:3deg}}

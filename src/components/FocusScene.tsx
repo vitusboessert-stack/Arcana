@@ -11,18 +11,18 @@ import portalArt from '../assets/focus/portal.webp';
 import libraryArt from '../assets/focus/library.webp';
 const portalShape = 'M151 286C129 273 116 242 116 209C116 162 141 124 171 124C200 124 226 162 226 209C226 242 212 273 191 286';
 function FoxFromBehind({ color }: { color: string }) {
-  return <g>
+  return <g data-painted-pet-rear="fox">
     <ellipse cx="14" cy="23" rx="13" ry="2" fill="#211622" opacity=".32" />
     <g className="focus-pet-tail">
       <path d="M17 21Q13 25 6 24Q1 24 1 21Q2 19 6 21Q10 23 14 20Z" fill={mixHex(color, '#7b4b3b', .32)} />
       <path d="M7 24Q1 24 1 21Q2 19 6 21L8 22Z" fill="#e1cfb1" />
     </g>
-    <g className="focus-pet-idle">
+    <g className="focus-pet-idle"><g className="pet-gesture">
       <path d="M11 20Q9 17 11 14C9 11 11 9 10 3Q13 4 15 7Q17 6 19 7Q21 4 23 3C23 9 25 11 21 15C25 24 15 25 11 20" fill={color}/>
       <path d="M11 5Q13 6 14 8L12 9ZM22 5Q22 8 21 9L19 8Z" fill="#8e594f"/>
       <path d="M11 12Q16 16 22 12Q17 19 11 12" fill={shadeHex(color,.82)}/>
       <path d="M12 17Q17 15 20 19Q15 17 14 22Z" fill={mixHex(color,'#ffdfa4',.23)}/>
-    </g>
+    </g></g>
   </g>;
 }
 function Traveller({ save, seated, finished = false, studying = false }: { save: HeroSave; seated: boolean; finished?: boolean; studying?: boolean }) {
@@ -64,7 +64,7 @@ function Traveller({ save, seated, finished = false, studying = false }: { save:
       <path fill={hand} d="M8 30L12 29 14 30 12 31 15 32 14 33 12 33 10 34 8 33Z"/>
     </g>}
     <g className={seated ? undefined : 'focus-portal-stance'}>
-      <g data-upper-body="">
+      <g data-upper-body=""><g className="reader-breath">
         {figure.head}
         {seated ? <>
           <path fill={coat} d="M1 25L5 18 14 14 20 15 26 19 28 25 23 36 25 45 14 48 5 46 7 35 6 26Z"/>
@@ -73,10 +73,10 @@ function Traveller({ save, seated, finished = false, studying = false }: { save:
           {!figure.cape && <path fill="#bb8758" d="M5 45L14 47 25 44 25 45 14 48 5 46Z"/>}
         </> : !figure.cape && <path fill={coat} d="M7 22L9 17 14 14 17 16 20 14 25 18 26 23 21 25 17 21 10 24Z"/>}
         {tabard && <path fill={tabard} d={seated ? "M11 16Q18 19 23 16L21 42H10Z" : "M11 16Q17 18 21 16L20 33L21 39L16 41L11 39L12 32Z"}/>}
-      </g>
+      </g></g>
       {seated ? <g>
         <StudyReading finished={finished} studying={studying} skin={hand} cloak={shoulderFabric} />
-        <g data-study-mantle="">{figure.mantle}</g>
+        <g data-study-mantle=""><g className="reader-breath">{figure.mantle}</g></g>
       </g> : !weapon ?
         <g transform="translate(41 -3) scale(-1.1 1.08)" dangerouslySetInnerHTML={{__html: hangingArm}}/>
       : <>
@@ -181,7 +181,8 @@ function StudyReading({ skin, cloak, studying, finished }: { finished:boolean; s
     const cover = group.querySelector<SVGGElement>('[data-cover]')!;
     const leaf = group.querySelector('[data-leaf]')!;
     const hand = group.querySelector('[data-reading-hand]')!;
-    const arm = group.querySelector('[data-sleeve]')!;
+    const upperArm = group.querySelector('[data-upper-arm]')!;
+    const forearm = group.querySelector('[data-forearm]')!;
     const shoulder = group.querySelector('[data-shoulder]')!;
     const torso = group.closest('.focus-traveller')!.querySelector('[data-upper-body]')!;
     const mantle = group.closest(".focus-traveller")!.querySelector("[data-study-mantle]")!;
@@ -194,7 +195,7 @@ function StudyReading({ skin, cloak, studying, finished }: { finished:boolean; s
       if (finished) time = 12 + time * 1.8;
       const reach = ease(clamp((time - 12) / 1.1));
       const turn = ease(clamp((time - 13.1) / 1.85));
-      const release = ease(clamp((time - (finished ? 14.92 : 14.18)) / .74));
+      const release = ease(clamp((time - 13.97) / .91));
       const angle = turn * Math.PI;
       const width = Math.cos(angle);
       const lift = -.72 * Math.sin(angle);
@@ -204,21 +205,34 @@ function StudyReading({ skin, cloak, studying, finished }: { finished:boolean; s
       leaf.setAttribute('opacity', !finished && turn === 1 ? '0' : '1');
       cover.style.display = finished && width < 0 ? '' : 'none';
 
-      // Follow the lower corner with the fingertips, then let the leaf settle.
-      const grip = reach * (1 - release);
-      const x = 26 - (finished ? 18 * release : 0) + (27 + 23 * width - 8 - 26) * grip;
-      const y = 17 + (finished ? 5 * release : 0) + (13 + 23 * lift - 17) * grip - 3 * Math.sin(Math.PI * reach);
-      const lean = reach * (1 - turn) - (finished ? .7 * release : 0);
+      // Push the near edge to vertical. Gravity finishes the turn while the
+      // fingers return on the reader's side of the spine.
+      const grasp = reach * (1 - release);
+      const push = Math.min(angle, Math.PI / 2);
+      const x = 26 + (20 + 21 * Math.cos(push) - 26) * grasp;
+      const y = 17 - (4 + 14 * Math.sin(push)) * grasp - 3 * Math.sin(Math.PI * reach);
+      const lean = reach * (1 - turn) - (finished ? .35 * release : 0);
       const tilt = `rotate(${6 * lean} 18 48)`;
-      torso.setAttribute("transform", tilt);
-      mantle.setAttribute("transform", tilt);
-      const sx = 1 + 5 * lean;
+      torso.setAttribute('transform', tilt);
+      mantle.setAttribute('transform', tilt);
+      const sx = 1 + 6 * lean;
       const sy = -8 + lean;
       shoulder.setAttribute('transform', `translate(${sx + 7} ${sy + 9})`);
-      const elbowX = 9 + 11 * lean;
-      const elbowY = 15 - 10 * Math.sin(angle);
-      arm.setAttribute('d', `M${sx-5} ${sy} Q${sx-4} ${sy+10} ${elbowX-3} ${elbowY+5} L${elbowX+2} ${elbowY+6} ${x} ${y+3} ${x} ${y-4} ${elbowX+4} ${elbowY-4} ${sx+6} ${sy}Z`);
-      hand.setAttribute('transform', `translate(${x} ${y}) rotate(${-12 * grip})`);
+
+      // Two-link elbow, always on the lower side of the shoulder-wrist axis.
+      // Shorten the projected lengths as the arm points into the scene.
+      const dx = x - sx, dy = y - sy;
+      const span = Math.hypot(dx, dy);
+      const depth = Math.sin(push) * grasp;
+      const upper = 26 - 7 * depth, lower = 22 - 6 * depth;
+      const along = (upper ** 2 - lower ** 2 + span ** 2) / (2 * span);
+      const bend = Math.sqrt(Math.max(0, upper ** 2 - along ** 2));
+      const ex = sx + (along * dx - bend * dy) / span;
+      const ey = sy + (along * dy + bend * dx) / span;
+      upperArm.setAttribute('d', `M${sx} ${sy}L${ex} ${ey}`);
+      forearm.setAttribute('d', `M${ex} ${ey}L${x} ${y}`);
+      const wrist = Math.atan2(y - ey, x - ex) * 180 / Math.PI;
+      hand.setAttribute('transform', `translate(${x} ${y}) rotate(${wrist * .55 - 8 * grasp})`);
     }
     // The book and hand are stationary for the first twelve seconds.
     let wake: number | undefined;
@@ -276,6 +290,7 @@ function StudyReading({ skin, cloak, studying, finished }: { finished:boolean; s
     <g ref={root} transform="scale(.54945055) translate(40 48)">
       {[false, true].map(turning => (
         <g key={String(turning)} data-leaf={turning ? '' : undefined}>
+          {turning && finished && <path d="M29 3L57 0 53 18 26 21Z" fill="#654659"/>}
           {turning && <path d="M29 3Q42-3 56 0L51 14Q39 13 27 17Z" fill="#ecd0a4" stroke="#c5a27a" strokeWidth=".35" />}
           {rows.slice(turning ? 3 : 0, finished && !turning ? 3 : undefined).map(([x,y,u,v]) => (
             <path key={x} d={`M${x} ${y}Q${(x+u)/2} ${(y+v)/2-2} ${u} ${v}`} fill="none" stroke="#987350" strokeWidth=".68" strokeLinecap="round"/>
@@ -287,7 +302,10 @@ function StudyReading({ skin, cloak, studying, finished }: { finished:boolean; s
           </g>}
         </g>
       ))}
-      <path data-sleeve="" fill={shadeHex(cloak,.8)}/>
+      <g strokeLinecap="round" fill="none">
+        <path data-upper-arm="" stroke={shadeHex(cloak,.8)} strokeWidth="10"/>
+        <path data-forearm="" stroke={shadeHex(cloak,.74)} strokeWidth="8"/>
+      </g>
       <path data-shoulder="" d="M-14-6Q-11-17-4-13Q1-11 0-2Q-5-9-14-6" fill={cloak}/>
       <g data-reading-hand="">
         <path fill={skin} d="M-1-3L3-5 6-5 5-3 10-3 10-2 6-1 10 0 9 1 6 1 7 2 4 3 0 3Z"/>

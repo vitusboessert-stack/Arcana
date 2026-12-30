@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./design-tokens.css";
 @import "./sprites/characterIdle.css";
+@import "./sprites/companionIdle.css";
 
 @font-face {
   font-family: Inter;
@@ -2346,7 +2347,7 @@ html:has(.motion-sheet[open]) .game-scroll { overflow: hidden; }
   height: calc(var(--camp-art-width) * .415 * 320 / 330);
   filter: drop-shadow(0 1px 2px rgb(16 11 20 / .34));
 }
-.camp-seated-sway { transform-box: view-box; transform-origin: 74% 48%; }
+.camp-seated-sway { transform-box: view-box; transform-origin: 74% 45%; }
 @media (prefers-reduced-motion: no-preference) {
   .camp-head-tilt { transform-origin:144px 82px; animation:camp-nod 23s ease-in-out infinite }
   @keyframes camp-nod {
@@ -2357,7 +2358,7 @@ html:has(.motion-sheet[open]) .game-scroll { overflow: hidden; }
 }
 @keyframes camp-seated-sway {
   0%, 100% { transform: skewX(-.32deg) scaleY(1); }
-  50% { transform: skewX(.38deg) scaleY(1.005); }
+  50% { transform: skewX(.38deg) scaleY(1.023); }
 }
 .painted-camp-actions .camp-merlin-seat {
   left: 65%; bottom: 25%; width: 20%; height: 20%;

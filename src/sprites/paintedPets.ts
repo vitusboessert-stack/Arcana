@@ -67,12 +67,12 @@ export function paintPet({ sprite, color }: Pet, resting: boolean) {
       const owl = sprite === 'owl';
       body = path('M9 12Q15 9 21 14Q25 18 27 19L21 20 22 22Q7 23 6 17Z', shade) +
         path('M10 15Q17 9 25 19Q15 21 10 15', mid) +
-        path(owl ? 'M3 13 4 7 7 9Q10 6 13 9L16 7 17 13Q17 18 10 19Q3 18 3 13Z' :
+        '<g class="bird-head">' + path(owl ? 'M3 13 4 7 7 9Q10 6 13 9L16 7 17 13Q17 18 10 19Q3 18 3 13Z' :
           'M4 14Q3 9 8 8Q14 7 16 12L15 17 9 19 4 17Z', mid) +
         (owl ? path('M4 12Q6 9 10 12Q13 9 16 12L14 17 10 18 6 16Z', light) : path('M5 10 10 8 14 11 10 12Z', light)) +
         eye(owl ? 7 : 8, 13) + (owl ? eye(13, 13) : '') +
         path(owl ? 'M9 14 12 14 10 17Z' : 'M5 13 1 15 5 16 7 15Z', '#b48b60') +
-        (sprite === 'phoenix' ? path('M7 9 7 4 10 7 13 3 13 9Z', pale) : '');
+        (sprite === 'phoenix' ? path('M7 9 7 4 10 7 13 3 13 9Z', pale) : '') + '</g>';
       break;
     }
     case 'shell':
@@ -166,7 +166,7 @@ export function paintPet({ sprite, color }: Pet, resting: boolean) {
     `<linearGradient id="${gid}fur" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${light}"/><stop offset=".55" stop-color="${mid}"/><stop offset="1" stop-color="${shade}"/></linearGradient>` +
     `<radialGradient id="${gid}sh" cx="50%" cy="50%" r="50%"><stop stop-color="#1d1620" stop-opacity=".42"/><stop offset="1" stop-color="#1d1620" stop-opacity="0"/></radialGradient>` +
     `</defs>`;
-  return `${defs}<g shape-rendering="geometricPrecision" data-painted-pet="${sprite}"><ellipse cx="14" cy="22.8" rx="11.5" ry="2.0" fill="url(#${gid}sh)"/><g class="pet-body">${body.replaceAll(`fill="${mid}"`, `fill="url(#${gid}fur)"`)}</g></g>`;
+  return `${defs}<g shape-rendering="geometricPrecision" data-painted-pet="${sprite}"><ellipse cx="14" cy="22.8" rx="11.5" ry="2.0" fill="url(#${gid}sh)"/><g class="pet-body"><g class="pet-gesture">${body.replaceAll(`fill="${mid}"`, `fill="url(#${gid}fur)"`)}</g></g></g>`;
 }
 
 // Portal poses show the back of the head and put tails and folded wings in the foreground.
@@ -202,7 +202,7 @@ export function paintPetFromBehind({ sprite, color }: Pet, camp = false) {
       break;
     }
     case 'bird':
-      body = path(sprite === 'owl' ? 'M8 12 8 5 12 8Q15 6 18 8L22 5 21 13Z' : 'M8 13Q8 7 14 7Q20 7 21 12L19 15Z', base) +
+      body = '<g class="bird-head">' + path(sprite === 'owl' ? 'M8 12 8 5 12 8Q15 6 18 8L22 5 21 13Z' : 'M8 13Q8 7 14 7Q20 7 21 12L19 15Z', base) + '</g>' +
         path('M10 12Q15 10 19 12Q23 16 21 20L17 21Q14 23 10 20Q7 18 10 12Z', shade) +
         `<g class="rear-tail">${path('M12 21L16 20 19 24 14 24Z', shade)}</g>` +
         path('M10 13Q13 13 14 16L12 21Q8 19 10 13ZM19 13Q16 13 15 16L17 21Q22 19 19 13Z', light) +
@@ -262,5 +262,5 @@ export function paintPetFromBehind({ sprite, color }: Pet, camp = false) {
   } else {
     body += path('M10 17Q15 20 18 16Q15 24 10 17',shade) + path('M11 16Q13 17 16 16Q14 19 11 16',light);
   }
-  return `<g data-painted-pet-rear="${sprite}"><ellipse cx="14" cy="23" rx="13" ry="2" fill="#211622" opacity=".32"/><g class="focus-pet-idle">${body}</g></g>`;
+  return `<g data-painted-pet-rear="${sprite}"><ellipse cx="14" cy="23" rx="13" ry="2" fill="#211622" opacity=".32"/><g class="focus-pet-idle"><g class="pet-gesture">${body}</g></g></g>`;
 }

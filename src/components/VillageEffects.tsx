@@ -4,7 +4,12 @@ import { useReducedMotion } from 'motion/react';
 // Coordinates follow village.webp as it stretches with the town.
 const fires = [[355,210,7], [471,210,7], [396,634,13], [52,627,9], [151,627,9]];
 // Center and dimensions of the lit panes in the underlying illustration.
-const windows = [[153,299,14,18], [185,394,9,11], [437,429,13,16], [75,466,15,18], [199,596,11,14], [159,795,14,22], [409,876,18,25]];
+// Measured in the same 400 × 800 space as the walking paths, in lighting order.
+const windows = [
+  [158,477,9,11], [350,343,10,12], [52,239,12,14], [127,636,11,16],
+  [188,446,7,9], [327,701,15,18], [122,239,10,12], [60,373,10,13],
+  [290,593,7,9], [174,296,6,7], [351,255,7,9], [92,567,7,8],
+];
 const chimneys = [[90,216], [173,344], [458,473], [215,656]];
 
 const eaves = [[142,279,1], [56,394,.72], [390,381,.63], [459,577,1.08], [245,731,1.16], [374,844,.92]];
@@ -107,10 +112,12 @@ export function VillageEffects({season,weather,town}:{season:string;weather:stri
       {[0,1,2,3].map(n => <circle key={n} className="v-smoke" r="9" fill={'url(#'+id+'-smoke)'}
         style={{ animationDelay: -(n*1.4+i*.85)+'s' }} />)}
     </g>)}
-    {windows.map(([x,y,w,h],i)=><g key={x} style={{animationDelay:i*1.25+'s'}}>
+    <g transform="scale(1.25)">
+    {windows.map(([x,y,w,h],i)=><g key={x} style={{animationDelay:(.5+i*1.7)+'s'}}>
       <rect x={x-w/2} y={y-h/2} width={w} height={h} rx="1" fill="#473349" className="v-pane" style={{animationDelay:'inherit'}}/>
-      <ellipse cx={x} cy={y} rx="15" ry="19" className="v-shimmer" fill={glow} style={{animationDelay:'inherit',animationDuration:(4.3+i*.29)+'s'}}/>
+      <ellipse cx={x} cy={y} rx="15" ry="19" className="v-shimmer" fill={glow} style={{animationDelay:'inherit'}}/>
     </g>)}
+    </g>
     {fires.map(([x,y,size], i) => <g key={x} transform={`translate(${x} ${y}) scale(${size/10})`}>
       <circle className="v-firelight" cy="-9" r="62" fill={glow}/>
       <circle cy="-9" r="25" fill={glow} opacity=".32"/>
