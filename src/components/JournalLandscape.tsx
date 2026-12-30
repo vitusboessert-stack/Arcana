@@ -55,10 +55,10 @@ export function JournalLandscape({mood=2, miniature=false, panoramic=false}:{moo
         <path d="M-5 53Q20 52 33 42Q46 34 66 49Q80 46 92 54Z"/>
         <path d="M136 65Q160 64 176 57Q187 51 207 61L241 66Z"/>
       </g>
-      <path fill="#aaa1ae" d="M0 87Q34 69 44 74T72 83Q84 79 95 85L129 100Q184 73 195 77L222 64L260 83Q288 68 300 73L400 96V130H0Z"/>
-      <path fill="var(--ridge)" d="M0 85Q64 89 109 105Q178 98 199 79L222 64Q224 82 265 100L400 70V129H0Z"/>
-      <path fill="#eee6dc" d="M193 79L199 78L222 64L244 75L225 71L219 74L218 71L204 80Z"/>
-      <path fill="#666e82" d="M0 88Q48 83 83 103Q176 113 242 91L300 98L400 87V132H0Z"/>
+      <path fill="#a19aa8" d="M0 87C46 62 45 82 78 81S112 101 136 95Q170 81 193 76C207 72 214 64 222 64S250 80 263 80C283 80 285 66 319 76L400 96V130H0Z"/>
+      <path fill="var(--ridge)" d="M0 86C62 87 95 109 127 102S199 82 219 65Q223 63 226 68Q238 86 266 96C308 87 359 74 400 70V129H0Z"/>
+      <path fill="#e4dcd6" opacity=".72" d="M197 77C207 72 216 64 222 64Q227 64 242 73Q231 71 226 70C219 68 219 74 214 73Q209 73 197 77Z"/>
+      <path fill="#676b7e" d="M0 88C58 84 67 104 109 105C181 106 214 91 242 92S289 104 400 87V132H0Z"/>
       <path fill="var(--lake)" d="M0 109H329V176H0Z"/>
       <path fill={mood<2?"#c3d6ee":"#fbe1bf"} opacity={mood===0 ? .18 : .68} d="M106 110h46l-32 2 21 2-47 1 30-2zm9 9h49l-44 2 15 3-36-1zm-67 9h67l-37 2z"/>
       {mood===1 && <path fill="#d9e4e9" opacity=".45" d="M0 94Q100 105 240 96L330 105H0ZM70 113L240 108L260 112Z"/>}

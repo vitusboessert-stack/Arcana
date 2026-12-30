@@ -1598,6 +1598,14 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
 .task-header-actions .todo-search-toggle:focus-visible {outline-color:#85858c}
 .todo-search { min-height:var(--ui-touch); width:100%; border:1px solid #4f4e54; border-radius:.75rem; padding-inline:0.75rem; background:#18181b; font-size:16px; }
 .todo-flat-list { display:grid; gap:var(--ui-card-gap); padding:0; margin:0; list-style:none; }
+.habit-task-card, .todo-flat-row {
+  --ui-task-height: clamp(3rem, 12.25vw, 3.375rem);
+  --ui-check: clamp(1.25rem, 5.1vw, 1.375rem);
+  --ui-compact-task-title: clamp(.875rem, 3.55vw, 1rem);
+  --ui-secondary-text: clamp(.6875rem, 2.8vw, .75rem);
+}
+.habit-task-card button:has(> .habit-task-check.is-complete),
+.todo-flat-row[data-done=true] .todo-row-check { --ui-disabled: 1; }
 .todo-flat-row {
   display: flex;
   align-items: center;
@@ -1612,7 +1620,7 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
 .todo-row-edit .task-row-meta > svg { color: #b69ce4; }
 .todo-row-check { display: grid; place-items: center; flex: none; min-width: var(--ui-touch); min-height: var(--ui-touch); color: #e4e3e7; }
 .todo-row-check span { display: grid; place-items: center; width: var(--ui-check); height: var(--ui-check); border-radius: .375rem; border: var(--ui-border) solid #ffffff40; background: #ffffff10; }
-.habit-task-check.is-complete, .journal-sheet li .journal-tick, .todo-flat-row[data-done=true] .todo-row-check span { background: white; border-color: white; color: #111114; box-shadow: 0 0 12px #ffffff38; }
+.habit-task-check.is-complete, .journal-sheet li .journal-tick, .todo-flat-row[data-done=true] .todo-row-check span { background: white; border-color: white; color: #111114; box-shadow: 0 0 6px #ffffff4d, 0 0 14px #ffffff30; }
 .todo-workspace-empty { color:#9d9ba4; font-size:.82rem; padding:.75rem 0; }
 
 .habit-calendar { transition: padding 220ms ease, background-color 220ms ease; }
@@ -3416,7 +3424,7 @@ html[data-scene-idle] [data-favored=true]::after {
     container-type:inline-size;
   }
   .dock-meters {
-    position:absolute;inset:8% 3% auto;height:18%;display:flex;justify-content:space-between;
+    position:absolute;inset:11% 3% auto;height:18%;display:flex;justify-content:space-between;
     pointer-events:none;
   }
   .dock-meter {
