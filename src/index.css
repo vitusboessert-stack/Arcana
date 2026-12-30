@@ -3372,10 +3372,11 @@ html[data-scene-idle] [data-favored=true]::after {
   animation-play-state: paused !important;
 }
 
+.scene-action, .focus-room .focus-session-card {background:var(--slate-card)}
 .scene-action {
   position:relative;z-index:1;flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;
   align-items:center;gap:12px;min-height:64px;padding:10px 16px;
-  border-radius:15px;background:#1c1b21;color:var(--arcana-lavender);
+  border-radius:15px;color:var(--arcana-lavender);
   box-shadow:0 3px 12px #0003,inset 0 0 0 1px #ffffff0b;text-align:left;
 }
 .camp-view-fit>.scene-action {margin:-32px -4px 14px}
