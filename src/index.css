@@ -20,6 +20,7 @@
 @layer base {
   :root {
     --bg-canvas: #0d0d0f;
+    --slate-card: #2d3036;
     --surface-panel: #18181b;
     --surface-elevated: #222226;
     --border-hairline: rgba(255, 255, 255, 0.07);
@@ -3420,7 +3421,7 @@ html[data-scene-idle] [data-favored=true]::after {
     position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
     width:100%;max-width:480px;margin:auto;padding-inline:3%;
     height:clamp(72px,18.9vw,94px);border-radius:clamp(15px,4vw,21px);
-    background:#19171ff5;box-shadow:0 3px 12px #08060b40,inset 0 0 0 1px #ffffff07;
+    background:var(--slate-card);box-shadow:0 3px 12px #08060b40,inset 0 0 0 1px #ffffff07;
     container-type:inline-size;
   }
   .dock-meters {
@@ -3448,7 +3449,7 @@ html[data-scene-idle] [data-favored=true]::after {
   .pixel-dock .v-switch button.section-trigger {position:absolute;inset:0;padding:0;gap:0;color:var(--arcana-lavender)}
   .dock-home {
     display:grid;place-items:center;height:74%;aspect-ratio:1;border-radius:50%;
-    border:2px solid currentColor;background:#19171f;
+    border:2px solid currentColor;background:var(--slate-card);
   }
   .dock-home .ui-dock-icon {width:47%;height:47%}
   .dock-panel .v-switch .ui-dock-label {
@@ -3473,7 +3474,7 @@ html[data-scene-idle] [data-favored=true]::after {
    Inherit through the root so safe areas and sticky headers match. */
 :root:has(.game-shell[data-slate-page]) {
   --bg-canvas: #1f2127;
-  --surface-panel: #2d3036;
+  --surface-panel: var(--slate-card);
 }
 .game-shell[data-slate-page] :is(
   .habit-task-card:not([data-favored=true]), .todo-flat-row:not([data-favored=true]),
