@@ -15,14 +15,13 @@ const groups: [string,string,Place[]][] = [
   ['Armor','Rüstung',[
     ['Head','Kopf','helm','Head'], ['Chest','Brust','shirt','Armor'],
     ['Legs','Beine','pants','Legs'], ['Boots','Stiefel','boots','Boots'],
-    ['Gloves','Handschuhe','gloves','Gloves'], ['Tabard','Wappenrock','tabard','Tabard'],
+    ['Gloves','Handschuhe','gloves','Gloves'], ['Eyewear','Brille','eyewear','Eyewear'],
   ]],
   ['Accessories','Zubehör',[
     ['Cape','Umhang','cape','Back'], ['Necklace','Halskette','pendant','Necklace'],
     ['Trinket','Schmuck','charm','Accessory'], ['Ring','Ring','ring','Ring'],
   ]],
 ];
-const eyewear: Place = ['Eyewear','Brille','glasses','Eyewear'];
 const places = groups.flatMap(group => group[2]);
 export function InventorySheet({save,close,equip,takeOff,use,chest,toggleCostume}:{
   save:HeroSave; close:()=>void; equip:(id:string)=>void;
@@ -39,7 +38,7 @@ export function InventorySheet({save,close,equip,takeOff,use,chest,toggleCostume
   const active = save.costumeMode ? save.costume : save.equipped;
   const owned = ITEMS.filter(i => save.owned.includes(i.id) && isGearAllowedForClass(i, save.className));
   const wearing = (p:Place) => owned.find(i => i.slot === p[3] && active[i.slot] === i.id);
-  const count = places.filter(p => wearing(p) || (p[3]==='Head' && wearing(eyewear))).length;
+  const count = places.filter(p => wearing(p)).length;
   const values = calcStats(save);
   const available = QUEST_SHOP.filter(i => save.supplies?.[i.id]);
   useLayoutEffect(()=>{
@@ -85,14 +84,11 @@ export function InventorySheet({save,close,equip,takeOff,use,chest,toggleCostume
           <small>{de?'Passende Gegenstände aus deinem Besitz erscheinen hier.':'Equipment you own that fits this slot will show up here.'}</small>
         </div>
       </div>}
-      {p[3]==='Head' && <button className="eq-row" onClick={()=>select(eyewear)}>
-        <FilledIcon name="glasses"/>{eyewear[lang]} · {wearing(eyewear)?.name ?? (de?'Leer':'Empty')}
-      </button>}
     </>;
   }
 
   return <CompanionMotionSheet className="eq-sheet" labelledBy="eq-title" onClose={close}>{dismiss=>{
-    const back = () => place ? select(place===eyewear ? groups[1][2][0] : undefined) : dismiss();
+    const back = () => place ? select(undefined) : dismiss();
     return <div ref={body} className="eq-body">
       <div className="eq-handle"/>
       <header>
@@ -126,7 +122,7 @@ export function InventorySheet({save,close,equip,takeOff,use,chest,toggleCostume
         </> : groups.map(group=><section key={group[0]}>
           <h2>{group[lang]}</h2>
           <div className="eq-grid">{group[2].map(p=>{
-            const item = wearing(p) ?? (p[3]==='Head'?wearing(eyewear):undefined);
+            const item = wearing(p);
             return <button key={p[0]} className="eq-slot" data-empty={!item} onClick={()=>{mainScroll.current=body.current?.scrollTop??0;select(p)}}>
               <span className="eq-icon">{item?<GearIcon sprite={item.sprite}/>:<FilledIcon name={p[2]} size={17}/>}</span>
               <span><small>{p[lang]}</small>{item?.name ?? (de?'Leer':'Empty')}</span>

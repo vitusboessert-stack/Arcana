@@ -1,3 +1,4 @@
+import { CompanionMotionSheet } from './CompanionMotionSheet';
 import {activeNotes} from '../engine/preferences';
 import {NoteEditor,paperColors,pinColors,seals,type Note} from './BoardNote';
 import {useLayoutEffect,useRef,useState} from 'react';
@@ -120,16 +121,13 @@ export function Gazette({save,update,close,tavern}:{save:HeroSave;update:(fn:(s:
       </button>
     </div>
     {editor!==undefined&&<NoteEditor de={de} initial={personal[editor]} close={()=>edit(undefined)} submit={note=>write(editor,note)}/>}
-    {detail!==undefined && <div className="gazette-veil" onClick={e=>{if(e.target===e.currentTarget)back()}}>
-      <section className="gazette-read" role="dialog" aria-modal="true">
-        <button autoFocus className="gazette-x" onClick={back} aria-label={de?'Schließen':'Close'}><X size={20}/></button>
-        {mine?<><p className="personal-message">{mine.text}</p><b>— {save.name} {seals[mine.seal]}</b>
-          <small>{mine.expires?(de?'Bis ':'Until ')+new Date(mine.expires).toLocaleString(de?'de-DE':'en-GB',{dateStyle:'medium',timeStyle:'short'}):de?'Unbegrenzt':'Until removed'}</small>
-          <button onClick={()=>{edit(detail);set(undefined)}}>{de?'Bearbeiten':'Edit'}</button>
-          <button onClick={()=>write(detail)}>{de?'Abnehmen':'Unpin'}</button></>:detail>=0?<><p>{notes[detail][1+i]}</p><b>— {notes[detail][0]}</b></>:<>
-          <EventIcon day={day}/><h2>{event[i]}</h2><b>{event[2+i]}</b>
+    {detail===-1 && <CompanionMotionSheet className="companion-sheet market-event" label={event[i]} onClose={()=>set(undefined)}>
+      {dismiss=><div className="event-body">
+        <div className="td-handle"/>
+        <button className="event-close" data-sheet-close aria-label={de?'Schließen':'Close'} onClick={()=>dismiss()}><X size={18}/></button>
+        <EventIcon day={day}/><h2>{event[i]}</h2><b>{event[2+i]}</b>
           {quiet?<p>{de?'Heute ruht der Markt. Morgen findest du das Programm hier.':'The market rests today. Come back tomorrow for the event.'}</p>:
-          day===5?<button onClick={tavern}>{de?'Zur Taverne':'Visit tavern'} ›</button>:
+          day===5?<button onClick={()=>dismiss(tavern)}>{de?'Zur Taverne':'Visit tavern'} ›</button>:
           save.marketPurchase===date?<p>{de?'Gekauft! Morgen gibt es neue Nachrichten.':'Purchased! Check back tomorrow for more news.'}</p>:
           !offers.length?<p>{de?'Du besitzt bereits alle Stücke.':'You own the entire collection.'}</p>:<>
             <p>{de?'Ein Kauf pro Markttag':'One purchase per market day'} · −{offers[0].discount}%</p>
@@ -140,7 +138,15 @@ export function Gazette({save,update,close,tavern}:{save:HeroSave;update:(fn:(s:
               <small>{de?'Kaufen':'Buy'}{'type' in item?(de?' & anlegen':' & equip'):''}</small>
             </button>)}
           </>}
-        </>}
+      </div>}
+    </CompanionMotionSheet>}
+    {detail!==undefined && detail>=0 && <div className="gazette-veil" onClick={e=>{if(e.target===e.currentTarget)back()}}>
+      <section className="gazette-read" role="dialog" aria-modal="true">
+        <button autoFocus className="gazette-x" onClick={back} aria-label={de?'Schließen':'Close'}><X size={20}/></button>
+        {mine?<><p className="personal-message">{mine.text}</p><b>— {save.name} {seals[mine.seal]}</b>
+          <small>{mine.expires?(de?'Bis ':'Until ')+new Date(mine.expires).toLocaleString(de?'de-DE':'en-GB',{dateStyle:'medium',timeStyle:'short'}):de?'Unbegrenzt':'Until removed'}</small>
+          <button onClick={()=>{edit(detail);set(undefined)}}>{de?'Bearbeiten':'Edit'}</button>
+          <button onClick={()=>write(detail)}>{de?'Abnehmen':'Unpin'}</button></>:<><p>{notes[detail][1+i]}</p><b>— {notes[detail][0]}</b></>}
       </section>
     </div>}
   </dialog>

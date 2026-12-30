@@ -27,7 +27,7 @@ function FoxFromBehind({ color }: { color: string }) {
 }
 function Traveller({ save, seated, finished = false, studying = false }: { save: HeroSave; seated: boolean; finished?: boolean; studying?: boolean }) {
   const figure=posedTraveller(save,seated?'study':'portal');
-  const {skin, glove, boot, tabard}=figure;
+  const {skin, glove, boot}=figure;
   const hand = glove ?? skin;
   const selected = save.costumeMode ? save.costume : save.equipped;
   const finish=save.legacy?.finishes[selected?.Weapon??''];
@@ -72,7 +72,6 @@ function Traveller({ save, seated, finished = false, studying = false }: { save:
           <path fill="#704638" d="M6 38L23 36 24 39 6 41Z"/>
           {!figure.cape && <path fill="#bb8758" d="M5 45L14 47 25 44 25 45 14 48 5 46Z"/>}
         </> : !figure.cape && <path fill={coat} d="M7 22L9 17 14 14 17 16 20 14 25 18 26 23 21 25 17 21 10 24Z"/>}
-        {tabard && <path fill={tabard} d={seated ? "M11 16Q18 19 23 16L21 42H10Z" : "M11 16Q17 18 21 16L20 33L21 39L16 41L11 39L12 32Z"}/>}
       </g></g>
       {seated ? <g>
         <StudyReading finished={finished} studying={studying} skin={hand} cloak={shoulderFabric} />

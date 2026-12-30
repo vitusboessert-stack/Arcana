@@ -7,7 +7,7 @@ export function posedTraveller(
   pose: Exclude<Pose, 'character'>,
 ) {
   const { avatar } = save;
-  const { head, cape, boot, glove, tabard, cloak, coat, trousers } = sceneOutfit(save);
+  const { head, cape, boot, glove, cloak, coat, trousers } = sceneOutfit(save);
   const skin = PALETTES.skin[avatar.skin] ?? PALETTES.skin[0];
   const hair = PALETTES.hair[avatar.hairColor] ?? PALETTES.hair[0];
   const style = normalizeAvatarHair(avatar.hair);
@@ -38,7 +38,7 @@ export function posedTraveller(
     <g transform={transform} dangerouslySetInnerHTML={{ __html: art }} />
   );
   return {
-    skin, boot, glove, tabard,
+    skin, boot, glove,
     coat,
     trousers,
     head: part(profile, transforms[0] + ' translate(-23.7 -11)'),

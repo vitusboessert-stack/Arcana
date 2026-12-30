@@ -12,7 +12,6 @@ export type EquipSlot =
   | 'Legs'
   | 'Gloves'
   | 'Boots'
-  | 'Tabard'
   | 'Necklace'
   | 'Ring'
   | 'Back'
@@ -846,8 +845,6 @@ export type GearSpriteId =
   | 'runegloves'
   | 'trailboots'
   | 'ironboots'
-  | 'greentabard'
-  | 'royaltabard'
   | 'jadechain'
   | 'signet'
   | 'amethyst'
@@ -1326,8 +1323,6 @@ const standardGear: GearItem[] = [
   { id: 'runegloves', name: 'Runesilk Gloves', slot: 'Gloves', cost: 72, rarity: 'Rare', stats: { int: 2, agi: 1 }, sprite: 'runegloves' },
   { id: 'trailboots', name: 'Trail Boots', slot: 'Boots', cost: 36, rarity: 'Common', stats: { agi: 1 }, sprite: 'trailboots' },
   { id: 'ironboots', name: 'Ironbound Boots', slot: 'Boots', cost: 82, rarity: 'Rare', stats: { def: 2, str: 1 }, sprite: 'ironboots' },
-  { id: 'greentabard', name: 'Forest Tabard', slot: 'Tabard', cost: 42, rarity: 'Common', stats: { def: 1 }, sprite: 'greentabard' },
-  { id: 'royaltabard', name: 'Royal Tabard', slot: 'Tabard', cost: 85, rarity: 'Rare', stats: { def: 2, int: 1 }, sprite: 'royaltabard' },
   { id: 'jadechain', name: 'Jade Necklace', slot: 'Necklace', cost: 35, rarity: 'Common', stats: { int: 1 }, sprite: 'jadechain' },
   { id: 'signet', name: 'Bronze Signet', slot: 'Ring', cost: 39, rarity: 'Common', stats: { str: 1 }, sprite: 'signet' },
   { id: 'amethyst', name: 'Amethyst Ring', slot: 'Ring', cost: 80, rarity: 'Rare', stats: { int: 2, agi: 1 }, sprite: 'amethyst' },
@@ -1383,7 +1378,6 @@ export const EQUIP_SLOTS: EquipSlot[] = [
   'Legs',
   'Gloves',
   'Boots',
-  'Tabard',
   'Necklace',
   'Ring',
   'Back',

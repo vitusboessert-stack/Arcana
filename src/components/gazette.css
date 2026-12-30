@@ -87,3 +87,22 @@ body .note-preview textarea::placeholder {color:#66473e}
 .note-options i {width:24px;height:24px;border-radius:50%}
 .note-options select {padding:8px 12px;border-radius:10px;background:var(--surface-elevated);font-size:16px}
 .board-editor button:disabled {opacity:.5}
+
+dialog.market-event {
+  background:#1b1b1e;color:#f7f4f9;border:1px solid #ffffff12;
+  border-radius:26px 26px 0 0;padding:0;
+}
+dialog.market-event::backdrop {background:#09090c99;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.event-body {position:relative;padding:10px 16px max(24px,env(safe-area-inset-bottom));text-align:center}
+.event-body>svg {margin:16px auto 10px;background:#ffffff0b;color:var(--arcana-lavender);width:50px;height:50px;padding:11px;border-radius:16px}
+.event-body h2 {font:600 23px/1.3 var(--font-display)}
+.event-body b {display:block;font-size:14px;font-weight:550}
+.event-body h2+b,.event-body p {color:#bfbcc6}
+.event-body p {margin:16px 0;font-size:14px}
+.event-body button {display:flex;align-items:center;justify-content:center;border-radius:14px}
+.event-body .event-close {position:absolute;top:18px;right:16px;width:38px;height:38px;background:#ffffff0c}
+.event-body button:not(.event-close) {
+  width:100%;gap:10px;min-height:50px;margin-top:10px;padding:12px 15px;
+  background:var(--arcana-lavender);color:#19161e;font-size:14px;font-weight:650;text-align:left;
+}
+.event-body button small {margin-left:auto;font-size:12px}

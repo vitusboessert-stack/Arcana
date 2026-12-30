@@ -65,10 +65,10 @@ function Smith({sound,reduced}:{sound:boolean;reduced:boolean}){
           hit(n=>n+1);
           impact=window.setTimeout(()=>playSfx('distant-anvil',sound && !document.hidden && !document.querySelector('dialog[open]')),560);
         }
-        schedule(9000+Math.random()*14000);
+        schedule(3500+Math.random()*3500);
       },delay);
     }
-    schedule(3200);
+    schedule(1800);
     return ()=>{clearTimeout(timer);clearTimeout(impact)};
   },[sound,reduced]);
   return <g transform="translate(290 527)">

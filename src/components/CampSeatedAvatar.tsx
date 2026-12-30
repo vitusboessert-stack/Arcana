@@ -6,7 +6,7 @@ import { mixHex, shadeHex } from '../sprites/PixelGrid';
 
 export function CampSeatedAvatar({ save }: { save: HeroSave }) {
   const [cadence]=useState(()=>({nod:21+Math.random()*9}));
-  const { head, mantle, skin, coat, trousers, boot, tabard } = posedTraveller(save, 'camp');
+  const { head, mantle, skin, coat, trousers, boot } = posedTraveller(save, 'camp');
   const hide = boot ?? '#482f30';
   const shade = shadeHex(coat,.68);
   return (
@@ -33,7 +33,6 @@ export function CampSeatedAvatar({ save }: { save: HeroSave }) {
         <path fill={shadeHex(skin,.82)} d="M198 126Q207 136 235 145L192 136Z"/>
         <path fill={coat} d="M152 82C174 83 195 102 216 113Q202 124 199 140L180 135 160 146Z"/>
         <path fill={shade} d="M172 104L191 123 184 121Q187 132 199 140L181 136 159 150Z"/>
-        {tabard && <path fill={tabard} d="M112 85Q134 81 158 83Q135 145 129 201Q99 207 84 201Z"/>}
         <g className="camp-cloak">{mantle}</g>
       </g>
     </svg>

@@ -38,7 +38,6 @@ import {
   Home,
   Lock,
   Map as MapIcon,
-  Glasses,
   Gem,
   Shirt, Footprints, Hand, CircleDot,
   Shield,
@@ -665,8 +664,8 @@ const equipmentGroups = [
   { title: ['Weapons', 'Waffen'], slots: [{ id: 'Weapon', icon: Sword, label: ['Main hand', 'Haupthand'] }, { id: 'Off-hand', icon: Shield, label: ['Off hand', 'Nebenhand'] }] },
   { title: ['Armor', 'Rüstung'], slots: [{ id: 'Head', icon: VenetianMask, label: ['Head', 'Kopf'] }, { id: 'Armor', icon: Shirt, label: ['Chest', 'Brust'] },
     { id: 'Legs', icon: Footprints, label: ['Legs', 'Beine'] }, { id: 'Gloves', icon: Hand, label: ['Gloves', 'Handschuhe'] },
-    { id: 'Boots', icon: Footprints, label: ['Boots', 'Stiefel'] }, { id: 'Tabard', icon: Shirt, label: ['Tabard', 'Wappenrock'] }] },
-  { title: ['Accessories', 'Accessoires'], slots: [{ id: 'Back', icon: Wind, label: ['Back', 'Rücken'] }, { id: 'Eyewear', icon: Glasses, label: ['Eyewear', 'Brille'] }, { id: 'Accessory', icon: Gem, label: ['Trinket', 'Schmuck'] },
+    { id: 'Boots', icon: Footprints, label: ['Boots', 'Stiefel'] }, { id: 'Eyewear', icon: () => <FilledIcon name="eyewear" size={19} />, label: ['Eyewear', 'Brille'] }] },
+  { title: ['Accessories', 'Accessoires'], slots: [{ id: 'Back', icon: Wind, label: ['Back', 'Rücken'] }, { id: 'Accessory', icon: Gem, label: ['Trinket', 'Schmuck'] },
     { id: 'Necklace', icon: Gem, label: ['Necklace', 'Halskette'] }, { id: 'Ring', icon: CircleDot, label: ['Ring', 'Ring'] }] },
 ] as const;
 
@@ -1543,7 +1542,7 @@ function MarketSection({
     if (!item.cost || !isGearAllowedForClass(item, save.className)) continue;
     const classes = item.allowedClasses ?? shopClasses[item.id];
     if (classes && !classes.includes(save.className)) continue;
-    const gear = classes || ['Legs', 'Boots', 'Gloves', 'Tabard', 'Necklace', 'Ring'].includes(item.slot);
+    const gear = classes || ['Legs', 'Boots', 'Gloves', 'Eyewear', 'Necklace', 'Ring'].includes(item.slot);
     const group = item.seasonal && (gear || item.slot === 'Off-hand') ? 'Seasonal' : gear ? 'Gear' : 'Cosmetics';
     if (category !== group || (!selling && item.seasonal && item.seasonal !== season)) continue;
     const owned = save.owned.includes(item.id);

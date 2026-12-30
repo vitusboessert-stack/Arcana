@@ -763,7 +763,8 @@ const retiredGear = new Map([
 const currentGear = (id: string) => retiredGear.get(id) ?? id;
 
 function migrateSlots(saved: HeroSave['equipped'] = {}) {
-  const slots = { ...saved };
+  const slots = Object.fromEntries(Object.entries(saved).filter(([key]) =>
+    EQUIP_SLOTS.some(slot => slot === key))) as HeroSave['equipped'];
   for (const key of EQUIP_SLOTS) {
     const id = slots[key];
     if (id) slots[key] = currentGear(id);
@@ -1064,6 +1065,14 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
     if (ITEMS.some(item => item.id === id) && !merged.owned.includes(id)) merged.owned.push(id);
   }
   merged.relicsMigrated = true;
+  // Legacy IDs only. Removing ownership makes the catalog refund one-time.
+  const refunds = new Map([['greentabard', 42], ['royaltabard', 85]]);
+  merged.owned = merged.owned.filter(id => {
+    const refund = refunds.get(id);
+    if (!refund) return true;
+    merged.gold += refund;
+    return false;
+  });
   for (const slots of [merged.equipped, merged.costume]) {
     if (slots.Eyewear && !merged.owned.includes(slots.Eyewear)) delete slots.Eyewear;
   }
