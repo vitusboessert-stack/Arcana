@@ -438,6 +438,7 @@ export interface WorldState {
 }
 
 export interface SkillTreeState {
+  waitingXp: number;
   domainXp: Record<LifeDomain, number>;
   domainLevel: Record<LifeDomain, number>;
   skillPoints: number;

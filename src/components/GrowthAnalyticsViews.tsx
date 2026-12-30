@@ -1,7 +1,12 @@
+import { HeaderSlot } from './HeaderSlot';
 import { ActivityHistory } from './ActivityHistory';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import {
   Check,
+  ChevronLeft,
+  BookOpen,
+  Leaf,
+  Target,
   ChevronDown,
   ChevronRight,
   Coins,
@@ -18,8 +23,15 @@ import {
   Wind,
   Zap,
 } from 'lucide-react';
-import { LIFE_DOMAINS, SKILL_TREE_NODES, type HeroSave } from '../types/arcana';
-import { computeAnalytics, DOMAIN_XP_PER_LEVEL, isHabitDue, shiftDate, today } from '../engine/game';
+import { type LifeDomain, LIFE_DOMAINS, SKILL_TREE_NODES, type HeroSave } from '../types/arcana';
+import {
+  allocateSkillXp,
+  computeAnalytics,
+  DOMAIN_XP_PER_LEVEL,
+  isHabitDue,
+  shiftDate,
+  today,
+} from '../engine/game';
 import './growth.css';
 
 const NODE_ICONS: Record<string, typeof Sparkles> = {
@@ -38,127 +50,257 @@ const NODE_ICONS: Record<string, typeof Sparkles> = {
 };
 
 const branches = {
-  Knowledge: { name: 'Wissen', color: '#a6bfdf', x: -1, y: -1 },
-  Strength: { name: 'Stärke', color: '#e69c85', x: 1, y: -1 },
-  Discipline: { name: 'Disziplin', color: '#e2c086', x: -1, y: 1 },
-  Mindfulness: { name: 'Achtsamkeit', color: '#95c7ab', x: 1, y: 1 },
+  Knowledge: { name: 'Wissen', color: '#a6bfdf', icon: BookOpen },
+  Strength: { name: 'Stärke', color: '#e69c85', icon: Dumbbell },
+  Discipline: { name: 'Disziplin', color: '#e2c086', icon: Target },
+  Mindfulness: { name: 'Achtsamkeit', color: '#95c7ab', icon: Leaf },
 };
 
 export function SkillTreeSection({
   save,
+  back,
+  update,
   onUnlockNode,
 }: {
   save: HeroSave;
+  back: () => void;
+  update: (fn: (s: HeroSave) => void) => void;
   onUnlockNode: (id: string) => void;
 }) {
-  const de = save.language === 'de';
-  const { skillPoints, unlockedNodes, domainLevel, domainXp } = save.skillTree;
-  const has = (id: string) => unlockedNodes.includes(id);
-  const [selected, select] = useState(
-    () =>
-      SKILL_TREE_NODES.find((n) => !has(n.id) && (!n.requires || has(n.requires))) ??
-      SKILL_TREE_NODES[0],
+  const [domain, setDomain] = useState<LifeDomain | null>(null);
+  const [training, train] = useState(false);
+  const [choosing, choose] = useState(false);
+  const [direction, slide] = useState(0);
+  const start = useRef<{ clientX: number; clientY: number } | null>(null);
+  const t = (en: string, de: string) => (save.language === 'de' ? de : en);
+  const { domainLevel, domainXp, waitingXp, unlockedNodes, skillPoints } = save.skillTree;
+  const cap = DOMAIN_XP_PER_LEVEL;
+  const source = t(
+    'Earn 1 XP to assign for each completed habit or to-do.',
+    'Jedes erledigte Habit oder To-do bringt 1 frei verteilbaren XP.',
   );
-  const prerequisite = SKILL_TREE_NODES.find((n) => n.id === selected.requires && !has(n.id));
-  const branch = branches[selected.domain];
-  const Icon = NODE_ICONS[selected.id];
-  return (
-    <section className="talents">
-      <header>
+  function open(next: LifeDomain | null, dir: number) {
+    slide(dir);
+    setDomain(next);
+    train(false);
+    choose(false);
+  }
+  function row(d: LifeDomain) {
+    const { icon: Icon, color, name } = branches[d];
+    const lvl = domainLevel[d],
+      xp = domainXp[d];
+    return (
+      <div className="mastery-row" style={{ '--tone': color } as React.CSSProperties}>
         <span>
-          {unlockedNodes.length} / {SKILL_TREE_NODES.length} {de ? 'freigeschaltet' : 'unlocked'}
+          <Icon size={23} />
         </span>
-        <strong>
-          <Sparkles size={15} />
-          {skillPoints} {de ? 'Talentpunkte' : 'Skill points'}
-        </strong>
-      </header>
-      <div className="talent-map">
-        <svg viewBox="0 0 360 320" preserveAspectRatio="none" aria-hidden="true">
-          <g fill="none" stroke="#393442">
-            <circle cx="180" cy="160" r="74" />
-            <circle cx="180" cy="160" r="120" strokeDasharray="2 6" />
-            {LIFE_DOMAINS.map((domain) => {
-              const { x, y, color } = branches[domain];
-              return (
-                <path
-                  key={domain}
-                  transform={`translate(180 160) scale(${x} ${y})`}
-                  stroke={color}
-                  opacity=".55"
-                  strokeWidth="2"
-                  d="M0 0 Q32 0 48 36 T108 56 Q143 54 144 98"
-                />
-              );
-            })}
-          </g>
-          <path
-            fill="#c7adda"
-            d="M180 132Q184 156 205 160Q184 164 180 188Q176 164 155 160Q176 156 180 132"
-          />
-        </svg>
-        {SKILL_TREE_NODES.map((n) => {
-          const { x, y, color } = branches[n.domain];
-          const Glyph = NODE_ICONS[n.id];
-          const locked = n.requires && !has(n.requires);
-          return (
-            <button
-              type="button"
-              key={n.id}
-              aria-label={n.name}
-              aria-pressed={selected.id === n.id}
-              style={{
-                left: 50 + (x * [0, 48, 108, 144][n.tier]) / 3.6 + '%',
-                top: 50 + (y * [0, 36, 56, 98][n.tier]) / 3.2 + '%',
-                color: locked ? '#98919f' : color,
-              }}
-              onClick={() => select(n)}
-            >
-              <Glyph size={20} />
-              {has(n.id) ? <Check size={13} /> : locked ? <Lock size={12} /> : null}
-            </button>
-          );
-        })}
-        {LIFE_DOMAINS.map((domain) => {
-          const { x, y, color, name } = branches[domain];
-          return (
-            <div
-              key={domain}
-              style={{ color, [x < 0 ? 'left' : 'right']: '5%', [y < 0 ? 'top' : 'bottom']: '3%' }}
-            >
-              {de ? name : domain} · Lv. {domainLevel[domain] || 1}
-              <small>
-                {domainXp[domain] || 0}/{DOMAIN_XP_PER_LEVEL} XP
-              </small>
-            </div>
-          );
-        })}
-      </div>
-      <article aria-live="polite">
-        <div style={{ color: branch.color }}>
-          <Icon size={17} /> {de ? branch.name : selected.domain} · {de ? 'Stufe' : 'Tier'}{' '}
-          {selected.tier}
+        <div>
+          <h2>{t(d, name)}</h2>
+          <div className="mastery-bar">
+            <div style={{ width: (xp / cap) * 100 + '%' }} />
+          </div>
+          <small>
+            {cap - xp} XP {t('to level', 'bis Level')} {lvl + 1}
+            {domain && ' · ' + ((lvl - 1) * cap + xp) + ' XP ' + t('total', 'gesamt')}
+          </small>
         </div>
-        <h2>{selected.name}</h2>
-        <p>{selected.effect}</p>
-        <button
-          type="button"
-          disabled={has(selected.id) || !!prerequisite || skillPoints < selected.cost}
-          onClick={() => onUnlockNode(selected.id)}
-        >
-          {has(selected.id)
-            ? de
-              ? 'Freigeschaltet'
-              : 'Unlocked'
-            : prerequisite
-              ? (de ? 'Benötigt ' : 'Requires ') + prerequisite.name
-              : (de ? 'Freischalten' : 'Unlock') + ' · ' + selected.cost + ' SP'}
-        </button>
-      </article>
-    </section>
+        <div className="mastery-level">
+          Level<b>{lvl}</b>
+        </div>
+      </div>
+    );
+  }
+  const amount = domain ? Math.min(waitingXp, cap - domainXp[domain]) : 0;
+  return (
+    <div
+      className="realm-section mastery"
+      onTouchStart={(e) => {
+        start.current = e.touches[0];
+      }}
+      onTouchEnd={(e) => {
+        const a = start.current,
+          b = e.changedTouches[0];
+        start.current = null;
+        if (!a || !b || !domain) return;
+        const dx = b.clientX - a.clientX;
+        if (Math.abs(dx) < 55 || Math.abs(dx) < 1.5 * Math.abs(b.clientY - a.clientY)) return;
+        if (dx > 0) open(null, -1);
+        else open(LIFE_DOMAINS[(LIFE_DOMAINS.indexOf(domain) + 1) % LIFE_DOMAINS.length], 1);
+      }}
+    >
+      <HeaderSlot pinned className="mb-6">
+        <div className="page-top-bar flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => (domain ? open(null, -1) : back())}
+            aria-label={t('Back', 'Zurück')}
+            className="section-trigger ui-icon-control ui-touch grid shrink-0 place-items-center"
+          >
+            <ChevronLeft size={20} strokeWidth={2.75} />
+          </button>
+          <h1 className="text-xl font-semibold">
+            {domain ? t('Skill Details', 'Skilldetails') : t('Skills', 'Fähigkeiten')}
+          </h1>
+        </div>
+      </HeaderSlot>
+      <div key={domain ?? 'home'} className="mastery-page" data-dir={direction}>
+        {!domain ? (
+          <>
+            <section>
+              <div className="mastery-total">
+                {t('Total level', 'Gesamtlevel')}
+                <b>{LIFE_DOMAINS.reduce((n, d) => n + domainLevel[d], 0)}</b>
+                {t('Across 4 skills', 'In 4 Fähigkeiten')}
+              </div>
+              <div className="mastery-bank">
+                <Sparkles size={21} />
+                <div>
+                  <strong>
+                    {waitingXp} XP {t('waiting', 'verfügbar')}
+                  </strong>
+                  <small>{source}</small>
+                </div>
+                <button disabled={!waitingXp} aria-pressed={choosing} onClick={() => choose(!choosing)}>
+                  {choosing ? t('Cancel', 'Abbrechen') : t('Choose', 'Wählen')}
+                </button>
+              </div>
+            </section>
+            <h3>
+              {choosing ? t('Choose a skill', 'Fähigkeit wählen') : t('Skill groups', 'Skillgruppen')}
+              <small>
+                {skillPoints} {t('skill points', 'Talentpunkte')}
+              </small>
+            </h3>
+            <section>
+              {LIFE_DOMAINS.map((d) => (
+                <button key={d} className="mastery-choice" onClick={() => open(d, 1)}>
+                  {row(d)}
+                  {choosing && (
+                    <span className="mastery-preview">
+                      +{Math.min(waitingXp, cap - domainXp[d])} XP <ChevronRight size={16} />
+                    </span>
+                  )}
+                </button>
+              ))}
+            </section>
+          </>
+        ) : (
+          <>
+            <section>
+              {row(domain)}
+              <div className="mastery-bank">
+                <Sparkles size={21} />
+                <div>
+                  <strong>
+                    {waitingXp} XP {t('waiting', 'verfügbar')}
+                  </strong>
+                  <small>
+                    {amount ? t('Extra XP stays available.', 'Übrige XP bleiben erhalten.') : source}
+                  </small>
+                </div>
+                <button disabled={!amount} onClick={() => update((s) => allocateSkillXp(s, domain))}>
+                  {amount === cap - domainXp[domain]
+                    ? t('Level up', 'Aufsteigen')
+                    : t('Apply', 'Einsetzen')}{' '}
+                  · {amount} XP
+                </button>
+              </div>
+            </section>
+            <div className="mastery-tabs">
+              {[t('Details', 'Details'), t('How to train', 'Trainieren')].map((label, i) => (
+                <button key={label} aria-pressed={training === !!i} onClick={() => train(!!i)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            {training ? (
+              <section className="mastery-copy">
+                <p>{source}</p>
+                <p>
+                  {t(
+                    'Link a task from this group to a focus session. Finishing it earns skill XP directly. Ancient shrines also grant XP based on their region.',
+                    'Verknüpfe eine Aufgabe dieser Gruppe mit einer Fokus-Sitzung. Abgeschlossene Sitzungen geben direkt Skill-XP. Alte Schreine vergeben je nach Region ebenfalls XP.',
+                  )}
+                </p>
+              </section>
+            ) : (
+              <>
+                <h3>
+                  {t('Bonuses', 'Boni')}
+                  <small>
+                    {skillPoints} {t('skill points', 'Talentpunkte')}
+                  </small>
+                </h3>
+                <section>
+                  {SKILL_TREE_NODES.filter((n) => n.domain === domain).map((n) => {
+                    const Icon = NODE_ICONS[n.id],
+                      owned = unlockedNodes.includes(n.id),
+                      locked = n.requires && !unlockedNodes.includes(n.requires);
+                    return (
+                      <div key={n.id} className="mastery-bank">
+                        <Icon size={20} color={branches[domain].color} />
+                        <div>
+                          <strong>{n.name}</strong>
+                          <small>{n.effect}</small>
+                        </div>
+                        {owned ? (
+                          <Check aria-label={t('Unlocked', 'Freigeschaltet')} />
+                        ) : locked ? (
+                          <Lock
+                            size={17}
+                            aria-label={t(
+                              'Unlock the previous tier first',
+                              'Zuerst vorige Stufe freischalten',
+                            )}
+                          />
+                        ) : (
+                          <button disabled={skillPoints < n.cost} onClick={() => onUnlockNode(n.id)}>
+                            {t('Unlock', 'Freischalten')} · {n.cost} SP
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </section>
+                <h3>{t('About', 'Info')}</h3>
+                <section className="mastery-copy">
+                  <p>
+                    {
+                      {
+                        Knowledge: t(
+                          'Knowledge bonuses increase quest XP and restore mana when you check off habits.',
+                          'Wissensboni erhöhen Quest-XP und geben bei erledigten Habits Mana zurück.',
+                        ),
+                        Strength: t(
+                          'Strength bonuses increase boss damage and power up special attacks.',
+                          'Stärkeboni erhöhen den Schaden gegen Bosse und verstärken Spezialangriffe.',
+                        ),
+                        Discipline: t(
+                          'Discipline bonuses increase gold rewards and reduce damage from missed habits.',
+                          'Disziplinboni erhöhen Goldbelohnungen und verringern Schaden durch verpasste Habits.',
+                        ),
+                        Mindfulness: t(
+                          'Mindfulness bonuses help you recover health and soften the cost of slips.',
+                          'Achtsamkeitsboni helfen bei der Heilung und mildern die Folgen von Rückfällen.',
+                        ),
+                      }[domain]
+                    }
+                  </p>
+                  <p>
+                    {t(
+                      'Every 40 XP raises this skill by one level and earns one skill point (SP). Spend points on bonuses in any group, starting with the first tier.',
+                      'Je 40 XP steigst du ein Level auf und erhältst einen Talentpunkt (SP). Schalte damit in jeder Gruppe Boni der Reihe nach frei.',
+                    )}
+                  </p>
+                </section>
+              </>
+            )}
+          </>
+        )}
+      </div>
+    </div>
   );
 }
-
 type AnalyticsPeriod = 'week' | 'month';
 
 export function AnalyticsPeriodSwitch({

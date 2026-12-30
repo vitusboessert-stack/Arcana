@@ -549,6 +549,7 @@ function defaultSkillTreeState(): SkillTreeState {
     domainXp: { Knowledge: 0, Strength: 0, Discipline: 0, Mindfulness: 0 },
     domainLevel: { Knowledge: 1, Strength: 1, Discipline: 1, Mindfulness: 1 },
     skillPoints: 1,
+    waitingXp: 0,
     unlockedNodes: [],
   };
 }
@@ -923,6 +924,7 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
         typeof raw.world?.merchantDiscountPct === 'number' ? raw.world.merchantDiscountPct : 0,
     },
     skillTree: {
+      waitingXp: Number.isSafeInteger(raw.skillTree?.waitingXp) ? Math.max(0, raw.skillTree!.waitingXp) : 0,
       domainXp: { ...base.skillTree.domainXp, ...(raw.skillTree?.domainXp || {}) },
       domainLevel: { ...base.skillTree.domainLevel, ...(raw.skillTree?.domainLevel || {}) },
       skillPoints:
@@ -1287,6 +1289,14 @@ export function grantDomainXp(s: HeroSave, domain: LifeDomain, amount: number): 
     addLog(s, `${domain} Mastery reached Lv. ${s.skillTree.domainLevel[domain]} (+1 Skill Point)`);
   }
   return leveledUp;
+}
+
+export function allocateSkillXp(s: HeroSave, domain: LifeDomain) {
+  const tree = s.skillTree;
+  const amount = Math.min(tree.waitingXp, DOMAIN_XP_PER_LEVEL - tree.domainXp[domain]);
+  if (!(amount > 0)) return;
+  tree.waitingXp -= amount;
+  grantDomainXp(s, domain, amount);
 }
 
 export function unlockSkillNode(s: HeroSave, nodeId: string): { ok: boolean; msg: string } {
@@ -1840,6 +1850,7 @@ export function completeHabit(
   (s.companionQuestChecks ??= {})[domain] = companionQuestCount(s) + 1;
   advanceJourneys(s, 'habit:' + id);
   recordEntry(s, d, h.title);
+  s.skillTree.waitingXp++;
   h.doneDates.push(d);
   if (h.stake?.day === d && h.kind === 'good') settleTaskStake(s, h, true);
   if (mode === 'minimal') (h.minimalDates ??= []).push(d);
@@ -2271,6 +2282,7 @@ export function completeTodo(
   if (t.repeat && !t.chainId) s.todos.push(repeatTodo(t,uid(),date));
   advanceJourneys(s, 'todo:' + id);
   recordEntry(s, date, t.title);
+  s.skillTree.waitingXp++;
   dailyRecord.todosCompleted = dailyRecord.todosCompleted === undefined
     ? s.todos.filter((task) => task.done && task.completedOn === date).length
     : dailyRecord.todosCompleted + 1;

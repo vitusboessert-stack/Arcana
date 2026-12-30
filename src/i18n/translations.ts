@@ -348,6 +348,7 @@ export function getTimeOfDayLabel(slot: TimeOfDay, lang?: AppLanguage): string {
 }
 
 export function getRealmSectionTitle(section: RealmSection, lang?: AppLanguage): string {
+  if (section === 'Skill Tree') return lang === 'de' ? 'Fähigkeiten' : 'Skills';
   if (section === 'Stats') return 'Progression';
   if (lang !== 'de') {
     if (section === 'Pets') return 'Companions';
@@ -356,7 +357,6 @@ export function getRealmSectionTitle(section: RealmSection, lang?: AppLanguage):
   }
   const map: Partial<Record<Exclude<RealmSection, ''>, string>> = {
     'Adventurer Journal': 'Abenteuertagebuch',
-    'Skill Tree': 'Talentbaum',
     Profile: 'Heldenprofil',
     'World Map': 'Regionen',
     Analytics: 'Statistiken',

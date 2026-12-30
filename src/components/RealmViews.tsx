@@ -197,6 +197,7 @@ export function RealmViews(props: RealmViewsProps) {
   const lang = save.language || 'en';
   const t = getT(lang);
   if(section==='The Forge'||section==='Hall of Honour') return <LegacyPage section={section} save={save} back={onBack} update={props.updateHero}/>;
+  if (section === 'Skill Tree') return <SkillTreeSection save={save} back={onBack} update={props.updateHero} onUnlockNode={props.onUnlockSkillNode} />;
   if (section === 'Stats') return <Progression save={save} back={onBack} update={props.updateHero}><StatsSection save={save}/></Progression>;
   if (section === 'Quests') return <Journeys save={save} update={props.updateHero} back={onBack} />;
   if (section === 'Adventurer Journal') {
@@ -374,9 +375,6 @@ export function RealmViews(props: RealmViewsProps) {
         )}
       </div></HeaderSlot>}
 
-      {section === 'Skill Tree' && (
-        <SkillTreeSection save={save} onUnlockNode={props.onUnlockSkillNode} />
-      )}
       {section === 'Travel Album' && <TravelAlbum save={save} onSave={props.onSaveMemory} />}
 
       {section === 'Analytics' && <AnalyticsSection onOpenHabit={props.onOpenHabit} save={save} period={analyticsPeriod} />}
