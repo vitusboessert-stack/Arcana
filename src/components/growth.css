@@ -316,3 +316,73 @@
   margin-right: 10px;
   font-size: 12px;
 }
+.mastery-tabs button {
+  border-radius: 999px;
+  padding: 9px 16px;
+}
+.mastery-tabs [aria-pressed='true'] {
+  background: color-mix(in srgb, var(--arcana-lavender) 18%, #19181e);
+  color: var(--arcana-lavender);
+}
+.mastery-spark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  color: var(--arcana-lavender);
+  background: #ffffff0a;
+  border-radius: 9px;
+}
+.mastery-overview {
+  padding: 18px 16px 15px;
+}
+.mastery-overview .mastery-row {
+  padding: 0;
+  gap: 12px;
+}
+.mastery-overview .mastery-row > span {
+  width: 50px;
+  height: 50px;
+  flex: none;
+}
+.mastery-overview .mastery-row h2 {
+  font: 600 clamp(18px, 5.6vw, 23px) / 1.25 var(--font-display);
+  margin: 2px 0 4px;
+  overflow-wrap: anywhere;
+}
+.mastery-overview .mastery-row small:first-child {
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+}
+.mastery-overview .mastery-level b {
+  font-size: 32px;
+}
+.mastery-overview .mastery-bar {
+  margin: 16px 0 7px;
+  height: 6px;
+}
+.mastery-overview > small {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.mastery-overview + .mastery-bank {
+  padding: 15px 16px;
+  gap: 10px;
+}
+@media (max-width: 360px) {
+  .mastery-overview .mastery-row > span {
+    width: 39px;
+    height: 39px;
+  }
+  .mastery-bank button {
+    padding: 9px 8px;
+  }
+  .mastery-overview + .mastery-bank {
+    padding: 14px 10px;
+    gap: 7px;
+  }
+}

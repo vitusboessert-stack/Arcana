@@ -1,28 +1,8 @@
 import { HeaderSlot } from './HeaderSlot';
 import { ActivityHistory } from './ActivityHistory';
 import { useState, useRef } from 'react';
-import {
-  Check,
-  ChevronLeft,
-  BookOpen,
-  Leaf,
-  Target,
-  ChevronDown,
-  ChevronRight,
-  Coins,
-  Crown,
-  Dumbbell,
-  Eye,
-  Flame,
-  Heart,
-  Lock,
-  ScrollText,
-  Shield,
-  Sparkles,
-  Sword,
-  Wind,
-  Zap,
-} from 'lucide-react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
+import { FilledIcon, type FilledIconName } from './FilledIcon';
 import { type LifeDomain, LIFE_DOMAINS, SKILL_TREE_NODES, type HeroSave } from '../types/arcana';
 import {
   allocateSkillXp,
@@ -34,27 +14,27 @@ import {
 } from '../engine/game';
 import './growth.css';
 
-const NODE_ICONS: Record<string, typeof Sparkles> = {
-  'know-1': Sparkles,
-  'know-2': Zap,
-  'know-3': ScrollText,
-  'str-1': Dumbbell,
-  'str-2': Sword,
-  'str-3': Flame,
-  'disc-1': Coins,
-  'disc-2': Shield,
-  'disc-3': Crown,
-  'mind-1': Wind,
-  'mind-2': Eye,
-  'mind-3': Heart,
+const NODE_ICONS: Record<string, FilledIconName> = {
+  'know-1': 'magic',
+  'know-2': 'bolt',
+  'know-3': 'scroll',
+  'str-1': 'weights',
+  'str-2': 'blade',
+  'str-3': 'flame',
+  'disc-1': 'coins',
+  'disc-2': 'shield',
+  'disc-3': 'crown',
+  'mind-1': 'feather',
+  'mind-2': 'eye',
+  'mind-3': 'heart',
 };
 
 const branches = {
-  Knowledge: { name: 'Wissen', color: '#a6bfdf', icon: BookOpen },
-  Strength: { name: 'Stärke', color: '#e69c85', icon: Dumbbell },
-  Discipline: { name: 'Disziplin', color: '#e2c086', icon: Target },
-  Mindfulness: { name: 'Achtsamkeit', color: '#95c7ab', icon: Leaf },
-};
+  Knowledge: { name: 'Wissen', color: '#a6bfdf', icon: 'journal' },
+  Strength: { name: 'Stärke', color: '#e69c85', icon: 'weights' },
+  Discipline: { name: 'Disziplin', color: '#e2c086', icon: 'bullseye' },
+  Mindfulness: { name: 'Achtsamkeit', color: '#95c7ab', icon: 'leaf' },
+} as const;
 
 export function SkillTreeSection({
   save,
@@ -86,13 +66,46 @@ export function SkillTreeSection({
     choose(false);
   }
   function row(d: LifeDomain) {
-    const { icon: Icon, color, name } = branches[d];
+    const { icon, color, name } = branches[d];
     const lvl = domainLevel[d],
       xp = domainXp[d];
+    if (domain) {
+      const unlocked = SKILL_TREE_NODES.filter(
+        (n) => n.domain === d && unlockedNodes.includes(n.id),
+      ).length;
+      return (
+        <div className="mastery-overview" style={{ '--tone': color } as React.CSSProperties}>
+          <div className="mastery-row">
+            <span>
+              <FilledIcon name={icon} size={29} />
+            </span>
+            <div>
+              <small>{t('Skill group', 'Skillgruppe')}</small>
+              <h2>{t(d, name)}</h2>
+              <small>
+                {unlocked} / 3 {t('bonuses unlocked', 'Boni aktiv')}
+              </small>
+            </div>
+            <div className="mastery-level">
+              Level<b>{lvl}</b>
+            </div>
+          </div>
+          <div className="mastery-bar">
+            <div style={{ width: (xp / cap) * 100 + '%' }} />
+          </div>
+          <small>
+            <span>
+              {cap - xp} XP {t('to level', 'bis Level')} {lvl + 1}
+            </span>
+            <span>{(lvl - 1) * cap + xp} XP</span>
+          </small>
+        </div>
+      );
+    }
     return (
       <div className="mastery-row" style={{ '--tone': color } as React.CSSProperties}>
         <span>
-          <Icon size={23} />
+          <FilledIcon name={icon} size={23} />
         </span>
         <div>
           <h2>{t(d, name)}</h2>
@@ -101,7 +114,6 @@ export function SkillTreeSection({
           </div>
           <small>
             {cap - xp} XP {t('to level', 'bis Level')} {lvl + 1}
-            {domain && ' · ' + ((lvl - 1) * cap + xp) + ' XP ' + t('total', 'gesamt')}
           </small>
         </div>
         <div className="mastery-level">
@@ -136,7 +148,7 @@ export function SkillTreeSection({
             aria-label={t('Back', 'Zurück')}
             className="section-trigger ui-icon-control ui-touch grid shrink-0 place-items-center"
           >
-            <ChevronLeft size={20} strokeWidth={2.75} />
+            <FilledIcon name="chevron" />
           </button>
           <h1 className="text-xl font-semibold">
             {domain ? t('Skill Details', 'Skilldetails') : t('Skills', 'Fähigkeiten')}
@@ -153,7 +165,9 @@ export function SkillTreeSection({
                 {t('Across 4 skills', 'In 4 Fähigkeiten')}
               </div>
               <div className="mastery-bank">
-                <Sparkles size={21} />
+                <span className="mastery-spark">
+                  <FilledIcon name="magic" size={20} />
+                </span>
                 <div>
                   <strong>
                     {waitingXp} XP {t('waiting', 'verfügbar')}
@@ -177,7 +191,8 @@ export function SkillTreeSection({
                   {row(d)}
                   {choosing && (
                     <span className="mastery-preview">
-                      +{Math.min(waitingXp, cap - domainXp[d])} XP <ChevronRight size={16} />
+                      +{Math.min(waitingXp, cap - domainXp[d])} XP{' '}
+                      <FilledIcon name="chevron" className="rotate-180" size={16} />
                     </span>
                   )}
                 </button>
@@ -189,7 +204,9 @@ export function SkillTreeSection({
             <section>
               {row(domain)}
               <div className="mastery-bank">
-                <Sparkles size={21} />
+                <span className="mastery-spark">
+                  <FilledIcon name="magic" size={20} />
+                </span>
                 <div>
                   <strong>
                     {waitingXp} XP {t('waiting', 'verfügbar')}
@@ -233,26 +250,32 @@ export function SkillTreeSection({
                 </h3>
                 <section>
                   {SKILL_TREE_NODES.filter((n) => n.domain === domain).map((n) => {
-                    const Icon = NODE_ICONS[n.id],
+                    const glyph = NODE_ICONS[n.id],
                       owned = unlockedNodes.includes(n.id),
                       locked = n.requires && !unlockedNodes.includes(n.requires);
                     return (
                       <div key={n.id} className="mastery-bank">
-                        <Icon size={20} color={branches[domain].color} />
+                        <span style={{ color: branches[domain].color }}>
+                          <FilledIcon name={glyph} />
+                        </span>
                         <div>
                           <strong>{n.name}</strong>
                           <small>{n.effect}</small>
                         </div>
                         {owned ? (
-                          <Check aria-label={t('Unlocked', 'Freigeschaltet')} />
+                          <span role="img" aria-label={t('Unlocked', 'Freigeschaltet')}>
+                            <FilledIcon name="check" />
+                          </span>
                         ) : locked ? (
-                          <Lock
-                            size={17}
+                          <span
+                            role="img"
                             aria-label={t(
                               'Unlock the previous tier first',
                               'Zuerst vorige Stufe freischalten',
                             )}
-                          />
+                          >
+                            <FilledIcon name="lock" size={17} />
+                          </span>
                         ) : (
                           <button disabled={skillPoints < n.cost} onClick={() => onUnlockNode(n.id)}>
                             {t('Unlock', 'Freischalten')} · {n.cost} SP
