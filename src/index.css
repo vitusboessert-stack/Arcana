@@ -2553,12 +2553,12 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
 .market-counter { z-index: 2; }
 
 .pet-collection-sheet {
-  background: linear-gradient(to bottom, rgb(24 24 27 / .94) 65%, #2d3036 90%);
+  background: var(--surface-sheet);
   border: 0;
 }
-.pet-collection-sheet .companion-card { background: rgb(255 255 255 / .035); }
+.pet-collection-sheet .companion-card { background: var(--slate-card); }
 .pet-collection-sheet .companion-card[aria-pressed=true] {
-  background: rgb(183 153 212 / .13);
+  background: color-mix(in srgb, var(--arcana-lavender) 13%, var(--slate-card));
 }
 .pet-collection-sheet :focus-visible { outline: 2px solid #bda3d6; outline-offset: 2px; }
 
@@ -3143,7 +3143,7 @@ dialog :is(.pg-close,.focus-abandon-close,.promotion-close) {top:16px;right:16px
   z-index:2;
   padding:16px;
   margin:0 -16px;
-  background:#2d3036;
+  background:var(--surface-sheet);
 }
 .pet-collection-sheet {scroll-padding-top:80px}
 :is(input,textarea,[contenteditable=true]) {scroll-margin-block:12px}
