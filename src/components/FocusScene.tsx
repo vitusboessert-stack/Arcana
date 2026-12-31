@@ -313,7 +313,13 @@ function StudyReading({ skin, cloak, studying, finished }: { finished:boolean; s
 }
 
 export function SeatedTraveller({save, studying, finished=false}: {save: HeroSave; studying: boolean; finished?: boolean}) {
+  const wood = useId();
   return <>
+      <defs>
+        <linearGradient id={wood} x2="0" y2="1">
+          <stop stopColor="#b27c59"/><stop offset=".48" stopColor="#885746"/><stop offset="1" stopColor="#55373a"/>
+        </linearGradient>
+      </defs>
       <ellipse cx="92" cy="345" rx="33" ry="7" fill="#302338" opacity=".37" />
       <path d="M75 286L81 285 77 327Q74 330 70 328Z" fill="#51353a" />
       <path d="M75 312L114 308V312L75 316Z" fill="#604039" />
@@ -344,22 +350,14 @@ export function SeatedTraveller({save, studying, finished=false}: {save: HeroSav
         <path d="M125 286L128 283 128 335 125 337Z" fill="#a06c51" />
         <path d="M98 326L124 311 124 317 98 332Z" fill="#704a3e" />
         <ellipse cx="124" cy="337" rx="6" ry="1.5" fill="#302330" opacity=".5" />
-        <path d="M67 254Q81 248 97 253L103 294 100 298 97 349 91 351 88 348 92 299 71 295 67 344 62 346 59 343 64 291Z" fill="#69453d" />
-        <path d="M67 254Q81 247 97 253L98 257Q81 252 67 259Z" fill="#ad7a5a" />
-        <path d="M71 261Q82 256 94 259L98 286 94 291 72 287Z" fill="#53373a" />
-        <path d="M74 263Q83 260 92 262L96 286 92 288 75 285Z" fill="#8e5d49" />
-        <path d="M74 264L77 263 78 283 93 287 92 288 75 285Z" fill="#75483f" />
-        <path d="M84 267Q85 273 90 275Q85 276 85 282Q83 276 79 275Q83 273 84 267Z" fill="#624039" />
-        <path d="M85 269Q86 273 90 275Q86 276 85 280Q85 276 82 275Z" fill="#a16b50" />
-        <path d="M79 265L80 270M90 278L91 284" stroke="#a36c51" strokeWidth=".55" strokeLinecap="round" />
-        <path d="M95 254L98 254 104 294 100 298 97 349 91 351 95 298 99 293Z" fill="#99664e" />
-        <path d="M67 257L70 258 68 291 65 344 62 346 64 291Z" fill="#8d5d49" />
-        <path d="M67 290L100 294 98 301 67 296Z" fill="#855743" />
-        <path d="M68 291L100 294 99 296 68 293Z" fill="#ab7456" />
-        <path d="M67 321L94 325 94 330 67 326Z" fill="#735043" />
-        <path d="M70 255Q83 250 95 255M76 263L77 281M92 264L95 283M105 295L123 284M124 295L123 323M65 307L62 335" fill="none" stroke="#c18b64" strokeOpacity=".65" strokeWidth=".6" strokeLinecap="round" />
-        <path d="M80 267L81 272M89 280L90 284M107 293L116 288M71 323L87 326" fill="none" stroke="#644137" strokeWidth=".55" strokeLinecap="round" />
-        <circle cx="69" cy="294" r=".9" fill="#563a38" /><circle cx="96" cy="297" r=".9" fill="#563a38" />
+        <path fill="#51343a" d="M65 291L72 293 67 344Q64 347 59 345ZM92 295L101 295 97 349Q93 352 87 350Z"/>
+        <path fill="#825342" d="M65 290L70 291 64 345H60ZM93 296H99L94 350H89ZM68 319L92 322 91 327 67 324Z"/>
+        <path fill={`url(#${wood})`} d="M64 293L66 257Q66 253 70 252Q82 247 95 251Q98 252 98 255L104 294Q104 300 99 301L67 297Q64 297 64 293Z"/>
+        <path d="M67 256Q81 249 97 254" stroke="#d49b70" strokeWidth="1.3" strokeLinecap="round" fill="none"/>
+        <path fill="#563638" d="M71 260Q82 255 94 258L98 289 70 286Z"/>
+        <path fill="#925f4b" d="M73 262Q83 258 92 260L95 286 72 284Z"/>
+        <path fill="#cb9364" d="M83 264Q84 272 90 273Q85 274 84 281Q83 275 77 272Q82 272 83 264Z"/>
+        <path d="M66 291L100 295 126 280" stroke="#b7815e" strokeWidth="2" strokeLinejoin="round" fill="none"/>
         <ellipse cx="63" cy="345" rx="5" ry="1.5" fill="#302330" opacity=".55" />
         <ellipse cx="93" cy="350" rx="6" ry="1.5" fill="#302330" opacity=".55" />
       </g>
@@ -368,7 +366,7 @@ export function SeatedTraveller({save, studying, finished=false}: {save: HeroSav
 
 export function SleepingPet({pet,tucked=false}: {pet: OwnedPet;tucked?:boolean}) {
   return <g transform="translate(138 290) scale(2.8)" className="focus-sleeper" data-tucked={tucked}>
-    <g className="camp-pet-breathe" dangerouslySetInnerHTML={{ __html: paintPet(pet, true) }} />
+    <g className="camp-pet-breathe" dangerouslySetInnerHTML={{ __html: paintPet(pet, true, true) }} />
     <g transform="translate(8.4 6) scale(.59)" opacity=".52"><PetSleepMarks /></g>
   </g>;
 }

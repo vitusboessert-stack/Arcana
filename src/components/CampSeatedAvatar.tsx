@@ -15,15 +15,16 @@ export function CampSeatedAvatar({ save }: { save: HeroSave }) {
       viewBox="0 0 330 320"
       aria-hidden="true"
     >
+      <ellipse cx="286" cy="236" rx="48" ry="7" fill="#301e28" opacity=".34"/>
       {/* The far knee sits below the arm, behind the nearer thigh. */}
       <path fill={shadeHex(trousers,.68)} d="M110 186Q157 164 198 142Q215 134 222 151L238 207 212 216 195 171 148 207Z"/>
-      <path fill={shadeHex(hide,.74)} d="M204 199L234 186 248 220Q255 226 271 230L272 238Q258 242 226 240Z"/>
+      <path fill={shadeHex(hide,.74)} d="M207 194L234 183 257 211Q265 216 283 217L292 222 292 228Q273 233 241 228Z"/>
       <path fill={trousers} d="M85 175L140 171C173 162 207 137 229 139Q245 139 251 156L264 192 232 204 220 176C197 201 176 228 137 226L109 222Q85 217 85 175Z"/>
       <path fill={shadeHex(trousers,.69)} d="M102 198Q148 226 198 182L186 198 224 163 218 178Q173 237 122 224L106 220ZM222 172L240 153 232 170 249 195 232 202Z"/>
       <path fill={mixHex(trousers,'#bc9485',.13)} d="M158 172Q207 145 233 143L218 150 208 151Z"/>
-      <path fill={hide} d="M231 197L261 187 277 227Q283 234 305 238L314 245 313 253 281 257 251 253 251 240Z"/>
-      <path fill={shadeHex(hide,.68)} d="M233 199L251 201 259 223 252 218 266 239 286 244 314 245 314 253 281 258 263 251 261 255 250 254 250 238Z"/>
-      <path fill={mixHex(hide,'#ca9173',.35)} d="M226 189L245 187 261 177 269 198 251 207 233 209ZM271 231L291 236 281 238Z"/>
+      <path fill={hide} d="M231 197L261 187 282 219Q292 224 307 224L321 229 322 236Q310 243 273 239L272 231Z"/>
+      <path fill={shadeHex(hide,.68)} d="M233 199L251 201 269 219 261 215 281 231Q300 236 322 231L322 237Q306 243 289 238L287 241 273 240 272 232Z"/>
+      <path fill={mixHex(hide,'#ca9173',.35)} d="M226 189L245 187 261 177 269 198 251 207 233 209ZM280 220L303 226 292 227Z"/>
       <g className="camp-seated-sway">
         <g className="camp-head-tilt" style={{animationDuration:cadence.nod+'s'}}><FireRim>{head}</FireRim></g>
         <path fill={coat} d="M78 202Q91 157 101 118Q110 86 132 78L155 78C173 80 189 94 202 108L197 134Q170 154 164 190Q128 208 78 202Z"/>

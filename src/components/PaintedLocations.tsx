@@ -17,7 +17,7 @@ export function PaintedCamp({ phase, weather, hour = presetHour[phase] }: { phas
     <div className="painted-camp-art overflow-hidden bg-[#0d0d10]" aria-hidden="true">
       <img className="camp-backdrop" src={campImage.src} alt="" draggable={false} style={{filter}} />
       <div className="camp-sky" style={{background:light.sky, opacity: .08 + light.stars*.42}} />
-      <svg viewBox="0 -90 360 680" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 h-full w-full">
+      <svg viewBox="0 -141 360 782" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 h-full w-full">
         <defs>
           <radialGradient id={`${id}fireGlow`} cx="50%" cy="50%" r="50%">
             <stop stopColor="#ffca7a" stopOpacity=".46" />

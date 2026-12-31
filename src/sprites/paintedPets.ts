@@ -14,7 +14,7 @@ const shapes: Record<PetSpriteId, Shape> = {
 const path = (d: string, fill: string) => `<path d="${d}" fill="${fill}"/>`;
 const dot = (x: number, y: number, r: number, color: string) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`;
 
-export function paintPet({ sprite, color }: Pet, resting: boolean) {
+export function paintPet({ sprite, color }: Pet, resting: boolean, curledTail = false) {
   const base = color || '#a98b78';
   const light = mixHex(base, '#f2d6ae', .33);
   const mid = mixHex(base, '#927c7d', .18);
@@ -60,7 +60,7 @@ export function paintPet({ sprite, color }: Pet, resting: boolean) {
         path('M4 12Q8 8 13 13Q9 11 4 12', light) +
         path(muzzle, sprite === 'fox' || sprite === 'bunny' ? pale : light) +
         path('M2.3 16.1 5 16.5 4 18 2.4 17.4Z', ink) + '</g>' +
-        (resting ? path('M15 20Q20 21 24 17L25 20Q23 23 14 23L11 22Z', shade) : '');
+        (resting && !curledTail ? path('M15 20Q20 21 24 17L25 20Q23 23 14 23L11 22Z', shade) : '');
       break;
     }
     case 'bird': {
@@ -142,17 +142,26 @@ export function paintPet({ sprite, color }: Pet, resting: boolean) {
     : markings[sprite];
   if (resting && sprite === 'fox') {
     body = path('M4 20C6 8 27 7 27 17Q27 24 13 23Z',mid) +
-      '<g class="pet-tail">' +
+      (curledTail ? '' : '<g class="pet-tail">' +
       path('M24 13C31 21 22 24 12 22Q16 18 21 18Q25 17 24 13',shade) +
       path('M12 22Q15 17 21 18L19 19Q21 19 22 21Q18 20 12 22',pale) +
-      '</g><g class="pet-head" transform="translate(0 0)">' +
+      '</g>') + '<g class="pet-head" transform="translate(0 0)">' +
       path('M3 18Q2 15 2.6 12.7Q5 13 7 14Q9 13 10 13Q11 10 13 9Q14 10 14 15C17 19 12 23 7 23.5Q-1 23 3 18',mid) +
       path('M3.6 16Q3 15 3 14L6 15ZM11 13Q12 11 13 11L13 15Z',shade) +
       path('M2 21Q6 22 8 20Q12 19 13 16L15 18Q14 22 7 23.5Q3 23 2 21',pale) +
       `<g transform="rotate(-9 7.4 18.5)">${eye(5.3,18.5)}${eye(9.5,18.5)}<ellipse cx="7.4" cy="22" rx=".85" ry=".55" fill="${ink}"/></g></g>`;
   }
+  if (resting && curledTail && ['fox','cat','wolf','pup','squirrel'].includes(sprite)) {
+    const slim = sprite === 'cat' || sprite === 'pup';
+    body += '<g class="pet-tail">' +
+      path(slim ? 'M24 16C31 25 16 26 9 23Q7 22 9 21C20 23 25 21 24 16Z'
+        : 'M23 14C33 21 22 28 6 22Q9 19 15 19C21 20 24 18 23 14Z', shadeHex(mid,.64)) +
+      path(slim ? 'M24 16C29 23 19 24 10 22C21 23 25 21 24 16Z'
+        : 'M23 14C28 20 21 24 10 21Q13 19 17 19.6Q24 20 23 14Z', mixHex(mid,light,.35)) +
+      (slim ? '' : path('M6 22Q9 19 15 19L13 20.5L15 21L11 23.4Z', pale)) + '</g>';
+  }
   // Draw a single continuous curl from the rump to the muzzle.
-  if (resting && ['cat','wolf','pup','squirrel'].includes(sprite)) {
+  if (resting && !curledTail && ['cat','wolf','pup','squirrel'].includes(sprite)) {
     const slim = sprite === 'cat' || sprite === 'pup';
     body += path(slim
       ? 'M24 16C27 17 27 21 23 22.5C19 24.3 11 24 8 22.6Q7 21.5 9 21.3C14 21.7 24 22.4 24 16Z'
