@@ -376,14 +376,18 @@ const taskSkillArt = {
   ),
 };
 
+export function SkillGlyph({domain,size}:{domain:keyof typeof taskSkillArt;size?:number}) {
+  return <svg viewBox="0 0 24 24" width={size} height={size} fill={DOMAIN_COLORS[domain]} aria-hidden="true">
+    {taskSkillArt[domain]}
+  </svg>;
+}
+
 export function TaskSkillIcon({domain,label}:{domain:keyof typeof taskSkillArt;label:string}) {
   return (
     <span data-domain-icon title={label} aria-label={label}
       className="inline-flex shrink-0 items-center justify-center align-middle"
       style={{color:DOMAIN_COLORS[domain]}}>
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        {taskSkillArt[domain]}
-      </svg>
+      <SkillGlyph domain={domain}/>
     </span>
   );
 }

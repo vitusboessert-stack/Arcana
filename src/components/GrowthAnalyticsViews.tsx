@@ -1,3 +1,4 @@
+import {SkillGlyph} from './RewardIcons';
 import {useView} from './viewMemory';
 import {inferDomain} from '../engine/game';
 import { habitStatus } from '../engine/habitHistory';
@@ -32,10 +33,10 @@ const NODE_ICONS: Record<string, FilledIconName> = {
 };
 
 const branches = {
-  Knowledge: { name: 'Wissen', color: '#a6bfdf', icon: 'journal' },
-  Strength: { name: 'Stärke', color: '#e69c85', icon: 'weights' },
-  Discipline: { name: 'Disziplin', color: '#e2c086', icon: 'bullseye' },
-  Mindfulness: { name: 'Achtsamkeit', color: '#95c7ab', icon: 'leaf' },
+  Knowledge: { name: 'Wissen', color: '#a6bfdf' },
+  Strength: { name: 'Stärke', color: '#e69c85' },
+  Discipline: { name: 'Disziplin', color: '#e2c086' },
+  Mindfulness: { name: 'Achtsamkeit', color: '#95c7ab' },
 } as const;
 
 export function SkillTreeSection({
@@ -71,7 +72,7 @@ export function SkillTreeSection({
     choose(false);
   }
   function row(d: LifeDomain) {
-    const { icon, color, name } = branches[d];
+    const { color, name } = branches[d];
     const lvl = domainLevel[d],
       xp = domainXp[d];
     if (domain) {
@@ -82,7 +83,7 @@ export function SkillTreeSection({
         <div className="mastery-overview" style={{ '--tone': color } as React.CSSProperties}>
           <div className="mastery-row">
             <span>
-              <FilledIcon name={icon} size={29} />
+              <SkillGlyph domain={d} size={29} />
             </span>
             <div>
               <small>{t('Skill group', 'Skillgruppe')}</small>
@@ -110,7 +111,7 @@ export function SkillTreeSection({
     return (
       <div className="mastery-row" style={{ '--tone': color } as React.CSSProperties}>
         <span>
-          <FilledIcon name={icon} size={23} />
+          <SkillGlyph domain={d} size={23} />
         </span>
         <div>
           <h2>{t(d, name)}</h2>

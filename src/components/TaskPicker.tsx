@@ -1,5 +1,6 @@
 import {useState, type ReactNode} from 'react';
-import {ArrowLeft, Check, Shield, CircleCheck} from 'lucide-react';
+import {ArrowLeft, Check} from 'lucide-react';
+import {FilledIcon} from './FilledIcon';
 import {CompanionMotionSheet} from './CompanionMotionSheet';
 import {TaskSkillIcon} from './RewardIcons';
 import {TimeOfDayIcon} from './TimeOfDayIcon';
@@ -88,8 +89,8 @@ export function TaskPicker({field,save,task,close,apply}:{
       {field==='time' && (['morning','day','evening','any'] as const).map(s=>
         option(s,getTimeOfDayLabel(s,lang),slot===s,()=>setSlot(s),undefined,<TimeOfDayIcon slot={s}/>))}
       {field==='kind' && <>
-        {option('good',t('Build a habit','Aufbauen'),kind==='good',()=>setKind('good'),t('Check off each completion','Jeden Abschluss abhaken'),<CircleCheck/>)}
-        {option('bad',t('Break a habit','Ablegen'),kind==='bad',()=>setKind('bad'),t('Track clean days and slips','Erfolgreiche Tage und Ausrutscher erfassen'),<Shield/>)}
+        {option('good',t('Build a habit','Aufbauen'),kind==='good',()=>setKind('good'),t('Check off each completion','Jeden Abschluss abhaken'),<FilledIcon name="checkCircle"/>)}
+        {option('bad',t('Break a habit','Ablegen'),kind==='bad',()=>setKind('bad'),t('Track clean days and slips','Erfolgreiche Tage und Ausrutscher erfassen'),<FilledIcon name="shield"/>)}
       </>}
       {field==='deadline' && <>
         <label>{t('Date','Datum')}<input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label>
