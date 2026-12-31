@@ -18,8 +18,8 @@ import './taskDetails.css';
 export type Task = HabitItem | TodoItem;
 export type TaskAction = 'pin'|'duplicate'|'archive'|'snooze'|'skip'|'edit'|'complete'|'focus'|'stake'|'notes';
 
-export function TaskDetails({save,task,close,act}:{
-  save:HeroSave; task:Task; close:()=>void; act:(action:TaskAction)=>void;
+export function TaskDetails({save,task,close,act,onPriority}:{
+  onPriority:(key?:string)=>void; save:HeroSave; task:Task; close:()=>void; act:(action:TaskAction)=>void;
 }) {
   const [menu,setMenu] = useState(false);
   const lang = save.language || 'en', de = lang === 'de';
@@ -32,6 +32,7 @@ export function TaskDetails({save,task,close,act}:{
   const priority = task.priority ?? 'B', domain = task.domain ?? inferDomain(task.title);
   const [explaining,explain]=useState(false);
   const key=(habit?'habit:':'todo:')+task.id;
+  const pinned=save.dailyPriority?.date===date && save.dailyPriority.key===key;
   const blessed=favoredTask(save,date)===key && !done && !bad;
   const reward = 'kind' in task ? getHabitRewardPreview(save,priority,domain,key) : getTodoRewardPreview(save,priority,domain,task.effort,key);
   const days = Array.from({length:7},(_,i)=>shiftDate(date,i-6));
@@ -95,6 +96,10 @@ export function TaskDetails({save,task,close,act}:{
         </>}
         <h3>{t('Options','Optionen')}</h3>
         <section className="td-options">
+          {(!done || pinned) && <button aria-pressed={pinned} onClick={()=>{onPriority(pinned?undefined:key);close()}}>
+            <span style={{color:'#83e7ae'}} aria-hidden="true">★</span>
+            {pinned?t('Remove priority','Priorität entfernen'):t('Make this my priority','Als Tagespriorität markieren')}
+          </button>}
           {!bad && !done && !save.focus.active && <button onClick={()=>run('focus')}><FilledIcon name="timer"/>{t('Start a focus session','Fokus vorbereiten')}<FilledIcon name="next"/></button>}
           {!done && <button onClick={()=>run('stake')}><FilledIcon name="coins"/>{task.stake?t('View stake','Einsatz ansehen'):t('Add a stake','Einsatz hinzufügen')}<FilledIcon name="next"/></button>}
           <button onClick={()=>run('notes')}><FilledIcon name="notes"/>{t('Notes & steps','Notizen & Schritte')}<FilledIcon name="next"/></button>

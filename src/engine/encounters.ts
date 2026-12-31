@@ -1,7 +1,7 @@
 import type { Encounter, HeroSave } from '../types/arcana';
 
 export const preparation = [
-  ['sessions', 3, 'Focus sessions', 'Fokus-Sitzungen'],
+  ['minutes', 60, 'Focus minutes', 'Fokusminuten'],
   ['habits', 10, 'Habits', 'Gewohnheiten'],
   ['tasks', 5, 'Tasks', 'Aufgaben'],
 ] as const;

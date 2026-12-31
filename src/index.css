@@ -1507,7 +1507,7 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
 .task-header-actions button[aria-expanded=true]::before { border-color: #b73c32; background: #b73c32; }
 .ui-icon-control::before,.habit-month-heading button::before { border-color: transparent; background: #1b1b1e; }
 .ui-icon-control { font-size: 1.15rem; }
-.habit-calendar[data-expanded=true] { padding:0.5rem; border-radius:1rem; background:#121214; }
+.habit-calendar[data-expanded=true] { padding:0.5rem; border-radius:1rem; background:#202328; }
 .habit-header-day { font-variant-numeric: lining-nums tabular-nums; }
 .habit-calendar { font-family: var(--font-display); font-weight: 700; }
 .habit-workspace h3.ui-section-label { font-size: var(--ui-section-title); font-weight: 700; letter-spacing: 0; }
@@ -3908,3 +3908,27 @@ body .game-shell :is(.camp-view-fit,.focus-room) > .scene-action {
 }
 .achievement-label progress::-webkit-progress-bar,.achievement-overview progress::-webkit-progress-bar {background:transparent}
 .achievement-label progress::-webkit-progress-value,.achievement-overview progress::-webkit-progress-value {background:var(--arcana-lavender);border-radius:8px}
+
+.habit-divider {
+  display:flex;width:100%;align-items:center;gap:7px;min-height:42px;
+  padding:0 6px;color:var(--ui-secondary);
+}
+.habit-divider h3 {font:700 15px var(--font-display);color:#e2dbea}
+.habit-divider span:empty {flex:1;height:1px;background:#ffffff19}
+.habit-divider small {font-size:12px;font-variant-numeric:tabular-nums}
+.habit-divider svg:last-child {transition:transform .28s ease}
+.habit-divider[aria-expanded=true] svg:last-child {transform:rotate(180deg)}
+.dock-meter[data-mystery=true] {
+  background:repeating-linear-gradient(120deg,#293831 0 5px,#33443d 5px 10px);
+}
+.dock-meter[data-mystery=true] strong {
+  position:absolute;left:6%;top:50%;transform:translateY(-50%);color:#d1efda;font-size:11px;
+}
+@media(prefers-reduced-motion:reduce){
+  .habit-divider svg:last-child {transition:none}
+}
+.dock-meter .pending-hit {
+  position:absolute;inset:0 auto 0 0;
+  background:repeating-linear-gradient(120deg,#90744b 0 3px,#695940 3px 6px);
+}
+.dock-meter .pending-hit + span {position:relative}

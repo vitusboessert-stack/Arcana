@@ -607,6 +607,7 @@ export interface HeroSave {
   accent?: string;
   boardNotes?: {text:string;paper:number;pin:number;seal:number;expires:number;days:number}[];
   marketPurchase?: string;
+  dailyPriority?: { date:string; key:string };
   merlinFavor?: { date:string; key:string | null };
   fireside?: Record<string, import("../engine/sunday").FiresideNote>;
   slothDay?: { date: string; steps: Record<string,string>; active: boolean };

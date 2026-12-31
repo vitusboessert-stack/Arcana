@@ -142,7 +142,7 @@ test('old first encounter recovers same-day work once without duplicating tracke
 
 test('extra completions cannot replace an unfinished goal', () => {
   const work = discover({}, game.today());
-  Object.assign(work, {sessions: 20, habits: 20, tasks: 4});
+  Object.assign(work, {sessions: 20, minutes: 100, habits: 20, tasks: 4});
   assert.equal(preparationProgress(work).done, 2);
   assert(preparationProgress(work).fraction < 1);
   recordWork(work, 'Kragor', game.today(), '', {source:'todo'});

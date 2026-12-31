@@ -1004,55 +1004,16 @@ export default function App() {
                             className="animate-section-gold-shimmer pointer-events-none absolute inset-0 z-10"
                           />
                         )}
-                        <div className={`flex items-center justify-between px-1 ${isCollapsed ? 'py-1' : 'mb-2'}`}>
-                          {isSlotComplete ? (
-                            <button
-                              type="button"
-                              aria-expanded={!isCollapsed}
-                              onClick={() =>
-                                setSlotOpenOverrides((curr) => ({
-                                  ...curr,
-                                  [slotKey]: isCollapsed,
-                                }))
-                              }
-                              className="ui-touch flex w-full items-center justify-between gap-2 text-left"
-                            >
-                              <div className="flex min-w-0 items-center gap-2">
-                                <TimeOfDayIcon slot={slot} />
-                                <h3 className="ui-section-label text-[#f5f5f7]">
-                                  {getTimeOfDayLabel(slot, lang)}
-                                </h3>
-                                <span className="inline-flex items-center gap-1 rounded-full border border-[#30d158]/35 bg-[#30d158]/15 px-2 py-1 text-[10px] font-semibold text-[#30d158]">
-                                  <Check className="h-2.5 w-2.5 stroke-[2.8]" />
-                                  {lang === 'de' ? 'Fertig für heute' : 'Done for today'}
-                                </span>
-                              </div>
-                              <span className="flex shrink-0 items-center gap-2 font-mono-num text-[11px] font-semibold text-[#30d158]">
-                                <span>{`${slotDoneCount}/${slotGood.length}`}</span>
-                                <ChevronDown
-                                  className={`h-3.5 w-3.5 transition-transform duration-300 ${
-                                    isCollapsed ? '-rotate-90' : 'rotate-0'
-                                  }`}
-                                />
-                              </span>
-                            </button>
-                          ) : (
-                            <>
-                              <div className="flex items-center gap-2">
-                                <TimeOfDayIcon slot={slot} />
-                                <h3 className="ui-section-label text-[#f5f5f7]">
-                                  {getTimeOfDayLabel(slot, lang)}
-                                </h3>
-                              </div>
-                              <span className="font-mono-num text-[11px] font-semibold text-[#636369]">
-                                {slotGood.length > 0 ? `${slotDoneCount}/${slotGood.length}` : slotHabits.length}
-                              </span>
-                            </>
-                          )}
-                        </div>
-
-                        <div
-                          className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                        <button type="button" className="habit-divider" aria-expanded={!isCollapsed}
+                          onClick={()=>setSlotOpenOverrides(curr=>({...curr,[slotKey]:isCollapsed}))}>
+                          <TimeOfDayIcon slot={slot} />
+                          <h3>{getTimeOfDayLabel(slot,lang)}</h3>
+                          <span aria-hidden="true" />
+                          <small>{slotGood.length ? `${slotDoneCount}/${slotGood.length}` : slotHabits.length}</small>
+                          <ChevronDown size={14}/>
+                        </button>
+                        <div inert={isCollapsed}
+                          className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out motion-reduce:transition-none ${
                             isCollapsed ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100'
                           }`}
                         >
@@ -1069,7 +1030,7 @@ export default function App() {
                                 return (
                                   <div key={h.id}>
                                   <div
-                                    data-favored={blessed} className="habit-task-card bg-[#19191c] transition-colors hover:bg-[#1d1d22]"
+                                    data-pinned={save.dailyPriority?.date===today() && save.dailyPriority.key==='habit:'+h.id} data-favored={blessed} className="habit-task-card bg-[#19191c] transition-colors hover:bg-[#1d1d22]"
                                   >
                                     <button type="button" className="habit-task-edit ui-touch" onClick={() => setDetails(h)}>
                                       <HabitArt title={h.title} domain={domain} />
@@ -1597,7 +1558,7 @@ export default function App() {
         equip={equipItem}
         use={id => mutate(d => useSupply(d, id))?.msg ?? ""} />}
 
-      {details && <TaskDetails save={save} task={details} close={() => setDetails(null)}
+      {details && <TaskDetails onPriority={key=>mutate(d=>{d.dailyPriority=key?{key,date:today()}:undefined})} save={save} task={details} close={() => setDetails(null)}
         act={action => handleTask(details, action)} />}
       {slip&&<SlipNote {...slip} save={save} update={fn=>mutate(fn)} close={()=>reflect(undefined)}/>}
       {rating && <CompanionMotionSheet label={lang==='de'?'Aufwand':'Habit effort'} className="journey-sheet" onClose={()=>rate(undefined)}>

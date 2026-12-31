@@ -44,3 +44,23 @@ test('the dock starts a new day with scheduled tasks open and applies queued dam
   resolveDays(save,day);
   assert.equal(save.bossHp, initialHp-35);
 });
+
+test('discovery counts minutes and projected damage never changes the saved HP', async () => {
+  const {defaultSave,today}=await import('../src/engine/game.ts');
+  const {discover,recordWork}=await import('../src/engine/encounters.ts');
+  const save=defaultSave();
+  const day=today();
+  const work=discover(save,day);
+  const render=()=>renderToStaticMarkup(DockMeters({save}));
+  recordWork(work,'Kragor',day,'',{source:'focus',minutes:30});
+  assert.match(render(),/aria-valuetext="16%"/);
+  Object.assign(work,{habits:10,tasks:5});
+  recordWork(work,'Kragor',day,'',{source:'focus',minutes:30});
+  const hp=save.bossHp;
+  save.damageQueued=15;
+  assert(render().includes('aria-valuetext="'+(hp-15)+'/'));
+  assert.match(render(),/pending-hit/);
+  save.damageQueued=hp+1;
+  assert.match(render(),/aria-valuetext="0\//);
+  assert.equal(save.bossHp,hp);
+});
