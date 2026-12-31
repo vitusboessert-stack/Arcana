@@ -3499,6 +3499,7 @@ html[data-scene-idle] [data-favored=true]::after {
 /* Shared surface and interaction roles. Scene art keeps its own palette. */
 :root {
   --surface-sheet: #26292f;
+  --scene-control: #202328;
   --radius-control: 8px;
   --radius-task: 15px;
   --radius-info: 19px;
@@ -3851,4 +3852,13 @@ body .game-shell .task-header-actions button::before {
   max-width:none;
   object-fit:cover;
   transition:filter .5s ease;
+}
+
+/* Shared controls over the camp, portal and study illustrations. */
+body .game-shell :is(.camp-overlay-header,.focus-overlay-header) .task-header-actions button::before,
+body .game-shell :is(.camp-view-fit,.focus-room) > :is(.scene-action,.session-dock) {
+  background:var(--scene-control);
+}
+.focus-room .session-sheet {
+  --surface-sheet:var(--scene-control);
 }
