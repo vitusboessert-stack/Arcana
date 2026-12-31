@@ -4,9 +4,6 @@ import type { TimePhase, WeatherKind } from '../engine/atmosphere';
 
 import { campLight } from '../engine/campLight';
 
-// Source coordinates in the original 480-unit painting.
-const campBands = [[0, 105], [105, 284], [389, 91]] as const;
-
 const presetHour = { dawn: 6, day: 12, dusk: 20, night: 23 };
 
 export function PaintedCamp({ phase, weather, hour = presetHour[phase] }: { phase: TimePhase; weather: WeatherKind; hour?: number }) {
@@ -18,18 +15,8 @@ export function PaintedCamp({ phase, weather, hour = presetHour[phase] }: { phas
 
   return (
     <div className="painted-camp-art overflow-hidden bg-[#0d0d10]" aria-hidden="true">
-      {/* Match the overlay's centered 360 × 680 slice even after a WebKit surface loss.
-          Only the sky and foreground stretch. The middle stays aligned with the seats. */}
-      <div className="camp-backdrop" style={{filter}}>
-        {campBands.map(([start, height]) => (
-          <div key={start} className="relative overflow-hidden">
-            <img src={campImage.src} alt="" draggable={false} loading="eager"
-              style={{position:'absolute', left:0, width:'100%', height:480 / height * 100 + '%',
-                top:-start / height * 100 + '%'}} />
-          </div>
-        ))}
-      </div>
-      <div className="camp-sky" style={{background:light.sky, opacity: .35 + light.stars*.42}} />
+      <img className="camp-backdrop" src={campImage.src} alt="" draggable={false} style={{filter}} />
+      <div className="camp-sky" style={{background:light.sky, opacity: .08 + light.stars*.42}} />
       <svg viewBox="0 -90 360 680" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 h-full w-full">
         <defs>
           <radialGradient id={`${id}fireGlow`} cx="50%" cy="50%" r="50%">
@@ -61,22 +48,18 @@ export function PaintedCamp({ phase, weather, hour = presetHour[phase] }: { phas
             </g>
           </g>)}
         </g>
-        <ellipse cx="222" cy="304" rx="76" ry="52" fill={`url(#${id}fireGlow)`} className="painted-camp-flame" />
+        <ellipse cx="247" cy="297" rx="76" ry="52" fill={`url(#${id}fireGlow)`} className="painted-camp-flame" />
         <defs><radialGradient id={id+'cast'}><stop stopColor="#170d20" stopOpacity=".58"/><stop offset="1" stopColor="#170d20" stopOpacity="0"/></radialGradient></defs>
         <ellipse className="camp-cast" cx="51" cy="370" rx="66" ry="17" fill={`url(#${id}cast)`} transform="rotate(-19 76 375)"/>
-        <g className="fire-rim" fill="none" strokeLinecap="round">
-          <path d="M74 330Q120 351 171 369L173 376" stroke="#ffb655" strokeWidth="2" opacity=".48"/>
-          <path d="M63 276L85 274Q92 274 92 286M81 287L91 286M70 289V293" stroke="#ffd17b" strokeWidth="1.25" opacity=".64"/>
-        </g>
-        <g className="camp-smoke" fill="#dbc9be">
+        <g transform="translate(16 -8)" className="camp-smoke" fill="#dbc9be">
           {[0,1,2,3].map(i => <ellipse key={i} cx={228+i%2*4} cy="282" rx="5" ry="8"
             style={{animationDelay: `-${i*1.7}s`}}/>)}
         </g>
-        <g transform="translate(2 4)"><CampFlames sparse /></g>
-        <rect x="45" y="217" width="10" height="13" rx="2" fill="#614331" opacity={(1-light.lantern)*.86}/>
+        <g transform="translate(16 -13)"><CampFlames sparse /></g>
+        <rect x="45" y="166" width="10" height="13" rx="2" fill="#614331" opacity={(1-light.lantern)*.86}/>
         <g opacity={light.lantern}><g className="tent-light">
-          <circle cx="50" cy="224" r="28" fill={`url(#${id}lanternGlow)`} />
-          <rect x="45" y="217" width="10" height="13" rx="2" fill="#ffdd91" opacity=".47"/>
+          <circle cx="50" cy="173" r="28" fill={`url(#${id}lanternGlow)`} />
+          <rect x="45" y="166" width="10" height="13" rx="2" fill="#ffdd91" opacity=".47"/>
         </g></g>
         <g opacity={light.flies}>
         {light.flies > 0 && !storm && !snow && weather !== 'rain' &&

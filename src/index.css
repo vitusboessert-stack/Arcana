@@ -2349,7 +2349,7 @@ html:has(.motion-sheet[open]) .game-scroll { overflow: hidden; }
   overflow:visible; /* Tall hats and the halo move above the seated SVG during inhalation. */
   --camp-art-width: max(100cqw, calc(100cqh * 360 / 680));
   left: calc(50% - var(--camp-art-width) * .385);
-  top: calc(50% - var(--camp-art-width) * .026);
+  top: calc(50% + var(--camp-art-width) * .017);
   width: calc(var(--camp-art-width) * .415);
   height: calc(var(--camp-art-width) * .415 * 320 / 330);
   filter: drop-shadow(0 1px 2px rgb(16 11 20 / .34));
@@ -2411,7 +2411,7 @@ html:has(.motion-sheet[open]) .game-scroll { overflow: hidden; }
   @keyframes pet-blink {0%,40%,44%,85%,89%,100% {transform:none} 42%,87% {transform:scaleY(.08)}}
 
 }
-.painted-camp-actions .camp-lantern-seat { left: 9%; top: 40%; width: 11%; height: 11%; }
+.painted-camp-actions .camp-lantern-seat { left: 9%; top: 33%; width: 11%; height: 11%; }
 .painted-home-art { filter: saturate(.72); }
 @media (prefers-reduced-motion: no-preference) {
   .fire-rim {animation:fire-rim 2.3s ease-in-out infinite alternate}
@@ -3848,7 +3848,7 @@ body .game-shell .task-header-actions button::before {
   transform:translate(-50%, -50%);
   width:max(100cqw, calc(100cqh * 360 / 680));
   height:max(100cqh, calc(100cqw * 680 / 360));
-  display:grid;
-  grid-template-rows:195fr 284fr 201fr;
+  max-width:none;
+  object-fit:cover;
   transition:filter .5s ease;
 }

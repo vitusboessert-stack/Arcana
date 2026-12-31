@@ -10,7 +10,7 @@ import { paintPet, paintPetFromBehind } from '../sprites/paintedPets';
 import { useAtmosphere } from '../engine/atmosphere';
 import portalArt from '../assets/focus/portal.webp';
 import libraryArt from '../assets/focus/library.webp';
-const portalShape = 'M148 289C126 276 113 245 113 210C113 162 138 124 171 124C204 124 229 162 229 210C229 245 216 276 194 289';
+const portalShape = 'M139 284C117 264 111 222 111 187C111 133 135 91 171 91C207 91 231 133 231 187C231 222 225 264 203 284';
 function FoxFromBehind({ color }: { color: string }) {
   return <g data-painted-pet-rear="fox">
     <ellipse cx="14" cy="23" rx="13" ry="2" fill="#211622" opacity=".32" />
@@ -103,26 +103,19 @@ export const FocusScene = memo(function FocusScene({ active, finished, studying,
   const id = useId();
   const { timePhase, weather } = useAtmosphere(save.atmosphereMode);
   const tint = weather === 'storm' ? '#11173788' : {
-    dawn: '#ffbd8724', day: '#ffedba1a', dusk: '#62346418', night: '#10144270'
+    dawn: '#ffbd8724', day: '#ffedba1a', dusk: 'transparent', night: '#10144270'
   }[timePhase];
-  const light = <rect y="-64" width="294" height="584" fill={tint} />;
-  return <svg className="focus-scene" viewBox={active ? "0 0 294 441" : "0 -64 294 584"} preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-studying={studying}>
+  const light = <rect y="-64" width="294" height="598" fill={tint} />;
+  return <svg className="focus-scene" viewBox={active ? "0 0 294 507" : "0 -64 294 598"} preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-studying={studying}>
     <defs>
       <radialGradient id={`${id}-portal`}><stop stopColor="#3c215b" stopOpacity=".16" /><stop offset=".76" stopColor="#ad6bde" stopOpacity=".04" /><stop offset="1" stopColor="#df9cf9" stopOpacity=".55" /></radialGradient>
       <radialGradient id={`${id}-lamp`}><stop stopColor="#ffc27e" stopOpacity=".31" /><stop offset="1" stopColor="#ffc27e" stopOpacity="0" /></radialGradient>
     </defs>
-    <image id={id+"-room"} href={active ? libraryArt : portalArt} width="294" height="441" />
+    <image id={id+"-room"} href={active ? libraryArt : portalArt} y={active ? 0 : -64} width="294" height="598" preserveAspectRatio="xMidYMid slice" />
     {!active ? <>
-      <svg y="-64" width="294" height="126" viewBox="0 0 294 62" preserveAspectRatio="none">
-        <image href={active ? libraryArt : portalArt} width="294" height="441" />
-      </svg>
-      <svg y="351" width="294" height="169" viewBox="0 351 294 90" preserveAspectRatio="none">
-        <image href={active ? libraryArt : portalArt} width="294" height="441" />
-      </svg>
       {light}
       <path d={portalShape} fill={`url(#${id}-portal)`} stroke="#aa7ac5" strokeWidth="1.8" className="focus-portal-glow" />
       <path d={portalShape} pathLength="100" fill="none" stroke="#e0b9ec" strokeLinecap="round" strokeWidth="1.2" strokeDasharray="12 28 5 55" className="focus-portal-current" />
-      <path d="M145 136Q165 119 189 131M224 226Q219 253 205 270M131 263Q120 244 117 221" fill="none" stroke="#df9dee" strokeWidth="1.2" strokeLinecap="round" className="focus-portal-glow" />
       <g fill="#e6bbfc" className="focus-portal-motes">
         <circle cx="127" cy="164" r="1.3" /><circle cx="204" cy="161" r=".9" /><circle cx="212" cy="239" r="1.2" /><circle cx="145" cy="274" r="1.3" /><circle cx="176" cy="259" r=".8" />
       </g>
@@ -134,15 +127,15 @@ export const FocusScene = memo(function FocusScene({ active, finished, studying,
       {light}
       <g className="focus-lamp-light" fill={`url(#${id}-lamp)`}>
         <ellipse cx="248" cy="233" rx="64" ry="49" />
-        <ellipse cx="263" cy="219" rx="23" ry="28" />
-        <ellipse cx="263" cy="219" rx="11" ry="15" fill="#ffedaa" opacity=".32" />
+        <ellipse cx="273" cy="212" rx="23" ry="28" />
+        <ellipse cx="273" cy="212" rx="11" ry="15" fill="#ffedaa" opacity=".32" />
       </g>
       {/* Move each painted flame and wick down, clipping the wax at its fixed brass holder. */}
-      {[[37,153,.62,169,4],[47,143,1,161,8],[58.5,157,.95,175,9]].map(([x,y,size,base,burn],index)=>{
+      {[[34,146,.62,164,4],[44,134,1,156,8],[57,148,.95,168,9]].map(([x,y,size,base,burn],index)=>{
         const fall=progress*burn;
         const clip=id+'-wax-'+index;
         const width=index===0?4:9;
-        const left=index===0?36.8:x-width/2;
+        const left=x-width/2;
         return <g key={x}>
           <clipPath id={clip}><rect x={left} y={y-7} width={width} height={base-y+7}/></clipPath>
           <g clipPath={'url(#'+clip+')'}>
