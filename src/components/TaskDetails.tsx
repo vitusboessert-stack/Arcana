@@ -1,3 +1,4 @@
+import {TaskPicker,type PickerField,type TaskChange} from './TaskPicker';
 import { StreakFlame } from './StreakFlame';
 import {habitRecord,habitStatus} from '../engine/habitHistory';
 import {HabitReport} from './HabitReport';
@@ -18,9 +19,10 @@ import './taskDetails.css';
 export type Task = HabitItem | TodoItem;
 export type TaskAction = 'pin'|'duplicate'|'archive'|'snooze'|'skip'|'edit'|'complete'|'focus'|'stake'|'notes';
 
-export function TaskDetails({save,task,close,act,onPriority}:{
-  onPriority:(key?:string)=>void; save:HeroSave; task:Task; close:()=>void; act:(action:TaskAction)=>void;
+export function TaskDetails({save,task,close,act,onChange,onPriority}:{
+  onChange:(change:TaskChange)=>void; onPriority:(key?:string)=>void; save:HeroSave; task:Task; close:()=>void; act:(action:TaskAction)=>void;
 }) {
+  const [picker,openPicker]=useState<PickerField>();
   const [menu,setMenu] = useState(false);
   const lang = save.language || 'en', de = lang === 'de';
   const t = (en:string, german:string) => de ? german : en;
@@ -56,7 +58,7 @@ export function TaskDetails({save,task,close,act,onPriority}:{
         <div className="td-handle"/>
         <header>
           <HabitArt title={task.title} domain={domain}/>
-          <div><span className="td-time"><TimeOfDayIcon slot={task.timeOfDay ?? "any"} />{getTimeOfDayLabel(task.timeOfDay ?? "any",lang)}</span>
+          <div><button className="td-time" onClick={()=>openPicker("time")}><TimeOfDayIcon slot={task.timeOfDay ?? "any"} />{getTimeOfDayLabel(task.timeOfDay ?? "any",lang)}</button>
           <h2>{task.title}</h2></div>
           <button aria-label={t('More actions','Weitere Aktionen')} aria-expanded={menu} className="td-more" onClick={()=>setMenu(!menu)}><FilledIcon name="more"/></button>
         </header>
@@ -70,14 +72,18 @@ export function TaskDetails({save,task,close,act,onPriority}:{
           </div>
         </>}
         <div className="td-tags">
-          {"done" in task && isOverdue(task,date) && <span className="overdue-tag">✦ {t("Overdue","Überfällig")}</span>}
-          {blessed && <button type="button" className="favor-tag" onClick={()=>explain(true)}>✦ {t('Merlin’s Favor','Merlins Gunst')}</button>}<span>{schedule}{'done' in task && task.dueTime && ' · '+task.dueTime}</span>
-          {'done' in task && task.repeat && <span>↻ {({
+          {"done" in task && isOverdue(task,date) && <button disabled={!!task.stake} className="overdue-tag" onClick={()=>openPicker('deadline')}>✦ {t("Overdue","Überfällig")}</button>}
+          {blessed && <button type="button" className="favor-tag" onClick={()=>explain(true)}>✦ {t('Merlin’s Favor','Merlins Gunst')}</button>}
+          {habit && <button disabled={!!habit.stake} onClick={()=>openPicker('kind')}>{bad?t('Break','Ablegen'):t('Build','Aufbauen')}</button>}
+          <button disabled={!!task.stake} onClick={()=>openPicker(habit?'repeat':'deadline')}>{schedule}{'done' in task && task.dueTime && ' · '+task.dueTime}</button>
+          {'done' in task && !task.chainId && <button disabled={task.done} onClick={()=>openPicker('repeat')}>↻ {task.repeat ? ({
             daily:t('Daily','Täglich'), monthly:t('Monthly','Monatlich'),
             every:repeatInterval(task.repeat.everyDays,de),
             weekdays:task.repeat.weekdays.map(day=>new Date(2023,0,1+day).toLocaleDateString(lang,{weekday:'short'})).join(', ')
-          })[task.repeat.rhythm]}</span>}<span>{getDomainLabel(domain,lang)}</span><span>{t('Priority','Priorität')} {priority}</span>
-          {'done' in task && <span>{effortLabels[task.effort ?? 'varies'][de?0:1]}</span>}</div>
+          })[task.repeat.rhythm]:t('Once','Einmalig')}</button>}
+          <button onClick={()=>openPicker('domain')}>{getDomainLabel(domain,lang)}</button>
+          <button onClick={()=>openPicker('priority')}>{t('Priority','Priorität')} {priority}</button>
+          {'done' in task && <button onClick={()=>openPicker('effort')}>{effortLabels[task.effort ?? 'varies'][de?0:1]}</button>}</div>
         {task.description && <p className="td-note">{task.description}</p>}
         <h3>{t('History','Verlauf')}{record && <button className="td-series" aria-label={t('Habit analytics','Habit-Statistik')} onClick={()=>showAnalytics(true)}><StreakFlame size={18}/>{record.current}<FilledIcon name="chevron" className="rotate-180" size={13}/></button>}</h3>
         <section className="td-history">
@@ -116,6 +122,7 @@ export function TaskDetails({save,task,close,act,onPriority}:{
       </div>;
     }}
   </CompanionMotionSheet>
+    {picker && <TaskPicker field={picker} save={save} task={task} close={()=>openPicker(undefined)} apply={onChange}/>}
     {explaining && blessed && <MerlinFavor title={task.title} de={de} close={()=>explain(false)}/>}
   </>;
 }

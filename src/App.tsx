@@ -1558,7 +1558,17 @@ export default function App() {
         equip={equipItem}
         use={id => mutate(d => useSupply(d, id))?.msg ?? ""} />}
 
-      {details && <TaskDetails onPriority={key=>mutate(d=>{d.dailyPriority=key?{key,date:today()}:undefined})} save={save} task={details} close={() => setDetails(null)}
+      {details && <TaskDetails onChange={change=>{
+        const updated=mutate(d=>{
+          const items='kind' in details?d.habits:d.todos;
+          const item=items.find(entry=>entry.id===details.id);
+          if(!item)return;
+          change(item);
+          syncDailyQuestBoard(d);
+          return item;
+        });
+        if(updated)setDetails(updated);
+      }} onPriority={key=>mutate(d=>{d.dailyPriority=key?{key,date:today()}:undefined})} save={save} task={details} close={() => setDetails(null)}
         act={action => handleTask(details, action)} />}
       {slip&&<SlipNote {...slip} save={save} update={fn=>mutate(fn)} close={()=>reflect(undefined)}/>}
       {rating && <CompanionMotionSheet label={lang==='de'?'Aufwand':'Habit effort'} className="journey-sheet" onClose={()=>rate(undefined)}>
