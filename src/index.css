@@ -3418,12 +3418,12 @@ html[data-scene-idle] [data-favored=true]::after {
   .game-shell .pixel-dock .dock-panel {
     position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
     width:100%;max-width:480px;margin:auto;padding-inline:3%;
-    height:clamp(72px,18.9vw,94px);border-radius:clamp(15px,4vw,21px);
+    height:clamp(64px,17vw,84px);border-radius:clamp(15px,4vw,21px);
     background:var(--slate-card);box-shadow:0 3px 12px #08060b40,inset 0 0 0 1px #ffffff07;
     container-type:inline-size;
   }
   .dock-meters {
-    position:absolute;inset:11% 3% auto;height:18%;display:flex;justify-content:space-between;
+    position:absolute;inset:9% 3% auto;height:20%;display:flex;justify-content:space-between;
     pointer-events:none;
   }
   .dock-meter {
@@ -3451,7 +3451,7 @@ html[data-scene-idle] [data-favored=true]::after {
   }
   .dock-home .ui-dock-icon {width:47%;height:47%}
   .dock-panel .v-switch .ui-dock-label {
-    position:absolute;top:86%;height:22%;min-width:94%;border-radius:100px;
+    position:absolute;top:89%;height:23%;min-width:94%;border-radius:100px;
     display:flex;align-items:center;justify-content:center;gap:.8cqw;padding-inline:1.6cqw;
     background:color-mix(in srgb,var(--arcana-lavender) 16%,#15131a);
     border:1px solid color-mix(in srgb,var(--arcana-lavender) 70%,transparent);
