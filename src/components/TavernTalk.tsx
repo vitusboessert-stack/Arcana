@@ -136,24 +136,26 @@ export function TavernTalk({guest,de,boss,hint,leave,quests,bounty,children,save
         </div>
         <DialogueCopy key={step} text={line} onReveal={() => reveal(true)}/>
       </div>
-      {ready && <div className="inn-answers">
-        {guest==='inn' && <button disabled={task.claimed || (task.accepted && task.progress<task.goal)} onClick={errand}>
-          {task.claimed ? t('Daily errand complete', 'Tagesauftrag erledigt')
-            : !task.accepted ? t(`Accept · Finish ${task.goal===1?'one habit or task':'two habits or tasks'} by midnight · 10 gold + 15 XP`,`Annehmen · Bis Mitternacht ${task.goal===1?'ein Habit oder To-do':'zwei Habits oder To-dos'} erledigen · 10 Gold + 15 EP`)
-            : task.progress===task.goal ? t('Collect 10 gold + 15 XP','10 Gold + 15 EP abholen')
-            : t('Habits or tasks by midnight','Habits oder To-dos bis Mitternacht')+' · '+task.progress+'/'+task.goal}
-        </button>}
-        {guest==='stranger' && quest.visiting && !quest.claimed &&
-          <button disabled={quest.accepted && quest.progress<3} onClick={takeQuest}>
-            {!quest.accepted?t('Accept quest','Auftrag annehmen'):quest.progress===3?t('Claim reward','Belohnung abholen'):t('Lamps lit','Lampen entzündet')+' · '+quest.progress+'/3'}
+      <div className="inn-options" inert={!ready}>
+        <div key={step} className="inn-answers">
+          {guest==='inn' && <button disabled={task.claimed || (task.accepted && task.progress<task.goal)} onClick={errand}>
+            {task.claimed ? t('Daily errand complete', 'Tagesauftrag erledigt')
+              : !task.accepted ? t(`Accept · Finish ${task.goal===1?'one habit or task':'two habits or tasks'} by midnight · 10 gold + 15 XP`,`Annehmen · Bis Mitternacht ${task.goal===1?'ein Habit oder To-do':'zwei Habits oder To-dos'} erledigen · 10 Gold + 15 EP`)
+              : task.progress===task.goal ? t('Collect 10 gold + 15 XP','10 Gold + 15 EP abholen')
+              : t('Habits or tasks by midnight','Habits oder To-dos bis Mitternacht')+' · '+task.progress+'/'+task.goal}
           </button>}
-        {step===1 && guest==='inn' && <div className="v-body">{children}</div>}
-        {step===1 && guest==='jobs' && <button onClick={quests}>{t('Show me the quests.', 'Zeig mir die Aufträge.')}</button>}
-        {((step===1 && (guest==='travelers'||guest==='rumors')) || (step===2 && guest==='inn')) &&
-          <button onClick={bounty}>{t('Let me see the bounty.', 'Zeig mir den Steckbrief.')}</button>}
-        {person.questions.map((q,i) => step!==i+1 && <button key={q} onClick={() => next(i+1)}>{q}</button>)}
-        <button onClick={leave}>{t('Until next time.', 'Bis zum nächsten Mal.')}</button>
-      </div>}
+          {guest==='stranger' && quest.visiting && !quest.claimed &&
+            <button disabled={quest.accepted && quest.progress<3} onClick={takeQuest}>
+              {!quest.accepted?t('Accept quest','Auftrag annehmen'):quest.progress===3?t('Claim reward','Belohnung abholen'):t('Lamps lit','Lampen entzündet')+' · '+quest.progress+'/3'}
+            </button>}
+          {step===1 && guest==='inn' && <div className="v-body">{children}</div>}
+          {step===1 && guest==='jobs' && <button onClick={quests}>{t('Show me the quests.', 'Zeig mir die Aufträge.')}</button>}
+          {((step===1 && (guest==='travelers'||guest==='rumors')) || (step===2 && guest==='inn')) &&
+            <button onClick={bounty}>{t('Let me see the bounty.', 'Zeig mir den Steckbrief.')}</button>}
+          {person.questions.map((q,i) => step!==i+1 && <button key={q} onClick={() => next(i+1)}>{q}</button>)}
+          <button onClick={leave}>{t('Until next time.', 'Bis zum nächsten Mal.')}</button>
+        </div>
+      </div>
     </div>
   </section>;
 }
