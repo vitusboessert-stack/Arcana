@@ -341,6 +341,53 @@ const DOMAIN_COLORS: Record<'Knowledge' | 'Strength' | 'Discipline' | 'Mindfulne
   Mindfulness: '#5ce09e',
 };
 
+// Small silhouettes with a light facet and a shaded edge for task rows.
+const taskSkillArt = {
+  Knowledge: (
+    <>
+      <rect x="3" y="2" width="18" height="20" rx="3"/>
+      <path fill="#122947" opacity=".42" d="M7 2v16h14v4H6q-3 0-3-3V5q0-3 4-3Z"/>
+      <path fill="#f6ddb0" d="M7 18h13v2H7a1 1 0 0 1 0-2Zm7-13 1.5 4 3.5 1.5-3.5 1.5-1.5 4-1.5-4L9 10.5 12.5 9Z"/>
+    </>
+  ),
+  Strength: (
+    <>
+      <path d="m6 13 11-11 5-1-1 5-11 11Z"/>
+      <path fill="#fff" opacity=".45" d="m6 13 11-11 5-1L8 15Z"/>
+      <path fill="#8c4037" d="m2 20 6-7 3 3-7 6Z"/>
+      <path fill="#edba77" d="m3 12 2-2 9 9-2 2Z"/>
+      <circle cx="3.5" cy="20.5" r="2.5"/>
+    </>
+  ),
+  Discipline: (
+    <>
+      <path d="M5 3h14c0 6-2 7-5 9 3 2 5 4 5 9H5c0-5 2-7 5-9-3-2-5-3-5-9Z"/>
+      <path fill="#673b19" opacity=".65" d="M7 5h10l-1 3H8Zm0 14q1-4 5-6 4 2 5 6l-5-3Z"/>
+      <path fill="#ffe19c" d="M4 1h16v3H4Zm0 19h16v3H4Z"/>
+    </>
+  ),
+  Mindfulness: (
+    <>
+      <path d="M12 19Q4 12 12 1q8 11 0 18Z"/>
+      <path fill="#fff" opacity=".4" d="M12 1v14Q7 10 12 1Z"/>
+      <path d="M1 9q8 1 11 11Q2 20 1 9Zm22 0q-8 1-11 11 10 0 11-11Z"/>
+      <path opacity=".65" d="M1 18q5 0 11 3 6-3 11-3-11 10-22 0Z"/>
+    </>
+  ),
+};
+
+export function TaskSkillIcon({domain,label}:{domain:keyof typeof taskSkillArt;label:string}) {
+  return (
+    <span data-domain-icon title={label} aria-label={label}
+      className="inline-flex shrink-0 items-center justify-center align-middle"
+      style={{color:DOMAIN_COLORS[domain]}}>
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        {taskSkillArt[domain]}
+      </svg>
+    </span>
+  );
+}
+
 export function DomainBadgeIcon({
   domain,
   label,

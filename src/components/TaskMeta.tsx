@@ -4,7 +4,7 @@ import { Repeat2 } from 'lucide-react';
 import type { HabitItem, TodoItem, HeroSave } from '../types/arcana';
 import { inferDomain,today } from '../engine/game';
 import { getDomainLabel } from '../i18n/translations';
-import { DomainBadgeIcon } from './RewardIcons';
+import { TaskSkillIcon } from './RewardIcons';
 import { TaskPriorityBadge } from './PixelWorkspace';
 
 
@@ -17,7 +17,7 @@ export function TaskMeta({task,lang,blessed}:{task:HabitItem|TodoItem;lang:HeroS
     schedule.rhythm==='weekdays'?[1,2,3,4,5,6,0].filter(i=>schedule.weekdays.includes(i)).map(i=>
       (de?['So','Mo','Di','Mi','Do','Fr','Sa']:['Su','Mo','Tu','We','Th','Fr','Sa'])[i]).join(' '):(de?'Täglich':'Daily');
   return <>
-    <DomainBadgeIcon domain={domain} label={getDomainLabel(domain,lang)}/> ·
+    <TaskSkillIcon domain={domain} label={getDomainLabel(domain,lang)}/> ·
     <TaskPriorityBadge priority={task.priority??'B'} label={de?'Priorität':'Priority'}/>
     {schedule && <>· <span className="row-flame"><StreakFlame/>{streak}</span></>}
     · {schedule && <Repeat2 aria-hidden/>}<span className="truncate">{rhythm}</span>
