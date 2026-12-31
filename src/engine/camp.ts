@@ -1,3 +1,4 @@
+import {availableStep,type Questline} from "./questlines";
 import { LIFE_DOMAINS, type HeroSave, type LifeDomain, type TaskPriority, type TodoEffort } from '../types/arcana';
 import { isHabitDue, inferDomain, shiftDate, syncDailyQuestBoard, today, uid } from './game';
 
@@ -10,7 +11,7 @@ export interface CampQuest {
 }
 
 export function addTodo(save: HeroSave, title: string, dueDate: string, priority: TaskPriority, domain: LifeDomain, timeOfDay: HeroSave['todos'][number]['timeOfDay'] = 'any', effort?: TodoEffort) {
-  save.todos.unshift({ addedOn: today(), id: uid(), title, dueDate, priority, domain, timeOfDay, effort, done: false });
+  save.todos.unshift({ addedOn: today(), id: uid(), title, dueDate, originalDeadline:dueDate||undefined, priority, domain, timeOfDay, effort, done: false });
 }
 
 export function campQuestKey(title: string) {
@@ -77,4 +78,20 @@ export function campRecap(save: HeroSave, date: string) {
   const remaining = save.habits.filter(h=>h.kind==='good' && isHabitDue(h,date) && !h.doneDates.includes(date)).length +
     save.todos.filter(t=>!t.done && !t.skippedDates?.includes(date) && (!t.dueDate || t.dueDate<=date)).length;
   return {date,completed,total:completed+remaining,tasks};
+}
+
+export function createProject(save:HeroSave,meta:Pick<Questline,'name'|'deadline'|'domain'|'icon'>,ids:string[],titles:string[]) {
+  const selected=save.todos.filter(t=>ids.includes(t.id) && availableStep(save,t));
+  const names=titles.map(t=>t.trim()).filter(Boolean);
+  if(!meta.name.trim() || !meta.deadline || selected.length!==ids.length || selected.length+names.length<2)return;
+  const added:HeroSave["todos"]=[];
+  for(const title of names.reverse()){
+    addTodo(save,title,meta.deadline,'B',meta.domain);
+    added.unshift(save.todos[0]);
+  }
+  selected.push(...added);
+  const project:Questline={...meta,name:meta.name.trim(),id:uid(),steps:selected.map(({id,title})=>({id,title}))};
+  (save.questlines??=[]).unshift(project);
+  syncDailyQuestBoard(save);
+  return project.id;
 }

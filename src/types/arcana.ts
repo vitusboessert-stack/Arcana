@@ -142,6 +142,7 @@ export type TodoEffort = 'varies' | 'light' | 'medium' | 'heavy';
 export interface TodoItem extends TaskExtras, TodoSchedule {
   streak?: number;
   effort?: TodoEffort;
+  originalDeadline?: string;
   chainId?: string;
   id: string;
   title: string;
@@ -600,6 +601,7 @@ export interface Encounter extends EncounterWork {
   sources: string[];
 }
 export interface HeroSave {
+  questlines?: import('../engine/questlines').Questline[];
   routines?: {id:string;name:string;ids:string[]}[];
   letters?: {day:string;read:boolean;lines:string[]}[];
   perfectDays?: string[];

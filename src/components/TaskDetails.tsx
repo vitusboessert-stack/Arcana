@@ -1,3 +1,5 @@
+import {EarlyFeather} from './TaskBonus';
+import {projectFor} from '../engine/questlines';
 import {TaskPicker,type PickerField,type TaskChange} from './TaskPicker';
 import { StreakFlame } from './StreakFlame';
 import {habitRecord,habitStatus} from '../engine/habitHistory';
@@ -75,8 +77,8 @@ export function TaskDetails({save,task,close,act,onChange,onPriority}:{
           {"done" in task && isOverdue(task,date) && <button disabled={!!task.stake} className="overdue-tag" onClick={()=>openPicker('deadline')}>✦ {t("Overdue","Überfällig")}</button>}
           {blessed && <button type="button" className="favor-tag" onClick={()=>explain(true)}>✦ {t('Merlin’s Favor','Merlins Gunst')}</button>}
           {habit && <button disabled={!!habit.stake} onClick={()=>openPicker('kind')}>{bad?t('Break','Ablegen'):t('Build','Aufbauen')}</button>}
-          <button disabled={!!task.stake} onClick={()=>openPicker(habit?'repeat':'deadline')}>{schedule}{'done' in task && task.dueTime && ' · '+task.dueTime}</button>
-          {'done' in task && !task.chainId && <button disabled={task.done} onClick={()=>openPicker('repeat')}>↻ {task.repeat ? ({
+          <button disabled={!!task.stake} onClick={()=>openPicker(habit?'repeat':'deadline')}>{'done' in task && <EarlyFeather todo={task} date={date}/>}{schedule}{'done' in task && task.dueTime && ' · '+task.dueTime}</button>
+          {'done' in task && !task.chainId && !projectFor(save,task.id) && <button disabled={task.done} onClick={()=>openPicker('repeat')}>↻ {task.repeat ? ({
             daily:t('Daily','Täglich'), monthly:t('Monthly','Monatlich'),
             every:repeatInterval(task.repeat.everyDays,de),
             weekdays:task.repeat.weekdays.map(day=>new Date(2023,0,1+day).toLocaleDateString(lang,{weekday:'short'})).join(', ')

@@ -1,3 +1,4 @@
+import {projectFor} from '../engine/questlines';
 import {EquipmentDelta} from './EquipmentDelta';
 import {parseTodo} from '../engine/todoSchedule';
 import { HabitArt } from './HabitArt';
@@ -684,7 +685,7 @@ function TodoFormModal({
               {Object.entries(effortLabels).map(([key, label]) => <option key={key} value={key}>{label[de ? 0 : 1]}</option>)}
             </select>
           </TaskOption>
-          {!initialTodo?.chainId && <RepeatFields optional de={de} rhythm={rhythm} everyDays={everyDays} weekdays={weekdays}
+          {!initialTodo?.chainId && !(initialTodo && projectFor(save,initialTodo.id)) && <RepeatFields optional de={de} rhythm={rhythm} everyDays={everyDays} weekdays={weekdays}
             setEveryDays={setEveryDays} setWeekdays={setWeekdays} setRhythm={setRhythm} locked={!!initialTodo?.done}/>}
           <TaskOption label={de ? 'Frist' : 'Deadline'}>
             <input type="date" value={dateValue} disabled={Boolean(initialTodo?.stake)} onChange={event => {

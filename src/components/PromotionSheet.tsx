@@ -34,7 +34,7 @@ export function PromotionSheet({from, to, hero, sound, lang, rank, onClose, onNe
     <div className="completion-sheet-content">
       <button className="promotion-close" data-sheet-close aria-label={de ? 'Schließen' : 'Close'} onClick={() => dismiss()}><FilledIcon name="close" size={18}/></button>
       <div className="promotion-ring" aria-hidden="true">
-        <svg key={value} className={done ? 'complete' : value === start ? 'initial' : ''} viewBox="0 0 100 100">
+        <svg key={`ring-${value}`} className={done ? 'complete' : value === start ? 'initial' : ''} viewBox="0 0 100 100">
           <circle cx="50" cy="50" r="47" pathLength="100"/>
         </svg>
         {rank ? <div key={value} className="promotion-value"><ClassBanner hero={hero} index={value}/></div>

@@ -1,0 +1,113 @@
+import {useState,type ReactNode} from 'react';
+import {BookOpen,Castle,Compass,Mountain,Leaf,Swords,Check,ChevronDown,Plus,Trophy,X} from 'lucide-react';
+import {LIFE_DOMAINS,type HeroSave,type LifeDomain,type TodoItem} from '../types/arcana';
+import {createProject} from '../engine/camp';
+import {today,shiftDate} from '../engine/game';
+import {availableStep,milestones,prize,type Questline} from '../engine/questlines';
+import {getDomainLabel} from '../i18n/translations';
+import {CompanionMotionSheet} from './CompanionMotionSheet';
+import './questlines.css';
+
+const icons={Castle,BookOpen,Compass,Mountain,Leaf,Swords};
+const labels=['Burg','Buch','Kompass','Berg','Blatt','Schwerter'];
+type Props={save:HeroSave;update:(fn:(s:HeroSave)=>void)=>void};
+function Rewards({count,percent,domain,de}:{count:number;percent:number;domain:LifeDomain;de:boolean}){
+  return <div className="ql-rewards">{milestones.map(mark=>{
+    const r=prize(mark,count);
+    return <div key={mark} data-earned={percent>=mark}>
+      <b>{mark}%</b>
+      <span>{mark===75?(de?'Kleine Truhe · ':'Small chest · '):''}
+      {r.skill?r.skill+' '+getDomainLabel(domain,de?'de':'en')+' XP':(r.xp?r.xp+' XP + ':'')+r.gold+' Gold'}</span>
+      {percent>=mark?<Check size={15}/>:mark===100?<Trophy size={15}/>:null}
+    </div>;
+  })}</div>;
+}
+
+function NewProject({save,update,close,created}:Props & {close:()=>void;created:(id:string)=>void}){
+  const de=save.language==='de';
+  const [name,setName]=useState('');
+  const [icon,setIcon]=useState('Castle');
+  const [deadline,setDeadline]=useState(shiftDate(today(),7));
+  const [domain,setDomain]=useState<LifeDomain>('Knowledge');
+  const [ids,setIds]=useState<string[]>([]);
+  const [text,setText]=useState('');
+  const eligible=save.todos.filter(t=>availableStep(save,t));
+  const titles=text.split('\n').map(s=>s.trim()).filter(Boolean);
+  const count=titles.length+ids.length;
+  const title=de?'Neues Projekt':'New questline';
+  return <CompanionMotionSheet className="task-details companion-sheet ql-sheet" label={title} onClose={close}>
+    {dismiss=><form className="ql-form" onSubmit={e=>{
+      e.preventDefault();
+      let id:string|undefined;
+      update(s=>{id=createProject(s,{name,icon,domain,deadline},ids,titles)});
+      if(id) dismiss(()=>created(id!));
+    }}>
+      <div className="td-handle"/>
+      <header><h2>{title}</h2><button type="button" data-sheet-close aria-label={de?'Schließen':'Close'} onClick={()=>dismiss()}/></header>
+      <label>{de?'Projektname':'Project name'}<input required maxLength={70} value={name} onChange={e=>setName(e.target.value)}/></label>
+      <div className="ql-icons">{Object.entries(icons).map(([key,Icon],i)=>
+        <button key={key} type="button" aria-label={de?labels[i]:key} aria-pressed={icon===key} onClick={()=>setIcon(key)}><Icon size={21}/></button>)}</div>
+      <div className="ql-fields">
+        <label>{de?'Frist':'Deadline'}<input type="date" required min={today()} value={deadline} onChange={e=>setDeadline(e.target.value)}/></label>
+        <label>Skill<select value={domain} onChange={e=>setDomain(e.target.value as LifeDomain)}>
+          {LIFE_DOMAINS.map(d=><option key={d} value={d}>{getDomainLabel(d,de?'de':'en')}</option>)}
+        </select></label>
+      </div>
+      {eligible.length>0 && <fieldset><legend>{de?'Offene Einzelaufgaben':'Open one-time tasks'}</legend>
+        {eligible.map(t=><label key={t.id}><input type="checkbox" checked={ids.includes(t.id)}
+          onChange={e=>setIds(e.target.checked?[...ids,t.id]:ids.filter(id=>id!==t.id))}/>{t.title}</label>)}
+      </fieldset>}
+      <label>{de?'Neue Aufgaben · eine pro Zeile':'New tasks · one per line'}
+        <textarea rows={3} value={text} onChange={e=>setText(e.target.value)}/>
+      </label>
+      <small>{de?'Neue Aufgaben erhalten die Projektfrist. Bestehende behalten ihre Frist.':'New tasks use the project deadline. Existing deadlines stay unchanged.'}</small>
+      {count>=2?<Rewards count={count} percent={0} domain={domain} de={de}/>:<small>{de?'Mindestens zwei Aufgaben auswählen oder hinzufügen.':'Select or add at least two tasks.'}</small>}
+      <button className="tp-save" disabled={!name.trim()||count<2}>{de?'Projekt starten':'Start questline'} · {count}</button>
+    </form>}
+  </CompanionMotionSheet>;
+}
+
+export function Questlines({save,update,rows,renderRow,status,filtered,query,reset}:Props & {
+  rows:TodoItem[];renderRow:(t:TodoItem)=>ReactNode;status:string;filtered:boolean;query:string;reset:()=>void
+}){
+  const de=save.language==='de';
+  const [editing,setEditing]=useState(false);
+  const [open,toggle]=useState('');
+  const [confirm,ask]=useState('');
+  function card(p:Questline){
+    const tasks=rows.filter(t=>p.steps.some(step=>step.id===t.id));
+    const match=p.name.toLowerCase().includes(query.toLowerCase());
+    if(filtered && !tasks.length && !(query && match && p.completedOn))return null;
+    if(status==='unfinished' && p.completedOn || status==='done' && !p.completedOn && !tasks.length)return null;
+    const Icon=p.completedOn?Trophy:icons[p.icon as keyof typeof icons]??Castle;
+    const count=p.steps.length;
+    const done=p.steps.filter(s=>s.done).length;
+    const percent=Math.floor(done*100/count);
+    const expanded=open===p.id || (!!query && open!=='closed:'+p.id);
+    return <article className="ql-card" key={p.id}>
+      <button className="ql-top" aria-expanded={expanded} onClick={()=>{toggle(expanded?'closed:'+p.id:p.id);ask('')}}>
+        <Icon/><span><strong>{p.name}</strong>
+        <small>{getDomainLabel(p.domain,de?'de':'en')} · <time className={!p.completedOn && p.deadline<today()?'ql-late':''}>
+          {new Date(p.deadline+'T12:00').toLocaleDateString(de?'de-DE':'en-GB',{day:'numeric',month:'short'})}</time> · {done}/{count}</small>
+        <progress max={count} value={done}/></span><b>{percent}%</b><ChevronDown size={16}/>
+      </button>
+      <div className="ql-fold" inert={!expanded}><div>
+        <Rewards count={count} percent={percent} domain={p.domain} de={de}/>
+        <ul className="todo-flat-list">{tasks.map(renderRow)}
+          {p.steps.filter(step=>step.done && !tasks.some(t=>t.id===step.id)).map(step=>
+            <li className="ql-done" key={step.id}><Check size={16}/>{step.title}</li>)}
+        </ul>
+        {!p.completedOn && <div className="ql-actions">{confirm===p.id?
+          <><span>{de?'Aufgaben bleiben erhalten.':'Tasks will be kept.'}</span>
+          <button onClick={()=>ask('')} aria-label={de?'Abbrechen':'Cancel'}><X size={16}/></button>
+          <button onClick={()=>update(s=>{s.questlines=s.questlines?.filter(q=>q.id!==p.id)})}>{de?'Auflösen':'Disband'}</button></>:
+          <button onClick={()=>ask(p.id)}>{de?'Projekt auflösen':'Disband questline'}</button>}</div>}
+      </div></div>
+    </article>;
+  }
+  return <div className="ql-list">
+    <button className="ql-new" onClick={()=>setEditing(true)}><Plus size={15}/>{de?'Projekt':'Questline'}</button>
+    {save.questlines?.map(card)}
+    {editing && <NewProject save={save} update={update} close={()=>setEditing(false)} created={id=>{reset();toggle(id)}}/>}
+  </div>;
+}

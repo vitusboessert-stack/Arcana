@@ -1,3 +1,4 @@
+import {TaskBonusSheet} from './TaskBonus';
 import { useRef, useState } from "react";
 import { CelebrationSparks, PromotionSheet, type Promotion } from "./PromotionSheet";
 import { rankAt } from "./Progression";
@@ -18,6 +19,7 @@ const milestones:Record<number,[string,string]>={
 export type CompletedTask = {
   key: string;
   title: string;
+  bonus?:import('../engine/questlines').TaskBonus;
   xp: number;
   gold: number;
   details: string;
@@ -38,10 +40,11 @@ export function CompletionSheet({ task, lang, undoLabel, progress, onUndo, onClo
 }) {
   const advance = useRef(false);
   const undoing = useRef(false);
-  const [page, setPage] = useState<"reward" | "streak" | "level" | "rank">("reward");
+  const [page, setPage] = useState<"reward" | "bonus" | "streak" | "level" | "rank">("reward");
   const milestone = task.streak && milestones[task.streak];
   const next = () => advance.current && promotion.to > promotion.from ? setPage("level") : onClose();
   const de = lang === 'de';
+  if(page==='bonus' && task.bonus)return <TaskBonusSheet bonus={task.bonus} de={de} close={next}/>;
   if (page === "streak" && milestone) return <CompanionMotionSheet key="streak" className="completion-sheet milestone" labelledBy="streak-title" onClose={next}>
     {dismiss=><div className="completion-sheet-content">
       <CelebrationSparks/>
@@ -57,9 +60,12 @@ export function CompletionSheet({ task, lang, undoLabel, progress, onUndo, onClo
   </CompanionMotionSheet>;
   if (page === "level" || page === "rank") return <PromotionSheet key={page} {...promotion} lang={lang} rank={page === "rank"}
     onClose={onClose} onNext={page === "level" && rankAt(promotion.to) > rankAt(promotion.from) ? () => setPage("rank") : onClose} />;
+  // The engine totals include the rewards shown on the following bonus sheets.
+  const taskXp=task.xp-(task.bonus?.bird?.xp??0)-(task.bonus?.project?.xp??0);
+  const taskGold=task.gold-(task.bonus?.project?.gold??0);
   const domainLabel = task.domainReward ? getDomainLabel(task.domainReward.domain, lang) : '';
 
-  return <CompanionMotionSheet className={task.perfectDay ? "completion-sheet daily-trophy" : "completion-sheet"} labelledBy="completion-title" onClose={() => !undoing.current && milestone ? setPage("streak") : next()}>{dismiss => (
+  return <CompanionMotionSheet className={task.perfectDay ? "completion-sheet daily-trophy" : "completion-sheet"} labelledBy="completion-title" onClose={() => !undoing.current && task.bonus ? setPage('bonus') : !undoing.current && milestone ? setPage("streak") : next()}>{dismiss => (
       <div className="completion-sheet-content">
         {task.perfectDay && <CelebrationSparks/>}
         <div className="completion-toolbar">
@@ -78,8 +84,8 @@ export function CompletionSheet({ task, lang, undoLabel, progress, onUndo, onClo
         <p className="completion-divider">{de ? 'Belohnungen' : 'Rewards'}</p>
         {task.favored && <b className="favor-extra">✦ {de?'Merlins Gunst':'Merlin’s Favor'} · +50%</b>}
         <dl className="completion-rewards">
-          <div><dt><span aria-hidden="true"><RewardIcon kind="xp" /></span>{de ? 'Erfahrung' : 'Experience'}</dt><dd>+{task.xp} XP</dd></div>
-          <div><dt><span aria-hidden="true"><RewardIcon kind="gold" /></span>Gold</dt><dd>+{task.gold} Gold</dd></div>
+          <div><dt><span aria-hidden="true"><RewardIcon kind="xp" /></span>{de ? 'Erfahrung' : 'Experience'}</dt><dd>+{taskXp} XP</dd></div>
+          <div><dt><span aria-hidden="true"><RewardIcon kind="gold" /></span>Gold</dt><dd>+{taskGold} Gold</dd></div>
           {task.domainReward && <div>
             <dt><span aria-hidden="true"><DomainBadgeIcon domain={task.domainReward.domain} label={domainLabel} /></span>{domainLabel}</dt>
             <dd>+{task.domainReward.xp} XP</dd>

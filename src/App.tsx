@@ -1,3 +1,4 @@
+import {projectFor} from './engine/questlines';
 import { draftSave } from './engine/saveDraft';
 import { DockMeters } from "./components/DockMeters";
 import { visibleClock } from "./engine/visibleClock";
@@ -616,7 +617,7 @@ export default function App() {
         .filter(Boolean)
         .join(' · ');
       showCompletion({
-        key: `todo:${todoId}`, title: save.todos.find(({ id }) => id === todoId)?.title ?? '',
+        bonus:res.bonus, key: `todo:${todoId}`, title: save.todos.find(({ id }) => id === todoId)?.title ?? '',
         xp: res.xp, gold: res.gold, event, domainReward: res.domainReward, details: [extras].filter(Boolean).join(' · '),
       }, snapshot);
     }
@@ -805,6 +806,7 @@ export default function App() {
         if ('kind' in item) addHabit(d,item.title,item.kind,item.rhythm,item.everyDays ?? 2,item.weekdays,item.priority ?? 'B',domain,item.timeOfDay,item.minimalGoal);
         else {
           addTodo(d,item.title,item.dueDate,item.priority ?? 'B',domain,item.timeOfDay,item.effort);
+          delete d.todos[0].originalDeadline;
           d.todos[0].dueTime=item.dueTime;
           d.todos[0].repeat=item.repeat;
         }
@@ -812,6 +814,7 @@ export default function App() {
         copy.description = item.description;
         copy.steps = item.steps?.map(({title}) => ({title}));
       } else if (action === 'archive') {
+        if(type==='todo' && projectFor(d,item.id))return de?'Erst Projekt auflösen':'Disband the questline first';
         (d.archivedTasks ??= []).push({...item,pinnedToBoard:false});
         if ('kind' in item) d.habits = d.habits.filter(h => h.id !== item.id);
         else d.todos = d.todos.filter(t => t.id !== item.id);
@@ -1126,7 +1129,7 @@ export default function App() {
 
           {tab === 'todos' && (
             <section className="space-y-[var(--ui-section-gap)]">
-              <TodoWorkspace save={save} onAdd={handleQuickAdd}
+              <TodoWorkspace update={fn=>mutate(fn)} save={save} onAdd={handleQuickAdd}
                 onEdit={(todo) => setDetails(todo)} onComplete={completeTodoWithUndo} onToggleStep={(id, index) => mutate(d => {
                   const step = d.todos.find(todo => todo.id === id)?.steps?.[index];
                   if (step) step.checkedOn = step.checkedOn ? undefined : today();
@@ -1201,6 +1204,7 @@ export default function App() {
                 if (res?.ok) {
                   playSfx('focus-completion', save.soundEnabled);
                   setLastFocusResult({
+                    bonus:res.bonus,
                     xp: res.xp,
                     gold: res.gold,
                     domainXp: res.domainXp,
@@ -1564,6 +1568,7 @@ export default function App() {
           const item=items.find(entry=>entry.id===details.id);
           if(!item)return;
           change(item);
+          if('done' in item && projectFor(d,item.id))delete item.repeat;
           syncDailyQuestBoard(d);
           return item;
         });
@@ -1660,7 +1665,7 @@ export default function App() {
               item.title = title;
               item.dueDate = dueDate;
               item.dueTime = extras.dueTime;
-              item.repeat = extras.repeat;
+              if(!projectFor(d,item.id))item.repeat = extras.repeat;
               item.effort = effort;
               item.description = extras.description;
               item.steps = extras.steps;
@@ -1676,6 +1681,7 @@ export default function App() {
           notify(lang === 'de' ? 'Aufgabe aktualisiert' : 'To-Do updated');
         }}
         onDeleteTodo={(id) => {
+          if(projectFor(save,id))return notify(lang==='de'?'Erst Projekt auflösen':'Disband the questline first');
           mutate((d) => {
             const todo = d.todos.find(t => t.id === id);
             if (todo) settleTaskStake(d, todo, true);

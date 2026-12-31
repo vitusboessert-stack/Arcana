@@ -1,3 +1,4 @@
+import {advanceProject,earlyBird,projectFor,type TaskBonus} from './questlines';
 import { prepareDayWrite, serializeSave } from './saveDraft';
 import {activeNotes, validAccent} from './preferences';
 import { awardCompletionEvent } from './completionEvents';
@@ -852,7 +853,7 @@ export function hydrate(raw: Partial<HeroSave> & Record<string, unknown>): HeroS
           ...hydrateTaskExtras(t),
           id: t.id || uid(),
           title: t.title || 'Task',
-          dueDate: t.dueDate || '',
+          dueDate: t.dueDate || '', originalDeadline:t.originalDeadline,
           dueTime: t.dueTime, repeat: t.repeat, streak:t.streak,
           effort: t.effort === 'light' || t.effort === 'medium' || t.effort === 'heavy' ? t.effort : 'varies',
           priority: t.priority === 'A' || t.priority === 'C' ? t.priority : 'B',
@@ -2241,6 +2242,7 @@ export function completeTodo(
   s: HeroSave,
   id: string
 ): {
+  bonus?:TaskBonus;
   ok: boolean;
   leveledUp: boolean;
   xp: number;
@@ -2274,7 +2276,15 @@ export function completeTodo(
   const affinity = getWeeklyBossAffinity(s);
   const affinityHit = domain === affinity;
 
-  const { xp: xpGain, gold: goldGain } = getTodoRewardPreview(s, priority, domain, t.effort, 'todo:'+id);
+  const { xp: baseXp, gold: baseGold } = getTodoRewardPreview(s, priority, domain, t.effort, 'todo:'+id);
+  const date=today();
+  const early=earlyBird(t,date);
+  const bird=early && {...early,xp:Math.round(baseXp*early.percent/100)};
+  delete t.originalDeadline;
+  const project=advanceProject(s,t,date);
+  const xpGain=baseXp+(bird?.xp??0)+(project?.xp??0);
+  const goldGain=baseGold+(project?.gold??0);
+  const skillUp=project?.skill ? grantDomainXp(s,project.domain,project.skill) : false;
   const isSpecial = priority === 'A';
   const rawDmg =
     Math.max(4, 10 + Math.floor(st.str / 2)) +
@@ -2290,7 +2300,6 @@ export function completeTodo(
   const dmgGain = favoredTask(s)==='todo:'+id ? Math.round(mechRes.dmg*1.5) : mechRes.dmg;
 
   (s.companionQuestChecks ??= {})[domain] = companionQuestCount(s) + 1;
-  const date = today();
   if(t.repeat) t.streak=(t.dueDate && t.dueDate<date?0:t.streak??0)+1;
   t.done = true;
   t.completedOn = today();
@@ -2299,6 +2308,10 @@ export function completeTodo(
   if (t.repeat && !t.chainId) s.todos.push(repeatTodo(t,uid(),date));
   advanceJourneys(s, 'todo:' + id);
   recordEntry(s, date, t.title);
+  if(project?.marks.includes(100)){
+    unlockTrophy(s,'questline:'+project.id);
+    recordEntry(s,date,'🏆 '+(s.language==='de'?'Projekt abgeschlossen':'Questline complete')+' · '+project.name);
+  }
   s.skillTree.waitingXp++;
   dailyRecord.todosCompleted = dailyRecord.todosCompleted === undefined
     ? s.todos.filter((task) => task.done && task.completedOn === date).length
@@ -2334,7 +2347,8 @@ export function completeTodo(
     xp: xpGain,
     gold: goldGain,
     specialStrike: isSpecial,
-    domainLeveled: false,
+    bonus:bird||project?{bird,project}:undefined,
+    domainLeveled: skillUp,
     affinityHit,
     mechanicImpact: mechRes.impact,
   };
@@ -2691,6 +2705,7 @@ export function cancelFocusSession(s: HeroSave): void {
 }
 
 export function completeFocusSession(s: HeroSave): {
+  bonus?:TaskBonus;
   ok: boolean;
   xp: number;
   gold: number;
@@ -2817,12 +2832,14 @@ export function completeFocusSession(s: HeroSave): {
     unlockTrophy(s, 'focus-adept');
   }
 
+  let bonus:TaskBonus|undefined;
   let questCompleted = false;
   if (active.questRefType === 'habit' && active.questRefId) {
     const res = completeHabit(s, active.questRefId);
     questCompleted = res.ok;
   } else if (active.questRefType === 'todo' && active.questRefId) {
     const res = completeTodo(s, active.questRefId);
+    bonus=res.bonus;
     questCompleted = res.ok;
   }
 
@@ -2842,7 +2859,7 @@ export function completeFocusSession(s: HeroSave): {
     gold: totalGold,
     domainXp,
     leveledUp,
-    questCompleted,
+    questCompleted, bonus,
     roomsCleared,
     bossDmg: raidDamage,
     mechanicImpact: focusMech.impact,
@@ -3879,11 +3896,11 @@ export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = f
   if (resetMode === 'clear-all') {
     const activeSteps = new Set(readAdventure(s).chains.map(({ todoId }) => todoId));
     const beforeCount = s.todos.length;
-    s.todos = s.todos.filter((todo) => (activeSteps.has(todo.id) || todo.stake || todo.repeat) && !todo.done);
+    s.todos = s.todos.filter((todo) => (activeSteps.has(todo.id) || projectFor(s,todo.id) || todo.stake || todo.repeat) && !todo.done);
     todosResetCount = beforeCount - s.todos.length;
   } else if (resetMode === 'uncheck-all') {
     const beforeCount = s.todos.length;
-    s.todos = s.todos.filter((todo) => (!todo.chainId && !todo.repeat) || !todo.done);
+    s.todos = s.todos.filter((todo) => (!todo.chainId && !todo.repeat && !s.questlines?.some(p=>p.steps.some(step=>step.id===todo.id))) || !todo.done);
     todosResetCount = beforeCount - s.todos.length;
     for (const t of s.todos) {
       if (t.done) {

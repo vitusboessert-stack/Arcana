@@ -1,3 +1,5 @@
+import {Questlines} from './Questlines';
+import {EarlyFeather} from './TaskBonus';
 import {useView} from './viewMemory';
 import {isOverdue,showTodoCheck} from '../engine/todoSchedule';
 import { HeaderSlot } from './HeaderSlot';
@@ -13,8 +15,8 @@ import type { HeroSave, TodoItem } from '../types/arcana';
 
 export const effortLabels = { varies:['Variiert','Varies'], light:['Leicht','Light'], medium:['Mittel','Medium'], heavy:['Hoch','Heavy'] } as const;
 
-export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,settings}: {
-  save:HeroSave;onAdd:()=>void;onEdit:(todo:TodoItem)=>void;onComplete:(id:string)=>void;onToggleStep:(id:string,index:number)=>void;settings:ReactNode;
+export function TodoWorkspace({save,update,onAdd,onEdit,onComplete,onToggleStep,settings}: {
+  update:(fn:(s:HeroSave)=>void)=>void;save:HeroSave;onAdd:()=>void;onEdit:(todo:TodoItem)=>void;onComplete:(id:string)=>void;onToggleStep:(id:string,index:number)=>void;settings:ReactNode;
 }) {
   const de=save.language==='de';
   const lang=de?0:1;
@@ -43,11 +45,35 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
     if (effort!=='all' && (todo.effort ?? 'varies')!==effort) return false;
     if (range==='today' && todo.dueDate!==date || range==='week' && (!todo.dueDate || todo.dueDate<date || todo.dueDate>shiftDate(date,6))
       || range==='undated' && todo.dueDate || range==='overdue' && (!todo.dueDate || todo.dueDate>=date)) return false;
-    return todo.title.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
+    return save.questlines?.some(p=>p.steps.some(step=>step.id===todo.id) && p.name.toLowerCase().includes(query.trim().toLowerCase())) || todo.title.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
   }).sort((a,b)=>Number(blessed(b))-Number(blessed(a)) || Number(a.snoozedOn===date)-Number(b.snoozedOn===date) || (sort==='title' ? a.title.localeCompare(b.title,save.language)
     : sort==='priority' ? (a.priority ?? 'B').localeCompare(b.priority ?? 'B')
       : (a.dueDate || '9999').localeCompare(b.dueDate || '9999')));
   const dateLabel=(value:string)=>new Date(`${value}T12:00:00`).toLocaleDateString(de?'de-DE':'en-GB',{day:'numeric',month:'short'});
+  const grouped=new Set(save.questlines?.flatMap(p=>p.steps.map(step=>step.id)));
+  const standalone=todos.filter(t=>!grouped.has(t.id));
+  const renderRow=(todo:TodoItem)=>{
+      const checked=showTodoCheck(todo,date);
+      return <li key={todo.id}><div className="todo-flat-row" data-overdue={isOverdue(todo,date)} data-pinned={save.dailyPriority?.date===date && save.dailyPriority.key==='todo:'+todo.id} data-favored={blessed(todo)} data-done={checked}>
+      <button type="button" className="todo-row-edit" onClick={()=>onEdit(todo)}>
+        <HabitArt title={todo.title} domain={todo.domain ?? inferDomain(todo.title)} />
+        <span className="min-w-0 flex-1">
+          <span className="todo-row-title compact-task-title">{todo.title}</span>
+          <span className="task-row-meta">
+            <TaskMeta task={todo} lang={save.language} blessed={blessed(todo)}/>
+            {(todo.dueDate||todo.dueTime) && <span className="truncate">· {todo.dueDate && <><EarlyFeather todo={todo} date={date}/>{dateLabel(todo.dueDate)}</>} {todo.dueTime}</span>}
+          </span>
+        </span>
+      </button>
+      <button type="button" className="todo-row-check" disabled={todo.done || (!!todo.repeat && todo.dueDate>date)} aria-label={checked ? (de?`${todo.title} erledigt`:`${todo.title} completed`) : (de?`${todo.title} erledigen`:`Complete ${todo.title}`)}
+        onClick={() => {
+          if(!todo.repeat) setRecentlyChecked(current => current.includes(todo.id) ? current : [...current, todo.id]);
+          onComplete(todo.id);
+        }}><span>{checked && <Check size={14} strokeWidth={3} className={recentlyChecked.includes(todo.id) ? 'animate-check-pop' : undefined}/>}</span></button>
+      </div>
+      {todo.steps && todo.steps.length > 0 && <TaskChecklist steps={todo.steps} de={de} onToggle={index=>onToggleStep(todo.id,index)} />}
+    </li>;
+  };
   return <section className="todo-workspace">
     <HeaderSlot><header className="page-top-bar task-workspace-header todo-workspace-header">
       <h1>{de?'Aufgaben':'To-Dos'}</h1>
@@ -75,27 +101,11 @@ export function TodoWorkspace({save,onAdd,onEdit,onComplete,onToggleStep,setting
       </select></label>
     </div>
     {stack && settings}
-    {todos.length ? <ul className="todo-flat-list">{todos.map(todo=>{
-      const checked=showTodoCheck(todo,date);
-      return <li key={todo.id}><div className="todo-flat-row" data-overdue={isOverdue(todo,date)} data-pinned={save.dailyPriority?.date===date && save.dailyPriority.key==='todo:'+todo.id} data-favored={blessed(todo)} data-done={checked}>
-      <button type="button" className="todo-row-edit" onClick={()=>onEdit(todo)}>
-        <HabitArt title={todo.title} domain={todo.domain ?? inferDomain(todo.title)} />
-        <span className="min-w-0 flex-1">
-          <span className="todo-row-title compact-task-title">{todo.title}</span>
-          <span className="task-row-meta">
-            <TaskMeta task={todo} lang={save.language} blessed={blessed(todo)}/>
-            {(todo.dueDate||todo.dueTime) && <span className="truncate">· {todo.dueDate && dateLabel(todo.dueDate)} {todo.dueTime}</span>}
-          </span>
-        </span>
-      </button>
-      <button type="button" className="todo-row-check" disabled={todo.done || (!!todo.repeat && todo.dueDate>date)} aria-label={checked ? (de?`${todo.title} erledigt`:`${todo.title} completed`) : (de?`${todo.title} erledigen`:`Complete ${todo.title}`)}
-        onClick={() => {
-          if(!todo.repeat) setRecentlyChecked(current => current.includes(todo.id) ? current : [...current, todo.id]);
-          onComplete(todo.id);
-        }}><span>{checked && <Check size={14} strokeWidth={3} className={recentlyChecked.includes(todo.id) ? 'animate-check-pop' : undefined}/>}</span></button>
-      </div>
-      {todo.steps && todo.steps.length > 0 && <TaskChecklist steps={todo.steps} de={de} onToggle={index=>onToggleStep(todo.id,index)} />}
-    </li>})}</ul> : allClear ? (
+    <Questlines save={save} update={update} rows={todos} renderRow={renderRow} status={status}
+      query={query.trim()} filtered={!!query.trim()||range!=='all'||effort!=='all'}
+      reset={()=>{setStatus('unfinished');setRange('all');setEffort('all');setQuery('')}}/>
+    {standalone.length ? <ul className="todo-flat-list">{standalone.map(renderRow)}</ul>
+    : todos.length || (status!=='unfinished' && save.questlines?.some(p=>p.completedOn) && !query.trim()) ? null : allClear ? (
       <EmptyTodos de={de} completed={save.todos.length > 0} onAdd={onAdd}/>
     ) : <p className="todo-workspace-empty">{de?'Keine Aufgaben in dieser Ansicht.':'No tasks in this view.'}</p>}
   </section>;

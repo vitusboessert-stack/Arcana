@@ -1,3 +1,4 @@
+import {TaskBonusSheet} from './TaskBonus';
 import { SceneAction } from './SceneAction';
 import { visibleClock } from "../engine/visibleClock";
 import { useDraggableDialog } from './sheetDrag';
@@ -15,6 +16,7 @@ import { FocusScene } from './FocusScene';
 import './focusRoom.css';
 
 export interface FocusClaimResult {
+  bonus?:import('../engine/questlines').TaskBonus;
   xp: number;
   gold: number;
   domainXp: number;
@@ -375,6 +377,8 @@ export function FocusDungeonView({
 }
 
 function FocusRewardSheet({ result, de, onClose, onRest }: { onRest: () => void; result: FocusClaimResult; de: boolean; onClose: () => void }) {
+  const [showBonus,setShowBonus]=useState(Boolean(result.bonus));
+  if(showBonus && result.bonus)return <TaskBonusSheet bonus={result.bonus} de={de} close={()=>setShowBonus(false)}/>;
   const rewards = [
     { kind: 'xp', label: de ? 'Erfahrung' : 'Experience', value: `+${result.xp} XP` },
     { kind: 'gold', label: 'Gold', value: `+${result.gold} Gold` },
