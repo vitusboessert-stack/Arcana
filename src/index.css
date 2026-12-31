@@ -3059,7 +3059,7 @@ html[data-touch] :focus { outline: none !important; }
 dialog.slow-sheet {max-height:calc(100svh - env(safe-area-inset-top) - 8px);overflow:hidden;bottom:0}
 .slow-sheet[open] {display:flex;flex-direction:column}
 .slow-sheet form {flex:1 1 auto;display:flex;flex-direction:column;min-height:0;min-width:0;overflow-wrap:anywhere}
-.slow-sheet .completion-emblem {grid-column:2;--shell-line:#2e3429}
+.slow-sheet .completion-emblem {--shell-line:#2e3429}
 .slow-copy {text-align:center}
 .slow-sheet p {font-size:14px;line-height:1.4;color:#c6c3ce;text-align:center;margin-top:8px}
 .slow-copy p+p {color:#d6c2ef}
@@ -3312,7 +3312,7 @@ body .house-scene header > button:is(:has(+ button), button + button) {
   min-width:0;
 }
 body .house-scene header > button + button {margin-inline-start:-4px}
-.milestone .completion-emblem {grid-column:2;color:#f5b369;background:#412c24}
+.milestone .completion-emblem {color:#f5b369;background:#412c24}
 .milestone-name {text-align:center;color:var(--ui-secondary);overflow-wrap:anywhere}
 @media(prefers-reduced-motion:no-preference){
   .milestone .completion-emblem svg {animation:streak-flare 540ms ease-out both}
@@ -3932,3 +3932,81 @@ body .game-shell :is(.camp-view-fit,.focus-room) > .scene-action {
   background:repeating-linear-gradient(120deg,#90744b 0 3px,#695940 3px 6px);
 }
 .dock-meter .pending-hit + span {position:relative}
+
+/* Leave space inside the dialog for the badge above the visible card. */
+body dialog:is(.completion-sheet,.weekly-fire:has(.week-prize)) {
+  --medal:clamp(3.5rem,18vw,4.5rem);
+  --lift:calc(var(--medal) / 2);
+  width:min(86%,29rem);
+  bottom:max(1rem,env(safe-area-inset-bottom));
+  max-height:calc(100dvh - env(safe-area-inset-top) - max(1rem,env(safe-area-inset-bottom)) - .5rem);
+  padding:var(--lift) 0 0;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  overflow:auto;
+  box-shadow:none;
+}
+body dialog.completion-sheet.slow-sheet {overflow:hidden}
+dialog.completion-sheet > .completion-sheet-content,
+dialog.weekly-fire:has(.week-prize) > section {
+  position:relative;
+  background:var(--surface-sheet);
+  border-radius:1.45rem;
+  padding:0 clamp(.875rem,3.6vw,1.25rem) 1rem;
+  box-shadow:inset 0 0 0 1px #ffffff0c;
+}
+.completion-sheet .completion-toolbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  min-height:calc(var(--lift) + .65rem);
+}
+.completion-sheet .completion-toolbar > button:last-child {margin-left:auto}
+body dialog.completion-sheet .completion-toolbar button,
+body dialog.completion-sheet button.promotion-close {
+  background:var(--surface-elevated);
+  margin-top:.4rem;
+  height:2rem;min-height:2rem;min-width:2rem;
+  padding:0 .65rem;
+  color:#ebebf1;
+  font-size:.8rem;
+}
+body dialog.completion-sheet .completion-toolbar button[data-sheet-close],
+body dialog.completion-sheet button.promotion-close {width:2rem;padding:0}
+.completion-sheet .completion-toolbar > :is(.completion-emblem,svg),
+dialog.weekly-fire .week-prize > .completion-emblem,
+dialog.completion-sheet .promotion-ring {
+  position:absolute;top:0;left:50%;translate:-50% -50%;
+  width:var(--medal);height:var(--medal);margin:0;
+  z-index:1;pointer-events:none;
+  box-shadow:0 6px 14px #0003;
+}
+dialog.completion-sheet.promotion {--medal:clamp(5rem,25vw,6.4rem)}
+dialog.completion-sheet.promotion > .completion-sheet-content {padding-top:calc(var(--lift) + .85rem)}
+dialog.completion-sheet .completion-divider {justify-content:center;color:var(--accent-primary);font-size:.72rem}
+.completion-sheet .completion-divider::before,.completion-sheet .completion-divider::after {background:#ffffff18}
+.completion-sheet .completion-toolbar + .completion-divider::before,
+.completion-sheet .completion-toolbar + .completion-divider::after {display:none}
+.completion-sheet .completion-task-name {color:#abc69c}
+.completion-sheet.milestone .completion-task-name {color:#f5c187}
+.completion-sheet:is(.focus-reward-sheet,.daily-trophy,.trial-sheet) .completion-task-name {color:#f2d399}
+.completion-sheet .completion-rewards > div {
+  border:0;min-height:3.05rem;padding:.45rem .7rem;border-radius:.75rem;
+}
+.completion-sheet .completion-rewards dt {font:700 .95rem var(--font-display)}
+.completion-rewards dt > span[aria-hidden] {
+  display:grid;place-items:center;width:2rem;height:2rem;flex:none;
+  background:#ffffff0c;border-radius:50%;
+}
+.completion-sheet .completion-rewards dd {font-weight:700}
+@media(max-height:650px){
+  body dialog.completion-sheet {--medal:3.2rem}
+  .completion-sheet .completion-rewards > div {min-height:2.5rem;padding-block:.25rem}
+}
+/* Preserve the touch area around the compact controls. */
+.completion-sheet .completion-toolbar button {position:relative}
+body dialog.completion-sheet :is(.completion-toolbar button,.promotion-close)::before {
+  content:"";display:block;position:absolute;inset:-6px;
+}
+.completion-sheet .completion-toolbar > svg {box-shadow:none;filter:drop-shadow(0 4px 6px #0003)}
