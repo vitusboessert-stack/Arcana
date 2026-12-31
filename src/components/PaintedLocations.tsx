@@ -1,8 +1,11 @@
-import { useId, useLayoutEffect, useRef } from 'react';
+import { useId } from 'react';
 import { campImage } from '../sceneImages';
 import type { TimePhase, WeatherKind } from '../engine/atmosphere';
 
 import { campLight } from '../engine/campLight';
+
+// Source coordinates in the original 480-unit painting.
+const campBands = [[0, 105], [105, 284], [389, 91]] as const;
 
 const presetHour = { dawn: 6, day: 12, dusk: 20, night: 23 };
 
@@ -13,30 +16,19 @@ export function PaintedCamp({ phase, weather, hour = presetHour[phase] }: { phas
   const snow = weather === 'snow';
   const filter = `brightness(${light.brightness * (storm ? .82 : 1)}) saturate(${storm || snow ? .74 : 1})`;
 
-  const canvas = useRef<HTMLCanvasElement>(null);
-  useLayoutEffect(() => {
-    // Paint all three bands in one frame, avoiding partial SVG <use> paints in WebKit.
-    function paint() {
-      const ctx = canvas.current?.getContext('2d');
-      if (!ctx || !campImage.naturalWidth) return;
-      const scale = campImage.naturalHeight / 480;
-      function band(start: number, end: number, y: number, height: number) {
-        ctx?.drawImage(campImage, 0, start * scale, campImage.naturalWidth, (end-start) * scale,
-          0, y * 3, 1080, height * 3);
-      }
-      band(0, 105, 0, 195);
-      band(105, 389, 195, 284);
-      band(389, 480, 479, 201);
-    }
-    if (campImage.complete) paint();
-    else campImage.addEventListener('load', paint);
-    return () => campImage.removeEventListener('load', paint);
-  }, []);
-
   return (
-    <div className="painted-camp-art relative overflow-hidden bg-[#0d0d10] bg-cover" style={{backgroundImage:`url("${campImage.src}")`}} aria-hidden="true">
-      <canvas ref={canvas} width={1080} height={2040}
-        className="absolute inset-0 h-full w-full object-cover transition-[filter] duration-500" style={{filter}} />
+    <div className="painted-camp-art overflow-hidden bg-[#0d0d10]" aria-hidden="true">
+      {/* Match the overlay's centered 360 × 680 slice even after a WebKit surface loss.
+          Only the sky and foreground stretch. The middle stays aligned with the seats. */}
+      <div className="camp-backdrop" style={{filter}}>
+        {campBands.map(([start, height]) => (
+          <div key={start} className="relative overflow-hidden">
+            <img src={campImage.src} alt="" draggable={false} loading="eager"
+              style={{position:'absolute', left:0, width:'100%', height:480 / height * 100 + '%',
+                top:-start / height * 100 + '%'}} />
+          </div>
+        ))}
+      </div>
       <div className="camp-sky" style={{background:light.sky, opacity: .35 + light.stars*.42}} />
       <svg viewBox="0 -90 360 680" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 h-full w-full">
         <defs>

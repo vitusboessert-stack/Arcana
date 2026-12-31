@@ -3842,3 +3842,15 @@ body .game-shell .task-header-actions button::before {
 .focus-room .portal-sheet :is(.focus-options-card,.focus-reward-row) {background:var(--surface-panel)}
 .completion-sheet.trial-sheet {width:min(100%,34rem);padding:12px 0 calc(16px + env(safe-area-inset-bottom))}
 .trial-sheet .completion-sheet-content {background:transparent;border:0;padding:0 16px}
+
+.painted-camp-art .camp-backdrop {
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%, -50%);
+  width:max(100cqw, calc(100cqh * 360 / 680));
+  height:max(100cqh, calc(100cqw * 680 / 360));
+  display:grid;
+  grid-template-rows:195fr 284fr 201fr;
+  transition:filter .5s ease;
+}
