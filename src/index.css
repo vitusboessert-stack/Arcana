@@ -3413,7 +3413,7 @@ html[data-scene-idle] [data-favored=true]::after {
     padding:6px 12px calc(4px + var(--dock-overlap));
     border-radius:18px 18px 0 0;
   }
-  .game-shell:has(.session-dock) .pixel-dock .dock-panel {border-top-left-radius:0;border-top-right-radius:0;box-shadow:none}
+  .game-shell:has(.session-dock) .pixel-dock .dock-panel {border-top-left-radius:0;border-top-right-radius:0;box-shadow:inset 0 2px 0 rgb(0 0 0 / .16)}
   .camp-workspace .v-town {width:100%}
   .v-town .v-fountain {bottom:calc(var(--dock-height) + 4px)}
   .camp-workspace .painted-camp-actions .camp-pet-seat {
@@ -3461,8 +3461,8 @@ html[data-scene-idle] [data-favored=true]::after {
   .dock-panel .v-switch .ui-dock-label {
     position:absolute;top:89%;height:23%;min-width:94%;border-radius:100px;
     display:flex;align-items:center;justify-content:center;gap:.8cqw;padding-inline:1.6cqw;
-    background:color-mix(in srgb,var(--arcana-lavender) 16%,#15131a);
-    border:1px solid color-mix(in srgb,var(--arcana-lavender) 70%,transparent);
+    background:#393c43;color:var(--arcana-lavender);
+    border:1px solid transparent;
     white-space:nowrap;
   }
   .dock-panel .v-switch-arrow {width:1em;height:1em}
