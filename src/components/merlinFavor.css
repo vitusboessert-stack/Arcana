@@ -6,15 +6,15 @@ body :is(.habit-task-card,.todo-flat-row)[data-favored=true] {
 [data-favored=true] .task-row-meta {flex-wrap:wrap}
 .favor-extra {color:#ffe67a;font-weight:700;white-space:nowrap}
 [data-favored=true] :is(.habit-task-check,.todo-row-check span) {border-color:#f5da62;background-color:#f5da6214}
-[data-favored=true]::after,[data-favored=true]::before {
+:is([data-favored=true],[data-pinned=true])::after,:is([data-favored=true],[data-pinned=true])::before {
   content:'✦';position:absolute;right:47px;top:9%;font-size:12px;
   color:#fff4af;text-shadow:0 0 6px #ffdf52;pointer-events:none;
 }
-[data-favored=true]::before {right:60px;top:auto;bottom:9%;font-size:9px}
-[data-favored=true] .compact-task-title {padding-right:12px}
+:is([data-favored=true],[data-pinned=true])::before {right:60px;top:auto;bottom:9%;font-size:9px}
+:is([data-favored=true],[data-pinned=true]) .compact-task-title {padding-right:12px}
 @media(prefers-reduced-motion:no-preference){
-  [data-favored=true]::after,[data-favored=true]::before {animation:favor-glint 3.8s ease-in-out infinite}
-  [data-favored=true]::before {animation-delay:-1.4s}
+  :is([data-favored=true],[data-pinned=true])::after,:is([data-favored=true],[data-pinned=true])::before {animation:favor-glint 3.8s ease-in-out infinite}
+  :is([data-favored=true],[data-pinned=true])::before {animation-delay:-1.4s}
   @keyframes favor-glint {0%,70%,100%{opacity:0;scale:.45}85%{opacity:1;scale:1}}
 }
 .td-body .td-tags :is(.favor-tag,.overdue-tag) {border-radius:14px;padding:4px 10px;background:#f4da70;color:#30210a;font-size:var(--ui-caption);font-weight:700}
@@ -35,21 +35,16 @@ dialog.favor-sheet {background:var(--surface-sheet);border-color:#ffffff19;borde
 .favor-info .v-action {border-radius:14px}
 .td-body .td-tags .overdue-tag {background:var(--accent-danger);color:#291316}
 
-body :is(.habit-task-card,.todo-flat-row)[data-pinned=true] {
+body .game-shell :is(.habit-task-card,.todo-flat-row)[data-pinned=true] {
   position:relative;
-  box-shadow:inset 3px 0 #78e5ac;
-  background-image:linear-gradient(100deg,#295043,#293633 64%,#293032);
-}
-body :is(.habit-task-card,.todo-flat-row)[data-pinned=true][data-favored=true] {
-  background-image:linear-gradient(105deg,#295043,#343729 46%,#554721);
+  background:radial-gradient(ellipse at 90% 0%,#65d79538,transparent 64%),
+    linear-gradient(110deg,#26513f,#21392f 75%);
+  box-shadow:none;
 }
 [data-pinned=true] .compact-task-title::before {
-  content:'★';color:#88efb7;margin-right:5px;text-shadow:0 0 7px #66e69980;
+  content:'★';color:#9de6ba;margin-right:5px;
 }
-[data-pinned=true] .compact-task-title::after {
-  content:'✦';position:absolute;left:7px;top:6px;color:#aeffd0;
-  font-size:12px;text-shadow:0 0 6px #54ffa0;pointer-events:none;
-}
-@media(prefers-reduced-motion:no-preference){
-  [data-pinned=true] .compact-task-title::after {animation:favor-glint 3s ease-in-out infinite}
+.game-shell [data-pinned=true]::before,
+.game-shell [data-pinned=true]::after {
+  color:#c1ffda;text-shadow:0 0 6px #65da97;
 }

@@ -59,7 +59,6 @@ export function TaskDetails({save,task,close,act,onPriority}:{
           <div><span className="td-time"><TimeOfDayIcon slot={task.timeOfDay ?? "any"} />{getTimeOfDayLabel(task.timeOfDay ?? "any",lang)}</span>
           <h2>{task.title}</h2></div>
           <button aria-label={t('More actions','Weitere Aktionen')} aria-expanded={menu} className="td-more" onClick={()=>setMenu(!menu)}><FilledIcon name="more"/></button>
-          <button data-sheet-close aria-label={t('Close','Schließen')} onClick={()=>dismiss()}/>
         </header>
         {menu && <>
           <button className="td-dismiss" aria-label={t('Close menu','Menü schließen')} onClick={()=>setMenu(false)}/>

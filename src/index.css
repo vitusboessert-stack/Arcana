@@ -3364,8 +3364,8 @@ body .house-scene header > button + button {margin-inline-start:-4px}
 /* Only ambient scenery. Keep controls, transitions and progress indicators live. */
 html:is([data-scene-idle],[data-scene-scroll]) :is(.painted-camp-frame svg, .focus-scene, .v-effects, .v-town-art, .house-art) *,
 html[data-scene-idle] :is(.journal-rain, .journal-pollen),
-html[data-scene-idle] [data-favored=true]::before,
-html[data-scene-idle] [data-favored=true]::after {
+html[data-scene-idle] :is([data-favored=true],[data-pinned=true])::before,
+html[data-scene-idle] :is([data-favored=true],[data-pinned=true])::after {
   animation-play-state: paused !important;
 }
 
@@ -3679,7 +3679,7 @@ body .arc-action {
   color: white;
   opacity: 0.86;
 }
-body .game-shell .todo-flat-row[data-overdue='true'] {
+body .game-shell .todo-flat-row[data-overdue='true']:not([data-pinned=true]) {
   position: relative;
   background:
     radial-gradient(ellipse at 90% 0%, #e77c7240, transparent 70%),
