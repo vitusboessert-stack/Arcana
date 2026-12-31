@@ -2018,8 +2018,13 @@ function AchievementsSection({ save }: { save: HeroSave }) {
     ...prologueEntries,
     ...tieredList.filter((e) => e.vaultSlot === 'milestones'),
   ];
-  const visibleEntries = vaultView === 'core4x4' ? coreGridEntries : milestoneEntries;
+  const [filter, setFilter] = useView<'all' | 'next' | 'earned'>('vault.filter','all');
+  const collection = vaultView === 'core4x4' ? coreGridEntries : milestoneEntries;
 
+  const visibleEntries = filter === 'all' ? collection : filter === 'earned'
+    ? collection.filter(entry => entry.unlocked)
+    : collection.filter(entry => !entry.unlocked)
+        .sort((a,b) => b.current / b.target - a.current / a.target);
   const totalUnlocked = allEntries.filter((a) => a.unlocked).length;
   const totalPossible = allEntries.length;
   return (
@@ -2030,12 +2035,21 @@ function AchievementsSection({ save }: { save: HeroSave }) {
           <h2>{de ? 'Deine Sammlung' : 'Your collection'}</h2>
           <p>{totalUnlocked} / {totalPossible} {de ? 'freigeschaltet' : 'unlocked'}</p>
         </div>
+        <strong>{Math.round(100 * totalUnlocked / totalPossible)}%</strong>
         <progress max={totalPossible} value={totalUnlocked} aria-label={de ? 'Freigeschaltete Erfolge' : 'Unlocked achievements'} />
       </section>
       <div className="reflection-tabs" role="group" aria-label={de ? 'Sammlung' : 'Collection'}>
         <button type="button" aria-pressed={vaultView === 'core4x4'} onClick={() => setVaultView('core4x4')}>{de ? 'Ruhmeshalle' : 'Relic Vault'}</button>
         <button type="button" aria-pressed={vaultView === 'milestones'} onClick={() => setVaultView('milestones')}>{de ? 'Meilensteine' : 'Milestones'}</button>
       </div>
+      <div className="achievement-filters" role="group" aria-label={de ? 'Erfolge filtern' : 'Filter achievements'}>
+        {([['all', de ? 'Alle' : 'All'], ['next', de ? 'Als Nächstes' : 'Closest first'],
+          ['earned', de ? 'Erreicht' : 'Unlocked']] as const).map(([key, label]) =>
+          <button type="button" key={key} aria-pressed={filter === key} onClick={() => setFilter(key)}>{label}</button>)}
+      </div>
+      {!visibleEntries.length && <p role="status">{filter === 'earned'
+        ? (de ? 'Hier hast du noch keine Erfolge freigeschaltet.' : 'No achievements unlocked here yet.')
+        : (de ? 'Alle Erfolge dieser Sammlung erreicht!' : 'All achievements in this collection unlocked!')}</p>}
       <div className="reflection-card achievement-list">
         {visibleEntries.map(entry => {
           const expanded = selectedId === entry.id;
@@ -2046,12 +2060,13 @@ function AchievementsSection({ save }: { save: HeroSave }) {
               <span className="achievement-medal" data-unlocked={entry.unlocked}>
                 <AchievementArt id={entry.id} />
               </span>
-              <span className="achievement-label"><strong>{entry.title}</strong><small>{entry.tier}</small></span>
+              <span className="achievement-label"><strong>{entry.title}</strong><small>{entry.tier}</small>
+                {!entry.unlocked && <progress max={entry.target} value={current} aria-label={entry.title} />}
+              </span>
               <span className="achievement-status">{entry.unlocked ? <BadgeCheck size={16} aria-label={de ? 'Freigeschaltet' : 'Unlocked'} /> : `${current}/${entry.target}`}</span>
             </button>
             {expanded && <div className="achievement-detail">
               <p>{entry.desc}</p>
-              <progress max={entry.target} value={current} aria-label={entry.title} />
             </div>}
           </div>;
         })}

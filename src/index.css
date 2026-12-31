@@ -3881,3 +3881,29 @@ body .game-shell :is(.camp-view-fit,.focus-room) > .scene-action {
 .focus-room .session-sheet {
   --surface-sheet:var(--header-control-bg);
 }
+
+/* Village has no action buttons to establish the row height. */
+.camp-overlay-header h1, .focus-overlay-header h1 {display:flex;align-items:center;min-height:var(--ui-touch)}
+.camp-overlay-header, .focus-overlay-header {
+  --ui-header-control: 30px;
+  --ui-header-icon: 16px;
+}
+.achievement-overview {grid-template-columns:auto minmax(0,1fr) auto}
+.achievement-overview > strong {font:700 1.45rem var(--font-display);color:var(--arcana-lavender)}
+.achievement-filters {display:flex;flex-wrap:wrap;gap:6px}
+.achievement-filters button {
+  min-height:36px;padding:6px 12px;border-radius:999px;
+  font:600 13px var(--font-sans);background:var(--surface-panel);color:var(--ui-secondary)
+}
+.achievement-filters button[aria-pressed=true] {background:var(--arcana-lavender);color:#18151c}
+.achievement-list:empty {display:none}
+.achievement-row .achievement-medal,.achievement-overview .achievement-medal {background:var(--header-control-bg)}
+.achievement-label strong {overflow-wrap:anywhere}
+.achievement-row[aria-expanded=true] .achievement-label strong {color:var(--arcana-lavender)}
+.achievement-row .achievement-status svg {color:var(--arcana-lavender)}
+.reflection-layout .achievement-label progress,.achievement-overview progress {
+  display:block;appearance:none;border:0;border-radius:8px;overflow:hidden;
+  background:#ffffff18;margin-top:4px;accent-color:var(--arcana-lavender)
+}
+.achievement-label progress::-webkit-progress-bar,.achievement-overview progress::-webkit-progress-bar {background:transparent}
+.achievement-label progress::-webkit-progress-value,.achievement-overview progress::-webkit-progress-value {background:var(--arcana-lavender);border-radius:8px}
