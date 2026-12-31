@@ -3647,24 +3647,23 @@ body .arc-action {
   border-radius: 8px;
   padding-inline: 10px;
 }
-.game-shell .scene-action.camp-context {
-  grid-template-columns: minmax(0, 1fr) 44px;
-  padding-right: 6px;
+.scene-action > span {min-width:0}
+.scene-action strong {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.habit-workspace .merlin-dialogue, .habit-workspace .merlin-nameplate {
+  background:var(--slate-card);
+  border-color:#ffffff1a;
 }
-.camp-context button:first-child {
-  text-align: left;
-  min-width: 0;
+.camp-destinations {
+  background:var(--slate-card);border-radius:var(--radius-task);
+  margin-block:12px 4px;padding:0 12px;
 }
-.camp-context strong {
-  display: block;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+.camp-destinations button {
+  display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:12px;
+  width:100%;min-height:48px;text-align:left;font:600 15px var(--font-sans);
 }
-.camp-context button:last-child {
-  font-size: 23px;
-  height: 44px;
-}
+.camp-destinations button + button {border-top:1px solid #ffffff12}
+.camp-destinations svg {color:var(--arcana-lavender)}
+.camp-destinations span {color:var(--ui-secondary);font-variant-numeric:tabular-nums}
 .dock-meter svg {
   position: absolute;
   height: 72%;
@@ -3785,11 +3784,6 @@ body
     .task-create-sheet .habit-art
   ) {
   border-radius: var(--radius-control);
-}
-body .game-shell .camp-context button:last-child {
-  display: grid;
-  place-items: center;
-  color: var(--arcana-lavender);
 }
 body .game-shell .arc-box textarea,
 body textarea.arc-box {

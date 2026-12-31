@@ -142,10 +142,11 @@ function CampDay({
   ];
   const waiting=queue.filter(i=>i.type==='habit').length
   const arrived=save.village?.trip && save.village.trip.end<=now.getTime()
+  const reflectionDue = hour>=18 && !camp?.reflections?.[date] && !record?.note;
   const action=arrived ? {heading:de?'Zurück von der Reise':'Expedition returned',subtitle:de?'Hol deine Belohnung ab':'Collect your rewards',run:showTrip}
-    :hour>=18&&!camp?.reflections?.[date]&&!record?.note?{heading:de?'Dein Tag im Rückblick':'A day worth remembering',subtitle:de?'Schreib deinen Tagesrückblick':'Write your evening reflection',run:()=>onOpenRealm('Adventurer Journal')}
-    :hour<12&&waiting?{heading:(de?'Guten Morgen, ':'Good morning, ')+save.name,subtitle:de?'Offene Habits: '+waiting:'Habits waiting: '+waiting,run:()=>showTasks('habits')}
-    :queue.length===1?{heading:de?'Noch eine Aufgabe':'One step remaining',subtitle:queue[0].task.title,run:()=>openTask(queue[0].task)}:undefined
+    :reflectionDue?{heading:de?'Dein Tag im Rückblick':'A day worth remembering',subtitle:de?'Schreib deinen Tagesrückblick':'Write your evening reflection',run:()=>onOpenRealm('Adventurer Journal')}
+    :hour<12&&waiting?{heading:(de?'Guten Morgen, ':'Good morning, ')+save.name,subtitle:de?'Offene Habits: '+waiting:'Habits waiting: '+waiting}
+    :queue.length===1?{heading:de?'Noch eine Aufgabe':'One step remaining',subtitle:queue[0].task.title}:undefined
   const slot = { morning: 0, day: 1, evening: 2, any: 0 };
   const currentSlot = hour < 12 ? 0 : hour < 18 ? 1 : 2;
   const rank = ({ task, overdue }: typeof queue[number]) =>
@@ -265,11 +266,9 @@ function CampDay({
         <strong>{boss.name}</strong>
       </button>, document.body)}
       {weekly && review && !blocked && !openSheet && <WeeklyCamp save={save} date={date} update={updatePlan} close={()=>showReview(false)}/>}
-      {action ? <div className="scene-action camp-context">
-        <button onClick={action.run}><strong>{action.heading}</strong><small>{action.subtitle}</small></button>
-        <button aria-label={de?'Reise':'Journey'} aria-expanded={journeyOpen} onClick={()=>setJourneyOpen(true)}><FilledIcon name="blades" size={23}/></button>
-      </div>:<SceneAction scene="camp" de={de} expanded={journeyOpen} onOpen={()=>setJourneyOpen(true)}/>}
-      {journeyOpen && !openSheet && !blocked && <CompanionMotionSheet className="companion-sheet journey-sheet"
+      <SceneAction scene="camp" de={de} heading={action?.heading} subtitle={action?.subtitle}
+        expanded={journeyOpen} onOpen={()=>setJourneyOpen(true)}/>
+      {journeyOpen && !openSheet && !blocked && <CompanionMotionSheet dragToClose className="companion-sheet journey-sheet"
         label={de?'Setze deine Reise fort':'Continue your journey'} onClose={()=>setJourneyOpen(false)}>
         {dismiss => (
           <section className="camp-encounter">
@@ -290,7 +289,7 @@ function CampDay({
                     wins={save.bossRotationIndex ?? save.bossWins} />
                 )}
                 <span className="camp-boss-copy">
-                  <small>{!save.encounter ? (de ? 'Nächste Begegnung' : 'Upcoming encounter') :
+                  <small>Boss · {!save.encounter ? (de ? 'Nächste Begegnung' : 'Upcoming encounter') :
                     save.encounter.started ? 'Phase ' + 'I'.repeat(battlePhase(save.bossHp,maxHp)) :
                     (de ? 'Vorbereitung' : 'Preparation') + ' · ' + prep.done + '/3'}</small>
                   <strong>{displayBossName(boss.name)}</strong>
@@ -304,7 +303,19 @@ function CampDay({
                 <span className="font-mono-num">{preparing ? Math.round(prep.fraction * 100) + "%" : `${save.bossHp} / ${maxHp}`}</span>
               </span>
             </button>
-            {next ? <button type="button" className="camp-next-task" onClick={()=>dismiss(prepareNext)}>
+            <div className="camp-destinations">
+              {(['habits','todos'] as const).map(kind => (
+                <button type="button" key={kind} onClick={()=>dismiss(()=>showTasks(kind))}>
+                  <FilledIcon name={kind} size={19}/>
+                  {kind==='habits' ? 'Habits' : 'To-Dos'}
+                  <span>{kind==='habits' ? waiting : queue.length-waiting}</span>
+                  <ChevronRight size={16} aria-hidden/>
+                </button>
+              ))}
+            </div>
+            {action?.run &&
+              <button className="week-invite" onClick={()=>dismiss(action.run)}>{action.subtitle}<ChevronRight size={16}/></button>}
+            {next ? <button type="button" className="camp-next-task" onClick={()=>dismiss(()=>openTask(next.task))}>
               <HabitArt title={next.task.title} domain={domain} />
               <span title={next.task.title}>{next.task.title}</span>
               <ChevronRight size={17} strokeWidth={3} className="camp-boss-chevron" aria-hidden />
