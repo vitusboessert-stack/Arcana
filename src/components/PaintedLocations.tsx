@@ -72,11 +72,11 @@ export function PaintedCamp({ phase, weather, hour = presetHour[phase] }: { phas
           {[0,1,2,3].map(i => <ellipse key={i} cx={228+i%2*4} cy="282" rx="5" ry="8"
             style={{animationDelay: `-${i*1.7}s`}}/>)}
         </g>
-        <CampFlames sparse />
-        <rect x="46" y="211" width="10" height="13" rx="2" fill="#614331" opacity={(1-light.lantern)*.86}/>
+        <g transform="translate(2 4)"><CampFlames sparse /></g>
+        <rect x="45" y="217" width="10" height="13" rx="2" fill="#614331" opacity={(1-light.lantern)*.86}/>
         <g opacity={light.lantern}><g className="tent-light">
-          <circle cx="51" cy="218" r="28" fill={`url(#${id}lanternGlow)`} />
-          <rect x="46" y="211" width="10" height="13" rx="2" fill="#ffdd91" opacity=".47"/>
+          <circle cx="50" cy="224" r="28" fill={`url(#${id}lanternGlow)`} />
+          <rect x="45" y="217" width="10" height="13" rx="2" fill="#ffdd91" opacity=".47"/>
         </g></g>
         <g opacity={light.flies}>
         {light.flies > 0 && !storm && !snow && weather !== 'rain' &&

@@ -87,7 +87,7 @@ function SessionDock({de, time, status, progress, toggle, children}: {
     <div className="session-dock">
       {progress !== undefined && <div className="session-progress" role="progressbar"
         aria-label={de ? 'Fokuszeit' : 'Focus time'} aria-valuenow={Math.round(progress * 100)}>
-        <span style={{transform: `scaleX(${progress})`}} />
+        <span style={{width: `${progress * 100}%`}} />
       </div>}
       <button className="session-summary" aria-haspopup="dialog" aria-expanded={expanded} onClick={() => setExpanded(true)}>
         <span className="session-hourglass"><AchievementArt id="epic-focus-120" /></span>

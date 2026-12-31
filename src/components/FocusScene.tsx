@@ -7,9 +7,10 @@ import { memo, useEffect, useId, useRef } from 'react';
 import { ITEMS, type HeroSave, type OwnedPet } from '../types/arcana';
 import { mixHex, shadeHex } from '../sprites/PixelGrid';
 import { paintPet, paintPetFromBehind } from '../sprites/paintedPets';
+import { useAtmosphere } from '../engine/atmosphere';
 import portalArt from '../assets/focus/portal.webp';
 import libraryArt from '../assets/focus/library.webp';
-const portalShape = 'M151 286C129 273 116 242 116 209C116 162 141 124 171 124C200 124 226 162 226 209C226 242 212 273 191 286';
+const portalShape = 'M148 289C126 276 113 245 113 210C113 162 138 124 171 124C204 124 229 162 229 210C229 245 216 276 194 289';
 function FoxFromBehind({ color }: { color: string }) {
   return <g data-painted-pet-rear="fox">
     <ellipse cx="14" cy="23" rx="13" ry="2" fill="#211622" opacity=".32" />
@@ -100,6 +101,11 @@ export const FocusScene = memo(function FocusScene({ active, finished, studying,
   active: boolean; finished: boolean; studying: boolean; save: HeroSave; pet: OwnedPet | null;
 }) {
   const id = useId();
+  const { timePhase, weather } = useAtmosphere(save.atmosphereMode);
+  const tint = weather === 'storm' ? '#11173788' : {
+    dawn: '#ffbd8724', day: '#ffedba1a', dusk: '#62346418', night: '#10144270'
+  }[timePhase];
+  const light = <rect y="-64" width="294" height="584" fill={tint} />;
   return <svg className="focus-scene" viewBox={active ? "0 0 294 441" : "0 -64 294 584"} preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-studying={studying}>
     <defs>
       <radialGradient id={`${id}-portal`}><stop stopColor="#3c215b" stopOpacity=".16" /><stop offset=".76" stopColor="#ad6bde" stopOpacity=".04" /><stop offset="1" stopColor="#df9cf9" stopOpacity=".55" /></radialGradient>
@@ -113,6 +119,7 @@ export const FocusScene = memo(function FocusScene({ active, finished, studying,
       <svg y="351" width="294" height="169" viewBox="0 351 294 90" preserveAspectRatio="none">
         <image href={active ? libraryArt : portalArt} width="294" height="441" />
       </svg>
+      {light}
       <path d={portalShape} fill={`url(#${id}-portal)`} stroke="#aa7ac5" strokeWidth="1.8" className="focus-portal-glow" />
       <path d={portalShape} pathLength="100" fill="none" stroke="#e0b9ec" strokeLinecap="round" strokeWidth="1.2" strokeDasharray="12 28 5 55" className="focus-portal-current" />
       <path d="M145 136Q165 119 189 131M224 226Q219 253 205 270M131 263Q120 244 117 221" fill="none" stroke="#df9dee" strokeWidth="1.2" strokeLinecap="round" className="focus-portal-glow" />
@@ -124,13 +131,14 @@ export const FocusScene = memo(function FocusScene({ active, finished, studying,
         ? <g data-pet={pet.id} transform="translate(160 280) scale(1.52)"><FoxFromBehind color={pet.color} /></g>
         : <g data-pet={pet.id} transform="translate(160 280) scale(1.52)"><g dangerouslySetInnerHTML={{ __html: paintPetFromBehind(pet) }} /></g>)}
     </> : <>
+      {light}
       <g className="focus-lamp-light" fill={`url(#${id}-lamp)`}>
         <ellipse cx="248" cy="233" rx="64" ry="49" />
         <ellipse cx="263" cy="219" rx="23" ry="28" />
         <ellipse cx="263" cy="219" rx="11" ry="15" fill="#ffedaa" opacity=".32" />
       </g>
       {/* Move each painted flame and wick down, clipping the wax at its fixed brass holder. */}
-      {[[38,156,.62,169,4],[47,144,1,161,8],[58.5,157,.95,175,9]].map(([x,y,size,base,burn],index)=>{
+      {[[37,153,.62,169,4],[47,143,1,161,8],[58.5,157,.95,175,9]].map(([x,y,size,base,burn],index)=>{
         const fall=progress*burn;
         const clip=id+'-wax-'+index;
         const width=index===0?4:9;

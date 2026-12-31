@@ -376,7 +376,7 @@ body:has(.focus-workspace),
 }
 
 .session-dock {
-  grid-row:2;position:relative;display:flex;align-items:center;gap:12px;
+  overflow:hidden;grid-row:2;position:relative;display:flex;align-items:center;gap:12px;
   background:var(--slate-card);padding:8px 12px;border-radius:18px;
 }
 .session-summary {flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left}
@@ -387,14 +387,14 @@ body:has(.focus-workspace),
 .game-shell .focus-room .session-sheet .focus-session-card {margin:0;padding:56px 18px 18px;background:transparent;border:0}
 
 .session-progress {
-  position:absolute;inset:0 12px auto;height:3px;border-radius:3px;
+  position:absolute;inset:0 8px auto;height:3px;
   background:#ffffff12;overflow:hidden;pointer-events:none;
 }
 .session-progress span {
-  display:block;height:100%;transform-origin:left;background:var(--arcana-lavender);
+  display:block;height:100%;border-radius:0 3px 3px 0;background:var(--arcana-lavender);
 }
 @media (prefers-reduced-motion:no-preference) {
-  .session-progress span {transition:transform .4s linear}
+  .session-progress span {transition:width .4s linear}
 }
 @media (max-width:1023px) {
   .focus-room[data-active=true] .focus-room-hero {
