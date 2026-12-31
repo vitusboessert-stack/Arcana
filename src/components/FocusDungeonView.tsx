@@ -79,12 +79,16 @@ function useFocusClock(active: HeroSave['focus']['active']) {
 
 const clock = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 
-function SessionDock({de, time, status, toggle, children}: {
-  de:boolean; time:string; status:string; toggle?:React.ReactNode; children:React.ReactNode;
+function SessionDock({de, time, status, progress, toggle, children}: {
+  de:boolean; time:string; status:string; progress?:number; toggle?:React.ReactNode; children:React.ReactNode;
 }) {
   const [expanded, setExpanded] = useState(false);
   return <>
     <div className="session-dock">
+      {progress !== undefined && <div className="session-progress" role="progressbar"
+        aria-label={de ? 'Fokuszeit' : 'Focus time'} aria-valuenow={Math.round(progress * 100)}>
+        <span style={{transform: `scaleX(${progress})`}} />
+      </div>}
       <button className="session-summary" aria-haspopup="dialog" aria-expanded={expanded} onClick={() => setExpanded(true)}>
         <span className="session-hourglass"><AchievementArt id="epic-focus-120" /></span>
         <span><strong role="timer">{time}</strong><small>{status}</small></span>
@@ -235,7 +239,7 @@ export function FocusDungeonView({
       <div className="focus-room-hero">
         <FocusScene progress={active?elapsed/(activeDuration*60):lastResult||save.focus.breakUntil?1:0} finished={complete || Boolean(lastResult || save.focus.breakUntil)} active={Boolean(active || lastResult || save.focus.breakUntil)} studying={Boolean(active && !paused && !rest && !complete && !entering)} save={save} pet={pet} />
       </div>
-      {active ? <SessionDock de={de} time={clock(elapsed)} status={sessionState} toggle={toggle}>
+      {active ? <SessionDock de={de} time={clock(elapsed)} status={sessionState} progress={elapsed / (activeDuration * 60)} toggle={toggle}>
       <div className="camp-encounter focus-session-card">
         <div className="camp-boss-card">
           <div className="camp-boss-row">

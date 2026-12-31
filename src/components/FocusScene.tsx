@@ -100,7 +100,7 @@ export const FocusScene = memo(function FocusScene({ active, finished, studying,
   active: boolean; finished: boolean; studying: boolean; save: HeroSave; pet: OwnedPet | null;
 }) {
   const id = useId();
-  return <svg className="focus-scene" viewBox={active ? "0 20 294 570" : "0 -64 294 584"} preserveAspectRatio={active ? "xMidYMin slice" : "xMidYMid slice"} aria-hidden="true" data-studying={studying}>
+  return <svg className="focus-scene" viewBox={active ? "0 0 294 441" : "0 -64 294 584"} preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-studying={studying}>
     <defs>
       <radialGradient id={`${id}-portal`}><stop stopColor="#3c215b" stopOpacity=".16" /><stop offset=".76" stopColor="#ad6bde" stopOpacity=".04" /><stop offset="1" stopColor="#df9cf9" stopOpacity=".55" /></radialGradient>
       <radialGradient id={`${id}-lamp`}><stop stopColor="#ffc27e" stopOpacity=".31" /><stop offset="1" stopColor="#ffc27e" stopOpacity="0" /></radialGradient>
@@ -124,10 +124,6 @@ export const FocusScene = memo(function FocusScene({ active, finished, studying,
         ? <g data-pet={pet.id} transform="translate(160 280) scale(1.52)"><FoxFromBehind color={pet.color} /></g>
         : <g data-pet={pet.id} transform="translate(160 280) scale(1.52)"><g dangerouslySetInnerHTML={{ __html: paintPetFromBehind(pet) }} /></g>)}
     </> : <>
-      {/* Extend the rug under the floating controls without stretching the desk or pet. */}
-      <svg y="344" width="294" height="246" viewBox="0 344 294 97" preserveAspectRatio="none">
-        <image href={active ? libraryArt : portalArt} width="294" height="441" />
-      </svg>
       <g className="focus-lamp-light" fill={`url(#${id}-lamp)`}>
         <ellipse cx="248" cy="233" rx="64" ry="49" />
         <ellipse cx="263" cy="219" rx="23" ry="28" />

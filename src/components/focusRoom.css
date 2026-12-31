@@ -385,3 +385,20 @@ body:has(.focus-workspace),
 .session-summary>svg {margin-left:auto;color:var(--arcana-lavender)}
 .session-sheet>[data-sheet-close] {position:absolute;top:10px;right:12px;z-index:2}
 .game-shell .focus-room .session-sheet .focus-session-card {margin:0;padding:56px 18px 18px;background:transparent;border:0}
+
+.session-progress {
+  position:absolute;inset:0 12px auto;height:3px;border-radius:3px;
+  background:#ffffff12;overflow:hidden;pointer-events:none;
+}
+.session-progress span {
+  display:block;height:100%;transform-origin:left;background:var(--arcana-lavender);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .session-progress span {transition:transform .4s linear}
+}
+@media (max-width:1023px) {
+  .focus-room[data-active=true] .focus-room-hero {
+    bottom:calc(var(--dock-height) + 26px);
+    mask-image:linear-gradient(black 91%,transparent);
+  }
+}
