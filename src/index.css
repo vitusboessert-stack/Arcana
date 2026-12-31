@@ -3856,7 +3856,7 @@ body .game-shell .task-header-actions button::before {
 
 /* Shared controls over the camp, portal and study illustrations. */
 body .game-shell :is(.camp-overlay-header,.focus-overlay-header) .task-header-actions button::before,
-body .game-shell :is(.camp-view-fit,.focus-room) > :is(.scene-action,.session-dock) {
+body .game-shell :is(.camp-view-fit,.focus-room) > .scene-action {
   background:var(--scene-control);
 }
 .focus-room .session-sheet {
