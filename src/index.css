@@ -3499,7 +3499,7 @@ html[data-scene-idle] [data-favored=true]::after {
 /* Shared surface and interaction roles. Scene art keeps its own palette. */
 :root {
   --surface-sheet: #26292f;
-  --scene-control: #202328;
+  --header-control-bg: #202328;
   --radius-control: 8px;
   --radius-task: 15px;
   --radius-info: 19px;
@@ -3854,11 +3854,26 @@ body .game-shell .task-header-actions button::before {
   transition:filter .5s ease;
 }
 
-/* Shared controls over the camp, portal and study illustrations. */
-body .game-shell :is(.camp-overlay-header,.focus-overlay-header) .task-header-actions button::before,
+/* Keep the visible icon tile separate from the larger touch target. */
+:root body :is(.task-header-actions button, .ui-icon-control, .house-scene header button, .winter header button) {
+  color:var(--arcana-lavender);
+  &::before {background:var(--header-control-bg)}
+}
+
+/* Standalone headers paint the tile directly on the button. */
+:root body button:is(
+  .journal-back, [aria-label="Back"], [aria-label="Zurück"], [aria-label="Go back"],
+  [aria-label="Back to Realm"], [aria-label="Zurück zum Reich"], [aria-label="Zurück zu Realm"],
+  header button[aria-label]:has(> svg:only-child), .progression header button, .review-page header button
+):not(.ui-icon-control, .task-header-actions button, .house-scene header button, .winter header button, [data-sheet-close], .journey-close) {
+  background:var(--header-control-bg);
+  color:var(--arcana-lavender);
+}
+
+
 body .game-shell :is(.camp-view-fit,.focus-room) > .scene-action {
-  background:var(--scene-control);
+  background:var(--header-control-bg);
 }
 .focus-room .session-sheet {
-  --surface-sheet:var(--scene-control);
+  --surface-sheet:var(--header-control-bg);
 }
