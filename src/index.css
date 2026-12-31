@@ -3405,7 +3405,14 @@ html[data-scene-idle] [data-favored=true]::after {
   }
   .camp-view-fit>.scene-action {inset-inline:-4px}
   .focus-room>.scene-action {inset-inline:12px}
-  .focus-room .session-dock {position:fixed;bottom:calc(var(--dock-height) - 18px);left:50%;transform:translateX(-50%);width:min(94.8vw,480px);padding:7px 12px 24px;border-radius:18px 18px 0 0}
+  .focus-room .session-dock {
+    --dock-overlap: 18px;
+    position:fixed;bottom:calc(var(--dock-height) - var(--dock-overlap));
+    left:50%;transform:translateX(-50%);width:min(94.8vw,480px);
+    min-height:calc(clamp(56px,15.28vw,78px) + var(--dock-overlap));
+    padding:6px 12px calc(4px + var(--dock-overlap));
+    border-radius:18px 18px 0 0;
+  }
   .game-shell:has(.session-dock) .pixel-dock .dock-panel {border-top-left-radius:0;border-top-right-radius:0;box-shadow:none}
   .camp-workspace .v-town {width:100%}
   .v-town .v-fountain {bottom:calc(var(--dock-height) + 4px)}
