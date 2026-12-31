@@ -3854,6 +3854,10 @@ body .game-shell .task-header-actions button::before {
   transition:filter .5s ease;
 }
 
+:is(.habit-workspace-header, .todo-workspace-header, .realm-profile-header) {
+  --header-control-bg: var(--arcana-lavender-surface);
+}
+
 /* Keep the visible icon tile separate from the larger touch target. */
 :root body :is(.task-header-actions button, .ui-icon-control, .house-scene header button, .winter header button) {
   color:var(--arcana-lavender);
