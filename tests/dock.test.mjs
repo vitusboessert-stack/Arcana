@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {taskMeter} from '../src/components/DockMeters.tsx';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {DockMeters, taskMeter} from '../src/components/DockMeters.tsx';
 
 test('dock counts actionable tasks and keeps today’s completions in the total',()=>{
   const day='2026-12-29';
@@ -19,4 +20,27 @@ test('dock counts actionable tasks and keeps today’s completions in the total'
   save.dailyHistory[day]={todosCompleted:1};
   assert.deepEqual(taskMeter(save,day),{remaining:1,total:3});
   assert.deepEqual(taskMeter({habits:[],todos:[],dailyHistory:{}},day),{remaining:0,total:0});
+});
+
+test('the dock starts a new day with scheduled tasks open and applies queued damage once', async () => {
+  const {defaultSave, resolveDays, shiftDate, today} = await import('../src/engine/game.ts');
+  const save = defaultSave();
+  const day = today();
+  const yesterday = shiftDate(day, -1);
+  save.lastDay = yesterday;
+  save.habits = Array.from({length:9}, (_,i) => ({
+    id:String(i), title:'Habit '+i, kind:'good', rhythm:'daily', createdDate:yesterday,
+    doneDates:[yesterday], streak:1, slips:[], weekdays:[]
+  }));
+  save.todos = [];
+  save.encounter = {started:yesterday, progress:1, partial:true};
+  save.damageQueued = 35;
+  const initialHp = save.bossHp;
+  assert.deepEqual(taskMeter(save,yesterday), {remaining:0,total:9});
+  resolveDays(save,day);
+  assert.deepEqual(taskMeter(save,day), {remaining:9,total:9});
+  assert.match(renderToStaticMarkup(DockMeters({save})), /aria-valuetext="9\/9"/);
+  assert.equal(save.bossHp, initialHp-35);
+  resolveDays(save,day);
+  assert.equal(save.bossHp, initialHp-35);
 });

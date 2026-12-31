@@ -24,7 +24,7 @@ export function DockMeters({save}:{save:HeroSave}) {
   const hp=getCurrentBossMaxHp(save);
   const de=save.language==='de';
   return <div className="dock-meters">
-    <Meter value={total-remaining} max={total} label={de?'Erledigte Aufgaben':'Tasks completed'}/>
+    <Meter value={remaining} max={total} label={de?'Offene Aufgaben':'Tasks remaining'}/>
     <Meter health value={Math.max(0,Math.min(hp,save.bossHp))} max={hp} label={de?'Boss-Leben':'Boss health'}/>
   </div>;
 }
