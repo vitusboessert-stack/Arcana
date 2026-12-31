@@ -1035,7 +1035,7 @@ export default function App() {
                                     <button type="button" className="habit-task-edit ui-touch" onClick={() => setDetails(h)}>
                                       <HabitArt title={h.title} domain={domain} />
                                       <span className="min-w-0 flex-1">
-                                        <span className={`compact-task-title block ${minimal?'break-words':'truncate'} ${done ? 'text-secondary' : 'text-[#f5f5f7]'}`}>{minimal ? sloth.steps[h.id] : h.title}</span>
+                                        <span className={`compact-task-title block ${minimal?'break-words':'truncate'}`}>{minimal ? sloth.steps[h.id] : h.title}</span>
                                         {minimal && <small className="block text-secondary">{h.title}</small>}
                                         <span className="task-row-meta">
                                           <TaskMeta task={h} lang={lang} blessed={blessed}/>

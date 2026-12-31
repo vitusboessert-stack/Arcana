@@ -1617,7 +1617,6 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
 }
 .todo-row-edit { flex: 1; min-width: 0; min-height: var(--ui-touch); padding-block: 0.25rem; text-align: left; }
 .todo-row-title { display: block; overflow-wrap: anywhere; }
-.todo-flat-row[data-done=true] .todo-row-title { color: #96949b; }
 .todo-row-edit .task-row-meta > svg { color: #b69ce4; }
 .todo-row-check { display: grid; place-items: center; flex: none; min-width: var(--ui-touch); min-height: var(--ui-touch); color: #e4e3e7; }
 .todo-row-check span { display: grid; place-items: center; width: var(--ui-check); height: var(--ui-check); border-radius: .375rem; border: var(--ui-border) solid #ffffff40; background: #ffffff10; }
@@ -1835,7 +1834,7 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
 }
 .habit-task-check { width: var(--ui-check); height: var(--ui-check); }
 .habit-task-edit { flex: 1; min-width: 0; text-align: left; padding-block: 0.25rem; padding-inline-end: 0.25rem; }
-.compact-task-title { font-size: var(--ui-compact-task-title); font-weight: var(--ui-medium); line-height: 1.22; }
+.compact-task-title { color: #f5f5f7; font-size: var(--ui-compact-task-title); font-weight: var(--ui-medium); line-height: 1.22; }
 .task-row-meta {
   display: flex;
   align-items: center;
