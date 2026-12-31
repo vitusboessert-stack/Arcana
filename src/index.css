@@ -3405,7 +3405,8 @@ html[data-scene-idle] [data-favored=true]::after {
   }
   .camp-view-fit>.scene-action {inset-inline:-4px}
   .focus-room>.scene-action {inset-inline:12px}
-  .focus-room .focus-session-card {grid-row:2;margin-bottom:calc(var(--dock-height) + 14px)}
+  .focus-room .session-dock {position:fixed;bottom:calc(var(--dock-height) - 18px);left:50%;transform:translateX(-50%);width:min(94.8vw,480px);padding:7px 12px 24px;border-radius:18px 18px 0 0}
+  .game-shell:has(.session-dock) .pixel-dock .dock-panel {border-top-left-radius:0;border-top-right-radius:0;box-shadow:none}
   .camp-workspace .v-town {width:100%}
   .v-town .v-fountain {bottom:calc(var(--dock-height) + 4px)}
   .camp-workspace .painted-camp-actions .camp-pet-seat {

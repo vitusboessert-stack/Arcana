@@ -5,7 +5,7 @@ import { FilledIcon } from './FilledIcon';
 import { AchievementArt, FocusChest } from './AchievementArt';
 import { playSfx } from '../engine/sound';
 import { useLayoutEffect, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ChevronRight, Link2, Pause, Play, RotateCcw, Square, Timer, X } from 'lucide-react';
+import { ArrowLeft, ChevronUp, ChevronRight, Link2, Pause, Play, RotateCcw, Square, Timer, X } from 'lucide-react';
 import { getActivePet, getClassSpecBonuses, getCurrentBossDef, getRankBonuses, getSkillTreeBonuses, isHabitDue, today } from '../engine/game';
 import { getDomainLabel } from '../i18n/translations';
 import type { HeroSave, LifeDomain } from '../types/arcana';
@@ -79,17 +79,45 @@ function useFocusClock(active: HeroSave['focus']['active']) {
 
 const clock = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 
+function SessionDock({de, time, status, toggle, children}: {
+  de:boolean; time:string; status:string; toggle?:React.ReactNode; children:React.ReactNode;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  return <>
+    <div className="session-dock">
+      <button className="session-summary" aria-haspopup="dialog" aria-expanded={expanded} onClick={() => setExpanded(true)}>
+        <span className="session-hourglass"><AchievementArt id="epic-focus-120" /></span>
+        <span><strong role="timer">{time}</strong><small>{status}</small></span>
+        <ChevronUp size={18} />
+      </button>
+      {toggle}
+    </div>
+    {expanded && <CompanionMotionSheet dragToClose className="companion-sheet portal-sheet session-sheet"
+      label={status} onClose={() => setExpanded(false)}>
+      {dismiss => <>
+        <div className="portal-grip"/>
+        <button type="button" data-sheet-close aria-label={de ? 'Schließen' : 'Close'} onClick={() => dismiss()}><X size={18}/></button>
+        {children}
+      </>}
+    </CompanionMotionSheet>}
+  </>;
+}
+
 function RestCard({until, de, end}: {until:number; de:boolean; end:()=>void}) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     return visibleClock(() => setNow(Date.now()), 1000, until);
   }, [until]);
   useEffect(() => { if (now >= until) end(); }, [now, until, end]);
-  return <div className="camp-encounter focus-session-card focus-rest">
-    <span>{de ? 'Erholungspause' : 'Focus break'}</span>
-    <strong role="timer">{clock(Math.max(0, Math.ceil((until-now)/1000)))}</strong>
-    <button className="focus-setup-start" onClick={end}>{de ? 'Pause beenden' : 'End break'}</button>
-  </div>;
+  const time = clock(Math.max(0, Math.ceil((until-now)/1000)));
+  const status = de ? 'Erholungspause' : 'Focus break';
+  return <SessionDock de={de} time={time} status={status}>
+    <div className="camp-encounter focus-session-card focus-rest">
+      <span>{status}</span>
+      <strong role="timer">{time}</strong>
+      <button className="focus-setup-start" onClick={end}>{de ? 'Pause beenden' : 'End break'}</button>
+    </div>
+  </SessionDock>;
 }
 
 export function FocusDungeonView({
@@ -184,6 +212,11 @@ export function FocusDungeonView({
     }, 520);
   }
 
+  const toggle = !complete && <button type="button" className="focus-timer-toggle" onClick={() => onTimerAction('toggle')}
+    aria-label={paused ? (de ? 'Fortsetzen' : 'Resume') : (de ? 'Pausieren' : 'Pause')}>
+    {paused ? <Play size={18} fill="currentColor" /> : <Pause size={18} fill="currentColor" />}
+  </button>;
+
   const rewardPreview = (
     <RewardList
       className="focus-reward-values"
@@ -202,7 +235,8 @@ export function FocusDungeonView({
       <div className="focus-room-hero">
         <FocusScene progress={active?elapsed/(activeDuration*60):lastResult||save.focus.breakUntil?1:0} finished={complete || Boolean(lastResult || save.focus.breakUntil)} active={Boolean(active || lastResult || save.focus.breakUntil)} studying={Boolean(active && !paused && !rest && !complete && !entering)} save={save} pet={pet} />
       </div>
-      {active ? <div className="camp-encounter focus-session-card">
+      {active ? <SessionDock de={de} time={clock(elapsed)} status={sessionState} toggle={toggle}>
+      <div className="camp-encounter focus-session-card">
         <div className="camp-boss-card">
           <div className="camp-boss-row">
             <span className="session-hourglass"><AchievementArt id="epic-focus-120" /></span>
@@ -211,10 +245,7 @@ export function FocusDungeonView({
               <strong role="timer">{clock(elapsed)}</strong>
               <p>{sessionState}</p>
             </div>
-            {!complete && <button type="button" className="focus-timer-toggle" onClick={() => onTimerAction('toggle')}
-              aria-label={paused ? (de ? 'Fortsetzen' : 'Resume') : (de ? 'Pausieren' : 'Pause')}>
-              {paused ? <Play size={18} fill="currentColor" /> : <Pause size={18} fill="currentColor" />}
-            </button>}
+            {toggle}
           </div>
           <div className="camp-health">
             <span className="camp-boss-track" role="progressbar" aria-label={de ? 'Fokuszeit' : 'Focus time'} aria-valuenow={elapsed} aria-valuemax={activeDuration * 60}>
@@ -239,7 +270,8 @@ export function FocusDungeonView({
             <Square size={15} fill="currentColor" />{de ? 'Sitzung beenden' : 'End Session'}
           </button>}
         {!complete && <FocusAbandonSheet key={active.startedAt} dialog={abandonSheet} de={de} onConfirm={onCancelFocus} />}
-      </div> : save.focus.breakUntil ? <RestCard until={save.focus.breakUntil} de={de} end={() => onBreak()} /> : !lastResult && <>
+      </div>
+      </SessionDock> : save.focus.breakUntil ? <RestCard until={save.focus.breakUntil} de={de} end={() => onBreak()} /> : !lastResult && <>
         <SceneAction scene="focus" de={de} expanded={setupOpen} disabled={entering}
           subtitle={linkedQuest?.title} onOpen={()=>setSetupOpen(true)}/>
         {setupOpen && <CompanionMotionSheet dragToClose className="companion-sheet portal-sheet"
