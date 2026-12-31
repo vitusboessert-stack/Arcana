@@ -291,7 +291,7 @@ export function RealmViews(props: RealmViewsProps) {
       <div key="realm-home" className="space-y-[var(--ui-section-gap)]"
         onTouchStart={trackRow} onTouchMove={trackRow}
         onTouchEnd={()=>highlightRow(null)} onTouchCancel={()=>highlightRow(null)}>
-        <header className="task-workspace-header realm-profile-header">
+        <HeaderSlot><header className="page-top-bar task-workspace-header realm-profile-header">
           <button type="button" className="realm-back ui-touch ui-icon-control" onClick={onBack}
             aria-label={lang === 'de' ? 'Zurück' : 'Go back'}>
             <FilledIcon name="back" size={22} />
@@ -301,7 +301,7 @@ export function RealmViews(props: RealmViewsProps) {
               <FilledIcon name="realm" size={17} />
             </button>
           </div>
-        </header>
+        </header></HeaderSlot>
         <section className="realm-profile-overview" aria-label={lang === 'de' ? 'Profilübersicht' : 'Profile overview'}>
           <HeroAvatar
             avatar={save.avatar}

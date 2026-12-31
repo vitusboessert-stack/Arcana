@@ -22,7 +22,7 @@ export function HabitHistory({save,date,today}:{save:HeroSave;date:string;today:
         <HabitArt title={habit.title} domain={habit.domain || inferDomain(habit.title)}/>
         <div className="min-w-0 flex-1">
           <strong className="compact-task-title block truncate">{habit.title}</strong>
-          <span>{status==='done' && habit.minimalDates?.includes(date)
+          <span className="block truncate leading-tight">{status==='done' && habit.minimalDates?.includes(date)
             ? (de?'Minimalziel erreicht':'Minimum goal reached') : labels[status]}</span>
         </div>
         {date<today && <i aria-hidden="true" data-complete={complete}>
