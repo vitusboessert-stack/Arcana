@@ -1648,7 +1648,7 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
   overflow: auto;
   overscroll-behavior: contain;
   border: 0;
-  background: transparent;
+  background: var(--surface-sheet);
   color: #f5f3f6;
 }
 .motion-sheet[open] { animation: completion-enter 280ms cubic-bezier(.2,.8,.2,1) both; }
@@ -1657,10 +1657,7 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
   display: grid;
   justify-items: center;
   gap: clamp(.44rem, 1.35dvh, .85rem);
-  padding: 0 clamp(.85rem, 3.5vw, 1.25rem) 1rem;
-  border: 1px solid #343138;
-  border-radius: 1.15rem;
-  background: #151518;
+  padding: 0 clamp(.85rem, 3.5vw, 1.25rem) 0;
   text-align: center;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1743,7 +1740,7 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
   gap: 0.25rem;
   padding: 0.25rem 0.5rem;
   border-radius: 2rem;
-  background: #242328;
+  background: var(--surface-elevated);
   color: #c5c0ca;
   font-size: .75rem;
 }
@@ -1763,9 +1760,9 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
 .completion-rewards > div {
   justify-content: space-between;
   padding: 0.5rem 0.5rem;
-  border: 1px solid #302e35;
+  border: 1px solid var(--border-hairline);
   border-radius: .65rem;
-  background: #1d1c20;
+  background: var(--surface-panel);
   font-size: var(--ui-secondary-text);
   font-weight: var(--ui-medium);
 }
@@ -3841,7 +3838,7 @@ body .game-shell .task-header-actions button::before {
 .focus-room .portal-sheet .focus-setup {gap:clamp(10px,1.7svh,16px)}
 .focus-room .portal-sheet :is(.focus-options-card,.focus-reward-row) {background:var(--surface-panel)}
 .completion-sheet.trial-sheet {width:min(100%,34rem);padding:12px 0 calc(16px + env(safe-area-inset-bottom))}
-.trial-sheet .completion-sheet-content {background:transparent;border:0;padding:0 16px}
+.trial-sheet .completion-sheet-content {padding:0 16px}
 
 .painted-camp-art .camp-backdrop {
   position:absolute;

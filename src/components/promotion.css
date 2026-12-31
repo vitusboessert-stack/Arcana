@@ -1,5 +1,5 @@
 .completion-sheet.promotion { padding-top: 3.3rem; overflow:visible }
-.promotion .completion-sheet-content { position:relative; background:radial-gradient(ellipse at top,#30263a,#19181d 70%) }
+.promotion .completion-sheet-content { position:relative }
 .promotion-close { position:absolute; right:.45rem; top:.45rem; width:40px; height:40px; display:grid; place-items:center; color:#bdb7c6 }
 .promotion-ring { display:grid; place-items:center; position:relative; margin-top:-3rem; width:6.4rem; aspect-ratio:1; background:#231e2b; border-radius:50%; box-shadow:inset 0 0 0 4px #514256,0 5px 20px #100c1766 }
 .promotion-ring>svg { position:absolute; inset:0; width:100%; transform:rotate(-90deg); fill:none; stroke:#f4ce86; stroke-width:4; stroke-linecap:round; stroke-dasharray:100 }
