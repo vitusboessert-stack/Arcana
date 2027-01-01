@@ -56,7 +56,7 @@ export function TodoWorkspace({save,update,onAdd,onEdit,onComplete,onToggleStep,
       const checked=showTodoCheck(todo,date);
       return <li key={todo.id}><div className="todo-flat-row" data-overdue={isOverdue(todo,date)} data-pinned={save.dailyPriority?.date===date && save.dailyPriority.key==='todo:'+todo.id} data-favored={blessed(todo)} data-done={checked}>
       <button type="button" className="todo-row-edit" onClick={()=>onEdit(todo)}>
-        <HabitArt title={todo.title} domain={todo.domain ?? inferDomain(todo.title)} />
+        <HabitArt icon={todo.icon} title={todo.title} domain={todo.domain ?? inferDomain(todo.title)} />
         <span className="min-w-0 flex-1">
           <span className="todo-row-title compact-task-title">{todo.title}</span>
           <span className="task-row-meta">

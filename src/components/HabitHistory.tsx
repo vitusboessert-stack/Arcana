@@ -19,7 +19,7 @@ export function HabitHistory({save,date,today}:{save:HeroSave;date:string;today:
     </div> : <>
       <header><h2>Habits</h2>{date<today && <span>{rows.filter(row=>row.complete).length} / {rows.length}</span>}</header>
       {rows.map(({habit,status,complete})=><div className="habit-task-card" key={habit.id} data-status={status}>
-        <HabitArt title={habit.title} domain={habit.domain || inferDomain(habit.title)}/>
+        <HabitArt icon={habit.icon} title={habit.title} domain={habit.domain || inferDomain(habit.title)}/>
         <div className="min-w-0 flex-1">
           <strong className="compact-task-title block truncate">{habit.title}</strong>
           <span className="block truncate leading-tight">{status==='done' && habit.minimalDates?.includes(date)

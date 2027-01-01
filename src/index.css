@@ -2051,11 +2051,6 @@ body:has(.motion-sheet[open]) { overflow: hidden; overscroll-behavior: none; }
 .task-step-field { display: flex; border-top: var(--ui-border) solid #ffffff10; }
 .task-stake-note { color: #aba0b5; font-size: .75rem; padding-block: 0.5rem; }
 .task-form-delete { color: #ff7773; font-size: .8rem; }
-.task-checklist { margin: 0.25rem 0.75rem 0; color:var(--ui-secondary); font-size: .78rem; }
-.task-checklist summary { cursor: pointer; min-height: 2rem; padding-block: 0.25rem; }
-.task-checklist summary span { margin-inline-start: 0.5rem; }
-.task-checklist label { display: flex; align-items: center; gap: .5rem; min-height: var(--ui-touch); }
-.task-checklist input { accent-color: var(--arcana-lavender); }
 
 /* Keep the empty state centered above the optional tip, with room to scroll on short screens. */
 .game-scroll:has(.todo-empty) > .arcana-ui {min-height:100%;display:flex;flex-direction:column}

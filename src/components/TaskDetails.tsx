@@ -59,7 +59,7 @@ export function TaskDetails({save,task,close,act,onChange,onPriority}:{
       return <div className="td-body">
         <div className="td-handle"/>
         <header>
-          <HabitArt title={task.title} domain={domain}/>
+          <HabitArt icon={task.icon} title={task.title} domain={domain}/>
           <div><button className="td-time" onClick={()=>openPicker("time")}><TimeOfDayIcon slot={task.timeOfDay ?? "any"} />{getTimeOfDayLabel(task.timeOfDay ?? "any",lang)}</button>
           <h2>{task.title}</h2></div>
           <button aria-label={t('More actions','Weitere Aktionen')} aria-expanded={menu} className="td-more" onClick={()=>setMenu(!menu)}><FilledIcon name="more"/></button>

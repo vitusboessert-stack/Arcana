@@ -811,6 +811,7 @@ export default function App() {
           d.todos[0].repeat=item.repeat;
         }
         const copy = 'kind' in item ? d.habits[0] : d.todos[0];
+        copy.icon=item.icon;
         copy.description = item.description;
         copy.steps = item.steps?.map(({title}) => ({title}));
       } else if (action === 'archive') {
@@ -1036,7 +1037,7 @@ export default function App() {
                                     data-pinned={save.dailyPriority?.date===today() && save.dailyPriority.key==='habit:'+h.id} data-favored={blessed} className="habit-task-card bg-[#19191c] transition-colors hover:bg-[#1d1d22]"
                                   >
                                     <button type="button" className="habit-task-edit ui-touch" onClick={() => setDetails(h)}>
-                                      <HabitArt title={h.title} domain={domain} />
+                                      <HabitArt icon={h.icon} title={h.title} domain={domain} />
                                       <span className="min-w-0 flex-1">
                                         <span className={`compact-task-title block ${minimal?'break-words':'truncate'}`}>{minimal ? sloth.steps[h.id] : h.title}</span>
                                         {minimal && <small className="block text-secondary">{h.title}</small>}
@@ -1587,7 +1588,7 @@ export default function App() {
         onViewProfile={() => { setModal(null); handleTabSwitch('realm', 'free', 'Profile'); }}
         onCreateHabit={(title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal, extras) => {
           const created = mutate(d => {
-            const taskExtras: TaskExtras = { description: extras.description, steps: extras.steps };
+            const taskExtras: TaskExtras = { icon:extras.icon, description: extras.description, steps: extras.steps };
             const createdDay = today();
             if (extras.stakeChoice && !reserveTaskStake(d, taskExtras, extras.stakeChoice, createdDay)) return false;
             addHabit(d, title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal);
@@ -1618,7 +1619,7 @@ export default function App() {
             }
             updateHabit(d, id, title, kind, rhythm, everyDays, weekdays, priority, domain, timeOfDay, minimalGoal);
             const habit = d.habits.find(h => h.id === id);
-            if (habit) Object.assign(habit, { description: extras.description, steps: extras.steps });
+            if (habit) Object.assign(habit, { icon:extras.icon, description: extras.description, steps: extras.steps });
             return true;
           });
           if (!updated) return notify(lang === 'de' ? 'Einsatz nicht verfügbar' : 'Stake unavailable');
@@ -1641,7 +1642,7 @@ export default function App() {
         }}
         onCreateTodo={(title, dueDate, priority, domain, timeOfDay, effort, extras) => {
           const created = mutate(d => {
-            const taskExtras: TaskExtras = { description: extras.description, steps: extras.steps };
+            const taskExtras: TaskExtras = { icon:extras.icon, description: extras.description, steps: extras.steps };
             const stakeDay = dueDate > today() ? dueDate : today();
             if (extras.stakeChoice && !reserveTaskStake(d, taskExtras, extras.stakeChoice, stakeDay)) return false;
             addTodo(d, title, dueDate, priority, domain, timeOfDay, effort);
@@ -1667,6 +1668,7 @@ export default function App() {
               item.dueTime = extras.dueTime;
               if(!projectFor(d,item.id))item.repeat = extras.repeat;
               item.effort = effort;
+              item.icon=extras.icon;
               item.description = extras.description;
               item.steps = extras.steps;
               item.priority = priority;

@@ -1,3 +1,4 @@
+import {DeadlineField} from './TaskPickers';
 import {useState, type ReactNode} from 'react';
 import {ArrowLeft, Check} from 'lucide-react';
 import {FilledIcon} from './FilledIcon';
@@ -93,7 +94,7 @@ export function TaskPicker({field,save,task,close,apply}:{
         {option('bad',t('Break a habit','Ablegen'),kind==='bad',()=>setKind('bad'),t('Track clean days and slips','Erfolgreiche Tage und Ausrutscher erfassen'),<FilledIcon name="shield"/>)}
       </>}
       {field==='deadline' && <>
-        <label>{t('Date','Datum')}<input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label>
+        <label>{t('Date','Datum')}<DeadlineField value={date} de={de} onChange={setDate} required={!!todo?.repeat}/></label>
         <label>{t('Time','Uhrzeit')}<input type="time" value={time} onChange={e=>setTime(e.target.value)}/></label>
         {!todo?.repeat && <button onClick={()=>{setDate('');setTime('')}}>{t('Clear deadline','Frist entfernen')}</button>}
       </>}

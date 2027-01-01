@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import {FilledIcon} from './FilledIcon';
 import { Plus, X } from 'lucide-react';
 import { ITEMS, type HeroSave, type TaskExtras, type TaskFormExtras } from '../types/arcana';
 import { availableStakeItems } from '../engine/taskExtras';
@@ -8,6 +9,7 @@ export function TaskOption({ label, children }: { label: string; children: React
 }
 
 export function useTaskFormExtras(initial?: TaskExtras) {
+  const [icon,setIcon]=useState(initial?.icon??'');
   const [description, setDescription] = useState(initial?.description ?? '');
   const [steps, setSteps] = useState(initial?.steps ?? []);
   const [stakeKind, setStakeKind] = useState<'none' | 'gold' | 'item'>('none');
@@ -15,12 +17,13 @@ export function useTaskFormExtras(initial?: TaskExtras) {
   const [itemId, setItemId] = useState('');
 
   const data = (): TaskFormExtras => ({
+    icon:icon||undefined,
     description: description.trim(),
     steps: steps.flatMap(step => step.title.trim() ? [{ ...step, title: step.title.trim() }] : []),
     stakeChoice: stakeKind === 'gold' ? { kind: 'gold', amount: Number(gold) }
       : stakeKind === 'item' ? { kind: 'item', itemId } : undefined,
   });
-  return { description, setDescription, steps, setSteps, stakeKind, setStakeKind, gold, setGold, itemId, setItemId, data };
+  return { icon,setIcon,description, setDescription, steps, setSteps, stakeKind, setStakeKind, gold, setGold, itemId, setItemId, data };
 }
 
 type Fields = ReturnType<typeof useTaskFormExtras>;
@@ -81,11 +84,17 @@ export function TaskChecklist({ steps, day, de, onToggle }: {
   steps: NonNullable<TaskExtras['steps']>; day?: string; de: boolean; onToggle: (index: number) => void;
 }) {
   const isChecked = (step: (typeof steps)[number]) => Boolean(step.checkedOn && (!day || step.checkedOn === day));
-  return <details className="task-checklist">
-    <summary>{de ? 'Etappen' : 'Steps'} <span>{steps.filter(isChecked).length}/{steps.length}</span></summary>
-    {steps.map((step, index) => <label key={index}>
-      <input type="checkbox" checked={isChecked(step)} onChange={() => onToggle(index)} />
-      {step.title}
-    </label>)}
-  </details>;
+  const [open,setOpen]=useState(false);
+  const count=steps.filter(isChecked).length;
+  return <div className="ap-steps">
+    <button type="button" className="ap-progress" aria-expanded={open} onClick={()=>setOpen(!open)}>
+      {count} {de?'von':'of'} {steps.length} {de?'Schritten':'steps'}
+      <progress value={count} max={steps.length}/><FilledIcon name="chevron" size={14}/>
+    </button>
+    <div className="ql-fold" inert={!open}><div>
+      {steps.map((step,index)=><button type="button" key={index} aria-pressed={isChecked(step)} onClick={()=>onToggle(index)}>
+        <span>{step.title}</span><i>{isChecked(step) && <FilledIcon name="check" size={14}/>}</i>
+      </button>)}
+    </div></div>
+  </div>;
 }

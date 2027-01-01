@@ -96,6 +96,7 @@ export interface StatBlock {
 export type TaskStakeChoice = { kind: 'gold'; amount: number } | { kind: 'item'; itemId: string };
 
 export interface TaskExtras {
+  icon?: string;
   addedOn?: string;
   completedOn?: string;
   snoozedOn?: string;
@@ -111,6 +112,7 @@ export interface TodoSchedule {
 }
 
 export interface TaskFormExtras extends TodoSchedule {
+  icon?: string;
   description: string;
   steps: NonNullable<TaskExtras['steps']>;
   stakeChoice?: TaskStakeChoice;

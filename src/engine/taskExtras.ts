@@ -37,6 +37,7 @@ export function hydrateTaskExtras(source: Partial<TaskExtras>): TaskExtras {
     ? Number.isSafeInteger(stake.amount) && stake.amount > 0
     : stake.kind === 'item' && ITEMS.some(item => item.id === stake.itemId));
   return {
+    icon:typeof source.icon==='string'?source.icon:undefined,
     addedOn: typeof source.addedOn === 'string' ? source.addedOn : undefined,
     completedOn: typeof source.completedOn === 'string' ? source.completedOn : undefined,
     snoozedOn: typeof source.snoozedOn === 'string' ? source.snoozedOn : undefined,

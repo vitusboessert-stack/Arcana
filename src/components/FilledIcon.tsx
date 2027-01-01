@@ -1,4 +1,8 @@
 const shapes = {
+  Castle: "M2 3h3v3h2V3h3v6h4V3h3v3h2V3h3v7l-1 1v10h-6v-5a3 3 0 0 0-6 0v5H3V11l-1-1Z",
+  Compass: "M12 1a11 11 0 1 0 0 22 11 11 0 1 0 0-22ZM18 6l-3 9-9 3 3-9ZM12 10a2 2 0 1 0 0 4 2 2 0 1 0 0-4Z",
+  Mountain: "M0 21 9 3l5 10 3-6 7 14ZM6 12l3-6 3 6-3-1Z",
+  waterDrop: "M12 1C10 5 4 10 4 15a8 8 0 0 0 16 0C20 10 14 5 12 1Z",
   chevron: 'M15 3L18 6L12 12L18 18L15 21L6 12Z',
   bullseye: 'M12 1a11 11 0 1 0 .01 0ZM12 5a7 7 0 1 0 .01 0ZM12 8a4 4 0 1 0 .01 0Z',
   leaf: 'M4 17C-1 5 13 6 21 1Q25 22 7 19L3 23L1 21L16 8Q10 11 4 17Z',

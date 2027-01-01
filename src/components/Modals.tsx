@@ -1,6 +1,7 @@
 import {projectFor} from '../engine/questlines';
 import {EquipmentDelta} from './EquipmentDelta';
 import {parseTodo} from '../engine/todoSchedule';
+import {DeadlineField,IconField} from './TaskPickers';
 import { HabitArt } from './HabitArt';
 import { honors } from '../engine/journeys';
 import { avatarLandscape } from '../sprites/paintedBackdrops';
@@ -502,7 +503,9 @@ function HabitFormModal({
       }}>
         <div className="task-create-intro">
           <div className="task-title-row">
-            {initialHabit && <HabitArt title={title} domain={domain}/>}
+            <IconField value={fields.icon} onChange={fields.setIcon} de={de}>
+              <HabitArt title={title} domain={domain}/>
+            </IconField>
           <TaskTitle id="habit-title" de={de} value={title} maxLength={70} onChange={next => {
             setTitle(next);
             if (!domainManual) setDomain(inferDomain(next));
@@ -652,7 +655,9 @@ function TodoFormModal({
       }}>
         <div className="task-create-intro">
           <div className="task-title-row">
-            {initialTodo && <HabitArt title={title} domain={domain}/>}
+            <IconField value={fields.icon} onChange={fields.setIcon} de={de}>
+              <HabitArt title={title} domain={domain}/>
+            </IconField>
           <TaskTitle id="todo-title" de={de} value={title} maxLength={90} onChange={next => {
             setTitle(next);
             if (!domainManual) setDomain(inferDomain(next));
@@ -688,9 +693,9 @@ function TodoFormModal({
           {!initialTodo?.chainId && !(initialTodo && projectFor(save,initialTodo.id)) && <RepeatFields optional de={de} rhythm={rhythm} everyDays={everyDays} weekdays={weekdays}
             setEveryDays={setEveryDays} setWeekdays={setWeekdays} setRhythm={setRhythm} locked={!!initialTodo?.done}/>}
           <TaskOption label={de ? 'Frist' : 'Deadline'}>
-            <input type="date" value={dateValue} disabled={Boolean(initialTodo?.stake)} onChange={event => {
+            <DeadlineField de={de} value={dateValue} disabled={Boolean(initialTodo?.stake)} onChange={day => {
               if(dateToken) setTitle(strip(title,dateToken));
-              setDueDate(event.target.value);
+              setDueDate(day);
             }} />
           </TaskOption>
           <TaskOption label={de?'Uhrzeit':'Due time'}>
