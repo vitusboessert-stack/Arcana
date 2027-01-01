@@ -1,5 +1,5 @@
 import { visibleClock } from "./visibleClock";
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   getActiveSeason,
   type AmbientSoundscapeId,
@@ -269,9 +269,9 @@ export function useAtmosphere(mode: AtmosphereOverride = 'auto'): AtmosphereStat
     const now = new Date();
     return now.getHours() + ":" + Math.floor(now.getTime() / 10_800_000);
   };
-  const [, setSlot] = useState(slot);
+  const [currentSlot, setSlot] = useState(slot);
   useEffect(() => visibleClock(() => setSlot(slot())), []);
-  return getAtmosphereState(mode, new Date());
+  return useMemo(() => getAtmosphereState(mode, new Date()), [mode, currentSlot]);
 }
 
 export const ATMOSPHERE_PRESETS: {

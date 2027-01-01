@@ -10,7 +10,7 @@ import { startSlothDay } from './engine/sloth';
 import { TimeOfDayIcon } from './components/TimeOfDayIcon';
 import { flushSync } from 'react-dom';
 import { VillageSwitch } from './components/VillageSwitch';
-import { lazy, Suspense } from 'react';
+import { lazy, memo, Suspense } from 'react';
 const loadVillage=()=>import('./components/Village');
 const Village=lazy(()=>loadVillage().then(m=>({default:m.Village})));
 import { navigatePage } from './components/pageMotion';
@@ -135,6 +135,8 @@ import {
 
 type AppScreen = 'onboarding' | 'game';
 
+// Refresh the meters on save changes and day rollover, not on navigation.
+const NavigationMeters = memo(DockMeters);
 const TIME_SLOT_ORDER: TimeOfDay[] = ['morning', 'day', 'evening', 'any'];
 
 export default function App() {
@@ -436,21 +438,8 @@ export default function App() {
     if (!shell) return;
 
     if (standalone && /iPhone/.test(navigator.userAgent)) shell.setAttribute('data-iphone-standalone', '');
-    const dock = shell.querySelector<HTMLElement>(':scope > .pixel-dock');
-    // Keep the last scrollable item above the fixed tabs, including when
-    // the character menu hides them or the device rotates.
-    const sizeContent = () => {
-      shell.style.setProperty('--dock-height', `${dock?.offsetHeight ?? 0}px`);
-    };
-    const observer = new ResizeObserver(sizeContent);
-    if (dock) observer.observe(dock, { box: 'border-box' });
-    sizeContent();
-    return () => {
-      observer.disconnect();
-      shell.style.removeProperty('--dock-height');
-      shell.removeAttribute('data-iphone-standalone');
-    };
-  }, [screen, showDock]);
+    return () => shell.removeAttribute('data-iphone-standalone');
+  }, [screen]);
 
   const lang = save?.language || 'en';
   useLayoutEffect(()=>{document.documentElement.lang=lang},[lang]);
@@ -640,6 +629,13 @@ export default function App() {
   const dueHabits = minimal ? scheduled.filter(h=>h.kind==='good' && sloth.steps[h.id]) : scheduled;
 
 
+  const bySlot = new Map<TimeOfDay,typeof dueHabits>();
+  for(const habit of dueHabits){
+    const slot = habit.timeOfDay || 'any';
+    const group = bySlot.get(slot);
+    if(group) group.push(habit);
+    else bySlot.set(slot,[habit]);
+  }
   const navItems: { id: TabId; label: string }[] = [
     { id: 'habits', label: t.navHabits },
     { id: 'todos', label: t.navTodos },
@@ -850,7 +846,7 @@ export default function App() {
     (tab === 'realm' && ['', 'Pets', 'Skill Tree', 'Quests', 'Achievements', 'Analytics', 'Adventurer Journal'].includes(realmSection));
 
   return (
-    <div data-slate-page={slatePage || undefined} ref={gameShellRef} className={`game-shell w-full max-w-full lg:min-h-dvh ${tab === 'camp' ? 'lg:pb-4' : 'lg:pb-14'}`}>
+    <div data-scene-page={(tab==='camp' || tab==='focus') || undefined} data-no-dock={!showDock || undefined} data-slate-page={slatePage || undefined} ref={gameShellRef} className={`game-shell w-full max-w-full lg:min-h-dvh ${tab === 'camp' ? 'lg:pb-4' : 'lg:pb-14'}`}>
 
       {/* Desktop Top Navigation — Apple Dark Glass */}
       <header className="desktop-top-bar hidden border-b border-white/[0.07] bg-[#121215]/90 backdrop-blur-xl lg:block">
@@ -992,8 +988,8 @@ export default function App() {
               </div>}
               {dueHabits.length > 0 ? (
                 <div className="space-y-[var(--ui-section-gap)]">
-                  {TIME_SLOT_ORDER.filter(slot => dueHabits.some(h => (h.timeOfDay || 'any') === slot)).map((slot) => {
-                    const slotHabits = dueHabits.filter((h) => (h.timeOfDay || 'any') === slot)
+                  {TIME_SLOT_ORDER.filter(slot => bySlot.has(slot)).map((slot) => {
+                    const slotHabits = bySlot.get(slot)!
                       .sort((a,b) => Number(favor==='habit:'+b.id)-Number(favor==='habit:'+a.id) || Number(a.snoozedOn === currentDay) - Number(b.snoozedOn === currentDay));
                     const slotGood = slotHabits.filter((h) => h.kind === 'good');
                     const slotDoneCount = slotGood.filter((h) => h.doneDates.includes(currentDay)).length;
@@ -1535,7 +1531,7 @@ export default function App() {
       {tab === 'camp' && <div ref={switchVeil} className="v-switch-veil" aria-hidden="true" />}
       {showDock && <nav className="pixel-dock z-30 lg:hidden">
         <div className="dock-panel">
-          <DockMeters save={save}/>
+          <NavigationMeters save={save} day={currentDay}/>
           {navItems.map((item) => {
             if (item.id === 'camp') return <VillageSwitch de={lang==='de'} key="camp" villageOpen={villageOpen}
               active={tab === 'camp'} toggle={toggleVillage} camp={() => handleTabSwitch('camp')} />;

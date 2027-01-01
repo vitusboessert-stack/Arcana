@@ -2986,6 +2986,10 @@ html[data-touch] :focus { outline: none !important; }
   }
   html[data-portrait] .game-shell { height: 100dvw !important; }
   html[data-portrait] .game-shell .arcana-ui { --top-bar-offset: 3rem; }
+  html[data-portrait] .game-shell { --scene-pad:2rem; }
+  html[data-portrait] .game-shell[data-iphone-standalone]:not([data-no-dock]) {
+    grid-template-rows:minmax(0,1fr) calc(var(--dock-panel-height) + 2rem);
+  }
   html[data-portrait] .pixel-dock { padding-bottom: 2rem !important; }
   html[data-portrait] dialog:modal {
     position: fixed;
@@ -3383,12 +3387,12 @@ html[data-scene-idle] :is([data-favored=true],[data-pinned=true])::after {
 
 /* Fill the viewport with the illustration. Only the controls reserve dock space. */
 @media (max-width:1023px) {
-  .game-shell:has(.camp-workspace,.focus-workspace) > .game-scroll {
+  .game-shell[data-scene-page] > .game-scroll {
     grid-row:1/-1;padding-bottom:0;overflow:clip;
   }
-  .game-shell:has(.camp-workspace,.focus-workspace) > .pixel-dock {
+  .game-shell[data-scene-page] > .pixel-dock {
     position:fixed;inset:auto 0 0;background:transparent;
-    padding-bottom:max(10px,env(safe-area-inset-bottom));
+    padding-bottom:var(--scene-pad);
   }
   .camp-workspace .camp-view-fit:not(.v-town) {position:relative}
   .camp-workspace .camp-view-fit .camp-hero,.focus-room .focus-room-hero {
@@ -3416,11 +3420,22 @@ html[data-scene-idle] :is([data-favored=true],[data-pinned=true])::after {
 }
 
 @media (max-width:1023px) {
+  /* Share the actual panel size without measuring and invalidating the shell
+     on each transition between the fixed and in-flow docks. */
+  .game-shell {
+    --dock-panel-height:clamp(64px,17vw,84px);
+    --scene-pad:max(10px,env(safe-area-inset-bottom,0px));
+    --dock-height:calc(var(--dock-panel-height) + var(--scene-pad));
+  }
+  .game-shell[data-iphone-standalone]:not([data-scene-page]) {
+    grid-template-rows:minmax(0,1fr) calc(var(--dock-panel-height) + env(safe-area-inset-bottom,0px));
+  }
+  .game-shell[data-iphone-standalone][data-no-dock] {grid-template-rows:minmax(0,1fr) 0}
   .game-shell > .pixel-dock {padding:0 2.6vw max(14px,env(safe-area-inset-bottom))}
   .game-shell .pixel-dock .dock-panel {
     position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
     width:100%;max-width:480px;margin:auto;padding-inline:3%;
-    height:clamp(64px,17vw,84px);border-radius:clamp(15px,4vw,21px);
+    height:var(--dock-panel-height);border-radius:clamp(15px,4vw,21px);
     background:var(--slate-card);box-shadow:0 3px 12px #08060b40,inset 0 0 0 1px #ffffff07;
     container-type:inline-size;
   }
@@ -3470,12 +3485,7 @@ html[data-scene-idle] :is([data-favored=true],[data-pinned=true])::after {
   @keyframes pet-love { from { transform:translateY(10px) scale(.65) } to { transform:translateY(-14px); opacity:0 } }
 }
 
-/* Shared matte surfaces for task lists and the selected Realm pages.
-   Inherit through the root so safe areas and sticky headers match. */
-:root:has(.game-shell[data-slate-page]) {
-  --bg-canvas: #1f2127;
-  --surface-panel: var(--slate-card);
-}
+/* The root already supplies the matte canvas and panel colours. */
 .game-shell[data-slate-page] :is(
   .habit-task-card:not([data-favored=true]), .todo-flat-row:not([data-favored=true]),
   .habit-day:not([aria-pressed=true]), .todo-search, .realm-group .settings-row-group,
@@ -4014,3 +4024,26 @@ body dialog.completion-sheet :is(.completion-toolbar button,.promotion-close)::b
 /* Keep scenery repaints inside the existing clipped artwork. */
 .painted-camp-art {contain:layout paint}
 body:has(dialog[open]) .painted-camp-art * {animation-play-state:paused}
+
+/* A 10-unit light travels the same offsets as the original SVG group.
+   Animate only small transform/opacity layers above the painted background. */
+.camp-motes {
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:max(100cqw,calc(100cqh * 360 / 782));aspect-ratio:360/782;
+  pointer-events:none;display:none;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .camp-motes {display:block}
+  .camp-motes span {
+    position:absolute;width:calc(100% / 36);aspect-ratio:1;
+    animation:camp-mote ease-in-out infinite;
+  }
+  .camp-motes svg {display:block}
+  html:is([data-scene-idle],[data-scene-scroll]) .camp-motes span {animation-play-state:paused}
+  @keyframes camp-mote {
+    0%,100% {opacity:0;transform:translate(0,0)}
+    30% {opacity:.85;transform:translate(30%,-30%)}
+    60% {opacity:.25;transform:translate(-20%,-50%)}
+    80% {opacity:.75;transform:translate(20%,-20%)}
+  }
+}

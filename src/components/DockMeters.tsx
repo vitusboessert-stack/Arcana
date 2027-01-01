@@ -21,8 +21,8 @@ function Meter({value,max,label,health,mystery,current}:{current?:number;mystery
   </span>;
 }
 
-export function DockMeters({save}:{save:HeroSave}) {
-  const {remaining,total}=taskMeter(save);
+export function DockMeters({save,day}:{save:HeroSave;day?:string}) {
+  const {remaining,total}=taskMeter(save,day);
   const hp=getCurrentBossMaxHp(save);
   const de=save.language==='de';
   const revealing=!save.encounter?.started;

@@ -50,3 +50,22 @@ JavaScript-Heap im Camp nach zweimaliger Garbage Collection mit 100 ms Abstand. 
 Bei allen Messpunkten blieben die Zahl der Dokumente (1), der Listener (232) sowie die DOM-Knoten je Build konstant (492 bzw. 495). Der zusätzliche Speicher beim wiederholten Wechsel verhielt sich ähnlich. Die niedrigere Ausgangslast ist kein Beleg für ein behobenes Leak. Im separaten 52-Wechsel-Test sank der Endwert von 5,37 auf 4,52 MiB.
 
 Die Tabfolge enthielt weder Village noch Journal. Nach dem ersten Besuch dieser nachgeladenen Ansichten kann der Speicherbedarf steigen. GPU- und Bildspeicher, Akkuverbrauch, längere Audio- und Focus-Sitzungen sowie Safari auf realer Hardware bleiben ungemessen. Kleine Unterschiede einzelner Läufe sind wegen der Schwankungen der Testumgebung nur eingeschränkt aussagekräftig.
+
+## Zweites Update · Navigation, Camp und Fokus
+
+Neue Referenz ist der Stand nach dem ersten Update (`9cc40d4`). Die folgenden Zahlen verwenden dieselben 13 Navigationsrunden und dieselbe Auflösung wie oben. Während der Messung lief außerdem der separate Focus-Test in einem anderen Browserprozess. Die Zeitwerte sind deshalb Richtwerte.
+
+| Ziel | FPS vorher → nachher | Style (ms) | Main Thread (ms) | Abstände über 34 ms |
+|---|---:|---:|---:|---:|
+| Habits | 51,7 → 57,9 | 71 → 25 | 149 → 86 | 14 → 2 |
+| To-dos | 57,9 → 57,9 | 27 → 25 | 110 → 111 | 3 → 3 |
+| Focus | 60 → 60 | 22 → 16 | 72 → 60 | 2 → 1 |
+| Camp | 60 → 60 | 20 → 19 | 90 → 70 | 2 → 0 |
+
+Der Wechsel zu Habits löste durch die Kalenderzentrierung eine globale Scroll-Markierung aus. Der ResizeObserver schrieb zusätzlich eine andere Dock-Höhe in die gesamte Ansicht. Beide Mutationen entfielen in der Kontrollmessung. Die Dock-Position und Höhe blieben bei 320, 390 und 430 CSS-Pixeln Breite in der normalen und simulierten Standalone-Ansicht unverändert. Eine To-do-Karte unterschied sich bei der Rundung um einen Pixel. Die tatsächlichen iPhone-Safe-Areas wurden nicht getestet. Nach 52 Wechseln und drei Sekunden Ruhe waren in beiden Builds 4,52 MiB JS-Heap belegt.
+
+**Camp.** Die Leuchtpunkte bewegen sich in eigenen kleinen Ebenen. Drei aktive Messfenster von je 2,25 Sekunden mit 29 Animationen ergaben 399 / 610 / 716 ms Hauptthread-Zeit vor und 451 / 432 / 472 ms nach der Änderung. Der Median sank, die hohe Streuung erlaubt aber keine verlässliche Prognose für den Akku. In einem separaten Test mit geöffnetem Dialog sank die Zahl laufender Animationen bei Inaktivität auf null und stieg nach Berührung wieder auf fünf.
+
+**Focus Room.** Fünf Minuten in Echtzeit mit aktiviertem forest-path-Audio und einem Aufwecken nach zwei Minuten. Die Anzeige stand an den Messpunkten bei 01:00, 02:00, 03:00, 04:00, 04:55 und am Ende bei 05:00. Ein AudioContext blieb aktiv, an jedem Messpunkt war ein Signal messbar. Seine Uhr erreichte nach 302 Sekunden etwa 291 Sekunden. Eine lückenlose Wiedergabe oder exakte Synchronität ist damit nicht nachgewiesen. Die DOM-Zähler lagen während der laufenden Sitzung konstant bei 392 Knoten und 212 Listenern.
+
+Die abschließende Version lässt eine bereits geplante Buchbewegung vor dem Ruhen auslaufen. Ein zusätzlicher Test mit beschleunigter Browseruhr prüfte den Timer bis 90:00 einschließlich Abschlussstatus. Die Audiouhr lief dabei in Echtzeit, also keine 90 Minuten. Eine durchgehende 90-Minuten-Messung unter iOS mit gesperrtem Bildschirm steht noch aus.

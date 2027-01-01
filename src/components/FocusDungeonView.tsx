@@ -161,9 +161,12 @@ export function FocusDungeonView({
     : paused ? (de ? 'Pausiert' : 'Paused')
     : rest ? (de ? 'Pomodoro-Pause' : 'Pomodoro break')
     : isPomodoro ? 'Pomodoro' : (de ? 'Konzentriertes Arbeiten' : 'Deep Work Session');
-  const hasFocusWeakness = getCurrentBossDef(save).mechanic === 'focus-ward';
-  const openHabits = save.habits.filter(habit => habit.kind === 'good' && isHabitDue(habit) && !habit.doneDates.includes(today()));
-  const openTodos = save.todos.filter(todo => !todo.done && !todo.skippedDates?.includes(today()));
+  const day=today();
+  const hasFocusWeakness = useMemo(()=>getCurrentBossDef(save).mechanic === 'focus-ward',[save,day]);
+  const openHabits = useMemo(()=>save.habits.filter(habit =>
+    habit.kind === 'good' && isHabitDue(habit,day) && !habit.doneDates.includes(day)),[save.habits,day]);
+  const openTodos = useMemo(()=>save.todos.filter(todo =>
+    !todo.done && !todo.skippedDates?.includes(day)),[save.todos,day]);
 
   const linkedQuest = openHabits.find(h => selectedQuestKey === `habit:${h.id}`)
     ?? openTodos.find(t => selectedQuestKey === `todo:${t.id}`);

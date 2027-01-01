@@ -5,6 +5,7 @@ export function installInteractions() {
   let scrollTimer: number | undefined;
   const root = document.documentElement;
   function rest() {
+    if (root.hasAttribute('data-scene-idle')) return;
     root.setAttribute('data-scene-idle', '');
     // Village walks use SVG motion paths, which ignore CSS animation-play-state.
     document.querySelectorAll<SVGSVGElement>('svg.v-effects').forEach(svg => svg.pauseAnimations());
@@ -14,6 +15,7 @@ export function installInteractions() {
     if (document.hidden) return rest();
     if (root.hasAttribute('data-scene-idle')) {
       root.removeAttribute('data-scene-idle');
+      document.dispatchEvent(new Event('arcana:wake'));
       document.querySelectorAll<SVGSVGElement>('svg.v-effects').forEach(svg => svg.unpauseAnimations());
     }
     restTimer = window.setTimeout(rest, 12000);
@@ -88,7 +90,11 @@ export function installInteractions() {
   document.addEventListener('scroll', () => {
     cancel();
     // Avoid repainting animated SVGs underneath a moving list or sheet.
-    if (scrollTimer === undefined) root.setAttribute('data-scene-scroll', '');
+    // Calendar centering and scroll restoration need no global style invalidation.
+    if (scrollTimer === undefined) {
+      if (!document.querySelector('.painted-camp-frame,.focus-scene,.v-effects,.house-art')) return;
+      root.setAttribute('data-scene-scroll', '');
+    }
     window.clearTimeout(scrollTimer);
     scrollTimer = window.setTimeout(() => {
       root.removeAttribute('data-scene-scroll');

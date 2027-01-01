@@ -57,19 +57,10 @@ export const PaintedCamp = memo(function PaintedCamp({ phase, weather, hour = pr
         </g>
         <g transform="translate(16 -13)"><CampFlames sparse /></g>
         <rect x="45" y="166" width="10" height="13" rx="2" fill="#614331" opacity={(1-light.lantern)*.86}/>
-        <g opacity={light.lantern}><g className="tent-light">
+        {light.lantern > 0 && <g opacity={light.lantern}><g className="tent-light">
           <circle cx="50" cy="173" r="28" fill={`url(#${id}lanternGlow)`} />
           <rect x="45" y="166" width="10" height="13" rx="2" fill="#ffdd91" opacity=".47"/>
-        </g></g>
-        <g opacity={light.flies}>
-        {light.flies > 0 && !storm && !snow && weather !== 'rain' &&
-          [[28,275],[61,300],[111,221],[182,241],[276,260],[317,239],[336,284],[297,304],[78,374],[215,389]].map(([x,y],i) =>
-            <g key={x} className="camp-firefly" style={{animationDelay:`-${i*2.71}s`,animationDuration:`${5+i%4*.87}s`}}>
-              <circle cx={x} cy={y} r="5" fill={`url(#${id}lanternGlow)`}/>
-              <circle cx={x} cy={y} r=".95" fill="#ffe7a3"/>
-            </g>)}
-        </g>
-
+        </g></g>}
         {(weather === 'rain' || storm) && (
           <g stroke="#cdd4e4" strokeWidth=".65" opacity=".45">
             {Array.from({ length: 30 }, (_, i) => (
@@ -87,6 +78,18 @@ export const PaintedCamp = memo(function PaintedCamp({ phase, weather, hour = pr
 
         {/* Seamless Obsidian fade at the base */}
       </svg>
+      {/* Match the sliced 360 × 782 viewBox without repainting the entire SVG per firefly. */}
+      {light.flies > 0 && !storm && !snow && weather !== 'rain' &&
+        <div className="camp-motes" style={{opacity:light.flies}}>
+          {[[28,275],[61,300],[111,221],[182,241],[276,260],[317,239],[336,284],[297,304],[78,374],[215,389]].map(([x,y],i) =>
+            <span key={x} style={{left:(x-5)/3.6+'%',top:(y+136)/7.82+'%',
+              animationDelay:`-${i*2.71}s`,animationDuration:`${5+i%4*.87}s`}}>
+              <svg viewBox="0 0 10 10" width="100%" height="100%">
+                <circle cx="5" cy="5" r="5" fill={`url(#${id}lanternGlow)`}/>
+                <circle cx="5" cy="5" r=".95" fill="#ffe7a3"/>
+              </svg>
+            </span>)}
+        </div>}
     </div>
   );
 });

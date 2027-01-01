@@ -96,6 +96,10 @@ function Traveller({ save, seated, finished = false, studying = false }: { save:
     </g>
   </g>;
 }
+// The timer advances candle height each second. Keep the animated artwork mounted.
+const StableTraveller = memo(SeatedTraveller);
+const StablePet = memo(SleepingPet);
+
 export const FocusScene = memo(function FocusScene({ active, finished, studying, save, pet, progress=0 }: {
   progress?:number;
   active: boolean; finished: boolean; studying: boolean; save: HeroSave; pet: OwnedPet | null;
@@ -149,8 +153,8 @@ export const FocusScene = memo(function FocusScene({ active, finished, studying,
           </g>
         </g>;
       })}
-      <SeatedTraveller save={save} finished={finished} studying={studying} />
-      {pet && <SleepingPet pet={pet} tucked={Math.floor(progress*5)%2===1} />}
+      <StableTraveller save={save} finished={finished} studying={studying} />
+      {pet && <StablePet pet={pet} tucked={Math.floor(progress*5)%2===1} />}
     </>}
   </svg>;
 });
@@ -232,6 +236,7 @@ function StudyReading({ skin, cloak, studying, finished }: { finished:boolean; s
     }
     // The book and hand are stationary for the first twelve seconds.
     let wake: number | undefined;
+    let resting = false;
     function schedule() {
       if (finished) {
         if (!motion.matches && !document.hidden && closingTime.current < 2.1)
@@ -240,6 +245,11 @@ function StudyReading({ skin, cloak, studying, finished }: { finished:boolean; s
       }
       if (!studying || motion.matches || document.hidden) return;
       if (elapsed.current < 12) {
+        // Finish the scheduled page turn, then rest with the book open.
+        if (document.documentElement.hasAttribute('data-scene-idle')) {
+          resting = true;
+          return;
+        }
         wake = window.setTimeout(() => {
           elapsed.current = 12;
           last = performance.now();
@@ -263,6 +273,7 @@ function StudyReading({ skin, cloak, studying, finished }: { finished:boolean; s
       schedule();
     }
     function start() {
+      resting = false;
       window.clearTimeout(wake);
       cancelAnimationFrame(frame);
       last = performance.now();
@@ -272,12 +283,16 @@ function StudyReading({ skin, cloak, studying, finished }: { finished:boolean; s
       schedule();
     }
     start();
+    // Resume from the saved pose. The countdown and audio use independent clocks.
+    const activityChanged = () => { if (resting) start(); };
+    document.addEventListener('arcana:wake', activityChanged);
     motion.addEventListener('change', start);
     document.addEventListener('visibilitychange', start);
     return () => {
       cancelAnimationFrame(frame);
       window.clearTimeout(wake);
       document.removeEventListener('visibilitychange', start);
+      document.removeEventListener('arcana:wake', activityChanged);
       motion.removeEventListener('change', start);
     };
   }, [studying, finished]);
