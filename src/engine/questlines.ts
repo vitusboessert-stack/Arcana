@@ -3,6 +3,7 @@ import type {HeroSave,LifeDomain,TodoItem} from '../types/arcana';
 export interface Questline {
   id:string;
   name:string;
+  description?:string;
   icon:string;
   domain:LifeDomain;
   deadline:string;

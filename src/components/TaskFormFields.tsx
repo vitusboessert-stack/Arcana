@@ -28,11 +28,11 @@ export function useTaskFormExtras(initial?: TaskExtras) {
 
 type Fields = ReturnType<typeof useTaskFormExtras>;
 
-export function TaskStepFields({ fields, de }: { fields: Fields; de: boolean }) {
+export function TaskStepFields({ fields, de, limit = 12 }: { fields: Fields; de: boolean; limit?: number }) {
   return <>
     {fields.steps.map((step, index) => (
       <div key={index} className="task-step-field">
-        <input aria-label={`${de ? 'Etappe' : 'Step'} ${index + 1}`} maxLength={70} value={step.title}
+        <input autoFocus={!step.title} placeholder={de ? "Etappe" : "Step"} aria-label={`${de ? 'Etappe' : 'Step'} ${index + 1}`} maxLength={70} value={step.title}
           onChange={event => {
             const title = event.target.value;
             fields.setSteps(current => current.map((entry, i) => i === index ? { title } : entry));
@@ -41,7 +41,7 @@ export function TaskStepFields({ fields, de }: { fields: Fields; de: boolean }) 
           onClick={() => fields.setSteps(current => current.filter((_, i) => i !== index))}><X size={15} /></button>
       </div>
     ))}
-    {fields.steps.length < 12 && <button className="task-create-step" type="button"
+    {fields.steps.length < limit && <button className="task-create-step" type="button"
       onClick={() => fields.setSteps(current => [...current, { title: '' }])}>
       <Plus size={17} aria-hidden="true" />{de ? 'Etappe hinzufügen' : 'Add step'}
     </button>}

@@ -29,7 +29,8 @@ test('questline crosses each milestone once and persists through daily cleanup',
   s.todoResetMode='clear-all';
   addTodo(s,'One','','B','Discipline');
   const id=s.todos[0].id;
-  assert(createProject(s,meta,[id],['Two','Three','Four']));
+  assert(createProject(s,{...meta,description:'Read the book'},[id],['Two','Three','Four']));
+  assert.equal(s.questlines[0].description,'Read the book');
   assert(!createProject(s,meta,[id],['duplicate']));
   const snapshot=s;
   s=draftSave(s);

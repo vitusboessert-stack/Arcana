@@ -38,3 +38,9 @@ dialog.ql-sheet {background:var(--surface-sheet);overflow:auto}
   @keyframes prize-pop {0%{scale:.55;rotate:-10deg}65%{scale:1.1;rotate:4deg}100%{scale:1;rotate:0deg}}
 }
 .task-row-meta .lucide-feather {display:inline;vertical-align:-2px;margin-right:3px}
+.ql-editor {background:var(--surface-panel);border-radius:16px;padding:10px 12px 0;min-width:0}
+.ql-editor .ql-title {padding:0}
+body dialog.ql-sheet .ql-editor input {background:transparent!important;border:none;min-height:42px;padding:4px}
+.ql-editor .task-create-step {display:flex;align-items:center;gap:12px;width:100%;min-height:46px;border-top:1px solid #ffffff12;color:var(--text-secondary)}
+.ql-editor .task-step-field button {width:42px;flex:none}
+.ql-description {padding:4px 14px 10px;overflow-wrap:anywhere;font-size:14px;color:var(--text-secondary)}

@@ -1,3 +1,4 @@
+import {TaskStepFields,useTaskFormExtras} from './TaskFormFields';
 import {useState,type ReactNode} from 'react';
 import {DeadlineField,IconField,TaskSymbol} from './TaskPickers';
 import {FilledIcon} from './FilledIcon';
@@ -30,23 +31,28 @@ function NewProject({save,update,close,created}:Props & {close:()=>void;created:
   const [deadline,setDeadline]=useState(shiftDate(today(),7));
   const [domain,setDomain]=useState<LifeDomain>('Knowledge');
   const [ids,setIds]=useState<string[]>([]);
-  const [text,setText]=useState('');
+  const fields=useTaskFormExtras();
   const eligible=save.todos.filter(t=>availableStep(save,t));
-  const titles=text.split('\n').map(s=>s.trim()).filter(Boolean);
+  const titles=fields.steps.map(step=>step.title.trim()).filter(Boolean);
   const count=titles.length+ids.length;
   const title=de?'Neues Projekt':'New questline';
   return <CompanionMotionSheet className="task-details companion-sheet ql-sheet" label={title} onClose={close}>
     {dismiss=><form className="ql-form" onSubmit={e=>{
       e.preventDefault();
       let id:string|undefined;
-      update(s=>{id=createProject(s,{name,icon:icon||'magic',domain,deadline},ids,titles)});
+      update(s=>{id=createProject(s,{name,description:fields.description.trim(),icon:icon||'magic',domain,deadline},ids,titles)});
       if(id) dismiss(()=>created(id!));
     }}>
       <div className="td-handle"/>
       <header><h2>{title}</h2><button type="button" data-sheet-close aria-label={de?'Schließen':'Close'} onClick={()=>dismiss()}/></header>
-      <div className="ql-title">
-        <IconField value={icon} onChange={setIcon} de={de}/>
-        <input required aria-label={de?'Projektname':'Project name'} placeholder={de?'Projektname':'Project name'} maxLength={70} value={name} onChange={e=>setName(e.target.value)}/>
+      <div className="ql-editor">
+        <div className="ql-title">
+          <IconField value={icon} onChange={setIcon} de={de}/>
+          <input required aria-label={de?'Projektname':'Project name'} placeholder={de?'Projektname':'Project name'} maxLength={70} value={name} onChange={e=>setName(e.target.value)}/>
+        </div>
+        <input aria-label={de?'Beschreibung':'Description'} placeholder={de?'Beschreibung hinzufügen':'Add a description'}
+          value={fields.description} onChange={e=>fields.setDescription(e.target.value)}/>
+        <TaskStepFields fields={fields} de={de} limit={Infinity}/>
       </div>
       <div className="ql-fields">
         <div>{de?'Frist':'Deadline'}<DeadlineField required value={deadline} onChange={setDeadline} de={de}/></div>
@@ -58,9 +64,6 @@ function NewProject({save,update,close,created}:Props & {close:()=>void;created:
         {eligible.map(t=><label key={t.id}><input type="checkbox" checked={ids.includes(t.id)}
           onChange={e=>setIds(e.target.checked?[...ids,t.id]:ids.filter(id=>id!==t.id))}/>{t.title}</label>)}
       </fieldset>}
-      <label>{de?'Neue Aufgaben · eine pro Zeile':'New tasks · one per line'}
-        <textarea rows={3} value={text} onChange={e=>setText(e.target.value)}/>
-      </label>
       <small>{de?'Neue Aufgaben erhalten die Projektfrist. Bestehende behalten ihre Frist.':'New tasks use the project deadline. Existing deadlines stay unchanged.'}</small>
       {count>=2?<Rewards count={count} percent={0} domain={domain} de={de}/>:<small>{de?'Mindestens zwei Aufgaben auswählen oder hinzufügen.':'Select or add at least two tasks.'}</small>}
       <button className="tp-save" disabled={!name.trim()||count<2}>{de?'Projekt starten':'Start questline'} · {count}</button>
@@ -93,6 +96,7 @@ export function Questlines({save,update,rows,renderRow,status,filtered,query,res
         <span className="ap-progress">{done} {de?'von':'of'} {count} {de?'Schritten':'steps'}<progress max={count} value={done}/><FilledIcon name="chevron" size={15}/></span>
       </button>
       <div className="ql-fold" inert={!expanded}><div>
+        {p.description && <p className="ql-description">{p.description}</p>}
         <ul className="todo-flat-list">{tasks.map(renderRow)}
           {p.steps.filter(step=>step.done && !tasks.some(t=>t.id===step.id)).map(step=>
             <li className="ql-done" key={step.id}><FilledIcon name="checkCircle" size={16}/>{step.title}</li>)}

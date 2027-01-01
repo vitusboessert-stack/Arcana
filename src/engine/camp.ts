@@ -80,7 +80,7 @@ export function campRecap(save: HeroSave, date: string) {
   return {date,completed,total:completed+remaining,tasks};
 }
 
-export function createProject(save:HeroSave,meta:Pick<Questline,'name'|'deadline'|'domain'|'icon'>,ids:string[],titles:string[]) {
+export function createProject(save:HeroSave,meta:Pick<Questline,'name'|'description'|'deadline'|'domain'|'icon'>,ids:string[],titles:string[]) {
   const selected=save.todos.filter(t=>ids.includes(t.id) && availableStep(save,t));
   const names=titles.map(t=>t.trim()).filter(Boolean);
   if(!meta.name.trim() || !meta.deadline || selected.length!==ids.length || selected.length+names.length<2)return;
