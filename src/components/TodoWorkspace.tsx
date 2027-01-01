@@ -101,7 +101,7 @@ export function TodoWorkspace({save,update,onAdd,onEdit,onComplete,onToggleStep,
       </select></label>
     </div>
     {stack && settings}
-    <Questlines save={save} update={update} rows={todos} renderRow={renderRow} status={status}
+    <Questlines save={save} update={update} rows={todos} onEdit={onEdit} onComplete={onComplete} status={status}
       query={query.trim()} filtered={!!query.trim()||range!=='all'||effort!=='all'}
       reset={()=>{setStatus('unfinished');setRange('all');setEffort('all');setQuery('')}}/>
     {standalone.length ? <ul className="todo-flat-list">{standalone.map(renderRow)}</ul>

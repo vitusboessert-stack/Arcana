@@ -1,30 +1,19 @@
 import {settleTaskStake} from '../engine/taskExtras';
 import {TaskOption,PriorityPicker,RepeatFields,StakeFields,useTaskFormExtras} from './TaskFormFields';
-import {useState,type ReactNode} from 'react';
+import {Check} from 'lucide-react';
+import {useState} from 'react';
 import {DeadlineField,IconField,TaskSymbol} from './TaskPickers';
 import {FilledIcon} from './FilledIcon';
-import {LIFE_DOMAINS,type TaskPriority,type HabitRhythm,type HeroSave,type LifeDomain,type TodoItem} from '../types/arcana';
+import {PRIORITY_CONFIG,LIFE_DOMAINS,type TaskPriority,type HabitRhythm,type HeroSave,type LifeDomain,type TodoItem} from '../types/arcana';
 import {createProject} from '../engine/camp';
 import {today,shiftDate} from '../engine/game';
-import {availableStep,milestones,prize,type Questline} from '../engine/questlines';
+import {availableStep,type Questline} from '../engine/questlines';
 import {getDomainLabel} from '../i18n/translations';
 import {CompanionMotionSheet} from './CompanionMotionSheet';
 import './questlines.css';
 
 
 type Props={save:HeroSave;update:(fn:(s:HeroSave)=>void)=>void};
-function Rewards({count,percent,domain,de}:{count:number;percent:number;domain:LifeDomain;de:boolean}){
-  return <div className="ql-rewards">{milestones.map(mark=>{
-    const r=prize(mark,count);
-    return <div key={mark} data-earned={percent>=mark}>
-      <b>{mark}%</b>
-      <span>{mark===75?(de?'Kleine Truhe · ':'Small chest · '):''}
-      {r.skill?r.skill+' '+getDomainLabel(domain,de?'de':'en')+' XP':(r.xp?r.xp+' XP + ':'')+r.gold+' Gold'}</span>
-      {percent>=mark?<FilledIcon name="checkCircle" size={15}/>:mark===100?<FilledIcon name="trophy" size={15}/>:null}
-    </div>;
-  })}</div>;
-}
-
 function NewProject({save,update,close,created}:Props & {close:()=>void;created:(id:string)=>void}){
   const de=save.language==='de';
   const [name,setName]=useState('');
@@ -97,15 +86,14 @@ function NewProject({save,update,close,created}:Props & {close:()=>void;created:
           onChange={e=>setIds(e.target.checked?[...ids,t.id]:ids.filter(id=>id!==t.id))}/>{t.title}</label>)}</fieldset>
         <small>{de?'Neue Aufgaben erhalten die Projektfrist. Bestehende behalten ihre Frist.':'New tasks use the project deadline. Existing deadlines stay unchanged.'}</small>
       </details>}
-      {count>=2?<details className="ql-existing"><summary>{de?'Belohnungen':'Rewards'}</summary>
-        <Rewards count={count} percent={0} domain={domain} de={de}/></details>:<small>{de?'Mindestens zwei Aufgaben auswählen oder hinzufügen.':'Select or add at least two tasks.'}</small>}
+      {count<2 && <small>{de?'Mindestens zwei Aufgaben auswählen oder hinzufügen.':'Select or add at least two tasks.'}</small>}
       <button className="tp-save" disabled={!name.trim()||count<2}>{de?'Projekt starten':'Start questline'} · {count}</button>
     </form>}
   </CompanionMotionSheet>;
 }
 
-export function Questlines({save,update,rows,renderRow,status,filtered,query,reset}:Props & {
-  rows:TodoItem[];renderRow:(t:TodoItem)=>ReactNode;status:string;filtered:boolean;query:string;reset:()=>void
+export function Questlines({save,update,rows,onEdit,onComplete,status,filtered,query,reset}:Props & {
+  rows:TodoItem[];onEdit:(t:TodoItem)=>void;onComplete:(id:string)=>void;status:string;filtered:boolean;query:string;reset:()=>void
 }){
   const de=save.language==='de';
   const [editing,setEditing]=useState(false);
@@ -119,24 +107,34 @@ export function Questlines({save,update,rows,renderRow,status,filtered,query,res
 
     const count=p.steps.length;
     const done=p.steps.filter(s=>s.done).length;
-    const percent=Math.floor(done*100/count);
+    const priority=p.priority??'B';
+    const byId=new Map(tasks.map(t=>[t.id,t]));
     const expanded=open===p.id || (!!query && open!=='closed:'+p.id);
     return <article className="ql-card" key={p.id}>
       <button className="ql-top" aria-expanded={expanded} onClick={()=>{toggle(expanded?'closed:'+p.id:p.id);ask('')}}>
         <i>{p.completedOn?<FilledIcon name="trophy"/>:<TaskSymbol icon={p.icon}/>}</i><span><strong>{p.name}</strong>
-        <small>{getDomainLabel(p.domain,de?'de':'en')} · <time className={!p.completedOn && p.deadline<today()?'ql-late':''}>
+        <small><b style={{color:PRIORITY_CONFIG[priority].color}}>{de?'Prio':'Priority'} {priority}</b> · {getDomainLabel(p.domain,de?'de':'en')} · <time className={!p.completedOn && p.deadline<today()?'ql-late':''}>
           {new Date(p.deadline+'T12:00').toLocaleDateString(de?'de-DE':'en-GB',{day:'numeric',month:'short'})}</time></small></span>
         <span className="ap-progress">{done} {de?'von':'of'} {count} {de?'Schritten':'steps'}<progress max={count} value={done}/><FilledIcon name="chevron" size={15}/></span>
       </button>
       <div className="ql-fold" inert={!expanded}><div>
         {p.description && <p className="ql-description">{p.description}</p>}
-        <ul className="todo-flat-list">{tasks.map(renderRow)}
-          {p.steps.filter(step=>step.done && !tasks.some(t=>t.id===step.id)).map(step=>
-            <li className="ql-done" key={step.id}><FilledIcon name="checkCircle" size={16}/>{step.title}</li>)}
+        <ul className="ql-steps">
+          {p.steps.map(step=>{
+            const task=byId.get(step.id);
+            if(!task && !step.done)return null;
+            const checked=!!(step.done || task?.done);
+            const title=task?.title??step.title;
+            return <li key={step.id} data-done={checked}>
+              {task ? <button className="ql-step-title" onClick={()=>onEdit(task)}>{title}</button>
+                : <span className="ql-step-title">{title}</span>}
+              <button className="todo-row-check" disabled={checked} aria-pressed={checked}
+                aria-label={title} onClick={()=>onComplete(step.id)}>
+                <span className={checked?'habit-task-check is-complete':''}>{checked && <Check size={14} strokeWidth={3}/>}</span>
+              </button>
+            </li>;
+          })}
         </ul>
-        <details className="ql-prizes"><summary>{de?"Belohnungen":"Rewards"}</summary>
-          <Rewards count={count} percent={percent} domain={p.domain} de={de}/>
-        </details>
         {!p.completedOn && <div className="ql-actions">{confirm===p.id?
           <><span>{de?'Aufgaben bleiben erhalten.':'Tasks will be kept.'}</span>
           <button onClick={()=>ask('')} aria-label={de?'Abbrechen':'Cancel'}><FilledIcon name="close" size={16}/></button>

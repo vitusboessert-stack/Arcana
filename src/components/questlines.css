@@ -1,6 +1,6 @@
-.ql-list,.ql-form,.ql-form>label,.ql-rewards {display:grid;gap:8px;min-width:0}
+.ql-list,.ql-form,.ql-form>label {display:grid;gap:8px;min-width:0}
 .ql-list {margin-block:12px}
-.ql-new,.ql-form fieldset label,.ql-done,.ql-actions,.ql-top,.ql-form header,.ql-rewards>div {display:flex;align-items:center;gap:8px}
+.ql-new,.ql-form fieldset label,.ql-actions,.ql-top,.ql-form header {display:flex;align-items:center;gap:8px}
 .ql-new {justify-self:start;padding:7px 12px;background:var(--surface-elevated);border-radius:24px;font-size:14px}
 .ql-card {background:var(--surface-panel);border-radius:var(--ui-card-radius);overflow:hidden}
 .ql-top {width:100%;padding:12px;text-align:left;color:var(--accent-primary)}
@@ -14,13 +14,13 @@
 .ql-fold {display:grid;grid-template-rows:1fr}
 .ql-fold[inert] {grid-template-rows:0fr}
 .ql-fold>div {min-height:0;overflow:hidden}
-.ql-fold ul {padding:8px}
-.ql-card .todo-flat-row:not([data-pinned=true],[data-overdue=true],[data-favored=true]),.ql-done {background-color:#24272c}
-.ql-done {padding:10px;border-radius:12px;font-size:14px;overflow-wrap:anywhere}
-.ql-done svg,.ql-rewards [data-earned=true] {color:#a5ce94}
+.ql-card .ql-fold>div {background:var(--surface-elevated)}
+.ql-steps li {display:flex;align-items:center;gap:10px;padding:0 6px 0 20px;border-top:1px solid #ffffff0f}
+.ql-steps li::before {content:"";width:7px;height:7px;flex:none;border-radius:50%;background:#94c3a1}
+.ql-step-title {flex:1;text-align:left;overflow-wrap:anywhere;font-size:14px;color:white;padding:10px 0}
+.ql-steps [data-done=true] .ql-step-title {text-decoration:line-through}
+.ql-steps .todo-row-check:disabled {opacity:1;--ui-disabled:1}
 .ql-actions {padding:8px 14px 14px;justify-content:flex-end}
-.ql-rewards {padding:10px 14px;font-size:13px;color:var(--ui-secondary);background:#0002;border-radius:12px}
-.ql-rewards b {width:40px}
 .ql-late {color:#ffa89d}
 dialog.ql-sheet {background:var(--surface-sheet);overflow:auto}
 .ql-form {padding:8px 16px max(20px,env(safe-area-inset-bottom));color:#faf8ff;gap:12px;font-size:14px}

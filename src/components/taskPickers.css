@@ -48,7 +48,6 @@ body .game-shell :is(.todo-flat-row,.habit-task-card):has(+ .ap-steps) {border-b
 .ap-steps button[aria-pressed=true] i {background:#9ac6a5;color:#202328;box-shadow:none}
 .ap-steps button[aria-pressed=true] span {text-decoration:line-through}
 @media(max-width:365px){.ap-grid{grid-template-columns:repeat(6,1fr)}}
-.ql-prizes summary {cursor:pointer;color:var(--accent-primary);font-size:14px;padding:10px 14px}
 body dialog.arc-picker .habit-month-days .habit-day:not([aria-pressed=true]) {background:var(--surface-panel)}
 body dialog.ql-sheet .ql-form .ql-title input {background:transparent!important;font-size:18px!important;min-width:0}
 .ql-sheet input[type=checkbox] {color-scheme:dark}
