@@ -1,8 +1,9 @@
+import {createProject} from './camp';
 import {advanceProject,earlyBird,projectFor,type TaskBonus} from './questlines';
 import { prepareDayWrite, serializeSave } from './saveDraft';
 import {activeNotes, validAccent} from './preferences';
 import { awardCompletionEvent } from './completionEvents';
-import { repeatTodo } from "./todoSchedule";
+import { nextDue, repeatTodo } from "./todoSchedule";
 import { syncAwards, volumes } from './keepsakes';
 import { type Action, armorProgress, discover, preparationProgress, recordWork, phase, power } from './encounters';
 import {syncLegacy,recordUse,legacy,trainingCount} from './legacy';
@@ -2309,6 +2310,13 @@ export function completeTodo(
   advanceJourneys(s, 'todo:' + id);
   recordEntry(s, date, t.title);
   if(project?.marks.includes(100)){
+    const finished=s.questlines?.find(q=>q.id===project.id);
+    if(finished){
+      settleTaskStake(s,finished,date<=finished.deadline);
+      const {name,description,icon,domain,priority,repeat,deadline,steps}=finished;
+      if(repeat)createProject(s,{name,description,icon,domain,priority,repeat,
+        deadline:nextDue(deadline,repeat,date)},[],steps.map(step=>step.title));
+    }
     unlockTrophy(s,'questline:'+project.id);
     recordEntry(s,date,'🏆 '+(s.language==='de'?'Projekt abgeschlossen':'Questline complete')+' · '+project.name);
   }
@@ -3881,6 +3889,12 @@ export function resolveDays(s: HeroSave, targetDay = today(), forceSingleDay = f
       const completed = habit.kind === 'good' ? habit.doneDates.includes(day) : !habit.slips.includes(day);
       settleTaskStake(s, habit, completed);
       if (!completed) addLog(s, `${habit.title} · Stake lost`);
+    }
+  }
+  for(const project of s.questlines??[]){
+    if(project.stake && project.stake.day<targetDay){
+      settleTaskStake(s,project,false);
+      addLog(s,project.name+' · Stake lost');
     }
   }
   for (const todo of s.todos) {

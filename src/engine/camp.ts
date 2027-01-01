@@ -1,3 +1,5 @@
+import {reserveTaskStake} from './taskExtras';
+import type {TaskStakeChoice} from '../types/arcana';
 import {availableStep,type Questline} from "./questlines";
 import { LIFE_DOMAINS, type HeroSave, type LifeDomain, type TaskPriority, type TodoEffort } from '../types/arcana';
 import { isHabitDue, inferDomain, shiftDate, syncDailyQuestBoard, today, uid } from './game';
@@ -80,17 +82,19 @@ export function campRecap(save: HeroSave, date: string) {
   return {date,completed,total:completed+remaining,tasks};
 }
 
-export function createProject(save:HeroSave,meta:Pick<Questline,'name'|'description'|'deadline'|'domain'|'icon'>,ids:string[],titles:string[]) {
+export function createProject(save:HeroSave,meta:Pick<Questline,'name'|'description'|'deadline'|'domain'|'icon'|'priority'|'repeat'>,ids:string[],titles:string[],stake?:TaskStakeChoice) {
   const selected=save.todos.filter(t=>ids.includes(t.id) && availableStep(save,t));
   const names=titles.map(t=>t.trim()).filter(Boolean);
   if(!meta.name.trim() || !meta.deadline || selected.length!==ids.length || selected.length+names.length<2)return;
+  const project:Questline={...meta,name:meta.name.trim(),id:uid(),steps:[]};
+  if(stake && !reserveTaskStake(save,project,stake,meta.deadline))return;
   const added:HeroSave["todos"]=[];
   for(const title of names.reverse()){
-    addTodo(save,title,meta.deadline,'B',meta.domain);
+    addTodo(save,title,meta.deadline,meta.priority??'B',meta.domain);
     added.unshift(save.todos[0]);
   }
   selected.push(...added);
-  const project:Questline={...meta,name:meta.name.trim(),id:uid(),steps:selected.map(({id,title})=>({id,title}))};
+  project.steps=selected.map(({id,title})=>({id,title}));
   (save.questlines??=[]).unshift(project);
   syncDailyQuestBoard(save);
   return project.id;

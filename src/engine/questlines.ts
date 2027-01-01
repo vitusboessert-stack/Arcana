@@ -1,4 +1,4 @@
-import type {HeroSave,LifeDomain,TodoItem} from '../types/arcana';
+import type {TaskExtras,TaskPriority,HeroSave,LifeDomain,TodoItem} from '../types/arcana';
 
 export interface Questline {
   id:string;
@@ -8,6 +8,9 @@ export interface Questline {
   domain:LifeDomain;
   deadline:string;
   steps:{id:string;title:string;done?:boolean}[];
+  priority?:TaskPriority;
+  repeat?:TodoItem['repeat'];
+  stake?:TaskExtras['stake'];
   completedOn?:string;
 }
 export type ProjectAward = {

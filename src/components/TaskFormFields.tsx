@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import {FilledIcon} from './FilledIcon';
 import { Plus, X } from 'lucide-react';
-import { ITEMS, type HeroSave, type TaskExtras, type TaskFormExtras } from '../types/arcana';
+import { PRIORITY_CONFIG, type TaskPriority, type HabitRhythm, ITEMS, type HeroSave, type TaskExtras, type TaskFormExtras } from '../types/arcana';
 import { availableStakeItems } from '../engine/taskExtras';
 
 export function TaskOption({ label, children }: { label: string; children: ReactNode }) {
@@ -97,4 +97,52 @@ export function TaskChecklist({ steps, day, de, onToggle }: {
       </button>)}
     </div></div>
   </div>;
+}
+
+const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+export function PriorityPicker({de,value,onChange}: {
+  de:boolean; value:TaskPriority; onChange:(priority:TaskPriority)=>void;
+}) {
+  const label=de?'Priorität':'Priority';
+  return <div className="task-option-row">
+    <span>{label}</span>
+    <div className="priority-picker" role="radiogroup" aria-label={label}>
+      {(['A','B','C'] as const).map(grade=>{
+        const {color,bg,xpMult}=PRIORITY_CONFIG[grade];
+        const hint=grade+' · '+xpMult.toLocaleString(de?'de':'en')+'× XP';
+        return <label key={grade} title={hint} style={{color}}>
+          <input type="radio" name="priority" value={grade} checked={value===grade}
+            aria-label={hint} onChange={()=>onChange(grade)}/>
+          <span style={{backgroundColor:value===grade?bg:undefined}}>{grade}</span>
+        </label>;
+      })}
+    </div>
+  </div>;
+}
+
+export function RepeatFields({de,rhythm,setRhythm,everyDays,setEveryDays,weekdays,setWeekdays,locked=false,optional=false}:{
+  de:boolean; rhythm:HabitRhythm|'none'; setRhythm:(value:HabitRhythm|'none')=>void;
+  everyDays:number; setEveryDays:(value:number)=>void; weekdays:number[]; setWeekdays:(value:number[])=>void;
+  locked?:boolean; optional?:boolean;
+}) {
+  const lang=de?'de':'en';
+  return <>
+          <TaskOption label={de ? 'Wiederholen' : 'Repeat'}>
+            <select value={rhythm} disabled={locked} onChange={event => setRhythm(event.target.value as HabitRhythm | "none")}>
+              {optional && <option value="none">{de?'Nie':'Never'}</option>}
+              <option value="daily">{de ? 'Täglich' : 'Daily'}</option><option value="every">{de ? 'Alle N Tage' : 'Every N days'}</option>
+              <option value="monthly">{de ? 'Monatlich' : 'Monthly'}</option><option value="weekdays">{de ? 'Wochentage' : 'Weekdays'}</option>
+            </select>
+          </TaskOption>
+          {rhythm === 'every' && <TaskOption label={de ? 'Tage' : 'Days'}>
+            <input type="number" min={2} max={7} required value={everyDays} disabled={locked}
+              onChange={event => setEveryDays(Number(event.target.value))} />
+          </TaskOption>}
+          {rhythm === 'weekdays' && <TaskOption label={de ? 'Wochentage' : 'Weekdays'}>
+            <select required multiple value={weekdays.map(String)} disabled={locked}
+              onChange={event => setWeekdays(Array.from(event.target.selectedOptions, option => Number(option.value)))}>
+              {WEEKDAY_NAMES.map((day, index) => <option key={day} value={index}>{new Intl.DateTimeFormat(lang, { weekday: 'short' }).format(new Date(2026, 0, 4 + index))}</option>)}
+            </select>
+          </TaskOption>}
+  </>;
 }

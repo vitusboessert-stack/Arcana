@@ -76,3 +76,18 @@ test('focus completes a step with the same bonuses and keeps the original order'
   assert.equal(result.bonus.bird.percent,30);
   assert.deepEqual(result.bonus.project.marks,[25,50]);
 });
+test('questline priority, one-time stake and next cycle',()=>{
+  const s=defaultSave();
+  s.gold=100;
+  createProject(s,{...meta,priority:'A',repeat:{rhythm:'daily',everyDays:1,weekdays:[]}},[],['One','Two'],{kind:'gold',amount:10});
+  assert.equal(s.gold,90);
+  const p=s.questlines[0];
+  assert(s.todos.filter(t=>p.steps.some(step=>step.id===t.id)).every(t=>t.priority==='A'));
+  for(const step of p.steps)completeTodo(s,step.id);
+  assert.equal(p.stake,undefined);
+  assert.equal(s.questlines.length,2);
+  const next=s.questlines[0];
+  assert.equal(next.deadline,shiftDate(meta.deadline,1));
+  assert.equal(next.stake,undefined);
+  assert(next.steps.every(step=>!step.done));
+});

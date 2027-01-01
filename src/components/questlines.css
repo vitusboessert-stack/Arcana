@@ -1,4 +1,4 @@
-.ql-list,.ql-form,.ql-form>label,.ql-fields label,.ql-rewards {display:grid;gap:8px;min-width:0}
+.ql-list,.ql-form,.ql-form>label,.ql-rewards {display:grid;gap:8px;min-width:0}
 .ql-list {margin-block:12px}
 .ql-new,.ql-form fieldset label,.ql-done,.ql-actions,.ql-top,.ql-form header,.ql-rewards>div {display:flex;align-items:center;gap:8px}
 .ql-new {justify-self:start;padding:7px 12px;background:var(--surface-elevated);border-radius:24px;font-size:14px}
@@ -26,7 +26,6 @@ dialog.ql-sheet {background:var(--surface-sheet);overflow:auto}
 .ql-form {padding:8px 16px max(20px,env(safe-area-inset-bottom));color:#faf8ff;gap:12px;font-size:14px}
 .ql-form header {justify-content:space-between}
 .ql-form h2 {font-size:24px}
-.ql-fields {display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ql-form :is(input:not([type=checkbox]),textarea,select) {min-width:0;width:100%;border-radius:12px;background:var(--surface-panel);padding:10px;font-size:16px;color-scheme:dark}
 .ql-form fieldset {max-height:24dvh;overflow:auto}
 .ql-form fieldset label {min-height:38px;overflow-wrap:anywhere}
@@ -44,3 +43,21 @@ body dialog.ql-sheet .ql-editor input {background:transparent!important;border:n
 .ql-editor .task-create-step {display:flex;align-items:center;gap:12px;width:100%;min-height:46px;border-top:1px solid #ffffff12;color:var(--text-secondary)}
 .ql-editor .task-step-field button {width:42px;flex:none}
 .ql-description {padding:4px 14px 10px;overflow-wrap:anywhere;font-size:14px;color:var(--text-secondary)}
+.ql-form .task-create-options {background:var(--surface-panel);border-radius:16px;padding:4px 12px}
+.ql-form .task-option-row .ap-date {justify-self:end;color:var(--ui-secondary)}
+.ql-form .task-option-row :is(input,select) {padding-block:0;font-size:14px}
+.ql-form .task-option-row .priority-picker input {padding:0}
+.ql-existing summary {cursor:pointer;padding:8px 0;color:var(--accent-primary)}
+.ql-step {display:grid;grid-template-rows:1fr}
+.ql-step .task-step-field {overflow:hidden;min-height:0;align-items:center;gap:8px}
+.ql-step .task-step-field:before {content:"";width:15px;height:15px;border:1.5px solid var(--ui-secondary);border-radius:50%;flex:none}
+.ql-editor .task-create-step {gap:8px;color:var(--ui-secondary)}
+.ql-editor .task-create-step svg {flex:none}
+@media(prefers-reduced-motion:no-preference){
+  .ql-step {animation:ql-add .22s cubic-bezier(.2,.75,.3,1)}
+  @keyframes ql-add {from{grid-template-rows:0fr;opacity:0;transform:translateY(6px)}to{grid-template-rows:1fr;opacity:1;transform:none}}
+}
+@media(pointer:coarse){
+  body dialog.ql-sheet .ql-editor .task-create-step input:focus {outline:none;box-shadow:none;caret-color:var(--accent-primary)}
+  .ql-editor .task-create-step:focus-within svg {color:var(--accent-primary)}
+}

@@ -1,8 +1,9 @@
-import {TaskStepFields,useTaskFormExtras} from './TaskFormFields';
+import {settleTaskStake} from '../engine/taskExtras';
+import {TaskOption,PriorityPicker,RepeatFields,StakeFields,useTaskFormExtras} from './TaskFormFields';
 import {useState,type ReactNode} from 'react';
 import {DeadlineField,IconField,TaskSymbol} from './TaskPickers';
 import {FilledIcon} from './FilledIcon';
-import {LIFE_DOMAINS,type HeroSave,type LifeDomain,type TodoItem} from '../types/arcana';
+import {LIFE_DOMAINS,type TaskPriority,type HabitRhythm,type HeroSave,type LifeDomain,type TodoItem} from '../types/arcana';
 import {createProject} from '../engine/camp';
 import {today,shiftDate} from '../engine/game';
 import {availableStep,milestones,prize,type Questline} from '../engine/questlines';
@@ -32,15 +33,27 @@ function NewProject({save,update,close,created}:Props & {close:()=>void;created:
   const [domain,setDomain]=useState<LifeDomain>('Knowledge');
   const [ids,setIds]=useState<string[]>([]);
   const fields=useTaskFormExtras();
+  const [priority,setPriority]=useState<TaskPriority>('B');
+  const [rhythm,setRhythm]=useState<HabitRhythm|'none'>('none');
+  const [everyDays,setEveryDays]=useState(2);
+  const [weekdays,setWeekdays]=useState([1,2,3,4,5]);
+  const [draft,setDraft]=useState('');
+  const [steps,setSteps]=useState<{id:number;title:string}[]>([]);
+  function commitStep(){
+    if(draft.trim())setSteps(current=>[...current,{id:(current.at(-1)?.id??0)+1,title:draft.trim()}]);
+    setDraft('');
+  }
   const eligible=save.todos.filter(t=>availableStep(save,t));
-  const titles=fields.steps.map(step=>step.title.trim()).filter(Boolean);
+  const titles=[...steps.map(step=>step.title.trim()),draft.trim()].filter(Boolean);
   const count=titles.length+ids.length;
   const title=de?'Neues Projekt':'New questline';
   return <CompanionMotionSheet className="task-details companion-sheet ql-sheet" label={title} onClose={close}>
     {dismiss=><form className="ql-form" onSubmit={e=>{
       e.preventDefault();
       let id:string|undefined;
-      update(s=>{id=createProject(s,{name,description:fields.description.trim(),icon:icon||'magic',domain,deadline},ids,titles)});
+      update(s=>{id=createProject(s,{name,description:fields.description.trim(),icon:icon||'magic',domain,deadline,priority,
+        repeat:rhythm==='none'?undefined:{rhythm,everyDays,weekdays,anchor:Number(deadline.slice(-2))}},
+        ids,titles,fields.data().stakeChoice)});
       if(id) dismiss(()=>created(id!));
     }}>
       <div className="td-handle"/>
@@ -52,20 +65,40 @@ function NewProject({save,update,close,created}:Props & {close:()=>void;created:
         </div>
         <input aria-label={de?'Beschreibung':'Description'} placeholder={de?'Beschreibung hinzufügen':'Add a description'}
           value={fields.description} onChange={e=>fields.setDescription(e.target.value)}/>
-        <TaskStepFields fields={fields} de={de} limit={Infinity}/>
+        {steps.map(({id,title},i)=><div className="ql-step" key={id}>
+          <div className="task-step-field">
+            <input value={title} maxLength={70} aria-label={(de?'Schritt ':'Step ')+(i+1)}
+              onChange={e=>setSteps(steps.map(step=>step.id===id?{id,title:e.target.value}:step))}
+              onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();e.currentTarget.blur()}}}/>
+            <button type="button" aria-label={de?'Schritt entfernen':'Remove step'} onClick={()=>setSteps(steps.filter(step=>step.id!==id))}><FilledIcon name="close" size={14}/></button>
+          </div>
+        </div>)}
+        <label className="task-create-step"><FilledIcon name="plus" size={15}/>
+          <input placeholder={de?'Schritt hinzufügen':'Add step'} aria-label={de?'Schritt hinzufügen':'Add step'}
+            value={draft} maxLength={70} enterKeyHint="next" onChange={e=>setDraft(e.target.value)}
+            onBlur={commitStep} onKeyDown={e=>{
+              if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();commitStep()}
+            }}/>
+        </label>
       </div>
-      <div className="ql-fields">
-        <div>{de?'Frist':'Deadline'}<DeadlineField required value={deadline} onChange={setDeadline} de={de}/></div>
-        <label>Skill<select value={domain} onChange={e=>setDomain(e.target.value as LifeDomain)}>
-          {LIFE_DOMAINS.map(d=><option key={d} value={d}>{getDomainLabel(d,de?'de':'en')}</option>)}
-        </select></label>
+      <div className="task-form">
+        <div className="task-create-options">
+          <div className="task-option-row"><span>{de?'Frist':'Deadline'}</span><DeadlineField required value={deadline} onChange={setDeadline} de={de}/></div>
+          <TaskOption label="Skill"><select value={domain} onChange={e=>setDomain(e.target.value as LifeDomain)}>
+            {LIFE_DOMAINS.map(d=><option key={d} value={d}>{getDomainLabel(d,de?'de':'en')}</option>)}
+          </select></TaskOption>
+          <PriorityPicker de={de} value={priority} onChange={setPriority}/>
+          <RepeatFields optional de={de} {...{rhythm,setRhythm,everyDays,setEveryDays,weekdays,setWeekdays}}/>
+          <StakeFields fields={fields} save={save} de={de} editable/>
+        </div>
       </div>
-      {eligible.length>0 && <fieldset><legend>{de?'Offene Einzelaufgaben':'Open one-time tasks'}</legend>
-        {eligible.map(t=><label key={t.id}><input type="checkbox" checked={ids.includes(t.id)}
-          onChange={e=>setIds(e.target.checked?[...ids,t.id]:ids.filter(id=>id!==t.id))}/>{t.title}</label>)}
-      </fieldset>}
-      <small>{de?'Neue Aufgaben erhalten die Projektfrist. Bestehende behalten ihre Frist.':'New tasks use the project deadline. Existing deadlines stay unchanged.'}</small>
-      {count>=2?<Rewards count={count} percent={0} domain={domain} de={de}/>:<small>{de?'Mindestens zwei Aufgaben auswählen oder hinzufügen.':'Select or add at least two tasks.'}</small>}
+      {eligible.length>0 && <details className="ql-existing"><summary>{de?'Bestehende Aufgaben':'Existing tasks'} · {ids.length}</summary>
+        <fieldset>{eligible.map(t=><label key={t.id}><input type="checkbox" checked={ids.includes(t.id)}
+          onChange={e=>setIds(e.target.checked?[...ids,t.id]:ids.filter(id=>id!==t.id))}/>{t.title}</label>)}</fieldset>
+        <small>{de?'Neue Aufgaben erhalten die Projektfrist. Bestehende behalten ihre Frist.':'New tasks use the project deadline. Existing deadlines stay unchanged.'}</small>
+      </details>}
+      {count>=2?<details className="ql-existing"><summary>{de?'Belohnungen':'Rewards'}</summary>
+        <Rewards count={count} percent={0} domain={domain} de={de}/></details>:<small>{de?'Mindestens zwei Aufgaben auswählen oder hinzufügen.':'Select or add at least two tasks.'}</small>}
       <button className="tp-save" disabled={!name.trim()||count<2}>{de?'Projekt starten':'Start questline'} · {count}</button>
     </form>}
   </CompanionMotionSheet>;
@@ -107,7 +140,7 @@ export function Questlines({save,update,rows,renderRow,status,filtered,query,res
         {!p.completedOn && <div className="ql-actions">{confirm===p.id?
           <><span>{de?'Aufgaben bleiben erhalten.':'Tasks will be kept.'}</span>
           <button onClick={()=>ask('')} aria-label={de?'Abbrechen':'Cancel'}><FilledIcon name="close" size={16}/></button>
-          <button onClick={()=>update(s=>{s.questlines=s.questlines?.filter(q=>q.id!==p.id)})}>{de?'Auflösen':'Disband'}</button></>:
+          <button onClick={()=>update(s=>{const active=s.questlines?.find(q=>q.id===p.id);if(active)settleTaskStake(s,active,active.deadline>=today());s.questlines=s.questlines?.filter(q=>q.id!==p.id)})}>{de?'Auflösen':'Disband'}</button></>:
           <button onClick={()=>ask(p.id)}>{de?'Projekt auflösen':'Disband questline'}</button>}</div>}
       </div></div>
     </article>;
