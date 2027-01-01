@@ -7,7 +7,7 @@ import { HabitArt } from './HabitArt';
 import { FilledIcon } from './FilledIcon';
 import { MerlinDialogue } from './MerlinDialogue';
 import { TaskChecklist } from './TaskFormFields';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useMemo, useEffect, useState, type ReactNode } from 'react';
 import { Check, Search } from 'lucide-react';
 import { TaskMeta } from './TaskMeta';
 import { favoredTask, inferDomain, shiftDate, today } from '../engine/game';
@@ -38,19 +38,34 @@ export function TodoWorkspace({save,update,onAdd,onEdit,onComplete,onToggleStep,
   const date=today();
   const favor=favoredTask(save,date);
   const blessed=(todo:HeroSave['todos'][number])=>!todo.done && favor==='todo:'+todo.id;
+  const needle=query.trim().toLocaleLowerCase();
+  const grouped=new Set<string>();
+  const matchingSteps=new Set<string>();
+  for(const project of save.questlines??[]){
+    const matches=needle && project.name.toLocaleLowerCase().includes(needle);
+    for(const step of project.steps){
+      grouped.add(step.id);
+      if(matches)matchingSteps.add(step.id);
+    }
+  }
+  const weekEnd=range==='week'?shiftDate(date,6):'';
   const todos=save.todos.filter(todo => {
     if (todo.skippedDates?.includes(date)) return false;
     const justChecked = status === 'unfinished' && recentlyChecked.includes(todo.id);
     if (!justChecked && status !== 'all' && todo.done !== (status === 'done')) return false;
     if (effort!=='all' && (todo.effort ?? 'varies')!==effort) return false;
-    if (range==='today' && todo.dueDate!==date || range==='week' && (!todo.dueDate || todo.dueDate<date || todo.dueDate>shiftDate(date,6))
+    if (range==='today' && todo.dueDate!==date || range==='week' && (!todo.dueDate || todo.dueDate<date || todo.dueDate>weekEnd)
       || range==='undated' && todo.dueDate || range==='overdue' && (!todo.dueDate || todo.dueDate>=date)) return false;
-    return save.questlines?.some(p=>p.steps.some(step=>step.id===todo.id) && p.name.toLowerCase().includes(query.trim().toLowerCase())) || todo.title.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
+    return !needle || matchingSteps.has(todo.id) || todo.title.toLocaleLowerCase().includes(needle);
   }).sort((a,b)=>Number(blessed(b))-Number(blessed(a)) || Number(a.snoozedOn===date)-Number(b.snoozedOn===date) || (sort==='title' ? a.title.localeCompare(b.title,save.language)
     : sort==='priority' ? (a.priority ?? 'B').localeCompare(b.priority ?? 'B')
       : (a.dueDate || '9999').localeCompare(b.dueDate || '9999')));
-  const dateLabel=(value:string)=>new Date(`${value}T12:00:00`).toLocaleDateString(de?'de-DE':'en-GB',{day:'numeric',month:'short'});
-  const grouped=new Set(save.questlines?.flatMap(p=>p.steps.map(step=>step.id)));
+  const formatter=useMemo(()=>new Intl.DateTimeFormat(de?'de-DE':'en-GB',{day:'numeric',month:'short'}),[de]);
+  const labels=new Map<string,string>();
+  function dateLabel(value:string){
+    if(!labels.has(value))labels.set(value,formatter.format(new Date(value+'T12:00:00')));
+    return labels.get(value);
+  }
   const standalone=todos.filter(t=>!grouped.has(t.id));
   const renderRow=(todo:TodoItem)=>{
       const checked=showTodoCheck(todo,date);
@@ -104,7 +119,7 @@ export function TodoWorkspace({save,update,onAdd,onEdit,onComplete,onToggleStep,
     <Questlines save={save} update={update} rows={todos} onEdit={onEdit} onComplete={onComplete} status={status}
       query={query.trim()} filtered={!!query.trim()||range!=='all'||effort!=='all'}
       reset={()=>{setStatus('unfinished');setRange('all');setEffort('all');setQuery('')}}/>
-    {standalone.length ? <ul className="todo-flat-list">{standalone.map(renderRow)}</ul>
+    {standalone.length ? <ul className="todo-flat-list" data-long={standalone.length>30}>{standalone.map(renderRow)}</ul>
     : todos.length || (status!=='unfinished' && save.questlines?.some(p=>p.completedOn) && !query.trim()) ? null : allClear ? (
       <EmptyTodos de={de} completed={save.todos.length > 0} onAdd={onAdd}/>
     ) : <p className="todo-workspace-empty">{de?'Keine Aufgaben in dieser Ansicht.':'No tasks in this view.'}</p>}

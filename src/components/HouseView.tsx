@@ -11,7 +11,7 @@ import type { HeroSave, RealmSection } from '../types/arcana';
 import { FilledIcon } from './FilledIcon';
 import { DialogueCopy, MerlinBubble } from './MerlinDialogue';
 // Keep the room and its occupants in the same cached app version.
-import hearth from '../assets/hearth.webp?inline';
+import hearth from '../assets/hearth.webp';
 import './house.css';
 
 const styles = {

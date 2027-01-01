@@ -3,7 +3,7 @@ import { TurtleIcon } from './TurtleIcon';
 import { HeaderSlot } from './HeaderSlot';
 import { FilledIcon } from './FilledIcon';
 import {useView} from './viewMemory';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { shiftDate } from '../engine/game';
 import type { HeroSave } from '../types/arcana';
@@ -20,6 +20,14 @@ export function HabitCalendar({save,date,today,lang,onDate,minimal,onMinimal,onA
   const locale=de?'de-DE':'en-GB';
   const [expanded,setExpanded]=useView('calendar.expanded',false);
   const [month,setMonth]=useView('calendar.month',()=>startOfMonth(date));
+  // Retain the grid only through the closing transition.
+  const [closingGrid,retainGrid]=useState(expanded);
+  useEffect(()=>{
+    if(expanded){retainGrid(true);return;}
+    if(!closingGrid)return;
+    const timer=window.setTimeout(()=>retainGrid(false),280);
+    return ()=>clearTimeout(timer);
+  },[expanded,closingGrid]);
   const weekStart=shiftDate(date,-mondayOffset(date));
   const weeks = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -46,15 +54,21 @@ export function HabitCalendar({save,date,today,lang,onDate,minimal,onMinimal,onA
       resize.disconnect();
     };
   }, [date, expanded]);
-  const weekday=(day:string) => toDate(day).toLocaleDateString(locale,{weekday:'short'});
+  const formats=useMemo(()=>({
+    weekday:new Intl.DateTimeFormat(locale,{weekday:'short'}),
+    full:new Intl.DateTimeFormat(locale,{dateStyle:'full'}),
+  }),[locale]);
+  const progressByDay=new Map<string,ReturnType<typeof habitProgress>>();
   const selectedLabel=new Intl.DateTimeFormat(locale,{weekday:'short',month:'short',day:'numeric',numberingSystem:'latn'}).formatToParts(toDate(date));
   const dayButton=(key:string,weekly:boolean)=>{
-    const progress=habitProgress(save,key,today);
+    const day=toDate(key);
+    if(!progressByDay.has(key))progressByDay.set(key,habitProgress(save,key,today));
+    const progress=progressByDay.get(key);
     return <button key={key} type="button" className="habit-day" aria-pressed={key===date}
-    aria-label={toDate(key).toLocaleDateString(locale,{dateStyle:'full'})} aria-current={key===today?'date':undefined}
+    aria-label={formats.full.format(day)} aria-current={key===today?'date':undefined}
     data-future={key>today} onClick={()=>{onDate(key); if(expanded)setExpanded(false);}}>
-    {weekly && <span>{weekday(key).slice(0,1)}</span>}
-    <strong>{toDate(key).getDate()}</strong>
+    {weekly && <span>{formats.weekday.format(day).slice(0,1)}</span>}
+    <strong>{day.getDate()}</strong>
     {key<=today && save.perfectDays?.includes(key) ? <i className="day-star" aria-hidden>★</i> : progress && <span data-progress={progress} aria-hidden="true" className="habit-today-dot" />}
   </button>;
   };
@@ -77,7 +91,7 @@ export function HabitCalendar({save,date,today,lang,onDate,minimal,onMinimal,onA
     </header></HeaderSlot>
     <section className="habit-calendar" data-expanded={expanded}>
       <div id="habit-month-calendar" className="habit-calendar-reveal" inert={!expanded}><div>
-        <MonthGrid month={month} setMonth={setMonth} de={de} renderDay={key=>dayButton(key,false)}/>
+        {(expanded||closingGrid) && <MonthGrid month={month} setMonth={setMonth} de={de} renderDay={key=>dayButton(key,false)}/>}
       </div></div>
       <div className="habit-calendar-reveal habit-week-reveal" inert={expanded}><div>
         <div className="habit-weeks" ref={weeks} onKeyDown={event => {

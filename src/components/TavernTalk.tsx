@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import type { HeroSave } from '../types/arcana';
 import { innQuest, weeklyGuest, type travelerQuest } from '../engine/village';
-import guests from '../assets/guests.webp?inline';
+import guests from '../assets/guests.webp';
 import { DialogueCopy } from './MerlinDialogue';
 
 export type Guest = 'stranger' | 'inn' | 'rumors' | 'jobs' | 'travelers';

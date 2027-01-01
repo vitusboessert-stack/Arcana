@@ -4004,3 +4004,13 @@ body dialog.completion-sheet :is(.completion-toolbar button,.promotion-close)::b
   content:"";display:block;position:absolute;inset:-6px;
 }
 .completion-sheet .completion-toolbar > svg {box-shadow:none;filter:drop-shadow(0 4px 6px #0003)}
+
+/* Keep the browser's native scrolling and accessibility tree for long lists. */
+.todo-flat-list[data-long=true] > li:nth-child(n+14) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 48px;
+}
+
+/* Keep scenery repaints inside the existing clipped artwork. */
+.painted-camp-art {contain:layout paint}
+body:has(dialog[open]) .painted-camp-art * {animation-play-state:paused}

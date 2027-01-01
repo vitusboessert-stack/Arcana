@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { memo, useId } from 'react';
 import { campImage } from '../sceneImages';
 import type { TimePhase, WeatherKind } from '../engine/atmosphere';
 
@@ -6,7 +6,7 @@ import { campLight } from '../engine/campLight';
 
 const presetHour = { dawn: 6, day: 12, dusk: 20, night: 23 };
 
-export function PaintedCamp({ phase, weather, hour = presetHour[phase] }: { phase: TimePhase; weather: WeatherKind; hour?: number }) {
+export const PaintedCamp = memo(function PaintedCamp({ phase, weather, hour = presetHour[phase] }: { phase: TimePhase; weather: WeatherKind; hour?: number }) {
   const id = useId();
   const light = campLight(hour);
   const storm = weather === 'storm';
@@ -31,23 +31,23 @@ export function PaintedCamp({ phase, weather, hour = presetHour[phase] }: { phas
           </radialGradient>
         </defs>
 
-        <g opacity={weather === 'clear' ? light.stars : 0} fill="#ffefdc">
+        {weather === 'clear' && light.stars > 0 && <g opacity={light.stars} fill="#ffefdc">
           {Array.from({length:36}, (_,i) => <circle key={i} cx={12 + (i*137)%336} cy={8 + (i*i*7+i*11)%105} r={.4+i%4*.16}/>)}
-        </g>
+        </g>}
         <ellipse cx="180" cy="353" rx="255" ry="48" fill={`url(#${id}mist)`} opacity={light.mist}/>
         <defs>
           <radialGradient id={id+'mist'}>
             <stop stopColor="#d6e5fa"/><stop offset="1" stopColor="#c9dfff" stopOpacity="0"/>
           </radialGradient>
         </defs>
-        <g opacity={weather === 'clear' ? light.stars : 0} stroke="#fff3dc" strokeLinecap="round">
+        {weather === 'clear' && light.stars > 0 && <g opacity={light.stars} stroke="#fff3dc" strokeLinecap="round">
           {[0,1].map(i=><g key={i} transform={i?'translate(290 66)':'translate(210 85)'}>
             <g className="camp-meteor" style={{animationDelay:i?'9s':'2s'}}>
               <path d="M0 0l24-12" opacity=".42"/><path d="M0 0l9-4.5" strokeWidth="1.4"/>
               <circle r="1.2" fill="white"/>
             </g>
           </g>)}
-        </g>
+        </g>}
         <ellipse cx="247" cy="297" rx="76" ry="52" fill={`url(#${id}fireGlow)`} className="painted-camp-flame" />
         <defs><radialGradient id={id+'cast'}><stop stopColor="#170d20" stopOpacity=".58"/><stop offset="1" stopColor="#170d20" stopOpacity="0"/></radialGradient></defs>
         <ellipse className="camp-cast" cx="51" cy="370" rx="66" ry="17" fill={`url(#${id}cast)`} transform="rotate(-19 76 375)"/>
@@ -89,7 +89,7 @@ export function PaintedCamp({ phase, weather, hour = presetHour[phase] }: { phas
       </svg>
     </div>
   );
-}
+});
 
 export function PaintedHomeExterior({ sky, snow, lit }: { sky: readonly string[]; snow: boolean; lit: boolean }) {
   const id = useId();

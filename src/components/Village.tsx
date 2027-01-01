@@ -12,7 +12,7 @@ import { navigatePage } from './pageMotion';
 import { playDoor, sceneSounds } from '../engine/sound';
 import type { TimePhase } from '../engine/atmosphere';
 import { useEffect, useState } from 'react';
-import { Compass, MapPinned, ChevronRight, Coins, Sparkle, Clock3, ArrowLeft, Check, Lock, ArrowUpDown, X } from 'lucide-react';
+import { Compass, MapPinned, ChevronRight, Coins, Sparkle, Clock3, ArrowLeft, Check, Lock, X } from 'lucide-react';
 import type { HeroSave, RealmSection } from '../types/arcana';
 import { getActivePet, maxHp, today } from '../engine/game';
 import { collect, depart, minutes, prices, regionOf, reward, unlock, village, villageClimate } from '../engine/village';
@@ -20,24 +20,7 @@ import { CompanionMotionSheet } from './CompanionMotionSheet';
 import town from '../assets/village.webp';
 import fountain from '../assets/village-fountain.svg';
 import { FilledIcon } from './FilledIcon';
-import './village.css';
 
-export function VillageSwitch({ de, active, villageOpen, toggle, camp }: {
-  de:boolean; active: boolean; villageOpen: boolean; toggle: () => void; camp: () => void;
-}) {
-  const label = villageOpen ? 'Camp' : de ? 'Dorf' : 'Village';
-  return <div className="v-switch">
-    <button className="section-trigger ui-touch flex w-full flex-col items-center justify-center gap-1 rounded-full py-1 text-secondary"
-      type="button" aria-current={active ? "page" : undefined} aria-label={active ? label : 'Camp'} onClick={active ? toggle : camp}>
-      <span className="dock-home"><FilledIcon name="camp" className="ui-dock-icon"/></span>
-      <span aria-hidden="true" className="ui-dock-label">
-        <ArrowUpDown className="v-switch-arrow" size={12} strokeWidth={2.5}/>
-        {active ? label : "Camp"}
-      </span>
-    </button>
-    {!active && <button type="button" className="v-switch-hit" aria-label={label} onClick={toggle} />}
-  </div>;
-}
 
 const places = [
   ['Gazette','Chronik','gazette',47,30],

@@ -9,7 +9,10 @@ import { SlowDay } from './components/SlowDay';
 import { startSlothDay } from './engine/sloth';
 import { TimeOfDayIcon } from './components/TimeOfDayIcon';
 import { flushSync } from 'react-dom';
-import { Village, VillageSwitch } from './components/Village';
+import { VillageSwitch } from './components/VillageSwitch';
+import { lazy, Suspense } from 'react';
+const loadVillage=()=>import('./components/Village');
+const Village=lazy(()=>loadVillage().then(m=>({default:m.Village})));
 import { navigatePage } from './components/pageMotion';
 import { showOpening } from './opening';
 import { InventorySheet } from './components/InventorySheet';
@@ -623,9 +626,11 @@ export default function App() {
     }
   };
 
-  const scheduled = save.habits.filter((h) => isHabitDue(h));
-  const sloth = save.slothDay?.date === today() ? save.slothDay : undefined;
-  const minimal = !!sloth?.active && habitDate===today();
+  const currentDay = today();
+  const scheduled = tab==='habits' && habitDate===currentDay
+    ? save.habits.filter(h=>isHabitDue(h,currentDay)) : [];
+  const sloth = save.slothDay?.date === currentDay ? save.slothDay : undefined;
+  const minimal = !!sloth?.active && habitDate===currentDay;
   const toggleSloth = () => {
     setSelectedHabitDate(undefined);
     if (!sloth) return setSlothSheet(true);
@@ -685,6 +690,7 @@ export default function App() {
   const toggleVillage = async () => {
     const veil = switchVeil.current;
     if (veil?.dataset.busy) return;
+    if(!villageOpen) void loadVillage().catch(()=>{});
     playSfx(villageOpen ? 'to-camp' : 'to-village', save.soundEnabled);
     if (veil?.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       veil.dataset.busy = 'true';
@@ -921,7 +927,7 @@ export default function App() {
 
         {/* Active Tab Workspace */}
         <main key={tab} className={`min-w-0${tab === 'camp' || tab === 'focus' ? ' relative z-[1]' : ''}`}>
-          {villageOpen && <Village startTrip={tripRequested} consume={()=>requestTrip(false)} phase={atmos.timePhase} save={save} update={fn => mutate(fn)} open={openCampDestination} />}
+          {villageOpen && <Suspense fallback={<div role="status">…</div>}><Village startTrip={tripRequested} consume={()=>requestTrip(false)} phase={atmos.timePhase} save={save} update={fn => mutate(fn)} open={openCampDestination} /></Suspense>}
           {tab === 'camp' && !inVillage && (
             <CampView save={save} openTask={setDetails} showTrip={()=>{requestTrip(true);setInVillage(true)}} showTasks={kind=>{setSelectedHabitDate(undefined);handleTabSwitch(kind)}}
               eveningRequested={eveningRequested} onCloseEvening={() => setEveningRequested(false)}
@@ -988,9 +994,9 @@ export default function App() {
                 <div className="space-y-[var(--ui-section-gap)]">
                   {TIME_SLOT_ORDER.filter(slot => dueHabits.some(h => (h.timeOfDay || 'any') === slot)).map((slot) => {
                     const slotHabits = dueHabits.filter((h) => (h.timeOfDay || 'any') === slot)
-                      .sort((a,b) => Number(favor==='habit:'+b.id)-Number(favor==='habit:'+a.id) || Number(a.snoozedOn === today()) - Number(b.snoozedOn === today()));
+                      .sort((a,b) => Number(favor==='habit:'+b.id)-Number(favor==='habit:'+a.id) || Number(a.snoozedOn === currentDay) - Number(b.snoozedOn === currentDay));
                     const slotGood = slotHabits.filter((h) => h.kind === 'good');
-                    const slotDoneCount = slotGood.filter((h) => h.doneDates.includes(today())).length;
+                    const slotDoneCount = slotGood.filter((h) => h.doneDates.includes(currentDay)).length;
                     const isSlotComplete = slotGood.length > 0 && slotDoneCount === slotGood.length;
                     const slotKey = `habit:${slot}`;
                     const isShimmering = Boolean(shimmerSlots[slotKey]);
@@ -1024,8 +1030,8 @@ export default function App() {
                             <div className="grid gap-[var(--ui-card-gap)]">
                               {slotHabits.map((h) => {
                                 const isGood = h.kind === 'good';
-                                const done = h.doneDates.includes(today());
-                                const slipped = h.slips.includes(today());
+                                const done = h.doneDates.includes(currentDay);
+                                const slipped = h.slips.includes(currentDay);
                                 const blessed = !done && favor==='habit:'+h.id;
                                 const priority = h.priority || 'B';
                                 const domain = h.domain || inferDomain(h.title);
@@ -1033,7 +1039,7 @@ export default function App() {
                                 return (
                                   <div key={h.id}>
                                   <div
-                                    data-pinned={save.dailyPriority?.date===today() && save.dailyPriority.key==='habit:'+h.id} data-favored={blessed} className="habit-task-card bg-[#19191c] transition-colors hover:bg-[#1d1d22]"
+                                    data-pinned={save.dailyPriority?.date===currentDay && save.dailyPriority.key==='habit:'+h.id} data-favored={blessed} className="habit-task-card bg-[#19191c] transition-colors hover:bg-[#1d1d22]"
                                   >
                                     <button type="button" className="habit-task-edit ui-touch" onClick={() => setDetails(h)}>
                                       <HabitArt icon={h.icon} title={h.title} domain={domain} />
@@ -1042,7 +1048,7 @@ export default function App() {
                                         {minimal && <small className="block text-secondary">{h.title}</small>}
                                         <span className="task-row-meta">
                                           <TaskMeta task={h} lang={lang} blessed={blessed}/>
-                                          {h.minimalDates?.includes(today()) && (
+                                          {h.minimalDates?.includes(currentDay) && (
                                             <span className="truncate text-[#cba9e8]">{lang === 'de' ? 'Minimalziel erreicht' : 'Minimum goal reached'}</span>
                                           )}
                                         </span>
@@ -1088,7 +1094,7 @@ export default function App() {
                                       )}
                                     </button>
                                   </div>
-                                  {h.steps && h.steps.length > 0 && <TaskChecklist steps={h.steps} day={today()} de={lang === 'de'}
+                                  {h.steps && h.steps.length > 0 && <TaskChecklist steps={h.steps} day={currentDay} de={lang === 'de'}
                                     onToggle={index => mutate(d => {
                                       const step = d.habits.find(item => item.id === h.id)?.steps?.[index];
                                       if (step) step.checkedOn = step.checkedOn === today() ? undefined : today();

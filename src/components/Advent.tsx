@@ -4,7 +4,7 @@ import type { HeroSave } from '../types/arcana';
 import { today } from '../engine/game';
 import { hangOrnament, ornamentCount, unwrapGift, village } from '../engine/village';
 import { RewardIcon } from './RewardIcons';
-import scene from '../assets/advent.webp?inline';
+import scene from '../assets/advent.webp';
 import './advent.css';
 
 const slots = [1, 3, 3, 5, 5, 7].flatMap((count,row) =>

@@ -120,7 +120,7 @@ import { RewardList, RewardValue } from './RewardIcons';
 
 const WorldAtlas = lazy(loadWorldAtlas);
 
-import { AdventurerJournal } from './AdventurerJournal';
+const AdventurerJournal=lazy(()=>import('./AdventurerJournal').then(m=>({default:m.AdventurerJournal})));
 
 import { Journeys } from './Journeys';
 import { honors } from '../engine/journeys';
@@ -202,7 +202,7 @@ export function RealmViews(props: RealmViewsProps) {
   if (section === 'Stats') return <Progression save={save} back={onBack} update={props.updateHero}><StatsSection save={save}/></Progression>;
   if (section === 'Quests') return <Journeys save={save} update={props.updateHero} back={onBack} />;
   if (section === 'Adventurer Journal') {
-    return <AdventurerJournal save={save} back={onBack} update={props.updateHero} />;
+    return <Suspense fallback={<div role="status">…</div>}><AdventurerJournal save={save} back={onBack} update={props.updateHero} /></Suspense>;
   }
   if (section === 'Skills') {
     return <SkillsSection save={save} onBack={onBack} onCast={props.onCastSkill}

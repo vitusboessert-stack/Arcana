@@ -10,7 +10,7 @@ import { BountyBoard } from './BountyBoard';
 import type { HeroSave, RealmSection } from '../types/arcana';
 import { DialogueCopy, MerlinBubble } from './MerlinDialogue';
 import { FilledIcon } from './FilledIcon';
-import art from '../assets/tavern.webp?inline';
+import art from '../assets/tavern.webp';
 
 export function TavernView({save, update, close, open, children,smith}: {smith?:boolean;
   save: HeroSave; update: (fn: (s: HeroSave) => void) => void;
