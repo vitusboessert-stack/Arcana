@@ -97,3 +97,19 @@ test('rollover can write multiple dates without changing the previous snapshot',
   assert.ok(!s.dailyHistory[s.lastDay].resolved);
   assert.equal(Object.keys(s.dailyHistory).length, 1);
 });
+
+test('large completion histories and nested steps remain isolated for undo', () => {
+  const source = defaultSave();
+  source.habits = Array.from({length: 100}, (_, index) => ({
+    id: String(index), title: 'Read', kind: 'good', rhythm: 'daily',
+    doneDates: Array.from({length: 365}, (_, i) => shiftDate(today(), -i-1)),
+    steps: [{title: 'Chapter'}], slips: [], weekdays: [],
+  }));
+  const before = JSON.stringify(source);
+  const draft = draftSave(source);
+  draft.habits[99].doneDates.push(today());
+  draft.habits[0].doneDates.pop();
+  draft.habits[0].steps[0].checkedOn = today();
+  assert.equal(JSON.stringify(source), before);
+  assert.deepEqual(JSON.parse(serializeSave(draft)), JSON.parse(JSON.stringify(draft)));
+});

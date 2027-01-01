@@ -40,9 +40,16 @@ function historyJSON(history: History) {
 // App transactions share the history until the first write. Other fields
 // remain isolated for the existing mutable game actions.
 export function draftSave(source: HeroSave): HeroSave {
-  const { dailyHistory, ...rest } = source;
+  const { dailyHistory, habits, ...rest } = source;
   historyJSON(dailyHistory);
-  const draft: HeroSave = JSON.parse(JSON.stringify(rest));
+  // Date strings are immutable. Copy the long arrays without encoding and
+  // parsing every historical check-off, while still isolating all nested extras.
+  const draft: HeroSave = JSON.parse(JSON.stringify({
+    ...rest, habits: habits.map(({doneDates, ...habit}) => habit),
+  }));
+  draft.habits.forEach((habit, index) => {
+    habit.doneDates = habits[index].doneDates.slice();
+  });
   draft.dailyHistory = dailyHistory;
   drafts.add(draft);
   return draft;

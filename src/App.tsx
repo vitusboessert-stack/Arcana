@@ -1,3 +1,4 @@
+import { profiling, taskMark } from './engine/taskProfile';
 import {projectFor} from './engine/questlines';
 import { draftSave } from './engine/saveDraft';
 import { DockMeters } from "./components/DockMeters";
@@ -144,6 +145,11 @@ type AppScreen = 'onboarding' | 'game';
 // Refresh the meters on save changes and day rollover, not on navigation.
 const NavigationMeters = memo(DockMeters);
 const TIME_SLOT_ORDER: TimeOfDay[] = ['morning', 'day', 'evening', 'any'];
+
+function ListBoundary({phase}: {phase: string}) {
+  taskMark(phase);
+  return null;
+}
 
 export default function App() {
   const [save, setSave] = useState<HeroSave | null>(() => {
@@ -440,11 +446,15 @@ export default function App() {
   ): T | undefined => {
     if (!save) return undefined;
     dismissCompletion();
+    taskMark('start');
     const draft = draftSave(save);
+    taskMark('draft');
     const result = fn(draft);
     claimOnboardingReward(draft);
     if (draft.gold > save.gold) playSfx("gold", draft.soundEnabled);
+    taskMark('reward');
     persistSave(draft);
+    taskMark('persist');
     setSave(draft);
     return result;
   };
@@ -980,6 +990,7 @@ export default function App() {
             </CompanionMotionSheet>
           )}
 
+          {profiling && <ListBoundary phase="listStart" />}
           {tab === 'habits' && (
             <section className="space-y-6 habit-workspace">
               <HabitCalendar save={save} date={habitDate} today={today()} lang={lang} onDate={(date) => setSelectedHabitDate(date === today() ? undefined : date)}
@@ -1050,7 +1061,7 @@ export default function App() {
                                 const domain = h.domain || inferDomain(h.title);
 
                                 return (
-                                  <div key={h.id}>
+                                  <div key={h.id} className={slotHabits.length > 30 && !h.steps?.length ? "habit-long-row" : undefined}>
                                   <div
                                     data-pinned={save.dailyPriority?.date===currentDay && save.dailyPriority.key==='habit:'+h.id} data-favored={blessed} className="habit-task-card bg-[#19191c] transition-colors hover:bg-[#1d1d22]"
                                   >
@@ -1538,6 +1549,7 @@ export default function App() {
               </div>
             </NavigationPages></Suspense>
           )}
+          {profiling && <ListBoundary phase="listEnd" />}
         </main>
       </div>
       </div>
@@ -1799,7 +1811,7 @@ export default function App() {
 
       {toast && <ToastBanner key={toast.id} message={toast.message} undo={toast.undo} />}
       {!!save.pendingPerfect && !completedTask && !lastFocusResult && !modal && <PerfectDay count={save.pendingPerfect} de={lang==="de"} close={()=>mutate(s=>{delete s.pendingPerfect})}/>}
-      {completedTask && undoSnapshot && <CompletionSheet task={{...completedTask,favored:favor===completedTask.key}} lang={lang} undoLabel={t.undo}
+      {completedTask && undoSnapshot && <CompletionSheet key={completedTask.key} task={{...completedTask,favored:favor===completedTask.key}} lang={lang} undoLabel={t.undo}
         from={undoSnapshot.level} to={save.level} hero={save.className} sound={save.soundEnabled}
         progress={{ before: undoSnapshot.xp, after: save.level > undoSnapshot.level ? xpNeeded(undoSnapshot.level) : save.xp, max: xpNeeded(undoSnapshot.level) }}
         onUndo={handleUndo} onClose={dismissCompletion} />}

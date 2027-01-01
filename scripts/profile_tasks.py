@@ -1,4 +1,4 @@
-"""Run from repo root after PAGES_BASE_PATH=/ npm run build. Requires Python Playwright and Chromium."""
+"""Run from repo root after VITE_PROFILE_TASKS=1 PAGES_BASE_PATH=/ npm run build. Requires Python Playwright and Chromium."""
 import functools
 import http.server
 import json
@@ -36,7 +36,7 @@ console.log(JSON.stringify(s));
 """], text=True)
 
 # Seed only an ephemeral browser context. Each reload starts from the same profile.
-instrument = "localStorage.setItem('arcana-v2-save'," + json.dumps(seed) + ");" + """
+instrument = "if (!localStorage.getItem('arcana-v2-save')) localStorage.setItem('arcana-v2-save'," + json.dumps(seed) + ");" + """
 window.writes = [];
 const set = Storage.prototype.setItem;
 Storage.prototype.setItem = function(key,value) {
@@ -46,13 +46,23 @@ Storage.prototype.setItem = function(key,value) {
 };
 """
 measure = """button => new Promise(resolve => {
+  performance.clearMarks();
   writes.length = 0;
   const start = performance.now();
   button.click();
   const handler = performance.now()-start;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    resolve([handler, performance.now()-start, writes[0]]);
-  }));
+  requestAnimationFrame(()=>{
+    const checked = !!button.querySelector('svg');
+    requestAnimationFrame(()=>{
+      const frame = performance.now()-start;
+      const marks = name => performance.getEntriesByName('task:'+name);
+      const between = (a,b) => marks(b).reduce((sum,end,i) =>
+        sum + end.startTime - marks(a)[i].startTime, 0);
+      if (!checked || !marks('start').length || !marks('listEnd').length) return resolve(null);
+      resolve([handler, frame, writes[0], between('start','draft'), between('draft','reward'),
+        between('reward','persist'), between('listStart','listEnd')]);
+    });
+  });
 })"""
 
 assets = functools.partial(LocalAssets, directory="dist")
@@ -65,14 +75,35 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 0), assets) as server, sync_p
     for tab, selector in [("Habits", ".habit-task-check"), ("To-Dos", ".todo-row-check")]:
         samples = []
         for _ in range(5):
+            if page.url != 'about:blank':
+                page.evaluate("localStorage.removeItem('arcana-v2-save')")
             page.goto(f"http://127.0.0.1:{server.server_port}/")
             page.wait_for_timeout(1900)
             page.locator(f'.dock-panel [aria-label="{tab}"]').click()
             page.wait_for_timeout(550)
+            snapshot = """() => {
+                const s = JSON.parse(localStorage.getItem('arcana-v2-save'));
+                return [s.gold, s.xp, s.habitChecks, s.habits.map(h=>h.doneDates.length),
+                        s.todos.map(t=>t.done)];
+            }"""
+            before = page.evaluate(snapshot)
             result = page.locator(selector).first.evaluate(measure)
+            assert result, "Missing checkmark or profiling marks. Build with VITE_PROFILE_TASKS=1"
             assert result[2] is not None, "No primary save observed"
             samples.append(result)
-        print(tab, "median ms (handler, second frame, primary write)",
+            page.locator("dialog.completion-sheet[open]").wait_for(timeout=4000)
+            if len(samples) == 1:
+                page.locator(".completion-toolbar button").first.click()
+                page.wait_for_function("() => !document.querySelector('dialog.completion-sheet[open]')")
+                page.wait_for_timeout(300)
+                assert page.evaluate(snapshot) == before, "Undo did not restore snapshot"
+            elif len(samples) == 5:
+                saved = page.evaluate(snapshot)
+                assert saved != before
+                page.reload()
+                page.locator(".dock-panel").wait_for()
+                assert page.evaluate(snapshot) == saved, "Completion lost on reload"
+        print(tab, "median ms (handler, second frame, primary write, draft, action/rewards, persist, list subtree)",
               [round(statistics.median(column), 1) for column in zip(*samples)], flush=True)
     browser.close()
     server.shutdown()

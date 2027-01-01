@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { StreakFlame } from './StreakFlame';
 import {repeatInterval} from '../engine/todoSchedule';
 import { Repeat2 } from 'lucide-react';
@@ -16,11 +17,21 @@ export function TaskMeta({task,lang,blessed}:{task:HabitItem|TodoItem;lang:HeroS
     schedule.rhythm==='every'?(('kind' in task?(de?'Alle ':'Every '):'')+repeatInterval(schedule.everyDays??2,de)):
     schedule.rhythm==='weekdays'?[1,2,3,4,5,6,0].filter(i=>schedule.weekdays.includes(i)).map(i=>
       (de?['So','Mo','Di','Mi','Do','Fr','Sa']:['Su','Mo','Tu','We','Th','Fr','Sa'])[i]).join(' '):(de?'Täglich':'Daily');
+  return <MetaContent domain={domain} lang={lang} priority={task.priority ?? 'B'}
+    streak={schedule ? streak : undefined} rhythm={rhythm} blessed={blessed} />;
+}
+
+// Draft transactions replace task objects. Only compare the visible values.
+const MetaContent = memo(function MetaContent({domain, lang, priority, streak, rhythm, blessed}: {
+  domain: ReturnType<typeof inferDomain>; lang: HeroSave['language'];
+  priority: NonNullable<HabitItem['priority']>; streak?: number; rhythm: string; blessed: boolean;
+}) {
+  const de = lang === 'de';
   return <>
     <TaskSkillIcon domain={domain} label={getDomainLabel(domain,lang)}/> ·
-    <TaskPriorityBadge priority={task.priority??'B'} label={de?'Priorität':'Priority'}/>
-    {schedule && <>· <span className="row-flame"><StreakFlame/>{streak}</span></>}
-    · {schedule && <Repeat2 aria-hidden/>}<span className="truncate">{rhythm}</span>
+    <TaskPriorityBadge priority={priority} label={de?'Priorität':'Priority'}/>
+    {streak !== undefined && <>· <span className="row-flame"><StreakFlame/>{streak}</span></>}
+    · {streak !== undefined && <Repeat2 aria-hidden/>}<span className="truncate">{rhythm}</span>
     {blessed && <b className="favor-extra shrink-0">✦ +50%</b>}
   </>;
-}
+});

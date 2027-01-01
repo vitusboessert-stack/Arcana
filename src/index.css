@@ -4016,6 +4016,10 @@ body dialog.completion-sheet :is(.completion-toolbar button,.promotion-close)::b
 .completion-sheet .completion-toolbar > svg {box-shadow:none;filter:drop-shadow(0 4px 6px #0003)}
 
 /* Keep the browser's native scrolling and accessibility tree for long lists. */
+.habit-long-row:nth-child(n+14) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto var(--ui-task-height);
+}
 .todo-flat-list[data-long=true] > li:nth-child(n+14) {
   content-visibility: auto;
   contain-intrinsic-block-size: auto 48px;

@@ -1,5 +1,5 @@
 import {TaskBonusSheet} from './TaskBonus';
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { CelebrationSparks, PromotionSheet, type Promotion } from "./PromotionSheet";
 import { rankAt } from "./Progression";
 import type { CSSProperties } from 'react';
@@ -38,9 +38,16 @@ export function CompletionSheet({ task, lang, undoLabel, progress, onUndo, onClo
   onUndo: () => void;
   onClose: () => void;
 }) {
+  // Let the saved checkmark paint before showModal triggers layout and blur.
+  const [ready, setReady] = useState(false);
+  useLayoutEffect(() => {
+    const timer = window.setTimeout(() => setReady(true), 120);
+    return () => window.clearTimeout(timer);
+  }, []);
   const advance = useRef(false);
   const undoing = useRef(false);
   const [page, setPage] = useState<"reward" | "bonus" | "streak" | "level" | "rank">("reward");
+  if (!ready) return null;
   const milestone = task.streak && milestones[task.streak];
   const next = () => advance.current && promotion.to > promotion.from ? setPage("level") : onClose();
   const de = lang === 'de';

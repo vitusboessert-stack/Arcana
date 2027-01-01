@@ -105,3 +105,24 @@ Je 13 Wechsel pro Ziel mit 415 ms Messfenster, zuerst Referenz, danach neuer Bui
 | Focus | 60 → 60 | 54 → 62 | 1 → 0 |
 
 Nach 52 Wechseln und Garbage Collection sank der JS-Heap von 4,52 auf 4,05 MiB, die Zahl der DOM-Knoten von 505 auf 449. Der Lauf belegt keine durchgängig stabileren 60 FPS. Für kleine Differenzen sind wiederholte Läufe auf dem Zielgerät erforderlich.
+
+## Performance 4.0 · Abschlüsse
+
+Für den Vergleich wurde auch der Stand `12a73f8` mit denselben Messmarken gebaut. Beide Varianten liefen nacheinander im lokalen Chromium mit dem großen Profil aus dem dritten Durchlauf. Die Messung ist über `VITE_PROFILE_TASKS=1 PAGES_BASE_PATH=/ npm run build` und anschließend `python scripts/profile_tasks.py` wiederholbar. Im normalen Release sind die Messmarken deaktiviert.
+
+Die Spielstandkopie dupliziert die Datumslisten per Array-Kopie. Die enthaltenen Datumsstrings sind unveränderlich. Hauptspeicher und Backup werden weiterhin synchron geschrieben. Die Zeilen verwenden die sichtbaren Metadaten wieder. Lange Habit-Gruppen können das Rendern entfernter Karten ohne Schritte aufschieben. To-do-Filter und Projektzuordnungen bleiben bei unveränderten Eingaben erhalten.
+
+Der Belohnungsdialog öffnet sich nach einer Wartezeit von 120 ms ab dem React-Commit, damit die Häkchenanimation zuerst sichtbar wird. Die Messung bis zum zweiten Frame erfasst daher die Reaktion der Liste. Sie ist keine Zeitmessung bis zum geöffneten Dialog. Der Test prüft das Häkchen beim ersten Frame, das anschließende Öffnen des Dialogs sowie Aufgabenstatus, Gold und XP nach Undo und Neuladen.
+
+Die folgende Tabelle zeigt Mediane aus fünf Wiederholungen pro Tab in Millisekunden. Aktion und Belohnungen umfassen die Spiellogik und Ereignisse, Speichern umfasst Synchronisierung, Serialisierung und beide Speicherzugriffe. Die Listenmessung erfasst den React-Teilbaum zwischen den Markierungen einschließlich Kalender bzw. Filter, ohne DOM-Commit oder CSS. Einzelmediane sind nicht additiv.
+
+| Phase | Habits vorher → nachher | To-dos vorher → nachher |
+|---|---:|---:|
+| Spielstandkopie | 7,8 → 4,7 | 12,3 → 6,3 |
+| Aktion und Belohnungen | 6,6 → 5,2 | 4,8 → 5,5 |
+| Speichern | 11,4 → 14,3 | 15,5 → 10,2 |
+| Listenansicht | 17,7 → 6,5 | 4,4 → 2,1 |
+| Gesamter synchroner Klick | 33,3 → 24,2 | 31,4 → 24,2 |
+| Bis zum zweiten Frame | 246,7 → 113,4 | 95,1 → 77,6 |
+
+Das Ziel unter 50 ms bis zum zweiten Frame bleibt offen. Die getrennten Messungen zeigen keinen einheitlichen Gewinn beim Speichern oder bei Belohnungen. Die Messwerte schwanken mit der Last des Testsystems. Für die nächste Analyse sind insbesondere Style-Neuberechnung, Layout und Paint auf dem Zielgerät relevant.

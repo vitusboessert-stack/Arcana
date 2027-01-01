@@ -39,27 +39,32 @@ export function TodoWorkspace({save,update,onAdd,onEdit,onComplete,onToggleStep,
   const favor=favoredTask(save,date);
   const blessed=(todo:HeroSave['todos'][number])=>!todo.done && favor==='todo:'+todo.id;
   const needle=query.trim().toLocaleLowerCase();
-  const grouped=new Set<string>();
-  const matchingSteps=new Set<string>();
-  for(const project of save.questlines??[]){
-    const matches=needle && project.name.toLocaleLowerCase().includes(needle);
-    for(const step of project.steps){
-      grouped.add(step.id);
-      if(matches)matchingSteps.add(step.id);
+  const {grouped, matchingSteps} = useMemo(() => {
+    const grouped=new Set<string>();
+    const matchingSteps=new Set<string>();
+    for(const project of save.questlines??[]){
+      const matches=needle && project.name.toLocaleLowerCase().includes(needle);
+      for(const step of project.steps){
+        grouped.add(step.id);
+        if(matches)matchingSteps.add(step.id);
+      }
     }
-  }
-  const weekEnd=range==='week'?shiftDate(date,6):'';
-  const todos=save.todos.filter(todo => {
-    if (todo.skippedDates?.includes(date)) return false;
-    const justChecked = status === 'unfinished' && recentlyChecked.includes(todo.id);
-    if (!justChecked && status !== 'all' && todo.done !== (status === 'done')) return false;
-    if (effort!=='all' && (todo.effort ?? 'varies')!==effort) return false;
-    if (range==='today' && todo.dueDate!==date || range==='week' && (!todo.dueDate || todo.dueDate<date || todo.dueDate>weekEnd)
-      || range==='undated' && todo.dueDate || range==='overdue' && (!todo.dueDate || todo.dueDate>=date)) return false;
-    return !needle || matchingSteps.has(todo.id) || todo.title.toLocaleLowerCase().includes(needle);
-  }).sort((a,b)=>Number(blessed(b))-Number(blessed(a)) || Number(a.snoozedOn===date)-Number(b.snoozedOn===date) || (sort==='title' ? a.title.localeCompare(b.title,save.language)
-    : sort==='priority' ? (a.priority ?? 'B').localeCompare(b.priority ?? 'B')
-      : (a.dueDate || '9999').localeCompare(b.dueDate || '9999')));
+    return {grouped, matchingSteps};
+  }, [save.questlines, needle]);
+  const todos = useMemo(() => {
+    const weekEnd=range==='week'?shiftDate(date,6):'';
+    return save.todos.filter(todo => {
+      if (todo.skippedDates?.includes(date)) return false;
+      const justChecked = status === 'unfinished' && recentlyChecked.includes(todo.id);
+      if (!justChecked && status !== 'all' && todo.done !== (status === 'done')) return false;
+      if (effort!=='all' && (todo.effort ?? 'varies')!==effort) return false;
+      if (range==='today' && todo.dueDate!==date || range==='week' && (!todo.dueDate || todo.dueDate<date || todo.dueDate>weekEnd)
+        || range==='undated' && todo.dueDate || range==='overdue' && (!todo.dueDate || todo.dueDate>=date)) return false;
+      return !needle || matchingSteps.has(todo.id) || todo.title.toLocaleLowerCase().includes(needle);
+    }).sort((a,b)=>Number(blessed(b))-Number(blessed(a)) || Number(a.snoozedOn===date)-Number(b.snoozedOn===date) || (sort==='title' ? a.title.localeCompare(b.title,save.language)
+      : sort==='priority' ? (a.priority ?? 'B').localeCompare(b.priority ?? 'B')
+        : (a.dueDate || '9999').localeCompare(b.dueDate || '9999')));
+  }, [save.todos, save.language, date, range, effort, status, recentlyChecked, needle, matchingSteps, sort, favor]);
   const formatter=useMemo(()=>new Intl.DateTimeFormat(de?'de-DE':'en-GB',{day:'numeric',month:'short'}),[de]);
   const labels=new Map<string,string>();
   function dateLabel(value:string){
