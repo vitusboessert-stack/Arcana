@@ -1,5 +1,5 @@
 import {settleTaskStake} from '../engine/taskExtras';
-import {TaskOption,PriorityPicker,RepeatFields,StakeFields,useTaskFormExtras} from './TaskFormFields';
+import {TaskStepFields,TaskOption,PriorityPicker,RepeatFields,StakeFields,useTaskFormExtras} from './TaskFormFields';
 import {Check} from 'lucide-react';
 import {useState} from 'react';
 import {DeadlineField,IconField,TaskSymbol} from './TaskPickers';
@@ -26,14 +26,8 @@ function NewProject({save,update,close,created}:Props & {close:()=>void;created:
   const [rhythm,setRhythm]=useState<HabitRhythm|'none'>('none');
   const [everyDays,setEveryDays]=useState(2);
   const [weekdays,setWeekdays]=useState([1,2,3,4,5]);
-  const [draft,setDraft]=useState('');
-  const [steps,setSteps]=useState<{id:number;title:string}[]>([]);
-  function commitStep(){
-    if(draft.trim())setSteps(current=>[...current,{id:(current.at(-1)?.id??0)+1,title:draft.trim()}]);
-    setDraft('');
-  }
   const eligible=save.todos.filter(t=>availableStep(save,t));
-  const titles=[...steps.map(step=>step.title.trim()),draft.trim()].filter(Boolean);
+  const titles=fields.cleanSteps.map(step=>step.title);
   const count=titles.length+ids.length;
   const title=de?'Neues Projekt':'New questline';
   return <CompanionMotionSheet className="task-details companion-sheet ql-sheet" label={title} onClose={close}>
@@ -54,21 +48,7 @@ function NewProject({save,update,close,created}:Props & {close:()=>void;created:
         </div>
         <input aria-label={de?'Beschreibung':'Description'} placeholder={de?'Beschreibung hinzufügen':'Add a description'}
           value={fields.description} onChange={e=>fields.setDescription(e.target.value)}/>
-        {steps.map(({id,title},i)=><div className="ql-step" key={id}>
-          <div className="task-step-field">
-            <input value={title} maxLength={70} aria-label={(de?'Schritt ':'Step ')+(i+1)}
-              onChange={e=>setSteps(steps.map(step=>step.id===id?{id,title:e.target.value}:step))}
-              onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();e.currentTarget.blur()}}}/>
-            <button type="button" aria-label={de?'Schritt entfernen':'Remove step'} onClick={()=>setSteps(steps.filter(step=>step.id!==id))}><FilledIcon name="close" size={14}/></button>
-          </div>
-        </div>)}
-        <label className="task-create-step"><FilledIcon name="plus" size={15}/>
-          <input placeholder={de?'Schritt hinzufügen':'Add step'} aria-label={de?'Schritt hinzufügen':'Add step'}
-            value={draft} maxLength={70} enterKeyHint="next" onChange={e=>setDraft(e.target.value)}
-            onBlur={commitStep} onKeyDown={e=>{
-              if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();commitStep()}
-            }}/>
-        </label>
+        <TaskStepFields fields={fields} de={de} limit={Infinity}/>
       </div>
       <div className="task-form">
         <div className="task-create-options">

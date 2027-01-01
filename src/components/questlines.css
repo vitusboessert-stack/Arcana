@@ -61,3 +61,14 @@ body dialog.ql-sheet .ql-editor input {background:transparent!important;border:n
   body dialog.ql-sheet .ql-editor .task-create-step input:focus {outline:none;box-shadow:none;caret-color:var(--accent-primary)}
   .ql-editor .task-create-step:focus-within svg {color:var(--accent-primary)}
 }
+.task-create-intro .task-create-step {min-height:46px}
+.task-create-intro .task-create-step svg {flex:none}
+body .task-create-intro :is(.task-create-step,.ql-step) input {
+  min-width:0;width:100%;min-height:42px;background:transparent!important;
+  border:none;padding:4px;font-size:16px;color:var(--ui-primary);caret-color:var(--accent-primary)
+}
+.task-create-intro .task-step-field button {width:42px;height:42px;flex:none}
+@media(pointer:coarse){
+  .task-create-intro .task-create-step input:focus {outline:none;box-shadow:none}
+  .task-create-intro .task-create-step:focus-within svg {color:var(--accent-primary)}
+}

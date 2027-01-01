@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react';
 import {FilledIcon} from './FilledIcon';
-import { Plus, X } from 'lucide-react';
 import { PRIORITY_CONFIG, type TaskPriority, type HabitRhythm, ITEMS, type HeroSave, type TaskExtras, type TaskFormExtras } from '../types/arcana';
 import { availableStakeItems } from '../engine/taskExtras';
 
@@ -12,6 +11,9 @@ export function useTaskFormExtras(initial?: TaskExtras) {
   const [icon,setIcon]=useState(initial?.icon??'');
   const [description, setDescription] = useState(initial?.description ?? '');
   const [steps, setSteps] = useState(initial?.steps ?? []);
+  const [draft, setDraft] = useState('');
+  const cleanSteps = [...steps, {title:draft}].flatMap(step =>
+    step.title.trim() ? [{ ...step, title:step.title.trim() }] : []);
   const [stakeKind, setStakeKind] = useState<'none' | 'gold' | 'item'>('none');
   const [gold, setGold] = useState('');
   const [itemId, setItemId] = useState('');
@@ -19,32 +21,38 @@ export function useTaskFormExtras(initial?: TaskExtras) {
   const data = (): TaskFormExtras => ({
     icon:icon||undefined,
     description: description.trim(),
-    steps: steps.flatMap(step => step.title.trim() ? [{ ...step, title: step.title.trim() }] : []),
+    steps: cleanSteps,
     stakeChoice: stakeKind === 'gold' ? { kind: 'gold', amount: Number(gold) }
       : stakeKind === 'item' ? { kind: 'item', itemId } : undefined,
   });
-  return { icon,setIcon,description, setDescription, steps, setSteps, stakeKind, setStakeKind, gold, setGold, itemId, setItemId, data };
+  return { icon,setIcon,description, setDescription, steps, setSteps, draft, setDraft, cleanSteps, stakeKind, setStakeKind, gold, setGold, itemId, setItemId, data };
 }
 
 type Fields = ReturnType<typeof useTaskFormExtras>;
 
 export function TaskStepFields({ fields, de, limit = 12 }: { fields: Fields; de: boolean; limit?: number }) {
+  const {steps,setSteps,draft,setDraft}=fields;
+  function commitStep(){
+    const title=draft.trim();
+    if(title && steps.length<limit) setSteps(current=>[...current,{title}]);
+    setDraft('');
+  }
   return <>
-    {fields.steps.map((step, index) => (
-      <div key={index} className="task-step-field">
-        <input autoFocus={!step.title} placeholder={de ? "Etappe" : "Step"} aria-label={`${de ? 'Etappe' : 'Step'} ${index + 1}`} maxLength={70} value={step.title}
-          onChange={event => {
-            const title = event.target.value;
-            fields.setSteps(current => current.map((entry, i) => i === index ? { title } : entry));
-          }} />
-        <button type="button" aria-label={`${de ? 'Etappe entfernen' : 'Remove step'} ${index + 1}`}
-          onClick={() => fields.setSteps(current => current.filter((_, i) => i !== index))}><X size={15} /></button>
+    {steps.map(({title},i)=><div className="ql-step" key={i}>
+      <div className="task-step-field">
+        <input value={title} maxLength={70} aria-label={(de?'Schritt ':'Step ')+(i+1)}
+          onChange={e=>setSteps(steps.map((step,j)=>j===i?{...step,title:e.target.value}:step))}
+          onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();e.currentTarget.blur()}}}/>
+        <button type="button" aria-label={de?'Schritt entfernen':'Remove step'} onClick={()=>setSteps(steps.filter((_,j)=>j!==i))}><FilledIcon name="close" size={14}/></button>
       </div>
-    ))}
-    {fields.steps.length < limit && <button className="task-create-step" type="button"
-      onClick={() => fields.setSteps(current => [...current, { title: '' }])}>
-      <Plus size={17} aria-hidden="true" />{de ? 'Etappe hinzufügen' : 'Add step'}
-    </button>}
+    </div>)}
+    {steps.length < limit && <label className="task-create-step"><FilledIcon name="plus" size={15}/>
+      <input placeholder={de?'Schritt hinzufügen':'Add step'} aria-label={de?'Schritt hinzufügen':'Add step'}
+        value={draft} maxLength={70} enterKeyHint="next" onChange={e=>setDraft(e.target.value)}
+        onBlur={commitStep} onKeyDown={e=>{
+          if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();commitStep()}
+        }}/>
+    </label>}
   </>;
 }
 
