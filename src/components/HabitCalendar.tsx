@@ -3,7 +3,7 @@ import { TurtleIcon } from './TurtleIcon';
 import { HeaderSlot } from './HeaderSlot';
 import { FilledIcon } from './FilledIcon';
 import {useView} from './viewMemory';
-import { useEffect, useMemo, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { shiftDate } from '../engine/game';
 import type { HeroSave } from '../types/arcana';
@@ -15,6 +15,24 @@ const mondayOffset = (date: string) => (toDate(date).getDay()+6)%7;
 
 // Reuse the visible weeks across tab remounts. A new save or day invalidates them.
 const calendars = new WeakMap<HeroSave, {today: string; days: Map<string, ReturnType<typeof habitProgress>>}>();
+
+// Only the two supported locales are used. Reuse formatters across tab remounts.
+function createFormats(locale: string) {
+  return {
+    weekday: new Intl.DateTimeFormat(locale, {weekday: 'short'}),
+    full: new Intl.DateTimeFormat(locale, {dateStyle: 'full'}),
+    header: new Intl.DateTimeFormat(locale, {weekday: 'short', month: 'short', day: 'numeric', numberingSystem: 'latn'}),
+  };
+}
+const formatters = new Map<string, ReturnType<typeof createFormats>>();
+function dateFormats(locale: 'de-DE' | 'en-GB') {
+  let formats = formatters.get(locale);
+  if (!formats) {
+    formats = createFormats(locale);
+    formatters.set(locale, formats);
+  }
+  return formats;
+}
 
 export function HabitCalendar({save,date,today,lang,onDate,minimal,onMinimal,onAdd}: {
   save:HeroSave; date:string; today:string; lang:HeroSave['language']; onDate:(date:string)=>void; minimal:boolean; onMinimal:()=>void; onAdd:()=>void;
@@ -57,17 +75,14 @@ export function HabitCalendar({save,date,today,lang,onDate,minimal,onMinimal,onA
       resize.disconnect();
     };
   }, [date, expanded]);
-  const formats=useMemo(()=>({
-    weekday:new Intl.DateTimeFormat(locale,{weekday:'short'}),
-    full:new Intl.DateTimeFormat(locale,{dateStyle:'full'}),
-  }),[locale]);
+  const formats = dateFormats(locale);
   let cache = calendars.get(save);
   if (!cache || cache.today !== today || cache.days.size > 180) {
     cache = {today, days: new Map()};
     calendars.set(save, cache);
   }
   const progressByDay = cache.days;
-  const selectedLabel=new Intl.DateTimeFormat(locale,{weekday:'short',month:'short',day:'numeric',numberingSystem:'latn'}).formatToParts(toDate(date));
+  const selectedLabel=formats.header.formatToParts(toDate(date));
   const dayButton=(key:string,weekly:boolean)=>{
     const day=toDate(key);
     if(!progressByDay.has(key))progressByDay.set(key,habitProgress(save,key,today));

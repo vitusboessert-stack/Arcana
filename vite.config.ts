@@ -37,6 +37,14 @@ export default defineConfig(({mode}) => {
       'import.meta.env.VITE_ARCANA_BUILD': JSON.stringify(process.env.GITHUB_SHA?.slice(0, 7) ?? 'local'),
     },
 
+    // Keep the runtime cacheable across app-only releases.
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: { groups: [{ name: 'react-runtime', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ }] },
+        },
+      },
+    },
     plugins: [
       react(),
       !ios && {

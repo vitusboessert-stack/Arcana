@@ -7,6 +7,7 @@ export function installInteractions() {
   function rest() {
     if (root.hasAttribute('data-scene-idle')) return;
     root.setAttribute('data-scene-idle', '');
+    document.dispatchEvent(new Event('arcana:rest'));
     // Village walks use SVG motion paths, which ignore CSS animation-play-state.
     document.querySelectorAll<SVGSVGElement>('svg.v-effects').forEach(svg => svg.pauseAnimations());
   }
@@ -24,6 +25,7 @@ export function installInteractions() {
     document.addEventListener(event, wake, {capture:true, passive:true});
   }
   window.addEventListener('pageshow', wake);
+  window.addEventListener('pagehide', rest);
   wake();
 
   // Safari can ignore viewport scale limits. Leave single-finger scrolling native.
@@ -111,7 +113,7 @@ export function installInteractions() {
   // Guard only committing actions. Repeated taps on steppers and toggles are intentional.
   document.addEventListener('click',event=>{
     if(!(event.target instanceof Element))return;
-    const button=event.target.closest('button[type=submit],.v-action,.completion-continue,button:has(>.habit-task-check),.todo-row-check,.focus-setup-start,.eq-preview button,.trade-action');
+    const button=event.target.closest('button[type=submit],.v-action,.completion-continue,.habit-check-button,.todo-row-check,.focus-setup-start,.eq-preview button,.trade-action');
     if(!button)return;
     const at=performance.now();
     if(last?.button===button && at-last.at<350){

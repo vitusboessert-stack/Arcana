@@ -1,3 +1,5 @@
+import {memo} from 'react';
+import {type Present, sameRow, useRowAction, useCheckTransition} from './taskRows';
 import {Questlines} from './Questlines';
 import {EarlyFeather} from './TaskBonus';
 import {useView} from './viewMemory';
@@ -16,7 +18,7 @@ import type { HeroSave, TodoItem } from '../types/arcana';
 export const effortLabels = { varies:['Variiert','Varies'], light:['Leicht','Light'], medium:['Mittel','Medium'], heavy:['Hoch','Heavy'] } as const;
 
 export function TodoWorkspace({save,update,onAdd,onEdit,onComplete,onToggleStep,settings}: {
-  update:(fn:(s:HeroSave)=>void)=>void;save:HeroSave;onAdd:()=>void;onEdit:(todo:TodoItem)=>void;onComplete:(id:string)=>void;onToggleStep:(id:string,index:number)=>void;settings:ReactNode;
+  update:(fn:(s:HeroSave)=>void)=>void;save:HeroSave;onAdd:()=>void;onEdit:(todo:TodoItem)=>void;onComplete:(id:string,present?:Present)=>void;onToggleStep:(id:string,index:number)=>void;settings:ReactNode;
 }) {
   const de=save.language==='de';
   const lang=de?0:1;
@@ -72,28 +74,16 @@ export function TodoWorkspace({save,update,onAdd,onEdit,onComplete,onToggleStep,
     return labels.get(value);
   }
   const standalone=todos.filter(t=>!grouped.has(t.id));
-  const renderRow=(todo:TodoItem)=>{
-      const checked=showTodoCheck(todo,date);
-      return <li key={todo.id}><div className="todo-flat-row" data-overdue={isOverdue(todo,date)} data-pinned={save.dailyPriority?.date===date && save.dailyPriority.key==='todo:'+todo.id} data-favored={blessed(todo)} data-done={checked}>
-      <button type="button" className="todo-row-edit" onClick={()=>onEdit(todo)}>
-        <HabitArt icon={todo.icon} title={todo.title} domain={todo.domain ?? inferDomain(todo.title)} />
-        <span className="min-w-0 flex-1">
-          <span className="todo-row-title compact-task-title">{todo.title}</span>
-          <span className="task-row-meta">
-            <TaskMeta task={todo} lang={save.language} blessed={blessed(todo)}/>
-            {(todo.dueDate||todo.dueTime) && <span className="truncate">· {todo.dueDate && <><EarlyFeather todo={todo} date={date}/>{dateLabel(todo.dueDate)}</>} {todo.dueTime}</span>}
-          </span>
-        </span>
-      </button>
-      <button type="button" className="todo-row-check" disabled={todo.done || (!!todo.repeat && todo.dueDate>date)} aria-label={checked ? (de?`${todo.title} erledigt`:`${todo.title} completed`) : (de?`${todo.title} erledigen`:`Complete ${todo.title}`)}
-        onClick={() => {
-          if(!todo.repeat) setRecentlyChecked(current => current.includes(todo.id) ? current : [...current, todo.id]);
-          onComplete(todo.id);
-        }}><span>{checked && <Check size={14} strokeWidth={3} className={recentlyChecked.includes(todo.id) ? 'animate-check-pop' : undefined}/>}</span></button>
-      </div>
-      {todo.steps && todo.steps.length > 0 && <TaskChecklist steps={todo.steps} de={de} onToggle={index=>onToggleStep(todo.id,index)} />}
-    </li>;
-  };
+  const editRow = useRowAction(onEdit);
+  const toggleRow = useRowAction(onToggleStep);
+  const checkRow = useRowAction((todo: TodoItem, present: Present) => {
+    if (!todo.repeat) present(() => setRecentlyChecked(current => current.includes(todo.id) ? current : [...current, todo.id]));
+    onComplete(todo.id, present);
+  });
+  const renderRow = (todo: TodoItem) => <TodoRow key={todo.id} todo={todo} language={save.language} date={date}
+    pinned={save.dailyPriority?.date === date && save.dailyPriority.key === 'todo:' + todo.id}
+    favored={blessed(todo)} recent={recentlyChecked.includes(todo.id)} due={todo.dueDate ? dateLabel(todo.dueDate) ?? '' : ''}
+    onEdit={editRow} onToggleStep={toggleRow} check={checkRow} />;
   return <section className="todo-workspace">
     <HeaderSlot><header className="page-top-bar task-workspace-header todo-workspace-header">
       <h1>{de?'Aufgaben':'To-Dos'}</h1>
@@ -155,3 +145,29 @@ function EmptyTodos({de,completed,onAdd}:{de:boolean;completed:boolean;onAdd:()=
     </MerlinDialogue>}
   </div>;
 }
+
+
+const TodoRow = memo(function TodoRow({todo, language, date, pinned, favored, recent, due, onEdit, onToggleStep, check}: {
+  todo: TodoItem; language: HeroSave['language']; date: string; pinned: boolean; favored: boolean; recent: boolean;
+  due: string; onEdit: (t: TodoItem) => void; onToggleStep: (id: string, index: number) => void; check: (t: TodoItem, present: Present) => void;
+}) {
+  const de = language === 'de';
+  const [pending, submit] = useCheckTransition();
+  const checked = pending || showTodoCheck(todo, date);
+  return <li><div className="todo-flat-row" data-overdue={isOverdue(todo,date)} data-pinned={pinned} data-favored={favored} data-done={checked}>
+    <button type="button" className="todo-row-edit" onClick={()=>onEdit(todo)}>
+      <HabitArt icon={todo.icon} title={todo.title} domain={todo.domain ?? inferDomain(todo.title)} />
+      <span className="min-w-0 flex-1">
+        <span className="todo-row-title compact-task-title">{todo.title}</span>
+        <span className="task-row-meta">
+          <TaskMeta task={todo} lang={language} blessed={favored}/>
+          {(todo.dueDate||todo.dueTime) && <span className="truncate">· {todo.dueDate && <><EarlyFeather todo={todo} date={date}/>{due}</>} {todo.dueTime}</span>}
+        </span>
+      </span>
+    </button>
+    <button type="button" className="todo-row-check" disabled={pending || todo.done || (!!todo.repeat && todo.dueDate>date)} aria-label={checked ? (de?`${todo.title} erledigt`:`${todo.title} completed`) : (de?`${todo.title} erledigen`:`Complete ${todo.title}`)}
+      onClick={() => submit(present => check(todo, present))}><span>{checked && <Check size={14} strokeWidth={3} className={pending || recent ? 'animate-check-pop' : undefined}/>}</span></button>
+    </div>
+    {todo.steps && todo.steps.length > 0 && <TaskChecklist steps={todo.steps} de={de} onToggle={index=>onToggleStep(todo.id,index)} />}
+  </li>;
+}, sameRow);

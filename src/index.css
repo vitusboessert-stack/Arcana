@@ -5,7 +5,7 @@
 
 @font-face {
   font-family: Inter;
-  src: url('./assets/fonts/inter-latin-variable.ttf') format('truetype');
+  src: url('./assets/fonts/inter-latin-variable.woff2') format('woff2');
   font-weight: 100 900;
   font-display: swap;
 }
@@ -1285,7 +1285,7 @@ details[open] > summary .quest-card-chevron { transform: rotate(90deg); }
   box-shadow: 0 .4rem 1rem #0005;
   pointer-events: none;
 }
-.game-shell:has(.todo-workspace) .action-feedback-position { --feedback-height: var(--ui-task-height); }
+.game-shell[data-tab=todos] .action-feedback-position { --feedback-height: var(--ui-task-height); }
 @media (min-width: 640px) {
   .action-feedback-position { --feedback-gutter: 1.5rem; }
 }
@@ -1600,12 +1600,13 @@ body:has(.expedition-sheet[data-setup=true][open]) { overflow:hidden; overscroll
 .todo-search { min-height:var(--ui-touch); width:100%; border:1px solid #4f4e54; border-radius:.75rem; padding-inline:0.75rem; background:#2d3036; font-size:16px; }
 .todo-flat-list { display:grid; gap:var(--ui-card-gap); padding:0; margin:0; list-style:none; }
 .habit-task-card, .todo-flat-row {
+  contain: layout style;
   --ui-task-height: clamp(3rem, 12.25vw, 3.375rem);
   --ui-check: clamp(1.25rem, 5.1vw, 1.375rem);
   --ui-compact-task-title: clamp(.875rem, 3.55vw, 1rem);
   --ui-secondary-text: clamp(.6875rem, 2.8vw, .75rem);
 }
-.habit-task-card button:has(> .habit-task-check.is-complete),
+.habit-task-card .habit-check-button[data-done=true],
 .todo-flat-row[data-done=true] .todo-row-check { --ui-disabled: 1; }
 .todo-flat-row {
   display: flex;
@@ -2484,7 +2485,7 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
   }
 }
 
-.game-shell:not([data-iphone-standalone]):has(.realm-navigation-shell) {
+.game-shell[data-tab=realm]:not([data-iphone-standalone]) {
   display: flex;
   flex-direction: column;
   height: 100dvh;
@@ -2515,8 +2516,8 @@ button.gear-slot-row:hover { background: var(--gear-hover, #31293d); border-colo
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 }
-.game-shell:has(.realm-navigation-shell) > .desktop-top-bar { flex: none; }
-.game-scroll:has(.realm-navigation-shell) { flex: 1; min-height: 0; overflow: clip; padding: 0; }
+.game-shell[data-tab=realm] > .desktop-top-bar { flex: none; }
+.game-shell[data-tab=realm] > .game-scroll { flex: 1; min-height: 0; overflow: clip; padding: 0; }
 .realm-navigation-shell, .realm-navigation-shell > main, .navigation-viewport { height: 100%; }
 .navigation-viewport { position: relative; overflow: hidden; overflow: clip; isolation: isolate; background: var(--bg-canvas); }
 .navigation-track { position: absolute; inset: 0; }
@@ -3170,7 +3171,7 @@ dialog[data-dragging]::backdrop {transition:none}
   button:is([data-sheet-close],.ui-icon-control,.td-more,.atlas-control,[aria-label]:has(>svg:only-child)),
   .task-header-actions button {--press-scale:.92}
   :is(nav,.pixel-dock) button:enabled {--press-scale:.94}
-  :is(button.todo-row-check:enabled,button:has(>.habit-task-check),[role=checkbox],input[type=checkbox]) {--press-scale:.88}
+  :is(button.todo-row-check:enabled,.habit-check-button,[role=checkbox],input[type=checkbox]) {--press-scale:.88}
 }
 @media (prefers-reduced-motion:reduce) {
   dialog::backdrop,.motion-sheet::backdrop,
@@ -3361,6 +3362,7 @@ body .house-scene header > button + button {margin-inline-start:-4px}
 
 /* Only ambient scenery. Keep controls, transitions and progress indicators live. */
 html:is([data-scene-idle],[data-scene-scroll]) :is(.painted-camp-frame svg, .focus-scene, .v-effects, .v-town-art, .house-art) *,
+html:is([data-scene-idle],[data-scene-scroll]) :is(.camp-rain-drop, .camp-snow-flake, .animate-weather-rain, .animate-weather-rain-slow, .animate-weather-snow),
 html[data-scene-idle] :is(.journal-rain, .journal-pollen),
 html[data-scene-idle] :is([data-favored=true],[data-pinned=true])::before,
 html[data-scene-idle] :is([data-favored=true],[data-pinned=true])::after {
@@ -3447,7 +3449,7 @@ html[data-scene-idle] :is([data-favored=true],[data-pinned=true])::after {
     width:41%;position:relative;overflow:hidden;border-radius:100px;
     background:#403535;
   }
-  .dock-meter span {display:block;height:100%;background:#995d4e;transition:width .28s ease-out}
+  .dock-meter span {display:block;height:100%;background:#995d4e;transform-origin:left center;transition:transform .28s ease-out}
   .dock-meter:last-child {background:#303936}
   .dock-meter:last-child span {background:#60776b}
   .dock-meter b {
@@ -3727,6 +3729,7 @@ body .game-shell .todo-flat-row[data-overdue='true']:not([data-pinned=true]) {
     transition-duration: var(--card-time);
   }
   body :is(.habit-task-check, .todo-row-check span, .animate-check-pop) {
+    transition-property: transform, opacity;
     transition-duration: var(--check-time);
     animation-duration: var(--check-time);
   }

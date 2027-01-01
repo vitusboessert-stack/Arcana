@@ -68,8 +68,19 @@ function Smith({sound,reduced}:{sound:boolean;reduced:boolean}){
         schedule(3500+Math.random()*3500);
       },delay);
     }
-    schedule(1800);
-    return ()=>{clearTimeout(timer);clearTimeout(impact)};
+    const stop = () => { clearTimeout(timer); clearTimeout(impact); };
+    const start = () => {
+      stop();
+      if (!document.hidden && !document.documentElement.hasAttribute('data-scene-idle')) schedule(1800);
+    };
+    start();
+    document.addEventListener('arcana:rest', stop);
+    document.addEventListener('arcana:wake', start);
+    return () => {
+      stop();
+      document.removeEventListener('arcana:rest', stop);
+      document.removeEventListener('arcana:wake', start);
+    };
   },[sound,reduced]);
   return <g transform="translate(290 527)">
     <Resident job="smith" coat="#a45c43"/>

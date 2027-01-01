@@ -1,3 +1,4 @@
+import {type Present, immediate, sameRow, useRowAction, useCheckTransition} from './components/taskRows';
 import { profiling, taskMark } from './engine/taskProfile';
 import {projectFor} from './engine/questlines';
 import { draftSave } from './engine/saveDraft';
@@ -16,7 +17,8 @@ const loadVillage=()=>import('./components/Village');
 const Village=lazy(()=>loadVillage().then(m=>({default:m.Village})));
 import { navigatePage } from './components/pageMotion';
 import { showOpening } from './opening';
-import { InventorySheet } from './components/InventorySheet';
+const loadInventorySheet = () => import('./components/InventorySheet');
+const InventorySheet = lazy(() => loadInventorySheet().then(m => ({default: m.InventorySheet})));
 import { HabitArt } from './components/HabitArt';
 import { CompanionMotionSheet } from './components/CompanionMotionSheet';
 import { NavigationPages } from './components/NavigationPages';
@@ -30,7 +32,9 @@ import { acceptAtlasContract, discoverAtlasPlace, reportAtlasContract } from './
 import { TaskMeta } from './components/TaskMeta';
 import { PerfectDay } from './components/PerfectDay';
 import { merlinRevealDuration, MerlinDialogue } from './components/MerlinDialogue';
-import { TaskDetails, type Task, type TaskAction } from './components/TaskDetails';
+import type { Task, TaskAction } from './components/TaskDetails';
+const loadTaskDetails = () => import('./components/TaskDetails');
+const TaskDetails = lazy(() => loadTaskDetails().then(m => ({default: m.TaskDetails})));
 import { addTodo, campRecap } from './engine/camp';
 import { TaskChecklist } from './components/TaskFormFields';
 import { reserveTaskStake, settleTaskStake } from './engine/taskExtras';
@@ -122,11 +126,14 @@ import { generateMerlinSpeech, type MerlinSpeech } from './engine/merlin';
 import { setAudioMix, sceneSounds, playSfx, setAmbientVolume, stopAmbientSoundscape, syncAmbientAudio } from './engine/sound';
 import { getT, getTimeOfDayLabel } from './i18n/translations';
 import { CampView } from './components/CampView';
-import { FocusDungeonView, type FocusClaimResult } from './components/FocusDungeonView';
+import type { FocusClaimResult } from './components/FocusDungeonView';
+const loadFocusDungeonView = () => import('./components/FocusDungeonView');
+const FocusDungeonView = lazy(() => loadFocusDungeonView().then(m => ({default: m.FocusDungeonView})));
 import type { ActiveModal } from './components/Modals';
 const Modals = lazy(() => import('./components/Modals').then(m => ({ default: m.Modals })));
 import { goals, efforts } from './components/Journey';
-import { OnboardingFlow } from './components/OnboardingFlow';
+const loadOnboardingFlow = () => import('./components/OnboardingFlow');
+const OnboardingFlow = lazy(() => loadOnboardingFlow().then(m => ({default: m.OnboardingFlow})));
 import { PWAInstallButton } from './components/PwaControls';
 const loadRealm = () => import('./components/RealmViews');
 const RealmViews = lazy(() => loadRealm().then(m => ({ default: m.RealmViews })));
@@ -150,6 +157,80 @@ function ListBoundary({phase}: {phase: string}) {
   taskMark(phase);
   return null;
 }
+
+type RowHabit = HeroSave['habits'][number];
+const HabitRow = memo(function HabitRow({h, currentDay, lang, long, goal, favored, celebrate, pinned, direct, setDetails, check, toggle}: {
+  h: RowHabit; currentDay: string; lang: HeroSave['language']; long: boolean; goal?: string;
+  direct: boolean; favored: boolean; celebrate: boolean; pinned: boolean;
+  setDetails: (h: RowHabit) => void;
+  check: (h: RowHabit, minimal: boolean, present?: Present) => void;
+  toggle: (id: string, index: number) => void;
+}) {
+  const [pending, submit] = useCheckTransition();
+  const isGood = h.kind === 'good';
+  const done = pending || h.doneDates.includes(currentDay);
+  const slipped = h.slips.includes(currentDay);
+  const blessed = !done && favored;
+  const minimal = goal !== undefined;
+  const domain = h.domain || inferDomain(h.title);
+
+  return (
+    <div className={long && !h.steps?.length ? "habit-long-row" : undefined}>
+      <div
+        data-pinned={pinned} data-favored={blessed} className="habit-task-card bg-[#19191c] transition-colors hover:bg-[#1d1d22]"
+      >
+        <button type="button" className="habit-task-edit ui-touch" onClick={() => setDetails(h)}>
+          <HabitArt icon={h.icon} title={h.title} domain={domain} />
+          <span className="min-w-0 flex-1">
+            <span className={`compact-task-title block ${minimal?'break-words':'truncate'}`}>{minimal ? goal : h.title}</span>
+            {minimal && <small className="block text-secondary">{h.title}</small>}
+            <span className="task-row-meta">
+              <TaskMeta task={h} lang={lang} blessed={blessed}/>
+              {h.minimalDates?.includes(currentDay) && (
+                <span className="truncate text-[#cba9e8]">{lang === 'de' ? 'Minimalziel erreicht' : 'Minimum goal reached'}</span>
+              )}
+            </span>
+          </span>
+        </button>
+        <button
+          type="button"
+          disabled={isGood ? done : slipped}
+          onClick={() => direct ? submit(present => check(h, minimal, present)) : check(h, minimal)}
+          aria-label={
+            isGood
+              ? `Complete ${minimal ? goal : h.title}`
+              : `Log slip on ${h.title}`
+          }
+          data-done={isGood && done} className="habit-check-button ui-touch grid shrink-0 place-items-center"
+        >
+          {isGood ? (
+            <span
+              className={`habit-task-check grid place-items-center rounded-md border ${
+                done
+                  ? 'is-complete'
+                  : 'border-white/[0.16] bg-white/[0.08] text-transparent hover:border-white/35 hover:bg-white/[0.14]'
+              }`}
+            >
+              {done && <Check className={`h-3.5 w-3.5 stroke-[3] ${pending || celebrate ? 'animate-check-pop' : ''}`} />}
+            </span>
+          ) : (
+            <span
+              className={`habit-task-check grid place-items-center rounded-md border ${
+                slipped
+                  ? 'border-[#eab949]/60 bg-[#eab949]/20 text-[#eab949]'
+                  : 'border-white/[0.14] bg-white/[0.06] text-secondary hover:border-[#eab949]/50 hover:text-[#eab949]'
+              }`}
+            >
+              <Minus className="h-3 w-3 stroke-[2.5]" />
+            </span>
+          )}
+        </button>
+      </div>
+      {h.steps && h.steps.length > 0 && <TaskChecklist steps={h.steps} day={currentDay} de={lang === 'de'}
+        onToggle={index => toggle(h.id, index)} />}
+    </div>
+  );
+}, sameRow);
 
 export default function App() {
   const [save, setSave] = useState<HeroSave | null>(() => {
@@ -201,6 +282,15 @@ export default function App() {
   const villageDestination = useRef<RealmSection>('');
   const realmOrigin = useRef<TabId>('camp');
   const showDock = tab !== 'realm';
+  useEffect(() => {
+    if (screen !== 'game') return;
+    const warm = () => {
+      if (document.hidden || (navigator as Navigator & {connection?: {saveData?: boolean}}).connection?.saveData) return;
+      void loadFocusDungeonView().catch(() => {});
+    };
+    const timer = window.setTimeout(warm, 3500);
+    return () => window.clearTimeout(timer);
+  }, [screen]);
   const tabScrollPositions = useRef(new Map<TabId, number>());
   const lastRealm=useRef<RealmSection>('');
   const [realmSection, setRealmSection] = useState<RealmSection>('');
@@ -442,10 +532,11 @@ export default function App() {
 
   const mutate = <T,>(
     fn: (draft: HeroSave) => T,
-    opts?: { suppressRankModal?: boolean }
+    opts?: { suppressRankModal?: boolean; present?: Present }
   ): T | undefined => {
     if (!save) return undefined;
-    dismissCompletion();
+    const present = opts?.present ?? immediate;
+    present(dismissCompletion);
     taskMark('start');
     const draft = draftSave(save);
     taskMark('draft');
@@ -455,7 +546,7 @@ export default function App() {
     taskMark('reward');
     persistSave(draft);
     taskMark('persist');
-    setSave(draft);
+    present(() => setSave(draft));
     return result;
   };
 
@@ -500,10 +591,19 @@ export default function App() {
     notify(t.undone, true);
   };
 
+  const checkHabit = useRowAction((h: RowHabit, minimal: boolean, present?: Present) => {
+    if (h.kind === 'good') completeHabitWithUndo(h.id, minimal ? 'minimal' : undefined, undefined, present);
+    else logSlip(h);
+  });
+  const toggleHabitStep = useRowAction((id: string, index: number) => mutate(d => {
+    const step = d.habits.find(item => item.id === id)?.steps?.[index];
+    if (step) step.checkedOn = step.checkedOn === today() ? undefined : today();
+  }));
+
   if (screen === 'onboarding' || !save) {
     return (
       <>
-        <OnboardingFlow
+        <Suspense fallback={<span role="status">…</span>}><OnboardingFlow
           existingHeroName={save?.name}
           initialAvatar={save?.avatar}
           initialClass={save?.className}
@@ -566,13 +666,13 @@ export default function App() {
             setRealmSection('');
             if (first === undefined) notify(lang === 'de' ? 'Dein Abenteuer beginnt!' : 'Your adventure begins!');
           }}
-        />
+        /></Suspense>
         {toast && <ToastBanner key={toast.id} message={toast.message} undo={toast.undo} />}
       </>
     );
   }
 
-  const completeHabitWithUndo = (habitId: string, mode?: 'full' | 'minimal', effort?: 'A'|'B'|'C') => {
+  const completeHabitWithUndo = (habitId: string, mode?: 'full' | 'minimal', effort?: 'A'|'B'|'C', present: Present = immediate) => {
     const habit = save.habits.find(({ id }) => id === habitId);
     if (!mode && habit?.minimalGoal) {
       setModal({ type: 'habit-complete', habit });
@@ -600,10 +700,10 @@ export default function App() {
       const perfectDay = h?.kind === 'good' && isHabitDue(h, day) &&
         d.habits.every(item => item.kind !== 'good' || !isHabitDue(item, day) || item.doneDates.includes(day));
       return { res, speech, perfectDay, streak: h?.streak, event: awardCompletionEvent(d, `habit:${habitId}`) };
-    });
+    }, {present});
     if (out) {
       const { res, speech, streak, event } = out;
-      if (res.leveledUp || event || (streak && streak % 7 === 0)) setMerlinSpeech(speech);
+      if (res.leveledUp || event || (streak && streak % 7 === 0)) present(() => setMerlinSpeech(speech));
       playSfx('completion', save.soundEnabled);
       const extras = [
         res.specialStrike ? (lang === 'de' ? 'Spezialangriff!' : 'Special Attack!') : '',
@@ -621,19 +721,19 @@ export default function App() {
       ]
         .filter(Boolean)
         .join(' · ');
-      showCompletion({
+      present(() => showCompletion({
         key: `habit:${habitId}`, perfectDay: out.perfectDay, title: habit?.title ?? '', xp: res.xp, gold: res.gold, event, streak, domainReward: res.domainReward,
         details: [extras, mode === 'minimal' && (lang === 'de' ? 'Minimalziel' : 'Minimum goal')].filter(Boolean).join(' · '),
-      }, snapshot);
+      }, snapshot));
     }
   };
 
-  const completeTodoWithUndo = (todoId: string) => {
+  const completeTodoWithUndo = (todoId: string, present: Present = immediate) => {
     const snapshot = save;
     const out = mutate((d) => {
       const res = completeTodo(d, todoId);
       return res.ok ? { res, event: awardCompletionEvent(d, `todo:${todoId}`) } : null;
-    });
+    }, {present});
     if (out) {
       const { res, event } = out;
       playSfx('completion', save.soundEnabled);
@@ -652,10 +752,10 @@ export default function App() {
       ]
         .filter(Boolean)
         .join(' · ');
-      showCompletion({
+      present(() => showCompletion({
         bonus:res.bonus, key: `todo:${todoId}`, title: save.todos.find(({ id }) => id === todoId)?.title ?? '',
         xp: res.xp, gold: res.gold, event, domainReward: res.domainReward, details: [extras].filter(Boolean).join(' · '),
-      }, snapshot);
+      }, snapshot));
     }
   };
 
@@ -875,7 +975,7 @@ export default function App() {
     (tab === 'realm' && ['', 'Pets', 'Skill Tree', 'Quests', 'Achievements', 'Analytics', 'Adventurer Journal'].includes(realmSection));
 
   return (
-    <div data-scene-page={(tab==='camp' || tab==='focus') || undefined} data-no-dock={!showDock || undefined} data-slate-page={slatePage || undefined} ref={gameShellRef} className={`game-shell w-full max-w-full lg:min-h-dvh ${tab === 'camp' ? 'lg:pb-4' : 'lg:pb-14'}`}>
+    <div data-tab={tab} data-scene-page={(tab==='camp' || tab==='focus') || undefined} data-no-dock={!showDock || undefined} data-slate-page={slatePage || undefined} ref={gameShellRef} className={`game-shell w-full max-w-full lg:min-h-dvh ${tab === 'camp' ? 'lg:pb-4' : 'lg:pb-14'}`}>
 
       {/* Desktop Top Navigation — Apple Dark Glass */}
       <header className="desktop-top-bar hidden border-b border-white/[0.07] bg-[#121215]/90 backdrop-blur-xl lg:block">
@@ -1052,80 +1152,12 @@ export default function App() {
                         >
                           <div className="overflow-hidden">
                             <div className="grid gap-[var(--ui-card-gap)]">
-                              {slotHabits.map((h) => {
-                                const isGood = h.kind === 'good';
-                                const done = h.doneDates.includes(currentDay);
-                                const slipped = h.slips.includes(currentDay);
-                                const blessed = !done && favor==='habit:'+h.id;
-                                const priority = h.priority || 'B';
-                                const domain = h.domain || inferDomain(h.title);
-
-                                return (
-                                  <div key={h.id} className={slotHabits.length > 30 && !h.steps?.length ? "habit-long-row" : undefined}>
-                                  <div
-                                    data-pinned={save.dailyPriority?.date===currentDay && save.dailyPriority.key==='habit:'+h.id} data-favored={blessed} className="habit-task-card bg-[#19191c] transition-colors hover:bg-[#1d1d22]"
-                                  >
-                                    <button type="button" className="habit-task-edit ui-touch" onClick={() => setDetails(h)}>
-                                      <HabitArt icon={h.icon} title={h.title} domain={domain} />
-                                      <span className="min-w-0 flex-1">
-                                        <span className={`compact-task-title block ${minimal?'break-words':'truncate'}`}>{minimal ? sloth.steps[h.id] : h.title}</span>
-                                        {minimal && <small className="block text-secondary">{h.title}</small>}
-                                        <span className="task-row-meta">
-                                          <TaskMeta task={h} lang={lang} blessed={blessed}/>
-                                          {h.minimalDates?.includes(currentDay) && (
-                                            <span className="truncate text-[#cba9e8]">{lang === 'de' ? 'Minimalziel erreicht' : 'Minimum goal reached'}</span>
-                                          )}
-                                        </span>
-                                      </span>
-                                    </button>
-                                    <button
-                                      type="button"
-                                      disabled={isGood ? done : slipped}
-                                      onClick={() => {
-                                        if (isGood) {
-                                          completeHabitWithUndo(h.id,minimal?'minimal':undefined);
-                                        } else {
-                                          logSlip(h);
-                                        }
-                                      }}
-                                      aria-label={
-                                        isGood
-                                          ? `Complete ${minimal ? sloth.steps[h.id] : h.title}`
-                                          : `Log slip on ${h.title}`
-                                      }
-                                      className="ui-touch grid shrink-0 place-items-center"
-                                    >
-                                      {isGood ? (
-                                        <span
-                                          className={`habit-task-check grid place-items-center rounded-md border transition-all ${
-                                            done
-                                              ? 'is-complete'
-                                              : 'border-white/[0.16] bg-white/[0.08] text-transparent hover:border-white/35 hover:bg-white/[0.14]'
-                                          }`}
-                                        >
-                                          {done && <Check className={`h-3.5 w-3.5 stroke-[3] ${completedTask?.key === `habit:${h.id}` ? 'animate-check-pop' : ''}`} />}
-                                        </span>
-                                      ) : (
-                                        <span
-                                          className={`habit-task-check grid place-items-center rounded-md border transition-all ${
-                                            slipped
-                                              ? 'border-[#eab949]/60 bg-[#eab949]/20 text-[#eab949]'
-                                              : 'border-white/[0.14] bg-white/[0.06] text-secondary hover:border-[#eab949]/50 hover:text-[#eab949]'
-                                          }`}
-                                        >
-                                          <Minus className="h-3 w-3 stroke-[2.5]" />
-                                        </span>
-                                      )}
-                                    </button>
-                                  </div>
-                                  {h.steps && h.steps.length > 0 && <TaskChecklist steps={h.steps} day={currentDay} de={lang === 'de'}
-                                    onToggle={index => mutate(d => {
-                                      const step = d.habits.find(item => item.id === h.id)?.steps?.[index];
-                                      if (step) step.checkedOn = step.checkedOn === today() ? undefined : today();
-                                    })} />}
-                                  </div>
-                                );
-                              })}
+                              {slotHabits.map(h => <HabitRow key={h.id} h={h} currentDay={currentDay} lang={lang}
+                                direct={h.kind === 'good' && (minimal || !h.minimalGoal) && save.journey?.effort !== 3}
+                                long={slotHabits.length > 30} goal={minimal ? sloth.steps[h.id] : undefined}
+                                favored={favor === 'habit:' + h.id} celebrate={completedTask?.key === 'habit:' + h.id}
+                                pinned={save.dailyPriority?.date === currentDay && save.dailyPriority.key === 'habit:' + h.id}
+                                setDetails={setDetails} check={checkHabit} toggle={toggleHabitStep} />)}
                             </div>
                           </div>
                         </div>
@@ -1211,7 +1243,7 @@ export default function App() {
           )}
 
           {tab === 'focus' && (
-            <FocusDungeonView
+            <Suspense fallback={<span role="status">…</span>}><FocusDungeonView
               initialQuestKey={focusQuestKey}
               save={save}
               lastResult={lastFocusResult}
@@ -1269,7 +1301,7 @@ export default function App() {
               }}
               onDismissResult={() => setLastFocusResult(null)}
               onBreak={until => mutate(d => { d.focus.breakUntil = until; })}
-            />
+            /></Suspense>
           )}
 
           {tab === 'realm' && (
@@ -1570,6 +1602,10 @@ export default function App() {
               <button
                 key={item.id}
                 type="button"
+                onPointerDown={() => {
+                  if (item.id === 'realm') void loadRealm().catch(() => {});
+                  if (item.id === 'focus') void loadFocusDungeonView().catch(() => {});
+                }}
                 onClick={() => {if(!active) handleTabSwitch(item.id,'free',item.id==='realm'?lastRealm.current:'')}}
                 aria-label={item.label}
                 aria-current={active ? 'page' : undefined}
@@ -1587,14 +1623,14 @@ export default function App() {
         </div>
       </nav>}
 
-      {inventoryOpen && <InventorySheet save={save} close={() => setInventoryOpen(false)}
+      {inventoryOpen && <Suspense fallback={<span role="status">…</span>}><InventorySheet save={save} close={() => setInventoryOpen(false)}
         chest={() => { setInventoryOpen(false); setModal({ type: 'inventory' }); }}
         toggleCostume={() => mutate(d => { d.costumeMode = !d.costumeMode; })}
         takeOff={slot => { mutate(d => unequipSlot(d, slot, d.costumeMode)); playSfx("equip", save.soundEnabled); }}
         equip={equipItem}
-        use={id => mutate(d => useSupply(d, id))?.msg ?? ""} />}
+        use={id => mutate(d => useSupply(d, id))?.msg ?? ""} /></Suspense>}
 
-      {details && <TaskDetails onChange={change=>{
+      {details && <Suspense fallback={<span role="status">…</span>}><TaskDetails onChange={change=>{
         const updated=mutate(d=>{
           const items='kind' in details?d.habits:d.todos;
           const item=items.find(entry=>entry.id===details.id);
@@ -1606,7 +1642,7 @@ export default function App() {
         });
         if(updated)setDetails(updated);
       }} onPriority={key=>mutate(d=>{d.dailyPriority=key?{key,date:today()}:undefined})} save={save} task={details} close={() => setDetails(null)}
-        act={action => handleTask(details, action)} />}
+        act={action => handleTask(details, action)} /></Suspense>}
       {slip&&<SlipNote {...slip} save={save} update={fn=>mutate(fn)} close={()=>reflect(undefined)}/>}
       {rating && <CompanionMotionSheet label={lang==='de'?'Aufwand':'Habit effort'} className="journey-sheet" onClose={()=>rate(undefined)}>
         {dismiss=><><header><h2>{lang==='de'?'Wie schwer war es heute?':'How hard was it today?'}</h2><button data-sheet-close aria-label={lang==='de'?'Schließen':'Close'} onClick={()=>dismiss()}/></header>

@@ -6,6 +6,7 @@ import shutil
 import statistics
 import subprocess
 import threading
+import sys
 
 from playwright.sync_api import sync_playwright
 
@@ -51,16 +52,12 @@ measure = """button => new Promise(resolve => {
   const start = performance.now();
   button.click();
   const handler = performance.now()-start;
+  if (writes.length !== 1) return resolve(null);
   requestAnimationFrame(()=>{
     const checked = !!button.querySelector('svg');
     requestAnimationFrame(()=>{
       const frame = performance.now()-start;
-      const marks = name => performance.getEntriesByName('task:'+name);
-      const between = (a,b) => marks(b).reduce((sum,end,i) =>
-        sum + end.startTime - marks(a)[i].startTime, 0);
-      if (!checked || !marks('start').length || !marks('listEnd').length) return resolve(null);
-      resolve([handler, frame, writes[0], between('start','draft'), between('draft','reward'),
-        between('reward','persist'), between('listStart','listEnd')]);
+      resolve(checked ? [handler, frame, writes[0]] : null);
     });
   });
 })"""
@@ -72,6 +69,52 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 0), assets) as server, sync_p
     page = browser.new_page(viewport={"width":390, "height":844}, service_workers="block")
     page.add_init_script(instrument)
     page.on("pageerror", lambda error: print("Page error", error))
+    if '--stress' in sys.argv:
+        page.emulate_media(reduced_motion="reduce")
+        cdp = page.context.new_cdp_session(page)
+
+        def memory(n):
+            cdp.send('HeapProfiler.collectGarbage')
+            heap = cdp.send('Runtime.getHeapUsage')['usedSize'] / 1048576
+            print(n, round(heap, 2), cdp.send('Memory.getDOMCounters'), flush=True)
+
+        page.goto(f"http://127.0.0.1:{server.server_port}/")
+        page.wait_for_timeout(2300)
+        page.locator('.dock-panel [aria-label=Habits]').click()
+        page.wait_for_timeout(600)
+        page.evaluate('document.querySelector(".game-scroll").scrollTop=500')
+        for tab in ['To-Dos', 'Habits']:
+            page.locator(f'.dock-panel [aria-label="{tab}"]').click()
+            page.wait_for_timeout(400)
+        assert page.evaluate('document.querySelector(".game-scroll").scrollTop') == 500
+        page.evaluate('document.querySelector(".game-scroll").scrollTop=0')
+        memory(0)
+        for n in range(1, 101):
+            page.evaluate("""() => {
+                const button = document.querySelector('.habit-check-button:enabled');
+                writes.length = 0;
+                button.click();
+                button.click();
+                if (writes.length !== 1) throw Error('Expected exactly one synchronous save');
+            }""")
+            # Returning DOM handles here would retain detached dialogs in Playwright.
+            page.wait_for_function("() => !!document.querySelector('#completion-title')", timeout=6000)
+            page.evaluate("""document.querySelector('dialog[open] .completion-toolbar button:last-child').click()""")
+            page.wait_for_function("() => !document.querySelector('#completion-title')")
+            if n == 100:
+                page.wait_for_timeout(400)
+                page.evaluate("document.querySelector('dialog[open] .completion-continue')?.click()")
+            if n in (1, 10, 25, 50, 75, 100):
+                page.wait_for_timeout(400)
+                memory(n)
+        assert page.evaluate("""JSON.parse(localStorage.getItem('arcana-v2-save'))
+            .habits.filter(h => h.doneDates.length === 366).length""") == 100
+        page.evaluate("document.querySelector('.dock-panel [aria-label=Focus]').click()")
+        page.wait_for_timeout(1700)
+        memory('after nav')
+        browser.close()
+        server.shutdown()
+        sys.exit(0)
     for tab, selector in [("Habits", ".habit-task-check"), ("To-Dos", ".todo-row-check")]:
         samples = []
         for _ in range(5):
@@ -90,8 +133,18 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 0), assets) as server, sync_p
             result = page.locator(selector).first.evaluate(measure)
             assert result, "Missing checkmark or profiling marks. Build with VITE_PROFILE_TASKS=1"
             assert result[2] is not None, "No primary save observed"
-            samples.append(result)
             page.locator("dialog.completion-sheet[open]").wait_for(timeout=4000)
+            # Concurrent list reconciliation may finish after the visible check.
+            phases = page.evaluate("""() => {
+                const marks = name => performance.getEntriesByName('task:'+name);
+                const between = (a,b) => marks(b).reduce((sum,end,i) =>
+                    sum + end.startTime - marks(a)[i].startTime, 0);
+                if (!marks('start').length || !marks('listEnd').length) return null;
+                return [between('start','draft'), between('draft','reward'),
+                    between('reward','persist'), between('listStart','listEnd')];
+            }""")
+            assert phases, "Build with VITE_PROFILE_TASKS=1"
+            samples.append(result + phases)
             if len(samples) == 1:
                 page.locator(".completion-toolbar button").first.click()
                 page.wait_for_function("() => !document.querySelector('dialog.completion-sheet[open]')")

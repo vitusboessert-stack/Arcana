@@ -126,3 +126,65 @@ Die folgende Tabelle zeigt Mediane aus fünf Wiederholungen pro Tab in Milliseku
 | Bis zum zweiten Frame | 246,7 → 113,4 | 95,1 → 77,6 |
 
 Das Ziel unter 50 ms bis zum zweiten Frame bleibt offen. Die getrennten Messungen zeigen keinen einheitlichen Gewinn beim Speichern oder bei Belohnungen. Die Messwerte schwanken mit der Last des Testsystems. Für die nächste Analyse sind insbesondere Style-Neuberechnung, Layout und Paint auf dem Zielgerät relevant.
+
+## Performance 5.0 · Karten, Navigation und Langzeitbetrieb
+
+**Abschlüsse.** Die Aktion einschließlich Belohnungen und Speicherung startet synchron im Klick. React priorisiert das Häkchen der betroffenen Zeile und darf die nachfolgende Aktualisierung von Kalender, Zählern und Belohnungsansicht unterbrechen. Vorabfragen wie Minimalziel oder Aufwand behalten ihren bisherigen Ablauf. Zeilen mit unveränderten Daten und Aktionen überspringen die erneute Darstellung. Der Test prüft die Speicherung bereits bei Rückkehr aus dem Klick und das Häkchen im ersten Frame. Die Messung der Listenarbeit läuft bis zum Dialog weiter.
+
+**Speicher.** Für `python scripts/profile_tasks.py --stress` gilt der gleiche Build wie im vorigen Abschnitt. Ein isoliertes Profil mit 100 Habits, 1.000 To-dos und einem Jahr Verlauf wurde mit reduzierter Bewegung getestet. Die Scrollposition von 500 CSS-Pixeln blieb beim Wechsel Habits → To-dos → Habits erhalten. Je zwei unmittelbar aufeinanderfolgende Klicks auf jede der 100 Checkboxen ergaben je einen primären Schreibzugriff und insgesamt 100 gespeicherte Abschlüsse. Der Test schließt nach dem letzten Eintrag auch die Tagesauszeichnung.
+
+| Abschlüsse | JS-Heap nach GC in MiB | DOM-Knoten | JS-Listener |
+|---|---:|---:|---:|
+| 0 | 6,76 | 4.388 | 433 |
+| 10 | 9,67 | 4.680 | 450 |
+| 25 | 9,58 | 4.749 | 450 |
+| 50 | 10,59 | 4.835 | 450 |
+| 75 | 10,83 | 4.848 | 450 |
+| 100 | 10,96 | 4.922 | 457 |
+| Wechsel zu Focus | 8,49 | 399 | 235 |
+
+Der erste Versuchsaufbau hielt durch Playwright-Elementreferenzen geschlossene Dialoge fest. Der Kontrolllauf oben wartet auf boolesche Zustände. Die Knotenanzahl wächst u. a. mit sichtbaren Häkchen. Nach dem Tabwechsel wird der Großteil der Knoten freigegeben. Der verbliebene Speicherunterschied und zwei vom Browser gemeldete Dokumente erlauben keine pauschale Aussage zur Leckfreiheit.
+
+**Navigation.** Separater Stresstest mit kleinem Profil auf einem Zwischenbuild der Kartenoptimierung, 125 Runden Habits → To-dos → Focus → Camp, 135 ms je Ziel. In allen Camp-Stichproben nach GC wurden 460 Knoten, 227 Listener und ein Dokument gemessen. Heap nach 100, 200, 300, 400 und 500 Wechseln jeweils 4,25 / 4,33 / 4,38 / 4,40 / 4,43 MiB. Dieser Durchlauf diente der Speicherprüfung, für die Framerate wurden längere Messfenster verwendet.
+
+**Focus und Inaktivität.** Bei Inaktivität oder ausgeblendeter Seite pausieren zusätzlich Niederschlag und der Schmied-Timer. Das Kerzenintervall wird beim Ruhezustand direkt abgeräumt. Ein beschleunigter Timer mit Forest Path erreichte alle Kontrollpunkte bis 120:00 einschließlich der Abschlussanzeige. Der AudioContext lief rund 23 reale Sekunden mit messbarem Signal. Dieser Test deckt die maximale Sitzungsdauer auf einer simulierten Uhr ab. Reale mehrstündige Audioausgabe, iOS-Sperrbildschirm und Akkuleistung wurden nicht gemessen.
+
+**Darstellung.** Der Klick speichert wie bisher sofort das Ergebnis einschließlich der Belohnungen. Das Häkchen erhält einen eigenen lokalen Zustand. Die übrigen UI-Updates folgen beim nächsten Bildwechsel, spätestens über einen 80-ms-Timer oder beim Verlassen der Seite. Während dieser kurzen Übergabe können weitere Klicks in der Spieloberfläche keinen alten Spielstand verändern. Die Fortschrittsbalken skalieren über `transform`, die Checkboxen animieren nur Deckkraft und Transformation. Layout- und Stilberechnungen sind pro Karte begrenzt.
+
+Für einen A/B-Test am Zwischenbuild wurden neun Abschlüsse mit wechselnder Reihenfolge der Varianten in Chromium aufgezeichnet. Je Variante drei 670-ms-Fenster mit derselben Touch-Emulation wie beim Tabtest. Die Werte sind Mediane, keine GPU-Messung.
+
+| Variante | Hauptthread ms | CSS-Neuberechnung ms | Frames über 34 ms |
+|---|---:|---:|---:|
+| Regulär | 342,7 | 88,0 | 2 |
+| Ohne Hintergrundunschärfe des Dialogs | 285,2 | 89,6 | 1 |
+| Ohne Boxschatten an Karteninhalten und Dialog | 241,1 | 88,9 | 1 |
+
+Die Streuung ist groß. Unschärfe und Schatten bleiben erhalten, die Übergänge beschränken sich auf die relevanten Eigenschaften. Die Zeitfenster enthalten auch die Anzeige des Belohnungsdialogs.
+
+**Start.** Onboarding, Inventar, Aufgabendetails und Focus werden separat geladen. React ist ein separat cachebares Paket. Nach 3,5 Sekunden im Spiel wird Focus im sichtbaren Tab vorab geladen, sofern der Browser keinen Datensparmodus meldet. Die Bilder von Portal, Dorf und Bibliothek werden nach der Dekodierung nicht dauerhaft in einem Array gehalten. Inter verwendet nun WOFF2 (122.376 statt 293.632 Byte, Zeichenzuordnung und horizontale Metriken geprüft). Der ungenutzte Preload einer weiteren Schrift entfällt.
+
+**Reaktionszeiten.** Fünf Wiederholungen je Ansicht im großen Profil. Vergleich mit den zuvor protokollierten Medianen aus 4.0 bei gleicher Profilgröße. Die Messungen fanden zu unterschiedlichen Zeitpunkten statt. Beim aktuellen Durchlauf wird auch geprüft, dass zum ersten Frame das Häkchen im DOM vorhanden ist und dass Undo und Neuladen die korrekten Werte liefern.
+
+| Phase in ms | Habits 4.0 → 5.0 | To-dos 4.0 → 5.0 |
+|---|---:|---:|
+| Kopie | 4,7 → 4,5 | 6,3 → 7,6 |
+| Aktion und Belohnungen | 5,2 → 7,4 | 5,5 → 6,1 |
+| Speichern inkl. Backup | 14,3 → 22,8 | 10,2 → 10,2 |
+| React-Listenansicht | 6,5 → 5,4 | 2,1 → 2,3 |
+| Klick bis Rückkehr | 24,2 → 34,7 | 24,2 → 26,8 |
+| Bis zum zweiten Frame | 113,4 → 89,2 | 77,6 → 69,3 |
+
+Das Ziel von 50 ms ist für die sichtbare Reaktion nicht zuverlässig erreicht. Ein vorheriger Durchlauf mit der neuen Übergabe ergab 91,7 und 49,0 ms. Der zweite Frame ist ein Näherungswert für die Anzeige. Die Dauer bis zur tatsächlichen Bildschirmausgabe auf einem iPhone ist unbekannt.
+
+**Build und Tabwechsel.** Das unkomprimierte Hauptskript des Release-Builds umfasst 410.612 Byte (gzip 158,79 KB). Zusammen mit den fünf direkt im HTML vorgeladenen JS-Paketen sind es 842.536 Byte. Die Grenze von 750 KB gilt für das Hauptskript. Die ausgelagerten Bibliotheken werden weiterhin benötigt. Das ist kein Nachweis einer entsprechend verkürzten Startdauer.
+
+In 52 regulären Wechseln mit je 415 ms Messfenster ergaben sich folgende Werte. Der Median allein verdeckt einzelne Ruckler.
+
+| Ziel | FPS Median | CSS ms Median | Anzahl Frames über 34 ms |
+|---|---:|---:|---:|
+| Habits | 57,8 | 22 | 6 |
+| To-dos | 60 | 21 | 3 |
+| Focus | 60 | 13 | 1 |
+| Camp | 60 | 17 | 4 |
+
+Stabile 60 FPS in allen Ansichten sind weiterhin offen. Das betrifft insbesondere Habits.

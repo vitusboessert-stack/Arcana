@@ -120,10 +120,12 @@ function useSceneProgress(session: HeroSave['focus']['active'], finished: boolea
       if (elapsed < duration) timer = window.setTimeout(sync, interval - elapsed % interval);
     }
     sync();
+    document.addEventListener('arcana:rest', sync);
     document.addEventListener('arcana:wake', sync);
     document.addEventListener('visibilitychange', sync);
     return () => {
       window.clearTimeout(timer);
+      document.removeEventListener('arcana:rest', sync);
       document.removeEventListener('arcana:wake', sync);
       document.removeEventListener('visibilitychange', sync);
     };

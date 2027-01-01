@@ -4,17 +4,21 @@ import portal from './assets/focus/portal.webp';
 import library from './assets/focus/library.webp';
 
 export const campImage = new Image();
+campImage.fetchPriority = 'high';
+campImage.decoding = 'async';
 campImage.src = camp;
 export const scenesReady = Promise.allSettled([campImage.decode()]);
 
 // Warm one scene at a time after the opening animation, outside the launch path.
-const warmImages: HTMLImageElement[] = [];
+
 document.addEventListener('arcana:opened', async () => {
   for (const src of [portal, village, library]) {
+    if (document.hidden || (navigator as Navigator & {connection?: {saveData?: boolean}}).connection?.saveData) break;
     const image = new Image();
+    image.decoding = 'async';
     image.fetchPriority = 'low';
     image.src = src;
-    warmImages.push(image);
+    // Release the decoded surface after warming the browser cache.
     await image.decode().catch(() => {});
   }
 }, { once: true });
