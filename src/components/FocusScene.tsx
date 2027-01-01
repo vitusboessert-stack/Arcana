@@ -3,7 +3,7 @@ import { sleeveArt } from '../sprites/traveller';
 import {forged, heldOffhand, sceneOutfit} from '../sprites/paintedArt';
 import { posedTraveller } from './TravellerArt';
 import { crystalFork, gearFamilies, paintGear, staffHead } from '../sprites/paintedArt';
-import { memo, useEffect, useId, useRef } from 'react';
+import { memo, useState, useEffect, useId, useRef } from 'react';
 import { ITEMS, type HeroSave, type OwnedPet } from '../types/arcana';
 import { mixHex, shadeHex } from '../sprites/PixelGrid';
 import { paintPet, paintPetFromBehind } from '../sprites/paintedPets';
@@ -100,10 +100,44 @@ function Traveller({ save, seated, finished = false, studying = false }: { save:
 const StableTraveller = memo(SeatedTraveller);
 const StablePet = memo(SleepingPet);
 
-export const FocusScene = memo(function FocusScene({ active, finished, studying, save, pet, progress=0 }: {
-  progress?:number;
+// The longest candle travels nine SVG units. Sample at subpixel intervals
+// independently of the seconds display, catching up once when the room wakes.
+function useSceneProgress(session: HeroSave['focus']['active'], finished: boolean) {
+  const start = session?.startedAt;
+  const paused = session?.pausedAt;
+  const duration = (session?.durationMin ?? 0) * 60000;
+  const [sample, setSample] = useState(Date.now);
+  useEffect(() => {
+    if (start === undefined || !duration || finished || paused !== undefined) return;
+    const interval = duration / 100;
+    let timer: number | undefined;
+    function sync() {
+      window.clearTimeout(timer);
+      if (document.hidden || document.documentElement.hasAttribute('data-scene-idle')) return;
+      const now = Date.now();
+      setSample(now);
+      const elapsed = Math.max(0, now - start!);
+      if (elapsed < duration) timer = window.setTimeout(sync, interval - elapsed % interval);
+    }
+    sync();
+    document.addEventListener('arcana:wake', sync);
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('arcana:wake', sync);
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, [start, duration, paused, finished]);
+  if (finished) return 1;
+  if (start === undefined || !duration) return 0;
+  return Math.min(1, Math.max(0, ((paused ?? sample) - start) / duration));
+}
+
+export const FocusScene = memo(function FocusScene({ active, finished, studying, save, pet }: {
+
   active: boolean; finished: boolean; studying: boolean; save: HeroSave; pet: OwnedPet | null;
 }) {
+  const progress = useSceneProgress(save.focus.active, finished);
   const id = useId();
   const { timePhase, weather } = useAtmosphere(save.atmosphereMode);
   const tint = weather === 'storm' ? '#11173788' : {

@@ -13,6 +13,9 @@ const keyFor = (d: Date) => `${d.getFullYear()}-${String(d.getMonth()+1).padStar
 const startOfMonth = (date: string) => `${date.slice(0,7)}-01`;
 const mondayOffset = (date: string) => (toDate(date).getDay()+6)%7;
 
+// Reuse the visible weeks across tab remounts. A new save or day invalidates them.
+const calendars = new WeakMap<HeroSave, {today: string; days: Map<string, ReturnType<typeof habitProgress>>}>();
+
 export function HabitCalendar({save,date,today,lang,onDate,minimal,onMinimal,onAdd}: {
   save:HeroSave; date:string; today:string; lang:HeroSave['language']; onDate:(date:string)=>void; minimal:boolean; onMinimal:()=>void; onAdd:()=>void;
 }) {
@@ -58,7 +61,12 @@ export function HabitCalendar({save,date,today,lang,onDate,minimal,onMinimal,onA
     weekday:new Intl.DateTimeFormat(locale,{weekday:'short'}),
     full:new Intl.DateTimeFormat(locale,{dateStyle:'full'}),
   }),[locale]);
-  const progressByDay=new Map<string,ReturnType<typeof habitProgress>>();
+  let cache = calendars.get(save);
+  if (!cache || cache.today !== today || cache.days.size > 180) {
+    cache = {today, days: new Map()};
+    calendars.set(save, cache);
+  }
+  const progressByDay = cache.days;
   const selectedLabel=new Intl.DateTimeFormat(locale,{weekday:'short',month:'short',day:'numeric',numberingSystem:'latn'}).formatToParts(toDate(date));
   const dayButton=(key:string,weekly:boolean)=>{
     const day=toDate(key);

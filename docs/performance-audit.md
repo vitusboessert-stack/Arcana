@@ -69,3 +69,39 @@ Der Wechsel zu Habits löste durch die Kalenderzentrierung eine globale Scroll-M
 **Focus Room.** Fünf Minuten in Echtzeit mit aktiviertem forest-path-Audio und einem Aufwecken nach zwei Minuten. Die Anzeige stand an den Messpunkten bei 01:00, 02:00, 03:00, 04:00, 04:55 und am Ende bei 05:00. Ein AudioContext blieb aktiv, an jedem Messpunkt war ein Signal messbar. Seine Uhr erreichte nach 302 Sekunden etwa 291 Sekunden. Eine lückenlose Wiedergabe oder exakte Synchronität ist damit nicht nachgewiesen. Die DOM-Zähler lagen während der laufenden Sitzung konstant bei 392 Knoten und 212 Listenern.
 
 Die abschließende Version lässt eine bereits geplante Buchbewegung vor dem Ruhen auslaufen. Ein zusätzlicher Test mit beschleunigter Browseruhr prüfte den Timer bis 90:00 einschließlich Abschlussstatus. Die Audiouhr lief dabei in Echtzeit, also keine 90 Minuten. Eine durchgehende 90-Minuten-Messung unter iOS mit gesperrtem Bildschirm steht noch aus.
+
+## Dritter Durchlauf · Navigation, Focus und große Spielstände
+
+Vergleich mit `93cdf41`. Das Hauptskript sank von 1.322.620 auf 908.763 Byte (−31,3 %, gzip 322 KB). Realm inklusive Boss, Einstellungen und Analytics sowie die Dialoge inklusive Avatar-Editor sind zwei separat geladene Pakete. Beim Camp-Start wurde keines der beiden angefordert. Der geschlossene Musikdialog hatte im ersten Versuch das Realm-Paket vorzeitig geladen. Ein manueller Aufruf über die UI-Automation öffnete das Habit-Formular und Realm. Der Offline-Cache lädt weiterhin Dateien im Hintergrund, die Skriptgröße ist also kein Maß für den gesamten Download.
+
+### Focus Room
+
+Kerzen und Schlafpose werden unabhängig von der Sekundenanzeige in 100 Intervallen pro Sitzung aktualisiert. Im Ruhezustand stoppt die Abtastung, beim Aufwecken gilt die aktuelle Systemzeit. Die Audiosequenz pausiert, wenn der Browser den AudioContext anhält. Bei laufendem Kontext bleibt Hintergrundton erlaubt.
+
+- Beschleunigte Browserzeit mit Forest Path, 90 Minuten. Die Anzeige stimmte bei 15, 30, 45, 60, 75, 89 und 90 Minuten. Abschluss erreicht. Der Audiokontext lief dabei nur rund 21 echte Sekunden.
+- Separater Echtzeitlauf mit zehn Sekunden simulierter Seitenpause per CDP. Bei der Rückkehr und am Ende war ein Audiosignal messbar. Nach 65 Sekunden zeigte der Timer 01:05. DOM-Knoten und registrierte Listener blieben an vier Stichproben konstant (390 und 215). Der JS-Heap nach GC stieg von 3,16 auf 3,45 MiB. Für eine Aussage zu langfristigen Lecks ist dieser Lauf zu kurz.
+- Zwischen erster und letzter Probe vergingen 61,93 s Browserzeit und 59,95 s Audiozeit bei 44,1 kHz. Ein Kontrolllauf mit einem stillen ConstantSourceNode ohne Arcana ergab 18,52 s Audiozeit in 20,02 s. Die Abweichung tritt also auch ohne Spielcode auf. Keine Korrektur der Spielzeit anhand der Audiouhr. Eine echte iOS-Bildschirmsperre, Audioaussetzer am Lautsprecher und Energieverbrauch wurden nicht gemessen.
+
+### Abhaken mit großem Profil
+
+Reproduzierbar im Projektverzeichnis mit `PAGES_BASE_PATH=/ npm run build` und `python scripts/profile_tasks.py` (Python-Playwright und Chromium). Das Skript verwendet einen lokalen Server und einen isolierten Browserkontext. 100 tägliche Habits mit jeweils 365 Erledigungen, 1.000 To-dos davon 20 offen, 500 Journaleinträge. Fünf Neuladungen pro Ansicht, Klick auf die erste Checkbox, Median in ms. Der zweite requestAnimationFrame ist ein Näherungswert für die sichtbare Reaktion, keine Messung der tatsächlichen Displayausgabe.
+
+| Ansicht | Synchroner Klick | Bis zum zweiten Frame | Davon primärer localStorage-Schreibaufruf |
+|---|---:|---:|---:|
+| Habits | 35,2 | 239,3 | 7,7 |
+| To-dos | 23,3 | 84,4 | 3,1 |
+
+Der primäre Schreibaufruf umfasst weder die Erstellung der Spielstandkopie noch Serialisierung oder Backup. Die Spalten sind nicht additiv. Der Großteil der gemessenen Wartezeit liegt außerhalb des synchronen Klicks. Nächster Prüfschritt ist ein Renderprofil der Habit-Zeilen und des Abschlussdialogs. Speicherformat und sofortige Sicherung bleiben unverändert.
+
+### Navigation im direkten Vergleich
+
+Je 13 Wechsel pro Ziel mit 415 ms Messfenster, zuerst Referenz, danach neuer Build. Die Werte zeigen die Mediane und die Summe längerer Frames. Kalenderergebnisse, Habit-Gruppen und die Sortierung werden wiederverwendet, solange ihre Eingaben gültig bleiben. Ganze Szenen bleiben beim Tabwechsel nicht im DOM.
+
+| Ziel | FPS vorher → nachher | Hauptthread ms | Frames über 34 ms |
+|---|---:|---:|---:|
+| Habits | 60 → 57,9 | 83 → 77 | 1 → 4 |
+| To-dos | 60 → 57,9 | 91 → 94 | 0 → 1 |
+| Camp | 60 → 60 | 62 → 66 | 2 → 2 |
+| Focus | 60 → 60 | 54 → 62 | 1 → 0 |
+
+Nach 52 Wechseln und Garbage Collection sank der JS-Heap von 4,52 auf 4,05 MiB, die Zahl der DOM-Knoten von 505 auf 449. Der Lauf belegt keine durchgängig stabileren 60 FPS. Für kleine Differenzen sind wiederholte Läufe auf dem Zielgerät erforderlich.

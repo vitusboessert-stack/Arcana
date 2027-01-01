@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import {TaskSymbol} from './TaskPickers';
 import type { LifeDomain } from '../types/arcana';
 import { AchievementArt } from './AchievementArt';
@@ -26,11 +27,11 @@ const byDomain: Record<LifeDomain, string[]> = {
   Mindfulness: ['backdrops-4', 'basic-streak-3', 'lotus', 'basic-clean-3'],
 };
 
-export function HabitArt({ title, domain, icon }: { title: string; domain: LifeDomain; icon?:string }) {
+export const HabitArt = memo(function HabitArt({ title, domain, icon }: { title: string; domain: LifeDomain; icon?:string }) {
   if(icon)return <span className="habit-art ap-custom"><TaskSymbol icon={icon}/></span>;
   const name = title.trim().toLowerCase();
   const match = topics.find(([pattern]) => pattern.test(name));
   const choices = byDomain[domain];
   const hash = Array.from(name).reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0, 0);
   return <span className="habit-art"><AchievementArt id={match?.[1] ?? choices[hash % choices.length]} /></span>;
-}
+});

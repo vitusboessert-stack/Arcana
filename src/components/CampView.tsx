@@ -100,6 +100,7 @@ function CampDay({
   const [review,showReview]=useState(false);
   const merlinAtFire = weekly || (sunday && save.campPlanning?.merlinVisitDate === date);
   const canInviteMerlin = sunday && hour >= 6 && hour < 12 && !merlinAtFire;
+  const [showAudio, setShowAudio] = useState(false);
   const atmosphereDialog = useRef<HTMLDialogElement>(null);
   const attachSheet = useDraggableDialog(atmosphereDialog);
   const press = useRef<{id:number; x:number; y:number; timer:number} | null>(null);
@@ -189,7 +190,7 @@ function CampDay({
             <div className="painted-camp-actions">
               <button type="button" className="camp-lantern-seat"
                 aria-haspopup="dialog" aria-label={de ? 'Musik und Atmosphäre öffnen' : 'Open music and atmosphere'}
-                onClick={() => atmosphereDialog.current?.showModal()} />
+                onClick={() => { setShowAudio(true); atmosphereDialog.current?.showModal(); }} />
           {/* 3. Charakter -> Ausrüstung ansehen */}
           {(
             <button
@@ -330,6 +331,7 @@ function CampDay({
       {/* Laterne -> Musik & Atmosphäre */}
       <dialog
         ref={attachSheet}
+        onClose={() => setShowAudio(false)}
         aria-labelledby="camp-atmosphere-heading"
         className="camp-dialog"
         onClick={(event) => {
@@ -347,7 +349,7 @@ function CampDay({
           </form>
         </header>
         <div className="mt-4 space-y-4">
-          {atmosphereAudioCard}
+          {showAudio && atmosphereAudioCard}
           <section className="space-y-2">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-[#b6a6c7]">
               {de ? 'Tageszeit & Wetter' : 'Time of Day & Weather'}

@@ -242,7 +242,7 @@ export function FocusDungeonView({
   return (
     <section className="focus-room" data-active={Boolean(active || lastResult || save.focus.breakUntil)} data-entering={entering}>
       <div className="focus-room-hero">
-        <FocusScene progress={active?elapsed/(activeDuration*60):lastResult||save.focus.breakUntil?1:0} finished={complete || Boolean(lastResult || save.focus.breakUntil)} active={Boolean(active || lastResult || save.focus.breakUntil)} studying={Boolean(active && !paused && !rest && !complete && !entering)} save={save} pet={pet} />
+        <FocusScene finished={complete || Boolean(lastResult || save.focus.breakUntil)} active={Boolean(active || lastResult || save.focus.breakUntil)} studying={Boolean(active && !paused && !rest && !complete && !entering)} save={save} pet={pet} />
       </div>
       {active ? <SessionDock de={de} time={clock(elapsed)} status={sessionState} progress={elapsed / (activeDuration * 60)} toggle={toggle}>
       <div className="camp-encounter focus-session-card">

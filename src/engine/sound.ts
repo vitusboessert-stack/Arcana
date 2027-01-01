@@ -400,7 +400,7 @@ interface ActiveAmbientGraph {
   masterGain: GainNode;
   lowpass: BiquadFilterNode;
   stopNodes: (() => void)[];
-  intervalId: number | null;
+  stopClock: () => void;
 }
 
 let activeAmbient: ActiveAmbientGraph | null = null;
@@ -524,10 +524,7 @@ function scheduleNoiseBurst(
 }
 
 function teardownGraph(graph: ActiveAmbientGraph, immediate = false) {
-  if (graph.intervalId !== null) {
-    window.clearInterval(graph.intervalId);
-    graph.intervalId = null;
-  }
+  graph.stopClock();
   const ctx = audioCtx;
   if (ctx && !immediate) {
     try {
@@ -770,7 +767,7 @@ export function startAmbientSoundscape(trackId: AmbientSoundscapeId, volume = 0.
   }
 
   const runStep = () => {
-    if (!activeAmbient || activeAmbient.trackId !== trackId) return;
+    if (ctx.state !== 'running' || !activeAmbient || activeAmbient.trackId !== trackId) return;
     const now = ctx.currentTime + 0.05;
 
     if (arrangement) {
@@ -1102,11 +1099,26 @@ export function startAmbientSoundscape(trackId: AmbientSoundscapeId, volume = 0.
     masterGain,
     lowpass,
     stopNodes,
-    intervalId: null,
+    stopClock() {
+      ctx.removeEventListener('statechange', syncClock);
+      window.clearInterval(interval);
+    },
   };
   activeAmbient = graph;
-  runStep();
-  graph.intervalId = window.setInterval(runStep, tickMs);
+  // Mobile browsers may suspend audio even when JS timers keep firing.
+  // Never queue notes against a frozen audio clock or replay missed ticks.
+  let interval: number | undefined;
+  const syncClock = () => {
+    if (ctx.state !== 'running') {
+      window.clearInterval(interval);
+      interval = undefined;
+    } else if (interval === undefined && activeAmbient === graph) {
+      runStep();
+      interval = window.setInterval(runStep, tickMs);
+    }
+  };
+  ctx.addEventListener('statechange', syncClock);
+  syncClock();
 }
 
 export function syncAmbientAudio(

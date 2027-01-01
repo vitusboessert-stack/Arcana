@@ -10,7 +10,7 @@ import { startSlothDay } from './engine/sloth';
 import { TimeOfDayIcon } from './components/TimeOfDayIcon';
 import { flushSync } from 'react-dom';
 import { VillageSwitch } from './components/VillageSwitch';
-import { lazy, memo, Suspense } from 'react';
+import { lazy, memo, Suspense, useMemo } from 'react';
 const loadVillage=()=>import('./components/Village');
 const Village=lazy(()=>loadVillage().then(m=>({default:m.Village})));
 import { navigatePage } from './components/pageMotion';
@@ -122,11 +122,17 @@ import { setAudioMix, sceneSounds, playSfx, setAmbientVolume, stopAmbientSoundsc
 import { getT, getTimeOfDayLabel } from './i18n/translations';
 import { CampView } from './components/CampView';
 import { FocusDungeonView, type FocusClaimResult } from './components/FocusDungeonView';
-import { Modals, type ActiveModal } from './components/Modals';
+import type { ActiveModal } from './components/Modals';
+const Modals = lazy(() => import('./components/Modals').then(m => ({ default: m.Modals })));
 import { goals, efforts } from './components/Journey';
 import { OnboardingFlow } from './components/OnboardingFlow';
 import { PWAInstallButton } from './components/PwaControls';
-import { BossSection, AmbientPlayerCard, CompanionSheet, RealmViews } from './components/RealmViews';
+const loadRealm = () => import('./components/RealmViews');
+const RealmViews = lazy(() => loadRealm().then(m => ({ default: m.RealmViews })));
+const BossSection = lazy(() => loadRealm().then(m => ({ default: m.BossSection })));
+const CompanionSheet = lazy(() => loadRealm().then(m => ({ default: m.CompanionSheet })));
+const AmbientPlayerCard = lazy(() => loadRealm().then(m => ({ default: m.AmbientPlayerCard })));
+
 import {
   FormattedRewardText,
   RewardList,
@@ -201,9 +207,37 @@ export default function App() {
   const [slip,reflect]=useState<{id:string,day:string,lost:number}>()
   const [tripRequested,requestTrip]=useState(false)
   const [slothSheet,setSlothSheet] = useState(false);
-  const habitDate = selectedHabitDate ?? today();
+  const currentDay = today();
+  const habitDate = selectedHabitDate ?? currentDay;
+  const sloth = save?.slothDay?.date === currentDay ? save.slothDay : undefined;
+  const minimal = !!sloth?.active && habitDate === currentDay;
+  const favor = save && favoredTask(save, currentDay);
+  const habits = save?.habits;
+  const {dueHabits, bySlot} = useMemo(() => {
+    const dueHabits = (habits ?? []).filter(h => isHabitDue(h, currentDay) &&
+      (!minimal || (h.kind === 'good' && sloth.steps[h.id])));
+    const groups = new Map<TimeOfDay, typeof dueHabits>();
+    for (const habit of dueHabits) {
+      const slot = habit.timeOfDay || 'any';
+      const group = groups.get(slot);
+      if (group) group.push(habit);
+      else groups.set(slot, [habit]);
+    }
+    const bySlot = new Map(Array.from(groups, ([slot, slotHabits]) => {
+      slotHabits.sort((a, b) => Number(favor === 'habit:' + b.id) - Number(favor === 'habit:' + a.id)
+        || Number(a.snoozedOn === currentDay) - Number(b.snoozedOn === currentDay));
+      const slotGood = slotHabits.filter(h => h.kind === 'good');
+      const slotDoneCount = slotGood.filter(h => h.doneDates.includes(currentDay)).length;
+      const isSlotComplete = slotGood.length > 0 && slotDoneCount === slotGood.length;
+      return [slot, {slotHabits, slotGood, slotDoneCount, isSlotComplete}] as const;
+    }));
+    return {dueHabits, bySlot};
+  }, [habits, currentDay, minimal, sloth, favor]);
   const [details, setDetails] = useState<Task | null>(null);
   const [modal, setModal] = useState<ActiveModal>(null);
+  // Keep AnimatePresence mounted after the first open for exit animations.
+  const [usedModal, setUsedModal] = useState(false);
+  useEffect(() => { if (modal && !usedModal) setUsedModal(true); }, [modal, usedModal]);
   const [merlinSpeech, setMerlinSpeech] = useState<MerlinSpeech | null>(null);
   const [toast, setToast] = useState<{ message: string; undo: boolean; id: number } | null>(null);
   const toastId = useRef(0);
@@ -615,27 +649,12 @@ export default function App() {
     }
   };
 
-  const currentDay = today();
-  const scheduled = tab==='habits' && habitDate===currentDay
-    ? save.habits.filter(h=>isHabitDue(h,currentDay)) : [];
-  const sloth = save.slothDay?.date === currentDay ? save.slothDay : undefined;
-  const minimal = !!sloth?.active && habitDate===currentDay;
   const toggleSloth = () => {
     setSelectedHabitDate(undefined);
     if (!sloth) return setSlothSheet(true);
     mutate(s=>{if(s.slothDay) s.slothDay.active=!minimal;});
   };
-  const favor = favoredTask(save);
-  const dueHabits = minimal ? scheduled.filter(h=>h.kind==='good' && sloth.steps[h.id]) : scheduled;
 
-
-  const bySlot = new Map<TimeOfDay,typeof dueHabits>();
-  for(const habit of dueHabits){
-    const slot = habit.timeOfDay || 'any';
-    const group = bySlot.get(slot);
-    if(group) group.push(habit);
-    else bySlot.set(slot,[habit]);
-  }
   const navItems: { id: TabId; label: string }[] = [
     { id: 'habits', label: t.navHabits },
     { id: 'todos', label: t.navTodos },
@@ -728,7 +747,7 @@ export default function App() {
     handleTabSwitch('realm', 'free', section, origin);
   };
 
-  const openStoryCutscene: NonNullable<Parameters<typeof BossSection>[0]['onOpenCutscene']> = (arcId, stageId, mode = 'stage') => {
+  const openStoryCutscene: NonNullable<Parameters<typeof import('./components/RealmViews').BossSection>[0]['onOpenCutscene']> = (arcId, stageId, mode = 'stage') => {
     const seenId = mode === 'victory' ? `victory:${arcId}` : stageId || '';
     if (seenId) mutate((draft) => markCutsceneSeen(draft, seenId));
     setModal({ type: 'story-cutscene', arcId, stageId, mode });
@@ -938,23 +957,25 @@ export default function App() {
                 });
               }}
               onStrike={() => setModal({ type: 'resolve-preview' })}
-              atmosphereAudioCard={<AmbientPlayerCard lang={lang} enabled={Boolean(save.ambientEnabled)}
+              atmosphereAudioCard={<Suspense fallback={<span role="status">…</span>}><AmbientPlayerCard lang={lang} enabled={Boolean(save.ambientEnabled)}
                 trackId={ambientTrackId} volume={ambientVolume} onToggle={toggleAmbient}
-                onSelectTrack={selectAmbientTrack} onChangeVolume={changeAmbientVolume} />}
+                onSelectTrack={selectAmbientTrack} onChangeVolume={changeAmbientVolume} /></Suspense>}
             />
           )}
 
           {tab === 'camp' && campPetsOpen && (
-            <CompanionSheet save={save} onClose={() => setCampPetsOpen(false)} onSetActivePet={setActivePet} />
+            <Suspense fallback={<span role="status">…</span>}>
+              <CompanionSheet save={save} onClose={() => setCampPetsOpen(false)} onSetActivePet={setActivePet} /></Suspense>
           )}
           {tab === 'camp' && campBossOpen && (
             <CompanionMotionSheet label={lang === 'de' ? 'Boss-Begegnung' : 'Boss encounter'}
               className="companion-sheet camp-boss-sheet" onClose={() => setCampBossOpen(false)}>
               {dismiss => (
-                <BossSection update={fn => mutate(fn)} fullFigure save={save} onBack={() => dismiss()}
+                <Suspense fallback={<span role="status">…</span>}>
+                  <BossSection update={fn => mutate(fn)} fullFigure save={save} onBack={() => dismiss()}
                   onEvening={() => dismiss(() => setEveningRequested(true))}
                   onOpenResolve={() => dismiss(() => setModal({ type: 'resolve-preview' }))}
-                  onOpenCutscene={(...args) => dismiss(() => openStoryCutscene(...args))} />
+                  onOpenCutscene={(...args) => dismiss(() => openStoryCutscene(...args))} /></Suspense>
               )}
             </CompanionMotionSheet>
           )}
@@ -989,11 +1010,7 @@ export default function App() {
               {dueHabits.length > 0 ? (
                 <div className="space-y-[var(--ui-section-gap)]">
                   {TIME_SLOT_ORDER.filter(slot => bySlot.has(slot)).map((slot) => {
-                    const slotHabits = bySlot.get(slot)!
-                      .sort((a,b) => Number(favor==='habit:'+b.id)-Number(favor==='habit:'+a.id) || Number(a.snoozedOn === currentDay) - Number(b.snoozedOn === currentDay));
-                    const slotGood = slotHabits.filter((h) => h.kind === 'good');
-                    const slotDoneCount = slotGood.filter((h) => h.doneDates.includes(currentDay)).length;
-                    const isSlotComplete = slotGood.length > 0 && slotDoneCount === slotGood.length;
+                    const {slotHabits, slotGood, slotDoneCount, isSlotComplete} = bySlot.get(slot)!;
                     const slotKey = `habit:${slot}`;
                     const isShimmering = Boolean(shimmerSlots[slotKey]);
                     const isCollapsed = slotKey in slotOpenOverrides ? !slotOpenOverrides[slotKey] : Boolean(save.autoCollapseHabits && isSlotComplete && slotGood.length===slotHabits.length);
@@ -1245,7 +1262,8 @@ export default function App() {
           )}
 
           {tab === 'realm' && (
-            <NavigationPages id={realmSection === 'Pets' ? '' : realmSection}>
+            <Suspense fallback={<span role="status">…</span>}>
+              <NavigationPages id={realmSection === 'Pets' ? '' : realmSection}>
               <div className={`arcana-ui mx-auto max-w-4xl px-4 sm:px-6 lg:pt-8 ${realmSection && realmSection !== 'Pets'
                 ? 'pt-[calc(env(safe-area-inset-top)+1.25rem)]'
                 : 'pt-[max(1.25rem,env(safe-area-inset-top))]'}`}>
@@ -1518,7 +1536,7 @@ export default function App() {
               }}
             />
               </div>
-            </NavigationPages>
+            </NavigationPages></Suspense>
           )}
         </main>
       </div>
@@ -1582,6 +1600,7 @@ export default function App() {
         {dismiss=><><header><h2>{lang==='de'?'Wie schwer war es heute?':'How hard was it today?'}</h2><button data-sheet-close aria-label={lang==='de'?'Schließen':'Close'} onClick={()=>dismiss()}/></header>
         <footer>{(['C','B','A'] as const).map((v,i)=><button key={v} onClick={()=>dismiss(()=>completeHabitWithUndo(rating.id,rating.mode,v))}>{(lang==='de'?['Gering','Mittel','Hoch']:['Small','Medium','Large'])[i]}</button>)}</footer></>}
       </CompanionMotionSheet>}
+      {(modal || usedModal) && <Suspense fallback={<span role="status">…</span>}>
       <Modals
         modal={modal}
         save={save}
@@ -1775,7 +1794,7 @@ export default function App() {
           setScreen('onboarding');
           notify('Progress deleted');
         }}
-      />
+      /></Suspense>}
 
 
       {toast && <ToastBanner key={toast.id} message={toast.message} undo={toast.undo} />}
