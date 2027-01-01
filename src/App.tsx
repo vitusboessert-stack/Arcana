@@ -13,8 +13,7 @@ import { TimeOfDayIcon } from './components/TimeOfDayIcon';
 import { flushSync } from 'react-dom';
 import { VillageSwitch } from './components/VillageSwitch';
 import { lazy, memo, Suspense, useMemo } from 'react';
-const loadVillage=()=>import('./components/Village');
-const Village=lazy(()=>loadVillage().then(m=>({default:m.Village})));
+import { Village } from "./components/Village";
 import { navigatePage } from './components/pageMotion';
 import { showOpening } from './opening';
 const loadInventorySheet = () => import('./components/InventorySheet');
@@ -127,8 +126,7 @@ import { setAudioMix, sceneSounds, playSfx, setAmbientVolume, stopAmbientSoundsc
 import { getT, getTimeOfDayLabel } from './i18n/translations';
 import { CampView } from './components/CampView';
 import type { FocusClaimResult } from './components/FocusDungeonView';
-const loadFocusDungeonView = () => import('./components/FocusDungeonView');
-const FocusDungeonView = lazy(() => loadFocusDungeonView().then(m => ({default: m.FocusDungeonView})));
+import { FocusDungeonView } from "./components/FocusDungeonView";
 import type { ActiveModal } from './components/Modals';
 const Modals = lazy(() => import('./components/Modals').then(m => ({ default: m.Modals })));
 import { goals, efforts } from './components/Journey';
@@ -282,15 +280,6 @@ export default function App() {
   const villageDestination = useRef<RealmSection>('');
   const realmOrigin = useRef<TabId>('camp');
   const showDock = tab !== 'realm';
-  useEffect(() => {
-    if (screen !== 'game') return;
-    const warm = () => {
-      if (document.hidden || (navigator as Navigator & {connection?: {saveData?: boolean}}).connection?.saveData) return;
-      void loadFocusDungeonView().catch(() => {});
-    };
-    const timer = window.setTimeout(warm, 3500);
-    return () => window.clearTimeout(timer);
-  }, [screen]);
   const tabScrollPositions = useRef(new Map<TabId, number>());
   const lastRealm=useRef<RealmSection>('');
   const [realmSection, setRealmSection] = useState<RealmSection>('');
@@ -815,7 +804,6 @@ export default function App() {
   const toggleVillage = async () => {
     const veil = switchVeil.current;
     if (veil?.dataset.busy) return;
-    if(!villageOpen) void loadVillage().catch(()=>{});
     playSfx(villageOpen ? 'to-camp' : 'to-village', save.soundEnabled);
     if (veil?.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       veil.dataset.busy = 'true';
@@ -1052,7 +1040,7 @@ export default function App() {
 
         {/* Active Tab Workspace */}
         <main key={tab} className={`min-w-0${tab === 'camp' || tab === 'focus' ? ' relative z-[1]' : ''}`}>
-          {villageOpen && <Suspense fallback={<div role="status">…</div>}><Village startTrip={tripRequested} consume={()=>requestTrip(false)} phase={atmos.timePhase} save={save} update={fn => mutate(fn)} open={openCampDestination} /></Suspense>}
+          {villageOpen && <Village startTrip={tripRequested} consume={()=>requestTrip(false)} phase={atmos.timePhase} save={save} update={fn => mutate(fn)} open={openCampDestination} />}
           {tab === 'camp' && !inVillage && (
             <CampView save={save} openTask={setDetails} showTrip={()=>{requestTrip(true);setInVillage(true)}} showTasks={kind=>{setSelectedHabitDate(undefined);handleTabSwitch(kind)}}
               eveningRequested={eveningRequested} onCloseEvening={() => setEveningRequested(false)}
@@ -1243,7 +1231,7 @@ export default function App() {
           )}
 
           {tab === 'focus' && (
-            <Suspense fallback={<span role="status">…</span>}><FocusDungeonView
+            <FocusDungeonView
               initialQuestKey={focusQuestKey}
               save={save}
               lastResult={lastFocusResult}
@@ -1301,7 +1289,7 @@ export default function App() {
               }}
               onDismissResult={() => setLastFocusResult(null)}
               onBreak={until => mutate(d => { d.focus.breakUntil = until; })}
-            /></Suspense>
+            />
           )}
 
           {tab === 'realm' && (
@@ -1604,7 +1592,6 @@ export default function App() {
                 type="button"
                 onPointerDown={() => {
                   if (item.id === 'realm') void loadRealm().catch(() => {});
-                  if (item.id === 'focus') void loadFocusDungeonView().catch(() => {});
                 }}
                 onClick={() => {if(!active) handleTabSwitch(item.id,'free',item.id==='realm'?lastRealm.current:'')}}
                 aria-label={item.label}
