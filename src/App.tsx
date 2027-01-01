@@ -34,7 +34,7 @@ import { DAILY_CHALLENGE_POOL, WEEKLY_CHALLENGE_POOL, type TaskExtras } from './
 import { CAMP_QUESTS, campProgress, completedChapters, writeAdventure } from './engine/adventure';
 import {clearViews} from './components/viewMemory';
 import {deliver} from './engine/letters';
-import {Routines,SlipNote} from './components/Routines';
+import {SlipNote} from './components/SlipNote';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Check,
@@ -984,7 +984,6 @@ export default function App() {
                   {minimal ? (lang==='de'?'Normale Ansicht':'Regular view') : (lang==='de'?'Zur Slow-Day-Ansicht':'Slow Day view')}
                 </button>
               </div>}
-              <Routines save={save} update={fn=>mutate(fn)} complete={task=>handleTask(task,'complete')} open={setDetails}>
               {dueHabits.length > 0 ? (
                 <div className="space-y-[var(--ui-section-gap)]">
                   {TIME_SLOT_ORDER.filter(slot => dueHabits.some(h => (h.timeOfDay || 'any') === slot)).map((slot) => {
@@ -1124,7 +1123,7 @@ export default function App() {
                 </div>
               )}
 
-              </Routines></>}
+              </>}
             </section>
           )}
 
