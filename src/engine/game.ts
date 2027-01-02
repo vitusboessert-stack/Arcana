@@ -1,6 +1,8 @@
 import {createProject} from './camp';
 import {advanceProject,earlyBird,projectFor,type TaskBonus} from './questlines';
-import { prepareDayWrite, serializeSave } from './saveDraft';
+import { BACKUP_KEY, readStored, storeSave } from './saveStorage';
+export { clearSave, flushSave, hasPendingSave } from './saveStorage';
+import { prepareDayWrite } from './saveDraft';
 import {activeNotes, validAccent} from './preferences';
 import { awardCompletionEvent } from './completionEvents';
 import { nextDue, repeatTodo } from "./todoSchedule";
@@ -1128,15 +1130,11 @@ export function migrateV1(o: Record<string, unknown>): HeroSave {
   return hydrate({ ...s, habits: o.habits as HabitItem[], todos: o.todos as HeroSave['todos'] });
 }
 
-const BACKUP_KEY = STORE_KEY + '-backup';
-let pendingSave: string | null = null;
-
 export function loadSave(): HeroSave | null {
   for (const key of [STORE_KEY, BACKUP_KEY, OLD_STORE_KEY]) {
     try {
-      const serialized = localStorage.getItem(key);
-      if (!serialized) continue;
-      const raw = JSON.parse(serialized);
+      const raw = readStored(key);
+      if (!raw) continue;
       if (key === OLD_STORE_KEY) return migrateV1(raw);
       if (!Array.isArray(raw?.habits) || !Array.isArray(raw?.todos)) continue;
       return hydrate(raw);
@@ -1145,38 +1143,6 @@ export function loadSave(): HeroSave | null {
     }
   }
   return null;
-}
-
-export function clearSave() {
-  for (const key of [BACKUP_KEY, OLD_STORE_KEY, STORE_KEY]) localStorage.removeItem(key);
-  pendingSave = null;
-}
-
-export function hasPendingSave() {
-  return pendingSave !== null;
-}
-
-export function flushSave() {
-  if (pendingSave === null) return;
-  try {
-    try {
-      localStorage.setItem(STORE_KEY, pendingSave);
-    } catch (error) {
-      // Under quota pressure prioritize the current game over its redundant copy.
-      if (!(error instanceof DOMException) || error.name !== 'QuotaExceededError') throw error;
-      localStorage.removeItem(BACKUP_KEY);
-      localStorage.setItem(STORE_KEY, pendingSave);
-    }
-    const committed = pendingSave;
-    pendingSave = null;
-    try {
-      localStorage.setItem(BACKUP_KEY, committed);
-    } catch {
-      // A second copy is optional on low-storage devices.
-    }
-  } catch (error) {
-    console.warn('Save pending', error);
-  }
 }
 
 // Persist misses too. Editing the list or reloading must never reroll a day.
@@ -1207,8 +1173,7 @@ export function persistSave(s: HeroSave): void {
   syncCompanions(s);
   syncAwards(s,today());
   s.home.volumes=volumes(s);
-  pendingSave = serializeSave(s);
-  flushSave();
+  storeSave(s);
 }
 
 export function cloneSave(s: HeroSave): HeroSave {

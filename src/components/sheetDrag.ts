@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 
 // Decide at the beginning of the gesture whether the scroll view or the sheet owns it.
 export function enableSheetDrag(sheet: HTMLElement, dismiss: () => void | boolean) {
+  let height = 1;
   let startX = 0, startY = 0, distance = 0, lastTime = 0, speed = 0;
   let state: 'idle' | 'pending' | 'drag' | 'outside' = 'idle';
   const shade = sheet.closest<HTMLElement>('.task-create-overlay,.avatar-edit-overlay') ?? sheet;
@@ -48,6 +49,7 @@ export function enableSheetDrag(sheet: HTMLElement, dismiss: () => void | boolea
         return;
       }
       state = 'drag';
+      height = Math.max(1, sheet.clientHeight);
       shade.dataset.dragging = 'true';
       sheet.style.animation = 'none';
       sheet.style.transition = 'none';
@@ -57,7 +59,7 @@ export function enableSheetDrag(sheet: HTMLElement, dismiss: () => void | boolea
     speed = (dy - distance) / Math.max(1, now - lastTime);
     lastTime = now;
     distance = dy < 0 ? -12 * (1 - Math.exp(dy/60)) : dy;
-    shade.style.setProperty('--sheet-shade', String(Math.max(0, 1 - Math.max(0,distance) / sheet.clientHeight)));
+    shade.style.setProperty('--sheet-shade', String(Math.max(0, 1 - Math.max(0,distance) / height)));
     sheet.style.transform = `translateY(${distance}px)`;
   }
   function finish(cancelled = false) {
@@ -67,8 +69,8 @@ export function enableSheetDrag(sheet: HTMLElement, dismiss: () => void | boolea
     const velocity = performance.now() - lastTime < 100 ? Math.max(0, speed) : 0;
     const flick = distance > 32 && velocity > .65;
     delete shade.dataset.dragging;
-    if (!cancelled && (distance >= Math.min(120, sheet.clientHeight * .2) || flick)) {
-      const duration = Math.max(100, Math.min(300, (sheet.clientHeight-distance) / (1.2 + velocity)));
+    if (!cancelled && (distance >= Math.min(120, height * .2) || flick)) {
+      const duration = Math.max(100, Math.min(300, (height-distance) / (1.2 + velocity)));
       sheet.dataset.releaseMs = String(duration);
       if (dismiss() !== false) {
         shade.style.setProperty('--sheet-shade', '0');
@@ -77,7 +79,7 @@ export function enableSheetDrag(sheet: HTMLElement, dismiss: () => void | boolea
     }
     delete sheet.dataset.releaseMs;
     shade.style.removeProperty('--sheet-shade');
-    sheet.style.transition = reduced() ? 'none' : 'transform 260ms cubic-bezier(.2,1.25,.35,1)';
+    sheet.style.transition = reduced() ? 'none' : 'transform 260ms cubic-bezier(.2,.8,.2,1)';
     sheet.style.transform = '';
   }
   function touchStart(e: TouchEvent) {
@@ -137,7 +139,7 @@ export function useDraggableDialog(ref: {current: HTMLDialogElement | null}) {
       }
       node.dataset.closing = 'true';
       const exit = node.animate([{transform:node.style.transform},{transform:'translateY(100%)'}],
-        {duration:Number(node.dataset.releaseMs), easing:'ease-out', fill:'forwards'});
+        {duration:Number(node.dataset.releaseMs), easing:'cubic-bezier(.2,.8,.2,1)', fill:'forwards'});
       exit.onfinish = () => {
         delete node.dataset.closing;
         close();

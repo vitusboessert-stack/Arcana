@@ -38,12 +38,25 @@ console.log(JSON.stringify(s));
 
 # Seed only an ephemeral browser context. Each reload starts from the same profile.
 instrument = "if (!localStorage.getItem('arcana-v2-save')) localStorage.setItem('arcana-v2-save'," + json.dumps(seed) + ");" + """
+window.readProfile = () => {
+  const save = JSON.parse(localStorage.getItem('arcana-v2-save'));
+  const patch = JSON.parse(localStorage.getItem('arcana-v2-save-changes'));
+  if (patch && patch.id === save._checkpoint) for (const [key,value] of patch.entries) {
+    const [name, index] = key.split(':');
+    if (name === 'day') continue;
+    if (index != null) {
+      if (value === null) delete save[name][index];
+      else save[name][index] = JSON.parse(value);
+    } else save[key] = JSON.parse(value);
+  }
+  return save;
+};
 window.writes = [];
 const set = Storage.prototype.setItem;
 Storage.prototype.setItem = function(key,value) {
   const start = performance.now();
   set.call(this,key,value);
-  if (key==='arcana-v2-save') writes.push(performance.now()-start);
+  if (key==='arcana-v2-save' || key==='arcana-v2-save-changes') writes.push(performance.now()-start);
 };
 """
 measure = """button => new Promise(resolve => {
@@ -107,7 +120,7 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 0), assets) as server, sync_p
             if n in (1, 10, 25, 50, 75, 100):
                 page.wait_for_timeout(400)
                 memory(n)
-        assert page.evaluate("""JSON.parse(localStorage.getItem('arcana-v2-save'))
+        assert page.evaluate("""readProfile()
             .habits.filter(h => h.doneDates.length === 366).length""") == 100
         page.evaluate("document.querySelector('.dock-panel [aria-label=Focus]').click()")
         page.wait_for_timeout(1700)
@@ -125,7 +138,7 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 0), assets) as server, sync_p
             page.locator(f'.dock-panel [aria-label="{tab}"]').click()
             page.wait_for_timeout(550)
             snapshot = """() => {
-                const s = JSON.parse(localStorage.getItem('arcana-v2-save'));
+                const s = readProfile();
                 return [s.gold, s.xp, s.habitChecks, s.habits.map(h=>h.doneDates.length),
                         s.todos.map(t=>t.done)];
             }"""

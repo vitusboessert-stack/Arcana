@@ -32,3 +32,8 @@ export function prepareWorldEntry() {
   });
   return preparation;
 }
+
+export function releaseWorldTextures() {
+  prepared.clear();
+  preparation = undefined;
+}

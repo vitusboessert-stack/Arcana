@@ -117,7 +117,7 @@ export default defineConfig(({mode}) => {
         },
 
         injectManifest: {
-          globPatterns: ['**/*.{js,css,html,svg,png,jpg,jpeg,mp3,txt,webmanifest,webp,ico,woff2,ttf}'],
+          globPatterns: ['**/*.{js,css,html,svg,png,jpg,jpeg,mp3,txt,webmanifest,webp,avif,ogg,m4a,wasm,ico,woff2,ttf}'],
           globIgnores: ['assets/aistudio/**', 'src/assets/**'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         },

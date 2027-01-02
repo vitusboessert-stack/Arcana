@@ -1,7 +1,8 @@
 import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
 
-self.skipWaiting();
+// Keep the current build’s lazy chunks available until its last client exits.
+self.addEventListener("activate", event => event.waitUntil(self.clients.claim()));
 precacheAndRoute(self.__WB_MANIFEST, { ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^launchVersion$/, /^v$/] });
 
 const appShell = new URL('index.html', self.registration.scope).href;

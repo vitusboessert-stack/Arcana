@@ -1,6 +1,6 @@
 import { campCell, refinedLandmark, refinementSheet, workshopCell } from './artRefinement';
 import { artCell, artSheet, rebuildFeatures, rebuildLandmark, type RebuildSprite } from './artRebuild';
-import { getPreparedWorldTexture } from './entry';
+import { getPreparedWorldTexture, releaseWorldTextures } from './entry';
 import fogBounds from './fogBounds.json';
 import fogFallback from './fogFallback.json';
 import { WORLD_MAPS, type ExpeditionState } from '../types/arcana';
@@ -67,6 +67,7 @@ export function createTextures(redraw: () => void): TextureCache {
     },
     dispose() {
       disposed = true;
+      releaseWorldTextures();
       for (const image of images.values()) image.onload = null;
       for (const image of chunks.values()) image.onload = null;
       images.clear();

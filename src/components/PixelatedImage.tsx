@@ -53,6 +53,7 @@ export function usePixelatedSrc(src: string, pixelWidth: number, pixelHeight?: n
         }
         ctx.putImageData(frame, 0, 0);
         const dataUrl = canvas.toDataURL('image/png');
+        if (pixelatedCache.size >= 48) pixelatedCache.delete(pixelatedCache.keys().next().value!);
         pixelatedCache.set(cacheKey, dataUrl);
         if (!cancelled) setPixelSrc(dataUrl);
       } catch {
@@ -64,6 +65,7 @@ export function usePixelatedSrc(src: string, pixelWidth: number, pixelHeight?: n
 
     return () => {
       cancelled = true;
+      img.onload = null;
     };
   }, [cacheKey, pixelHeight, pixelWidth, src]);
 

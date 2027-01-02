@@ -14,6 +14,21 @@ function freezeTree(value: unknown) {
   Object.freeze(value);
 }
 
+function serializeDay(record: DailyStatsRecord, immutable: boolean) {
+  const cached = days.get(record);
+  if (cached !== undefined) return cached;
+  const json = JSON.stringify(record);
+  if (immutable && record && typeof record === 'object') {
+    freezeTree(record);
+    days.set(record, json);
+  }
+  return json;
+}
+
+export function storedDay(save: HeroSave, record: DailyStatsRecord) {
+  return serializeDay(record, drafts.has(save));
+}
+
 function historyJSON(history: History) {
   const cached = histories.get(history);
   if (cached !== undefined) return cached;
@@ -21,14 +36,7 @@ function historyJSON(history: History) {
   for (const date of Object.keys(history)) {
     const record = history[date];
     if (record === undefined) continue;
-    let json = days.get(record);
-    if (json === undefined) {
-      json = JSON.stringify(record);
-      if (record && typeof record === 'object') {
-        freezeTree(record);
-        days.set(record, json);
-      }
-    }
+    const json = serializeDay(record, true);
     parts.push(JSON.stringify(date) + ':' + json);
   }
   const json = '{' + parts.join(',') + '}';

@@ -1,3 +1,4 @@
+import { flushBackup } from './engine/saveStorage';
 import {type Present, immediate, sameRow, useRowAction, useCheckTransition} from './components/taskRows';
 import { profiling, taskMark } from './engine/taskProfile';
 import {projectFor} from './engine/questlines';
@@ -12,12 +13,11 @@ import { startSlothDay } from './engine/sloth';
 import { TimeOfDayIcon } from './components/TimeOfDayIcon';
 import { flushSync } from 'react-dom';
 import { VillageSwitch } from './components/VillageSwitch';
-import { lazy, memo, Suspense, useMemo } from 'react';
+import { Activity, lazy, memo, Suspense, useMemo } from 'react';
 import { Village } from "./components/Village";
 import { navigatePage } from './components/pageMotion';
 import { showOpening } from './opening';
-const loadInventorySheet = () => import('./components/InventorySheet');
-const InventorySheet = lazy(() => loadInventorySheet().then(m => ({default: m.InventorySheet})));
+import { InventorySheet } from './components/InventorySheet';
 import { HabitArt } from './components/HabitArt';
 import { CompanionMotionSheet } from './components/CompanionMotionSheet';
 import { NavigationPages } from './components/NavigationPages';
@@ -32,8 +32,7 @@ import { TaskMeta } from './components/TaskMeta';
 import { PerfectDay } from './components/PerfectDay';
 import { merlinRevealDuration, MerlinDialogue } from './components/MerlinDialogue';
 import type { Task, TaskAction } from './components/TaskDetails';
-const loadTaskDetails = () => import('./components/TaskDetails');
-const TaskDetails = lazy(() => loadTaskDetails().then(m => ({default: m.TaskDetails})));
+import { TaskDetails } from './components/TaskDetails';
 import { addTodo, campRecap } from './engine/camp';
 import { TaskChecklist } from './components/TaskFormFields';
 import { reserveTaskStake, settleTaskStake } from './engine/taskExtras';
@@ -128,7 +127,20 @@ import { CampView } from './components/CampView';
 import type { FocusClaimResult } from './components/FocusDungeonView';
 import { FocusDungeonView } from "./components/FocusDungeonView";
 import type { ActiveModal } from './components/Modals';
-const Modals = lazy(() => import('./components/Modals').then(m => ({ default: m.Modals })));
+const loadModals = () => import('./components/Modals').then(m => ({ default: m.Modals }));
+const LazyModals = lazy(loadModals);
+let readyModals: typeof import('./components/Modals').Modals | undefined;
+
+// Activity disconnects effects while hidden. Keep the last rendered subtree
+// until reactivation so unrelated saves don't re-render a background list.
+type WorkspaceProps = {active: boolean; children: () => React.ReactElement};
+const WorkspaceContent = memo(({children}: WorkspaceProps) => children(),
+  (_, next) => !next.active);
+function Workspace(props: WorkspaceProps) {
+  return <Activity mode={props.active ? 'visible' : 'hidden'}>
+    <WorkspaceContent {...props} />
+  </Activity>;
+}
 import { goals, efforts } from './components/Journey';
 const loadOnboardingFlow = () => import('./components/OnboardingFlow');
 const OnboardingFlow = lazy(() => loadOnboardingFlow().then(m => ({default: m.OnboardingFlow})));
@@ -254,6 +266,7 @@ export default function App() {
   const [, refreshStorage] = useState(0);
   useEffect(() => {
     function retry() {
+      flushBackup();
       if (!hasPendingSave()) return;
       flushSave();
       if (!hasPendingSave()) refreshStorage(n => n + 1);
@@ -321,6 +334,19 @@ export default function App() {
   const [details, setDetails] = useState<Task | null>(null);
   const [modal, setModal] = useState<ActiveModal>(null);
   // Keep AnimatePresence mounted after the first open for exit animations.
+  const [workspaceVersion, resetWorkspaces] = useState(0);
+  const [visited, setVisited] = useState({habits:false, todos:false});
+  const Modals = readyModals ?? LazyModals;
+  useEffect(() => {
+    if (screen !== 'game' || readyModals) return;
+    const warm = () => void loadModals().then(m => { readyModals = m.default; }).catch(() => {});
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(warm, {timeout: 1500});
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(warm, 400);
+    return () => clearTimeout(id);
+  }, [screen]);
   const [usedModal, setUsedModal] = useState(false);
   useEffect(() => { if (modal && !usedModal) setUsedModal(true); }, [modal, usedModal]);
   const [merlinSpeech, setMerlinSpeech] = useState<MerlinSpeech | null>(null);
@@ -392,7 +418,25 @@ export default function App() {
   };
 
   useLayoutEffect(() => {
-    if (gameScrollRef.current) gameScrollRef.current.scrollTop = tabScrollPositions.current.get(tab) ?? 0;
+    const scroll = gameScrollRef.current;
+    if (!scroll) return;
+    const top = tabScrollPositions.current.get(tab) ?? 0;
+    scroll.scrollTop = top;
+    // Lazy realm content can initially be shorter than the saved offset.
+    if (scroll.scrollTop >= top - 1 || !scroll.firstElementChild) return;
+    const observer = new ResizeObserver(() => {
+      scroll.scrollTop = top;
+      if (scroll.scrollTop >= top - 1) stop();
+    });
+    const stop = () => {
+      observer.disconnect();
+      scroll.removeEventListener('pointerdown', stop);
+      scroll.removeEventListener('wheel', stop);
+    };
+    observer.observe(scroll.firstElementChild);
+    scroll.addEventListener('pointerdown', stop);
+    scroll.addEventListener('wheel', stop);
+    return stop;
   }, [tab]);
 
   useEffect(() => {
@@ -790,6 +834,9 @@ export default function App() {
     if (gameScrollRef.current) tabScrollPositions.current.set(tab, gameScrollRef.current.scrollTop);
     const change = () => {
       if (nextTab === 'focus') setFocusQuestKey(questKey);
+      if ((nextTab === 'habits' || nextTab === 'todos') && !visited[nextTab]) {
+        setVisited(prev => ({...prev, [nextTab]:true}));
+      }
       setTab(nextTab);
       setCenterWorldOnHero(false);
       setRealmSection(section);
@@ -1039,7 +1086,7 @@ export default function App() {
         )}
 
         {/* Active Tab Workspace */}
-        <main key={tab} className={`min-w-0${tab === 'camp' || tab === 'focus' ? ' relative z-[1]' : ''}`}>
+        <main key={workspaceVersion} className={`min-w-0${tab === 'camp' || tab === 'focus' ? ' relative z-[1]' : ''}`}>
           {villageOpen && <Village startTrip={tripRequested} consume={()=>requestTrip(false)} phase={atmos.timePhase} save={save} update={fn => mutate(fn)} open={openCampDestination} />}
           {tab === 'camp' && !inVillage && (
             <CampView save={save} openTask={setDetails} showTrip={()=>{requestTrip(true);setInVillage(true)}} showTasks={kind=>{setSelectedHabitDate(undefined);handleTabSwitch(kind)}}
@@ -1079,7 +1126,8 @@ export default function App() {
           )}
 
           {profiling && <ListBoundary phase="listStart" />}
-          {tab === 'habits' && (
+          {(visited.habits || tab === 'habits') && (
+            <Workspace active={tab === 'habits'}>{() => (
             <section className="space-y-6 habit-workspace">
               <HabitCalendar save={save} date={habitDate} today={today()} lang={lang} onDate={(date) => setSelectedHabitDate(date === today() ? undefined : date)}
                 minimal={minimal} onMinimal={toggleSloth} onAdd={handleQuickAdd} />
@@ -1175,9 +1223,11 @@ export default function App() {
 
               </>}
             </section>
+            )}</Workspace>
           )}
 
-          {tab === 'todos' && (
+          {(visited.todos || tab === 'todos') && (
+            <Workspace active={tab === 'todos'}>{() => (
             <section className="space-y-[var(--ui-section-gap)]">
               <TodoWorkspace update={fn=>mutate(fn)} save={save} onAdd={handleQuickAdd}
                 onEdit={(todo) => setDetails(todo)} onComplete={completeTodoWithUndo} onToggleStep={(id, index) => mutate(d => {
@@ -1228,6 +1278,7 @@ export default function App() {
 
                 </div>} />
             </section>
+            )}</Workspace>
           )}
 
           {tab === 'focus' && (
@@ -1524,7 +1575,7 @@ export default function App() {
                   }
                   const restored = parsed.version === 1 ? migrateV1(parsed) : hydrate(parsed);
                   lastRealm.current='';tabScrollPositions.current.clear();
-                  clearViews();
+                  clearViews(); resetWorkspaces(v => v + 1); setVisited({habits:false, todos:false});
                   deliver(restored,today());
                   persistSave(restored);
                   setSave(restored);
@@ -1823,7 +1874,7 @@ export default function App() {
         onConfirmResetGame={() => {
           showOpening();
           clearSave();
-          clearViews();
+          clearViews(); resetWorkspaces(v => v + 1); setVisited({habits:false, todos:false});
           setSave(null);
           setModal(null);
           setScreen('onboarding');

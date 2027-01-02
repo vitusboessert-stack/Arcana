@@ -188,3 +188,63 @@ In 52 regulären Wechseln mit je 415 ms Messfenster ergaben sich folgende Werte.
 | Camp | 60 | 17 | 4 |
 
 Stabile 60 FPS in allen Ansichten sind weiterhin offen. Das betrifft insbesondere Habits.
+
+## Offline-Navigation und Langzeitspeicher
+
+Für die neue Messung mit `PAGES_BASE_PATH=/ npm run build` und
+`python scripts/profile_navigation.py` wurde zuerst der Service Worker installiert.
+Chromium lud die Seite dann offline neu. Das Testprofil enthielt zehn Habits
+und 20 To-dos. Die 1.000 Wechsel liefen in der Reihenfolge Habits, To-dos,
+Focus, Camp. Die Zeit vom programmatischen Klick zum nächsten Frame-Callback
+betrug im Median 30,2 ms und im 95. Perzentil 57,5 ms. Der Test misst weder
+Touch-Latenz noch die tatsächliche Bildausgabe auf einem iPhone.
+
+| Nach Wechsel | JS-Heap nach GC | DOM-Knoten | Listener | Aktive Intervalle |
+|---|---:|---:|---:|---:|
+| 100 | 4,91 MiB | 1.868 | 324 | 0 |
+| 500 | 5,15 MiB | 1.868 | 324 | 0 |
+| 1.000 | 5,43 MiB | 1.868 | 324 | 0 |
+
+Die beiden Listen bleiben nach dem ersten Besuch im Speicher. Die zusätzlichen
+DOM-Knoten sind dabei beabsichtigt. Die Stichproben erfassen mit setInterval
+gestartete Timer im Hauptfenster. Einzelne Timeouts und GPU-Speicher sind
+nicht erfasst. Auch Village und Realm ließen sich offline öffnen.
+
+`node --expose-gc --import tsx scripts/stress-save.mjs` simulierte 1.095 Tage
+mit je sechs Journal-Einträgen und 500 To-do-Abschlüssen in der Engine.
+Die Anzahl geschriebener JSON-Zeichen sank gegenüber zwei vollständigen Kopien
+desselben jeweiligen Spielstands um 79,4 %. Der Heap nach GC stieg von
+10,76 auf 11,86 MiB. Alle Abschlüsse, das Gold und der Verlauf waren nach
+Beschädigung der Hauptkopie aus der Sicherung lesbar. Der Test verwendet einen
+Speicher im RAM und ermittelt keine physische Schreibdauer.
+
+Ab 365 Tagesdatensätzen enthält der Hauptschlüssel einen vollständigen Stand
+und ein zweiter Schlüssel die kumulierten Änderungen seit diesem Stand.
+Bei Änderungen ab halber Größe entsteht ein neuer vollständiger Stand.
+Die Hauptänderung bleibt synchron. Die Sicherung der Änderungen erfolgt in
+einer Leerlaufphase oder beim Verlassen der Seite. Für Exporte immer die
+Exportfunktion der App verwenden. Der Hauptschlüssel allein kann veraltet sein.
+
+Ein separater Browserlauf mit 100 Habit-Abschlüssen und Doppelklicks ergab
+8,8 MiB vor und 13,76 MiB nach den Abschlüssen. Die Zahl der Listener
+stieg von 481 auf 505. Dieser Lauf umfasste die erstmalige Anzeige von
+Belohnungen. Er erlaubt keine abschließende Aussage über Leaks bei Abschlüssen.
+
+## iOS-Start isolieren
+
+Unter `launch-test/` stehen voneinander getrennte Installationen bereit.
+F und G enthalten nur ein statisches HTML-Dokument mit einer Textmarkierung.
+Bei G sollte das iOS-Startbild vor der Markierung zu sehen sein. E und B
+zeigen das statische Arcana-Logo mit bzw. ohne iOS-Startbild. Alle vier
+Varianten verzichten auf Anwendungs-JavaScript. Der Arcana-Service-Worker
+nimmt die Testnavigation vom App-Routing aus.
+
+- Flackert F, sind React und das Logo für den Effekt nicht erforderlich.
+- Flackert G, während F stabil bleibt, ist die Übergabe vom Startbild an die Seite verdächtig.
+- Flackert E, während G stabil bleibt, helfen B, C und D, die Startgrafik, den Statusleistenmodus und die Logo-Ebene einzugrenzen.
+- Bleiben die statischen Varianten stabil, sind die dynamische Initialisierung, das App-Stylesheet, der Wechsel der Hintergrundfarbe und die Startanimation weitere Prüfpunkte.
+
+Unter Chromium waren die unteren 70 Pixel nach dem Laden aller sechs Seiten
+bei 1.320 × 2.868 Pixeln einheitlich #19191c. Das gilt auch für alle 13
+Startgrafiken. Nur die Aufnahme eines echten iOS-Kaltstarts zeigt, was
+zwischen den beiden Zuständen rund um den Home-Indikator passiert.
